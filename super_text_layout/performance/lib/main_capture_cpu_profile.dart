@@ -18,9 +18,9 @@ Future<void> main(List<String> args) async {
         text.contains('Error running application')) {
       throw StateError('The profile app failed to start; inspect ${log.path}');
     }
-    final match =
-        RegExp(r'A Dart VM Service on macOS is available at: (http://\S+)')
-            .firstMatch(text);
+    final match = RegExp(
+            r'(?:A Dart VM Service on macOS is available at: |VMServiceFlutterDriver: Connecting to Flutter application at )(http://\S+)')
+        .firstMatch(text);
     if (match != null) {
       final http = Uri.parse(match.group(1)!);
       uri = http.replace(scheme: 'ws', path: '${http.path}ws');

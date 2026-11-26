@@ -212,9 +212,9 @@ class _BenchmarkState extends State<_Benchmark> {
         'fixtureVersion': profileFixtureVersion,
         'textFitting': _textFittingName,
         'fittingImplementation': _textFittingName == 'automatic'
-            ? 'compact-intrinsic-v1'
+            ? 'native-paragraph-retained-rich-v1'
             : _textFittingName == 'linear-compact'
-                ? 'compact-intrinsic-linear-v1'
+                ? 'compact-letter-pairs-linear-v1'
                 : 'exhaustive-v1',
         'execution': 'standalone',
         'mode': 'profile',

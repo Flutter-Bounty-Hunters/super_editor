@@ -125,7 +125,9 @@ class RectangularFlowRegions extends FlowRegionProvider {
 /// across layouts.
 class FlowLayoutSnapshot {
   FlowLayoutSnapshot._(this.fragments, this.lines, this._placements,
-      this._entries, this.size, this.layoutDuration, this.lineRetries);
+      this._entries, this.size, this.layoutDuration, this.lineRetries,
+      {_NativeParagraphLayout? nativeLayout})
+      : _nativeLayout = nativeLayout;
   final List<FlowFragment> fragments;
   final List<FlowLine> lines;
   final List<_PlacedRange> _placements;
@@ -133,6 +135,7 @@ class FlowLayoutSnapshot {
   final Size size;
   final Duration layoutDuration;
   final int lineRetries;
+  final _NativeParagraphLayout? _nativeLayout;
 
   // Built on the first commit/query and owned only by this snapshot. Preserve
   // global fragment order, including nested decorations and empty fragments.
@@ -189,6 +192,7 @@ class FlowLayoutSnapshot {
     if (start == end) {
       return const [];
     }
+    if (_nativeLayout != null) return _nativeLayout!.boxesForRange(start, end);
     final boxes = <Rect>[];
     for (final placement in _placements) {
       final from = math.max(
@@ -206,6 +210,9 @@ class FlowLayoutSnapshot {
   }
 
   Rect? caretFor(FlowPosition position) {
+    if (_nativeLayout != null) {
+      return _nativeLayout!.caretAt(_rank(position), position.affinity);
+    }
     if (position.edge != null) {
       final pieces = fragmentsFor(position.participant);
       if (pieces.isEmpty) {
@@ -265,6 +272,7 @@ class FlowLayoutSnapshot {
 
   /// Nearest content location, or a distinct decorator edge in its padding.
   FlowPosition? positionNearestTo(Offset point) {
+    if (_nativeLayout != null) return _nativeLayout!.positionAt(point);
     if (lines.isEmpty) {
       return null;
     }
@@ -339,6 +347,7 @@ class FlowLayoutSnapshot {
   }
 
   void _dispose() {
+    _nativeLayout?.dispose();
     for (final text in _placements) {
       text.measurement.dispose();
     }

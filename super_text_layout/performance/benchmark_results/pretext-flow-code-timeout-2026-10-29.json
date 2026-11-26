@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "status": "timed_out",
+  "stallSeconds": 3,
+  "lastProgress": "PRETEXT_PROGRESS flow decorated_code_text_only phase=initial width=600.0 edit=null",
+  "host": {
+    "cpu": "Apple M4",
+    "architecture": "arm64",
+    "macOS": "26.4",
+    "physicalCores": 10,
+    "memoryBytes": 17179869184,
+    "flutter": {
+      "frameworkVersion": "3.47.7",
+      "channel": "stable",
+      "repositoryUrl": "https://github.com/flutter/flutter.git",
+      "frameworkRevision": "abaf9c523780a608bd46686fd5e53740a07077f8",
+      "frameworkCommitDate": "2026-10-08 09:51:21 -0700",
+      "engineRevision": "deb287481e3ce9468f3434937ced4240a70539ca",
+      "engineCommitDate": "2026-10-07 17:09:12.000Z",
+      "engineContentHash": "d8a2d6c768c334d53e16277f837970ffa1e2de81",
+      "engineBuildDate": "2026-10-07 13:51:44.552",
+      "dartSdkVersion": "3.13.5",
+      "devToolsVersion": "2.60.0",
+      "flutterVersion": "3.47.7",
+      "flutterRoot": "/Volumes/Dock-Drive/Dev-Libs/flutter"
+    }
+  },
+  "engine": "flow",
+  "fixture": "decorated_code_text_only",
+  "textCharacters": 10000,
+  "samplesObtained": 0,
+  "recordedAtUtc": "2026-10-29T16:04:19.322118Z",
+  "scope": "External three-second progress watchdog during the first warmup. No completed timing sample or median obtained.",
+  "packages": {
+    "flutter_pretext": "1.1.0",
+    "dart_pretext": "1.1.1",
+    "pretext_flutter": "0.0.1"
+  }
+}

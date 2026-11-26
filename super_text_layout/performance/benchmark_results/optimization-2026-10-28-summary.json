@@ -1,0 +1,2706 @@
+{
+  "baseline": "assets/metrics/baseline.json",
+  "allowancePercent": 20,
+  "stages": {
+    "before": [
+      "benchmark_results/repeatability-2026-10-28-run-1.json",
+      "benchmark_results/repeatability-2026-10-28-run-2.json",
+      "benchmark_results/repeatability-2026-10-28-run-3.json",
+      "benchmark_results/repeatability-2026-10-28-run-4.json",
+      "benchmark_results/repeatability-2026-10-28-run-5.json"
+    ],
+    "cache-keys": [
+      "benchmark_results/optimization-cache-keys-2026-10-28-run-1.json",
+      "benchmark_results/optimization-cache-keys-2026-10-28-run-2.json",
+      "benchmark_results/optimization-cache-keys-2026-10-28-run-3.json"
+    ],
+    "incremental": [
+      "benchmark_results/optimization-incremental-2026-10-28-run-1.json",
+      "benchmark_results/optimization-incremental-2026-10-28-run-2.json",
+      "benchmark_results/optimization-incremental-2026-10-28-run-3.json"
+    ],
+    "long-model-reuse": [
+      "benchmark_results/optimization-long-model-reuse-2026-10-28-run-1.json",
+      "benchmark_results/optimization-long-model-reuse-2026-10-28-run-2.json",
+      "benchmark_results/optimization-long-model-reuse-2026-10-28-run-3.json"
+    ]
+  },
+  "failedChecksPerRun": {
+    "before": [
+      9,
+      13,
+      11,
+      13,
+      13
+    ],
+    "cache-keys": [
+      7,
+      7,
+      7
+    ],
+    "incremental": [
+      3,
+      4,
+      3
+    ],
+    "long-model-reuse": [
+      2,
+      2,
+      1
+    ]
+  },
+  "geometryCountMismatches": [],
+  "aggregation": "Median of per-run medians and separately median of per-run P95s; samples are not pooled. Sequential series, not randomized.",
+  "rows": [
+    {
+      "benchmark": "test_boxes",
+      "operation": "initial",
+      "statistic": "median",
+      "limitUs": 2684.4,
+      "before": {
+        "runValuesUs": [
+          3065.5,
+          3071.5,
+          2948.0,
+          3129.0,
+          3464.5
+        ],
+        "medianOfRunStatisticsUs": 3071.5,
+        "minUs": 2948.0,
+        "maxUs": 3464.5,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2925.0,
+          2624.5,
+          2963.5
+        ],
+        "medianOfRunStatisticsUs": 2925.0,
+        "minUs": 2624.5,
+        "maxUs": 2963.5,
+        "failedRuns": 2
+      },
+      "incremental": {
+        "runValuesUs": [
+          2769.5,
+          2693.0,
+          2881.5
+        ],
+        "medianOfRunStatisticsUs": 2769.5,
+        "minUs": 2693.0,
+        "maxUs": 2881.5,
+        "failedRuns": 3
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2733.0,
+          2786.0,
+          2671.5
+        ],
+        "medianOfRunStatisticsUs": 2733.0,
+        "minUs": 2671.5,
+        "maxUs": 2786.0,
+        "failedRuns": 2
+      },
+      "reductionFromBeforePercent": 11.020673937815396
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "initial",
+      "statistic": "p95",
+      "limitUs": 5872.8,
+      "before": {
+        "runValuesUs": [
+          4302,
+          3506,
+          3541,
+          5117,
+          5146
+        ],
+        "medianOfRunStatisticsUs": 4302,
+        "minUs": 3506,
+        "maxUs": 5146,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4873,
+          4422,
+          4586
+        ],
+        "medianOfRunStatisticsUs": 4586,
+        "minUs": 4422,
+        "maxUs": 4873,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3298,
+          4168,
+          4095
+        ],
+        "medianOfRunStatisticsUs": 4095,
+        "minUs": 3298,
+        "maxUs": 4168,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4189,
+          4894,
+          4268
+        ],
+        "medianOfRunStatisticsUs": 4268,
+        "minUs": 4189,
+        "maxUs": 4894,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 0.7903300790330081
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "resize",
+      "statistic": "median",
+      "limitUs": 3781.2,
+      "before": {
+        "runValuesUs": [
+          4406.5,
+          4446.5,
+          3886.0,
+          4194.0,
+          4773.5
+        ],
+        "medianOfRunStatisticsUs": 4406.5,
+        "minUs": 3886.0,
+        "maxUs": 4773.5,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3831.5,
+          3689.5,
+          3911.0
+        ],
+        "medianOfRunStatisticsUs": 3831.5,
+        "minUs": 3689.5,
+        "maxUs": 3911.0,
+        "failedRuns": 2
+      },
+      "incremental": {
+        "runValuesUs": [
+          3793.5,
+          3805.5,
+          3811.5
+        ],
+        "medianOfRunStatisticsUs": 3805.5,
+        "minUs": 3793.5,
+        "maxUs": 3811.5,
+        "failedRuns": 3
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          3712.5,
+          3702.0,
+          3348.5
+        ],
+        "medianOfRunStatisticsUs": 3702.0,
+        "minUs": 3348.5,
+        "maxUs": 3712.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 15.987745376148876
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "resize",
+      "statistic": "p95",
+      "limitUs": 5899.2,
+      "before": {
+        "runValuesUs": [
+          5434,
+          4870,
+          5025,
+          5368,
+          5807
+        ],
+        "medianOfRunStatisticsUs": 5368,
+        "minUs": 4870,
+        "maxUs": 5807,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4383,
+          5507,
+          4856
+        ],
+        "medianOfRunStatisticsUs": 4856,
+        "minUs": 4383,
+        "maxUs": 5507,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          4419,
+          4581,
+          4396
+        ],
+        "medianOfRunStatisticsUs": 4419,
+        "minUs": 4396,
+        "maxUs": 4581,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4640,
+          5121,
+          4629
+        ],
+        "medianOfRunStatisticsUs": 4640,
+        "minUs": 4629,
+        "maxUs": 5121,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 13.561847988077492
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_beginning",
+      "statistic": "median",
+      "limitUs": 3820.2,
+      "before": {
+        "runValuesUs": [
+          3992.5,
+          3964.0,
+          3528.5,
+          3830.0,
+          4194.5
+        ],
+        "medianOfRunStatisticsUs": 3964.0,
+        "minUs": 3528.5,
+        "maxUs": 4194.5,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3376.0,
+          3153.5,
+          3526.0
+        ],
+        "medianOfRunStatisticsUs": 3376.0,
+        "minUs": 3153.5,
+        "maxUs": 3526.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3313.0,
+          3483.0,
+          3438.0
+        ],
+        "medianOfRunStatisticsUs": 3438.0,
+        "minUs": 3313.0,
+        "maxUs": 3483.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          3273.5,
+          2742.0,
+          3281.0
+        ],
+        "medianOfRunStatisticsUs": 3273.5,
+        "minUs": 2742.0,
+        "maxUs": 3281.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 17.419273461150354
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_beginning",
+      "statistic": "p95",
+      "limitUs": 5583.599999999999,
+      "before": {
+        "runValuesUs": [
+          4832,
+          4612,
+          4541,
+          4720,
+          4715
+        ],
+        "medianOfRunStatisticsUs": 4715,
+        "minUs": 4541,
+        "maxUs": 4832,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4033,
+          4020,
+          4163
+        ],
+        "medianOfRunStatisticsUs": 4033,
+        "minUs": 4020,
+        "maxUs": 4163,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3922,
+          4427,
+          4230
+        ],
+        "medianOfRunStatisticsUs": 4230,
+        "minUs": 3922,
+        "maxUs": 4427,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          3942,
+          4000,
+          3818
+        ],
+        "medianOfRunStatisticsUs": 3942,
+        "minUs": 3818,
+        "maxUs": 4000,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 16.39448568398727
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_middle",
+      "statistic": "median",
+      "limitUs": 3667.2,
+      "before": {
+        "runValuesUs": [
+          3680.0,
+          3989.0,
+          3957.0,
+          4012.5,
+          4253.0
+        ],
+        "medianOfRunStatisticsUs": 3989.0,
+        "minUs": 3680.0,
+        "maxUs": 4253.0,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3349.0,
+          3375.5,
+          3532.0
+        ],
+        "medianOfRunStatisticsUs": 3375.5,
+        "minUs": 3349.0,
+        "maxUs": 3532.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3489.5,
+          3249.0,
+          3582.5
+        ],
+        "medianOfRunStatisticsUs": 3489.5,
+        "minUs": 3249.0,
+        "maxUs": 3582.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          3106.5,
+          3134.0,
+          3182.0
+        ],
+        "medianOfRunStatisticsUs": 3134.0,
+        "minUs": 3106.5,
+        "maxUs": 3182.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 21.43394334419654
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_middle",
+      "statistic": "p95",
+      "limitUs": 6123.599999999999,
+      "before": {
+        "runValuesUs": [
+          4674,
+          4518,
+          4239,
+          4903,
+          4834
+        ],
+        "medianOfRunStatisticsUs": 4674,
+        "minUs": 4239,
+        "maxUs": 4903,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4007,
+          3973,
+          4027
+        ],
+        "medianOfRunStatisticsUs": 4007,
+        "minUs": 3973,
+        "maxUs": 4027,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          4035,
+          4307,
+          4090
+        ],
+        "medianOfRunStatisticsUs": 4090,
+        "minUs": 4035,
+        "maxUs": 4307,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4134,
+          4246,
+          3955
+        ],
+        "medianOfRunStatisticsUs": 4134,
+        "minUs": 3955,
+        "maxUs": 4246,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 11.553273427471112
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_end",
+      "statistic": "median",
+      "limitUs": 3244.7999999999997,
+      "before": {
+        "runValuesUs": [
+          3623.0,
+          3697.5,
+          3593.5,
+          3600.0,
+          3984.0
+        ],
+        "medianOfRunStatisticsUs": 3623.0,
+        "minUs": 3593.5,
+        "maxUs": 3984.0,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3077.5,
+          2745.0,
+          3143.5
+        ],
+        "medianOfRunStatisticsUs": 3077.5,
+        "minUs": 2745.0,
+        "maxUs": 3143.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3113.0,
+          3208.5,
+          3140.5
+        ],
+        "medianOfRunStatisticsUs": 3140.5,
+        "minUs": 3113.0,
+        "maxUs": 3208.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2943.5,
+          2347.5,
+          2917.0
+        ],
+        "medianOfRunStatisticsUs": 2917.0,
+        "minUs": 2347.5,
+        "maxUs": 2943.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 19.486613303891797
+    },
+    {
+      "benchmark": "test_boxes",
+      "operation": "edit_end",
+      "statistic": "p95",
+      "limitUs": 7152.0,
+      "before": {
+        "runValuesUs": [
+          4445,
+          4391,
+          4145,
+          4182,
+          4618
+        ],
+        "medianOfRunStatisticsUs": 4391,
+        "minUs": 4145,
+        "maxUs": 4618,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3637,
+          3509,
+          3672
+        ],
+        "medianOfRunStatisticsUs": 3637,
+        "minUs": 3509,
+        "maxUs": 3672,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          3808,
+          3843,
+          3808
+        ],
+        "medianOfRunStatisticsUs": 3808,
+        "minUs": 3808,
+        "maxUs": 3843,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          3669,
+          3632,
+          3844
+        ],
+        "medianOfRunStatisticsUs": 3669,
+        "minUs": 3632,
+        "maxUs": 3844,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 16.442723753131403
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "initial",
+      "statistic": "median",
+      "limitUs": 7506.599999999999,
+      "before": {
+        "runValuesUs": [
+          7901.0,
+          7623.5,
+          5135.5,
+          7854.5,
+          7671.5
+        ],
+        "medianOfRunStatisticsUs": 7671.5,
+        "minUs": 5135.5,
+        "maxUs": 7901.0,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4596.5,
+          4620.5,
+          4568.5
+        ],
+        "medianOfRunStatisticsUs": 4596.5,
+        "minUs": 4568.5,
+        "maxUs": 4620.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          4560.0,
+          4582.5,
+          4582.5
+        ],
+        "medianOfRunStatisticsUs": 4582.5,
+        "minUs": 4560.0,
+        "maxUs": 4582.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4628.5,
+          4616.5,
+          4528.0
+        ],
+        "medianOfRunStatisticsUs": 4616.5,
+        "minUs": 4528.0,
+        "maxUs": 4628.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 39.82272045884117
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "initial",
+      "statistic": "p95",
+      "limitUs": 14280.0,
+      "before": {
+        "runValuesUs": [
+          9355,
+          9798,
+          7799,
+          9107,
+          9161
+        ],
+        "medianOfRunStatisticsUs": 9161,
+        "minUs": 7799,
+        "maxUs": 9798,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4962,
+          4927,
+          4894
+        ],
+        "medianOfRunStatisticsUs": 4927,
+        "minUs": 4894,
+        "maxUs": 4962,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          4953,
+          4785,
+          4934
+        ],
+        "medianOfRunStatisticsUs": 4934,
+        "minUs": 4785,
+        "maxUs": 4953,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4925,
+          5387,
+          5050
+        ],
+        "medianOfRunStatisticsUs": 5050,
+        "minUs": 4925,
+        "maxUs": 5387,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 44.8750136447986
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "resize",
+      "statistic": "median",
+      "limitUs": 7371.0,
+      "before": {
+        "runValuesUs": [
+          5613.0,
+          5476.0,
+          5444.5,
+          5408.0,
+          5299.5
+        ],
+        "medianOfRunStatisticsUs": 5444.5,
+        "minUs": 5299.5,
+        "maxUs": 5613.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          4611.0,
+          4493.5,
+          4585.0
+        ],
+        "medianOfRunStatisticsUs": 4585.0,
+        "minUs": 4493.5,
+        "maxUs": 4611.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          4492.0,
+          4420.0,
+          4432.5
+        ],
+        "medianOfRunStatisticsUs": 4432.5,
+        "minUs": 4420.0,
+        "maxUs": 4492.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          4563.5,
+          4554.0,
+          4429.5
+        ],
+        "medianOfRunStatisticsUs": 4554.0,
+        "minUs": 4429.5,
+        "maxUs": 4563.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 16.355955551473965
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "resize",
+      "statistic": "p95",
+      "limitUs": 11031.6,
+      "before": {
+        "runValuesUs": [
+          7422,
+          6612,
+          6645,
+          6643,
+          6458
+        ],
+        "medianOfRunStatisticsUs": 6643,
+        "minUs": 6458,
+        "maxUs": 7422,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          6597,
+          5519,
+          4891
+        ],
+        "medianOfRunStatisticsUs": 5519,
+        "minUs": 4891,
+        "maxUs": 6597,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          5492,
+          4694,
+          4744
+        ],
+        "medianOfRunStatisticsUs": 4744,
+        "minUs": 4694,
+        "maxUs": 5492,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          5288,
+          6005,
+          4638
+        ],
+        "medianOfRunStatisticsUs": 5288,
+        "minUs": 4638,
+        "maxUs": 6005,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 20.39741080836971
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_beginning",
+      "statistic": "median",
+      "limitUs": 3324.0,
+      "before": {
+        "runValuesUs": [
+          2402.5,
+          2367.5,
+          2374.0,
+          2428.0,
+          2384.0
+        ],
+        "medianOfRunStatisticsUs": 2384.0,
+        "minUs": 2367.5,
+        "maxUs": 2428.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          1895.5,
+          1870.0,
+          1901.5
+        ],
+        "medianOfRunStatisticsUs": 1895.5,
+        "minUs": 1870.0,
+        "maxUs": 1901.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1899.0,
+          1877.0,
+          1877.0
+        ],
+        "medianOfRunStatisticsUs": 1877.0,
+        "minUs": 1877.0,
+        "maxUs": 1899.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          1893.0,
+          1876.0,
+          1849.0
+        ],
+        "medianOfRunStatisticsUs": 1876.0,
+        "minUs": 1849.0,
+        "maxUs": 1893.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 21.308724832214764
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_beginning",
+      "statistic": "p95",
+      "limitUs": 6669.599999999999,
+      "before": {
+        "runValuesUs": [
+          2665,
+          2593,
+          2591,
+          2695,
+          2526
+        ],
+        "medianOfRunStatisticsUs": 2593,
+        "minUs": 2526,
+        "maxUs": 2695,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2058,
+          2001,
+          1973
+        ],
+        "medianOfRunStatisticsUs": 2001,
+        "minUs": 1973,
+        "maxUs": 2058,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1963,
+          2032,
+          1984
+        ],
+        "medianOfRunStatisticsUs": 1984,
+        "minUs": 1963,
+        "maxUs": 2032,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2017,
+          1989,
+          2034
+        ],
+        "medianOfRunStatisticsUs": 2017,
+        "minUs": 1989,
+        "maxUs": 2034,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 22.21365214037794
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_middle",
+      "statistic": "median",
+      "limitUs": 5272.2,
+      "before": {
+        "runValuesUs": [
+          3115.5,
+          2985.5,
+          2928.5,
+          3023.5,
+          3007.0
+        ],
+        "medianOfRunStatisticsUs": 3007.0,
+        "minUs": 2928.5,
+        "maxUs": 3115.5,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2475.5,
+          2441.5,
+          2462.0
+        ],
+        "medianOfRunStatisticsUs": 2462.0,
+        "minUs": 2441.5,
+        "maxUs": 2475.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          2462.0,
+          2450.0,
+          2495.0
+        ],
+        "medianOfRunStatisticsUs": 2462.0,
+        "minUs": 2450.0,
+        "maxUs": 2495.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2414.0,
+          2448.0,
+          2442.5
+        ],
+        "medianOfRunStatisticsUs": 2442.5,
+        "minUs": 2414.0,
+        "maxUs": 2448.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 18.772863318922518
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_middle",
+      "statistic": "p95",
+      "limitUs": 7375.2,
+      "before": {
+        "runValuesUs": [
+          4622,
+          4644,
+          3184,
+          4756,
+          5359
+        ],
+        "medianOfRunStatisticsUs": 4644,
+        "minUs": 3184,
+        "maxUs": 5359,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2807,
+          2653,
+          2647
+        ],
+        "medianOfRunStatisticsUs": 2653,
+        "minUs": 2647,
+        "maxUs": 2807,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          2672,
+          2785,
+          2587
+        ],
+        "medianOfRunStatisticsUs": 2672,
+        "minUs": 2587,
+        "maxUs": 2785,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2526,
+          2678,
+          2571
+        ],
+        "medianOfRunStatisticsUs": 2571,
+        "minUs": 2526,
+        "maxUs": 2678,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 44.638242894056845
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_end",
+      "statistic": "median",
+      "limitUs": 4864.2,
+      "before": {
+        "runValuesUs": [
+          3498.0,
+          2809.5,
+          2263.0,
+          3390.5,
+          3438.0
+        ],
+        "medianOfRunStatisticsUs": 3390.5,
+        "minUs": 2263.0,
+        "maxUs": 3498.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          1819.0,
+          1809.5,
+          1833.0
+        ],
+        "medianOfRunStatisticsUs": 1819.0,
+        "minUs": 1809.5,
+        "maxUs": 1833.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1796.5,
+          1802.5,
+          1777.0
+        ],
+        "medianOfRunStatisticsUs": 1796.5,
+        "minUs": 1777.0,
+        "maxUs": 1802.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          1796.0,
+          1800.0,
+          1774.0
+        ],
+        "medianOfRunStatisticsUs": 1796.0,
+        "minUs": 1774.0,
+        "maxUs": 1800.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 47.02846187877894
+    },
+    {
+      "benchmark": "demo_buttons",
+      "operation": "edit_end",
+      "statistic": "p95",
+      "limitUs": 6289.2,
+      "before": {
+        "runValuesUs": [
+          4133,
+          4012,
+          2437,
+          3978,
+          4015
+        ],
+        "medianOfRunStatisticsUs": 4012,
+        "minUs": 2437,
+        "maxUs": 4133,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2031,
+          1956,
+          1952
+        ],
+        "medianOfRunStatisticsUs": 1956,
+        "minUs": 1952,
+        "maxUs": 2031,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1972,
+          1906,
+          1907
+        ],
+        "medianOfRunStatisticsUs": 1907,
+        "minUs": 1906,
+        "maxUs": 1972,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          1866,
+          1988,
+          1911
+        ],
+        "medianOfRunStatisticsUs": 1911,
+        "minUs": 1866,
+        "maxUs": 1988,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 52.3678963110668
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "initial",
+      "statistic": "median",
+      "limitUs": 12848.4,
+      "before": {
+        "runValuesUs": [
+          12504.5,
+          14498.5,
+          14955.5,
+          15297.0,
+          14805.5
+        ],
+        "medianOfRunStatisticsUs": 14805.5,
+        "minUs": 12504.5,
+        "maxUs": 15297.0,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          15403.0,
+          15105.5,
+          15647.5
+        ],
+        "medianOfRunStatisticsUs": 15403.0,
+        "minUs": 15105.5,
+        "maxUs": 15647.5,
+        "failedRuns": 3
+      },
+      "incremental": {
+        "runValuesUs": [
+          15211.0,
+          15238.5,
+          14642.0
+        ],
+        "medianOfRunStatisticsUs": 15211.0,
+        "minUs": 14642.0,
+        "maxUs": 15238.5,
+        "failedRuns": 3
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          15286.5,
+          14565.5,
+          13848.5
+        ],
+        "medianOfRunStatisticsUs": 14565.5,
+        "minUs": 13848.5,
+        "maxUs": 15286.5,
+        "failedRuns": 3
+      },
+      "reductionFromBeforePercent": 1.6210192158319536
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "initial",
+      "statistic": "p95",
+      "limitUs": 16957.2,
+      "before": {
+        "runValuesUs": [
+          15444,
+          16068,
+          15912,
+          16253,
+          16390
+        ],
+        "medianOfRunStatisticsUs": 16068,
+        "minUs": 15444,
+        "maxUs": 16390,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          16381,
+          20352,
+          16480
+        ],
+        "medianOfRunStatisticsUs": 16480,
+        "minUs": 16381,
+        "maxUs": 20352,
+        "failedRuns": 1
+      },
+      "incremental": {
+        "runValuesUs": [
+          16857,
+          16624,
+          16311
+        ],
+        "medianOfRunStatisticsUs": 16624,
+        "minUs": 16311,
+        "maxUs": 16857,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          16691,
+          15759,
+          16161
+        ],
+        "medianOfRunStatisticsUs": 16161,
+        "minUs": 15759,
+        "maxUs": 16691,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.5787901418969454
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "resize",
+      "statistic": "median",
+      "limitUs": 1400.3999999999999,
+      "before": {
+        "runValuesUs": [
+          1246.0,
+          1233.0,
+          1252.0,
+          1246.0,
+          1245.5
+        ],
+        "medianOfRunStatisticsUs": 1246.0,
+        "minUs": 1233.0,
+        "maxUs": 1252.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          1127.5,
+          1133.0,
+          1159.5
+        ],
+        "medianOfRunStatisticsUs": 1133.0,
+        "minUs": 1127.5,
+        "maxUs": 1159.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1170.5,
+          1129.5,
+          1128.5
+        ],
+        "medianOfRunStatisticsUs": 1129.5,
+        "minUs": 1128.5,
+        "maxUs": 1170.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          1159.5,
+          1136.5,
+          1073.5
+        ],
+        "medianOfRunStatisticsUs": 1136.5,
+        "minUs": 1073.5,
+        "maxUs": 1159.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 8.78812199036918
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "resize",
+      "statistic": "p95",
+      "limitUs": 1606.8,
+      "before": {
+        "runValuesUs": [
+          1334,
+          1370,
+          1343,
+          1355,
+          1372
+        ],
+        "medianOfRunStatisticsUs": 1355,
+        "minUs": 1334,
+        "maxUs": 1372,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          1251,
+          1446,
+          1324
+        ],
+        "medianOfRunStatisticsUs": 1324,
+        "minUs": 1251,
+        "maxUs": 1446,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          1329,
+          1363,
+          1250
+        ],
+        "medianOfRunStatisticsUs": 1329,
+        "minUs": 1250,
+        "maxUs": 1363,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          1287,
+          1231,
+          1381
+        ],
+        "medianOfRunStatisticsUs": 1287,
+        "minUs": 1231,
+        "maxUs": 1381,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 5.018450184501844
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_beginning",
+      "statistic": "median",
+      "limitUs": 2729.4,
+      "before": {
+        "runValuesUs": [
+          2706.5,
+          2820.5,
+          2793.5,
+          2813.5,
+          2868.0
+        ],
+        "medianOfRunStatisticsUs": 2813.5,
+        "minUs": 2706.5,
+        "maxUs": 2868.0,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2716.0,
+          2781.5,
+          2764.0
+        ],
+        "medianOfRunStatisticsUs": 2764.0,
+        "minUs": 2716.0,
+        "maxUs": 2781.5,
+        "failedRuns": 2
+      },
+      "incremental": {
+        "runValuesUs": [
+          2358.5,
+          2301.5,
+          2245.0
+        ],
+        "medianOfRunStatisticsUs": 2301.5,
+        "minUs": 2245.0,
+        "maxUs": 2358.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2356.5,
+          2319.0,
+          2169.5
+        ],
+        "medianOfRunStatisticsUs": 2319.0,
+        "minUs": 2169.5,
+        "maxUs": 2356.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 17.57597298738226
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_beginning",
+      "statistic": "p95",
+      "limitUs": 2913.6,
+      "before": {
+        "runValuesUs": [
+          2996,
+          3048,
+          2974,
+          3147,
+          3402
+        ],
+        "medianOfRunStatisticsUs": 3048,
+        "minUs": 2974,
+        "maxUs": 3402,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3043,
+          3174,
+          2951
+        ],
+        "medianOfRunStatisticsUs": 3043,
+        "minUs": 2951,
+        "maxUs": 3174,
+        "failedRuns": 3
+      },
+      "incremental": {
+        "runValuesUs": [
+          2615,
+          2561,
+          2546
+        ],
+        "medianOfRunStatisticsUs": 2561,
+        "minUs": 2546,
+        "maxUs": 2615,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2582,
+          2480,
+          2559
+        ],
+        "medianOfRunStatisticsUs": 2559,
+        "minUs": 2480,
+        "maxUs": 2582,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 16.043307086614178
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_middle",
+      "statistic": "median",
+      "limitUs": 2648.4,
+      "before": {
+        "runValuesUs": [
+          2689.0,
+          2779.0,
+          2796.5,
+          2790.0,
+          2803.0
+        ],
+        "medianOfRunStatisticsUs": 2790.0,
+        "minUs": 2689.0,
+        "maxUs": 2803.0,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2659.0,
+          2702.0,
+          2683.0
+        ],
+        "medianOfRunStatisticsUs": 2683.0,
+        "minUs": 2659.0,
+        "maxUs": 2702.0,
+        "failedRuns": 3
+      },
+      "incremental": {
+        "runValuesUs": [
+          2234.5,
+          2271.5,
+          2209.0
+        ],
+        "medianOfRunStatisticsUs": 2234.5,
+        "minUs": 2209.0,
+        "maxUs": 2271.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2267.5,
+          2269.0,
+          2160.5
+        ],
+        "medianOfRunStatisticsUs": 2267.5,
+        "minUs": 2160.5,
+        "maxUs": 2269.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 18.727598566308245
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_middle",
+      "statistic": "p95",
+      "limitUs": 3021.6,
+      "before": {
+        "runValuesUs": [
+          2970,
+          3074,
+          3123,
+          3196,
+          3283
+        ],
+        "medianOfRunStatisticsUs": 3123,
+        "minUs": 2970,
+        "maxUs": 3283,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          3058,
+          3025,
+          2957
+        ],
+        "medianOfRunStatisticsUs": 3025,
+        "minUs": 2957,
+        "maxUs": 3058,
+        "failedRuns": 2
+      },
+      "incremental": {
+        "runValuesUs": [
+          2542,
+          3263,
+          2358
+        ],
+        "medianOfRunStatisticsUs": 2542,
+        "minUs": 2358,
+        "maxUs": 3263,
+        "failedRuns": 1
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2391,
+          2488,
+          2661
+        ],
+        "medianOfRunStatisticsUs": 2488,
+        "minUs": 2391,
+        "maxUs": 2661,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 20.33301312840218
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_end",
+      "statistic": "median",
+      "limitUs": 2574.6,
+      "before": {
+        "runValuesUs": [
+          2559.5,
+          2633.0,
+          2657.0,
+          2658.5,
+          2695.0
+        ],
+        "medianOfRunStatisticsUs": 2657.0,
+        "minUs": 2559.5,
+        "maxUs": 2695.0,
+        "failedRuns": 4
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2542.0,
+          2556.5,
+          2545.5
+        ],
+        "medianOfRunStatisticsUs": 2545.5,
+        "minUs": 2542.0,
+        "maxUs": 2556.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          2148.5,
+          2150.0,
+          2093.5
+        ],
+        "medianOfRunStatisticsUs": 2148.5,
+        "minUs": 2093.5,
+        "maxUs": 2150.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2188.0,
+          2121.0,
+          2039.0
+        ],
+        "medianOfRunStatisticsUs": 2121.0,
+        "minUs": 2039.0,
+        "maxUs": 2188.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 20.173127587504702
+    },
+    {
+      "benchmark": "long_prose",
+      "operation": "edit_end",
+      "statistic": "p95",
+      "limitUs": 2737.2,
+      "before": {
+        "runValuesUs": [
+          2769,
+          2954,
+          2828,
+          2953,
+          2889
+        ],
+        "medianOfRunStatisticsUs": 2889,
+        "minUs": 2769,
+        "maxUs": 2954,
+        "failedRuns": 5
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          2863,
+          2806,
+          2848
+        ],
+        "medianOfRunStatisticsUs": 2848,
+        "minUs": 2806,
+        "maxUs": 2863,
+        "failedRuns": 3
+      },
+      "incremental": {
+        "runValuesUs": [
+          2374,
+          2400,
+          2353
+        ],
+        "medianOfRunStatisticsUs": 2374,
+        "minUs": 2353,
+        "maxUs": 2400,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          2433,
+          2246,
+          2464
+        ],
+        "medianOfRunStatisticsUs": 2433,
+        "minUs": 2246,
+        "maxUs": 2464,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 15.7840083073728
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "initial",
+      "statistic": "median",
+      "limitUs": 47000.4,
+      "before": {
+        "runValuesUs": [
+          34265.5,
+          33939.0,
+          34511.5,
+          34599.0,
+          34586.5
+        ],
+        "medianOfRunStatisticsUs": 34511.5,
+        "minUs": 33939.0,
+        "maxUs": 34599.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          33706.0,
+          33826.5,
+          34679.0
+        ],
+        "medianOfRunStatisticsUs": 33826.5,
+        "minUs": 33706.0,
+        "maxUs": 34679.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          34778.0,
+          34306.0,
+          34542.0
+        ],
+        "medianOfRunStatisticsUs": 34542.0,
+        "minUs": 34306.0,
+        "maxUs": 34778.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          34522.0,
+          34158.0,
+          34965.0
+        ],
+        "medianOfRunStatisticsUs": 34522.0,
+        "minUs": 34158.0,
+        "maxUs": 34965.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.03042464106166598
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "initial",
+      "statistic": "p95",
+      "limitUs": 74006.4,
+      "before": {
+        "runValuesUs": [
+          36993,
+          37194,
+          36583,
+          36244,
+          37251
+        ],
+        "medianOfRunStatisticsUs": 36993,
+        "minUs": 36244,
+        "maxUs": 37251,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          35953,
+          36356,
+          35942
+        ],
+        "medianOfRunStatisticsUs": 35953,
+        "minUs": 35942,
+        "maxUs": 36356,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          36567,
+          36493,
+          36178
+        ],
+        "medianOfRunStatisticsUs": 36493,
+        "minUs": 36178,
+        "maxUs": 36567,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          36019,
+          37333,
+          36436
+        ],
+        "medianOfRunStatisticsUs": 36436,
+        "minUs": 36019,
+        "maxUs": 37333,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 1.5056902657259452
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "resize",
+      "statistic": "median",
+      "limitUs": 12342.6,
+      "before": {
+        "runValuesUs": [
+          8957.5,
+          8842.0,
+          9184.0,
+          9000.0,
+          9187.0
+        ],
+        "medianOfRunStatisticsUs": 9000.0,
+        "minUs": 8842.0,
+        "maxUs": 9187.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8496.5,
+          8778.5,
+          8990.5
+        ],
+        "medianOfRunStatisticsUs": 8778.5,
+        "minUs": 8496.5,
+        "maxUs": 8990.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8751.5,
+          8852.0,
+          8874.0
+        ],
+        "medianOfRunStatisticsUs": 8852.0,
+        "minUs": 8751.5,
+        "maxUs": 8874.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8825.5,
+          8796.5,
+          8911.0
+        ],
+        "medianOfRunStatisticsUs": 8825.5,
+        "minUs": 8796.5,
+        "maxUs": 8911.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 1.93888888888889
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "resize",
+      "statistic": "p95",
+      "limitUs": 24313.2,
+      "before": {
+        "runValuesUs": [
+          9980,
+          9674,
+          9987,
+          9760,
+          9970
+        ],
+        "medianOfRunStatisticsUs": 9970,
+        "minUs": 9674,
+        "maxUs": 9987,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          9462,
+          10340,
+          10636
+        ],
+        "medianOfRunStatisticsUs": 10340,
+        "minUs": 9462,
+        "maxUs": 10636,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          9162,
+          9549,
+          9336
+        ],
+        "medianOfRunStatisticsUs": 9336,
+        "minUs": 9162,
+        "maxUs": 9549,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          9444,
+          9633,
+          9616
+        ],
+        "medianOfRunStatisticsUs": 9616,
+        "minUs": 9444,
+        "maxUs": 9633,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 3.550651955867601
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_beginning",
+      "statistic": "median",
+      "limitUs": 12675.0,
+      "before": {
+        "runValuesUs": [
+          8557.5,
+          8538.0,
+          8667.5,
+          8644.0,
+          8758.0
+        ],
+        "medianOfRunStatisticsUs": 8644.0,
+        "minUs": 8538.0,
+        "maxUs": 8758.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8187.5,
+          8239.5,
+          8400.5
+        ],
+        "medianOfRunStatisticsUs": 8239.5,
+        "minUs": 8187.5,
+        "maxUs": 8400.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8396.0,
+          8417.5,
+          8513.0
+        ],
+        "medianOfRunStatisticsUs": 8417.5,
+        "minUs": 8396.0,
+        "maxUs": 8513.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8473.5,
+          8492.5,
+          8537.5
+        ],
+        "medianOfRunStatisticsUs": 8492.5,
+        "minUs": 8473.5,
+        "maxUs": 8537.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 1.752660805182782
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_beginning",
+      "statistic": "p95",
+      "limitUs": 18714.0,
+      "before": {
+        "runValuesUs": [
+          10194,
+          9787,
+          9561,
+          9776,
+          10322
+        ],
+        "medianOfRunStatisticsUs": 9787,
+        "minUs": 9561,
+        "maxUs": 10322,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8997,
+          9779,
+          10166
+        ],
+        "medianOfRunStatisticsUs": 9779,
+        "minUs": 8997,
+        "maxUs": 10166,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8731,
+          9469,
+          9265
+        ],
+        "medianOfRunStatisticsUs": 9265,
+        "minUs": 8731,
+        "maxUs": 9469,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          9166,
+          8995,
+          9213
+        ],
+        "medianOfRunStatisticsUs": 9166,
+        "minUs": 8995,
+        "maxUs": 9213,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 6.345151731889242
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_middle",
+      "statistic": "median",
+      "limitUs": 13077.0,
+      "before": {
+        "runValuesUs": [
+          8515.0,
+          8451.0,
+          8751.0,
+          8635.0,
+          8723.5
+        ],
+        "medianOfRunStatisticsUs": 8635.0,
+        "minUs": 8451.0,
+        "maxUs": 8751.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8311.5,
+          8308.0,
+          8462.5
+        ],
+        "medianOfRunStatisticsUs": 8311.5,
+        "minUs": 8308.0,
+        "maxUs": 8462.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8399.0,
+          8524.0,
+          8433.0
+        ],
+        "medianOfRunStatisticsUs": 8433.0,
+        "minUs": 8399.0,
+        "maxUs": 8524.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8433.0,
+          8570.5,
+          8630.0
+        ],
+        "medianOfRunStatisticsUs": 8570.5,
+        "minUs": 8433.0,
+        "maxUs": 8630.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 0.7469600463231085
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_middle",
+      "statistic": "p95",
+      "limitUs": 19287.6,
+      "before": {
+        "runValuesUs": [
+          10257,
+          9019,
+          9950,
+          9416,
+          10082
+        ],
+        "medianOfRunStatisticsUs": 9950,
+        "minUs": 9019,
+        "maxUs": 10257,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8842,
+          10178,
+          9990
+        ],
+        "medianOfRunStatisticsUs": 9990,
+        "minUs": 8842,
+        "maxUs": 10178,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          9130,
+          9029,
+          9145
+        ],
+        "medianOfRunStatisticsUs": 9130,
+        "minUs": 9029,
+        "maxUs": 9145,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8884,
+          9084,
+          9239
+        ],
+        "medianOfRunStatisticsUs": 9084,
+        "minUs": 8884,
+        "maxUs": 9239,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 8.703517587939702
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_end",
+      "statistic": "median",
+      "limitUs": 12949.199999999999,
+      "before": {
+        "runValuesUs": [
+          8556.5,
+          8482.5,
+          8702.5,
+          8568.0,
+          8748.5
+        ],
+        "medianOfRunStatisticsUs": 8568.0,
+        "minUs": 8482.5,
+        "maxUs": 8748.5,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8297.0,
+          8354.5,
+          8299.0
+        ],
+        "medianOfRunStatisticsUs": 8299.0,
+        "minUs": 8297.0,
+        "maxUs": 8354.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8415.5,
+          8383.5,
+          8525.0
+        ],
+        "medianOfRunStatisticsUs": 8415.5,
+        "minUs": 8383.5,
+        "maxUs": 8525.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8529.0,
+          8423.0,
+          8551.5
+        ],
+        "medianOfRunStatisticsUs": 8529.0,
+        "minUs": 8423.0,
+        "maxUs": 8551.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 0.45518207282913004
+    },
+    {
+      "benchmark": "unique_prose",
+      "operation": "edit_end",
+      "statistic": "p95",
+      "limitUs": 16830.0,
+      "before": {
+        "runValuesUs": [
+          9676,
+          9015,
+          9724,
+          8998,
+          9867
+        ],
+        "medianOfRunStatisticsUs": 9676,
+        "minUs": 8998,
+        "maxUs": 9867,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          9317,
+          9720,
+          10106
+        ],
+        "medianOfRunStatisticsUs": 9720,
+        "minUs": 9317,
+        "maxUs": 10106,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          9039,
+          8994,
+          9488
+        ],
+        "medianOfRunStatisticsUs": 9039,
+        "minUs": 8994,
+        "maxUs": 9488,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          9126,
+          8893,
+          9476
+        ],
+        "medianOfRunStatisticsUs": 9126,
+        "minUs": 8893,
+        "maxUs": 9476,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 5.684167011161634
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "initial",
+      "statistic": "median",
+      "limitUs": 51908.4,
+      "before": {
+        "runValuesUs": [
+          34505.5,
+          35027.0,
+          35311.0,
+          35136.0,
+          35380.0
+        ],
+        "medianOfRunStatisticsUs": 35136.0,
+        "minUs": 34505.5,
+        "maxUs": 35380.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          34689.0,
+          34842.0,
+          34800.5
+        ],
+        "medianOfRunStatisticsUs": 34800.5,
+        "minUs": 34689.0,
+        "maxUs": 34842.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          35082.0,
+          35304.5,
+          35076.0
+        ],
+        "medianOfRunStatisticsUs": 35082.0,
+        "minUs": 35076.0,
+        "maxUs": 35304.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          35337.5,
+          35251.0,
+          35464.0
+        ],
+        "medianOfRunStatisticsUs": 35337.5,
+        "minUs": 35251.0,
+        "maxUs": 35464.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.5734858834244072
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "initial",
+      "statistic": "p95",
+      "limitUs": 73575.59999999999,
+      "before": {
+        "runValuesUs": [
+          36175,
+          36890,
+          36558,
+          36399,
+          36339
+        ],
+        "medianOfRunStatisticsUs": 36399,
+        "minUs": 36175,
+        "maxUs": 36890,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          36308,
+          36625,
+          35826
+        ],
+        "medianOfRunStatisticsUs": 36308,
+        "minUs": 35826,
+        "maxUs": 36625,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          36454,
+          37723,
+          36882
+        ],
+        "medianOfRunStatisticsUs": 36882,
+        "minUs": 36454,
+        "maxUs": 37723,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          36996,
+          37806,
+          36798
+        ],
+        "medianOfRunStatisticsUs": 36996,
+        "minUs": 36798,
+        "maxUs": 37806,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -1.6401549493118006
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "resize",
+      "statistic": "median",
+      "limitUs": 15466.199999999999,
+      "before": {
+        "runValuesUs": [
+          7908.0,
+          7909.0,
+          8114.5,
+          7936.0,
+          7949.5
+        ],
+        "medianOfRunStatisticsUs": 7936.0,
+        "minUs": 7908.0,
+        "maxUs": 8114.5,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          7739.5,
+          7851.0,
+          7902.5
+        ],
+        "medianOfRunStatisticsUs": 7851.0,
+        "minUs": 7739.5,
+        "maxUs": 7902.5,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          7933.5,
+          8004.0,
+          7959.5
+        ],
+        "medianOfRunStatisticsUs": 7959.5,
+        "minUs": 7933.5,
+        "maxUs": 8004.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8127.0,
+          8086.5,
+          8216.0
+        ],
+        "medianOfRunStatisticsUs": 8127.0,
+        "minUs": 8086.5,
+        "maxUs": 8216.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -2.406754032258074
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "resize",
+      "statistic": "p95",
+      "limitUs": 24358.8,
+      "before": {
+        "runValuesUs": [
+          8635,
+          8362,
+          8513,
+          8238,
+          8713
+        ],
+        "medianOfRunStatisticsUs": 8513,
+        "minUs": 8238,
+        "maxUs": 8713,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8234,
+          8532,
+          8292
+        ],
+        "medianOfRunStatisticsUs": 8292,
+        "minUs": 8234,
+        "maxUs": 8532,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8325,
+          8419,
+          8464
+        ],
+        "medianOfRunStatisticsUs": 8419,
+        "minUs": 8325,
+        "maxUs": 8464,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8588,
+          8567,
+          8724
+        ],
+        "medianOfRunStatisticsUs": 8588,
+        "minUs": 8567,
+        "maxUs": 8724,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.8810055209679257
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_beginning",
+      "statistic": "median",
+      "limitUs": 14507.4,
+      "before": {
+        "runValuesUs": [
+          8056.5,
+          8076.0,
+          8026.5,
+          8115.0,
+          8045.0
+        ],
+        "medianOfRunStatisticsUs": 8056.5,
+        "minUs": 8026.5,
+        "maxUs": 8115.0,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8068.0,
+          8032.5,
+          7925.5
+        ],
+        "medianOfRunStatisticsUs": 8032.5,
+        "minUs": 7925.5,
+        "maxUs": 8068.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          7935.0,
+          8011.0,
+          8140.0
+        ],
+        "medianOfRunStatisticsUs": 8011.0,
+        "minUs": 7935.0,
+        "maxUs": 8140.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8057.5,
+          8093.5,
+          8112.0
+        ],
+        "medianOfRunStatisticsUs": 8093.5,
+        "minUs": 8057.5,
+        "maxUs": 8112.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.4592565009619465
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_beginning",
+      "statistic": "p95",
+      "limitUs": 27244.8,
+      "before": {
+        "runValuesUs": [
+          8538,
+          8767,
+          8666,
+          8387,
+          8400
+        ],
+        "medianOfRunStatisticsUs": 8538,
+        "minUs": 8387,
+        "maxUs": 8767,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8427,
+          8520,
+          8213
+        ],
+        "medianOfRunStatisticsUs": 8427,
+        "minUs": 8213,
+        "maxUs": 8520,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          8336,
+          8432,
+          8526
+        ],
+        "medianOfRunStatisticsUs": 8432,
+        "minUs": 8336,
+        "maxUs": 8526,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          8342,
+          8801,
+          8500
+        ],
+        "medianOfRunStatisticsUs": 8500,
+        "minUs": 8342,
+        "maxUs": 8801,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 0.4450691028343834
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_middle",
+      "statistic": "median",
+      "limitUs": 14138.4,
+      "before": {
+        "runValuesUs": [
+          10298.5,
+          10762.5,
+          9588.5,
+          10622.5,
+          10648.0
+        ],
+        "medianOfRunStatisticsUs": 10622.5,
+        "minUs": 9588.5,
+        "maxUs": 10762.5,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          10792.0,
+          10725.0,
+          9462.0
+        ],
+        "medianOfRunStatisticsUs": 10725.0,
+        "minUs": 9462.0,
+        "maxUs": 10792.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          9616.0,
+          9499.0,
+          10756.0
+        ],
+        "medianOfRunStatisticsUs": 9616.0,
+        "minUs": 9499.0,
+        "maxUs": 10756.0,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          10496.0,
+          10915.0,
+          10552.5
+        ],
+        "medianOfRunStatisticsUs": 10552.5,
+        "minUs": 10496.0,
+        "maxUs": 10915.0,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 0.658978583196046
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_middle",
+      "statistic": "p95",
+      "limitUs": 40855.2,
+      "before": {
+        "runValuesUs": [
+          11054,
+          11345,
+          10193,
+          11213,
+          12267
+        ],
+        "medianOfRunStatisticsUs": 11213,
+        "minUs": 10193,
+        "maxUs": 12267,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          12573,
+          11236,
+          10924
+        ],
+        "medianOfRunStatisticsUs": 11236,
+        "minUs": 10924,
+        "maxUs": 12573,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          10767,
+          10333,
+          11545
+        ],
+        "medianOfRunStatisticsUs": 10767,
+        "minUs": 10333,
+        "maxUs": 11545,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          11180,
+          11247,
+          11648
+        ],
+        "medianOfRunStatisticsUs": 11247,
+        "minUs": 11180,
+        "maxUs": 11648,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -0.3032194773923136
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_end",
+      "statistic": "median",
+      "limitUs": 14461.199999999999,
+      "before": {
+        "runValuesUs": [
+          10066.5,
+          9017.5,
+          10226.5,
+          9092.5,
+          9046.5
+        ],
+        "medianOfRunStatisticsUs": 9092.5,
+        "minUs": 9017.5,
+        "maxUs": 10226.5,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          8949.0,
+          8927.0,
+          10100.0
+        ],
+        "medianOfRunStatisticsUs": 8949.0,
+        "minUs": 8927.0,
+        "maxUs": 10100.0,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          9982.0,
+          10109.5,
+          8885.5
+        ],
+        "medianOfRunStatisticsUs": 9982.0,
+        "minUs": 8885.5,
+        "maxUs": 10109.5,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          9669.5,
+          9007.5,
+          9867.5
+        ],
+        "medianOfRunStatisticsUs": 9669.5,
+        "minUs": 9007.5,
+        "maxUs": 9867.5,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": -6.345889469342869
+    },
+    {
+      "benchmark": "decorated_code",
+      "operation": "edit_end",
+      "statistic": "p95",
+      "limitUs": 22225.2,
+      "before": {
+        "runValuesUs": [
+          10614,
+          9863,
+          11084,
+          10498,
+          10406
+        ],
+        "medianOfRunStatisticsUs": 10498,
+        "minUs": 9863,
+        "maxUs": 11084,
+        "failedRuns": 0
+      },
+      "cache-keys": {
+        "runValuesUs": [
+          9402,
+          9567,
+          11499
+        ],
+        "medianOfRunStatisticsUs": 9567,
+        "minUs": 9402,
+        "maxUs": 11499,
+        "failedRuns": 0
+      },
+      "incremental": {
+        "runValuesUs": [
+          12047,
+          10765,
+          9557
+        ],
+        "medianOfRunStatisticsUs": 10765,
+        "minUs": 9557,
+        "maxUs": 12047,
+        "failedRuns": 0
+      },
+      "long-model-reuse": {
+        "runValuesUs": [
+          10377,
+          9572,
+          10546
+        ],
+        "medianOfRunStatisticsUs": 10377,
+        "minUs": 9572,
+        "maxUs": 10546,
+        "failedRuns": 0
+      },
+      "reductionFromBeforePercent": 1.1526004953324454
+    }
+  ]
+}

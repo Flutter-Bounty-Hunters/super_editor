@@ -110,7 +110,7 @@ void main() {
           home: SingleChildScrollView(
               child: SizedBox(
                   width: 180,
-                  child: FlowParagraph(
+                  child: ReferenceFlowParagraph(
                       controller: controller,
                       style: _style,
                       children: [
@@ -121,8 +121,8 @@ void main() {
                         ],
                       ])))));
       expect(tester.takeException(), isNull);
-      return tester
-          .renderObject<RenderFlowParagraph>(find.byType(FlowParagraph));
+      return tester.renderObject<RenderFlowParagraph>(
+          find.byType(ReferenceFlowParagraph));
     }
 
     final render = await show(false);
@@ -289,7 +289,7 @@ void main() {
               alignment: Alignment.topLeft,
               child: SizedBox(
                   width: 180,
-                  child: FlowParagraph(
+                  child: ReferenceFlowParagraph(
                       controller: controller,
                       style: _style,
                       children: [
@@ -299,8 +299,8 @@ void main() {
                             style: _style)
                       ])))));
       expect(tester.takeException(), isNull);
-      return tester
-          .renderObject<RenderFlowParagraph>(find.byType(FlowParagraph));
+      return tester.renderObject<RenderFlowParagraph>(
+          find.byType(ReferenceFlowParagraph));
     }
 
     final render = await show(0);

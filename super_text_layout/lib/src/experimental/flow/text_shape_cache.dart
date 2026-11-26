@@ -1,17 +1,47 @@
 part of 'flow.dart';
 
 /// A glyph resource has no participant, range, origin, or decoration ownership.
-/// All current painter inputs except the span are fixed by this factory. Sharing
-/// stays within one synchronous layout, so font changes cannot leave stale data.
-class _TextShape {
-  _TextShape(this.painter, {this.onDispose});
+/// All painter inputs except the span are fixed. Accepted glyphs may be retained
+/// across widths; font changes clear the cache without invalidating snapshots.
+class _GlyphResource {
+  _GlyphResource(this.painter);
   final TextPainter painter;
-  final void Function(_TextShape)? onDispose;
   int _references = 1;
   late final metrics = painter.computeLineMetrics();
+  void retain() {
+    assert(_references > 0);
+    _references++;
+  }
+
+  void release() {
+    assert(_references > 0);
+    if (--_references == 0) painter.dispose();
+  }
+}
+
+class _TextShape {
+  _TextShape(TextPainter painter, {this.onDispose, this.onUse})
+      : _resource = _GlyphResource(painter);
+  _TextShape.retained(this._resource, {this.onDispose}) : onUse = null {
+    _resource.retain();
+  }
+  final _GlyphResource _resource;
+  TextPainter get painter => _resource.painter;
+  final void Function(_TextShape)? onDispose;
+  final void Function(_TextShape)? onUse;
+  bool _used = false;
+  int _references = 1;
+  List<ui.LineMetrics> get metrics {
+    if (!_used) {
+      _used = true;
+      onUse?.call(this);
+    }
+    return _resource.metrics;
+  }
 
   static _TextShape build(InlineSpan span,
-      {void Function(_TextShape)? onDispose}) {
+      {void Function(_TextShape)? onDispose,
+      void Function(_TextShape)? onUse}) {
     final painter =
         TextPainter(text: span, textDirection: TextDirection.ltr, maxLines: 1);
     try {
@@ -20,7 +50,7 @@ class _TextShape {
       painter.dispose();
       rethrow;
     }
-    return _TextShape(painter, onDispose: onDispose);
+    return _TextShape(painter, onDispose: onDispose, onUse: onUse);
   }
 
   void retain() {
@@ -31,7 +61,7 @@ class _TextShape {
   void release() {
     assert(_references > 0);
     if (--_references == 0) {
-      painter.dispose();
+      _resource.release();
       onDispose?.call(this);
     }
   }
@@ -39,25 +69,74 @@ class _TextShape {
   void abort() {
     assert(_references > 0);
     _references = 0;
-    painter.dispose();
+    _resource.release();
     onDispose?.call(this);
   }
 }
 
+/// Only accepted chunks retain glyphs. Width-rejected proposals retain scalar
+/// measurements instead. Snapshot handles and the cache own independent leases.
+class _RetainedGlyphs {
+  final _styles = _TextStyleKeys();
+  final _entries = <_MeasuredSpanKey, ({_GlyphResource resource, int units})>{};
+  int _units = 0;
+  int get length => _entries.length;
+  int get units => _units;
+  _MeasuredSpanKey? key(InlineSpan span) =>
+      _MeasuredSpanKey.from(span, _styles);
+  _GlyphResource? lookup(_MeasuredSpanKey key) {
+    final entry = _entries.remove(key);
+    if (entry == null) return null;
+    _entries[key] = entry;
+    return entry.resource;
+  }
+
+  void remember(_MeasuredSpanKey key, int units, _GlyphResource resource) {
+    units = math.max(1, units);
+    if (units > 65536 || _entries.containsKey(key)) return;
+    while (_entries.isNotEmpty &&
+        (_entries.length >= 128 || _units + units > 65536)) {
+      final old = _entries.remove(_entries.keys.first)!;
+      _units -= old.units;
+      old.resource.release();
+    }
+    resource.retain();
+    _entries[key] = (resource: resource, units: units);
+    _units += units;
+  }
+
+  void clear() {
+    for (final entry in _entries.values) {
+      entry.resource.release();
+    }
+    _entries.clear();
+    _styles.clear();
+    _units = 0;
+  }
+}
+
 class _TextShapeCache {
-  final _entries = <InlineSpan, ({_TextShape shape, int weight})>{};
+  _TextShapeCache({this.retainedWidths, this.breakHints, this.retainedGlyphs});
+  // Width-independent, owner-free measurements can outlive this layout's
+  // glyph resources. Only accepted ranges need new paint/caret artifacts.
+  final _TextWidthCache? retainedWidths;
+  final _RetainedBreakHints? breakHints;
+  final _RetainedGlyphs? retainedGlyphs;
+  final _entries = <Object, ({_TextShape shape, int weight})>{};
   final _active = <_TextShape>{};
   int _units = 0;
   bool _closed = false;
   int debugBuilds = 0, debugHits = 0, debugPeakEntries = 0;
 
-  _TextShape acquire(InlineSpan span, int units, {bool allowCache = true}) {
+  _TextShape acquire(InlineSpan span, int units,
+      {bool allowCache = true, Object? cacheKey}) {
     assert(!_closed);
     final shareable = allowCache && _canShare(span);
+    final key = cacheKey ?? span;
     if (shareable) {
-      final cached = _entries.remove(span);
+      final cached = _entries.remove(key);
       if (cached != null) {
-        _entries[span] = cached;
+        _entries[key] = cached;
         cached.shape.retain();
         assert(() {
           debugHits++;
@@ -66,10 +145,24 @@ class _TextShapeCache {
         return cached.shape;
       }
     }
-    final shape = _TextShape.build(span, onDispose: _active.remove);
+    final retainedKey = retainedGlyphs?.key(span);
+    final resource =
+        retainedKey == null ? null : retainedGlyphs!.lookup(retainedKey);
+    final shape = resource == null
+        ? _TextShape.build(retainedKey?.toSpan() ?? span,
+            onDispose: _active.remove,
+            onUse: retainedKey == null
+                ? null
+                : (shape) => retainedGlyphs!
+                    .remember(retainedKey, units, shape._resource))
+        : _TextShape.retained(resource, onDispose: _active.remove);
     _active.add(shape);
     assert(() {
-      debugBuilds++;
+      if (resource == null) {
+        debugBuilds++;
+      } else {
+        debugHits++;
+      }
       return true;
     }());
     final weight = math.max(1, units);
@@ -82,7 +175,7 @@ class _TextShapeCache {
       _units -= evicted.weight;
       evicted.shape.release(); // Committed users retain their own leases.
     }
-    _entries[span] = (shape: shape, weight: weight);
+    _entries[key] = (shape: shape, weight: weight);
     _units += weight;
     assert(() {
       debugPeakEntries = math.max(debugPeakEntries, _entries.length);

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="shortcut icon" href="https://leanprover-community.github.io/archive/assets/img/lean.ico">
+
+  <title>Zulip Chat Archive</title>
+  <meta name="description" content="The homepage for the mathlib library for the Lean theorem prover. Contains an archive of the Zulip chat for discussions about Lean and mathlib.
+">
+
+  <!-- todo: include this into main.css -->
+
+  <link rel="stylesheet" href="https://leanprover-community.github.io/archive/css/main.css">
+  <link rel="canonical" href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html">
+  <link rel="alternate" type="application/rss+xml" title="leanprover-community / mathlib" href="https://leanprover-community.github.io/archive/feed.xml">
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        extensions: ["tex2jax.js","mml2jax.js","MathMenu.js","MathZoom.js","AssistiveMML.js", "a11y/accessibility-menu.js"],
+      jax: ["input/TeX","input/MathML","input/AsciiMath","output/CommonHTML"],
+      tex2jax: {
+        inlineMath: [ ['$$','$$'] ],
+        processEscapes: true
+      },
+      TeX: {
+        extensions: ["AMSmath.js","AMSsymbols.js","noErrors.js","noUndefined.js"]
+      }
+    });
+  </script>
+  <script type="text/javascript" async
+    src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js">
+  </script>
+</head>
+
+  <body>
+    <div class="page-content">
+      <div class="container">
+        <div class="three columns">
+          <header class="site-header">
+
+  <h2 class="logo"><a href="https://leanprover-community.github.io/">leanprover-community / mathlib</a></h2>
+
+  <div class="nav">
+
+    <label for="menu-toggle" class="menu-icon">
+        <!--div data-icon="ei-navicon"></div-->
+        <svg viewBox="0 0 18 15">
+          <path fill="#424242" d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.031C17.335,0,18,0.665,18,1.484L18,1.484z"/>
+          <path fill="#424242" d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484 h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z"/>
+          <path fill="#424242" d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z"/>
+        </svg>
+    </label>
+    <input type="checkbox" id="menu-toggle">
+
+    <div class="site-nav">
+      <nav>
+        <ul class="page-link">
+          <li><a href="https://leanprover-community.github.io/">Home</a></li>
+          <li><a href="https://leanprover-community.github.io/archive">Zulip archive</a></li>
+          <li><a href="https://leanprover-community.github.io/mathlib_docs">API documentation</a></li>
+          <li><a href="https://leanprover-community.github.io/lean-web-editor">Lean web editor</a></li>
+          <li><a href="https://leanprover-community.github.io/links">Links</a></li>
+        </ul>
+      </nav>
+    </div>
+
+  </div>
+</header>
+
+        </div>
+
+        <div class="nine columns" style="z-index:100;">
+          <div class="wrapper">
+            <article class="post">
+
+  <header class="post-header">
+    <a href="https://leanprover-community.github.io/archive"><h1 class="post-title">Zulip Chat Archive</h1></a>
+  </header>
+
+  <div class="article-content">
+    <h2>Stream: <a href="https://leanprover-community.github.io/archive/stream/113488-general/index.html">general</a></h2>
+<h3>Topic: <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html">Tactics are now available in the API docs</a></h3>
+
+<hr>
+
+<base href="https://leanprover.zulipchat.com">
+
+<head><link href="/style.css" rel="stylesheet"></head>
+
+
+
+<a name="571630293"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571630293" class="zl"></a> Anne Baanen <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571630293">(Feb 03 2026 at 11:02)</a>:</h4>
+<p>I'm happy to announce that doc-gen4 now also shows tactic documentation! This means if you go to <a href="https://leanprover-community.github.io/mathlib4_docs/tactics.html">the tactics page in the Mathlib API docs</a>, you will see a list of all the tactics available when you write <code>import Mathlib</code>. For other projects, this page will be generated after you update your doc-gen4 version to the latest commit on the <code>main</code> branch (for users of <code>docgen-action</code>, this happens automatically when you upgrade to the next Lean version).</p>
+
+
+
+<a name="571641991"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571641991" class="zl"></a> Kevin Buzzard <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571641991">(Feb 03 2026 at 12:01)</a>:</h4>
+<p>I went to <a href="https://leanprover-community.github.io/mathlib4_docs/tactics.html">https://leanprover-community.github.io/mathlib4_docs/tactics.html</a>, found <code>abel</code>, and it says "<code>[abel](https://leanprover-community.github.io/Mathlib/Tactic/Abel.html#Mathlib.Tactic.Abel.abel)</code> and its variants work as both tactics and conv tactics." but the link on abel doesn't work. I tried several other links and they didn't seem to work either.</p>
+
+
+
+<a name="571645008"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571645008" class="zl"></a> Henrik Böving <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571645008">(Feb 03 2026 at 12:16)</a>:</h4>
+<p>I think it's because <a href="https://github.com/leanprover/doc-gen4/blob/b2a9fb785e848da488a85989c40512b01fb691c3/DocGen4/Output.lean#L123">https://github.com/leanprover/doc-gen4/blob/b2a9fb785e848da488a85989c40512b01fb691c3/DocGen4/Output.lean#L123</a> needs to be run in a different configuration than the module itself because the link will be served from a different base URL.</p>
+
+
+
+<a name="571668030"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571668030" class="zl"></a> Anne Baanen <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571668030">(Feb 03 2026 at 13:55)</a>:</h4>
+<p>You're right, the issue is that the <code>baseConfig</code> is replaced to generate module docs but it's not correct for other pages. I'll make a PR fixing this in a moment.</p>
+
+
+
+<a name="571680908"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571680908" class="zl"></a> Anne Baanen <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571680908">(Feb 03 2026 at 14:45)</a>:</h4>
+<p>Fixed in <a href="https://github.com/leanprover/doc-gen4/pull/355">doc-gen4#355</a> (tested to produce the right links on my machine).</p>
+
+
+
+<a name="571706071"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571706071" class="zl"></a> Violeta Hernández <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571706071">(Feb 03 2026 at 16:21)</a>:</h4>
+<p>The formatting seems a bit wonky to me? It'd be nice if each tactic appeared in its own block, like theorems do. Of course, this is a really minor remark, I'm glad we finally have this functionality!</p>
+
+
+
+<a name="571710859"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571710859" class="zl"></a> Jovan Gerbscheid <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571710859">(Feb 03 2026 at 16:41)</a>:</h4>
+<p>I see there is also a "foundational types" section, mentioning <code>Sort u</code>, <code>Type u</code>, <code>Prop</code>, and Pi types. I think that's nice, but maybe it could be expanded to "foundational expressions", so that there can be an item about lambda/<code>fun</code> expressions.</p>
+<p>I also notice that at the bottom of this page it mentions<code>fun α β, α → β</code> (without having explained what <code>fun</code> means), but this should be <code>fun α β ↦ α → β</code>.</p>
+
+
+
+<a name="571712373"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571712373" class="zl"></a> Eric Wieser <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571712373">(Feb 03 2026 at 16:47)</a>:</h4>
+<p>That foundational types page has been there forever</p>
+
+
+
+<a name="571712464"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571712464" class="zl"></a> Eric Wieser <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571712464">(Feb 03 2026 at 16:48)</a>:</h4>
+<p>In particular, the</p>
+<blockquote>
+<p>Note that despite not itself being a function, <code>(→)</code>is available as infix notation for <code>fun α β, α → β</code>.</p>
+</blockquote>
+<p>you refer to is only true in Lean 3</p>
+
+
+
+<a name="571712677"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/571712677" class="zl"></a> Eric Wieser <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#571712677">(Feb 03 2026 at 16:49)</a>:</h4>
+<p>The purpose of those headings was mainly  to collect <code>instance</code>s; though it looks like the <code>Pi</code> heading is failing at that</p>
+
+
+
+<a name="572369490"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/572369490" class="zl"></a> Chris Henson <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#572369490">(Feb 06 2026 at 12:55)</a>:</h4>
+<p><span class="user-mention silent" data-user-id="459227">Violeta Hernández</span> <a href="#narrow/channel/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs/near/571706071">said</a>:</p>
+<blockquote>
+<p>The formatting seems a bit wonky to me? It'd be nice if each tactic appeared in its own block, like theorems do. Of course, this is a really minor remark, I'm glad we finally have this functionality!</p>
+</blockquote>
+<p>I agree, something similar to the existing CSS is easier to read, like this:<br>
+<a href="/user_uploads/3121/oOPaUD80jAN408-FB8cK1hK5/image.png">image.png</a></p>
+<div class="message_inline_image"><a href="/user_uploads/3121/oOPaUD80jAN408-FB8cK1hK5/image.png" title="image.png"><img data-original-content-type="image/png" data-original-dimensions="1061x539" src="/user_uploads/thumbnail/3121/oOPaUD80jAN408-FB8cK1hK5/image.png/840x560.webp"></a></div><p>Here I also hid tags when empty and moved the module link to a single line.</p>
+<p>(and to express the same sentiment as above I think this is wonderful to have, thank you for working on this!)</p>
+
+
+
+<a name="572387140"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/572387140" class="zl"></a> Jakub Nowak <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#572387140">(Feb 06 2026 at 14:13)</a>:</h4>
+<p>Would it be possible to also have a list of conv-mode tactics?</p>
+
+
+
+<a name="575481684"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/575481684" class="zl"></a> Niels Voss <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#575481684">(Feb 24 2026 at 08:39)</a>:</h4>
+<p>I don't see some tactics like <code>abel</code>, <code>aesop</code>, <code>ring</code>, <code>use</code>, or <code>order</code> in this list (though I do see <code>aesop_unfold</code>). Is this intentional?</p>
+
+
+
+<a name="575484042"></a>
+<h4><a href="https://leanprover.zulipchat.com#narrow/stream/113488-general/topic/Tactics%20are%20now%20available%20in%20the%20API%20docs/near/575484042" class="zl"></a> Chris Henson <a href="https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html#575484042">(Feb 24 2026 at 08:53)</a>:</h4>
+<p>They are usually there, the last docs build had an issue that is being resolved in docgen.</p>
+
+
+
+
+
+<hr><p>Last updated: Feb 28 2026 at 14:05 UTC</p>
+  </div>
+
+</article>
+
+          </div>
+        </div>
+      </div>
+      <footer class="site-footer">
+  <div class="container">
+    <div class="footer left column one-half">
+      <section class="small-font">
+        Theme <a href="https://github.com/wild-flame/jekyll-simple"> Simple </a> by <a href="http://wildflame.me">wildflame</a>
+        © 2016 
+        Powered by <a href="https://github.com/jekyll/jekyll">jekyll</a>
+      </section>
+    </div>
+
+    <div class="footer right column one-half">
+      <section class="small-font">
+        
+        
+      </section>
+    </div>
+  </div>
+</footer>
+ 
+    </div>
+  </body>
+</html>

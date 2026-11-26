@@ -59,7 +59,7 @@ void main() {
   testWidgets('single dashboard exposes every case and statistic together',
       (tester) async {
     await show(tester, const Size(1440, 1100));
-    expect(find.textContaining('5 regression failures'), findsOneWidget);
+    expect(find.textContaining('1 regression failure'), findsOneWidget);
     expect(find.byKey(const ValueKey('run-setup-link')), findsNothing);
     expect(find.text('RECORDED SNAPSHOT'), findsNothing);
     final appBar = find.byKey(const ValueKey('dashboard-app-bar'));
@@ -81,7 +81,8 @@ void main() {
     final checks =
         tester.getRect(find.byKey(const ValueKey('regression-checks')));
     final attention = find.ancestor(
-        of: find.text('5 CHECKS NEED ATTENTION'), matching: find.byType(Tag));
+        of: find.text('${data.failures.length} CHECKS NEED ATTENTION'),
+        matching: find.byType(Tag));
     expect(tester.getRect(attention).right, closeTo(checks.right - 23, 1));
 
     expect(
@@ -112,7 +113,10 @@ void main() {
     expect(find.byKey(const ValueKey('benchmark-picker')), findsNothing);
     expect(find.byKey(const ValueKey('stat-p95')), findsNothing);
     expect(find.byKey(const ValueKey('cpu-profile')), findsNothing);
-    expect(find.text('CPU not recorded'), findsNWidgets(20));
+    expect(
+        find.text('CPU not recorded'),
+        findsNWidgets(
+            25 - data.cpuCurrent.where((phase) => phase.samples > 0).length));
     expect(find.text('Apple M4 · arm64'), findsOneWidget);
     await screenshot(tester, 'single-dashboard-overview');
     await tester.ensureVisible(find.byKey(const ValueKey('regression-checks')));
@@ -222,6 +226,12 @@ void main() {
 
   testWidgets('CPU bars partition the capture and show descriptions on hover',
       (tester) async {
+    final documents = readDocuments();
+    documents[4] =
+        jsonDecode(File('test/fixtures/cpu_capture.json').readAsStringSync())
+            as Map<String, dynamic>;
+    data = MetricsData.fromJson(documents);
+    addTearDown(() => data = MetricsData.fromJson(readDocuments()));
     await show(tester, const Size(1440, 1100));
     for (final capture in data.cpuCurrent) {
       final bar = tester.getRect(find.byKey(
@@ -287,7 +297,7 @@ void main() {
         find.textContaining(
             '${25 - data.withinFrame(TimingStatistic.p95, 1000 / 60)} operations'),
         findsOneWidget);
-    expect(find.textContaining('5 regression failures'), findsOneWidget);
+    expect(find.textContaining('1 regression failure'), findsOneWidget);
     expect(find.byKey(const ValueKey('frame-marker-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('frame-marker-2')), findsOneWidget);
     await tester.ensureVisible(
@@ -332,9 +342,8 @@ void main() {
         }
       }
     }
-    // Current p95 tops out at 49.86 ms, so the chart ends at 50 ms. The old
-    // baseline's 61.31 ms must not stretch the current-only scale to 70 ms.
-    for (var frame = 1; frame <= 6; frame++) {
+    // Current timings determine the scale independently of the baseline.
+    for (var frame = 1; frame <= 4; frame++) {
       final finder = find.byKey(ValueKey('frame-marker-$frame'));
       final widget = tester.widget<FrameMarkerLine>(finder);
       final marker = tester.getRect(finder);
@@ -343,12 +352,12 @@ void main() {
       expect(marker.top, lessThanOrEqualTo(firstPlot!.top));
       expect(marker.bottom, greaterThanOrEqualTo(lastPlot!.bottom));
       expect(marker.center.dx - firstPlot.left,
-          closeTo(firstPlot.width * (frame * 1000 / 120) / 50, 1e-6));
+          closeTo(firstPlot.width * (frame * 1000 / 120) / 40, 1e-6));
     }
-    expect(find.byKey(const ValueKey('frame-marker-7')), findsNothing);
+    expect(find.byKey(const ValueKey('frame-marker-5')), findsNothing);
     expect(find.text('16.67 ms'), findsOneWidget);
     expect(find.text('33.33 ms'), findsOneWidget);
-    expect(find.text('50.00 ms'), findsOneWidget);
+    expect(find.text('50.00 ms'), findsNothing);
     final initial = tester
         .getSize(
             find.byKey(const ValueKey('median-bar-decorated_code-initial')))
@@ -360,7 +369,7 @@ void main() {
                     .benchmark('decorated_code')
                     .timings['initial']!
                     .value(TimingStatistic.median) /
-                50,
+                40,
             1e-9));
     expect(find.textContaining('was '), findsNothing);
     expect(find.textContaining('baseline / current'), findsNothing);
@@ -391,13 +400,17 @@ void main() {
     expect(
         valueColor('decorated_code', 'edit_end', 'p95'),
         timingColor(TimingStatistic.p95,
-            milliseconds: 13.514, budget: 1000 / 60));
+            milliseconds: data
+                .benchmark('decorated_code')
+                .timings['edit_end']!
+                .value(TimingStatistic.p95),
+            budget: 1000 / 60));
     await tester.ensureVisible(find.byKey(const ValueKey('fps-picker')));
     await tester.tap(find.byKey(const ValueKey('fps-picker')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('120 FPS').last);
     await tester.pumpAndSettle();
-    for (var frame = 1; frame <= 6; frame++) {
+    for (var frame = 1; frame <= 4; frame++) {
       final marker = find.byKey(ValueKey('frame-marker-$frame'));
       expect(tester.widget<FrameMarkerLine>(marker).major, isTrue);
       expect(tester.getSize(marker).width, 3);
@@ -406,12 +419,16 @@ void main() {
         find.textContaining(
             '${25 - data.withinFrame(TimingStatistic.p95, 1000 / 120)} operations'),
         findsOneWidget);
-    expect(find.textContaining('5 regression failures'), findsOneWidget);
-    expect(valueColor('decorated_code', 'resize', 'median'), Palette.red);
+    expect(find.textContaining('1 regression failure'), findsOneWidget);
+    expect(valueColor('decorated_code', 'resize', 'median'), Palette.amber);
     expect(
         valueColor('demo_buttons', 'resize', 'p95'),
         timingColor(TimingStatistic.p95,
-            milliseconds: 8.054, budget: 1000 / 120));
+            milliseconds: data
+                .benchmark('demo_buttons')
+                .timings['resize']!
+                .value(TimingStatistic.p95),
+            budget: 1000 / 120));
     await screenshot(tester, '120-fps-timings');
     expect(tester.takeException(), isNull);
   });
@@ -488,7 +505,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
           find.byKey(const ValueKey('benchmark-layout-popover')), findsNothing);
-      expect(find.textContaining('5 regression failures'), findsOneWidget);
+      expect(find.textContaining('1 regression failure'), findsOneWidget);
     }
   });
 
@@ -525,7 +542,7 @@ void main() {
     await screenshot(tester, 'mobile-code-popover');
     await tester.tap(find.byKey(const ValueKey('close-layout-preview')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('5 regression failures'), findsOneWidget);
+    expect(find.textContaining('1 regression failure'), findsOneWidget);
   });
 
   testWidgets(

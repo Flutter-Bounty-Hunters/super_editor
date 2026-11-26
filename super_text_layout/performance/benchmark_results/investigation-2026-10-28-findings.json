@@ -1,0 +1,29 @@
+{
+  "scope": "Current implementation investigation, not a timing improvement measurement or historical causal proof.",
+  "boxesHashEvidence": {
+    "selectedLayoutSamples": 375,
+    "inclusiveStackCounts": {
+      "_TextShapeCache.acquire": 161,
+      "_TextShape.build": 82,
+      "TextStyle.hashCode": 75,
+      "TextSpan.hashCode": 60,
+      "InlineSpan.hashCode": 41
+    }
+  },
+  "proseHashEvidence": {
+    "selectedLayoutSamples": 492,
+    "inclusiveStackCounts": {
+      "_TextShapeCache.acquire": 51,
+      "_TextShape.build": 51,
+      "TextStyle.hashCode": 7,
+      "TextSpan.hashCode": 2,
+      "InlineSpan.hashCode": 2
+    }
+  },
+  "boxesCaptureSamplesPerOperation": 30,
+  "proseCaptureSamplesPerOperation": 30,
+  "boxGcCaptureSamplesPerOperation": 10,
+  "samplePeriodUs": 1000,
+  "productionFlowSourceChanged": false,
+  "baselineOrDashboardAssetsChanged": false
+}

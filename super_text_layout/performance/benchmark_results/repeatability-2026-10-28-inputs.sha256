@@ -1,0 +1,15 @@
+f4607535752da36798b33974c79f89258f8568ee81c181961af7f5e7cb4fcb7b  ../lib/src/experimental/flow/compact_text.dart
+928d8f4fbbda39a4b8587daeb95f74ed2f2f09c2cc6319ac1d207936f11a1443  ../lib/src/experimental/flow/flow.dart
+478bab18790242b6330ad88d799e854c9a215de50b76ea7728d45782ecbe76c4  ../lib/src/experimental/flow/geometry.dart
+f02813ab650ea2cf4320a9f8360b2bc848c9874efd6ad8029273abbaafc14418  ../lib/src/experimental/flow/measurement.dart
+e80e951e84b490a5f3171958801e10944d694f83fd53bfd9b509414c5b818bd2  ../lib/src/experimental/flow/paragraph.dart
+7c2a6afc88bb3a299087281a29613bd893d3d6749b2dc3c6c4b58b64d43b9938  ../lib/src/experimental/flow/participants.dart
+aa32229cdd3ace3abf87702adcfa3f5dd4528e3e33f41bafd540a3aca3aeb814  ../lib/src/experimental/flow/text_backend.dart
+993d9a075689fb8e97b29e221c7b10f77ddd0064665e50b62ca8b5d4086a539e  ../lib/src/experimental/flow/text_choice_cache.dart
+d65d503b7204bfe4c1a42f3bd9e37f0cc490affb964a7f0b5db37b4505ef0341  ../lib/src/experimental/flow/text_shape_cache.dart
+a4c32cf65f60b456380184becb8fe272e33d0f9cf596aeacd454042b5a1534a0  ../lib/src/experimental/flow/text_width_cache.dart
+98d337b1f7d357370edf1887b58b47d832a34c3413389738a386ad8fe9e3be61  lib/fixtures/profile_fixture_data.dart
+3f4fee43219dbbb6c11206359fffaf4a626c1ca89cbb08f09383fc7424954db2  lib/fixtures/profile_fixture_widgets.dart
+9c1c51abec8b9f7fa24bfb88ebe80b354cc6da9d4036d6bedeaf495d24933e42  assets/fonts/FiraMono-Regular.ttf
+79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95  assets/fonts/Roboto-Regular.ttf
+1a1e50df7e3a4dbea72eb026548db57e6f191e173ca169630df22698e0ac0d8a  assets/metrics/baseline.json

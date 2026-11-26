@@ -252,10 +252,18 @@ class _TextAnalysisCache {
   }
 }
 
+// Graphic Latin-1, like printable ASCII, has no surrogate pairs, combining
+// marks or bidi formatting controls. Keep discretionary soft hyphens outside
+// the numeric model. Calibration and exact fit validation still apply.
+bool _compactTextCodeUnit(int unit) =>
+    (unit >= 0x20 && unit <= 0x7e) ||
+    (unit >= 0xa1 && unit <= 0xff && unit != 0xad);
+
 class _PreparedText extends FlowPreparedContent
     implements
         _IndexedBreakSource,
         _ReusableBreakSource,
+        _CompactRejectionSource,
         _FlutterLineHintSource {
   factory _PreparedText(List<FlowContent> entries, TextStyle style,
       {_TextAnalysisCache? analysisCache,
@@ -269,7 +277,7 @@ class _PreparedText extends FlowPreparedContent
     if (compactCache != null &&
         (preparedText ?? entries.map((e) => e.textContribution!.text).join())
             .codeUnits
-            .every((c) => c >= 32 && c <= 126) &&
+            .every(_compactTextCodeUnit) &&
         style.foreground == null &&
         style.background == null &&
         entries.every((entry) =>
@@ -364,13 +372,74 @@ class _PreparedText extends FlowPreparedContent
       _nativeStyle(entries.single.textContribution!.style) &&
       text.codeUnits.every((unit) => unit >= 32 && unit <= 126);
 
+  late final Object? _rangeWidthToken = () {
+    final cache = shapeCache?.retainedWidths;
+    if (cache == null) return null;
+    final key = cache.spanKey(TextSpan(style: style, children: [
+      for (final entry in entries)
+        TextSpan(
+            text: entry.textContribution!.text,
+            style: entry.textContribution!.style),
+    ]));
+    if (key == null) return null;
+    final decorators = <RenderFlowDecoration, int>{};
+    final padding = <Object>[];
+    for (final entry in entries) {
+      padding.add(entry.decorations.length);
+      for (final d in entry.decorations) {
+        padding.add(decorators.putIfAbsent(d, () => decorators.length));
+        padding.add(d.padding);
+      }
+    }
+    return cache.sourceToken(
+        _MeasuredRunKey(key, padding), math.max(1, length));
+  }();
+
+  double? _retainedWidth(TextRange range) {
+    final token = _rangeWidthToken;
+    return token == null
+        ? null
+        : shapeCache!.retainedWidths!.lookup((token, range.start, range.end));
+  }
+
+  @override
+  double? rejectedWidth(TextRange range, FlowFragmentConstraints constraints) {
+    final width = _retainedWidth(range);
+    if (width == null || width <= constraints.availableWidth + .01) return null;
+    final overflows = width > constraints.maximumWidth &&
+        !_analysis.hasBreakInside(range) &&
+        constraints.availableWidth >= constraints.maximumWidth - .01;
+    return overflows ? null : width;
+  }
+
+  FlowRangeMeasurement _rememberRange(FlowRangeMeasurement measurement) {
+    final token = _rangeWidthToken;
+    if (token != null) {
+      shapeCache!.retainedWidths!.remember(
+          (token, measurement.range.start, measurement.range.end),
+          math.max(1, measurement.range.end - measurement.range.start),
+          measurement.width);
+    }
+    return measurement;
+  }
+
   @override
   int? suggestLineEnd(int start, FlowFragmentConstraints constraints) {
-    if (!_nativeEligible || start >= length) return null;
+    if (start >= length) return null;
+    final retained = shapeCache?.breakHints;
+    if (retained == null && !_nativeEligible) return null;
     final ordinary = _analysis.candidatesAfter(start).ordinary;
-    // One ordinary candidate is cheap to measure directly. This also leaves
-    // protected/overlong single words on the fully general emergency path.
     if (ordinary.end - ordinary.start < 2) return null;
+    if (retained != null) {
+      if (_retainedWidth(TextRange(
+              start: start, end: ordinary.values[ordinary.end - 1].offset)) !=
+          null) {
+        return null;
+      }
+      final end = retained.lineEnd(
+          span(start, length), length - start, constraints.availableWidth);
+      return end == null ? null : start + end;
+    }
     final painter = TextPainter(
         text: span(start, length),
         textDirection: TextDirection.ltr,
@@ -387,6 +456,27 @@ class _PreparedText extends FlowPreparedContent
     }
   }
 
+  late final Object _paragraphStyleKey = _fastTextStyle(style)
+      ? choiceCache?.styleKey(style) ?? _TextStyleKey(style)
+      : style;
+  late final Object _contentStyleKey = () {
+    final value = entries.single.textContribution!.style;
+    return _fastTextStyle(value)
+        ? choiceCache?.styleKey(value) ?? _TextStyleKey(value)
+        : value;
+  }();
+
+  Object? _plainShapeKey(String visibleText, bool empty) =>
+      _fastTextStyle(style) &&
+              _fastTextStyle(entries.single.textContribution!.style)
+          ? (
+              text: visibleText,
+              paragraphStyle: _paragraphStyleKey,
+              contentStyle: _contentStyleKey,
+              empty: empty
+            )
+          : null;
+
   _TextChoiceKey? _choiceKey(int start, FlowFragmentConstraints constraints) {
     if (!_plain || choiceCache == null) return null;
     final contentStyle = entries.single.textContribution!.style;
@@ -399,8 +489,8 @@ class _PreparedText extends FlowPreparedContent
     }
     return (
       text: text,
-      paragraphStyle: style,
-      contentStyle: contentStyle,
+      paragraphStyle: _paragraphStyleKey,
+      contentStyle: _contentStyleKey,
       start: start,
       availableWidth: constraints.availableWidth,
       maximumWidth: constraints.maximumWidth
@@ -496,41 +586,19 @@ class _PreparedText extends FlowPreparedContent
       final showSoftHyphen = visibleEnd > range.start &&
           text.codeUnitAt(visibleEnd - 1) == 0xad &&
           range.end < length;
+      final visibleText = _visibleText(
+          contribution.text.substring(range.start, visibleEnd), showSoftHyphen);
+      final key = (_cacheWidths || cacheShapes)
+          ? _plainShapeKey(visibleText, range.start == visibleEnd)
+          : null;
       final spanToShape = range.start == visibleEnd
           ? TextSpan(text: '', style: style.merge(contribution.style))
           : TextSpan(style: style, children: [
-              TextSpan(
-                  text: _visibleText(
-                      contribution.text.substring(range.start, visibleEnd),
-                      showSoftHyphen),
-                  style: contribution.style)
+              TextSpan(text: visibleText, style: contribution.style)
             ]);
-      if (_cacheWidths) {
-        final cached = widthCache!.lookup(spanToShape);
-        if (cached != null) {
-          return _TextMeasurement.deferred(
-              this,
-              range,
-              visibleEnd,
-              cached,
-              () =>
-                  shapeCache?.acquire(spanToShape, visibleEnd - range.start,
-                      allowCache: cacheShapes) ??
-                  _TextShape.build(spanToShape),
-              constraints.maximumWidth);
-        }
-      }
-      final shape = shapeCache?.acquire(spanToShape, visibleEnd - range.start,
-              allowCache: cacheShapes) ??
-          _TextShape.build(spanToShape);
-      if (_cacheWidths) {
-        widthCache!.remember(
-            spanToShape, visibleEnd - range.start, shape.painter.width);
-      }
-      // The source has exactly one owner, so no owner set/chunk wrappers are
-      // needed. Hard controls retain the original consumed and visible ranges.
-      return _TextMeasurement(
-          this, range, visibleEnd, shape, constraints.maximumWidth);
+      return _rememberRange(_measureText(
+          range, visibleEnd, spanToShape, constraints.maximumWidth,
+          key: key));
     }
     final chunks = <_TextChunk>[];
     final first = _firstEntry(range.start);
@@ -591,12 +659,9 @@ class _PreparedText extends FlowPreparedContent
                     visibleEnd > range.start &&
                     text.codeUnitAt(visibleEnd - 1) == 0xad &&
                     range.end < length);
-        final shape = shapeCache?.acquire(spanToShape, chunk.end - chunk.start,
-                allowCache: cacheShapes) ??
-            _TextShape.build(spanToShape);
         measured.add(_MeasuredTextChunk(
-            _TextMeasurement(this, TextRange(start: chunk.start, end: end),
-                chunk.end, shape, constraints.maximumWidth,
+            _measureText(TextRange(start: chunk.start, end: end), chunk.end,
+                spanToShape, constraints.maximumWidth,
                 owners: chunk.entries.toSet()),
             chunk.padding));
       }
@@ -607,10 +672,37 @@ class _PreparedText extends FlowPreparedContent
       rethrow;
     }
     if (measured.length == 1 && measured.single.padding.isEmpty) {
-      return measured.single.measurement;
+      return _rememberRange(measured.single.measurement);
     }
-    return _CompoundTextMeasurement(
-        this, range, visibleEnd, measured, constraints.maximumWidth);
+    return _rememberRange(_CompoundTextMeasurement(
+        this, range, visibleEnd, measured, constraints.maximumWidth));
+  }
+
+  _TextMeasurement _measureText(
+      TextRange range, int visibleEnd, InlineSpan span, double maximumWidth,
+      {Object? key, Set<FlowContent>? owners}) {
+    final cache =
+        shapeCache?.retainedWidths ?? (_cacheWidths ? widthCache : null);
+    final retainedKey = cache == null ? null : key ?? cache.spanKey(span);
+    _TextShape create() =>
+        shapeCache?.acquire(span, visibleEnd - range.start,
+            allowCache: cacheShapes, cacheKey: key) ??
+        _TextShape.build(span);
+    if (retainedKey != null) {
+      final width = cache!.lookup(retainedKey);
+      if (width != null) {
+        return _TextMeasurement.deferred(
+            this, range, visibleEnd, width, create, maximumWidth,
+            owners: owners);
+      }
+    }
+    final shape = create();
+    if (retainedKey != null) {
+      cache!
+          .remember(retainedKey, visibleEnd - range.start, shape.painter.width);
+    }
+    return _TextMeasurement(this, range, visibleEnd, shape, maximumWidth,
+        owners: owners);
   }
 }
 
@@ -622,11 +714,11 @@ class _TextMeasurement extends FlowRangeMeasurement {
         _createShape = null,
         _cachedWidth = null;
   _TextMeasurement.deferred(this.source, this.range, this.visibleEnd,
-      double width, _TextShape Function() createShape, this.maximumWidth)
+      double width, _TextShape Function() createShape, this.maximumWidth,
+      {this.owners})
       : _shape = null,
         _createShape = createShape,
-        _cachedWidth = width,
-        owners = null;
+        _cachedWidth = width;
   final _PreparedText source;
   final Set<FlowContent>? owners;
   @override
@@ -653,12 +745,18 @@ class _TextMeasurement extends FlowRangeMeasurement {
   // Exact-range painters are immutable after layout. Validation, retries, and
   // committing can query these metrics repeatedly without asking the engine.
   late final _metrics = shape.metrics;
+  // Empty exact ranges occur at blank hard-break lines. TextPainter's rounded
+  // height can be smaller than preferredLineHeight (e.g. Fira Mono 13px with
+  // height 1.5), so those two values cannot form an ascent/descent pair.
+  late final _emptyMetrics = _defaultTextMetrics(source.style.merge(
+      source.entries[source._firstEntry(range.start)].textContribution!.style));
   @override
   double get ascent =>
-      _metrics.isEmpty ? painter.preferredLineHeight : _metrics.first.baseline;
+      _metrics.isEmpty ? _emptyMetrics.$1 : _metrics.first.baseline;
 
   @override
-  double get descent => painter.height - ascent;
+  double get descent =>
+      _metrics.isEmpty ? _emptyMetrics.$2 : painter.height - ascent;
   @override
   bool get allowsOverflow =>
       width > maximumWidth && !source._analysis.hasBreakInside(range);

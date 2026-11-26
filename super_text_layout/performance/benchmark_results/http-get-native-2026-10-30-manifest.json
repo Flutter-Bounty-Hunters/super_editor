@@ -1,0 +1,142 @@
+{
+  "date": "2026-10-30",
+  "implementation": "native-paragraph-v1",
+  "runs": {
+    "http-get-native-2026-10-30.json": {
+      "sha256": "9b47539d787aacd9d0f19e3121b7c2ae7e81662e6d10cfb137b6a2ca35b33cc2",
+      "engines": [
+        {
+          "engine": "flow",
+          "medianUs": 587.0,
+          "p95Us": 647,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 2124
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 961
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 599
+            }
+          ]
+        },
+        {
+          "engine": "flutter_pretext_cold",
+          "medianUs": 1326.5,
+          "p95Us": 2088,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 75554
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 1775
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 1587
+            }
+          ]
+        },
+        {
+          "engine": "pretext_flutter_cold",
+          "medianUs": 1403.5,
+          "p95Us": 2929,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 80741
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 1639
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 1452
+            }
+          ]
+        }
+      ]
+    },
+    "http-get-native-confirm-2026-10-30.json": {
+      "sha256": "1bcfff9690b0e50100f6f8acb2d4ba9e44edf878d55d6104daac8177cd7418e2",
+      "engines": [
+        {
+          "engine": "flow",
+          "medianUs": 988.0,
+          "p95Us": 1315,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 1950
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 3719
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 555
+            }
+          ]
+        },
+        {
+          "engine": "flutter_pretext_cold",
+          "medianUs": 2371.0,
+          "p95Us": 2991,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 87641
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 1633
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 1572
+            }
+          ]
+        },
+        {
+          "engine": "pretext_flutter_cold",
+          "medianUs": 1935.0,
+          "p95Us": 2863,
+          "warmups": [
+            {
+              "width": 950.0,
+              "layoutUs": 83883
+            },
+            {
+              "width": 930.0,
+              "layoutUs": 1617
+            },
+            {
+              "width": 910.0,
+              "layoutUs": 1409
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "catalogSha256": "69b434d69cb8a31aa42ab258f48160e8cd85254e915e4e1294a3684eec0a1957",
+  "source": {
+    "file": "http-get-native-2026-10-30-source.tar.gz",
+    "sha256": "a801bb9876149f3433014759754650a79ee8da8876215f7e18c624f7b0e6ce7e",
+    "appliesTo": "http-get-native-confirm-2026-10-30.json"
+  },
+  "gitHead": "9f127a1e5bb0d9353bcdba000ab9d3f21edd9bc3",
+  "workingTree": "Source archive includes uncommitted implementation; gitHead alone does not identify the measured code.",
+  "notes": [
+    "The confirmation run measures the finalized native implementation in the attached source archive.",
+    "The first native run is retained as a development measurement from before the painter lifetime refinements; it is not claimed to use identical source bytes."
+  ]
+}

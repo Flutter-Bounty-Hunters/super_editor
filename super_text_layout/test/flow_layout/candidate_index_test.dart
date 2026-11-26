@@ -44,13 +44,13 @@ void main() {
                       child: Column(children: [
                     SizedBox(
                         width: width,
-                        child: FlowParagraph(
+                        child: ReferenceFlowParagraph(
                             controller: indexed,
                             style: style,
                             children: [FlowText(text, id: 'text')])),
                     SizedBox(
                         width: width,
-                        child: FlowParagraph(
+                        child: ReferenceFlowParagraph(
                             controller: iterator,
                             style: style,
                             children: [_IteratorText(text, style)])),
@@ -141,7 +141,7 @@ void main() {
                 for (final optimized in [true, false])
                   SizedBox(
                       width: width,
-                      child: FlowParagraph(
+                      child: ReferenceFlowParagraph(
                           key: ValueKey(optimized),
                           controller: optimized ? cached : reference,
                           style: style,
@@ -222,7 +222,7 @@ void main() {
                 for (final optimized in [true, false])
                   SizedBox(
                       width: width,
-                      child: FlowParagraph(
+                      child: ReferenceFlowParagraph(
                           key: ValueKey(optimized),
                           controller: optimized ? cached : reference,
                           style: style,
@@ -336,7 +336,7 @@ void main() {
                   alignment: Alignment.topLeft,
                   child: SizedBox(
                       width: 120,
-                      child: FlowParagraph(
+                      child: ReferenceFlowParagraph(
                           controller: controller,
                           style: style,
                           children: [
@@ -345,8 +345,8 @@ void main() {
                                 child: FlowText(text, id: 'text'))
                           ]))))));
       expect(tester.takeException(), isNull);
-      return tester
-          .renderObject<RenderFlowParagraph>(find.byType(FlowParagraph));
+      return tester.renderObject<RenderFlowParagraph>(
+          find.byType(ReferenceFlowParagraph));
     }
 
     final render = await show();
@@ -396,7 +396,7 @@ void main() {
       [const FlowBreakOpportunity(4)],
     ]) {
       await tester.pumpWidget(MaterialApp(
-          home: FlowParagraph(
+          home: ReferenceFlowParagraph(
               controller: FlowLayoutController(),
               style: _style,
               children: const [_IteratorText('abc', _style)])));
@@ -404,8 +404,8 @@ void main() {
       final child =
           tester.renderObject<_IteratorRender>(find.byType(_IteratorText));
       child.opportunities = opportunities;
-      final paragraph =
-          tester.renderObject<RenderFlowParagraph>(find.byType(FlowParagraph));
+      final paragraph = tester.renderObject<RenderFlowParagraph>(
+          find.byType(ReferenceFlowParagraph));
       paragraph.markNeedsLayout();
       paragraph.layout(const BoxConstraints.tightFor(width: 240));
       expect(

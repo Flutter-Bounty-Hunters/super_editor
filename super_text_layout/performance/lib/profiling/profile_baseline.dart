@@ -21,20 +21,26 @@ Map<String, dynamic> makeProfileBudgets(
     throw const FormatException(
         'Baseline text-fitting policy differs; record a baseline with the selected policy.');
   }
-  // Traversal and padded rejection share the prepared text width model,
-  // fixtures and metric. Retain old budgets to detect optimization regressions.
+  // Routing changes retain the fixture inputs and full-layout metric. Keep
+  // historical budgets to detect regressions; new runs identify native routing.
   final compatible = textFitting == 'automatic'
       ? const [
           'compact-v1',
           'compact-binary-v1',
           'compact-padded-v1',
-          'compact-intrinsic-v1'
+          'compact-intrinsic-v1',
+          'compact-incremental-v1',
+          'compact-letter-pairs-v1',
+          'native-paragraph-v1',
+          'native-paragraph-retained-rich-v1'
         ]
       : textFitting == 'linear-compact'
           ? const [
               'compact-v1',
               'compact-padded-linear-v1',
-              'compact-intrinsic-linear-v1'
+              'compact-intrinsic-linear-v1',
+              'compact-incremental-linear-v1',
+              'compact-letter-pairs-linear-v1'
             ]
           : const ['exhaustive-v1'];
   if (!compatible

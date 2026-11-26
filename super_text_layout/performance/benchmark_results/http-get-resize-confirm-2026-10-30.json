@@ -1,0 +1,395 @@
+{
+  "benchmark": "http-get-resize",
+  "mode": "profile",
+  "source": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.1",
+  "contentChanged": false,
+  "measurement": "sum of paragraph layout time; excludes widget build, paint and vsync wait",
+  "warmupWidths": [
+    950,
+    930,
+    910
+  ],
+  "engines": [
+    {
+      "engine": "flow",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 1594
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 1443
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 1453
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 1262
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 1401
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 1548
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 1486
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 1973
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 2142
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 1908
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 2085
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 2033
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 1736
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 1927
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 1848
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 2689
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 2819
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 2798
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 2130
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 2227
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 2587
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 2397
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 2278
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 2704
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 2627
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 2549
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 2278
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 2325
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 2391
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 2458
+        }
+      ],
+      "medianUs": 2136.0,
+      "p95Us": 2798
+    },
+    {
+      "engine": "flutter_pretext_cold",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 1286
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 1324
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 1356
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 1214
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 1249
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 1418
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 1677
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 1726
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 1881
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 2255
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 2046
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 1884
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 2030
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 1880
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 1908
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 2105
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 2455
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 2947
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 2397
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 2485
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 2518
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 2320
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 2654
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 1913
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 3040
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 2372
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 2406
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 2531
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 1489
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 2345
+        }
+      ],
+      "medianUs": 2038.0,
+      "p95Us": 2947
+    },
+    {
+      "engine": "pretext_flutter_cold",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 1342
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 1305
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 1332
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 1165
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 1141
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 1418
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 1606
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 1782
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 1748
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 2418
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 1497
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 1426
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 1518
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 1174
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 1102
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 1236
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 1386
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 1682
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 1241
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 1223
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 2431
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 1791
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 3786
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 1599
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 1658
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 3685
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 3274
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 3130
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 1848
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 2568
+        }
+      ],
+      "medianUs": 1558.5,
+      "p95Us": 3685
+    }
+  ]
+}

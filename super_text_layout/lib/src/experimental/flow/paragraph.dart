@@ -50,6 +50,25 @@ class RenderFlowParagraph extends RenderBox
     markNeedsLayout();
   }
 
+  bool _useNativeParagraph =
+      !const bool.fromEnvironment('FLOW_BENCHMARK_LINEAR_BREAKS');
+  @visibleForTesting
+  set debugUseNativeParagraphLayout(bool value) {
+    if (_useNativeParagraph == value) return;
+    _useNativeParagraph = value;
+    markNeedsLayout();
+  }
+
+  @visibleForTesting
+  bool get debugUsesNativeParagraph => _snapshot?._nativeLayout != null;
+  @visibleForTesting
+  bool get debugNativeParagraphAlive => _nativeParagraph != null;
+  _NativeParagraphCache? _nativeParagraph;
+  void _disposeNativeParagraph() {
+    _nativeParagraph?.dispose();
+    _nativeParagraph = null;
+  }
+
   @visibleForTesting
   int debugFlutterLineFits = 0;
   FlowLayoutController _controller;
@@ -61,11 +80,24 @@ class RenderFlowParagraph extends RenderBox
   final _textAnalysisCache = _TextAnalysisCache();
   final _textChoiceCache = _TextChoiceCache();
   final _textWidthCache = _TextWidthCache();
+  final _breakHints = _RetainedBreakHints();
+  final _retainedGlyphs = _RetainedGlyphs();
+  @visibleForTesting
+  int get debugRetainedGlyphEntries => _retainedGlyphs.length;
+  @visibleForTesting
+  int get debugRetainedGlyphUnits => _retainedGlyphs.units;
+  @visibleForTesting
+  int get debugRetainedBreakEntries => _breakHints.length;
+  @visibleForTesting
+  int get debugRetainedBreakUnits => _breakHints.units;
   final _compactTextCache = _CompactTextCache();
   @visibleForTesting
   int get debugCompactRejections => _compactTextCache.debugRejections;
   @visibleForTesting
   int get debugCompactBuilds => _compactTextCache.debugBuilds;
+  @visibleForTesting
+  int get debugCompactIncrementalBuilds =>
+      _compactTextCache.debugIncrementalBuilds;
   @visibleForTesting
   int get debugCompactEntries => _compactTextCache._models.length;
   @visibleForTesting
@@ -119,9 +151,12 @@ class RenderFlowParagraph extends RenderBox
   int get debugTextAnalysisEntries => _textAnalysisCache._entries.length;
 
   void _fontsChanged() {
+    _disposeNativeParagraph();
     _textAnalysisCache.clear();
     _textChoiceCache.clear();
     _textWidthCache.clear();
+    _breakHints.clear();
+    _retainedGlyphs.clear();
     _compactTextCache.clear();
     markNeedsLayout();
   }
@@ -136,10 +171,13 @@ class RenderFlowParagraph extends RenderBox
 
   @override
   void detach() {
+    _disposeNativeParagraph();
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _textAnalysisCache.clear();
     _textChoiceCache.clear();
     _textWidthCache.clear();
+    _breakHints.clear();
+    _retainedGlyphs.clear();
     _compactTextCache.clear();
     super.detach();
   }
@@ -191,8 +229,7 @@ class RenderFlowParagraph extends RenderBox
   @override
   void performLayout() {
     if (!constraints.hasBoundedWidth) {
-      throw FlutterError(
-          'FlowParagraph requires a bounded paragraph width.');
+      throw FlutterError('FlowParagraph requires a bounded paragraph width.');
     }
     final previousTag = _profileFlow ? _flowLayoutTag.makeCurrent() : null;
     try {
@@ -209,37 +246,49 @@ class RenderFlowParagraph extends RenderBox
       }
 
       final entries = [for (final child in _children) ...child.content];
-      final shapes = _TextShapeCache();
-      _lastShapes = shapes;
-      assert(() {
-        _debugShapePools
-            .removeWhere((pool) => pool._closed && pool._active.isEmpty);
-        _debugShapePools.add(shapes);
-        return true;
-      }());
       late final FlowLayoutSnapshot result;
-      try {
-        final engine = _Composer(
-            entries,
-            _regions,
-            _style,
-            constraints.maxWidth,
-            _textAnalysisCache,
-            shapes,
-            _textChoiceCache,
-            _textWidthCache,
-            _useFlutterHints,
-            _useCompact ? _compactTextCache : null);
-        result = engine.compose(watch);
+      if (_useNativeParagraph &&
+          _useCompact &&
+          constraints.maxWidth > 0 &&
+          _NativeParagraphCache.eligible(entries, _regions)) {
+        _lastShapes = null;
+        result = (_nativeParagraph ??= _NativeParagraphCache())
+            .layout(entries, _style, constraints.maxWidth, watch);
+      } else {
+        final shapes = _TextShapeCache(
+            retainedWidths: _useCompact ? _textWidthCache : null,
+            breakHints: _useCompact ? _breakHints : null,
+            retainedGlyphs: _useCompact ? _retainedGlyphs : null);
+        _lastShapes = shapes;
         assert(() {
-          debugFlutterLineFits = engine.flutterLineFits;
+          _debugShapePools
+              .removeWhere((pool) => pool._closed && pool._active.isEmpty);
+          _debugShapePools.add(shapes);
           return true;
         }());
-      } catch (_) {
-        shapes.abort();
-        rethrow;
-      } finally {
-        shapes.close();
+        try {
+          final engine = _Composer(
+              entries,
+              _regions,
+              _style,
+              constraints.maxWidth,
+              _textAnalysisCache,
+              shapes,
+              _textChoiceCache,
+              _textWidthCache,
+              _useFlutterHints,
+              _useCompact ? _compactTextCache : null);
+          result = engine.compose(watch);
+          assert(() {
+            debugFlutterLineFits = engine.flutterLineFits;
+            return true;
+          }());
+        } catch (_) {
+          shapes.abort();
+          rethrow;
+        } finally {
+          shapes.close();
+        }
       }
       size = constraints.constrain(result.size);
       _snapshot?._dispose();
@@ -262,6 +311,7 @@ class RenderFlowParagraph extends RenderBox
     for (final child in _children) {
       context.paintChild(child, offset);
     }
+    snapshot._nativeLayout?.painter.paint(context.canvas, offset);
     for (final placement in snapshot._placements) {
       placement.measurement.paint(context.canvas, offset + placement.origin);
     }
@@ -295,12 +345,15 @@ class RenderFlowParagraph extends RenderBox
   void applyPaintTransform(RenderObject child, Matrix4 transform) {}
   @override
   void dispose() {
+    _disposeNativeParagraph();
     _controller.removeListener(markNeedsPaint);
     _controller._renderObject = null;
     _snapshot?._dispose();
     _textAnalysisCache.clear();
     _textChoiceCache.clear();
     _textWidthCache.clear();
+    _breakHints.clear();
+    _retainedGlyphs.clear();
     _compactTextCache.clear();
     super.dispose();
   }
@@ -663,7 +716,11 @@ class _Composer {
               .suggestLineEnd(start, constraints)
           : null;
       assert(() {
-        if (value != null) flutterLineFits++;
+        // Keep the old diagnostic counter distinct from automatically retained
+        // guidance (observable via debugRetainedBreakEntries).
+        if (value != null && source is _PreparedText && source.nativeFitting) {
+          flutterLineFits++;
+        }
         return true;
       }());
       return value;

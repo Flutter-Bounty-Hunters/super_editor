@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-30",
+  "head": "9f127a1e5bb0d9353bcdba000ab9d3f21edd9bc3",
+  "dirtyTree": true,
+  "sourceOfTruth": "Final implementation is archived including uncommitted sources; earlier stage archives are raw timing results only.",
+  "artifacts": {
+    "chatgpt-retained-rich-2026-10-30-cpu-response.json.gz": "f06bf69dcf74dbda4e0c9d5ca05a1234dc28ff6d4ffb82b15029095d99379968",
+    "chatgpt-retained-rich-2026-10-30-cpu-summary.json.gz": "14d6d96ebee2f0015a6f47d97504f8a9315fda2357c82475b760270370e6f67b",
+    "chatgpt-retained-rich-2026-10-30-cpu.json.gz": "e7b8cdb1b799e4fd054b079e1fb1de7b6112c9c47b90b77346cbf276dadecc6e",
+    "chatgpt-retained-rich-2026-10-30-diagnostics.json.gz": "af538f4ae8e6dc82ec7c9acf047c2cd225fbe150411f5edc63d2bbc51770ee6a",
+    "chatgpt-retained-rich-2026-10-30-range-widths.json.gz": "ec0974b6dfc886a7a512195ca0a3d49031062101c6ea502f768dc57e2d91d97b",
+    "chatgpt-retained-rich-2026-10-30-retained-glyphs.json.gz": "20e5bf04507502920306ed932217d956f16a73d7dd2fc07d5627a22a4178b44c",
+    "chatgpt-retained-rich-2026-10-30-retained-guidance.json.gz": "0e676b9eecc42e9a5f582ddc2cec7d39f12ce9ff9ec9a3c31735c04a1f7899ff",
+    "chatgpt-retained-rich-2026-10-30-retained-widths.json.gz": "755cb854f50def1ab454524c4ec878e9189f45b4602fdb625d0a7d9cb54ad59d",
+    "chatgpt-retained-rich-2026-10-30-source.tar.gz": "dd2ddc17fe5bdf96e894e7ff328f90eb23920e97b7bbac71540bd59c02745458",
+    "chatgpt-retained-rich-2026-10-30-summary.json": "79bb8431aebf1e0c0b2c223f40a7c8f2af6a9f2f9f99ee55dde85d8730571717",
+    "chatgpt-retained-rich-2026-10-30.json": "ed94b98d1a8d868044e5a22de0eea50efe7eb58a5e4b2c000ce8b46ef535ad64"
+  },
+  "notes": [
+    "Final source differs from the confirmation only by comments and lint-only braces/import cleanup.",
+    "Fixture content and the measured resize protocol are unchanged from the baseline."
+  ]
+}

@@ -84,6 +84,26 @@ void main() {
         makeProfileBudgets(baseline, host,
             samples: 3, textFitting: 'automatic'),
         isNotEmpty);
+    baseline['fittingImplementation'] = 'compact-incremental-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'automatic'),
+        isNotEmpty);
+    baseline['fittingImplementation'] = 'compact-letter-pairs-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'automatic'),
+        isNotEmpty);
+    baseline['fittingImplementation'] = 'native-paragraph-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'automatic'),
+        isNotEmpty);
+    baseline['fittingImplementation'] = 'native-paragraph-retained-rich-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'automatic'),
+        isNotEmpty);
     baseline['fittingImplementation'] = 'compact-intrinsic-v1';
     expect(
         makeProfileBudgets(baseline, host,
@@ -105,6 +125,16 @@ void main() {
             samples: 3, textFitting: 'linear-compact'),
         throwsFormatException);
     baseline['fittingImplementation'] = 'compact-padded-linear-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'linear-compact'),
+        isNotEmpty);
+    baseline['fittingImplementation'] = 'compact-incremental-linear-v1';
+    expect(
+        makeProfileBudgets(baseline, host,
+            samples: 3, textFitting: 'linear-compact'),
+        isNotEmpty);
+    baseline['fittingImplementation'] = 'compact-letter-pairs-linear-v1';
     expect(
         makeProfileBudgets(baseline, host,
             samples: 3, textFitting: 'linear-compact'),

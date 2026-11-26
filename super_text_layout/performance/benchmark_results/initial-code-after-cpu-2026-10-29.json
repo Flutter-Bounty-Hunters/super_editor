@@ -1,0 +1,3621 @@
+{
+  "samplePeriodUs": 1000,
+  "captureSamples": 1057,
+  "firstSampleMicros": 4823330560701,
+  "lastSampleMicros": 4823333095025,
+  "timelineFlags": {
+    "type": "TimelineFlags",
+    "recorderName": "Ring",
+    "availableStreams": [
+      "API",
+      "Compiler",
+      "CompilerVerbose",
+      "Dart",
+      "Debugger",
+      "Embedder",
+      "GC",
+      "Isolate",
+      "Microtask",
+      "VM"
+    ],
+    "recordedStreams": [
+      "Dart",
+      "Embedder",
+      "GC",
+      "Microtask"
+    ]
+  },
+  "recordedGcIntervals": 2467,
+  "interpretation": "Exclusive buckets partition sampled layout CPU. Inclusive functions overlap. GC overlap includes concurrent activity and is not pause time. Unsampled wall time is not attributed.",
+  "phases": [
+    {
+      "scenario": "decorated_code",
+      "phase": "initial",
+      "layoutCount": 10,
+      "sampleCount": 196,
+      "layoutsWithoutSamples": 0,
+      "truncatedStacks": 2,
+      "exclusiveBuckets": {
+        "numeric_model_preparation": 107,
+        "numeric_exact_widths": 19,
+        "source_preparation": 24,
+        "exact_fragment_artifacts": 33,
+        "numeric_candidate_search": 3,
+        "numeric_chunk_preparation": 2,
+        "other_layout": 5,
+        "fragment_commit": 2,
+        "gc": 1
+      },
+      "topInclusiveLocalFunctions": [
+        {
+          "function": "RenderFlowParagraph.performLayout",
+          "samples": 196
+        },
+        {
+          "function": "_Composer.compose",
+          "samples": 195
+        },
+        {
+          "function": "_Composer._select",
+          "samples": 188
+        },
+        {
+          "function": "_select.choose",
+          "samples": 164
+        },
+        {
+          "function": "_select.measure",
+          "samples": 163
+        },
+        {
+          "function": "_CompactPaddedText.rejectedWidth",
+          "samples": 131
+        },
+        {
+          "function": "_CompactTextCache.measure",
+          "samples": 111
+        },
+        {
+          "function": "_CompactTextCache.get",
+          "samples": 107
+        },
+        {
+          "function": "_CompactPreparedText._compactModel",
+          "samples": 107
+        },
+        {
+          "function": "_CompactTextModel.calibrate",
+          "samples": 54
+        },
+        {
+          "function": "_CompactTextModel.measure",
+          "samples": 53
+        },
+        {
+          "function": "_CompactTextModel._CompactTextModel",
+          "samples": 53
+        },
+        {
+          "function": "calibrate.matches",
+          "samples": 39
+        },
+        {
+          "function": "_TextAnalysisCache.get",
+          "samples": 33
+        },
+        {
+          "function": "_PreparedText._analysis",
+          "samples": 33
+        },
+        {
+          "function": "_TextBreakAnalysis._TextBreakAnalysis",
+          "samples": 30
+        },
+        {
+          "function": "_select.#candidates#initializer",
+          "samples": 24
+        },
+        {
+          "function": "_PreparedText.indexedCandidatesAfter",
+          "samples": 24
+        },
+        {
+          "function": "_candidatesFor",
+          "samples": 24
+        },
+        {
+          "function": "_PreparedText.measureRange",
+          "samples": 23
+        }
+      ],
+      "layoutsSlowestFirst": [
+        {
+          "fullLayoutUs": 35074,
+          "layoutStartMicros": 4823332612398,
+          "sampleCount": 19,
+          "buckets": {
+            "numeric_model_preparation": 13,
+            "exact_fragment_artifacts": 5,
+            "numeric_exact_widths": 1
+          },
+          "gcEventOverlapUs": 1995,
+          "layoutThreadGcEventOverlapUs": 1995,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 19
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 19
+            },
+            {
+              "function": "_select.measure",
+              "samples": 18
+            },
+            {
+              "function": "_select.choose",
+              "samples": 18
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 18
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 14
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 13
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 7
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 6
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 6
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 32777,
+          "layoutStartMicros": 4823332345052,
+          "sampleCount": 21,
+          "buckets": {
+            "numeric_model_preparation": 10,
+            "source_preparation": 5,
+            "exact_fragment_artifacts": 4,
+            "numeric_exact_widths": 1,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 1916,
+          "layoutThreadGcEventOverlapUs": 1916,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 21
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 20
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 20
+            },
+            {
+              "function": "_select.measure",
+              "samples": 15
+            },
+            {
+              "function": "_select.choose",
+              "samples": 15
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 11
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 10
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 10
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 10
+            },
+            {
+              "function": "_TextBreakAnalysis._TextBreakAnalysis",
+              "samples": 5
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 5
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 5
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 32339,
+          "layoutStartMicros": 4823330577782,
+          "sampleCount": 20,
+          "buckets": {
+            "numeric_model_preparation": 11,
+            "numeric_exact_widths": 3,
+            "source_preparation": 2,
+            "exact_fragment_artifacts": 4
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": false,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer._select",
+              "samples": 20
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 20
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 20
+            },
+            {
+              "function": "_select.measure",
+              "samples": 18
+            },
+            {
+              "function": "_select.choose",
+              "samples": 18
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 14
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 11
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 11
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 11
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 6
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 6
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 5
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 32034,
+          "layoutStartMicros": 4823331578100,
+          "sampleCount": 20,
+          "buckets": {
+            "numeric_model_preparation": 10,
+            "exact_fragment_artifacts": 3,
+            "numeric_exact_widths": 3,
+            "other_layout": 2,
+            "source_preparation": 2
+          },
+          "gcEventOverlapUs": 1995,
+          "layoutThreadGcEventOverlapUs": 1995,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 20
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 20
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 19
+            },
+            {
+              "function": "_select.measure",
+              "samples": 17
+            },
+            {
+              "function": "_select.choose",
+              "samples": 17
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 10
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 10
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 6
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 6
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 4
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 31897,
+          "layoutStartMicros": 4823331828214,
+          "sampleCount": 20,
+          "buckets": {
+            "numeric_model_preparation": 9,
+            "source_preparation": 2,
+            "exact_fragment_artifacts": 5,
+            "numeric_exact_widths": 4
+          },
+          "gcEventOverlapUs": 1658,
+          "layoutThreadGcEventOverlapUs": 1658,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer._select",
+              "samples": 20
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 20
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 20
+            },
+            {
+              "function": "_select.measure",
+              "samples": 18
+            },
+            {
+              "function": "_select.choose",
+              "samples": 18
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 9
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 9
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 6
+            },
+            {
+              "function": "calibrate.matches",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 5
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 31486,
+          "layoutStartMicros": 4823331327994,
+          "sampleCount": 20,
+          "buckets": {
+            "numeric_model_preparation": 13,
+            "exact_fragment_artifacts": 1,
+            "source_preparation": 3,
+            "numeric_exact_widths": 3
+          },
+          "gcEventOverlapUs": 1526,
+          "layoutThreadGcEventOverlapUs": 1526,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer._select",
+              "samples": 20
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 20
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 20
+            },
+            {
+              "function": "_select.measure",
+              "samples": 17
+            },
+            {
+              "function": "_select.choose",
+              "samples": 17
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 16
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 13
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 8
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 5
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 5
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 31267,
+          "layoutStartMicros": 4823331077850,
+          "sampleCount": 19,
+          "buckets": {
+            "numeric_model_preparation": 10,
+            "exact_fragment_artifacts": 4,
+            "source_preparation": 4,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 1114,
+          "layoutThreadGcEventOverlapUs": 1114,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 19
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 19
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 17
+            },
+            {
+              "function": "_select.measure",
+              "samples": 13
+            },
+            {
+              "function": "_select.choose",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 10
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 10
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 10
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 7
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 7
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 7
+            },
+            {
+              "function": "_TextAnalysisCache.get",
+              "samples": 6
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 31031,
+          "layoutStartMicros": 4823332861942,
+          "sampleCount": 19,
+          "buckets": {
+            "numeric_model_preparation": 8,
+            "exact_fragment_artifacts": 2,
+            "gc": 1,
+            "numeric_exact_widths": 3,
+            "source_preparation": 4,
+            "numeric_candidate_search": 1
+          },
+          "gcEventOverlapUs": 1363,
+          "layoutThreadGcEventOverlapUs": 1363,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 19
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 19
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 18
+            },
+            {
+              "function": "_select.measure",
+              "samples": 14
+            },
+            {
+              "function": "_select.choose",
+              "samples": 14
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 11
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 8
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 8
+            },
+            {
+              "function": "calibrate.matches",
+              "samples": 5
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 5
+            },
+            {
+              "function": "_PreparedText.indexedCandidatesAfter",
+              "samples": 4
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 31016,
+          "layoutStartMicros": 4823330827835,
+          "sampleCount": 19,
+          "buckets": {
+            "numeric_model_preparation": 11,
+            "source_preparation": 2,
+            "numeric_candidate_search": 1,
+            "numeric_chunk_preparation": 2,
+            "exact_fragment_artifacts": 2,
+            "numeric_exact_widths": 1
+          },
+          "gcEventOverlapUs": 1274,
+          "layoutThreadGcEventOverlapUs": 1274,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer._select",
+              "samples": 19
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 19
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 19
+            },
+            {
+              "function": "_select.measure",
+              "samples": 17
+            },
+            {
+              "function": "_select.choose",
+              "samples": 17
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 15
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 11
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 11
+            },
+            {
+              "function": "calibrate.matches",
+              "samples": 7
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 7
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 4
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 30998,
+          "layoutStartMicros": 4823332094981,
+          "sampleCount": 19,
+          "buckets": {
+            "numeric_model_preparation": 12,
+            "numeric_candidate_search": 1,
+            "other_layout": 2,
+            "exact_fragment_artifacts": 3,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 1284,
+          "layoutThreadGcEventOverlapUs": 1284,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 19
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 19
+            },
+            {
+              "function": "_select.choose",
+              "samples": 17
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 17
+            },
+            {
+              "function": "_select.measure",
+              "samples": 16
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 13
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 12
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 12
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 11
+            },
+            {
+              "function": "_CompactTextModel.measure",
+              "samples": 8
+            },
+            {
+              "function": "_CompactTextModel._CompactTextModel",
+              "samples": 8
+            },
+            {
+              "function": "_CompactTextModel.calibrate",
+              "samples": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "decorated_code",
+      "phase": "resize",
+      "layoutCount": 10,
+      "sampleCount": 55,
+      "layoutsWithoutSamples": 0,
+      "truncatedStacks": 0,
+      "exclusiveBuckets": {
+        "numeric_candidate_search": 7,
+        "exact_fragment_artifacts": 33,
+        "other_layout": 2,
+        "source_preparation": 2,
+        "numeric_exact_widths": 3,
+        "fragment_commit": 4,
+        "child_layout": 1,
+        "numeric_chunk_preparation": 1,
+        "gc": 2
+      },
+      "topInclusiveLocalFunctions": [
+        {
+          "function": "RenderFlowParagraph.performLayout",
+          "samples": 55
+        },
+        {
+          "function": "_Composer.compose",
+          "samples": 49
+        },
+        {
+          "function": "_Composer._select",
+          "samples": 41
+        },
+        {
+          "function": "_select.choose",
+          "samples": 40
+        },
+        {
+          "function": "_select.measure",
+          "samples": 39
+        },
+        {
+          "function": "_TextShapeCache.acquire",
+          "samples": 22
+        },
+        {
+          "function": "_PreparedText.measureRange",
+          "samples": 22
+        },
+        {
+          "function": "_TextShape.build",
+          "samples": 18
+        },
+        {
+          "function": "_CompactPaddedText.rejectedWidth",
+          "samples": 11
+        },
+        {
+          "function": "_TextShape.metrics",
+          "samples": 6
+        },
+        {
+          "function": "_TextMeasurement._metrics",
+          "samples": 6
+        },
+        {
+          "function": "_verticalMetrics.<anonymous closure>",
+          "samples": 6
+        },
+        {
+          "function": "_CompoundTextMeasurement._verticalMetrics",
+          "samples": 6
+        },
+        {
+          "function": "_Composer._commit",
+          "samples": 5
+        },
+        {
+          "function": "_TextShape.release",
+          "samples": 3
+        },
+        {
+          "function": "FlowLayoutSnapshot._dispose",
+          "samples": 3
+        },
+        {
+          "function": "_CompoundTextMeasurement.dispose",
+          "samples": 3
+        },
+        {
+          "function": "_CompactTextCache.measure",
+          "samples": 3
+        },
+        {
+          "function": "_TextMeasurement.dispose",
+          "samples": 3
+        },
+        {
+          "function": "_Composer._spaceFor",
+          "samples": 2
+        }
+      ],
+      "layoutsSlowestFirst": [
+        {
+          "fullLayoutUs": 10902,
+          "layoutStartMicros": 4823332378974,
+          "sampleCount": 6,
+          "buckets": {
+            "source_preparation": 1,
+            "exact_fragment_artifacts": 4,
+            "numeric_candidate_search": 1
+          },
+          "gcEventOverlapUs": 4704,
+          "layoutThreadGcEventOverlapUs": 2426,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText._PreparedText",
+              "samples": 1
+            },
+            {
+              "function": "_prepareRuns",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._Composer",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10508,
+          "layoutStartMicros": 4823330611132,
+          "sampleCount": 6,
+          "buckets": {
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 4,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 2222,
+          "layoutThreadGcEventOverlapUs": 2222,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 6
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10235,
+          "layoutStartMicros": 4823330859818,
+          "sampleCount": 6,
+          "buckets": {
+            "other_layout": 1,
+            "numeric_candidate_search": 2,
+            "source_preparation": 1,
+            "numeric_exact_widths": 1,
+            "exact_fragment_artifacts": 1
+          },
+          "gcEventOverlapUs": 4401,
+          "layoutThreadGcEventOverlapUs": 2274,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 3
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "RectangularFlowRegions.spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_TextAnalysisCache.get",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText._analysis",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText.indexedCandidatesAfter",
+              "samples": 1
+            },
+            {
+              "function": "_candidatesFor",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10122,
+          "layoutStartMicros": 4823332126974,
+          "sampleCount": 6,
+          "buckets": {
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 4417,
+          "layoutThreadGcEventOverlapUs": 2152,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_upperOffset",
+              "samples": 1
+            },
+            {
+              "function": "_TextBreakAnalysis.hasBreakInside",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10007,
+          "layoutStartMicros": 4823331861223,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 4
+          },
+          "gcEventOverlapUs": 4397,
+          "layoutThreadGcEventOverlapUs": 2024,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 4
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "FlowContent.length",
+              "samples": 1
+            },
+            {
+              "function": "_compactExcluded.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPreparedText._compactExcluded",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9923,
+          "layoutStartMicros": 4823332894063,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "gc": 1
+          },
+          "gcEventOverlapUs": 3925,
+          "layoutThreadGcEventOverlapUs": 1951,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 8809,
+          "layoutStartMicros": 4823332648770,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_chunk_preparation": 1,
+            "exact_fragment_artifacts": 2,
+            "numeric_candidate_search": 1,
+            "gc": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_numericChunks.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText._numericChunks",
+              "samples": 1
+            },
+            {
+              "function": "_Run.paddingAt",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7811,
+          "layoutStartMicros": 4823331611118,
+          "sampleCount": 6,
+          "buckets": {
+            "child_layout": 1,
+            "fragment_commit": 3,
+            "exact_fragment_artifacts": 2
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._record",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 2
+            },
+            {
+              "function": "_select.measure",
+              "samples": 2
+            },
+            {
+              "function": "_select.choose",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 2
+            },
+            {
+              "function": "RenderFlowBoxAdapter.performLayout",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7622,
+          "layoutStartMicros": 4823331360447,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 3,
+            "numeric_exact_widths": 1,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement.boxesForRange",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.fragments",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7461,
+          "layoutStartMicros": 4823331110050,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_exact_widths": 1,
+            "exact_fragment_artifacts": 4
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "decorated_code",
+      "phase": "edit_beginning",
+      "layoutCount": 10,
+      "sampleCount": 50,
+      "layoutsWithoutSamples": 0,
+      "truncatedStacks": 0,
+      "exclusiveBuckets": {
+        "numeric_chunk_preparation": 1,
+        "exact_fragment_artifacts": 36,
+        "numeric_candidate_search": 5,
+        "numeric_exact_widths": 2,
+        "fragment_commit": 4,
+        "other_layout": 2
+      },
+      "topInclusiveLocalFunctions": [
+        {
+          "function": "RenderFlowParagraph.performLayout",
+          "samples": 50
+        },
+        {
+          "function": "_Composer.compose",
+          "samples": 44
+        },
+        {
+          "function": "_select.measure",
+          "samples": 37
+        },
+        {
+          "function": "_select.choose",
+          "samples": 37
+        },
+        {
+          "function": "_Composer._select",
+          "samples": 37
+        },
+        {
+          "function": "_PreparedText.measureRange",
+          "samples": 24
+        },
+        {
+          "function": "_TextShapeCache.acquire",
+          "samples": 23
+        },
+        {
+          "function": "_TextShape.build",
+          "samples": 21
+        },
+        {
+          "function": "_CompactPaddedText.rejectedWidth",
+          "samples": 8
+        },
+        {
+          "function": "_Composer._commit",
+          "samples": 5
+        },
+        {
+          "function": "_CompoundTextMeasurement._verticalMetrics",
+          "samples": 5
+        },
+        {
+          "function": "_CompoundTextMeasurement.dispose",
+          "samples": 4
+        },
+        {
+          "function": "_TextMeasurement.dispose",
+          "samples": 4
+        },
+        {
+          "function": "FlowLayoutSnapshot._dispose",
+          "samples": 4
+        },
+        {
+          "function": "_verticalMetrics.<anonymous closure>",
+          "samples": 4
+        },
+        {
+          "function": "_TextMeasurement._metrics",
+          "samples": 4
+        },
+        {
+          "function": "_TextShape.metrics",
+          "samples": 4
+        },
+        {
+          "function": "_TextShape.release",
+          "samples": 3
+        },
+        {
+          "function": "_CompoundTextMeasurement.fragments",
+          "samples": 3
+        },
+        {
+          "function": "_compactExcluded.<anonymous closure>",
+          "samples": 2
+        }
+      ],
+      "layoutsSlowestFirst": [
+        {
+          "fullLayoutUs": 11180,
+          "layoutStartMicros": 4823332661997,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 4369,
+          "layoutThreadGcEventOverlapUs": 2532,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 4
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.release",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.dispose",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement.dispose",
+              "samples": 1
+            },
+            {
+              "function": "FlowLayoutSnapshot._dispose",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9706,
+          "layoutStartMicros": 4823331628540,
+          "sampleCount": 5,
+          "buckets": {
+            "fragment_commit": 1,
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 3
+          },
+          "gcEventOverlapUs": 4092,
+          "layoutThreadGcEventOverlapUs": 1726,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._record",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9481,
+          "layoutStartMicros": 4823331128316,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_candidate_search": 1,
+            "other_layout": 1,
+            "exact_fragment_artifacts": 2,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 3694,
+          "layoutThreadGcEventOverlapUs": 1749,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "RectangularFlowRegions.spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.width",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._CompoundTextMeasurement",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._record",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9372,
+          "layoutStartMicros": 4823331378433,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 3657,
+          "layoutThreadGcEventOverlapUs": 1510,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 8176,
+          "layoutStartMicros": 4823332394984,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 3,
+            "numeric_candidate_search": 1,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_compactExcluded.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPreparedText._compactExcluded",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "_Run.padded",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7995,
+          "layoutStartMicros": 4823332144850,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7851,
+          "layoutStartMicros": 4823330627547,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_chunk_preparation": 1,
+            "exact_fragment_artifacts": 2,
+            "numeric_candidate_search": 1,
+            "numeric_exact_widths": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 3
+            },
+            {
+              "function": "_numericChunks.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText._numericChunks",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 1
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 1
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7756,
+          "layoutStartMicros": 4823332911825,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.release",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.dispose",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement.dispose",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7515,
+          "layoutStartMicros": 4823330877656,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_exact_widths": 1,
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 2,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextStyleKey.==",
+              "samples": 1
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 1
+            },
+            {
+              "function": "_compactExcluded.<anonymous closure>",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7483,
+          "layoutStartMicros": 4823331878075,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 2
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 2
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 2
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "decorated_code",
+      "phase": "edit_middle",
+      "layoutCount": 10,
+      "sampleCount": 52,
+      "layoutsWithoutSamples": 0,
+      "truncatedStacks": 0,
+      "exclusiveBuckets": {
+        "exact_fragment_artifacts": 36,
+        "numeric_exact_widths": 3,
+        "numeric_candidate_search": 5,
+        "gc": 1,
+        "other_layout": 6,
+        "fragment_commit": 1
+      },
+      "topInclusiveLocalFunctions": [
+        {
+          "function": "RenderFlowParagraph.performLayout",
+          "samples": 52
+        },
+        {
+          "function": "_Composer.compose",
+          "samples": 50
+        },
+        {
+          "function": "_Composer._select",
+          "samples": 41
+        },
+        {
+          "function": "_select.choose",
+          "samples": 40
+        },
+        {
+          "function": "_select.measure",
+          "samples": 39
+        },
+        {
+          "function": "_TextShapeCache.acquire",
+          "samples": 25
+        },
+        {
+          "function": "_PreparedText.measureRange",
+          "samples": 25
+        },
+        {
+          "function": "_TextShape.build",
+          "samples": 17
+        },
+        {
+          "function": "_CompactPaddedText.rejectedWidth",
+          "samples": 8
+        },
+        {
+          "function": "_verticalMetrics.<anonymous closure>",
+          "samples": 6
+        },
+        {
+          "function": "_CompoundTextMeasurement._verticalMetrics",
+          "samples": 6
+        },
+        {
+          "function": "_TextShape.metrics",
+          "samples": 5
+        },
+        {
+          "function": "_TextMeasurement._metrics",
+          "samples": 5
+        },
+        {
+          "function": "_Composer._commit",
+          "samples": 5
+        },
+        {
+          "function": "_CompoundTextMeasurement.fragments",
+          "samples": 4
+        },
+        {
+          "function": "_CompactTextCache.measure",
+          "samples": 3
+        },
+        {
+          "function": "_TextMeasurement.boxesForRange",
+          "samples": 3
+        },
+        {
+          "function": "_TextMeasurement.fragments",
+          "samples": 3
+        },
+        {
+          "function": "RectangularFlowRegions.spaceFor",
+          "samples": 2
+        },
+        {
+          "function": "_Composer._spaceFor",
+          "samples": 2
+        }
+      ],
+      "layoutsSlowestFirst": [
+        {
+          "fullLayoutUs": 11405,
+          "layoutStartMicros": 4823332478362,
+          "sampleCount": 6,
+          "buckets": {
+            "exact_fragment_artifacts": 5,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 5115,
+          "layoutThreadGcEventOverlapUs": 2048,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 6
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10015,
+          "layoutStartMicros": 4823330710946,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 2,
+            "numeric_exact_widths": 1,
+            "numeric_candidate_search": 1,
+            "gc": 1
+          },
+          "gcEventOverlapUs": 3092,
+          "layoutThreadGcEventOverlapUs": 1796,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9998,
+          "layoutStartMicros": 4823332228783,
+          "sampleCount": 6,
+          "buckets": {
+            "exact_fragment_artifacts": 5,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 3722,
+          "layoutThreadGcEventOverlapUs": 1755,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer._select",
+              "samples": 6
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 6
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 6
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 5
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 4
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9579,
+          "layoutStartMicros": 4823330961572,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 3,
+            "numeric_candidate_search": 2
+          },
+          "gcEventOverlapUs": 2909,
+          "layoutThreadGcEventOverlapUs": 1467,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 8214,
+          "layoutStartMicros": 4823332745067,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 5
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement.boxesForRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement.fragments",
+              "samples": 2
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 8170,
+          "layoutStartMicros": 4823332995249,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "numeric_candidate_search": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 4
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_compactExcluded.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPreparedText._compactExcluded",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7917,
+          "layoutStartMicros": 4823331961995,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 3,
+            "numeric_exact_widths": 2
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_CompactTextCache.measure",
+              "samples": 2
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7896,
+          "layoutStartMicros": 4823331461785,
+          "sampleCount": 5,
+          "buckets": {
+            "numeric_candidate_search": 1,
+            "exact_fragment_artifacts": 2,
+            "other_layout": 2
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            },
+            {
+              "function": "_Run.paddingAt",
+              "samples": 1
+            },
+            {
+              "function": "_BreakWindow.reversed",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7827,
+          "layoutStartMicros": 4823331711334,
+          "sampleCount": 5,
+          "buckets": {
+            "other_layout": 2,
+            "exact_fragment_artifacts": 3
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_select.measure",
+              "samples": 2
+            },
+            {
+              "function": "_select.choose",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 2
+            },
+            {
+              "function": "RectangularFlowRegions.spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.release",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.dispose",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7759,
+          "layoutStartMicros": 4823331211694,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 2
+            },
+            {
+              "function": "_select.choose",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "decorated_code",
+      "phase": "edit_end",
+      "layoutCount": 10,
+      "sampleCount": 49,
+      "layoutsWithoutSamples": 0,
+      "truncatedStacks": 0,
+      "exclusiveBuckets": {
+        "exact_fragment_artifacts": 31,
+        "other_layout": 7,
+        "numeric_exact_widths": 1,
+        "numeric_chunk_preparation": 1,
+        "fragment_commit": 2,
+        "source_preparation": 1,
+        "numeric_candidate_search": 2,
+        "gc": 2,
+        "child_layout": 1,
+        "numeric_model_preparation": 1
+      },
+      "topInclusiveLocalFunctions": [
+        {
+          "function": "RenderFlowParagraph.performLayout",
+          "samples": 49
+        },
+        {
+          "function": "_Composer.compose",
+          "samples": 45
+        },
+        {
+          "function": "_Composer._select",
+          "samples": 40
+        },
+        {
+          "function": "_select.choose",
+          "samples": 39
+        },
+        {
+          "function": "_select.measure",
+          "samples": 36
+        },
+        {
+          "function": "_PreparedText.measureRange",
+          "samples": 27
+        },
+        {
+          "function": "_TextShapeCache.acquire",
+          "samples": 24
+        },
+        {
+          "function": "_TextShape.build",
+          "samples": 19
+        },
+        {
+          "function": "_CompactPaddedText.rejectedWidth",
+          "samples": 5
+        },
+        {
+          "function": "_Composer._commit",
+          "samples": 3
+        },
+        {
+          "function": "_TextMeasurement.fragments",
+          "samples": 2
+        },
+        {
+          "function": "_TextMeasurement.boxesForRange",
+          "samples": 2
+        },
+        {
+          "function": "_CompoundTextMeasurement._verticalMetrics",
+          "samples": 2
+        },
+        {
+          "function": "_verticalMetrics.<anonymous closure>",
+          "samples": 2
+        },
+        {
+          "function": "_CompoundTextMeasurement.fragments",
+          "samples": 2
+        },
+        {
+          "function": "_TextMeasurement._metrics",
+          "samples": 2
+        },
+        {
+          "function": "_TextShape.metrics",
+          "samples": 2
+        },
+        {
+          "function": "FlowLayoutSnapshot._dispose",
+          "samples": 2
+        },
+        {
+          "function": "_Composer._spaceFor",
+          "samples": 2
+        },
+        {
+          "function": "_TextMeasurement.dispose",
+          "samples": 2
+        }
+      ],
+      "layoutsSlowestFirst": [
+        {
+          "fullLayoutUs": 10225,
+          "layoutStartMicros": 4823332312063,
+          "sampleCount": 5,
+          "buckets": {
+            "gc": 1,
+            "exact_fragment_artifacts": 3,
+            "numeric_candidate_search": 1
+          },
+          "gcEventOverlapUs": 4348,
+          "layoutThreadGcEventOverlapUs": 1881,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement.boxesForRange",
+              "samples": 2
+            },
+            {
+              "function": "_TextMeasurement.fragments",
+              "samples": 2
+            },
+            {
+              "function": "_CompoundTextMeasurement.fragments",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._commit",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 10036,
+          "layoutStartMicros": 4823333079159,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "other_layout": 1
+          },
+          "gcEventOverlapUs": 3981,
+          "layoutThreadGcEventOverlapUs": 1666,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 4
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 4
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9997,
+          "layoutStartMicros": 4823332062070,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 3,
+            "other_layout": 1,
+            "gc": 1
+          },
+          "gcEventOverlapUs": 4096,
+          "layoutThreadGcEventOverlapUs": 1815,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9903,
+          "layoutStartMicros": 4823332829070,
+          "sampleCount": 5,
+          "buckets": {
+            "other_layout": 2,
+            "exact_fragment_artifacts": 2,
+            "numeric_model_preparation": 1
+          },
+          "gcEventOverlapUs": 3842,
+          "layoutThreadGcEventOverlapUs": 1640,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 1
+            },
+            {
+              "function": "_TextStyleKey.==",
+              "samples": 1
+            },
+            {
+              "function": "_CompactTextCache.get",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPreparedText._compactModel",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9753,
+          "layoutStartMicros": 4823330794864,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 2,
+            "other_layout": 1,
+            "numeric_exact_widths": 1,
+            "numeric_chunk_preparation": 1
+          },
+          "gcEventOverlapUs": 4220,
+          "layoutThreadGcEventOverlapUs": 1796,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 2
+            },
+            {
+              "function": "_TextStyleKeys.key",
+              "samples": 1
+            },
+            {
+              "function": "_CompactTextCache.styleKey",
+              "samples": 1
+            },
+            {
+              "function": "_CompactPreparedText._compactStyleKey",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9654,
+          "layoutStartMicros": 4823331795257,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 3777,
+          "layoutThreadGcEventOverlapUs": 1564,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_select.measure",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 4
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 3
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.metrics",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement._metrics",
+              "samples": 1
+            },
+            {
+              "function": "_verticalMetrics.<anonymous closure>",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement._verticalMetrics",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 9632,
+          "layoutStartMicros": 4823331544666,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "numeric_candidate_search": 1
+          },
+          "gcEventOverlapUs": 3532,
+          "layoutThreadGcEventOverlapUs": 1706,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "_select.measure",
+              "samples": 5
+            },
+            {
+              "function": "_select.choose",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 5
+            },
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 4
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 4
+            },
+            {
+              "function": "_CompactPaddedText.rejectedWidth",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 8990,
+          "layoutStartMicros": 4823332578415,
+          "sampleCount": 4,
+          "buckets": {
+            "child_layout": 1,
+            "exact_fragment_artifacts": 3
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 2
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_select.measure",
+              "samples": 2
+            },
+            {
+              "function": "_select.choose",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 2
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 2
+            },
+            {
+              "function": "RenderFlowBoxAdapter.performLayout",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 1
+            },
+            {
+              "function": "_TextShape.release",
+              "samples": 1
+            },
+            {
+              "function": "_TextMeasurement.dispose",
+              "samples": 1
+            },
+            {
+              "function": "_CompoundTextMeasurement.dispose",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7491,
+          "layoutStartMicros": 4823331295148,
+          "sampleCount": 5,
+          "buckets": {
+            "exact_fragment_artifacts": 4,
+            "source_preparation": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 4
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 3
+            },
+            {
+              "function": "_select.measure",
+              "samples": 3
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_TextShape.build",
+              "samples": 2
+            },
+            {
+              "function": "_TextAnalysisCache.get",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText._analysis",
+              "samples": 1
+            },
+            {
+              "function": "_PreparedText.indexedCandidatesAfter",
+              "samples": 1
+            },
+            {
+              "function": "_candidatesFor",
+              "samples": 1
+            }
+          ]
+        },
+        {
+          "fullLayoutUs": 7437,
+          "layoutStartMicros": 4823331044389,
+          "sampleCount": 5,
+          "buckets": {
+            "other_layout": 2,
+            "exact_fragment_artifacts": 2,
+            "fragment_commit": 1
+          },
+          "gcEventOverlapUs": 0,
+          "layoutThreadGcEventOverlapUs": 0,
+          "timelineCoversLayout": true,
+          "topInclusiveLocalFunctions": [
+            {
+              "function": "RenderFlowParagraph.performLayout",
+              "samples": 5
+            },
+            {
+              "function": "_Composer.compose",
+              "samples": 4
+            },
+            {
+              "function": "_select.choose",
+              "samples": 3
+            },
+            {
+              "function": "_Composer._select",
+              "samples": 3
+            },
+            {
+              "function": "_PreparedText.measureRange",
+              "samples": 2
+            },
+            {
+              "function": "_select.measure",
+              "samples": 2
+            },
+            {
+              "function": "_Composer._validateSpace",
+              "samples": 1
+            },
+            {
+              "function": "_Composer._spaceFor",
+              "samples": 1
+            },
+            {
+              "function": "_TextShapeCache.acquire",
+              "samples": 1
+            },
+            {
+              "function": "_BreakWindow.reversed",
+              "samples": 1
+            },
+            {
+              "function": "RenderFlowParticipant.commitFragments",
+              "samples": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -146,6 +146,13 @@ class UnicodeLineBreaks {
       if (breaks[original] != null) {
         continue;
       }
+      // LB28 always prohibits a break between AL/HL letters. None of LB11–27
+      // can allow this pair, so avoid their lookbehind scans and rule checks.
+      // Keep the earlier mandatory/combining decisions and RI accounting above.
+      if ((a == al || a == hl) && (b == al || b == hl)) {
+        breaks[original] = false;
+        continue;
+      }
       final beforeSpaces = skip(i - 1, const {sp});
       final beforeNumber = skip(i - 1, const {sy, is_});
       var beforeClosedNumber = i - 1;

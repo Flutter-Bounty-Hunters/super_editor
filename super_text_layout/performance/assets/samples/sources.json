@@ -1,0 +1,93 @@
+[
+  {
+    "file": "assets/samples/authentic/CC-BY-SA-4.0.txt",
+    "source": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/ODC-BY-1.0.txt",
+    "source": "https://opendatacommons.org/licenses/by/1-0/index.html",
+    "sha256": "d19b417c9ae059c2ed8c5a97f1e87b59574e0fe478191cc8544d5b13f4737c3b",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/ada-lovelace.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Ada_Lovelace.jpg/500px-Ada_Lovelace.jpg",
+    "sha256": "e5880779d35c00b0eb7df508f3cb9a403c9c2d7bf1cc90bd9351d1617284ca2e",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/ietf-license.html",
+    "source": "https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/",
+    "sha256": "b8abb20d9dac0940088f614ddf470168cdf3a1f9dd9dcf1536cac877eeee42c3",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/rfc9110.html",
+    "source": "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/wikipedia.html",
+    "source": "https://en.wikipedia.org/w/index.php?title=Portrait_of_Ada_Lovelace&oldid=1362383547",
+    "sha256": "474346f12452c4e0e11009d9553a4d41ef01c2e6cc37438a52cc3ab45e06127c",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/wildchat-170.json",
+    "source": "https://datasets-server.huggingface.co/rows?dataset=allenai%2FWildChat-1M&config=default&split=train&offset=170&length=1",
+    "sha256": "4630fd6d112b266a0abd19df6918bf6e300ab303a13de8481113a38ebae874a5",
+    "capturedOn": "2026-10-29",
+    "selection": "Only conversation identity, model, timestamp, roles and verbatim content; network/location fields omitted"
+  },
+  {
+    "file": "assets/samples/authentic/wildchat-63.json",
+    "source": "https://datasets-server.huggingface.co/rows?dataset=allenai%2FWildChat-1M&config=default&split=train&offset=63&length=1",
+    "sha256": "e7dbca5c6d60ae693a66350060628aebb3c5d6fc287356d73caf165e16b3fd7b",
+    "capturedOn": "2026-10-29",
+    "selection": "Only conversation identity, model, timestamp, roles and verbatim content; network/location fields omitted"
+  },
+  {
+    "file": "assets/samples/authentic/wildchat-README.md",
+    "source": "https://huggingface.co/datasets/allenai/WildChat-1M/raw/7d6490e462285cf85d91eabea0f9a954fbddcd1f/README.md",
+    "sha256": "0bbf0494bdf60a3d8f644c155cb3c5f8fb21cb247045008f99bfc261e7e15162",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/zulip-LICENSE",
+    "source": "https://raw.githubusercontent.com/zulip/zulip/62da4137fb8b862f414c68a01097800d96885852/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/zulip-docs.webp",
+    "source": "https://leanprover.zulipchat.com/user_uploads/thumbnail/3121/oOPaUD80jAN408-FB8cK1hK5/image.png/840x560.webp",
+    "sha256": "6ba5b691d32598392559e3225759b6def7b20a06109b13c647b4afd8c30f132a",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/zulip-rendered-markdown.css",
+    "source": "https://raw.githubusercontent.com/zulip/zulip/62da4137fb8b862f414c68a01097800d96885852/web/styles/rendered_markdown.css",
+    "sha256": "85c8f6de502a480a08bd99370f51e0c843d86977c2f841573b4d2a897dc204b3",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  },
+  {
+    "file": "assets/samples/authentic/zulip.html",
+    "source": "https://leanprover-community.github.io/archive/stream/113488-general/topic/Tactics.20are.20now.20available.20in.20the.20API.20docs.html",
+    "sha256": "18a0e21cee734375148ed83d4dc3e1ae05dc32e2ef36c72374b19c219ed46b72",
+    "capturedOn": "2026-10-29",
+    "selection": "Source snapshot"
+  }
+]

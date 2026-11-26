@@ -1,0 +1,10 @@
+{
+  "baseGitRevision": "9f127a1e5bb0d9353bcdba000ab9d3f21edd9bc3",
+  "cacheKeyArchiveVerified": true,
+  "note": "Source overlays are applied only in a disposable checkout of the base revision; archives use paths relative to super_text_layout/.",
+  "sourceArchives": {
+    "cacheKeys": "optimization-cache-keys-2026-10-28-source.tar.gz",
+    "unrestrictedReuseTrial": "optimization-incremental-2026-10-28-source.tar.gz",
+    "final": "optimization-long-model-reuse-2026-10-28-source.tar.gz"
+  }
+}

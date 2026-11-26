@@ -1,0 +1,181 @@
+{
+  "scope": "actual production routing; headless; bundled Roboto with platform fallback; no script/font certification",
+  "cases": [
+    {
+      "case": "ascii",
+      "text": "Layout before ordinary words with enough spaces for wrapping and ordinary wrapping words after the content.",
+      "modelBuilds": 1,
+      "calibrationFailures": 0,
+      "numericRejections": 82,
+      "route": "model admitted"
+    },
+    {
+      "case": "latin1",
+      "text": "Layout before café naïve señor smørrebrød © ¶ and ordinary wrapping words after the content.",
+      "modelBuilds": 1,
+      "calibrationFailures": 0,
+      "numericRejections": 57,
+      "route": "model admitted"
+    },
+    {
+      "case": "latin_extended",
+      "text": "Layout before Łódź œuvre Český İstanbul and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "typographic_punctuation",
+      "text": "Layout before “Typography” isn’t plain ASCII — it uses… punctuation. and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "nonbreaking_space",
+      "text": "Layout before one two protected words and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "hard_breaks",
+      "text": "Layout before first line\nsecond line\n\nlast line and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "tabs",
+      "text": "Layout before name\tvalue other\tfields and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "soft_hyphen",
+      "text": "Layout before discre­tionary hyphenation words and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "combining_marks",
+      "text": "Layout before café naïve Å and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "greek",
+      "text": "Layout before Ελληνική γλώσσα και κείμενο and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "cyrillic",
+      "text": "Layout before Русский текст для проверки and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "arabic_width_only",
+      "text": "Layout before السلام عليكم ورحمة الله and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "devanagari",
+      "text": "Layout before नमस्ते दुनिया श्रद्धा प्रार्थना and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "thai",
+      "text": "Layout before ภาษาไทยเป็นภาษาที่สวยงาม and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "cjk",
+      "text": "Layout before 中文排版（标点）测试。文字可以换行。 and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "emoji_clusters",
+      "text": "Layout before 👩‍👩‍👧‍👦 👨🏽‍💻 🇯🇵 ❤️ 🏳️‍🌈 and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "math_symbols",
+      "text": "Layout before x ∈ ℝ and α ≤ β → ∞ and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "positive_spacing",
+      "text": "Layout before ordinary words and spacing and ordinary wrapping words after the content.",
+      "modelBuilds": 1,
+      "calibrationFailures": 0,
+      "numericRejections": 65,
+      "route": "model admitted"
+    },
+    {
+      "case": "negative_spacing",
+      "text": "Layout before Wi WiWi iiiiiii WWW AVATAR and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "font_features",
+      "text": "Layout before office affinity final words and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "font_variations",
+      "text": "Layout before ordinary variable font words and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    },
+    {
+      "case": "mutable_paint",
+      "text": "Layout before ordinary words with paint and ordinary wrapping words after the content.",
+      "modelBuilds": 0,
+      "calibrationFailures": 0,
+      "numericRejections": 0,
+      "route": "not admitted"
+    }
+  ]
+}

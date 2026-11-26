@@ -115,11 +115,7 @@
     }
   },
   "budgetFailures": [
-    "demo_buttons.initial median: 8.31 ms exceeds 7.51 ms budget.",
-    "long_prose.resize p95: 2.05 ms exceeds 1.61 ms budget.",
-    "long_prose.edit_beginning p95: 3.08 ms exceeds 2.91 ms budget.",
-    "long_prose.edit_middle p95: 3.66 ms exceeds 3.02 ms budget.",
-    "long_prose.edit_end p95: 3.63 ms exceeds 2.74 ms budget."
+    "long_prose.initial median: 15.51 ms exceeds 12.85 ms budget."
   ],
   "budgetEnforced": true
 }

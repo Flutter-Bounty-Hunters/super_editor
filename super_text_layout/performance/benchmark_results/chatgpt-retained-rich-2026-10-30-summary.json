@@ -1,0 +1,54 @@
+{
+  "benchmark": "chatgpt-docs-resize",
+  "flowImplementation": "native-paragraph-retained-rich-v1",
+  "mode": "macOS profile",
+  "sourceFixtureSha256": "aea64ba3cdd0a07855567eaeebeb512939b3f925ff02fd70b0975c8706c79910",
+  "stages": [
+    {
+      "stage": "retained-widths",
+      "medianUs": 10092.5,
+      "p95Us": 13758,
+      "initialUs": 102783,
+      "samples": 24
+    },
+    {
+      "stage": "retained-guidance",
+      "medianUs": 11879.5,
+      "p95Us": 15830,
+      "initialUs": 86262,
+      "samples": 24
+    },
+    {
+      "stage": "range-widths",
+      "medianUs": 9757.5,
+      "p95Us": 13260,
+      "initialUs": 97518,
+      "samples": 24
+    },
+    {
+      "stage": "retained-glyphs",
+      "medianUs": 8197.0,
+      "p95Us": 11627,
+      "initialUs": 94830,
+      "samples": 24
+    },
+    {
+      "stage": "confirm",
+      "medianUs": 8736.5,
+      "p95Us": 11545,
+      "initialUs": 109219,
+      "samples": 24
+    }
+  ],
+  "notes": [
+    "Stages are sequential development trials; only the confirmation matches the final layout implementation.",
+    "The standalone guidance trial regressed resize time; final guidance is skipped when exact range exploration was already cached.",
+    "Cold initial layout observations are single samples, not a distribution.",
+    "Native profile layout times do not include widget build, paint or presentation; the live browser demo is debug mode."
+  ],
+  "baseline": {
+    "artifact": "chatgpt-resize-2026-10-30.json",
+    "medianUs": 18173.0,
+    "p95Us": 32188
+  }
+}

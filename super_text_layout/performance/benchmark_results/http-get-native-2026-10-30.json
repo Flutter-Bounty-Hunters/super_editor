@@ -1,0 +1,437 @@
+{
+  "benchmark": "http-get-resize",
+  "mode": "profile",
+  "source": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.1",
+  "contentChanged": false,
+  "measurement": "sum of paragraph layout time; excludes widget build, paint and vsync wait",
+  "warmupWidths": [
+    950,
+    930,
+    910
+  ],
+  "engines": [
+    {
+      "engine": "flow",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 563
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 587
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 578
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 581
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 682
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 579
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 564
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 534
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 584
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 588
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 596
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 575
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 547
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 591
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 560
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 613
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 550
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 600
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 626
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 577
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 592
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 587
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 566
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 647
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 573
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 623
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 609
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 608
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 627
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 611
+        }
+      ],
+      "warmups": [
+        {
+          "width": 950.0,
+          "layoutUs": 2124
+        },
+        {
+          "width": 930.0,
+          "layoutUs": 961
+        },
+        {
+          "width": 910.0,
+          "layoutUs": 599
+        }
+      ],
+      "medianUs": 587.0,
+      "p95Us": 647
+    },
+    {
+      "engine": "flutter_pretext_cold",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 1323
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 1284
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 1307
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 1100
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 1096
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 1240
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 1399
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 1198
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 1340
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 1474
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 1337
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 1192
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 1256
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 1058
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 1160
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 1295
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 1495
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 1595
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 1413
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 1330
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 1253
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 1259
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 1438
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 1224
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 1773
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 1558
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 1815
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 2108
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 1745
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 2088
+        }
+      ],
+      "warmups": [
+        {
+          "width": 950.0,
+          "layoutUs": 75554
+        },
+        {
+          "width": 930.0,
+          "layoutUs": 1775
+        },
+        {
+          "width": 910.0,
+          "layoutUs": 1587
+        }
+      ],
+      "medianUs": 1326.5,
+      "p95Us": 2088
+    },
+    {
+      "engine": "pretext_flutter_cold",
+      "samples": [
+        {
+          "width": 900.0,
+          "layoutUs": 1260
+        },
+        {
+          "width": 893.0,
+          "layoutUs": 1204
+        },
+        {
+          "width": 886.0,
+          "layoutUs": 1301
+        },
+        {
+          "width": 879.0,
+          "layoutUs": 1139
+        },
+        {
+          "width": 872.0,
+          "layoutUs": 1301
+        },
+        {
+          "width": 865.0,
+          "layoutUs": 1537
+        },
+        {
+          "width": 858.0,
+          "layoutUs": 1720
+        },
+        {
+          "width": 851.0,
+          "layoutUs": 1510
+        },
+        {
+          "width": 844.0,
+          "layoutUs": 1464
+        },
+        {
+          "width": 837.0,
+          "layoutUs": 1378
+        },
+        {
+          "width": 830.0,
+          "layoutUs": 1319
+        },
+        {
+          "width": 823.0,
+          "layoutUs": 1204
+        },
+        {
+          "width": 816.0,
+          "layoutUs": 1323
+        },
+        {
+          "width": 809.0,
+          "layoutUs": 1112
+        },
+        {
+          "width": 802.0,
+          "layoutUs": 1032
+        },
+        {
+          "width": 795.0,
+          "layoutUs": 1183
+        },
+        {
+          "width": 788.0,
+          "layoutUs": 1367
+        },
+        {
+          "width": 781.0,
+          "layoutUs": 1566
+        },
+        {
+          "width": 774.0,
+          "layoutUs": 1291
+        },
+        {
+          "width": 767.0,
+          "layoutUs": 1731
+        },
+        {
+          "width": 760.0,
+          "layoutUs": 1429
+        },
+        {
+          "width": 753.0,
+          "layoutUs": 2075
+        },
+        {
+          "width": 746.0,
+          "layoutUs": 2929
+        },
+        {
+          "width": 739.0,
+          "layoutUs": 2162
+        },
+        {
+          "width": 732.0,
+          "layoutUs": 3208
+        },
+        {
+          "width": 725.0,
+          "layoutUs": 2740
+        },
+        {
+          "width": 718.0,
+          "layoutUs": 2161
+        },
+        {
+          "width": 711.0,
+          "layoutUs": 1728
+        },
+        {
+          "width": 704.0,
+          "layoutUs": 1288
+        },
+        {
+          "width": 697.0,
+          "layoutUs": 1467
+        }
+      ],
+      "warmups": [
+        {
+          "width": 950.0,
+          "layoutUs": 80741
+        },
+        {
+          "width": 930.0,
+          "layoutUs": 1639
+        },
+        {
+          "width": 910.0,
+          "layoutUs": 1452
+        }
+      ],
+      "medianUs": 1403.5,
+      "p95Us": 2929
+    }
+  ]
+}

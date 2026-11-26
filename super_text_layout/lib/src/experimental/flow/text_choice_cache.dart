@@ -2,8 +2,8 @@ part of 'flow.dart';
 
 typedef _TextChoiceKey = ({
   String text,
-  TextStyle paragraphStyle,
-  TextStyle contentStyle,
+  Object paragraphStyle,
+  Object contentStyle,
   int start,
   double availableWidth,
   double maximumWidth,
@@ -18,6 +18,8 @@ class _BreakDecision {
 /// Retains only immutable text inputs and decisions, never participants or
 /// native painters. A cache hit still measures and commits a fresh artifact.
 class _TextChoiceCache {
+  final _styles = _TextStyleKeys();
+  _TextStyleKey styleKey(TextStyle style) => _styles.key(style);
   final _entries = <_TextChoiceKey, _BreakDecision>{};
   int _units = 0;
   int debugHits = 0;
@@ -48,6 +50,7 @@ class _TextChoiceCache {
   }
 
   void clear() {
+    _styles.clear();
     _entries.clear();
     _units = 0;
   }

@@ -3,43 +3,19 @@ part of 'flow.dart';
 /// Owner-free numeric data, retained only by one paragraph. Mutable Paint and
 /// control-containing runs never enter this cache. Padding stays in the current
 /// prepared session; these cached values describe text only.
-class _CompactStyleKey {
-  _CompactStyleKey(TextStyle value)
-      : style = value.copyWith(
-            fontFamilyFallback: value.fontFamilyFallback == null
-                ? null
-                : List.unmodifiable(value.fontFamilyFallback!),
-            fontFeatures: value.fontFeatures == null
-                ? null
-                : List.unmodifiable(value.fontFeatures!),
-            fontVariations: value.fontVariations == null
-                ? null
-                : List.unmodifiable(value.fontVariations!),
-            shadows: value.shadows == null
-                ? null
-                : List.unmodifiable(value.shadows!)) {
-    _hash = style.hashCode;
-  }
-  final TextStyle style;
-  // Immutable encoded styles can be reused without retaining glyph resources.
-  late final ui.ParagraphStyle paragraphStyle = style.getParagraphStyle(
-      textAlign: TextAlign.start, textDirection: TextDirection.ltr);
-  late final ui.TextStyle textStyle = style.getTextStyle();
-  late final int _hash;
-  @override
-  int get hashCode => _hash;
-  @override
-  bool operator ==(Object other) =>
-      other is _CompactStyleKey && style == other.style;
-}
-
 class _CompactTextCache {
+  // Short chunks already have cheap full preparation and shared exact widths.
+  // Keep edit indexing/copying out of that path.
+  static const _minimumIncrementalLength = 256;
   final _models = <Object, ({_CompactTextModel? model, int units})>{};
+  // This index only refers to keys still retained by the bounded model cache.
+  final _recentModels = <_TextStyleKey, (String, _TextStyleKey)>{};
+  int debugIncrementalBuilds = 0;
   // Keep tiny shaping measurements separate from calibration strings so word
   // and paragraph measurements cannot evict the shared grapheme data.
   final _widths = <Object, ({double width, int units})>{};
   final _calibrations = <Object, ({double width, int units})>{};
-  final _styles = <TextStyle, _CompactStyleKey>{};
+  final _styles = _TextStyleKeys();
   int _units = 0, _widthUnits = 0, _calibrationUnits = 0;
   int debugBuilds = 0,
       debugHits = 0,
@@ -51,14 +27,7 @@ class _CompactTextCache {
       debugUnorderedSearches = 0,
       debugMaximumGuards = 0;
 
-  _CompactStyleKey styleKey(TextStyle style) {
-    final cached = _styles[style];
-    if (cached != null) return cached;
-    if (_styles.length >= 64) _styles.remove(_styles.keys.first);
-    final key = _CompactStyleKey(style);
-    _styles[key.style] = key;
-    return key;
-  }
+  _TextStyleKey styleKey(TextStyle style) => _styles.key(style);
 
   Object rangeKey(_CompactPreparedText source, int start, int end) =>
       source._compactPlain
@@ -128,11 +97,69 @@ class _CompactTextCache {
     return width;
   }
 
+  void _rememberRecent(Object key, _CompactTextModel? model) {
+    if (model == null ||
+        key is! (String, _TextStyleKey) ||
+        key.$1.length < _minimumIncrementalLength) {
+      return;
+    }
+    _recentModels.remove(key.$2);
+    if (_recentModels.length >= 64) {
+      _recentModels.remove(_recentModels.keys.first);
+    }
+    _recentModels[key.$2] = key;
+  }
+
+  void _forgetRecent(Object key) {
+    if (key is (String, _TextStyleKey) && _recentModels[key.$2] == key) {
+      _recentModels.remove(key.$2);
+    }
+  }
+
+  ({_CompactTextModel model, int prefix, int suffix})? _incrementalBase(
+      _CompactPreparedText source, List<int> excluded) {
+    if (!source._compactPlain ||
+        excluded.last != 0 ||
+        source.length < _minimumIncrementalLength) {
+      return null;
+    }
+    final key = _recentModels[source._compactStyleKey];
+    final previous = key == null ? null : _models[key]?.model;
+    if (key == null || previous == null || previous._sums.length != 3) {
+      return null;
+    }
+    final old = key.$1, next = source.text;
+    // Unrelated chunks keep the ordinary preparation path.
+    if (math.min(old.length, next.length) * 4 <
+        math.max(old.length, next.length) * 3) {
+      return null;
+    }
+    var prefix = 0;
+    final common = math.min(old.length, next.length);
+    while (
+        prefix < common && old.codeUnitAt(prefix) == next.codeUnitAt(prefix)) {
+      prefix++;
+    }
+    var suffix = 0;
+    while (suffix < common - prefix &&
+        old.codeUnitAt(old.length - suffix - 1) ==
+            next.codeUnitAt(next.length - suffix - 1)) {
+      suffix++;
+    }
+    if ((prefix + suffix) * 4 < math.max(old.length, next.length) * 3) {
+      return null;
+    }
+    return (model: previous, prefix: prefix, suffix: suffix);
+  }
+
   _CompactTextModel? get(_CompactPreparedText source, List<int> excluded) {
     final key = rangeKey(source, 0, source.length);
     final existing = _models.remove(key);
     if (existing != null) {
       _models[key] = existing;
+      if (source._compactPlain && excluded.last == 0) {
+        _rememberRecent(key, existing.model);
+      }
       assert(() {
         debugHits++;
         return true;
@@ -143,8 +170,22 @@ class _CompactTextCache {
       debugBuilds++;
       return true;
     }());
-    final model = _CompactTextModel(source, excluded, this);
-    final accepted = model.calibrate(source, excluded, this);
+    final previous = _incrementalBase(source, excluded);
+    var model = _CompactTextModel(source, excluded, this,
+        previous: previous?.model,
+        commonPrefix: previous?.prefix ?? 0,
+        commonSuffix: previous?.suffix ?? 0);
+    var accepted = model.calibrate(source, excluded, this);
+    final reused = previous != null && accepted;
+    if (!accepted && previous != null) {
+      // Reuse never weakens calibration or poisons an otherwise valid full model.
+      model = _CompactTextModel(source, excluded, this);
+      accepted = model.calibrate(source, excluded, this);
+    }
+    assert(() {
+      if (reused) debugIncrementalBuilds++;
+      return true;
+    }());
     assert(() {
       if (!accepted) debugCalibrationFailures++;
       return true;
@@ -153,16 +194,22 @@ class _CompactTextCache {
     if (units <= 65536) {
       while (_models.isNotEmpty &&
           (_models.length >= 256 || _units + units > 65536)) {
-        _units -= _models.remove(_models.keys.first)!.units;
+        final oldest = _models.keys.first;
+        _units -= _models.remove(oldest)!.units;
+        _forgetRecent(oldest);
       }
       _models[key] = (model: accepted ? model : null, units: units);
       _units += units;
+      if (source._compactPlain && excluded.last == 0) {
+        _rememberRecent(key, accepted ? model : null);
+      }
     }
     return accepted ? model : null;
   }
 
   void clear() {
     _models.clear();
+    _recentModels.clear();
     _widths.clear();
     _calibrations.clear();
     _styles.clear();
@@ -173,8 +220,15 @@ class _CompactTextCache {
 }
 
 class _CompactTextModel {
-  _CompactTextModel(_CompactPreparedText source, List<int> excluded,
-      _CompactTextCache cache) {
+  _CompactTextModel(
+      _CompactPreparedText source, List<int> excluded, _CompactTextCache cache,
+      {_CompactTextModel? previous,
+      int commonPrefix = 0,
+      int commonSuffix = 0}) {
+    if (previous != null) {
+      _reuseUnchanged(source, cache, previous, commonPrefix, commonSuffix);
+      return;
+    }
     double measure(int a, int b) => a == b ? 0 : cache.measure(source, a, b);
     // Each n-gram is measured once. Lower-order widths are already available
     // when constructing interactions; looking them up again churns the LRU.
@@ -200,6 +254,38 @@ class _CompactTextModel {
         sums.add(sums.last + delta);
       }
       widths.add(raw);
+      _sums.add(sums);
+    }
+  }
+
+  void _reuseUnchanged(_CompactPreparedText source, _CompactTextCache cache,
+      _CompactTextModel previous, int prefix, int suffix) {
+    double measure(int a, int b) => a == b ? 0 : cache.measure(source, a, b);
+    final oldLength = previous._sums.first.length - 1;
+    for (var size = 1; size <= math.min(3, source.length); size++) {
+      final old = previous._sums[size - 1];
+      final count = source.length - size + 1;
+      final prefixCount = math.max(0, prefix - size + 1);
+      final sums = old.sublist(0, prefixCount + 1);
+      final suffixStart = math.min(count, source.length - suffix);
+      for (var start = prefixCount; start < suffixStart; start++) {
+        final end = start + size;
+        final delta = size == 1
+            ? measure(start, end)
+            : measure(start, end) -
+                measure(start + 1, end) -
+                measure(start, end - 1) +
+                measure(start + 1, end - 1);
+        sums.add(sums.last + delta);
+      }
+      if (suffixStart < count) {
+        final oldStart = oldLength - suffix;
+        final offset = sums.last - old[oldStart];
+        for (var i = oldStart + 1; i < old.length; i++) {
+          sums.add(old[i] + offset);
+        }
+      }
+      assert(sums.length == count + 1);
       _sums.add(sums);
     }
   }
@@ -291,7 +377,7 @@ class _CompactPreparedText extends _PreparedText
   final bool numericOnly;
   // Padding changes fragment composition, not the text's numeric shape key.
   bool get _compactPlain => entries.length == 1;
-  late final _CompactStyleKey _compactStyleKey = compactCache
+  late final _TextStyleKey _compactStyleKey = compactCache
       .styleKey(style.merge(entries.single.textContribution!.style));
   late final List<int> _compactExcluded = () {
     final result = <int>[0];
@@ -404,6 +490,8 @@ class _CompactPreparedText extends _PreparedText
 
   @override
   double? rejectedWidth(TextRange range, FlowFragmentConstraints constraints) {
+    final retained = super.rejectedWidth(range, constraints);
+    if (retained != null) return retained;
     if (range.start < 0 ||
         range.end > length ||
         range.end < range.start ||
@@ -491,6 +579,8 @@ class _CompactPaddedText extends _PreparedText
 
   @override
   double? rejectedWidth(TextRange range, FlowFragmentConstraints constraints) {
+    final retained = super.rejectedWidth(range, constraints);
+    if (retained != null) return retained;
     if (range.start < 0 ||
         range.end > length ||
         range.end < range.start ||

@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-30",
+  "scenario": "Original RFC 9110 GET section, full gallery renderer",
+  "runs": {
+    "before": {
+      "file": "http-get-resize-before-2026-10-30.json",
+      "sha256": "083f75c9f10854268ec82cdf008177c1d976dd7cc88ab871daf3f30fa7584af5",
+      "firstLayoutObservedUs": {
+        "flow": 58542,
+        "flutter_pretext_cold": 71202,
+        "pretext_flutter_cold": 83599
+      },
+      "engines": [
+        {
+          "engine": "flow",
+          "medianUs": 57679.5,
+          "p95Us": 64704
+        },
+        {
+          "engine": "flutter_pretext_cold",
+          "medianUs": 1414.5,
+          "p95Us": 2134
+        },
+        {
+          "engine": "pretext_flutter_cold",
+          "medianUs": 1838.5,
+          "p95Us": 2214
+        }
+      ]
+    },
+    "after": {
+      "file": "http-get-resize-after-2026-10-30.json",
+      "sha256": "fa7d46fea24d7a5287e56a3dad35c8a1588f55648f9afdd27992f51202902759",
+      "firstLayoutObservedUs": {
+        "flow": 81306,
+        "flutter_pretext_cold": 80057,
+        "pretext_flutter_cold": 85975
+      },
+      "engines": [
+        {
+          "engine": "flow",
+          "medianUs": 1581.0,
+          "p95Us": 2685
+        },
+        {
+          "engine": "flutter_pretext_cold",
+          "medianUs": 2092.5,
+          "p95Us": 2593
+        },
+        {
+          "engine": "pretext_flutter_cold",
+          "medianUs": 2139.5,
+          "p95Us": 3119
+        }
+      ]
+    },
+    "confirm": {
+      "file": "http-get-resize-confirm-2026-10-30.json",
+      "sha256": "32fc46c74f76225cd5e15d99ec9b11f7b14924b9aa0a76ff7c20d869c9ccb9fb",
+      "firstLayoutObservedUs": {
+        "flow": 85618,
+        "flutter_pretext_cold": 82544,
+        "pretext_flutter_cold": 90618
+      },
+      "engines": [
+        {
+          "engine": "flow",
+          "medianUs": 2136.0,
+          "p95Us": 2798
+        },
+        {
+          "engine": "flutter_pretext_cold",
+          "medianUs": 2038.0,
+          "p95Us": 2947
+        },
+        {
+          "engine": "pretext_flutter_cold",
+          "medianUs": 1558.5,
+          "p95Us": 3685
+        }
+      ]
+    }
+  },
+  "contentUnchanged": true,
+  "catalogSha256": "69b434d69cb8a31aa42ab258f48160e8cd85254e915e4e1294a3684eec0a1957",
+  "sourceArchives": [
+    {
+      "file": "http-get-resize-before-2026-10-30-source.tar.gz",
+      "sha256": "e3b64abee500658153af4b9f5e41976e2514a7e5943e285ac946eb341b8ea177"
+    },
+    {
+      "file": "http-get-resize-after-2026-10-30-source.tar.gz",
+      "sha256": "408e4467a5fd134882dd70f423701c35e9143a67289474eaeff367f2f947d2e2"
+    }
+  ],
+  "machine": {
+    "model": "Mac16,10",
+    "cpu": "Apple M4",
+    "macOS": "26.4"
+  },
+  "notes": [
+    "Native profile mode; 30 distinct resize widths after three warmup layouts.",
+    "Results sum paragraph layout times, excluding widget build, paint and vsync wait.",
+    "The after and confirmation runs show ordinary timing variability; no package ranking is inferred.",
+    "First-layout observations are single measurements, not distributions; compact preparation raises that one-time cost and remains an optimization target."
+  ]
+}

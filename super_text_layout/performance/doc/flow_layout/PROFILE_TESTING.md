@@ -37,7 +37,7 @@ runner creates a disposable macOS host outside the repository, runs the actual
 integration test through `flutter drive --profile`, exports results, stops the
 app, and removes the temporary host. The existing example app's native runner is
 not modified by the benchmark tool. It uses SDK-supported profile settings without
-custom VM flags. `integration_test` is a dev dependency of the example app.
+custom VM flags. `integration_test` is a dev dependency of the performance project.
 
 Without `--baseline`, this records measurements and checks workload correctness;
 it does **not** assert a performance budget. The command prints that distinction.
@@ -58,7 +58,7 @@ configuration requirement. The runner sets the internal
 reference builds disable it with `FLOW_BENCHMARK_EXHAUSTIVE`.
 
 Results record `automatic` or `exhaustive`, plus a `fittingImplementation`
-identifier (`compact-intrinsic-v1`, `compact-intrinsic-linear-v1`, or `exhaustive-v1`), and the runner rejects incompatible
+identifier (`compact-letter-pairs-v1`, `compact-letter-pairs-linear-v1`, or `exhaustive-v1`), and the runner rejects incompatible
 baselines. Older results without the field mean exhaustive. Older automatic results without the implementation identifier must be
 re-recorded. Historical `flutter`
 results measured the former local-correction experiment and cannot be used as
@@ -188,3 +188,27 @@ CPU attribution and GC timeline inspection are separate from ordinary timing.
 The [padded-layout profile report](PADDED_LAYOUT_HOTSPOTS.md) includes commands
 for ten-cycle capture and the SDK-only Dart summary tool, which reports per-layout
 CPU buckets, slow samples and layout-thread versus concurrent GC overlap.
+
+
+## Repeated native measurements
+
+See the [five-run repeatability checkpoint](REPEATABILITY_2026_10_28.md) for
+per-check recurrence, all raw run results, source consistency, and reproduction.
+All original limits and the original dashboard snapshot remain unchanged.
+
+
+## Cache-key and edit-reuse checkpoint
+
+The [optimization report](CACHE_KEYS_AND_EDIT_REUSE.md) compares five pre-change
+launches with separately measured cache-key and model-reuse stages. Original
+limits remain enforced. Final captures record `compact-incremental-v1`;
+`compact-incremental-linear-v1` identifies the sequential diagnostic control.
+The known intrinsic, padded, binary, and original compact budgets remain accepted
+because the fixture and timing scope are unchanged. This does not reset budgets.
+
+## Initial width preparation
+
+The [October 29 checkpoint](INITIAL_WIDTH_PREPARATION_2026_10_29.md) retains a Unicode
+letter-pair shortcut after rejecting width-cache and direct-width API trials. It
+includes fresh before/after CPU captures and repeated ordinary timing, with all
+remaining failures and slower measurements preserved.

@@ -25,14 +25,10 @@ void main() {
         data.failures
             .map((c) => '${c.benchmark.id}.${c.operation}.${c.statistic.key}'),
         [
-          'demo_buttons.initial.median',
-          'long_prose.resize.p95',
-          'long_prose.edit_beginning.p95',
-          'long_prose.edit_middle.p95',
-          'long_prose.edit_end.p95',
+          'long_prose.initial.median',
         ]);
     expect(data.withinFrame(TimingStatistic.median, 1000 / 60), 23);
-    expect(data.withinFrame(TimingStatistic.median, 1000 / 120), 14);
+    expect(data.withinFrame(TimingStatistic.median, 1000 / 120), 16);
     // Displayed summaries must agree with raw samples, with µs converted once.
     for (final b in data.current) {
       for (final timing in b.timings.values) {
@@ -48,7 +44,7 @@ void main() {
             .benchmark('decorated_code')
             .timings['resize']!
             .value(TimingStatistic.median),
-        9.0525);
+        8.1025);
     for (final phase in data.cpuCurrent) {
       expect(phase.buckets.values.reduce((a, b) => a + b), phase.samples);
       expect(phase.layouts, 10);

@@ -1,0 +1,7684 @@
+{
+  "comparisonVersion": 1,
+  "aggregation": "Median of three run medians; separately median of three run P95s. Not pooled samples.",
+  "engineOrderReversed": [
+    false,
+    true,
+    false
+  ],
+  "packages": {
+    "flutter_pretext": "1.1.0",
+    "dart_pretext": "1.1.1",
+    "pretext_flutter": "0.0.1"
+  },
+  "host": {
+    "cpu": "Apple M4",
+    "architecture": "arm64",
+    "macOS": "26.4",
+    "physicalCores": 10,
+    "memoryBytes": 17179869184,
+    "flutter": {
+      "frameworkVersion": "3.47.7",
+      "channel": "stable",
+      "repositoryUrl": "https://github.com/flutter/flutter.git",
+      "frameworkRevision": "abaf9c523780a608bd46686fd5e53740a07077f8",
+      "frameworkCommitDate": "2026-10-08 09:51:21 -0700",
+      "engineRevision": "deb287481e3ce9468f3434937ced4240a70539ca",
+      "engineCommitDate": "2026-10-07 17:09:12.000Z",
+      "engineContentHash": "d8a2d6c768c334d53e16277f837970ffa1e2de81",
+      "engineBuildDate": "2026-10-07 13:51:44.552",
+      "dartSdkVersion": "3.13.5",
+      "devToolsVersion": "2.60.0",
+      "flutterVersion": "3.47.7",
+      "flutterRoot": "/Volumes/Dock-Drive/Dev-Libs/flutter"
+    }
+  },
+  "scope": "RenderBox.performLayout: prepare if changed, break/materialize lines, shape retained TextPainter artifacts, dispose previous artifacts. Excludes widget build, paint/raster and frame scheduling. Flow also produces its usual interaction snapshot; adapters do not reproduce all Flow features.",
+  "unmeasured": [
+    {
+      "name": "demo_buttons_text_only",
+      "originalScenario": "demo_buttons",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "interactive buttons"
+      ],
+      "engine": "flow",
+      "status": "not_measured",
+      "reason": "This continuous 10k Flow control exceeded the isolated 3-second watchdog during its first warm-up cycle. Run it alone with --engine flow --fixture <name>; no median was obtained."
+    },
+    {
+      "name": "decorated_code_text_only",
+      "originalScenario": "decorated_code",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmarkCode",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "200 decorations",
+        "mixed styled owners"
+      ],
+      "engine": "flow",
+      "status": "not_measured",
+      "reason": "This continuous 10k Flow control exceeded the isolated 3-second watchdog during its first warm-up cycle. Run it alone with --engine flow --fixture <name>; no median was obtained."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "decorated_code_text_only",
+      "originalScenario": "decorated_code",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmarkCode",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "200 decorations",
+        "mixed styled owners"
+      ],
+      "engine": "flutter_pretext_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.0895,
+              "p95Ms": 11.546,
+              "runMediansMs": [
+                11.0895,
+                11.1835,
+                11.0695
+              ],
+              "runP95Ms": [
+                11.483,
+                11.751,
+                11.546
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.198,
+              "p95Ms": 6.425,
+              "runMediansMs": [
+                6.198,
+                6.2,
+                6.1325
+              ],
+              "runP95Ms": [
+                6.381,
+                6.472,
+                6.425
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.2255,
+              "p95Ms": 0.292,
+              "runMediansMs": [
+                0.2195,
+                0.2255,
+                0.2295
+              ],
+              "runP95Ms": [
+                0.292,
+                0.317,
+                0.261
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.4675,
+              "p95Ms": 4.618,
+              "runMediansMs": [
+                4.4215,
+                4.4675,
+                4.4955
+              ],
+              "runP95Ms": [
+                4.567,
+                4.68,
+                4.618
+              ]
+            }
+          },
+          "lineCounts": [
+            187
+          ],
+          "fragmentCounts": [
+            192
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.492,
+              "p95Ms": 6.755,
+              "runMediansMs": [
+                6.434,
+                6.532,
+                6.492
+              ],
+              "runP95Ms": [
+                6.755,
+                6.793,
+                6.703
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0835,
+              "p95Ms": 0.159,
+              "runMediansMs": [
+                0.075,
+                0.093,
+                0.0835
+              ],
+              "runP95Ms": [
+                0.148,
+                0.159,
+                0.166
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.6655,
+              "p95Ms": 5.857,
+              "runMediansMs": [
+                5.6225,
+                5.6755,
+                5.6655
+              ],
+              "runP95Ms": [
+                5.857,
+                5.885,
+                5.816
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.1915,
+              "p95Ms": 9.479,
+              "runMediansMs": [
+                9.1025,
+                9.2005,
+                9.1915
+              ],
+              "runP95Ms": [
+                9.473,
+                9.598,
+                9.479
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.5405,
+              "p95Ms": 2.657,
+              "runMediansMs": [
+                2.5405,
+                2.5425,
+                2.529
+              ],
+              "runP95Ms": [
+                2.723,
+                2.657,
+                2.634
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.061,
+              "p95Ms": 0.128,
+              "runMediansMs": [
+                0.061,
+                0.064,
+                0.0605
+              ],
+              "runP95Ms": [
+                0.175,
+                0.128,
+                0.123
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.6295,
+              "p95Ms": 5.833,
+              "runMediansMs": [
+                5.557,
+                5.6295,
+                5.649
+              ],
+              "runP95Ms": [
+                5.781,
+                6.077,
+                5.833
+              ]
+            }
+          },
+          "lineCounts": [
+            373
+          ],
+          "fragmentCounts": [
+            373
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.144,
+              "p95Ms": 9.425,
+              "runMediansMs": [
+                9.1055,
+                9.144,
+                9.1615
+              ],
+              "runP95Ms": [
+                9.391,
+                9.425,
+                9.445
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.509,
+              "p95Ms": 2.618,
+              "runMediansMs": [
+                2.5345,
+                2.5045,
+                2.509
+              ],
+              "runP95Ms": [
+                2.699,
+                2.618,
+                2.606
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0595,
+              "p95Ms": 0.137,
+              "runMediansMs": [
+                0.055,
+                0.0655,
+                0.0595
+              ],
+              "runP95Ms": [
+                0.16,
+                0.137,
+                0.087
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.6385,
+              "p95Ms": 5.795,
+              "runMediansMs": [
+                5.5855,
+                5.639,
+                5.6385
+              ],
+              "runP95Ms": [
+                5.744,
+                5.795,
+                5.799
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.0585,
+              "p95Ms": 9.398,
+              "runMediansMs": [
+                9.0585,
+                9.0335,
+                9.143
+              ],
+              "runP95Ms": [
+                9.322,
+                9.408,
+                9.398
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.512,
+              "p95Ms": 2.653,
+              "runMediansMs": [
+                2.5295,
+                2.512,
+                2.508
+              ],
+              "runP95Ms": [
+                2.624,
+                2.653,
+                2.653
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.056,
+              "p95Ms": 0.105,
+              "runMediansMs": [
+                0.053,
+                0.061,
+                0.056
+              ],
+              "runP95Ms": [
+                0.105,
+                0.105,
+                0.112
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.558,
+              "p95Ms": 5.823,
+              "runMediansMs": [
+                5.516,
+                5.558,
+                5.592
+              ],
+              "runP95Ms": [
+                5.737,
+                5.823,
+                5.823
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "decorated_code_text_only",
+      "originalScenario": "decorated_code",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmarkCode",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "200 decorations",
+        "mixed styled owners"
+      ],
+      "engine": "flutter_pretext_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.017,
+              "p95Ms": 8.408,
+              "runMediansMs": [
+                8.017,
+                7.959,
+                8.201
+              ],
+              "runP95Ms": [
+                8.363,
+                8.424,
+                8.408
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.695,
+              "p95Ms": 2.815,
+              "runMediansMs": [
+                2.6965,
+                2.586,
+                2.695
+              ],
+              "runP95Ms": [
+                2.854,
+                2.815,
+                2.766
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.22,
+              "p95Ms": 0.274,
+              "runMediansMs": [
+                0.2145,
+                0.22,
+                0.222
+              ],
+              "runP95Ms": [
+                0.245,
+                0.297,
+                0.274
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.786,
+              "p95Ms": 5.121,
+              "runMediansMs": [
+                4.786,
+                4.7795,
+                4.968
+              ],
+              "runP95Ms": [
+                5.082,
+                5.166,
+                5.121
+              ]
+            }
+          },
+          "lineCounts": [
+            187
+          ],
+          "fragmentCounts": [
+            192
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.963,
+              "p95Ms": 7.376,
+              "runMediansMs": [
+                6.963,
+                6.933,
+                7.142
+              ],
+              "runP95Ms": [
+                7.297,
+                7.376,
+                7.414
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1015,
+              "p95Ms": 0.179,
+              "runMediansMs": [
+                0.0965,
+                0.1045,
+                0.1015
+              ],
+              "runP95Ms": [
+                0.163,
+                0.179,
+                0.209
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 6.1035,
+              "p95Ms": 6.344,
+              "runMediansMs": [
+                6.1035,
+                5.982,
+                6.2315
+              ],
+              "runP95Ms": [
+                6.344,
+                6.266,
+                6.447
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.542,
+              "p95Ms": 9.922,
+              "runMediansMs": [
+                9.542,
+                9.42,
+                9.6545
+              ],
+              "runP95Ms": [
+                10.309,
+                9.901,
+                9.922
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.607,
+              "p95Ms": 2.738,
+              "runMediansMs": [
+                2.6165,
+                2.527,
+                2.607
+              ],
+              "runP95Ms": [
+                2.779,
+                2.721,
+                2.738
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.075,
+              "p95Ms": 0.15,
+              "runMediansMs": [
+                0.0645,
+                0.076,
+                0.075
+              ],
+              "runP95Ms": [
+                0.15,
+                0.117,
+                0.196
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.8325,
+              "p95Ms": 6.116,
+              "runMediansMs": [
+                5.8325,
+                5.8005,
+                5.9545
+              ],
+              "runP95Ms": [
+                6.17,
+                6.059,
+                6.116
+              ]
+            }
+          },
+          "lineCounts": [
+            373
+          ],
+          "fragmentCounts": [
+            373
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.413,
+              "p95Ms": 10.024,
+              "runMediansMs": [
+                9.413,
+                9.336,
+                9.6475
+              ],
+              "runP95Ms": [
+                10.095,
+                9.932,
+                10.024
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.5815,
+              "p95Ms": 2.753,
+              "runMediansMs": [
+                2.606,
+                2.558,
+                2.5815
+              ],
+              "runP95Ms": [
+                2.778,
+                2.753,
+                2.713
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0685,
+              "p95Ms": 0.1,
+              "runMediansMs": [
+                0.067,
+                0.0685,
+                0.078
+              ],
+              "runP95Ms": [
+                0.1,
+                0.098,
+                0.115
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.8045,
+              "p95Ms": 6.198,
+              "runMediansMs": [
+                5.8045,
+                5.77,
+                5.972
+              ],
+              "runP95Ms": [
+                6.281,
+                6.129,
+                6.198
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.48,
+              "p95Ms": 10.018,
+              "runMediansMs": [
+                9.48,
+                9.469,
+                9.6495
+              ],
+              "runP95Ms": [
+                10.018,
+                9.898,
+                10.04
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.5935,
+              "p95Ms": 2.75,
+              "runMediansMs": [
+                2.5935,
+                2.558,
+                2.5975
+              ],
+              "runP95Ms": [
+                2.778,
+                2.748,
+                2.75
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.068,
+              "p95Ms": 0.128,
+              "runMediansMs": [
+                0.061,
+                0.0715,
+                0.068
+              ],
+              "runP95Ms": [
+                0.092,
+                0.128,
+                0.142
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.8855,
+              "p95Ms": 6.199,
+              "runMediansMs": [
+                5.8855,
+                5.769,
+                5.9445
+              ],
+              "runP95Ms": [
+                6.199,
+                6.101,
+                6.21
+              ]
+            }
+          },
+          "lineCounts": [
+            372
+          ],
+          "fragmentCounts": [
+            372
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "decorated_code_text_only",
+      "originalScenario": "decorated_code",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmarkCode",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "200 decorations",
+        "mixed styled owners"
+      ],
+      "engine": "pretext_flutter_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 14.2605,
+              "p95Ms": 15.093,
+              "runMediansMs": [
+                13.4915,
+                14.2605,
+                14.46
+              ],
+              "runP95Ms": [
+                14.075,
+                15.093,
+                15.367
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 9.0855,
+              "p95Ms": 9.575,
+              "runMediansMs": [
+                8.949,
+                9.0855,
+                9.167
+              ],
+              "runP95Ms": [
+                9.391,
+                9.575,
+                9.789
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.553,
+              "p95Ms": 0.846,
+              "runMediansMs": [
+                0.0645,
+                0.553,
+                0.6015
+              ],
+              "runP95Ms": [
+                0.117,
+                0.846,
+                1.012
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.3195,
+              "p95Ms": 5.045,
+              "runMediansMs": [
+                4.1625,
+                4.3195,
+                4.33
+              ],
+              "runP95Ms": [
+                4.32,
+                5.045,
+                5.131
+              ]
+            }
+          },
+          "lineCounts": [
+            202
+          ],
+          "fragmentCounts": [
+            207
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.997,
+              "p95Ms": 6.379,
+              "runMediansMs": [
+                5.9685,
+                6.0055,
+                5.997
+              ],
+              "runP95Ms": [
+                6.379,
+                6.298,
+                6.382
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.052,
+              "p95Ms": 0.083,
+              "runMediansMs": [
+                0.071,
+                0.052,
+                0.0505
+              ],
+              "runP95Ms": [
+                0.223,
+                0.071,
+                0.083
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.273,
+              "p95Ms": 5.564,
+              "runMediansMs": [
+                5.2025,
+                5.273,
+                5.2805
+              ],
+              "runP95Ms": [
+                5.538,
+                5.564,
+                5.628
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.345,
+              "p95Ms": 12.937,
+              "runMediansMs": [
+                12.2315,
+                12.345,
+                12.5765
+              ],
+              "runP95Ms": [
+                12.915,
+                12.937,
+                13.206
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.983,
+              "p95Ms": 6.256,
+              "runMediansMs": [
+                5.983,
+                5.974,
+                6.064
+              ],
+              "runP95Ms": [
+                6.242,
+                6.256,
+                6.531
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.075,
+              "p95Ms": 0.209,
+              "runMediansMs": [
+                0.0625,
+                0.075,
+                0.092
+              ],
+              "runP95Ms": [
+                0.209,
+                0.203,
+                0.272
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.3675,
+              "p95Ms": 5.633,
+              "runMediansMs": [
+                5.31,
+                5.3675,
+                5.442
+              ],
+              "runP95Ms": [
+                5.545,
+                5.633,
+                5.762
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.2845,
+              "p95Ms": 12.914,
+              "runMediansMs": [
+                12.193,
+                12.2845,
+                12.407
+              ],
+              "runP95Ms": [
+                12.956,
+                12.724,
+                12.914
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.941,
+              "p95Ms": 6.235,
+              "runMediansMs": [
+                5.9905,
+                5.9365,
+                5.941
+              ],
+              "runP95Ms": [
+                6.453,
+                6.193,
+                6.235
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0675,
+              "p95Ms": 0.152,
+              "runMediansMs": [
+                0.01,
+                0.08,
+                0.0675
+              ],
+              "runP95Ms": [
+                0.071,
+                0.183,
+                0.152
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.309,
+              "p95Ms": 5.613,
+              "runMediansMs": [
+                5.271,
+                5.309,
+                5.4235
+              ],
+              "runP95Ms": [
+                5.528,
+                5.613,
+                5.717
+              ]
+            }
+          },
+          "lineCounts": [
+            404
+          ],
+          "fragmentCounts": [
+            404
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.4135,
+              "p95Ms": 13.027,
+              "runMediansMs": [
+                12.4135,
+                12.258,
+                12.516
+              ],
+              "runP95Ms": [
+                12.842,
+                13.786,
+                13.027
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.0345,
+              "p95Ms": 6.458,
+              "runMediansMs": [
+                6.0085,
+                6.0345,
+                6.1185
+              ],
+              "runP95Ms": [
+                6.262,
+                6.481,
+                6.458
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0135,
+              "p95Ms": 0.11,
+              "runMediansMs": [
+                0.0685,
+                0.0135,
+                0.0045
+              ],
+              "runP95Ms": [
+                0.211,
+                0.11,
+                0.108
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.376,
+              "p95Ms": 5.645,
+              "runMediansMs": [
+                5.376,
+                5.282,
+                5.3785
+              ],
+              "runP95Ms": [
+                5.614,
+                5.926,
+                5.645
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "decorated_code_text_only",
+      "originalScenario": "decorated_code",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmarkCode",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "200 decorations",
+        "mixed styled owners"
+      ],
+      "engine": "pretext_flutter_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.949,
+              "p95Ms": 11.282,
+              "runMediansMs": [
+                10.949,
+                10.9505,
+                10.886
+              ],
+              "runP95Ms": [
+                11.322,
+                11.282,
+                11.265
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.134,
+              "p95Ms": 6.319,
+              "runMediansMs": [
+                6.152,
+                6.134,
+                6.073
+              ],
+              "runP95Ms": [
+                6.33,
+                6.319,
+                6.252
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.062,
+              "p95Ms": 0.205,
+              "runMediansMs": [
+                0.062,
+                0.0685,
+                0.055
+              ],
+              "runP95Ms": [
+                0.205,
+                0.287,
+                0.197
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.3715,
+              "p95Ms": 4.535,
+              "runMediansMs": [
+                4.3315,
+                4.3715,
+                4.439
+              ],
+              "runP95Ms": [
+                4.532,
+                4.535,
+                4.644
+              ]
+            }
+          },
+          "lineCounts": [
+            202
+          ],
+          "fragmentCounts": [
+            207
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.2925,
+              "p95Ms": 6.668,
+              "runMediansMs": [
+                6.2925,
+                6.247,
+                6.335
+              ],
+              "runP95Ms": [
+                6.571,
+                6.689,
+                6.668
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0765,
+              "p95Ms": 0.169,
+              "runMediansMs": [
+                0.087,
+                0.0765,
+                0.07
+              ],
+              "runP95Ms": [
+                0.192,
+                0.164,
+                0.169
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.4405,
+              "p95Ms": 5.758,
+              "runMediansMs": [
+                5.432,
+                5.4405,
+                5.4975
+              ],
+              "runP95Ms": [
+                5.758,
+                5.827,
+                5.728
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.5535,
+              "p95Ms": 13.154,
+              "runMediansMs": [
+                12.5305,
+                12.5875,
+                12.5535
+              ],
+              "runP95Ms": [
+                13.05,
+                13.275,
+                13.154
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.9965,
+              "p95Ms": 6.24,
+              "runMediansMs": [
+                5.934,
+                5.9965,
+                6.0955
+              ],
+              "runP95Ms": [
+                6.24,
+                6.14,
+                6.257
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.081,
+              "p95Ms": 0.252,
+              "runMediansMs": [
+                0.096,
+                0.081,
+                0.034
+              ],
+              "runP95Ms": [
+                0.254,
+                0.237,
+                0.252
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.497,
+              "p95Ms": 5.875,
+              "runMediansMs": [
+                5.3975,
+                5.544,
+                5.497
+              ],
+              "runP95Ms": [
+                5.656,
+                5.882,
+                5.875
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.463,
+              "p95Ms": 13.279,
+              "runMediansMs": [
+                12.37,
+                12.463,
+                12.6175
+              ],
+              "runP95Ms": [
+                12.837,
+                13.279,
+                14.275
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.084,
+              "p95Ms": 6.415,
+              "runMediansMs": [
+                6.083,
+                6.084,
+                6.0845
+              ],
+              "runP95Ms": [
+                6.262,
+                6.415,
+                6.492
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0145,
+              "p95Ms": 0.117,
+              "runMediansMs": [
+                0.0145,
+                0.0115,
+                0.068
+              ],
+              "runP95Ms": [
+                0.087,
+                0.117,
+                0.228
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.433,
+              "p95Ms": 5.81,
+              "runMediansMs": [
+                5.3835,
+                5.433,
+                5.5095
+              ],
+              "runP95Ms": [
+                5.567,
+                5.81,
+                6.29
+              ]
+            }
+          },
+          "lineCounts": [
+            404
+          ],
+          "fragmentCounts": [
+            404
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.5975,
+              "p95Ms": 13.303,
+              "runMediansMs": [
+                12.4775,
+                12.5975,
+                12.6385
+              ],
+              "runP95Ms": [
+                13.04,
+                13.386,
+                13.303
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.041,
+              "p95Ms": 6.245,
+              "runMediansMs": [
+                6.04,
+                6.041,
+                6.041
+              ],
+              "runP95Ms": [
+                6.226,
+                6.245,
+                6.336
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.074,
+              "p95Ms": 0.218,
+              "runMediansMs": [
+                0.0775,
+                0.074,
+                0.053
+              ],
+              "runP95Ms": [
+                0.218,
+                0.221,
+                0.175
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.4605,
+              "p95Ms": 5.906,
+              "runMediansMs": [
+                5.4045,
+                5.4605,
+                5.534
+              ],
+              "runP95Ms": [
+                5.715,
+                5.969,
+                5.906
+              ]
+            }
+          },
+          "lineCounts": [
+            403
+          ],
+          "fragmentCounts": [
+            403
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "demo_buttons_text_only",
+      "originalScenario": "demo_buttons",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "interactive buttons"
+      ],
+      "engine": "flutter_pretext_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.1475,
+              "p95Ms": 6.808,
+              "runMediansMs": [
+                5.8575,
+                6.1475,
+                6.2185
+              ],
+              "runP95Ms": [
+                6.808,
+                6.8,
+                7.2
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 3.2465,
+              "p95Ms": 3.95,
+              "runMediansMs": [
+                3.0605,
+                3.266,
+                3.2465
+              ],
+              "runP95Ms": [
+                3.955,
+                3.95,
+                3.73
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.195,
+              "p95Ms": 0.252,
+              "runMediansMs": [
+                0.189,
+                0.1995,
+                0.195
+              ],
+              "runP95Ms": [
+                0.23,
+                0.252,
+                0.261
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 2.4325,
+              "p95Ms": 2.735,
+              "runMediansMs": [
+                2.345,
+                2.4325,
+                2.478
+              ],
+              "runP95Ms": [
+                2.725,
+                2.735,
+                2.958
+              ]
+            }
+          },
+          "lineCounts": [
+            151
+          ],
+          "fragmentCounts": [
+            156
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.049,
+              "p95Ms": 5.6,
+              "runMediansMs": [
+                4.8405,
+                5.0585,
+                5.049
+              ],
+              "runP95Ms": [
+                5.503,
+                5.986,
+                5.6
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.069,
+              "p95Ms": 0.204,
+              "runMediansMs": [
+                0.069,
+                0.077,
+                0.064
+              ],
+              "runP95Ms": [
+                0.204,
+                0.206,
+                0.166
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.229,
+              "p95Ms": 4.739,
+              "runMediansMs": [
+                4.098,
+                4.229,
+                4.278
+              ],
+              "runP95Ms": [
+                4.715,
+                5.108,
+                4.739
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.877,
+              "p95Ms": 8.708,
+              "runMediansMs": [
+                7.5985,
+                7.877,
+                8.0105
+              ],
+              "runP95Ms": [
+                8.708,
+                9.49,
+                8.615
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.7835,
+              "p95Ms": 3.34,
+              "runMediansMs": [
+                2.7185,
+                2.859,
+                2.7835
+              ],
+              "runP95Ms": [
+                3.34,
+                3.393,
+                3.056
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0805,
+              "p95Ms": 0.169,
+              "runMediansMs": [
+                0.0915,
+                0.0785,
+                0.0805
+              ],
+              "runP95Ms": [
+                0.18,
+                0.161,
+                0.169
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.072,
+              "p95Ms": 4.509,
+              "runMediansMs": [
+                3.965,
+                4.072,
+                4.188
+              ],
+              "runP95Ms": [
+                4.39,
+                5.151,
+                4.509
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.707,
+              "p95Ms": 8.412,
+              "runMediansMs": [
+                7.7035,
+                7.707,
+                7.899
+              ],
+              "runP95Ms": [
+                8.412,
+                8.391,
+                8.868
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.71,
+              "p95Ms": 2.978,
+              "runMediansMs": [
+                2.692,
+                2.71,
+                2.775
+              ],
+              "runP95Ms": [
+                2.978,
+                2.959,
+                3.008
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.048,
+              "p95Ms": 0.176,
+              "runMediansMs": [
+                0.0575,
+                0.048,
+                0.047
+              ],
+              "runP95Ms": [
+                0.179,
+                0.098,
+                0.176
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.0905,
+              "p95Ms": 4.452,
+              "runMediansMs": [
+                4.0905,
+                4.028,
+                4.1585
+              ],
+              "runP95Ms": [
+                4.446,
+                4.452,
+                4.611
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.812,
+              "p95Ms": 8.772,
+              "runMediansMs": [
+                7.812,
+                7.69,
+                7.99
+              ],
+              "runP95Ms": [
+                8.772,
+                8.564,
+                8.941
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.7235,
+              "p95Ms": 3.101,
+              "runMediansMs": [
+                2.7235,
+                2.7165,
+                2.833
+              ],
+              "runP95Ms": [
+                3.101,
+                3.061,
+                3.235
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.094,
+              "p95Ms": 0.174,
+              "runMediansMs": [
+                0.094,
+                0.094,
+                0.0955
+              ],
+              "runP95Ms": [
+                0.164,
+                0.174,
+                0.186
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.055,
+              "p95Ms": 4.605,
+              "runMediansMs": [
+                4.055,
+                4.028,
+                4.129
+              ],
+              "runP95Ms": [
+                4.605,
+                4.581,
+                4.652
+              ]
+            }
+          },
+          "lineCounts": [
+            303
+          ],
+          "fragmentCounts": [
+            303
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "demo_buttons_text_only",
+      "originalScenario": "demo_buttons",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "interactive buttons"
+      ],
+      "engine": "flutter_pretext_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.6455,
+              "p95Ms": 6.712,
+              "runMediansMs": [
+                5.872,
+                5.625,
+                5.6455
+              ],
+              "runP95Ms": [
+                6.802,
+                6.325,
+                6.712
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.742,
+              "p95Ms": 3.315,
+              "runMediansMs": [
+                2.8965,
+                2.7315,
+                2.742
+              ],
+              "runP95Ms": [
+                4.588,
+                3.182,
+                3.315
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1935,
+              "p95Ms": 0.267,
+              "runMediansMs": [
+                0.2075,
+                0.193,
+                0.1935
+              ],
+              "runP95Ms": [
+                0.294,
+                0.251,
+                0.267
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 2.4495,
+              "p95Ms": 2.847,
+              "runMediansMs": [
+                2.486,
+                2.411,
+                2.4495
+              ],
+              "runP95Ms": [
+                2.884,
+                2.761,
+                2.847
+              ]
+            }
+          },
+          "lineCounts": [
+            151
+          ],
+          "fragmentCounts": [
+            156
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.1565,
+              "p95Ms": 5.762,
+              "runMediansMs": [
+                5.2365,
+                5.109,
+                5.1565
+              ],
+              "runP95Ms": [
+                6.332,
+                5.567,
+                5.762
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1455,
+              "p95Ms": 0.289,
+              "runMediansMs": [
+                0.1525,
+                0.06,
+                0.1455
+              ],
+              "runP95Ms": [
+                0.333,
+                0.138,
+                0.289
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.329,
+              "p95Ms": 4.779,
+              "runMediansMs": [
+                4.3455,
+                4.329,
+                4.2625
+              ],
+              "runP95Ms": [
+                4.847,
+                4.739,
+                4.779
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.8405,
+              "p95Ms": 8.478,
+              "runMediansMs": [
+                7.9805,
+                7.8405,
+                7.7745
+              ],
+              "runP95Ms": [
+                8.785,
+                8.478,
+                8.363
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.7585,
+              "p95Ms": 2.97,
+              "runMediansMs": [
+                2.8675,
+                2.7585,
+                2.6235
+              ],
+              "runP95Ms": [
+                3.298,
+                2.97,
+                2.925
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0805,
+              "p95Ms": 0.183,
+              "runMediansMs": [
+                0.0775,
+                0.0835,
+                0.0805
+              ],
+              "runP95Ms": [
+                0.183,
+                0.236,
+                0.141
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.1165,
+              "p95Ms": 4.482,
+              "runMediansMs": [
+                4.1165,
+                4.061,
+                4.1655
+              ],
+              "runP95Ms": [
+                4.654,
+                4.462,
+                4.482
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.898,
+              "p95Ms": 8.524,
+              "runMediansMs": [
+                7.985,
+                7.898,
+                7.811
+              ],
+              "runP95Ms": [
+                8.524,
+                8.729,
+                8.395
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.713,
+              "p95Ms": 2.992,
+              "runMediansMs": [
+                2.7525,
+                2.713,
+                2.6215
+              ],
+              "runP95Ms": [
+                2.992,
+                3.078,
+                2.911
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.076,
+              "p95Ms": 0.161,
+              "runMediansMs": [
+                0.0765,
+                0.0705,
+                0.076
+              ],
+              "runP95Ms": [
+                0.161,
+                0.144,
+                0.178
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.115,
+              "p95Ms": 4.49,
+              "runMediansMs": [
+                4.1785,
+                4.115,
+                4.1065
+              ],
+              "runP95Ms": [
+                4.428,
+                4.584,
+                4.49
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.7795,
+              "p95Ms": 8.511,
+              "runMediansMs": [
+                8.0475,
+                7.638,
+                7.7795
+              ],
+              "runP95Ms": [
+                8.511,
+                8.491,
+                8.538
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.6565,
+              "p95Ms": 3.056,
+              "runMediansMs": [
+                2.875,
+                2.639,
+                2.6565
+              ],
+              "runP95Ms": [
+                2.965,
+                3.056,
+                3.218
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0995,
+              "p95Ms": 0.162,
+              "runMediansMs": [
+                0.1125,
+                0.07,
+                0.0995
+              ],
+              "runP95Ms": [
+                0.162,
+                0.139,
+                0.189
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.075,
+              "p95Ms": 4.498,
+              "runMediansMs": [
+                4.1475,
+                3.953,
+                4.075
+              ],
+              "runP95Ms": [
+                4.467,
+                4.55,
+                4.498
+              ]
+            }
+          },
+          "lineCounts": [
+            303
+          ],
+          "fragmentCounts": [
+            303
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "demo_buttons_text_only",
+      "originalScenario": "demo_buttons",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "interactive buttons"
+      ],
+      "engine": "pretext_flutter_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.9715,
+              "p95Ms": 9.546,
+              "runMediansMs": [
+                8.9715,
+                8.852,
+                9.0035
+              ],
+              "runP95Ms": [
+                9.546,
+                9.402,
+                9.602
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.653,
+              "p95Ms": 7.14,
+              "runMediansMs": [
+                6.653,
+                6.5625,
+                6.68
+              ],
+              "runP95Ms": [
+                7.207,
+                7.038,
+                7.14
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.053,
+              "p95Ms": 0.491,
+              "runMediansMs": [
+                0.0575,
+                0.0495,
+                0.053
+              ],
+              "runP95Ms": [
+                0.496,
+                0.178,
+                0.491
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.958,
+              "p95Ms": 2.369,
+              "runMediansMs": [
+                1.9575,
+                1.958,
+                1.9875
+              ],
+              "runP95Ms": [
+                2.149,
+                2.369,
+                2.424
+              ]
+            }
+          },
+          "lineCounts": [
+            151
+          ],
+          "fragmentCounts": [
+            156
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.077,
+              "p95Ms": 4.322,
+              "runMediansMs": [
+                4.0115,
+                4.077,
+                4.119
+              ],
+              "runP95Ms": [
+                4.252,
+                4.322,
+                4.441
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0685,
+              "p95Ms": 0.204,
+              "runMediansMs": [
+                0.081,
+                0.0685,
+                0.0645
+              ],
+              "runP95Ms": [
+                0.183,
+                0.204,
+                0.207
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.4035,
+              "p95Ms": 3.555,
+              "runMediansMs": [
+                3.3815,
+                3.4035,
+                3.4605
+              ],
+              "runP95Ms": [
+                3.526,
+                3.555,
+                3.657
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.738,
+              "p95Ms": 11.594,
+              "runMediansMs": [
+                10.6625,
+                10.738,
+                10.917
+              ],
+              "runP95Ms": [
+                11.594,
+                11.522,
+                11.745
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.56,
+              "p95Ms": 7.157,
+              "runMediansMs": [
+                6.4525,
+                6.56,
+                6.597
+              ],
+              "runP95Ms": [
+                7.157,
+                6.986,
+                7.196
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.05,
+              "p95Ms": 0.563,
+              "runMediansMs": [
+                0.048,
+                0.05,
+                0.0595
+              ],
+              "runP95Ms": [
+                0.566,
+                0.535,
+                0.563
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.355,
+              "p95Ms": 3.538,
+              "runMediansMs": [
+                3.3425,
+                3.355,
+                3.43
+              ],
+              "runP95Ms": [
+                3.538,
+                3.517,
+                3.742
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.801,
+              "p95Ms": 11.467,
+              "runMediansMs": [
+                10.7825,
+                10.801,
+                10.856
+              ],
+              "runP95Ms": [
+                11.392,
+                11.467,
+                11.727
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.547,
+              "p95Ms": 6.995,
+              "runMediansMs": [
+                6.516,
+                6.5525,
+                6.547
+              ],
+              "runP95Ms": [
+                7.076,
+                6.995,
+                6.941
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0565,
+              "p95Ms": 0.536,
+              "runMediansMs": [
+                0.05,
+                0.057,
+                0.0565
+              ],
+              "runP95Ms": [
+                0.536,
+                0.433,
+                0.551
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.3905,
+              "p95Ms": 3.73,
+              "runMediansMs": [
+                3.377,
+                3.3905,
+                3.3905
+              ],
+              "runP95Ms": [
+                3.73,
+                3.772,
+                3.685
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.734,
+              "p95Ms": 11.514,
+              "runMediansMs": [
+                10.676,
+                10.734,
+                10.901
+              ],
+              "runP95Ms": [
+                11.784,
+                11.425,
+                11.514
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.5445,
+              "p95Ms": 7.158,
+              "runMediansMs": [
+                6.5125,
+                6.5445,
+                6.5885
+              ],
+              "runP95Ms": [
+                7.158,
+                7.258,
+                7.105
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0535,
+              "p95Ms": 0.47,
+              "runMediansMs": [
+                0.042,
+                0.0535,
+                0.0535
+              ],
+              "runP95Ms": [
+                0.541,
+                0.47,
+                0.219
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.377,
+              "p95Ms": 3.76,
+              "runMediansMs": [
+                3.3745,
+                3.377,
+                3.405
+              ],
+              "runP95Ms": [
+                3.63,
+                3.921,
+                3.76
+              ]
+            }
+          },
+          "lineCounts": [
+            303
+          ],
+          "fragmentCounts": [
+            303
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "demo_buttons_text_only",
+      "originalScenario": "demo_buttons",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 18.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": true,
+      "omittedFeatures": [
+        "100 inline widgets",
+        "interactive buttons"
+      ],
+      "engine": "pretext_flutter_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.847,
+              "p95Ms": 9.495,
+              "runMediansMs": [
+                8.905,
+                8.781,
+                8.847
+              ],
+              "runP95Ms": [
+                9.495,
+                9.342,
+                9.623
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.481,
+              "p95Ms": 6.931,
+              "runMediansMs": [
+                6.517,
+                6.4355,
+                6.481
+              ],
+              "runP95Ms": [
+                6.896,
+                6.931,
+                7.04
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0705,
+              "p95Ms": 0.461,
+              "runMediansMs": [
+                0.0705,
+                0.055,
+                0.0805
+              ],
+              "runP95Ms": [
+                0.484,
+                0.155,
+                0.461
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.956,
+              "p95Ms": 2.192,
+              "runMediansMs": [
+                1.953,
+                1.956,
+                1.9895
+              ],
+              "runP95Ms": [
+                2.192,
+                2.143,
+                2.583
+              ]
+            }
+          },
+          "lineCounts": [
+            151
+          ],
+          "fragmentCounts": [
+            156
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.1045,
+              "p95Ms": 4.413,
+              "runMediansMs": [
+                4.0385,
+                4.1045,
+                4.1225
+              ],
+              "runP95Ms": [
+                4.268,
+                4.413,
+                4.558
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.065,
+              "p95Ms": 0.172,
+              "runMediansMs": [
+                0.065,
+                0.0595,
+                0.0825
+              ],
+              "runP95Ms": [
+                0.169,
+                0.172,
+                0.324
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.414,
+              "p95Ms": 3.626,
+              "runMediansMs": [
+                3.385,
+                3.414,
+                3.4425
+              ],
+              "runP95Ms": [
+                3.576,
+                3.626,
+                3.715
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.7755,
+              "p95Ms": 11.691,
+              "runMediansMs": [
+                10.739,
+                10.9175,
+                10.7755
+              ],
+              "runP95Ms": [
+                11.589,
+                11.808,
+                11.691
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.5575,
+              "p95Ms": 7.164,
+              "runMediansMs": [
+                6.5575,
+                6.573,
+                6.4065
+              ],
+              "runP95Ms": [
+                7.285,
+                7.164,
+                6.917
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0555,
+              "p95Ms": 0.551,
+              "runMediansMs": [
+                0.0475,
+                0.0555,
+                0.057
+              ],
+              "runP95Ms": [
+                0.136,
+                0.637,
+                0.551
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.3425,
+              "p95Ms": 3.667,
+              "runMediansMs": [
+                3.3425,
+                3.3405,
+                3.4615
+              ],
+              "runP95Ms": [
+                3.466,
+                3.667,
+                3.831
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.726,
+              "p95Ms": 11.696,
+              "runMediansMs": [
+                10.5815,
+                10.726,
+                11.138
+              ],
+              "runP95Ms": [
+                11.548,
+                11.696,
+                11.92
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.4895,
+              "p95Ms": 7.097,
+              "runMediansMs": [
+                6.318,
+                6.4895,
+                6.6605
+              ],
+              "runP95Ms": [
+                6.859,
+                7.097,
+                7.22
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0565,
+              "p95Ms": 0.558,
+              "runMediansMs": [
+                0.059,
+                0.0565,
+                0.055
+              ],
+              "runP95Ms": [
+                0.558,
+                0.177,
+                0.765
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.3985,
+              "p95Ms": 3.543,
+              "runMediansMs": [
+                3.3985,
+                3.364,
+                3.4415
+              ],
+              "runP95Ms": [
+                3.523,
+                3.543,
+                3.985
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.8475,
+              "p95Ms": 11.875,
+              "runMediansMs": [
+                11.018,
+                10.8475,
+                10.814
+              ],
+              "runP95Ms": [
+                11.875,
+                11.901,
+                11.665
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.555,
+              "p95Ms": 7.323,
+              "runMediansMs": [
+                6.596,
+                6.4625,
+                6.555
+              ],
+              "runP95Ms": [
+                7.327,
+                6.884,
+                7.323
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0525,
+              "p95Ms": 0.61,
+              "runMediansMs": [
+                0.046,
+                0.067,
+                0.0525
+              ],
+              "runP95Ms": [
+                0.837,
+                0.61,
+                0.163
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.4105,
+              "p95Ms": 3.724,
+              "runMediansMs": [
+                3.4105,
+                3.439,
+                3.37
+              ],
+              "runP95Ms": [
+                3.602,
+                3.778,
+                3.724
+              ]
+            }
+          },
+          "lineCounts": [
+            303
+          ],
+          "fragmentCounts": [
+            303
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "long_prose",
+      "originalScenario": "long_prose",
+      "textCharacters": 1000,
+      "exactOriginal": true,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [],
+      "engine": "flow",
+      "widthCache": "paragraph-scoped, fresh paragraph per edit history",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 15.5365,
+              "p95Ms": 16.592,
+              "runMediansMs": [
+                15.5365,
+                15.742,
+                14.9525
+              ],
+              "runP95Ms": [
+                16.519,
+                18.21,
+                16.592
+              ]
+            }
+          },
+          "lineCounts": [
+            16
+          ],
+          "fragmentCounts": [
+            16
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.174,
+              "p95Ms": 1.292,
+              "runMediansMs": [
+                1.173,
+                1.1845,
+                1.174
+              ],
+              "runP95Ms": [
+                1.29,
+                1.292,
+                1.317
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.1575,
+              "p95Ms": 2.479,
+              "runMediansMs": [
+                2.1575,
+                2.1405,
+                2.184
+              ],
+              "runP95Ms": [
+                2.587,
+                2.479,
+                2.405
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.0985,
+              "p95Ms": 2.303,
+              "runMediansMs": [
+                2.0985,
+                2.059,
+                2.1055
+              ],
+              "runP95Ms": [
+                2.298,
+                2.303,
+                2.376
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.9425,
+              "p95Ms": 2.343,
+              "runMediansMs": [
+                1.9395,
+                1.9425,
+                1.9635
+              ],
+              "runP95Ms": [
+                2.157,
+                2.343,
+                2.546
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "long_prose",
+      "originalScenario": "long_prose",
+      "textCharacters": 1000,
+      "exactOriginal": true,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [],
+      "engine": "flutter_pretext_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.0585,
+              "p95Ms": 5.403,
+              "runMediansMs": [
+                3.563,
+                4.0585,
+                4.1835
+              ],
+              "runP95Ms": [
+                4.431,
+                5.845,
+                5.403
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 3.079,
+              "p95Ms": 4.508,
+              "runMediansMs": [
+                2.7955,
+                3.079,
+                3.2
+              ],
+              "runP95Ms": [
+                3.352,
+                4.901,
+                4.508
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0795,
+              "p95Ms": 0.104,
+              "runMediansMs": [
+                0.065,
+                0.0795,
+                0.0855
+              ],
+              "runP95Ms": [
+                0.104,
+                0.104,
+                0.116
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 0.7095,
+              "p95Ms": 0.869,
+              "runMediansMs": [
+                0.5685,
+                0.7095,
+                0.774
+              ],
+              "runP95Ms": [
+                0.869,
+                0.856,
+                0.909
+              ]
+            }
+          },
+          "lineCounts": [
+            16
+          ],
+          "fragmentCounts": [
+            16
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.745,
+              "p95Ms": 1.984,
+              "runMediansMs": [
+                1.0265,
+                1.745,
+                1.7865
+              ],
+              "runP95Ms": [
+                1.901,
+                1.984,
+                2.277
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1115,
+              "p95Ms": 0.147,
+              "runMediansMs": [
+                0.064,
+                0.1115,
+                0.125
+              ],
+              "runP95Ms": [
+                0.144,
+                0.147,
+                0.173
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.271,
+              "p95Ms": 1.445,
+              "runMediansMs": [
+                0.7825,
+                1.271,
+                1.342
+              ],
+              "runP95Ms": [
+                1.384,
+                1.445,
+                1.563
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.7575,
+              "p95Ms": 5.256,
+              "runMediansMs": [
+                3.173,
+                3.7575,
+                3.8075
+              ],
+              "runP95Ms": [
+                4.215,
+                5.357,
+                5.256
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.109,
+              "p95Ms": 1.609,
+              "runMediansMs": [
+                0.9745,
+                1.109,
+                1.1105
+              ],
+              "runP95Ms": [
+                1.244,
+                1.66,
+                1.609
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.094,
+              "p95Ms": 0.145,
+              "runMediansMs": [
+                0.074,
+                0.0985,
+                0.094
+              ],
+              "runP95Ms": [
+                0.12,
+                0.156,
+                0.145
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 2.1375,
+              "p95Ms": 2.898,
+              "runMediansMs": [
+                1.787,
+                2.1375,
+                2.158
+              ],
+              "runP95Ms": [
+                2.41,
+                2.898,
+                2.917
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.2595,
+              "p95Ms": 3.922,
+              "runMediansMs": [
+                3.2595,
+                3.2615,
+                3.077
+              ],
+              "runP95Ms": [
+                3.626,
+                4.115,
+                3.922
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.964,
+              "p95Ms": 1.173,
+              "runMediansMs": [
+                0.964,
+                1.043,
+                0.901
+              ],
+              "runP95Ms": [
+                1.169,
+                1.297,
+                1.173
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.079,
+              "p95Ms": 0.125,
+              "runMediansMs": [
+                0.079,
+                0.0855,
+                0.0775
+              ],
+              "runP95Ms": [
+                0.12,
+                0.125,
+                0.145
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.7595,
+              "p95Ms": 2.203,
+              "runMediansMs": [
+                1.7595,
+                1.7925,
+                1.7355
+              ],
+              "runP95Ms": [
+                2.085,
+                2.221,
+                2.203
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.621,
+              "p95Ms": 3.214,
+              "runMediansMs": [
+                1.81,
+                2.789,
+                2.621
+              ],
+              "runP95Ms": [
+                3.016,
+                3.214,
+                3.228
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.9375,
+              "p95Ms": 1.164,
+              "runMediansMs": [
+                0.6785,
+                0.9665,
+                0.9375
+              ],
+              "runP95Ms": [
+                1.076,
+                1.198,
+                1.164
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0875,
+              "p95Ms": 0.123,
+              "runMediansMs": [
+                0.0585,
+                0.0945,
+                0.0875
+              ],
+              "runP95Ms": [
+                0.156,
+                0.114,
+                0.123
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.2485,
+              "p95Ms": 1.596,
+              "runMediansMs": [
+                0.885,
+                1.3385,
+                1.2485
+              ],
+              "runP95Ms": [
+                1.422,
+                1.596,
+                1.614
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "long_prose",
+      "originalScenario": "long_prose",
+      "textCharacters": 1000,
+      "exactOriginal": true,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [],
+      "engine": "flutter_pretext_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.043,
+              "p95Ms": 3.404,
+              "runMediansMs": [
+                2.043,
+                2.0915,
+                1.789
+              ],
+              "runP95Ms": [
+                3.404,
+                3.278,
+                3.482
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.6945,
+              "p95Ms": 1.391,
+              "runMediansMs": [
+                0.6945,
+                0.7265,
+                0.6115
+              ],
+              "runP95Ms": [
+                1.472,
+                1.37,
+                1.391
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1055,
+              "p95Ms": 0.182,
+              "runMediansMs": [
+                0.1055,
+                0.11,
+                0.099
+              ],
+              "runP95Ms": [
+                0.182,
+                0.168,
+                0.195
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 0.8745,
+              "p95Ms": 1.416,
+              "runMediansMs": [
+                0.8745,
+                0.906,
+                0.785
+              ],
+              "runP95Ms": [
+                1.383,
+                1.435,
+                1.416
+              ]
+            }
+          },
+          "lineCounts": [
+            16
+          ],
+          "fragmentCounts": [
+            16
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.855,
+              "p95Ms": 2.865,
+              "runMediansMs": [
+                1.834,
+                2.2445,
+                1.855
+              ],
+              "runP95Ms": [
+                2.661,
+                2.865,
+                3.317
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.117,
+              "p95Ms": 0.228,
+              "runMediansMs": [
+                0.114,
+                0.142,
+                0.117
+              ],
+              "runP95Ms": [
+                0.182,
+                0.228,
+                0.25
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.332,
+              "p95Ms": 2.228,
+              "runMediansMs": [
+                1.3225,
+                1.5865,
+                1.332
+              ],
+              "runP95Ms": [
+                1.885,
+                2.228,
+                2.489
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.7015,
+              "p95Ms": 3.95,
+              "runMediansMs": [
+                2.577,
+                2.808,
+                2.7015
+              ],
+              "runP95Ms": [
+                4.014,
+                3.95,
+                3.733
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.6745,
+              "p95Ms": 1.41,
+              "runMediansMs": [
+                0.664,
+                0.695,
+                0.6745
+              ],
+              "runP95Ms": [
+                1.433,
+                1.391,
+                1.41
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1035,
+              "p95Ms": 0.147,
+              "runMediansMs": [
+                0.0905,
+                0.1035,
+                0.105
+              ],
+              "runP95Ms": [
+                0.147,
+                0.146,
+                0.166
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.4145,
+              "p95Ms": 1.819,
+              "runMediansMs": [
+                1.307,
+                1.4275,
+                1.4145
+              ],
+              "runP95Ms": [
+                1.792,
+                1.819,
+                1.826
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.7815,
+              "p95Ms": 4.158,
+              "runMediansMs": [
+                2.6855,
+                2.9625,
+                2.7815
+              ],
+              "runP95Ms": [
+                4.158,
+                4.282,
+                4.137
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.677,
+              "p95Ms": 1.427,
+              "runMediansMs": [
+                0.6365,
+                0.7185,
+                0.677
+              ],
+              "runP95Ms": [
+                1.412,
+                1.454,
+                1.427
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.102,
+              "p95Ms": 0.226,
+              "runMediansMs": [
+                0.098,
+                0.1125,
+                0.102
+              ],
+              "runP95Ms": [
+                0.172,
+                0.227,
+                0.226
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.4285,
+              "p95Ms": 1.998,
+              "runMediansMs": [
+                1.3175,
+                1.482,
+                1.4285
+              ],
+              "runP95Ms": [
+                1.974,
+                2.121,
+                1.998
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 2.908,
+              "p95Ms": 3.64,
+              "runMediansMs": [
+                2.908,
+                2.954,
+                2.6285
+              ],
+              "runP95Ms": [
+                3.64,
+                4.335,
+                3.442
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.6815,
+              "p95Ms": 1.382,
+              "runMediansMs": [
+                0.6815,
+                0.712,
+                0.6485
+              ],
+              "runP95Ms": [
+                1.382,
+                1.439,
+                1.009
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1085,
+              "p95Ms": 0.169,
+              "runMediansMs": [
+                0.109,
+                0.1085,
+                0.0955
+              ],
+              "runP95Ms": [
+                0.134,
+                0.169,
+                0.169
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.3675,
+              "p95Ms": 1.744,
+              "runMediansMs": [
+                1.3675,
+                1.415,
+                1.2615
+              ],
+              "runP95Ms": [
+                1.744,
+                2.182,
+                1.744
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "long_prose",
+      "originalScenario": "long_prose",
+      "textCharacters": 1000,
+      "exactOriginal": true,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [],
+      "engine": "pretext_flutter_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.332,
+              "p95Ms": 8.329,
+              "runMediansMs": [
+                5.9445,
+                6.332,
+                6.785
+              ],
+              "runP95Ms": [
+                9.092,
+                8.329,
+                7.698
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.283,
+              "p95Ms": 6.599,
+              "runMediansMs": [
+                4.858,
+                5.283,
+                5.6085
+              ],
+              "runP95Ms": [
+                6.767,
+                6.599,
+                6.428
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.037,
+              "p95Ms": 0.082,
+              "runMediansMs": [
+                0.0355,
+                0.037,
+                0.0375
+              ],
+              "runP95Ms": [
+                0.093,
+                0.082,
+                0.066
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.042,
+              "p95Ms": 1.483,
+              "runMediansMs": [
+                1.021,
+                1.042,
+                1.125
+              ],
+              "runP95Ms": [
+                1.499,
+                1.483,
+                1.341
+              ]
+            }
+          },
+          "lineCounts": [
+            16
+          ],
+          "fragmentCounts": [
+            16
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.015,
+              "p95Ms": 1.837,
+              "runMediansMs": [
+                0.975,
+                1.015,
+                1.049
+              ],
+              "runP95Ms": [
+                1.837,
+                1.971,
+                1.486
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0455,
+              "p95Ms": 0.148,
+              "runMediansMs": [
+                0.0435,
+                0.0455,
+                0.0455
+              ],
+              "runP95Ms": [
+                0.148,
+                0.167,
+                0.075
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 0.7855,
+              "p95Ms": 1.348,
+              "runMediansMs": [
+                0.769,
+                0.7855,
+                0.855
+              ],
+              "runP95Ms": [
+                1.348,
+                1.388,
+                1.162
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.041,
+              "p95Ms": 5.079,
+              "runMediansMs": [
+                3.771,
+                4.0785,
+                4.041
+              ],
+              "runP95Ms": [
+                4.762,
+                5.161,
+                5.079
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.9805,
+              "p95Ms": 2.326,
+              "runMediansMs": [
+                1.9805,
+                1.943,
+                2.0235
+              ],
+              "runP95Ms": [
+                2.236,
+                2.326,
+                2.392
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0605,
+              "p95Ms": 0.13,
+              "runMediansMs": [
+                0.0605,
+                0.077,
+                0.06
+              ],
+              "runP95Ms": [
+                0.13,
+                0.13,
+                0.158
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.581,
+              "p95Ms": 2.265,
+              "runMediansMs": [
+                1.5685,
+                1.7055,
+                1.581
+              ],
+              "runP95Ms": [
+                2.079,
+                2.321,
+                2.265
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.802,
+              "p95Ms": 4.847,
+              "runMediansMs": [
+                3.7865,
+                3.85,
+                3.802
+              ],
+              "runP95Ms": [
+                4.983,
+                4.749,
+                4.847
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.9445,
+              "p95Ms": 2.386,
+              "runMediansMs": [
+                1.899,
+                1.9625,
+                1.9445
+              ],
+              "runP95Ms": [
+                2.396,
+                2.332,
+                2.386
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0685,
+              "p95Ms": 0.146,
+              "runMediansMs": [
+                0.0685,
+                0.0645,
+                0.0695
+              ],
+              "runP95Ms": [
+                0.153,
+                0.142,
+                0.146
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.364,
+              "p95Ms": 2.035,
+              "runMediansMs": [
+                1.401,
+                1.3635,
+                1.364
+              ],
+              "runP95Ms": [
+                2.035,
+                2.133,
+                1.943
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.1025,
+              "p95Ms": 4.186,
+              "runMediansMs": [
+                2.925,
+                3.216,
+                3.1025
+              ],
+              "runP95Ms": [
+                3.915,
+                4.252,
+                4.186
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.783,
+              "p95Ms": 2.227,
+              "runMediansMs": [
+                1.765,
+                1.8575,
+                1.783
+              ],
+              "runP95Ms": [
+                2.094,
+                2.253,
+                2.227
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0485,
+              "p95Ms": 0.156,
+              "runMediansMs": [
+                0.0485,
+                0.0485,
+                0.046
+              ],
+              "runP95Ms": [
+                0.13,
+                0.171,
+                0.156
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 0.901,
+              "p95Ms": 1.494,
+              "runMediansMs": [
+                0.901,
+                0.89,
+                0.941
+              ],
+              "runP95Ms": [
+                1.396,
+                1.494,
+                1.516
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "long_prose",
+      "originalScenario": "long_prose",
+      "textCharacters": 1000,
+      "exactOriginal": true,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [],
+      "engine": "pretext_flutter_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.015,
+              "p95Ms": 4.439,
+              "runMediansMs": [
+                2.932,
+                3.015,
+                3.1885
+              ],
+              "runP95Ms": [
+                4.439,
+                4.596,
+                3.715
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.7555,
+              "p95Ms": 2.902,
+              "runMediansMs": [
+                1.6945,
+                1.7555,
+                1.834
+              ],
+              "runP95Ms": [
+                3.281,
+                2.902,
+                2.243
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.114,
+              "p95Ms": 0.169,
+              "runMediansMs": [
+                0.0775,
+                0.114,
+                0.118
+              ],
+              "runP95Ms": [
+                0.169,
+                0.151,
+                0.169
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 0.8235,
+              "p95Ms": 1.055,
+              "runMediansMs": [
+                0.8015,
+                0.8235,
+                0.8925
+              ],
+              "runP95Ms": [
+                0.947,
+                1.057,
+                1.055
+              ]
+            }
+          },
+          "lineCounts": [
+            16
+          ],
+          "fragmentCounts": [
+            16
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 1.8925,
+              "p95Ms": 2.184,
+              "runMediansMs": [
+                1.8305,
+                1.8925,
+                1.8995
+              ],
+              "runP95Ms": [
+                2.151,
+                2.281,
+                2.184
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.163,
+              "p95Ms": 0.227,
+              "runMediansMs": [
+                0.141,
+                0.1635,
+                0.163
+              ],
+              "runP95Ms": [
+                0.224,
+                0.265,
+                0.227
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.266,
+              "p95Ms": 1.513,
+              "runMediansMs": [
+                1.229,
+                1.266,
+                1.3015
+              ],
+              "runP95Ms": [
+                1.513,
+                1.586,
+                1.509
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.7445,
+              "p95Ms": 5.204,
+              "runMediansMs": [
+                3.7445,
+                3.6855,
+                3.846
+              ],
+              "runP95Ms": [
+                5.204,
+                5.159,
+                5.255
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.7895,
+              "p95Ms": 2.878,
+              "runMediansMs": [
+                1.7975,
+                1.708,
+                1.7895
+              ],
+              "runP95Ms": [
+                3.167,
+                2.639,
+                2.878
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.104,
+              "p95Ms": 0.171,
+              "runMediansMs": [
+                0.096,
+                0.104,
+                0.124
+              ],
+              "runP95Ms": [
+                0.171,
+                0.167,
+                0.191
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.3115,
+              "p95Ms": 1.653,
+              "runMediansMs": [
+                1.3115,
+                1.2225,
+                1.357
+              ],
+              "runP95Ms": [
+                1.653,
+                1.566,
+                1.719
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.7645,
+              "p95Ms": 5.149,
+              "runMediansMs": [
+                3.375,
+                3.7645,
+                4.1425
+              ],
+              "runP95Ms": [
+                5.149,
+                4.811,
+                5.23
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.741,
+              "p95Ms": 2.97,
+              "runMediansMs": [
+                1.701,
+                1.741,
+                1.82
+              ],
+              "runP95Ms": [
+                2.97,
+                2.97,
+                2.44
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.115,
+              "p95Ms": 0.164,
+              "runMediansMs": [
+                0.082,
+                0.115,
+                0.1365
+              ],
+              "runP95Ms": [
+                0.155,
+                0.164,
+                0.171
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.3115,
+              "p95Ms": 1.689,
+              "runMediansMs": [
+                1.09,
+                1.3115,
+                1.519
+              ],
+              "runP95Ms": [
+                1.549,
+                1.689,
+                1.747
+              ]
+            }
+          },
+          "lineCounts": [
+            31
+          ],
+          "fragmentCounts": [
+            31
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 3.8785,
+              "p95Ms": 4.982,
+              "runMediansMs": [
+                3.8585,
+                3.8915,
+                3.8785
+              ],
+              "runP95Ms": [
+                5.358,
+                4.982,
+                4.838
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 1.7705,
+              "p95Ms": 2.422,
+              "runMediansMs": [
+                1.78,
+                1.7705,
+                1.765
+              ],
+              "runP95Ms": [
+                3.255,
+                2.422,
+                2.343
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1235,
+              "p95Ms": 0.212,
+              "runMediansMs": [
+                0.1225,
+                0.1235,
+                0.1235
+              ],
+              "runP95Ms": [
+                0.212,
+                0.277,
+                0.171
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.3405,
+              "p95Ms": 1.699,
+              "runMediansMs": [
+                1.339,
+                1.3405,
+                1.361
+              ],
+              "runP95Ms": [
+                2.07,
+                1.647,
+                1.699
+              ]
+            }
+          },
+          "lineCounts": [
+            30
+          ],
+          "fragmentCounts": [
+            30
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "test_boxes_text_only",
+      "originalScenario": "test_boxes",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flow",
+      "widthCache": "paragraph-scoped, fresh paragraph per edit history",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 14.325,
+              "p95Ms": 16.165,
+              "runMediansMs": [
+                14.2095,
+                14.325,
+                14.411
+              ],
+              "runP95Ms": [
+                19.712,
+                16.165,
+                15.635
+              ]
+            }
+          },
+          "lineCounts": [
+            161
+          ],
+          "fragmentCounts": [
+            161
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.781,
+              "p95Ms": 5.114,
+              "runMediansMs": [
+                4.7035,
+                4.781,
+                4.8105
+              ],
+              "runP95Ms": [
+                5.158,
+                5.114,
+                5.097
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.2365,
+              "p95Ms": 14.116,
+              "runMediansMs": [
+                12.2365,
+                12.2095,
+                12.3595
+              ],
+              "runP95Ms": [
+                13.717,
+                14.116,
+                14.19
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.5065,
+              "p95Ms": 12.991,
+              "runMediansMs": [
+                11.3615,
+                11.5065,
+                11.6825
+              ],
+              "runP95Ms": [
+                12.885,
+                13.534,
+                12.991
+              ]
+            }
+          },
+          "lineCounts": [
+            302
+          ],
+          "fragmentCounts": [
+            302
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.302,
+              "p95Ms": 12.611,
+              "runMediansMs": [
+                11.1745,
+                11.3075,
+                11.302
+              ],
+              "runP95Ms": [
+                12.289,
+                12.611,
+                13.773
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "test_boxes_text_only",
+      "originalScenario": "test_boxes",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flutter_pretext_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.1225,
+              "p95Ms": 6.938,
+              "runMediansMs": [
+                6.1225,
+                6.1055,
+                6.3455
+              ],
+              "runP95Ms": [
+                6.938,
+                7.033,
+                6.87
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 3.2955,
+              "p95Ms": 3.661,
+              "runMediansMs": [
+                3.2215,
+                3.2955,
+                3.3505
+              ],
+              "runP95Ms": [
+                3.661,
+                4.031,
+                3.649
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.2665,
+              "p95Ms": 0.324,
+              "runMediansMs": [
+                0.2665,
+                0.2485,
+                0.276
+              ],
+              "runP95Ms": [
+                0.324,
+                0.316,
+                0.337
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 2.3655,
+              "p95Ms": 2.673,
+              "runMediansMs": [
+                2.3655,
+                2.281,
+                2.4615
+              ],
+              "runP95Ms": [
+                2.709,
+                2.568,
+                2.673
+              ]
+            }
+          },
+          "lineCounts": [
+            161
+          ],
+          "fragmentCounts": [
+            161
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.9855,
+              "p95Ms": 5.435,
+              "runMediansMs": [
+                5.013,
+                4.7855,
+                4.9855
+              ],
+              "runP95Ms": [
+                5.491,
+                5.272,
+                5.435
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.206,
+              "p95Ms": 0.356,
+              "runMediansMs": [
+                0.219,
+                0.206,
+                0.189
+              ],
+              "runP95Ms": [
+                0.356,
+                0.322,
+                0.387
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.0865,
+              "p95Ms": 4.442,
+              "runMediansMs": [
+                4.0865,
+                3.916,
+                4.1025
+              ],
+              "runP95Ms": [
+                4.47,
+                4.416,
+                4.442
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.9545,
+              "p95Ms": 8.541,
+              "runMediansMs": [
+                7.9545,
+                7.611,
+                8.1595
+              ],
+              "runP95Ms": [
+                8.541,
+                8.439,
+                8.581
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 3.017,
+              "p95Ms": 3.308,
+              "runMediansMs": [
+                3.017,
+                2.948,
+                3.0335
+              ],
+              "runP95Ms": [
+                3.352,
+                3.304,
+                3.308
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.165,
+              "p95Ms": 0.232,
+              "runMediansMs": [
+                0.165,
+                0.1645,
+                0.1915
+              ],
+              "runP95Ms": [
+                0.238,
+                0.231,
+                0.232
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.887,
+              "p95Ms": 4.181,
+              "runMediansMs": [
+                3.887,
+                3.7365,
+                4.0635
+              ],
+              "runP95Ms": [
+                4.181,
+                4.138,
+                4.273
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.061,
+              "p95Ms": 8.721,
+              "runMediansMs": [
+                8.061,
+                7.8905,
+                8.2535
+              ],
+              "runP95Ms": [
+                8.496,
+                8.721,
+                8.724
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 3.021,
+              "p95Ms": 3.354,
+              "runMediansMs": [
+                3.067,
+                2.9925,
+                3.021
+              ],
+              "runP95Ms": [
+                3.676,
+                3.354,
+                3.324
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1895,
+              "p95Ms": 0.282,
+              "runMediansMs": [
+                0.187,
+                0.1895,
+                0.212
+              ],
+              "runP95Ms": [
+                0.253,
+                0.282,
+                0.291
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.9505,
+              "p95Ms": 4.305,
+              "runMediansMs": [
+                3.9505,
+                3.8425,
+                4.086
+              ],
+              "runP95Ms": [
+                4.2,
+                4.305,
+                4.384
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.9665,
+              "p95Ms": 8.741,
+              "runMediansMs": [
+                8.065,
+                7.9315,
+                7.9665
+              ],
+              "runP95Ms": [
+                9.294,
+                8.594,
+                8.741
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.956,
+              "p95Ms": 3.359,
+              "runMediansMs": [
+                2.956,
+                2.9475,
+                2.9595
+              ],
+              "runP95Ms": [
+                3.47,
+                3.293,
+                3.359
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.17,
+              "p95Ms": 0.264,
+              "runMediansMs": [
+                0.1655,
+                0.18,
+                0.17
+              ],
+              "runP95Ms": [
+                0.292,
+                0.235,
+                0.264
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.875,
+              "p95Ms": 4.265,
+              "runMediansMs": [
+                3.8645,
+                3.875,
+                3.9205
+              ],
+              "runP95Ms": [
+                4.265,
+                4.205,
+                4.29
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "test_boxes_text_only",
+      "originalScenario": "test_boxes",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flutter_pretext_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.0545,
+              "p95Ms": 6.762,
+              "runMediansMs": [
+                6.28,
+                6.0545,
+                5.983
+              ],
+              "runP95Ms": [
+                6.762,
+                6.97,
+                6.474
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.9925,
+              "p95Ms": 3.401,
+              "runMediansMs": [
+                3.2385,
+                2.9925,
+                2.9675
+              ],
+              "runP95Ms": [
+                3.401,
+                4.714,
+                3.304
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.264,
+              "p95Ms": 0.368,
+              "runMediansMs": [
+                0.265,
+                0.264,
+                0.2585
+              ],
+              "runP95Ms": [
+                0.428,
+                0.368,
+                0.311
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 2.4755,
+              "p95Ms": 2.689,
+              "runMediansMs": [
+                2.504,
+                2.4025,
+                2.4755
+              ],
+              "runP95Ms": [
+                2.78,
+                2.689,
+                2.651
+              ]
+            }
+          },
+          "lineCounts": [
+            161
+          ],
+          "fragmentCounts": [
+            161
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.036,
+              "p95Ms": 5.425,
+              "runMediansMs": [
+                5.168,
+                4.9275,
+                5.036
+              ],
+              "runP95Ms": [
+                5.632,
+                5.425,
+                5.416
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.2485,
+              "p95Ms": 0.372,
+              "runMediansMs": [
+                0.2835,
+                0.1865,
+                0.2485
+              ],
+              "runP95Ms": [
+                0.422,
+                0.321,
+                0.372
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.005,
+              "p95Ms": 4.473,
+              "runMediansMs": [
+                4.2165,
+                3.9955,
+                4.005
+              ],
+              "runP95Ms": [
+                4.649,
+                4.434,
+                4.473
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.8905,
+              "p95Ms": 8.481,
+              "runMediansMs": [
+                8.24,
+                7.8905,
+                7.6765
+              ],
+              "runP95Ms": [
+                9.474,
+                8.481,
+                8.421
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.9095,
+              "p95Ms": 3.28,
+              "runMediansMs": [
+                3.0745,
+                2.9095,
+                2.7285
+              ],
+              "runP95Ms": [
+                3.567,
+                3.28,
+                3.232
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.2075,
+              "p95Ms": 0.264,
+              "runMediansMs": [
+                0.2235,
+                0.2075,
+                0.1655
+              ],
+              "runP95Ms": [
+                0.343,
+                0.264,
+                0.254
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.8375,
+              "p95Ms": 4.243,
+              "runMediansMs": [
+                4.057,
+                3.8375,
+                3.801
+              ],
+              "runP95Ms": [
+                4.703,
+                4.122,
+                4.243
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.945,
+              "p95Ms": 9.003,
+              "runMediansMs": [
+                8.1795,
+                7.945,
+                7.9025
+              ],
+              "runP95Ms": [
+                9.003,
+                9.121,
+                8.652
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.97,
+              "p95Ms": 3.52,
+              "runMediansMs": [
+                3.1155,
+                2.97,
+                2.8075
+              ],
+              "runP95Ms": [
+                3.581,
+                3.52,
+                3.275
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.19,
+              "p95Ms": 0.283,
+              "runMediansMs": [
+                0.2085,
+                0.19,
+                0.186
+              ],
+              "runP95Ms": [
+                0.283,
+                0.304,
+                0.256
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.921,
+              "p95Ms": 4.382,
+              "runMediansMs": [
+                4.0065,
+                3.921,
+                3.8125
+              ],
+              "runP95Ms": [
+                4.382,
+                4.411,
+                4.343
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.009,
+              "p95Ms": 8.693,
+              "runMediansMs": [
+                8.16,
+                8.009,
+                7.6695
+              ],
+              "runP95Ms": [
+                8.566,
+                9.148,
+                8.693
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.969,
+              "p95Ms": 3.285,
+              "runMediansMs": [
+                3.0075,
+                2.969,
+                2.774
+              ],
+              "runP95Ms": [
+                3.285,
+                3.31,
+                3.269
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.204,
+              "p95Ms": 0.269,
+              "runMediansMs": [
+                0.215,
+                0.204,
+                0.161
+              ],
+              "runP95Ms": [
+                0.269,
+                0.352,
+                0.246
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.951,
+              "p95Ms": 4.338,
+              "runMediansMs": [
+                4.023,
+                3.951,
+                3.7405
+              ],
+              "runP95Ms": [
+                4.338,
+                4.593,
+                4.255
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "test_boxes_text_only",
+      "originalScenario": "test_boxes",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "pretext_flutter_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.137,
+              "p95Ms": 9.716,
+              "runMediansMs": [
+                8.9715,
+                9.137,
+                9.292
+              ],
+              "runP95Ms": [
+                9.499,
+                9.755,
+                9.716
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.8505,
+              "p95Ms": 7.231,
+              "runMediansMs": [
+                6.7245,
+                6.8505,
+                6.911
+              ],
+              "runP95Ms": [
+                7.115,
+                7.263,
+                7.231
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.115,
+              "p95Ms": 0.19,
+              "runMediansMs": [
+                0.101,
+                0.115,
+                0.121
+              ],
+              "runP95Ms": [
+                0.19,
+                0.219,
+                0.173
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.951,
+              "p95Ms": 2.106,
+              "runMediansMs": [
+                1.927,
+                1.951,
+                2.0095
+              ],
+              "runP95Ms": [
+                2.042,
+                2.18,
+                2.106
+              ]
+            }
+          },
+          "lineCounts": [
+            161
+          ],
+          "fragmentCounts": [
+            161
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.0815,
+              "p95Ms": 4.313,
+              "runMediansMs": [
+                3.978,
+                4.0815,
+                4.101
+              ],
+              "runP95Ms": [
+                4.223,
+                4.384,
+                4.313
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.142,
+              "p95Ms": 0.285,
+              "runMediansMs": [
+                0.098,
+                0.142,
+                0.154
+              ],
+              "runP95Ms": [
+                0.272,
+                0.327,
+                0.285
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.284,
+              "p95Ms": 3.477,
+              "runMediansMs": [
+                3.2185,
+                3.284,
+                3.3105
+              ],
+              "runP95Ms": [
+                3.371,
+                3.501,
+                3.477
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.76,
+              "p95Ms": 11.249,
+              "runMediansMs": [
+                10.76,
+                10.619,
+                10.9225
+              ],
+              "runP95Ms": [
+                11.19,
+                11.249,
+                11.421
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.6325,
+              "p95Ms": 7.009,
+              "runMediansMs": [
+                6.6325,
+                6.54,
+                6.7645
+              ],
+              "runP95Ms": [
+                6.942,
+                7.009,
+                7.015
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.085,
+              "p95Ms": 0.294,
+              "runMediansMs": [
+                0.085,
+                0.0795,
+                0.0925
+              ],
+              "runP95Ms": [
+                0.294,
+                0.217,
+                0.377
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.2345,
+              "p95Ms": 3.393,
+              "runMediansMs": [
+                3.2345,
+                3.22,
+                3.2835
+              ],
+              "runP95Ms": [
+                3.393,
+                3.446,
+                3.379
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.9565,
+              "p95Ms": 11.245,
+              "runMediansMs": [
+                10.9565,
+                10.7665,
+                11.078
+              ],
+              "runP95Ms": [
+                11.218,
+                11.245,
+                11.493
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.928,
+              "p95Ms": 7.195,
+              "runMediansMs": [
+                6.928,
+                6.8425,
+                7.0715
+              ],
+              "runP95Ms": [
+                7.162,
+                7.195,
+                7.408
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0125,
+              "p95Ms": 0.068,
+              "runMediansMs": [
+                0.0125,
+                0.011,
+                0.0205
+              ],
+              "runP95Ms": [
+                0.059,
+                0.068,
+                0.131
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.2135,
+              "p95Ms": 3.346,
+              "runMediansMs": [
+                3.2135,
+                3.184,
+                3.2865
+              ],
+              "runP95Ms": [
+                3.346,
+                3.346,
+                3.42
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.0085,
+              "p95Ms": 11.653,
+              "runMediansMs": [
+                11.0085,
+                10.9215,
+                11.2055
+              ],
+              "runP95Ms": [
+                11.754,
+                11.478,
+                11.653
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.85,
+              "p95Ms": 7.291,
+              "runMediansMs": [
+                6.85,
+                6.7955,
+                6.958
+              ],
+              "runP95Ms": [
+                7.291,
+                7.148,
+                7.305
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0925,
+              "p95Ms": 0.343,
+              "runMediansMs": [
+                0.0965,
+                0.0925,
+                0.0905
+              ],
+              "runP95Ms": [
+                0.4,
+                0.15,
+                0.343
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.2755,
+              "p95Ms": 3.465,
+              "runMediansMs": [
+                3.2695,
+                3.2755,
+                3.358
+              ],
+              "runP95Ms": [
+                3.457,
+                3.465,
+                3.548
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "test_boxes_text_only",
+      "originalScenario": "test_boxes",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "pretext_flutter_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.206,
+              "p95Ms": 9.791,
+              "runMediansMs": [
+                9.191,
+                9.206,
+                9.31
+              ],
+              "runP95Ms": [
+                9.577,
+                9.791,
+                9.821
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.8025,
+              "p95Ms": 7.306,
+              "runMediansMs": [
+                6.7995,
+                6.8805,
+                6.8025
+              ],
+              "runP95Ms": [
+                7.041,
+                7.306,
+                7.307
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.129,
+              "p95Ms": 0.257,
+              "runMediansMs": [
+                0.119,
+                0.129,
+                0.134
+              ],
+              "runP95Ms": [
+                0.257,
+                0.204,
+                0.363
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 1.9735,
+              "p95Ms": 2.095,
+              "runMediansMs": [
+                1.9735,
+                1.936,
+                1.987
+              ],
+              "runP95Ms": [
+                2.078,
+                2.095,
+                2.123
+              ]
+            }
+          },
+          "lineCounts": [
+            161
+          ],
+          "fragmentCounts": [
+            161
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 4.0245,
+              "p95Ms": 4.241,
+              "runMediansMs": [
+                4.059,
+                3.9845,
+                4.0245
+              ],
+              "runP95Ms": [
+                4.241,
+                4.267,
+                4.197
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.1135,
+              "p95Ms": 0.267,
+              "runMediansMs": [
+                0.117,
+                0.1135,
+                0.061
+              ],
+              "runP95Ms": [
+                0.27,
+                0.267,
+                0.08
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.2945,
+              "p95Ms": 3.464,
+              "runMediansMs": [
+                3.295,
+                3.209,
+                3.2945
+              ],
+              "runP95Ms": [
+                3.464,
+                3.438,
+                3.475
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.6075,
+              "p95Ms": 11.136,
+              "runMediansMs": [
+                10.6075,
+                10.6055,
+                10.931
+              ],
+              "runP95Ms": [
+                10.962,
+                11.136,
+                11.695
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.534,
+              "p95Ms": 6.95,
+              "runMediansMs": [
+                6.4415,
+                6.534,
+                6.673
+              ],
+              "runP95Ms": [
+                6.75,
+                6.95,
+                7.159
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0945,
+              "p95Ms": 0.209,
+              "runMediansMs": [
+                0.0775,
+                0.0945,
+                0.098
+              ],
+              "runP95Ms": [
+                0.209,
+                0.186,
+                0.309
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.199,
+              "p95Ms": 3.36,
+              "runMediansMs": [
+                3.199,
+                3.178,
+                3.3195
+              ],
+              "runP95Ms": [
+                3.36,
+                3.321,
+                3.498
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.8035,
+              "p95Ms": 11.166,
+              "runMediansMs": [
+                10.8035,
+                10.652,
+                10.853
+              ],
+              "runP95Ms": [
+                11.098,
+                11.166,
+                11.422
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.724,
+              "p95Ms": 7.047,
+              "runMediansMs": [
+                6.7315,
+                6.724,
+                6.598
+              ],
+              "runP95Ms": [
+                7.047,
+                7.127,
+                6.943
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0135,
+              "p95Ms": 0.078,
+              "runMediansMs": [
+                0.0135,
+                0.0135,
+                0.1
+              ],
+              "runP95Ms": [
+                0.046,
+                0.078,
+                0.363
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.186,
+              "p95Ms": 3.291,
+              "runMediansMs": [
+                3.186,
+                3.146,
+                3.296
+              ],
+              "runP95Ms": [
+                3.291,
+                3.281,
+                3.532
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.855,
+              "p95Ms": 11.541,
+              "runMediansMs": [
+                10.855,
+                10.7395,
+                10.9065
+              ],
+              "runP95Ms": [
+                11.297,
+                11.541,
+                11.654
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.6865,
+              "p95Ms": 7.126,
+              "runMediansMs": [
+                6.664,
+                6.6865,
+                6.8025
+              ],
+              "runP95Ms": [
+                7.016,
+                7.126,
+                7.299
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0855,
+              "p95Ms": 0.262,
+              "runMediansMs": [
+                0.0855,
+                0.114,
+                0.017
+              ],
+              "runP95Ms": [
+                0.262,
+                0.326,
+                0.082
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.241,
+              "p95Ms": 3.512,
+              "runMediansMs": [
+                3.241,
+                3.2085,
+                3.2455
+              ],
+              "runP95Ms": [
+                3.524,
+                3.412,
+                3.512
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "unique_prose_text_only",
+      "originalScenario": "unique_prose",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flow",
+      "widthCache": "paragraph-scoped, fresh paragraph per edit history",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 29.9195,
+              "p95Ms": 31.311,
+              "runMediansMs": [
+                29.9195,
+                29.5515,
+                30.12
+              ],
+              "runP95Ms": [
+                31.311,
+                30.572,
+                31.968
+              ]
+            }
+          },
+          "lineCounts": [
+            156
+          ],
+          "fragmentCounts": [
+            156
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.143,
+              "p95Ms": 8.012,
+              "runMediansMs": [
+                7.143,
+                6.7425,
+                7.2815
+              ],
+              "runP95Ms": [
+                8.243,
+                7.159,
+                8.012
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 14.1145,
+              "p95Ms": 15.315,
+              "runMediansMs": [
+                14.076,
+                14.5945,
+                14.1145
+              ],
+              "runP95Ms": [
+                15.315,
+                15.711,
+                15.258
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 14.6265,
+              "p95Ms": 15.959,
+              "runMediansMs": [
+                14.6265,
+                12.9915,
+                14.7665
+              ],
+              "runP95Ms": [
+                15.959,
+                14.593,
+                16.285
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 13.167,
+              "p95Ms": 14.241,
+              "runMediansMs": [
+                13.064,
+                13.542,
+                13.167
+              ],
+              "runP95Ms": [
+                13.669,
+                14.241,
+                14.388
+              ]
+            }
+          },
+          "lineCounts": [
+            301
+          ],
+          "fragmentCounts": [
+            301
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "unique_prose_text_only",
+      "originalScenario": "unique_prose",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flutter_pretext_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.0715,
+              "p95Ms": 10.526,
+              "runMediansMs": [
+                9.873,
+                10.183,
+                10.0715
+              ],
+              "runP95Ms": [
+                10.437,
+                10.526,
+                10.593
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.217,
+              "p95Ms": 5.435,
+              "runMediansMs": [
+                5.087,
+                5.233,
+                5.217
+              ],
+              "runP95Ms": [
+                5.477,
+                5.435,
+                5.403
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.2135,
+              "p95Ms": 0.251,
+              "runMediansMs": [
+                0.199,
+                0.2195,
+                0.2135
+              ],
+              "runP95Ms": [
+                0.249,
+                0.26,
+                0.251
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.4385,
+              "p95Ms": 4.651,
+              "runMediansMs": [
+                4.3045,
+                4.4715,
+                4.4385
+              ],
+              "runP95Ms": [
+                4.578,
+                4.75,
+                4.651
+              ]
+            }
+          },
+          "lineCounts": [
+            154
+          ],
+          "fragmentCounts": [
+            154
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.5135,
+              "p95Ms": 6.83,
+              "runMediansMs": [
+                6.371,
+                6.5535,
+                6.5135
+              ],
+              "runP95Ms": [
+                6.751,
+                6.83,
+                6.839
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.088,
+              "p95Ms": 0.21,
+              "runMediansMs": [
+                0.088,
+                0.1075,
+                0.0835
+              ],
+              "runP95Ms": [
+                0.252,
+                0.21,
+                0.197
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.735,
+              "p95Ms": 5.977,
+              "runMediansMs": [
+                5.589,
+                5.8035,
+                5.735
+              ],
+              "runP95Ms": [
+                5.872,
+                6.054,
+                5.977
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.8325,
+              "p95Ms": 9.319,
+              "runMediansMs": [
+                8.7495,
+                8.9205,
+                8.8325
+              ],
+              "runP95Ms": [
+                9.667,
+                9.263,
+                9.319
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.381,
+              "p95Ms": 2.572,
+              "runMediansMs": [
+                2.353,
+                2.3975,
+                2.381
+              ],
+              "runP95Ms": [
+                2.734,
+                2.572,
+                2.456
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.08,
+              "p95Ms": 0.138,
+              "runMediansMs": [
+                0.086,
+                0.08,
+                0.079
+              ],
+              "runP95Ms": [
+                0.138,
+                0.138,
+                0.121
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.5895,
+              "p95Ms": 5.834,
+              "runMediansMs": [
+                5.484,
+                5.6455,
+                5.5895
+              ],
+              "runP95Ms": [
+                6.009,
+                5.834,
+                5.812
+              ]
+            }
+          },
+          "lineCounts": [
+            299
+          ],
+          "fragmentCounts": [
+            299
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.798,
+              "p95Ms": 9.278,
+              "runMediansMs": [
+                8.6285,
+                8.8305,
+                8.798
+              ],
+              "runP95Ms": [
+                9.317,
+                9.278,
+                9.22
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.3795,
+              "p95Ms": 2.489,
+              "runMediansMs": [
+                2.329,
+                2.387,
+                2.3795
+              ],
+              "runP95Ms": [
+                2.563,
+                2.489,
+                2.47
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0855,
+              "p95Ms": 0.123,
+              "runMediansMs": [
+                0.085,
+                0.093,
+                0.0855
+              ],
+              "runP95Ms": [
+                0.123,
+                0.149,
+                0.118
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.5485,
+              "p95Ms": 5.792,
+              "runMediansMs": [
+                5.422,
+                5.5485,
+                5.5525
+              ],
+              "runP95Ms": [
+                5.751,
+                5.911,
+                5.792
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 8.772,
+              "p95Ms": 9.369,
+              "runMediansMs": [
+                8.6655,
+                8.9555,
+                8.772
+              ],
+              "runP95Ms": [
+                9.603,
+                9.221,
+                9.369
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.3765,
+              "p95Ms": 2.524,
+              "runMediansMs": [
+                2.373,
+                2.398,
+                2.3765
+              ],
+              "runP95Ms": [
+                2.603,
+                2.524,
+                2.501
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0915,
+              "p95Ms": 0.179,
+              "runMediansMs": [
+                0.095,
+                0.0895,
+                0.0915
+              ],
+              "runP95Ms": [
+                0.179,
+                0.232,
+                0.148
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.5185,
+              "p95Ms": 5.911,
+              "runMediansMs": [
+                5.406,
+                5.555,
+                5.5185
+              ],
+              "runP95Ms": [
+                5.911,
+                5.804,
+                6.001
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "unique_prose_text_only",
+      "originalScenario": "unique_prose",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "flutter_pretext_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 7.8515,
+              "p95Ms": 8.227,
+              "runMediansMs": [
+                7.78,
+                7.8515,
+                7.917
+              ],
+              "runP95Ms": [
+                8.224,
+                8.412,
+                8.227
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.5165,
+              "p95Ms": 2.666,
+              "runMediansMs": [
+                2.5165,
+                2.4965,
+                2.5945
+              ],
+              "runP95Ms": [
+                2.782,
+                2.661,
+                2.666
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.229,
+              "p95Ms": 0.289,
+              "runMediansMs": [
+                0.2255,
+                0.233,
+                0.229
+              ],
+              "runP95Ms": [
+                0.289,
+                0.277,
+                0.298
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.811,
+              "p95Ms": 5.08,
+              "runMediansMs": [
+                4.7255,
+                4.811,
+                4.8575
+              ],
+              "runP95Ms": [
+                4.941,
+                5.181,
+                5.08
+              ]
+            }
+          },
+          "lineCounts": [
+            154
+          ],
+          "fragmentCounts": [
+            154
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 6.897,
+              "p95Ms": 7.395,
+              "runMediansMs": [
+                6.8885,
+                6.897,
+                6.9925
+              ],
+              "runP95Ms": [
+                7.12,
+                7.592,
+                7.395
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.125,
+              "p95Ms": 0.247,
+              "runMediansMs": [
+                0.122,
+                0.125,
+                0.1385
+              ],
+              "runP95Ms": [
+                0.23,
+                0.307,
+                0.247
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 6.096,
+              "p95Ms": 6.508,
+              "runMediansMs": [
+                6.0525,
+                6.096,
+                6.1715
+              ],
+              "runP95Ms": [
+                6.294,
+                6.59,
+                6.508
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.382,
+              "p95Ms": 9.794,
+              "runMediansMs": [
+                9.2815,
+                9.382,
+                9.4015
+              ],
+              "runP95Ms": [
+                9.794,
+                9.735,
+                9.945
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.484,
+              "p95Ms": 2.592,
+              "runMediansMs": [
+                2.4885,
+                2.454,
+                2.484
+              ],
+              "runP95Ms": [
+                2.568,
+                2.592,
+                2.604
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.12,
+              "p95Ms": 0.204,
+              "runMediansMs": [
+                0.12,
+                0.1225,
+                0.12
+              ],
+              "runP95Ms": [
+                0.183,
+                0.204,
+                0.233
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.908,
+              "p95Ms": 6.229,
+              "runMediansMs": [
+                5.8565,
+                5.908,
+                5.9315
+              ],
+              "runP95Ms": [
+                6.229,
+                6.184,
+                6.285
+              ]
+            }
+          },
+          "lineCounts": [
+            299
+          ],
+          "fragmentCounts": [
+            299
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.27,
+              "p95Ms": 9.71,
+              "runMediansMs": [
+                9.211,
+                9.27,
+                9.304
+              ],
+              "runP95Ms": [
+                9.854,
+                9.71,
+                9.59
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.455,
+              "p95Ms": 2.573,
+              "runMediansMs": [
+                2.455,
+                2.4165,
+                2.4635
+              ],
+              "runP95Ms": [
+                2.636,
+                2.573,
+                2.535
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.111,
+              "p95Ms": 0.16,
+              "runMediansMs": [
+                0.104,
+                0.111,
+                0.114
+              ],
+              "runP95Ms": [
+                0.16,
+                0.157,
+                0.171
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.833,
+              "p95Ms": 6.115,
+              "runMediansMs": [
+                5.7675,
+                5.833,
+                5.9145
+              ],
+              "runP95Ms": [
+                6.107,
+                6.115,
+                6.115
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 9.2905,
+              "p95Ms": 9.647,
+              "runMediansMs": [
+                9.2275,
+                9.331,
+                9.2905
+              ],
+              "runP95Ms": [
+                10.199,
+                9.647,
+                9.58
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 2.476,
+              "p95Ms": 2.574,
+              "runMediansMs": [
+                2.5035,
+                2.4725,
+                2.476
+              ],
+              "runP95Ms": [
+                2.574,
+                2.535,
+                2.58
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.125,
+              "p95Ms": 0.157,
+              "runMediansMs": [
+                0.1275,
+                0.125,
+                0.122
+              ],
+              "runP95Ms": [
+                0.157,
+                0.221,
+                0.15
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.8585,
+              "p95Ms": 6.114,
+              "runMediansMs": [
+                5.7815,
+                5.9015,
+                5.8585
+              ],
+              "runP95Ms": [
+                6.388,
+                6.093,
+                6.114
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "unique_prose_text_only",
+      "originalScenario": "unique_prose",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "pretext_flutter_cold",
+      "widthCache": "clear global widths on each fresh paragraph; retain across resize/edit",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.6325,
+              "p95Ms": 12.947,
+              "runMediansMs": [
+                12.4015,
+                12.7485,
+                12.6325
+              ],
+              "runP95Ms": [
+                12.79,
+                13.184,
+                12.947
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 8.305,
+              "p95Ms": 8.449,
+              "runMediansMs": [
+                8.0945,
+                8.3965,
+                8.305
+              ],
+              "runP95Ms": [
+                8.377,
+                8.615,
+                8.449
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.116,
+              "p95Ms": 0.225,
+              "runMediansMs": [
+                0.1055,
+                0.1185,
+                0.116
+              ],
+              "runP95Ms": [
+                0.225,
+                0.279,
+                0.197
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 3.9385,
+              "p95Ms": 4.18,
+              "runMediansMs": [
+                3.901,
+                3.9385,
+                3.989
+              ],
+              "runP95Ms": [
+                4.089,
+                4.274,
+                4.18
+              ]
+            }
+          },
+          "lineCounts": [
+            154
+          ],
+          "fragmentCounts": [
+            154
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.7645,
+              "p95Ms": 6.026,
+              "runMediansMs": [
+                5.7595,
+                5.7645,
+                5.7795
+              ],
+              "runP95Ms": [
+                6.0,
+                6.04,
+                6.026
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0555,
+              "p95Ms": 0.074,
+              "runMediansMs": [
+                0.0785,
+                0.0555,
+                0.0495
+              ],
+              "runP95Ms": [
+                0.208,
+                0.074,
+                0.066
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.124,
+              "p95Ms": 5.346,
+              "runMediansMs": [
+                5.071,
+                5.124,
+                5.147
+              ],
+              "runP95Ms": [
+                5.321,
+                5.346,
+                5.39
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.8995,
+              "p95Ms": 12.401,
+              "runMediansMs": [
+                11.845,
+                11.974,
+                11.8995
+              ],
+              "runP95Ms": [
+                12.401,
+                12.445,
+                12.199
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.8815,
+              "p95Ms": 6.07,
+              "runMediansMs": [
+                5.8395,
+                5.914,
+                5.8815
+              ],
+              "runP95Ms": [
+                6.02,
+                6.195,
+                6.07
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.079,
+              "p95Ms": 0.197,
+              "runMediansMs": [
+                0.079,
+                0.072,
+                0.091
+              ],
+              "runP95Ms": [
+                0.224,
+                0.197,
+                0.189
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.194,
+              "p95Ms": 5.397,
+              "runMediansMs": [
+                5.103,
+                5.194,
+                5.197
+              ],
+              "runP95Ms": [
+                5.397,
+                5.505,
+                5.326
+              ]
+            }
+          },
+          "lineCounts": [
+            299
+          ],
+          "fragmentCounts": [
+            299
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.898,
+              "p95Ms": 12.446,
+              "runMediansMs": [
+                11.898,
+                11.977,
+                11.8055
+              ],
+              "runP95Ms": [
+                12.344,
+                12.446,
+                12.468
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 5.9305,
+              "p95Ms": 6.223,
+              "runMediansMs": [
+                6.114,
+                5.9305,
+                5.8745
+              ],
+              "runP95Ms": [
+                6.286,
+                6.223,
+                6.112
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.074,
+              "p95Ms": 0.151,
+              "runMediansMs": [
+                0.0065,
+                0.093,
+                0.074
+              ],
+              "runP95Ms": [
+                0.028,
+                0.256,
+                0.151
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.129,
+              "p95Ms": 5.453,
+              "runMediansMs": [
+                5.029,
+                5.199,
+                5.129
+              ],
+              "runP95Ms": [
+                5.312,
+                5.467,
+                5.453
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.9055,
+              "p95Ms": 12.488,
+              "runMediansMs": [
+                11.9055,
+                11.8745,
+                11.9225
+              ],
+              "runP95Ms": [
+                12.304,
+                12.488,
+                12.68
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.1025,
+              "p95Ms": 6.36,
+              "runMediansMs": [
+                5.9365,
+                6.1025,
+                6.103
+              ],
+              "runP95Ms": [
+                6.108,
+                6.36,
+                6.491
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.012,
+              "p95Ms": 0.12,
+              "runMediansMs": [
+                0.082,
+                0.012,
+                0.0085
+              ],
+              "runP95Ms": [
+                0.263,
+                0.12,
+                0.048
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.055,
+              "p95Ms": 5.398,
+              "runMediansMs": [
+                5.055,
+                5.033,
+                5.0735
+              ],
+              "runP95Ms": [
+                5.301,
+                5.398,
+                5.411
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    },
+    {
+      "name": "unique_prose_text_only",
+      "originalScenario": "unique_prose",
+      "textCharacters": 10000,
+      "exactOriginal": false,
+      "inlineWidgets": 0,
+      "decorations": 0,
+      "fontSize": 20.0,
+      "fontFamily": "FlowBenchmark",
+      "obstacle": false,
+      "omittedFeatures": [
+        "100 inline widgets"
+      ],
+      "engine": "pretext_flutter_warm",
+      "widthCache": "retain process-global widths across warmups and samples",
+      "operations": {
+        "initial": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 10.652,
+              "p95Ms": 11.013,
+              "runMediansMs": [
+                10.643,
+                10.7,
+                10.652
+              ],
+              "runP95Ms": [
+                11.082,
+                10.929,
+                11.013
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.28,
+              "p95Ms": 6.536,
+              "runMediansMs": [
+                6.28,
+                6.302,
+                6.242
+              ],
+              "runP95Ms": [
+                6.594,
+                6.536,
+                6.497
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.066,
+              "p95Ms": 0.2,
+              "runMediansMs": [
+                0.066,
+                0.066,
+                0.0655
+              ],
+              "runP95Ms": [
+                0.2,
+                0.262,
+                0.179
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 4.0715,
+              "p95Ms": 4.227,
+              "runMediansMs": [
+                4.0615,
+                4.0715,
+                4.0895
+              ],
+              "runP95Ms": [
+                4.227,
+                4.18,
+                4.323
+              ]
+            }
+          },
+          "lineCounts": [
+            154
+          ],
+          "fragmentCounts": [
+            154
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "resize": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 5.9095,
+              "p95Ms": 6.146,
+              "runMediansMs": [
+                5.866,
+                5.9095,
+                5.925
+              ],
+              "runP95Ms": [
+                6.283,
+                6.014,
+                6.146
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 0.0,
+              "p95Ms": 0.0,
+              "runMediansMs": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "runP95Ms": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.0695,
+              "p95Ms": 0.21,
+              "runMediansMs": [
+                0.0695,
+                0.0695,
+                0.057
+              ],
+              "runP95Ms": [
+                0.244,
+                0.147,
+                0.21
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.2255,
+              "p95Ms": 5.382,
+              "runMediansMs": [
+                5.21,
+                5.2255,
+                5.2805
+              ],
+              "runP95Ms": [
+                5.464,
+                5.302,
+                5.382
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_beginning": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.0035,
+              "p95Ms": 12.506,
+              "runMediansMs": [
+                11.9755,
+                12.0035,
+                12.0245
+              ],
+              "runP95Ms": [
+                12.882,
+                12.355,
+                12.506
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.0085,
+              "p95Ms": 6.243,
+              "runMediansMs": [
+                6.0085,
+                6.045,
+                6.007
+              ],
+              "runP95Ms": [
+                6.336,
+                6.243,
+                6.182
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.057,
+              "p95Ms": 0.169,
+              "runMediansMs": [
+                0.064,
+                0.057,
+                0.0545
+              ],
+              "runP95Ms": [
+                0.231,
+                0.141,
+                0.169
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.1755,
+              "p95Ms": 5.459,
+              "runMediansMs": [
+                5.1565,
+                5.1755,
+                5.206
+              ],
+              "runP95Ms": [
+                5.617,
+                5.375,
+                5.459
+              ]
+            }
+          },
+          "lineCounts": [
+            299
+          ],
+          "fragmentCounts": [
+            299
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_middle": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 12.0095,
+              "p95Ms": 12.636,
+              "runMediansMs": [
+                11.9455,
+                12.0095,
+                12.0405
+              ],
+              "runP95Ms": [
+                12.636,
+                12.514,
+                12.665
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.0215,
+              "p95Ms": 6.272,
+              "runMediansMs": [
+                6.0215,
+                6.0415,
+                6.0
+              ],
+              "runP95Ms": [
+                6.372,
+                6.272,
+                6.234
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.077,
+              "p95Ms": 0.177,
+              "runMediansMs": [
+                0.077,
+                0.0515,
+                0.0785
+              ],
+              "runP95Ms": [
+                0.16,
+                0.177,
+                0.24
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.171,
+              "p95Ms": 5.43,
+              "runMediansMs": [
+                5.171,
+                5.168,
+                5.21
+              ],
+              "runP95Ms": [
+                5.43,
+                5.389,
+                5.496
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        },
+        "edit_end": {
+          "timings": {
+            "fullLayoutUs": {
+              "medianMs": 11.998,
+              "p95Ms": 12.566,
+              "runMediansMs": [
+                11.93,
+                11.998,
+                12.032
+              ],
+              "runP95Ms": [
+                12.415,
+                12.566,
+                12.722
+              ]
+            },
+            "prepareUs": {
+              "medianMs": 6.0175,
+              "p95Ms": 6.255,
+              "runMediansMs": [
+                6.041,
+                6.0175,
+                6.0125
+              ],
+              "runP95Ms": [
+                6.36,
+                6.243,
+                6.255
+              ]
+            },
+            "breakUs": {
+              "medianMs": 0.063,
+              "p95Ms": 0.17,
+              "runMediansMs": [
+                0.0515,
+                0.063,
+                0.0635
+              ],
+              "runP95Ms": [
+                0.17,
+                0.142,
+                0.237
+              ]
+            },
+            "artifactUs": {
+              "medianMs": 5.141,
+              "p95Ms": 5.374,
+              "runMediansMs": [
+                5.0795,
+                5.141,
+                5.1625
+              ],
+              "runP95Ms": [
+                5.35,
+                5.374,
+                5.547
+              ]
+            }
+          },
+          "lineCounts": [
+            298
+          ],
+          "fragmentCounts": [
+            298
+          ],
+          "extraWrappedLines": 0,
+          "overflowingFragments": 0
+        }
+      }
+    }
+  ]
+}

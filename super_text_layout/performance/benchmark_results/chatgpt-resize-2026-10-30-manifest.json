@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-30",
+  "head": "9f127a1e5bb0d9353bcdba000ab9d3f21edd9bc3",
+  "dirtyTree": true,
+  "sourceOfTruth": "source archive includes uncommitted sources; HEAD alone does not reproduce this capture",
+  "artifacts": {
+    "chatgpt-resize-2026-10-30-cpu-response.json": "2a5c30bfcbbe51357b3ff437a7d52ec0587c530d035229199f45bee913dd6c7b",
+    "chatgpt-resize-2026-10-30-cpu-summary.json": "3bf2fd63066244943fbf19b5faff3188e7327ff4193f8e27f6b5cb32b992e732",
+    "chatgpt-resize-2026-10-30-cpu.json.gz": "dd701cfb783c8586f90a3d9962c0a5a00d66a4bda01dbdbe496c22430d4463e8",
+    "chatgpt-resize-2026-10-30-diagnostics.json": "fe27c0ec4c92c59d5c254918ae13515fce90accd1504d03a7db9d2837e9d3fe8",
+    "chatgpt-resize-2026-10-30-source.tar.gz": "5f05f16ec4819176500fc1f0a598ed30649fc51577767b541ea80681291f252b",
+    "chatgpt-resize-2026-10-30-summary.json": "d82e51ef205d815a2bb0564ce8c85d426b76da0b4e0b1f17ec724265d0d8fb3e",
+    "chatgpt-resize-2026-10-30.json": "478b75813e35a65d37db304515c4c55b208f1939177aa1b4f7196783512403f8"
+  },
+  "fixtureSha256": "aea64ba3cdd0a07855567eaeebeb512939b3f925ff02fd70b0975c8706c79910",
+  "notes": [
+    "Uninstrumented timing run and separate tagged CPU run.",
+    "Debug shape counters are a separate native widget-test run, not profile timing counters. Profile assertion counters are zero/disabled.",
+    "Source archive includes assertionCountersEnabled metadata added to the harness after capture; measured layout implementation and content did not change.",
+    "Pump durations include asynchronous waits and must not be reported as presentation frame durations.",
+    "CPU inclusive percentages overlap; exclusive buckets partition 345 tagged samples."
+  ]
+}

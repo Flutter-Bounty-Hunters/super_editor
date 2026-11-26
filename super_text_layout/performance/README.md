@@ -112,3 +112,34 @@ policy; `lib/profiling/` contains CPU-attribution and baseline helpers; `lib/che
 reproducible timing runs, CPU capture, and summary generation. Timing history is
 preserved in `benchmark_results/`; detailed protocols and reports are in
 [profile testing](doc/flow_layout/PROFILE_TESTING.md).
+
+
+## Repeatability checkpoint
+
+The [five-run native repeatability report](doc/flow_layout/REPEATABILITY_2026_10_28.md)
+compares the current implementation against the unchanged recorded limits. Raw
+captures and a 50-check summary are in `benchmark_results/repeatability-2026-10-28-*`.
+The checkpoint preserves failures; it does not promote a baseline or replace the
+dashboard’s recorded assets.
+
+
+The [recurring timing-miss investigation](doc/flow_layout/TIMING_MISS_INVESTIGATION_2026_10_28.md)
+contains native CPU attribution, GC timeline coverage, and a reproducible debug
+work-count study for repeated text and prose edits. Run that study with
+`flutter test test/layout_work_study_test.dart`.
+
+
+[Cache-key and edit-reuse results](doc/flow_layout/CACHE_KEYS_AND_EDIT_REUSE.md)
+include stage-by-stage native measurements, all 50 timing checks, remaining
+failures, correctness coverage, and source overlays for reproduction. The
+recorded dashboard assets remain unchanged.
+
+See the [initial width-preparation checkpoint](doc/flow_layout/INITIAL_WIDTH_PREPARATION_2026_10_29.md) for the latest CPU profiles, retained change, rejected trials, and repeated timings.
+
+## Published Pretext comparison
+
+[Results](doc/pretext/RESULTS_2026_10_29.md) and the [comparison guide](doc/pretext/README.md) cover both published Flutter ports, matched text-only controls, cache lifetimes, raw native measurements and guarded timeout cases. Run the dark comparison demo with `flutter run -t lib/main_pretext_comparison.dart`, or time it with `dart run lib/main_pretext_profile_macos.dart`.
+
+## Real-world content samples
+
+Five [real-world content cases](doc/samples/README.md) include a Wikipedia article with its real floating image/infobox, an HTTP specification section, two complete GPT conversations from WildChat, and public Zulip messages with a real mention and screenshot. Open **Real-world samples** from the comparison demo, or run `flutter run -t lib/main_rich_samples.dart`. Captures, images, hashes, attribution and rendering differences are retained. Recorded timing results are unchanged.

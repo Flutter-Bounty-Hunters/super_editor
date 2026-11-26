@@ -8,12 +8,17 @@ environment:
   flutter: '>=3.27.0'
 
 dependencies:
+  dart_pretext: 1.1.1
   args: ^2.7.0
   path: ^1.9.1
   flutter:
     sdk: flutter
   super_text_layout:
     path: ../
+  flutter_pretext: 1.1.0
+  pretext_flutter: 0.0.1
+  html: 0.15.6
+  markdown: 7.3.0
 
 dev_dependencies:
   integration_test:
@@ -26,6 +31,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/metrics/
+    - assets/samples/
+    - assets/samples/authentic/
     - assets/fonts/Roboto-LICENSE.txt
     - assets/fonts/FiraMono-OFL.txt
   fonts:
