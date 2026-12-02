@@ -25,7 +25,7 @@ void main() {
   runApp(
     MaterialApp(
       routes: {
-        "/": (context) => Scaffold(
+        "/": (context) => const Scaffold(
               resizeToAvoidBottomInset: false,
               body: MobileChatDemo(),
             ),

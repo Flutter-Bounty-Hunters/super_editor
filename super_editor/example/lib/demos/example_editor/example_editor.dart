@@ -381,12 +381,12 @@ class _ExampleEditorState extends State<ExampleEditor> {
                     caretStyle: const CaretStyle().copyWith(color: isLight ? Colors.black : Colors.redAccent),
                   ),
                   if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    SuperEditorIosHandlesDocumentLayerBuilder(),
-                    SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+                    const SuperEditorIosHandlesDocumentLayerBuilder(),
+                    const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
                   ],
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
-                    SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
-                    SuperEditorAndroidHandlesDocumentLayerBuilder(),
+                    const SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
+                    const SuperEditorAndroidHandlesDocumentLayerBuilder(),
                   ],
                 ],
                 selectionLayerLinks: _selectionLayerLinks,

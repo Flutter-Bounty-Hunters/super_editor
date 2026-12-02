@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// demos, see the main demo experience in this project.
 void main() {
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: Scaffold(
         body: SuperReaderDemo(),
       ),

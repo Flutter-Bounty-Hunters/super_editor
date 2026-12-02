@@ -217,7 +217,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Example Document'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -231,7 +231,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a blockquote!'),
-        metadata: {
+        metadata: const {
           'blockType': blockquoteAttribution,
         },
       ),

@@ -145,7 +145,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Example Document'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

@@ -28,15 +28,15 @@ void main() {
   });
 
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: Scaffold(
         body: _Demo(),
       ),
-      supportedLocales: const [
+      supportedLocales: [
         Locale('en', ''),
         Locale('es', ''),
       ],
-      localizationsDelegates: const [
+      localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -98,7 +98,7 @@ class _DemoState extends State<_Demo> {
           width: 24,
           height: double.infinity,
           color: const Color(0xFF2F2F2F),
-          child: Column(),
+          child: const Column(),
         ),
       ],
     );
@@ -175,7 +175,7 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
                 for (final history in widget.editor.history)
                   ListTile(
                     title: Text("${history.changes.length} changes"),
-                    titleTextStyle: TextStyle(
+                    titleTextStyle: const TextStyle(
                       fontSize: 16,
                     ),
                     subtitle: Text(

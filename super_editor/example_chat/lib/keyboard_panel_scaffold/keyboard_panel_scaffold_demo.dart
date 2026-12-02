@@ -60,7 +60,7 @@ class _KeyboardPanelScaffoldDemoState extends State<KeyboardPanelScaffoldDemo> {
     return SizedBox.expand(
       child: Stack(
         children: [
-          Positioned.fill(child: Placeholder()),
+          const Positioned.fill(child: Placeholder()),
           Positioned(
             left: 0,
             right: 0,
@@ -81,12 +81,12 @@ class _KeyboardPanelScaffoldDemoState extends State<KeyboardPanelScaffoldDemo> {
                         editor: _editor,
                         softwareKeyboardController: _softwareKeyboardController,
                         isImeConnected: _isImeConnected,
-                        imePolicies: SuperEditorImePolicies(),
-                        selectionPolicies: SuperEditorSelectionPolicies(),
+                        imePolicies: const SuperEditorImePolicies(),
+                        selectionPolicies: const SuperEditorSelectionPolicies(),
                         shrinkWrap: false,
                         stylesheet: _chatStylesheet,
-                        componentBuilders: [
-                          const HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
+                        componentBuilders: const [
+                          HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
                           ...defaultComponentBuilders,
                         ],
                       ),
@@ -113,31 +113,31 @@ class _KeyboardPanelScaffoldDemoState extends State<KeyboardPanelScaffoldDemo> {
             onPressed: () {
               _panelController.showKeyboardPanel(_Panel.one);
             },
-            icon: Text("1"),
+            icon: const Text("1"),
           ),
           IconButton(
             onPressed: () {
               _panelController.showKeyboardPanel(_Panel.two);
             },
-            icon: Text("2"),
+            icon: const Text("2"),
           ),
           IconButton(
             onPressed: () {
               _panelController.showKeyboardPanel(_Panel.three);
             },
-            icon: Text("3"),
+            icon: const Text("3"),
           ),
           IconButton(
             onPressed: () {
               _panelController.showSoftwareKeyboard();
             },
-            icon: Icon(Icons.keyboard_rounded),
+            icon: const Icon(Icons.keyboard_rounded),
           ),
           IconButton(
             onPressed: () {
               _panelController.closeKeyboardAndPanel();
             },
-            icon: Icon(Icons.keyboard_hide),
+            icon: const Icon(Icons.keyboard_hide),
           ),
         ],
       ),
@@ -238,7 +238,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => TextStyle(
+TextStyle _hintTextStyleBuilder(context) => const TextStyle(
       color: Colors.grey,
     );
 

@@ -41,15 +41,15 @@ class _BasicTextInputClientDemoState extends State<BasicTextInputClientDemo> {
               children: [
                 IconButton(
                   onPressed: () => SystemChannels.textInput.invokeListMethod("TextInput.hide"),
-                  icon: Icon(Icons.arrow_circle_down),
+                  icon: const Icon(Icons.arrow_circle_down),
                 ),
                 IconButton(
                   onPressed: () => _textInputConnectionHolder.value?.show(),
-                  icon: Icon(Icons.arrow_circle_up),
+                  icon: const Icon(Icons.arrow_circle_up),
                 ),
                 IconButton(
                   onPressed: () => _textInputConnectionHolder.value?.close(),
-                  icon: Icon(Icons.close),
+                  icon: const Icon(Icons.close),
                 ),
               ],
             ),

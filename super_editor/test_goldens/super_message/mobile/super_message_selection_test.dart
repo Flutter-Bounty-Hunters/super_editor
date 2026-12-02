@@ -12,7 +12,7 @@ void main() {
         "Android - Long Press Selection",
         fileName: 'supermessage_android_long-press-selection',
         windowSize: const Size(1179, 2556) / 3.0,
-        layout: ColumnSceneLayout(
+        layout: const ColumnSceneLayout(
             // background: GoldenSceneBackground.widget(ShadcnBackground()),
             // itemDecorator: shadcnItemDecorator,
             ),
@@ -32,7 +32,7 @@ void main() {
         "iOS - Long Press Selection",
         fileName: 'supermessage_ios_long-press-selection',
         windowSize: const Size(1179, 2556) / 3.0,
-        layout: ColumnSceneLayout(
+        layout: const ColumnSceneLayout(
             // background: GoldenSceneBackground.widget(ShadcnBackground()),
             // itemDecorator: shadcnItemDecorator,
             ),

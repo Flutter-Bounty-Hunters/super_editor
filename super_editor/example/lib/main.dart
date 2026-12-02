@@ -232,7 +232,7 @@ final _menu = <_MenuGroup>[
         icon: Icons.description,
         title: 'Chat Demo',
         pageBuilder: (context) {
-          return MobileChatDemo();
+          return const MobileChatDemo();
         },
       ),
       _MenuItem(
@@ -286,7 +286,7 @@ final _menu = <_MenuGroup>[
       ),
     ],
   ),
-  _MenuGroup(
+  const _MenuGroup(
     title: 'FEATURES',
     items: [],
   ),
@@ -415,14 +415,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.link,
         title: 'URL Parsing & Launching',
         pageBuilder: (context) {
-          return UrlLauncherSpotChecks();
+          return const UrlLauncherSpotChecks();
         },
       ),
       _MenuItem(
         icon: Icons.layers,
         title: 'Toolbar Following Content Layer',
         pageBuilder: (context) {
-          return ToolbarFollowingContentInLayer();
+          return const ToolbarFollowingContentInLayer();
         },
       ),
     ],

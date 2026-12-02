@@ -160,7 +160,7 @@ class _PopoverListState extends State<PopoverList> {
 
   Widget _buildContent() {
     if (widget.isLoading) {
-      return Center(
+      return const Center(
         child: SizedBox.square(
           dimension: 18,
           child: CircularProgressIndicator(),
@@ -189,7 +189,7 @@ class _PopoverListState extends State<PopoverList> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.account_circle,
                       color: Colors.white,
                       size: 14,
@@ -197,7 +197,7 @@ class _PopoverListState extends State<PopoverList> {
                     const SizedBox(width: 8),
                     Text(
                       widget.listItems[i].label,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white,
                       ),
                     ),

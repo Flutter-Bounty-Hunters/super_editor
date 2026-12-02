@@ -21,7 +21,7 @@ class _TextFieldInsideSingleChildScrollViewDemoState extends State<TextFieldInsi
             // and to provide a visual clue on text field's position within demo.
             height: MediaQuery.of(context).size.height * 0.8,
             width: double.infinity,
-            child: Placeholder(
+            child: const Placeholder(
               child: Center(
                 child: Text("Content"),
               ),
@@ -53,7 +53,7 @@ class _TextFieldInsideSingleChildScrollViewDemoState extends State<TextFieldInsi
           SizedBox(
             height: MediaQuery.of(context).size.height * 2,
             width: double.infinity,
-            child: Placeholder(
+            child: const Placeholder(
               child: Center(
                 child: Text("Content"),
               ),

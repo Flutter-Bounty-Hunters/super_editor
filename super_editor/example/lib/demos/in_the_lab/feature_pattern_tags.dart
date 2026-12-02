@@ -83,7 +83,7 @@ class _HashTagsFeatureDemoState extends State<HashTagsFeatureDemo> {
       ),
       documentOverlayBuilders: [
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
       plugins: {

@@ -91,7 +91,7 @@ class _ActionTagsFeatureDemoState extends State<ActionTagsFeatureDemo> {
         if (_actionTagPlugin.composingActionTag.value != null)
           Follower.withOffset(
             link: _composingLink,
-            offset: Offset(0, 16),
+            offset: const Offset(0, 16),
             leaderAnchor: Alignment.bottomCenter,
             followerAnchor: Alignment.topCenter,
             showWhenUnlinked: false,
@@ -142,7 +142,7 @@ class _ActionTagsFeatureDemoState extends State<ActionTagsFeatureDemo> {
           },
         ),
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
       plugins: {
@@ -255,7 +255,7 @@ class _ActionTagsListPopoverState extends State<_ActionTagsListPopover> {
 
   void _onItemSelected(Object type) {
     widget.editor.execute([
-      SubmitComposingActionTagRequest(),
+      const SubmitComposingActionTagRequest(),
       ConvertSelectedTextNodeRequest(type as TextNodeType),
     ]);
   }

@@ -92,7 +92,7 @@ class _UserTagsFeatureDemoState extends State<UserTagsFeatureDemo> {
         if (_userTagPlugin.tagIndex.composingStableTag.value != null)
           Follower.withOffset(
             link: _composingLink,
-            offset: Offset(0, 16),
+            offset: const Offset(0, 16),
             leaderAnchor: Alignment.bottomCenter,
             followerAnchor: Alignment.topCenter,
             showWhenUnlinked: false,
@@ -145,7 +145,7 @@ class _UserTagsFeatureDemoState extends State<UserTagsFeatureDemo> {
           },
         ),
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
       plugins: {

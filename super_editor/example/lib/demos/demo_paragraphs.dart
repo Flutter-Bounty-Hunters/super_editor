@@ -43,7 +43,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Various paragraph formations'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -54,14 +54,14 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a short\nparagraph of text\nthat is center aligned'),
-        metadata: {
+        metadata: const {
           'textAlign': 'center',
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a short\nparagraph of text\nthat is right aligned'),
-        metadata: {
+        metadata: const {
           'textAlign': 'right',
         },
       ),

@@ -15,7 +15,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Welcome to Super Editor 💙 🚀'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -28,7 +28,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Ready-made solutions 📦'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),
@@ -43,7 +43,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Quickstart 🚀'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),
@@ -60,7 +60,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Explore the toolkit 🔎'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),
@@ -89,7 +89,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Quickstart 🚀'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),

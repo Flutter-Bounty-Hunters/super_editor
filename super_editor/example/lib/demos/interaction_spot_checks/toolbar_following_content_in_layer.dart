@@ -82,7 +82,7 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
                         onPressed: () {
                           _expansionExtent.value = Random().nextDouble() * 200;
                         },
-                        child: Text("Change Size"),
+                        child: const Text("Change Size"),
                       ),
                     ],
                   ),
@@ -176,7 +176,7 @@ class LeaderLayoutLayerState extends ContentLayerState<LeaderLayoutLayer, Rect> 
               link: widget.leaderLink,
               child: SizedBox.fromSize(
                 size: layoutData.size,
-                child: ColoredBox(
+                child: const ColoredBox(
                   color: Colors.red,
                 ),
               ),

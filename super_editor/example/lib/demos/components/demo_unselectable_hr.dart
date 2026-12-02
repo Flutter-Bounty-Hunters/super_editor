@@ -57,8 +57,8 @@ class _UnselectableHrDemoState extends State<UnselectableHrDemo> {
       ),
       // Add a new component builder that creates an unselectable
       // horizontal rule, instead of creating the usual selectable kind.
-      componentBuilders: [
-        const UnselectableHrComponentBuilder(),
+      componentBuilders: const [
+        UnselectableHrComponentBuilder(),
         ...defaultComponentBuilders,
       ],
     );

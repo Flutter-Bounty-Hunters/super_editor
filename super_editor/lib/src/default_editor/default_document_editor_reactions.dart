@@ -343,7 +343,7 @@ class BlockquoteConversionReaction extends ParagraphPrefixConversionReaction {
         newNode: ParagraphNode(
           id: paragraph.id,
           text: AttributedText(),
-          metadata: {
+          metadata: const {
             "blockType": blockquoteAttribution,
           },
         ),

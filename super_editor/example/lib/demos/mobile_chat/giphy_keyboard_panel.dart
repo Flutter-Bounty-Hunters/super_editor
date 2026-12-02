@@ -50,7 +50,7 @@ class _GiphyKeyboardPanelState extends State<GiphyKeyboardPanel> {
   @override
   Widget build(BuildContext context) {
     return GridView(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 5,
       ),
       children: _giphyEmojis.map(_buildEmoji).toList(),

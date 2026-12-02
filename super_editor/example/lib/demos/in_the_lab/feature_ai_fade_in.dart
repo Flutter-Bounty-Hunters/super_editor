@@ -29,7 +29,7 @@ class _AiFadeInFeatureDemoState extends State<AiFadeInFeatureDemo> with SingleTi
       initialSelection: DocumentSelection.collapsed(
         position: DocumentPosition(
           nodeId: _document.first.id,
-          nodePosition: TextNodePosition(offset: 0),
+          nodePosition: const TextNodePosition(offset: 0),
         ),
       ),
     );
@@ -78,11 +78,11 @@ class _AiFadeInFeatureDemoState extends State<AiFadeInFeatureDemo> with SingleTi
         children: [
           ElevatedButton(
             onPressed: () => _fakeAiWithEditor.startSimulatedTextEntry(),
-            child: Text("Restart Simulation"),
+            child: const Text("Restart Simulation"),
           ),
           ElevatedButton(
             onPressed: () => _fakeAiWithEditor.stopSimulatedTextEntry(),
-            child: Text("Pause Simulation"),
+            child: const Text("Pause Simulation"),
           ),
         ],
       ),
@@ -121,7 +121,7 @@ class _FakeAiWithEditor {
   void startSimulatedTextEntry() {
     stopSimulatedTextEntry();
     _editor.execute([
-      ClearDocumentRequest(),
+      const ClearDocumentRequest(),
     ]);
 
     _isRunningFadeIn = true;

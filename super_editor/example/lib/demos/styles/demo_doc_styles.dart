@@ -148,32 +148,32 @@ MutableDocument _createSampleDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 1'),
-        metadata: {'blockType': header1Attribution},
+        metadata: const {'blockType': header1Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 2'),
-        metadata: {'blockType': header2Attribution},
+        metadata: const {'blockType': header2Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 3'),
-        metadata: {'blockType': header3Attribution},
+        metadata: const {'blockType': header3Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 4'),
-        metadata: {'blockType': header4Attribution},
+        metadata: const {'blockType': header4Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 5'),
-        metadata: {'blockType': header5Attribution},
+        metadata: const {'blockType': header5Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Header 6'),
-        metadata: {'blockType': header6Attribution},
+        metadata: const {'blockType': header6Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
@@ -182,7 +182,7 @@ MutableDocument _createSampleDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a blockquote'),
-        metadata: {'blockType': blockquoteAttribution},
+        metadata: const {'blockType': blockquoteAttribution},
       ),
     ],
   );

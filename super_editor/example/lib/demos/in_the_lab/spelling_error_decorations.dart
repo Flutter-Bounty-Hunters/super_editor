@@ -29,12 +29,12 @@ class _SpellingErrorDecorationsDemoState extends State<SpellingErrorDecorationsD
           "SuperEditor cna sytle spelling error attribtions with various decorations, including custom decorations.",
           AttributedSpans(
             attributions: [
-              SpanMarker(attribution: spellingErrorAttribution, offset: 12, markerType: SpanMarkerType.start),
-              SpanMarker(attribution: spellingErrorAttribution, offset: 14, markerType: SpanMarkerType.end),
-              SpanMarker(attribution: spellingErrorAttribution, offset: 16, markerType: SpanMarkerType.start),
-              SpanMarker(attribution: spellingErrorAttribution, offset: 20, markerType: SpanMarkerType.end),
-              SpanMarker(attribution: spellingErrorAttribution, offset: 37, markerType: SpanMarkerType.start),
-              SpanMarker(attribution: spellingErrorAttribution, offset: 47, markerType: SpanMarkerType.end),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 12, markerType: SpanMarkerType.start),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 14, markerType: SpanMarkerType.end),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 16, markerType: SpanMarkerType.start),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 20, markerType: SpanMarkerType.end),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 37, markerType: SpanMarkerType.start),
+              const SpanMarker(attribution: spellingErrorAttribution, offset: 47, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -81,7 +81,7 @@ class _SpellingErrorDecorationsDemoState extends State<SpellingErrorDecorationsD
               BlockSelector.all,
               (doc, docNode) {
                 return {
-                  Styles.spellingErrorUnderlineStyle: SquiggleUnderlineStyle(color: Colors.blue),
+                  Styles.spellingErrorUnderlineStyle: const SquiggleUnderlineStyle(color: Colors.blue),
                 };
               },
             ),
@@ -89,7 +89,7 @@ class _SpellingErrorDecorationsDemoState extends State<SpellingErrorDecorationsD
       ),
       documentOverlayBuilders: [
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
     );
@@ -165,13 +165,13 @@ enum _DecorationType {
   UnderlineStyle get style {
     switch (this) {
       case _DecorationType.line:
-        return StraightUnderlineStyle(
+        return const StraightUnderlineStyle(
           color: Colors.red,
         );
       case _DecorationType.dots:
-        return DottedUnderlineStyle();
+        return const DottedUnderlineStyle();
       case _DecorationType.squiggles:
-        return SquiggleUnderlineStyle();
+        return const SquiggleUnderlineStyle();
     }
   }
 }
@@ -183,7 +183,7 @@ class SpellingErrorParagraphComponentBuilder implements ComponentBuilder {
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
-    final viewModel = ParagraphComponentBuilder().createViewModel(document, node) as ParagraphComponentViewModel?;
+    final viewModel = const ParagraphComponentBuilder().createViewModel(document, node) as ParagraphComponentViewModel?;
     if (viewModel == null) {
       return null;
     }
@@ -203,6 +203,6 @@ class SpellingErrorParagraphComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    return ParagraphComponentBuilder().createComponent(componentContext, componentViewModel);
+    return const ParagraphComponentBuilder().createComponent(componentContext, componentViewModel);
   }
 }

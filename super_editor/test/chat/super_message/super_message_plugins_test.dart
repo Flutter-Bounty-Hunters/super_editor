@@ -204,7 +204,7 @@ class _FakeParagraphComponentBuilder implements ComponentBuilder {
     if (componentViewModel is! _FakeParagraphViewModel) {
       return null;
     }
-    return SizedBox(key: componentKey, height: 20);
+    return const SizedBox(key: componentKey, height: 20);
   }
 }
 
