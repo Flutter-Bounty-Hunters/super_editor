@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/material.dart' hide ListenableBuilder;
+import 'package:material_ui/material_ui.dart' hide ListenableBuilder;
 import 'package:super_editor/super_editor.dart';
 
 class AiFadeInFeatureDemo extends StatefulWidget {

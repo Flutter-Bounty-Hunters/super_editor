@@ -1,5 +1,5 @@
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:overlord/follow_the_leader.dart';
 import 'package:overlord/overlord.dart';

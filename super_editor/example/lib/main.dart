@@ -37,9 +37,8 @@ import 'package:example/demos/super_reader/demo_super_reader_listview.dart';
 import 'package:example/demos/supertextfield/android/demo_superandroidtextfield.dart';
 import 'package:example/demos/supertextfield/demo_textfield.dart';
 import 'package:example/demos/supertextfield/ios/demo_superiostextfield.dart';
-import 'package:example/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:example/l10n/localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Demo of a basic text editor, as well as various widgets that
@@ -78,12 +77,7 @@ class SuperEditorDemoApp extends StatelessWidget {
         Locale('en', ''),
         Locale('es', ''),
       ],
-      localizationsDelegates: const [
-        ...AppLocalizations.localizationsDelegates,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
     );
   }

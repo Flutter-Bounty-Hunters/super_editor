@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/message_page_scaffold.dart';
 import 'package:super_editor/src/chat/plugins/chat_preview_mode_plugin.dart';
 import 'package:super_editor/src/core/document.dart';

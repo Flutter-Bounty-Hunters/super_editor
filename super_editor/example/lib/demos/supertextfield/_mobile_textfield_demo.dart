@@ -1,5 +1,5 @@
 import 'package:example/demos/supertextfield/_mobile_style_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:super_editor/super_editor.dart';
 

@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart' hide Placeholder;
+import 'package:material_ui/material_ui.dart' hide Placeholder;
 import 'package:super_editor/super_editor.dart';
 
 /// A Super Editor [DocumentNode], which represents a list of attachments.

@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide Placeholder;
+import 'package:material_ui/material_ui.dart' hide Placeholder;
 import 'package:super_editor/super_editor.dart';
 
 /// A [ComponentBuilder] that creates and configures components that display

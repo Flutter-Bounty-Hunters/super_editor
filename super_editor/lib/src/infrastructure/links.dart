@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:url_launcher/url_launcher.dart' as url_plugin;
 
 /// Launches URLs, with support for testing overrides.

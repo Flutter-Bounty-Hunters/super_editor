@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart';
 import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart';
 import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart';

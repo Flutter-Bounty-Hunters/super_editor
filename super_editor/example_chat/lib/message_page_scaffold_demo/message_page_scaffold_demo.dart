@@ -1,7 +1,7 @@
 import 'package:example_chat/message_page_scaffold_demo/demo_chaos_monkey_message_page.dart';
 import 'package:example_chat/message_page_scaffold_demo/demo_super_editor_message_page.dart';
 import 'package:example_chat/message_page_scaffold_demo/demo_textfield_message_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MessagePageScaffoldDemo extends StatefulWidget {
   const MessagePageScaffoldDemo({super.key});
