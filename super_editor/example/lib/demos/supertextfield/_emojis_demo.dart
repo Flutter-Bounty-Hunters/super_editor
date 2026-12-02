@@ -2,7 +2,7 @@ import 'package:example/demos/supertextfield/demo_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '_robot.dart';
+import 'package:example/demos/supertextfield/_robot.dart';
 
 class EmojisTextFieldDemo extends StatefulWidget {
   const EmojisTextFieldDemo({

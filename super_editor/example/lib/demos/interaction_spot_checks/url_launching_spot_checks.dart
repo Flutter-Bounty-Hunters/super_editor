@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'spot_check_scaffold.dart';
+import 'package:example/demos/interaction_spot_checks/spot_check_scaffold.dart';
 
 class UrlLauncherSpotChecks extends StatefulWidget {
   const UrlLauncherSpotChecks({super.key});

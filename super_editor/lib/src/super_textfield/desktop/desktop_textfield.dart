@@ -27,7 +27,7 @@ import 'package:super_editor/src/super_textfield/infrastructure/text_field_scrol
 import 'package:super_editor/src/super_textfield/super_textfield.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
-import '../infrastructure/fill_width_if_constrained.dart';
+import 'package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart';
 
 final _log = textFieldLog;
 

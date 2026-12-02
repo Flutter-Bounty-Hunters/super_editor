@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '_example_document.dart';
-import '_toolbar.dart';
+import 'package:example/demos/example_editor/_example_document.dart';
+import 'package:example/demos/example_editor/_toolbar.dart';
 
 /// Example of a rich text editor.
 ///

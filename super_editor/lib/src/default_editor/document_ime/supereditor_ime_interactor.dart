@@ -18,12 +18,12 @@ import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_contr
 import 'package:super_editor/src/infrastructure/platforms/platform.dart';
 import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
 
-import '../document_hardware_keyboard/document_input_keyboard.dart';
-import 'document_delta_editing.dart';
-import 'document_ime_communication.dart';
-import 'document_ime_interaction_policies.dart';
-import 'ime_decoration.dart';
-import 'ime_keyboard_control.dart';
+import 'package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_delta_editing.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_ime_communication.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_ime_interaction_policies.dart';
+import 'package:super_editor/src/default_editor/document_ime/ime_decoration.dart';
+import 'package:super_editor/src/default_editor/document_ime/ime_keyboard_control.dart';
 
 /// [SuperEditor] interactor that edits a document based on IME input
 /// from the operating system.

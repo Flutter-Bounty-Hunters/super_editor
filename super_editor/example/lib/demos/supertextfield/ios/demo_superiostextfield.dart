@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:logging/logging.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
 
-import '../_mobile_textfield_demo.dart';
+import 'package:example/demos/supertextfield/_mobile_textfield_demo.dart';
 
 /// Demo of [SuperIOSTextField].
 class SuperIOSTextFieldDemo extends StatefulWidget {

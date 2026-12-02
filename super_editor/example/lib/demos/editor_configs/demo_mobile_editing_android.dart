@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'keyboard_overlay_clipper.dart';
+import 'package:example/demos/editor_configs/keyboard_overlay_clipper.dart';
 
 /// Mobile Android document editing demo.
 ///

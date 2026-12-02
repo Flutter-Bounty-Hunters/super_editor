@@ -3,7 +3,7 @@ import 'package:flutter/material.dart' hide ListenableBuilder;
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'popover_list.dart';
+import 'package:example/demos/in_the_lab/popover_list.dart';
 
 class ActionTagsFeatureDemo extends StatefulWidget {
   const ActionTagsFeatureDemo({super.key});

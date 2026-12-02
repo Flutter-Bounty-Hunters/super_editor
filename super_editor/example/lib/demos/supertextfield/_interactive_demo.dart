@@ -2,7 +2,6 @@ import 'package:example/demos/supertextfield/demo_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
 
 class InteractiveTextFieldDemo extends StatefulWidget {
   @override

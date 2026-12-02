@@ -6,7 +6,7 @@ import 'package:overlord/follow_the_leader.dart';
 import 'package:overlord/overlord.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'spot_check_scaffold.dart';
+import 'package:example/demos/interaction_spot_checks/spot_check_scaffold.dart';
 
 class ToolbarFollowingContentInLayer extends StatefulWidget {
   const ToolbarFollowingContentInLayer({super.key});
