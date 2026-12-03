@@ -37,6 +37,13 @@ void main() {
 
       expect(_selectionColor(tester), newSelectionColor);
     });
+
+    testWidgetsOnArbitraryDesktop("applies the given custom style phases", (tester) async {
+      const textColor = Color(0xFFFF0000);
+      await _pumpScaffold(tester, customStylePhases: [_TextColorStylePhase(textColor)]);
+
+      expect(_textColor(tester), textColor);
+    });
   });
 }
 
@@ -46,6 +53,9 @@ Future<void> _selectAWord(WidgetTester tester) async {
 }
 
 Color _selectionColor(WidgetTester tester) => tester.widget<TextComponent>(find.byType(TextComponent)).selectionColor;
+
+Color? _textColor(WidgetTester tester) =>
+    tester.widget<TextComponent>(find.byType(TextComponent)).textStyleBuilder({}).color;
 
 Editor _createEditor() => createDefaultDocumentEditor(
       document: MutableDocument(
@@ -60,6 +70,7 @@ Future<void> _pumpScaffold(
   Editor? editor,
   MessagePageController? pageController,
   SelectionStyles? selectionStyle,
+  List<SingleColumnLayoutStylePhase> customStylePhases = const [],
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -68,8 +79,31 @@ Future<void> _pumpScaffold(
           editor: editor ?? _createEditor(),
           pageController: pageController ?? MessagePageController(),
           selectionStyle: selectionStyle,
+          customStylePhases: customStylePhases,
         ),
       ),
     ),
   );
+}
+
+/// A style phase that sets the color of every text component's text.
+class _TextColorStylePhase extends SingleColumnLayoutStylePhase {
+  _TextColorStylePhase(this.color);
+
+  final Color color;
+
+  @override
+  SingleColumnLayoutViewModel style(Document document, SingleColumnLayoutViewModel viewModel) {
+    return SingleColumnLayoutViewModel(
+      padding: viewModel.padding,
+      componentViewModels: [
+        for (final componentViewModel in viewModel.componentViewModels)
+          if (componentViewModel is TextComponentViewModel)
+            (componentViewModel.copy() as TextComponentViewModel)
+              ..textStyleBuilder = (attributions) => TextStyle(color: color)
+          else
+            componentViewModel,
+      ],
+    );
+  }
 }
