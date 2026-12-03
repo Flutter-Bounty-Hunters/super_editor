@@ -1,6 +1,6 @@
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/scheduler.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/infrastructure/documents/document_layers.dart";

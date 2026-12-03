@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 // Everything in this file is duplicated between /test and /test_goldens because

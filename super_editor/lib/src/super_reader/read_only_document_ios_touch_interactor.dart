@@ -2,8 +2,8 @@ import "dart:async";
 
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";
@@ -13,6 +13,7 @@ import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/document_operations/selection_operations.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/document_gestures.dart";
 import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
 import "package:super_editor/src/infrastructure/flutter/build_context.dart";
@@ -24,7 +25,6 @@ import "package:super_editor/src/infrastructure/platforms/ios/long_press_selecti
 import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
 import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
-import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 import "package:super_editor/src/infrastructure/touch_controls.dart";
 import "package:super_editor/src/super_reader/reader_context.dart";

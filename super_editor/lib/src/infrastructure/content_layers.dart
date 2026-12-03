@@ -1,8 +1,8 @@
 import "dart:collection";
 
-import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Widget that displays [content] above a number of [underlays], and beneath a number of

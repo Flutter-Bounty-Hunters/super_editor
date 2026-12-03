@@ -3,20 +3,23 @@ import "dart:ui";
 
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/core/edit_context.dart";
 import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
 import "package:super_editor/src/default_editor/super_editor.dart";
 import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/document_operations/selection_operations.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_gestures.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
 import "package:super_editor/src/infrastructure/documents/document_selection.dart";
 import "package:super_editor/src/infrastructure/flutter/build_context.dart";
 import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
@@ -32,10 +35,6 @@ import "package:super_editor/src/infrastructure/platforms/platform.dart";
 import "package:super_editor/src/infrastructure/signal_notifier.dart";
 import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 import "package:super_editor/src/infrastructure/touch_controls.dart";
-
-import "package:super_editor/src/infrastructure/document_gestures.dart";
-import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
-import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
 
 /// An [InheritedWidget] that provides shared access to a [SuperEditorIosControlsController],
 /// which coordinates the state of iOS controls like the caret, handles, magnifier, etc.

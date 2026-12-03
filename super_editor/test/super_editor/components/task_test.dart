@@ -1,8 +1,8 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_robots/flutter_test_robots.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/test/ime.dart";
 import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
 import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";

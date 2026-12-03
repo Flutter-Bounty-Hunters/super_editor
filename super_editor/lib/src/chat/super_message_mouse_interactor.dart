@@ -5,18 +5,17 @@ import "package:flutter/gestures.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/document_operations/selection_operations.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
 import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
-import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/super_reader/read_only_document_mouse_interactor.dart"
     show moveToNearestSelectableComponent, selectRegion;
-
-import "package:super_editor/src/core/document_composer.dart";
 
 /// Governs mouse gesture interaction with a read-only document, such as scrolling
 /// a document with a scroll wheel and tap-and-dragging to create an expanded selection.

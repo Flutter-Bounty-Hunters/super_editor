@@ -1,8 +1,8 @@
 import "dart:ui";
 
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/text.dart";

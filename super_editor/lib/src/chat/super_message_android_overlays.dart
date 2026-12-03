@@ -1,10 +1,10 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart" show Colors, Theme;
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart" show Colors, Theme;
 import "package:overlord/follow_the_leader.dart";
 import "package:super_editor/src/chat/super_message.dart";
 import "package:super_editor/src/chat/super_message_android_touch_interactor.dart";
@@ -15,6 +15,7 @@ import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/core/editor.dart";
 import "package:super_editor/src/default_editor/document_gestures_touch_android.dart";
 import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/documents/document_layers.dart";
 import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
@@ -26,7 +27,6 @@ import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart
 import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
 import "package:super_editor/src/infrastructure/platforms/android/toolbar.dart";
 import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
-import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
 import "package:super_editor/src/infrastructure/touch_controls.dart";
 

@@ -1,7 +1,7 @@
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_keyboard/super_keyboard.dart";
 import "package:super_keyboard/super_keyboard_test.dart";
 

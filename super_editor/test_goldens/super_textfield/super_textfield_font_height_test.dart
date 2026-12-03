@@ -1,7 +1,7 @@
 import "package:attributed_text/attributed_text.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/super_textfield/desktop/desktop_textfield.dart";
 import "package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart";
 import "package:super_editor/super_test.dart";

@@ -1,7 +1,7 @@
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
-import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// Receives all hardware keyboard input, when focused, and changes the read-only
 /// document display, as needed.

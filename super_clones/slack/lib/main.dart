@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
+import "package:slack/chat_thread.dart";
 import "package:slack/domain/message.dart";
 import "package:slack/domain/user.dart";
 import "package:slack/fake_data/fake_messages.dart";
 import "package:slack/fake_data/fake_users.dart";
-import "package:slack/chat_thread.dart";
 import "package:slack/mobile_message_editor.dart";
 import "package:slack/styles.dart";
 import "package:super_editor/super_editor.dart";

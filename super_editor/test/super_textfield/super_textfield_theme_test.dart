@@ -1,8 +1,8 @@
 import "package:attributed_text/attributed_text.dart";
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/super_textfield/android/android_textfield.dart";
 import "package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart";
 import "package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart";

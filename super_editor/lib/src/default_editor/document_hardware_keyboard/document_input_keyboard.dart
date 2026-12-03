@@ -1,5 +1,5 @@
-export "document_physical_keyboard.dart";
 export "document_keyboard_actions.dart";
+export "document_physical_keyboard.dart";
 
 /// This file exports various document hardware keyboard tools.
 ///

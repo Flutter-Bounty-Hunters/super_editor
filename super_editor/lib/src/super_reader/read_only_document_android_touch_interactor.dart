@@ -2,18 +2,20 @@ import "dart:async";
 import "dart:math";
 
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/document_gestures_touch_android.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/document_operations/selection_operations.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/blinking_caret.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/document_gestures.dart";
 import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
 import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
@@ -28,7 +30,6 @@ import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart
 import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
 import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
-import "package:super_editor/src/infrastructure/document_context.dart";
 import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
 import "package:super_editor/src/infrastructure/signal_notifier.dart";
 import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
@@ -36,8 +37,6 @@ import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
 import "package:super_editor/src/infrastructure/touch_controls.dart";
 import "package:super_editor/src/super_textfield/metrics.dart";
 import "package:super_text_layout/super_text_layout.dart";
-
-import "package:super_editor/src/default_editor/text_tools.dart";
 
 /// Read-only document gesture interactor that's designed for Android touch input, e.g.,
 /// drag to scroll, and handles to control selection.

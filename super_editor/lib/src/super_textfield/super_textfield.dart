@@ -1,9 +1,10 @@
 import "package:attributed_text/attributed_text.dart";
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/text_input.dart";
 import "package:super_editor/src/super_textfield/android/android_textfield.dart";
 import "package:super_editor/src/super_textfield/desktop/desktop_textfield.dart";
 import "package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart";
@@ -11,24 +12,20 @@ import "package:super_editor/src/super_textfield/infrastructure/hint_text.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart";
 import "package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart";
 import "package:super_editor/src/super_textfield/ios/ios_textfield.dart";
-import "package:super_editor/src/infrastructure/text_input.dart";
-import "package:super_text_layout/super_text_layout.dart";
-
 import "package:super_editor/src/super_textfield/styles.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 export "android/android_textfield.dart";
 export "desktop/desktop_textfield.dart";
 export "infrastructure/attributed_text_editing_controller.dart";
 export "infrastructure/hint_text.dart";
 export "infrastructure/magnifier.dart";
-export "infrastructure/text_scrollview.dart";
 export "infrastructure/text_field_gestures_interaction_overrides.dart";
 export "infrastructure/text_field_tap_handlers.dart";
+export "infrastructure/text_scrollview.dart";
 export "input_method_engine/_ime_text_editing_controller.dart";
 export "ios/ios_textfield.dart";
 export "styles.dart";
-export "super_textfield_context.dart";
-
 /// Custom text field implementations that offer greater control than traditional
 /// Flutter text fields.
 ///
@@ -37,6 +34,7 @@ export "super_textfield_context.dart";
 /// text and edit other text metadata.
 
 export "super_text_field_keys.dart";
+export "super_textfield_context.dart";
 
 /// Text field that supports styled text.
 ///

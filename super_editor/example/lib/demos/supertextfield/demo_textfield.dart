@@ -1,11 +1,11 @@
 import "package:example/demos/supertextfield/_emojis_demo.dart";
 import "package:example/demos/supertextfield/_expanding_multi_line_demo.dart";
 import "package:example/demos/supertextfield/_interactive_demo.dart";
-import "package:example/demos/supertextfield/textfield_inside_single_child_scroll_view_demo.dart";
-import "package:example/demos/supertextfield/textfield_inside_slivers_demo.dart";
 import "package:example/demos/supertextfield/_single_line_demo.dart";
 import "package:example/demos/supertextfield/_static_multi_line_demo.dart";
 import "package:example/demos/supertextfield/_textfield_demo_screen.dart";
+import "package:example/demos/supertextfield/textfield_inside_single_child_scroll_view_demo.dart";
+import "package:example/demos/supertextfield/textfield_inside_slivers_demo.dart";
 import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:super_editor/super_editor.dart";
 

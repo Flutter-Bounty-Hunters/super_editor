@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/scheduler.dart";
+import "package:material_ui/material_ui.dart";
 
 /// Runs the given [builder], passing in a [Color] that's constantly changing through
 /// the color spectrum.

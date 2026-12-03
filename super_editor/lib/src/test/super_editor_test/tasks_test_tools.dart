@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/default_editor/tasks.dart";
 import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
 

@@ -1,7 +1,7 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_goldens/flutter_test_goldens.dart";
 import "package:flutter_test_goldens/golden_bricks.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/chat/super_message.dart";
 import "package:super_editor/src/default_editor/default_document_editor.dart";
 import "package:super_editor/src/test/flutter_extensions/test_documents.dart";

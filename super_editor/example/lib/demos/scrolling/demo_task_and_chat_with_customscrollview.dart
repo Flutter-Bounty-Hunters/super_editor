@@ -1,7 +1,7 @@
 import "dart:math";
 
-import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Displays a task + chat UI.

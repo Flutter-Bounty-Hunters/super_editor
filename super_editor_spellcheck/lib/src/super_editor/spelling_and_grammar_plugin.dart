@@ -3,9 +3,9 @@ import "dart:ui";
 
 import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_spellcheck/src/platform/spell_checker.dart";
 import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";

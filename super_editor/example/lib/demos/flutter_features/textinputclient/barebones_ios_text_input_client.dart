@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo that displays a very limited iOS text field, constructed from

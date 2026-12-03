@@ -5,8 +5,8 @@ import "dart:math";
 
 import "package:attributed_text/attributed_text.dart";
 import "package:collection/collection.dart";
-import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";

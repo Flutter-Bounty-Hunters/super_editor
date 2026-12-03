@@ -3,9 +3,9 @@ import "dart:ui";
 
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_layout.dart";

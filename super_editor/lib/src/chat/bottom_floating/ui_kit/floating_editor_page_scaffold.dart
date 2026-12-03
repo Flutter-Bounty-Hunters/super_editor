@@ -1,10 +1,10 @@
 import "dart:math";
 
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/physics.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_keyboard/super_keyboard.dart";
 

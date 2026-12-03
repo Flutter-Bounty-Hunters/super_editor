@@ -2,10 +2,10 @@ import "dart:math";
 import "dart:ui" as ui;
 
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:super_editor/src/test/super_reader_test/super_reader_inspector.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/test/flutter_extensions/test_documents.dart";
+import "package:super_editor/src/test/super_reader_test/super_reader_inspector.dart";
 import "package:super_editor/super_editor.dart";
 import "package:text_table/text_table.dart";
 

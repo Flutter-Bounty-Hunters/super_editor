@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
 
 class TextInlineWidgetDemo extends StatefulWidget {
   @override

@@ -1,6 +1,7 @@
 import "package:attributed_text/attributed_text.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/core/edit_context.dart";
@@ -8,16 +9,14 @@ import "package:super_editor/src/core/editor.dart";
 import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/attributions.dart";
 import "package:super_editor/src/default_editor/blocks/indentation.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_text_layout/super_text_layout.dart";
-
-import "package:super_editor/src/core/document.dart";
-import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
-import "package:super_editor/src/default_editor/paragraph.dart";
-import "package:super_editor/src/default_editor/text.dart";
 
 final _log = Logger(scope: "list_items.dart");
 

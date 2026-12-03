@@ -1,9 +1,9 @@
 import "dart:math";
 
-import "package:example_docs/infrastructure/icon_selector.dart";
 import "package:example_docs/infrastructure/color_selector.dart";
-import "package:example_docs/infrastructure/text_item_selector.dart";
+import "package:example_docs/infrastructure/icon_selector.dart";
 import "package:example_docs/infrastructure/increment_decrement_field.dart";
+import "package:example_docs/infrastructure/text_item_selector.dart";
 import "package:example_docs/theme.dart";
 import "package:flutter/material.dart";
 import "package:follow_the_leader/follow_the_leader.dart";

@@ -1,9 +1,8 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
 import "package:super_editor/src/test/super_editor_test/tasks_test_tools.dart";
-import "package:super_editor/super_editor.dart";
-
 import "package:super_editor/src/test/super_reader_test/reader_test_tools.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("SuperReader tasks >", () {

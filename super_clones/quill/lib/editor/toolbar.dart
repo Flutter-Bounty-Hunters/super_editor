@@ -1,7 +1,7 @@
 import "dart:math";
 
-import "package:feather/infrastructure/popovers/color_selector.dart";
 import "package:feather/editor/editor.dart";
+import "package:feather/infrastructure/popovers/color_selector.dart";
 import "package:feather/infrastructure/popovers/icon_selector.dart";
 import "package:feather/infrastructure/popovers/text_item_selector.dart";
 import "package:feather/theme.dart";

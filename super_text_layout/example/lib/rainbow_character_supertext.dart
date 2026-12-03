@@ -1,5 +1,5 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/scheduler.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 /// Displays the given [text] with rainbow colors behind every character.

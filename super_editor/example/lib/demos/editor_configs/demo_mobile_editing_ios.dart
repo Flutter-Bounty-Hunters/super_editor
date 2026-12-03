@@ -1,8 +1,8 @@
 import "dart:io";
 
 import "package:example/demos/editor_configs/keyboard_overlay_clipper.dart";
-import "package:material_ui/material_ui.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Mobile iOS document editing demo.

@@ -1,6 +1,6 @@
 import "package:example/demos/supertextfield/demo_text_styles.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class InteractiveTextFieldDemo extends StatefulWidget {

@@ -3,9 +3,9 @@ import "dart:ui" as ui;
 
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
@@ -23,11 +23,10 @@ import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
 import "package:super_editor/src/infrastructure/platforms/mac/mac_ime.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
 import "package:super_editor/src/infrastructure/text_input.dart";
+import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_field_scroller.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
-
-import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
 
 final _log = textFieldLog;
 

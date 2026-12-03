@@ -1,6 +1,6 @@
-import "package:material_ui/material_ui.dart";
 import "package:flutter/widgets.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/super_textfield/infrastructure/magnifier.dart";
 import "package:super_editor/src/super_textfield/infrastructure/outer_box_shadow.dart";
 

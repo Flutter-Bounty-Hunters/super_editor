@@ -2,22 +2,21 @@ import "dart:async";
 import "dart:math";
 
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
-import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
 import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
 import "package:super_editor/src/super_textfield/android/drag_handle_selection.dart";
 import "package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart";
-import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
-import "package:super_editor/src/infrastructure/touch_controls.dart";
-import "package:super_text_layout/super_text_layout.dart";
-
 import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 final _log = androidTextFieldLog;
 

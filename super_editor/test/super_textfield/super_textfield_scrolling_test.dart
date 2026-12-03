@@ -1,8 +1,8 @@
 import "package:attributed_text/attributed_text.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_robots/flutter_test_robots.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/text_input.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_editor/super_editor_test.dart";

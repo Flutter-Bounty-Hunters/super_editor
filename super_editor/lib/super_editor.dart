@@ -15,7 +15,6 @@ export "package:super_text_layout/super_text_layout.dart"
         StraightUnderlinePainter;
 export "package:super_text_layout/super_text_layout.dart" show BlinkController, BlinkTimingMode;
 
-// Chat
 export "src/chat/attachments/attachment_list_component.dart";
 export "src/chat/attachments/attachment_list_editing.dart";
 export "src/chat/attachments/attachment_list_node.dart";
@@ -35,7 +34,6 @@ export "src/chat/super_message_ios_overlays.dart";
 export "src/chat/super_message_ios_touch_interactor.dart";
 export "src/chat/super_message_keyboard_interactor.dart";
 export "src/chat/super_message_mouse_interactor.dart";
-// Fundamental document abstractions
 export "src/core/document.dart";
 export "src/core/document_composer.dart";
 export "src/core/document_debug_paint.dart";
@@ -45,7 +43,6 @@ export "src/core/document_selection.dart";
 export "src/core/edit_context.dart";
 export "src/core/editor.dart";
 export "src/core/styles.dart";
-// Super Editor
 export "src/default_editor/ai/content_fading.dart";
 export "src/default_editor/attributions.dart";
 export "src/default_editor/blockquote.dart";
@@ -88,8 +85,6 @@ export "src/default_editor/text_tokenizing/stable_tags.dart";
 export "src/default_editor/text_tokenizing/tags.dart";
 export "src/default_editor/text_tools.dart";
 export "src/default_editor/unknown_component.dart";
-// Document operations used by SuperEditor and/or SuperReader,
-// also made available for public use.
 export "src/document_operations/selection_operations.dart";
 export "src/infrastructure/_logging.dart";
 export "src/infrastructure/actions.dart";
@@ -128,7 +123,6 @@ export "src/infrastructure/popovers.dart";
 export "src/infrastructure/scrolling/desktop_mouse_wheel_and_trackpad_scrolling.dart";
 export "src/infrastructure/scrolling_diagnostics/scrolling_diagnostics.dart";
 export "src/infrastructure/selectable_list.dart";
-// HTML Serialization
 export "src/infrastructure/serialization/html/document_to_html.dart";
 export "src/infrastructure/serialization/html/html_blockquotes.dart";
 export "src/infrastructure/serialization/html/html_code.dart";
@@ -138,7 +132,6 @@ export "src/infrastructure/serialization/html/html_images.dart";
 export "src/infrastructure/serialization/html/html_inline_text_styles.dart";
 export "src/infrastructure/serialization/html/html_list_items.dart";
 export "src/infrastructure/serialization/html/html_paragraphs.dart";
-// Markdown Serialization
 export "src/infrastructure/serialization/markdown/document_to_markdown_serializer.dart";
 export "src/infrastructure/serialization/markdown/image_syntax.dart";
 export "src/infrastructure/serialization/markdown/markdown_inline_parser.dart";
@@ -151,7 +144,6 @@ export "src/infrastructure/serialization/markdown/table.dart";
 export "src/infrastructure/serialization/plain_text/document_to_plain_text.dart";
 export "src/infrastructure/serialization/quill/content/formatting.dart";
 export "src/infrastructure/serialization/quill/content/multimedia.dart";
-// Quill Serialization
 export "src/infrastructure/serialization/quill/parsing/block_formats.dart";
 export "src/infrastructure/serialization/quill/parsing/inline_formats.dart";
 export "src/infrastructure/serialization/quill/parsing/parser.dart";
@@ -162,7 +154,6 @@ export "src/infrastructure/sliver_hybrid_stack.dart";
 export "src/infrastructure/strings.dart";
 export "src/infrastructure/text_input.dart";
 export "src/infrastructure/touch_controls.dart";
-// Super Reader
 export "src/super_reader/read_only_document_android_touch_interactor.dart";
 export "src/super_reader/read_only_document_ios_touch_interactor.dart";
 export "src/super_reader/read_only_document_keyboard_interactor.dart";

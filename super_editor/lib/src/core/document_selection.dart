@@ -1,8 +1,7 @@
 import "dart:ui";
 
-import "package:super_editor/src/default_editor/text.dart";
-
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A selection within a [Document].
 ///

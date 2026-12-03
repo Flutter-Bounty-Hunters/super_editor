@@ -1,8 +1,7 @@
 import "package:flutter/painting.dart";
-import "package:super_editor/src/infrastructure/_logging.dart";
-
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// [SingleColumnLayoutStylePhase] that applies custom styling to specific
 /// components.

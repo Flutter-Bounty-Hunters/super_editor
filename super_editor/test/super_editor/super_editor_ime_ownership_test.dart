@@ -1,8 +1,8 @@
 import "dart:async";
 
 import "package:attributed_text/attributed_text.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/editor.dart";
 import "package:super_editor/src/default_editor/default_document_editor.dart";
 import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";

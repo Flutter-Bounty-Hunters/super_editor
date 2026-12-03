@@ -1,9 +1,9 @@
 import "package:attributed_text/attributed_text.dart";
 import "package:flutter/gestures.dart";
-import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
 import "package:super_editor/super_text_field.dart";
 import "package:super_editor/super_text_field_test.dart";
