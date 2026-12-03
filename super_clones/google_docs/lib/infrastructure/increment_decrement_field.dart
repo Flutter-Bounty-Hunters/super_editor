@@ -32,8 +32,8 @@ class IncrementDecrementField extends StatefulWidget {
 }
 
 class _IncrementDecrementFieldState extends State<IncrementDecrementField> {
-  final ImeAttributedTextEditingController _controller = ImeAttributedTextEditingController();
-  final FocusNode _focusNode = FocusNode();
+  final _controller = ImeAttributedTextEditingController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {

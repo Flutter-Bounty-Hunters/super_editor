@@ -16,8 +16,8 @@ void main() {
       TestSuperKeyboard.install(id: "editor", vsync: tester);
 
       try {
-        int enableCustomPasteCount = 0;
-        int disableCustomPasteCount = 0;
+        var enableCustomPasteCount = 0;
+        var disableCustomPasteCount = 0;
 
         // Intercept plugin messages from the Dart side of our plugin to the iOS side.
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SuperEditorClipboardIosPlugin.methodChannel,

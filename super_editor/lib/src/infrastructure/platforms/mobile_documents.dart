@@ -256,13 +256,13 @@ typedef DocumentMagnifierBuilder = Widget Function(
 /// event. As a result, if a user long-presses on a component to re-order it, that long-press also triggers
 /// the long-press text selection behavior within the standard document interactor.
 @Deprecated("Don't use this unless you're Superlist. This will be removed ASAP. See issue #1547.")
-bool disableLongPressSelectionForSuperlist = false;
+var disableLongPressSelectionForSuperlist = false;
 
 /// Controls the display and position of a magnifier and a floating toolbar.
 class MagnifierAndToolbarController with ChangeNotifier {
   /// Whether the magnifier should be displayed.
   bool get shouldDisplayMagnifier => _isMagnifierVisible;
-  bool _isMagnifierVisible = false;
+  var _isMagnifierVisible = false;
 
   /// Shows the magnify, and hides the toolbar.
   void showMagnifier() {
@@ -281,7 +281,7 @@ class MagnifierAndToolbarController with ChangeNotifier {
 
   /// Whether the toolbar should be displayed.
   bool get shouldDisplayToolbar => _shouldDisplayToolbar;
-  bool _shouldDisplayToolbar = false;
+  var _shouldDisplayToolbar = false;
 
   /// Whether the toolbar currently has a designated display position.
   ///

@@ -118,7 +118,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   final _textViewportOffsetLink = LayerLink();
 
   // Whether the user is dragging a collapsed selection.
-  bool _isDraggingCaret = false;
+  var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
   Offset? _globalDragOffset;

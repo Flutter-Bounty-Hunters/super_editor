@@ -57,7 +57,7 @@ void main() {
       //
       // Note: +2 on the number of pushes because row split gaps place the
       // caret at the upstream side and then the downstream side.
-      for (int i = 0; i <= 15 + 2; i += 1) {
+      for (var i = 0; i <= 15 + 2; i += 1) {
         timeline.modifyScene(
           (tester, context) async {
             await tester.pressRightArrow();
@@ -112,7 +112,7 @@ void main() {
       ).takePhoto("Place caret");
 
       // Push the caret down each row on the left side.
-      for (int i = 0; i <= 2; i += 1) {
+      for (var i = 0; i <= 2; i += 1) {
         timeline.modifyScene(
           (tester, context) async {
             await tester.pressDownArrow();
@@ -128,7 +128,7 @@ void main() {
       ).takePhoto("Beyond list");
 
       // Push the caret up each row on the left side.
-      for (int i = 3; i >= 1; i -= 1) {
+      for (var i = 3; i >= 1; i -= 1) {
         timeline.modifyScene(
           (tester, context) async {
             await tester.pressUpArrow();
@@ -155,7 +155,7 @@ void main() {
       ).takePhoto("Place caret at end");
 
       // Push the caret down each row on the right side.
-      for (int i = 0; i <= 2; i += 1) {
+      for (var i = 0; i <= 2; i += 1) {
         timeline.modifyScene(
           (tester, context) async {
             await tester.pressDownArrow();
@@ -171,7 +171,7 @@ void main() {
       ).takePhoto("Beyond list");
 
       // Push the caret up each row on the right side.
-      for (int i = 3; i >= 1; i -= 1) {
+      for (var i = 3; i >= 1; i -= 1) {
         timeline.modifyScene(
           (tester, context) async {
             await tester.pressUpArrow();

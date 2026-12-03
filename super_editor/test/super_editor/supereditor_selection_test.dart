@@ -424,7 +424,7 @@ void main() {
       addTearDown(() => gesture.removePointer());
 
       // Gradually move up until the beginning of the document.
-      for (int i = 0; i <= 10; i++) {
+      for (var i = 0; i <= 10; i++) {
         await gesture.moveBy(const Offset(0, -30));
         await tester.pump();
       }
@@ -1185,11 +1185,11 @@ Second Paragraph
       final doc = context.findEditContext().document;
       final composer = context.findEditContext().composer;
 
-      int selectionNotificationCount = 0;
+      var selectionNotificationCount = 0;
       composer.selectionNotifier.addListener(() {
         selectionNotificationCount += 1;
       });
-      int selectionChangeCount = 0;
+      var selectionChangeCount = 0;
       composer.selectionChanges.listen((event) {
         selectionChangeCount += 1;
       });

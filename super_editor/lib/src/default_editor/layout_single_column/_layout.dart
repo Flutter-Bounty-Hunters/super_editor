@@ -318,7 +318,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       final startPosition = selectedNodes.first == base.nodeId ? base.nodePosition : extent.nodePosition;
       final endPosition = selectedNodes.first == base.nodeId ? extent.nodePosition : base.nodePosition;
 
-      for (int i = 0; i < selectedNodes.length; ++i) {
+      for (var i = 0; i < selectedNodes.length; ++i) {
         final component = getComponentByNodeId(selectedNodes[i])!;
         final componentOffsetInDocument =
             (component.context.findRenderObject() as RenderBox).localToGlobal(Offset.zero, ancestor: documentLayoutBox);
@@ -367,7 +367,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
     // Combine all component boxes into one big bounding box.
     Rect boundingBox = componentBoundingBoxes.first;
-    for (int i = 1; i < componentBoundingBoxes.length; ++i) {
+    for (var i = 1; i < componentBoundingBoxes.length; ++i) {
       boundingBox = boundingBox.expandToInclude(componentBoundingBoxes[i]);
     }
 
@@ -405,7 +405,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     // component in the selection region. We obtain the document nodes from the components.
     final selectionRegionTopOffset = min(baseOffset.dy, extentOffset.dy);
     final componentSearchStartIndex = max(_findComponentIndexAtOffset(selectionRegionTopOffset), 0);
-    for (int i = componentSearchStartIndex; i < _topToBottomComponentKeys.length; i++) {
+    for (var i = componentSearchStartIndex; i < _topToBottomComponentKeys.length; i++) {
       final componentKey = _topToBottomComponentKeys[i];
       editorLayoutLog.info(' - considering component "$componentKey"');
       if (componentKey.currentState is! DocumentComponent) {

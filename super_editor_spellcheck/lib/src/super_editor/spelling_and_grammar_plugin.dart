@@ -346,11 +346,11 @@ class SpellingAndGrammarReaction implements EditReaction {
 
   final GrammarCheckService? _grammarCheckService;
 
-  bool isSpellCheckEnabled = true;
+  var isSpellCheckEnabled = true;
 
   set spellingErrorUnderlineStyle(UnderlineStyle style) => _styler.spellingErrorUnderlineStyle = style;
 
-  bool isGrammarCheckEnabled = true;
+  var isGrammarCheckEnabled = true;
 
   set grammarErrorUnderlineStyle(UnderlineStyle style) => _styler.grammarErrorUnderlineStyle = style;
 
@@ -695,7 +695,7 @@ class SpellingAndGrammarReaction implements EditReaction {
       const maxTryCount = 5;
 
       List<SuggestionSpan>? suggestions;
-      int tryCount = 0;
+      var tryCount = 0;
       do {
         suggestions = await _spellCheckService.fetchSpellCheckSuggestions(
           PlatformDispatcher.instance.locale,
@@ -788,7 +788,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     final buffer = StringBuffer();
 
     final mergedRanges = _mergeOverlappingRanges(ranges);
-    int currentOffset = 0;
+    var currentOffset = 0;
     for (final range in mergedRanges) {
       if (range.start > currentOffset) {
         // We have text before the ignored range. Add it.
@@ -826,7 +826,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     TextRange currentRange = sortedRanges.first;
 
     final mergedRanges = <TextRange>[];
-    for (int i = 1; i < sortedRanges.length; i++) {
+    for (var i = 1; i < sortedRanges.length; i++) {
       final nextRange = sortedRanges[i];
       if (currentRange.end >= nextRange.start) {
         // The ranges overlap, merge them.
@@ -1175,7 +1175,7 @@ class MacSpellCheckService implements SpellCheckService {
 
     final suggestionSpans = <SuggestionSpan>[];
 
-    int startingOffset = 0;
+    var startingOffset = 0;
     TextRange prevError = TextRange.empty;
     final locale = PlatformDispatcher.instance.locale;
     final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
@@ -1221,7 +1221,7 @@ class MacGrammarCheckService implements GrammarCheckService {
 
     final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
 
-    int startingOffset = 0;
+    var startingOffset = 0;
     TextRange prevError = TextRange.empty;
     do {
       final result = await _macSpellChecker.checkGrammar(

@@ -106,9 +106,9 @@ class MutableDocumentComposer extends DocumentComposer implements Editable {
           imeConfiguration: imeConfiguration,
         );
 
-  bool _isInTransaction = false;
-  bool _didChangeSelectionDuringTransaction = false;
-  bool _didReset = false;
+  var _isInTransaction = false;
+  var _didChangeSelectionDuringTransaction = false;
+  var _didReset = false;
 
   /// Sets the current [selection] for a [Document].
   ///

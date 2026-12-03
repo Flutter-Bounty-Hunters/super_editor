@@ -48,7 +48,7 @@ extension TableBlockNodeToHtml on TableBlockNode {
     final headers = <List<TextNode>>[];
     final dataRows = <List<TextNode>>[];
 
-    for (int i = 0; i < rowCount; i++) {
+    for (var i = 0; i < rowCount; i++) {
       final row = getRow(i);
 
       if (dataRows.isNotEmpty) {
@@ -58,7 +58,7 @@ extension TableBlockNodeToHtml on TableBlockNode {
         continue;
       }
 
-      bool doesRowContainOnlyHeaders = true;
+      var doesRowContainOnlyHeaders = true;
       for (final cell in row) {
         if (cell.getMetadataValue(NodeMetadata.blockType) != tableHeaderAttribution) {
           doesRowContainOnlyHeaders = false;

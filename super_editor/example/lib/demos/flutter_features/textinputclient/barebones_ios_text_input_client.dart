@@ -40,8 +40,8 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
   final _textKey = GlobalKey<ProseTextState>();
 
   late FocusNode _focusNode;
-  String _currentText = "This is a barebones textfield implemented with SuperSelectableText and TextInputClient.";
-  TextSelection _currentSelection = const TextSelection.collapsed(offset: -1);
+  var _currentText = "This is a barebones textfield implemented with SuperSelectableText and TextInputClient.";
+  var _currentSelection = const TextSelection.collapsed(offset: -1);
 
   TextInputConnection? _textInputConnection;
 

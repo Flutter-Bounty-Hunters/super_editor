@@ -41,7 +41,7 @@ class FadeInStyler extends SingleColumnLayoutStylePhase {
 
   late final Ticker _ticker;
 
-  bool _isFading = false;
+  var _isFading = false;
 
   @override
   SingleColumnLayoutViewModel style(Document document, SingleColumnLayoutViewModel viewModel) {

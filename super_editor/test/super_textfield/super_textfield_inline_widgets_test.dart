@@ -367,7 +367,7 @@ void main() {
       await tester.placeCaretInSuperTextField(0);
 
       // Keep track of whether of not the layout was invalidated.
-      bool wasLayoutInvalidated = false;
+      var wasLayoutInvalidated = false;
 
       final renderParagraph = find
           .byType(LayoutAwareRichText) //

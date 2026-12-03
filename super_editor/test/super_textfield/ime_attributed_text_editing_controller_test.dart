@@ -128,7 +128,7 @@ void main() {
       // if we keep reporting unchanged IME values, we'll get stuck in an infinite
       // loop of IME updates.
 
-      int listenerNotificationCount = 0;
+      var listenerNotificationCount = 0;
       late ImeConnectionWithUpdateCount imeConnection;
       final controller = ImeAttributedTextEditingController(
           controller: AttributedTextEditingController(
@@ -412,7 +412,7 @@ void main() {
     // Create an IME controller wrapping the inner controller.
     //
     // The IME controller is notified whenever the inner controller changes.
-    ImeAttributedTextEditingController imeController = ImeAttributedTextEditingController(
+    var imeController = ImeAttributedTextEditingController(
       controller: innerController,
       disposeClientController: false,
     );

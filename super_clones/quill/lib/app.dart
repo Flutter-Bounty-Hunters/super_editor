@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final MutableDocument _document;
   late final MutableDocumentComposer _composer;
 
-  bool _showDeltas = true;
+  var _showDeltas = true;
 
   @override
   void initState() {

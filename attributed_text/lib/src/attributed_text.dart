@@ -74,8 +74,8 @@ class AttributedText {
       // Create a 2nd plain text representation that includes stand-in characters
       // for placeholders.
       final buffer = StringBuffer();
-      int start = 0;
-      int insertedPlaceholders = 0;
+      var start = 0;
+      var insertedPlaceholders = 0;
 
       for (final entry in this.placeholders.entries) {
         final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
@@ -647,7 +647,7 @@ class AttributedText {
   void visitAttributions(AttributionVisitor visitor) {
     final startingAttributions = <Attribution>{};
     final endingAttributions = <Attribution>{};
-    int currentIndex = -1;
+    var currentIndex = -1;
 
     visitor.onVisitBegin();
 

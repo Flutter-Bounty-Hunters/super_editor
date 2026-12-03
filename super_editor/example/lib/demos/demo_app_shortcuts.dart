@@ -12,7 +12,7 @@ class _AppShortcutsDemoState extends State<AppShortcutsDemo> {
   late MutableDocumentComposer _composer;
   late Editor _editor;
 
-  String _message = "";
+  var _message = "";
 
   @override
   void initState() {

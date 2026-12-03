@@ -92,7 +92,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
     implements KeyboardPanelScaffoldDelegate<PanelType> {
   /// Whether we've run at least one didChangeDependencies, which is initially
   /// used to check for existing bottom insets.
-  bool _didInitializeViewInsets = false;
+  var _didInitializeViewInsets = false;
 
   /// The best guess of the height of the fully open software keyboard.
   ///
@@ -103,10 +103,10 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
   /// multiple possible heights. For example, on an iPad, iOS reports an "open"
   /// keyboard when the software keyboard is up, as well as when the small "minimized"
   /// keyboard toolbar is visible. The minimized version is only 69 pixels tall.
-  double _bestGuessMaxKeyboardHeight = 0.0;
+  var _bestGuessMaxKeyboardHeight = 0.0;
 
   /// The height of the software keyboard at this moment.
-  double _currentKeyboardHeight = 0.0;
+  var _currentKeyboardHeight = 0.0;
 
   /// The height of the visible panel at this moment.
   late final AnimationController _panelHeightController;
@@ -121,7 +121,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
   final _currentBottomSpacing = ValueNotifier<double>(0.0);
 
   /// Shows/hides the [OverlayPortal] containing the keyboard panel and above-keyboard panel.
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
 
   bool get _wantsToShowToolbar =>
       widget.controller.toolbarVisibility == KeyboardToolbarVisibility.visible ||
@@ -333,7 +333,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
     }
   }
 
-  bool _isToolbarVisible = false;
+  var _isToolbarVisible = false;
 
   /// Shows the toolbar, if it's hidden, or hides the toolbar, if it's visible.
   @override
@@ -365,7 +365,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
 
   /// Whether the software keyboard should be displayed, instead of the keyboard panel.
   bool get wantsToShowSoftwareKeyboard => _wantsToShowSoftwareKeyboard;
-  bool _wantsToShowSoftwareKeyboard = false;
+  var _wantsToShowSoftwareKeyboard = false;
 
   @override
   bool get isSoftwareKeyboardOpen => _wantsToShowSoftwareKeyboard;
@@ -407,7 +407,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
 
   /// Whether a keyboard panel should be displayed instead of the software keyboard.
   bool get wantsToShowKeyboardPanel => _wantsToShowKeyboardPanel;
-  bool _wantsToShowKeyboardPanel = false;
+  var _wantsToShowKeyboardPanel = false;
 
   @override
   bool get isKeyboardPanelOpen => _wantsToShowKeyboardPanel;
@@ -1011,8 +1011,8 @@ class _KeyboardScaffoldSafeAreaScopeState extends State<KeyboardScaffoldSafeArea
   KeyboardSafeAreaGeometry? _keyboardSafeAreaData;
 
   KeyboardScaffoldSafeAreaMutator? _ancestorSafeArea;
-  bool _isSafeAreaFromMediaQuery = false;
-  bool _isSafeAreaFromAncestor = false;
+  var _isSafeAreaFromMediaQuery = false;
+  var _isSafeAreaFromAncestor = false;
 
   @override
   void didChangeDependencies() {

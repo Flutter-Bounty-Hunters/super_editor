@@ -292,7 +292,7 @@ extension OperationParser on Operation {
         blocksToMerge = blocksToMerge.reversed.toList();
         final mergeNode = blocksToMerge.first;
         var nodeContentToMove = blocksToMerge[1].text.insertString(textToInsert: "\n", startOffset: 0);
-        for (int i = 2; i < blocksToMerge.length; i += 1) {
+        for (var i = 2; i < blocksToMerge.length; i += 1) {
           nodeContentToMove =
               nodeContentToMove.copyAndAppend(blocksToMerge[i].text.insertString(textToInsert: "\n", startOffset: 0));
         }
@@ -386,7 +386,7 @@ extension OperationParser on Operation {
 
     // Break the insertion text at every newline so we can insert paragraphs.
     final textPerLine = text.split("\n");
-    for (int i = 0; i < textPerLine.length; i += 1) {
+    for (var i = 0; i < textPerLine.length; i += 1) {
       final line = textPerLine[i];
       final newNodeId = Editor.createNodeId();
 
@@ -510,7 +510,7 @@ extension OperationParser on Operation {
   DocumentPosition _findPositionDownstream(Document document, DocumentComposer composer, int count) {
     var caretPosition = composer.selection!.extent;
     var selectedNode = document.getNodeById(caretPosition.nodeId)!;
-    int unitsToMove = count;
+    var unitsToMove = count;
 
     while (unitsToMove > 0) {
       if (selectedNode is TextNode) {

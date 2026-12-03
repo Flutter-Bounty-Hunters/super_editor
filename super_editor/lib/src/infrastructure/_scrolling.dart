@@ -25,11 +25,11 @@ class AutoScroller {
   ScrollPosition? _scrollPosition;
   set scrollPosition(ScrollPosition? scrollPosition) => _scrollPosition = scrollPosition;
 
-  double _scrollSpeedPercent = 0.0;
+  var _scrollSpeedPercent = 0.0;
 
-  bool _scrollUpOnTick = false;
+  var _scrollUpOnTick = false;
 
-  bool _scrollDownOnTick = false;
+  var _scrollDownOnTick = false;
 
   late Ticker _ticker;
 

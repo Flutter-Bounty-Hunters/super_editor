@@ -5,11 +5,11 @@ import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/widgets.dart";
 
-const double _kMinThumbExtent = 18.0;
-const double _kMinInteractiveSize = 48.0;
-const double _kScrollbarThickness = 6.0;
-const Duration _kScrollbarFadeDuration = Duration(milliseconds: 300);
-const Duration _kScrollbarTimeToFade = Duration(milliseconds: 600);
+const _kMinThumbExtent = 18.0;
+const _kMinInteractiveSize = 48.0;
+const _kScrollbarThickness = 6.0;
+const _kScrollbarFadeDuration = Duration(milliseconds: 300);
+const _kScrollbarTimeToFade = Duration(milliseconds: 600);
 
 /// A copy of Flutter [RawScrollbar] with a configurable [ScrollPhysics].
 ///
@@ -406,9 +406,9 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   late AnimationController _fadeoutAnimationController;
   late Animation<double> _fadeoutOpacityAnimation;
   final GlobalKey _scrollbarPainterKey = GlobalKey();
-  bool _hoverIsActive = false;
-  bool _thumbDragging = false;
-  bool _isHoveringThumb = false;
+  var _hoverIsActive = false;
+  var _thumbDragging = false;
+  var _isHoveringThumb = false;
 
   ScrollController? get _effectiveScrollController => widget.controller ?? PrimaryScrollController.maybeOf(context);
 
@@ -507,10 +507,10 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       return true;
     }
     final ScrollController? scrollController = _effectiveScrollController;
-    final bool tryPrimary = widget.controller == null;
-    final String controllerForError = tryPrimary ? "PrimaryScrollController" : "provided ScrollController";
+    final tryPrimary = widget.controller == null;
+    final controllerForError = tryPrimary ? "PrimaryScrollController" : "provided ScrollController";
 
-    String when = "";
+    var when = "";
     if (widget.thumbVisibility ?? false) {
       when = "Scrollbar.thumbVisibility is true";
     } else if (enableGestures) {
@@ -803,7 +803,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     }
 
     final ScrollableState? state = Scrollable.maybeOf(position.context.notificationContext!);
-    final ScrollIntent intent = ScrollIntent(direction: scrollDirection, type: ScrollIncrementType.page);
+    final intent = ScrollIntent(direction: scrollDirection, type: ScrollIncrementType.page);
     assert(state != null);
     final double scrollIncrement = ScrollAction.getDirectionalIncrement(state!, intent);
 
@@ -897,7 +897,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   }
 
   Map<Type, GestureRecognizerFactory> get _gestures {
-    final Map<Type, GestureRecognizerFactory> gestures = <Type, GestureRecognizerFactory>{};
+    final gestures = <Type, GestureRecognizerFactory>{};
     if (_effectiveScrollController == null || !enableGestures) {
       return gestures;
     }
@@ -1920,8 +1920,8 @@ class _ThumbPressGestureRecognizer extends LongPressGestureRecognizer {
     if (customPaintKey.currentContext == null) {
       return false;
     }
-    final CustomPaint customPaint = customPaintKey.currentContext!.widget as CustomPaint;
-    final ScrollbarPainter painter = customPaint.foregroundPainter! as ScrollbarPainter;
+    final customPaint = customPaintKey.currentContext!.widget as CustomPaint;
+    final painter = customPaint.foregroundPainter! as ScrollbarPainter;
     final Offset localOffset = _getLocalOffset(customPaintKey, offset);
     return painter.hitTestOnlyThumbInteractive(localOffset, kind);
   }
@@ -1949,8 +1949,8 @@ class _TrackTapGestureRecognizer extends TapGestureRecognizer {
     if (customPaintKey.currentContext == null) {
       return false;
     }
-    final CustomPaint customPaint = customPaintKey.currentContext!.widget as CustomPaint;
-    final ScrollbarPainter painter = customPaint.foregroundPainter! as ScrollbarPainter;
+    final customPaint = customPaintKey.currentContext!.widget as CustomPaint;
+    final painter = customPaint.foregroundPainter! as ScrollbarPainter;
     final Offset localOffset = _getLocalOffset(customPaintKey, offset);
     // We only receive track taps that are not on the thumb.
     return painter.hitTestInteractive(localOffset, kind) && !painter.hitTestOnlyThumbInteractive(localOffset, kind);
@@ -1958,6 +1958,6 @@ class _TrackTapGestureRecognizer extends TapGestureRecognizer {
 }
 
 Offset _getLocalOffset(GlobalKey scrollbarPainterKey, Offset position) {
-  final RenderBox renderBox = scrollbarPainterKey.currentContext!.findRenderObject()! as RenderBox;
+  final renderBox = scrollbarPainterKey.currentContext!.findRenderObject()! as RenderBox;
   return renderBox.globalToLocal(position);
 }

@@ -148,7 +148,7 @@ A paragraph
     });
 
     testWidgetsOnArbitraryDesktop("rebuilds only changed nodes", (tester) async {
-      int componentChangedCount = 0;
+      var componentChangedCount = 0;
 
       await tester
           .createDocument() //
@@ -183,10 +183,10 @@ A paragraph
     });
 
     testWidgetsOnArbitraryDesktop("rebuilds moved nodes", (tester) async {
-      int componentAddedCount = 0;
-      int componentMoveCount = 0;
-      int componentChangedCount = 0;
-      int componentRemovedCount = 0;
+      var componentAddedCount = 0;
+      var componentMoveCount = 0;
+      var componentChangedCount = 0;
+      var componentRemovedCount = 0;
 
       final testContext = await tester
           .createDocument() //

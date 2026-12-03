@@ -53,7 +53,7 @@ extension DragExtensions on WidgetTester {
   }) async {
     final dragPerFrame = Offset(delta.dx / frameCount, delta.dy / frameCount);
 
-    for (int i = 0; i < frameCount; i += 1) {
+    for (var i = 0; i < frameCount; i += 1) {
       await dragGesture.moveBy(dragPerFrame);
       await pump();
     }

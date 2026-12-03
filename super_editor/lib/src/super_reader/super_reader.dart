@@ -868,7 +868,7 @@ TextStyle readOnlyDefaultInlineTextStyler(Set<Attribution> attributions, TextSty
 
 /// Creates [TextStyles] for the standard [SuperReader].
 TextStyle readOnlyDefaultStyleBuilder(Set<Attribution> attributions) {
-  TextStyle newStyle = const TextStyle();
+  var newStyle = const TextStyle();
 
   for (final attribution in attributions) {
     if (attribution == boldAttribution) {

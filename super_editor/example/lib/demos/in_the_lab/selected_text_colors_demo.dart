@@ -18,13 +18,13 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
   late final Editor _editor;
 
   final _regularTextColorLeaderLink = LeaderLink();
-  Color _regularTextColor = const Color(0xFFCCCCCC);
+  var _regularTextColor = const Color(0xFFCCCCCC);
 
   final _selectionHighlightColorLeaderLink = LeaderLink();
-  Color _selectionHighlightColor = const Color(0xFFACCEF7);
+  var _selectionHighlightColor = const Color(0xFFACCEF7);
 
   final _selectedTextColorLeaderLink = LeaderLink();
-  Color _selectedTextColor = const Color(0xFF000000);
+  var _selectedTextColor = const Color(0xFF000000);
 
   LeaderLink? _activeColorSelectorLink;
 

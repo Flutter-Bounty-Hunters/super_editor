@@ -13,7 +13,7 @@ extension AttributedTextToHtml on AttributedText {
 
     // Write this attributed text to HTML.
     final htmlBuffer = StringBuffer();
-    int textIndex = 0;
+    var textIndex = 0;
 
     substring.visitAttributions(
       CallbackAttributionVisitor(

@@ -107,13 +107,13 @@ class _FakeAiWithEditor {
   final Editor _editor;
   late final MutableDocument _preCannedDocument;
 
-  bool _isRunningFadeIn = false;
+  var _isRunningFadeIn = false;
 
   String? _fadingNodeId;
 
   AttributedText? _textToInsert;
-  bool _isSimulatingTextEntry = false;
-  int _simulatedEntryTextIndex = 0;
+  var _isSimulatingTextEntry = false;
+  var _simulatedEntryTextIndex = 0;
   AttributedText? _nextTextEntrySnippet;
 
   Timer? _contentEntryTimer;
@@ -151,7 +151,7 @@ class _FakeAiWithEditor {
       }
     }
 
-    bool isInsertingText = false;
+    var isInsertingText = false;
     if (_isSimulatingTextEntry) {
       // We're in the process of inserting text.
       _selectNextTextSnippet();

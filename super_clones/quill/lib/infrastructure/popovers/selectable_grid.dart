@@ -69,7 +69,7 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
 
 class _SelectableGridState<GridItemType> extends State<SelectableGrid<GridItemType>>
     with SingleTickerProviderStateMixin {
-  final ScrollController _scrollController = ScrollController();
+  final _scrollController = ScrollController();
 
   /// Holds keys to each item on the grid.
   ///
@@ -239,7 +239,7 @@ class _SelectableGridState<GridItemType> extends State<SelectableGrid<GridItemTy
   Widget build(BuildContext context) {
     _itemKeys.clear();
 
-    for (int i = 0; i < widget.items.length; i++) {
+    for (var i = 0; i < widget.items.length; i++) {
       _itemKeys.add(GlobalKey());
     }
     return Focus(

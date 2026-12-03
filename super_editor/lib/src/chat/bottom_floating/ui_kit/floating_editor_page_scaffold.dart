@@ -388,7 +388,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   Element? _bottomSheet;
   Element? _keyboardPanel;
   PanelType? _lastBuiltPanel;
-  bool _waitingForPanelAnimationToCompleteBeforeRemoval = false;
+  var _waitingForPanelAnimationToCompleteBeforeRemoval = false;
 
   @override
   _AboveKeyboardMessagePageScaffold<PanelType> get widget =>
@@ -449,7 +449,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   }
 
   // Whether this `Element` has been built since the last time `deactivate()` was run.
-  bool _didDeactivateSinceLastBuild = false;
+  var _didDeactivateSinceLastBuild = false;
 
   @override
   void unmount() {
@@ -935,7 +935,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   MessagePageDragMode _currentDragMode = MessagePageDragMode.idle;
   double? _currentDesiredGlobalTopY;
   double? _desiredDragHeight;
-  bool _isExpandingOrCollapsing = false;
+  var _isExpandingOrCollapsing = false;
   double _animatedHeight = 300;
   double _animatedVelocity = 0;
 
@@ -1121,9 +1121,9 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   /// keyboard panel, or the bottom view padding.
   double get _keyboardOrPanelHeight => max(max(_panelHeight.value, _keyboardHeight), _mediaQueryBottomPadding);
 
-  double _bestGuessMaxKeyboardHeight = 0.0;
+  var _bestGuessMaxKeyboardHeight = 0.0;
 
-  double _mediaQueryBottomInsets = 0.0;
+  var _mediaQueryBottomInsets = 0.0;
   set mediaQueryBottomInsets(double newInsets) {
     if (newInsets == _mediaQueryBottomInsets) {
       return;
@@ -1133,12 +1133,12 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     markNeedsLayout();
   }
 
-  double _fallbackPanelHeight = 250.0;
+  var _fallbackPanelHeight = 250.0;
   set fallbackPanelHeight(double newHeight) {
     _fallbackPanelHeight = newHeight;
   }
 
-  double _mediaQueryBottomPadding = 0.0;
+  var _mediaQueryBottomPadding = 0.0;
   set mediaQueryBottomPadding(double newPadding) {
     if (newPadding == _mediaQueryBottomPadding) {
       return;
@@ -1160,7 +1160,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   /// Whether the software keyboard should be displayed, instead of the keyboard panel.
   bool get wantsToShowSoftwareKeyboard => _wantsToShowSoftwareKeyboard;
-  bool _wantsToShowSoftwareKeyboard = false;
+  var _wantsToShowSoftwareKeyboard = false;
 
   @override
   bool get isSoftwareKeyboardOpen => _wantsToShowSoftwareKeyboard;
@@ -1199,7 +1199,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   /// Whether a keyboard panel should be displayed instead of the software keyboard.
   bool get wantsToShowKeyboardPanel => _wantsToShowKeyboardPanel;
-  bool _wantsToShowKeyboardPanel = false;
+  var _wantsToShowKeyboardPanel = false;
 
   @override
   bool get isKeyboardPanelOpen => _wantsToShowKeyboardPanel;
@@ -1420,13 +1420,13 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   /// This is set to `true` when `markNeedsLayout` is called and it's
   /// set to `false` after laying out the content.
   bool get bottomSheetNeedsLayout => _bottomSheetNeedsLayout;
-  bool _bottomSheetNeedsLayout = true;
+  var _bottomSheetNeedsLayout = true;
 
   FloatingEditorPageGeometry? get mostRecentPageGeometry => _mostRecentPageGeometry;
   FloatingEditorPageGeometry? _mostRecentPageGeometry;
 
   /// Whether we are at the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {

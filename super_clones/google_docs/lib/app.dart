@@ -32,12 +32,12 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  final FocusNode _editorFocusNode = FocusNode();
+  final _editorFocusNode = FocusNode();
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
   late Editor _editor;
 
-  int _zoomLevel = 100;
+  var _zoomLevel = 100;
 
   @override
   void initState() {

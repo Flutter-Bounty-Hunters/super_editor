@@ -45,7 +45,7 @@ String serializeDocumentToMarkdown(
     const TableBlockNodeSerializer(),
   ];
 
-  StringBuffer buffer = StringBuffer();
+  var buffer = StringBuffer();
 
   late final DocumentRange? selectedRange;
   late final List<DocumentNode> selectedNodes;
@@ -60,7 +60,7 @@ String serializeDocumentToMarkdown(
     selectedNodes = doc.toList(growable: false);
   }
 
-  for (int i = 0; i < selectedNodes.length; ++i) {
+  for (var i = 0; i < selectedNodes.length; ++i) {
     final node = selectedNodes[i];
     late final NodeSelection? nodeSelection;
     if (selectedRange != null && node.id == selectedRange.start.nodeId && node.id == selectedRange.end.nodeId) {
@@ -180,7 +180,7 @@ class ImageNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<ImageN
       return "![${node.altText}](${node.imageUrl})";
     }
 
-    StringBuffer sizeNotation = StringBuffer();
+    var sizeNotation = StringBuffer();
     sizeNotation.write(" =");
 
     if (node.expectedBitmapSize?.width != null) {
@@ -473,7 +473,7 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
   /// as defined in the Markdown spec.
   void _writeTextToBuffer(String text) {
     final lines = text.split("\n");
-    for (int i = 0; i < lines.length; i++) {
+    for (var i = 0; i < lines.length; i++) {
       if (i > 0) {
         // Adds two spaces before line breaks.
         // The Markdown spec defines that a line ending with two or more spaces
@@ -685,7 +685,7 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
     // Serialize the header separator row.
     buffer.writeln();
     buffer.write("|");
-    for (int i = 0; i < headerRow.length; i++) {
+    for (var i = 0; i < headerRow.length; i++) {
       buffer.write(" ");
 
       final firstDataCell = node.rowCount > 1 //
@@ -698,7 +698,7 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
 
     // Serialize the data rows.
     if (node.rowCount > 1) {
-      for (int i = 1; i < node.rowCount; i++) {
+      for (var i = 1; i < node.rowCount; i++) {
         buffer.writeln();
         final row = node.getRow(i);
 

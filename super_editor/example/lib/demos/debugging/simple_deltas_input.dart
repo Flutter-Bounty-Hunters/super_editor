@@ -14,7 +14,7 @@ class SimpleDeltasInputDemo extends StatefulWidget {
 
 class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInputClient, DeltaTextInputClient {
   final _textGlobalKey = GlobalKey(debugLabel: "text_input");
-  AttributedText _text = AttributedText("Hello, world!");
+  var _text = AttributedText("Hello, world!");
 
   @override
   void initState() {

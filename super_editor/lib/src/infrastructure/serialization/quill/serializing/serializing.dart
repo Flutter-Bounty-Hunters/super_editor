@@ -28,8 +28,8 @@ extension QuillDelta on MutableDocument {
 
       // Try out each serializer until we find one that successfully serializes
       // this document node.
-      bool didSerialize = false;
-      for (int i = 0; i < serializers.length; i += 1) {
+      var didSerialize = false;
+      for (var i = 0; i < serializers.length; i += 1) {
         didSerialize = serializers[i].serialize(node, deltaDocument);
         if (didSerialize) {
           // Go to next Super Editor document node.

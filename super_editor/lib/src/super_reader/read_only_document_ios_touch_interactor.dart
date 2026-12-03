@@ -1066,7 +1066,7 @@ class SuperReaderIosToolbarOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperReaderIosToolbarOverlayManagerState extends State<SuperReaderIosToolbarOverlayManager> {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperReaderIosControlsController? _controlsContext;
 
   @visibleForTesting
@@ -1132,7 +1132,7 @@ class SuperReaderIosMagnifierOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperReaderIosMagnifierOverlayManagerState extends State<SuperReaderIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperReaderIosControlsController? _controlsContext;
 
   @visibleForTesting

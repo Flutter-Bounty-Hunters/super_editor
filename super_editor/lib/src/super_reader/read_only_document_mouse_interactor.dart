@@ -85,7 +85,7 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
   SelectionType _selectionType = SelectionType.position;
   Offset? _dragStartGlobal;
   Offset? _dragEndGlobal;
-  bool _expandSelectionDuringDrag = false;
+  var _expandSelectionDuringDrag = false;
 
   /// Holds which kind of device started a pan gesture, e.g., a mouse or a trackpad.
   PointerDeviceKind? _panGestureDevice;

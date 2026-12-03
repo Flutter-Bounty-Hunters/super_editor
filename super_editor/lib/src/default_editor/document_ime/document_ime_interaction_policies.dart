@@ -117,7 +117,7 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
       didTakeOwnership = true;
     }
 
-    bool shouldOpenIme = false;
+    var shouldOpenIme = false;
     if (_focusNode.hasPrimaryFocus &&
         widget.openImeOnPrimaryFocusGain &&
         (!SuperIme.instance.isInputAttachedToOS(widget.inputId) || didTakeOwnership)) {
@@ -149,7 +149,7 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
       }, debugLabel: "Open IME Connection on Primary Focus Change");
     }
 
-    bool shouldCloseIme = false;
+    var shouldCloseIme = false;
     if (!_focusNode.hasPrimaryFocus && widget.closeImeOnPrimaryFocusLost && SuperIme.instance.isOwner(widget.inputId)) {
       editorPoliciesLog
           .info("[${widget.runtimeType}] - Document editor lost primary focus. Closing the IME connection.");
@@ -275,7 +275,7 @@ class DocumentSelectionOpenAndCloseImePolicy extends StatefulWidget {
 }
 
 class _DocumentSelectionOpenAndCloseImePolicyState extends State<DocumentSelectionOpenAndCloseImePolicy> {
-  bool _wasAttached = false;
+  var _wasAttached = false;
 
   @override
   void initState() {

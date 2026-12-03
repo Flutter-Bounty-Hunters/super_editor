@@ -104,7 +104,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
   // can change size and position during selection.
   DocumentPosition? _dragSelectionBase;
   Offset? _dragEndGlobal;
-  bool _expandSelectionDuringDrag = false;
+  var _expandSelectionDuringDrag = false;
   // When selecting by word, this is the initial word's upstream position.
   DocumentPosition? _wordSelectionUpstream;
   // When selecting by word, this is the initial word's downstream position.
@@ -365,7 +365,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
     }
 
     _selectionType = SelectionType.word;
-    bool didSelectContent = false;
+    var didSelectContent = false;
 
     if (docPosition != null) {
       didSelectContent = _selectWordAt(
@@ -876,7 +876,7 @@ class DragRectanglePainter extends CustomPainter {
   }) : super(repaint: repaint);
 
   final Rect? selectionRect;
-  final Paint _selectionPaint = Paint()
+  final _selectionPaint = Paint()
     ..color = const Color(0xFFFF0000)
     ..style = PaintingStyle.stroke;
 

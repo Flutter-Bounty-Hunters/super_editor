@@ -529,7 +529,7 @@ class TextScrollController with ChangeNotifier {
   //        this controller should treat the ScrollController offset like it's own, or
   //        a careful two-way sync'ing should be setup between this controller and it's
   //        associated ScrollController.
-  double _scrollOffset = 0.0;
+  var _scrollOffset = 0.0;
   double get scrollOffset => _scrollOffset;
   void _setScrollOffset(double newValue) {
     if (newValue == _scrollOffset) {

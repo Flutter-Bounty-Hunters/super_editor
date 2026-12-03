@@ -9,7 +9,7 @@ import "package:super_editor/super_text_field_test.dart";
 void main() {
   group("SuperTextField shortcuts", () {
     testWidgetsOnDesktop("overrides ancestor Shortcut widgets", (tester) async {
-      bool didTriggerAncestorShortcut = false;
+      var didTriggerAncestorShortcut = false;
       await _pumpShortcutsAndSuperTextField(
         tester,
         // The default keyboard actions include an ENTER handler.
@@ -29,7 +29,7 @@ void main() {
     });
 
     testWidgetsOnDesktop("defers to ancestor Shortcut widgets when requested", (tester) async {
-      int ancestorTriggerCount = 0;
+      var ancestorTriggerCount = 0;
       await _pumpShortcutsAndSuperTextField(
         tester,
         [

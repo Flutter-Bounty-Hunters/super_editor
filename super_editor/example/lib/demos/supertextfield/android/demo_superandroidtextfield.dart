@@ -9,7 +9,7 @@ class SuperAndroidTextFieldDemo extends StatefulWidget {
 }
 
 class _SuperAndroidTextFieldDemoState extends State<SuperAndroidTextFieldDemo> {
-  final String _tapRegionGroupId = "android";
+  final _tapRegionGroupId = "android";
 
   late final FocusNode _focusNode;
 

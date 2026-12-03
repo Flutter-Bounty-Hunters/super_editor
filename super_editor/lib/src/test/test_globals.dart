@@ -1,5 +1,5 @@
 class Testing {
-  static bool isInTest = false;
+  static var isInTest = false;
 
   const Testing._();
 }

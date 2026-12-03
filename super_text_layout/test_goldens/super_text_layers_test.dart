@@ -13,7 +13,7 @@ void main() {
           final lineCount = textLayout.getLineCount();
           final lineRects = <Rect>[];
           final lineColors = <Color>[];
-          TextPosition? textPosition = const TextPosition(offset: 0);
+          var textPosition = const TextPosition(offset: 0);
 
           while (textPosition != null) {
             // Select the line
@@ -49,7 +49,7 @@ void main() {
           final characterColors = <Color>[];
 
           final textLength = threeLineTextSpan.toPlainText().length;
-          for (int i = 0; i < textLength; i += 1) {
+          for (var i = 0; i < textLength; i += 1) {
             // Get the bounding rectangle for the character
             characterRects.add(textLayout.getCharacterBox(TextPosition(offset: i))!.toRect());
             // Select a color for this character
@@ -76,7 +76,7 @@ void main() {
           final characterRects = <Rect>[];
 
           final textLength = threeLineTextSpan.toPlainText().length;
-          for (int i = 0; i < textLength; i += 1) {
+          for (var i = 0; i < textLength; i += 1) {
             // Get the bounding rectangle for the character
             characterRects.add(textLayout.getCharacterBox(TextPosition(offset: i))!.toRect());
           }

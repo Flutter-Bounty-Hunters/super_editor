@@ -234,8 +234,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -295,8 +295,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -354,8 +354,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -552,7 +552,7 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
   ///
   /// Showing the underline is optional because the behavior differs between
   /// platforms, e.g., Mac shows an underline but Windows and Linux don't.
-  bool showComposingRegionUnderline = true;
+  var showComposingRegionUnderline = true;
 
   List<TextRange> spellingErrors = [];
   UnderlineStyle spellingErrorUnderlineStyle = const SquiggleUnderlineStyle();
@@ -703,7 +703,7 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
 /// Keys to access metadata that are specific to a [TextNode].
 class TextNodeMetadata {
   /// The [TextAlign] of the [TextNode].
-  static const String textAlign = "textAlign";
+  static const textAlign = "textAlign";
 }
 
 /// Document component that displays hint text when its content text
@@ -995,7 +995,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
     final boxes = textLayout.getBoxesForSelection(selection);
     Rect boundingBox = boxes.isNotEmpty ? boxes.first.toRect() : Rect.zero;
-    for (int i = 1; i < boxes.length; ++i) {
+    for (var i = 1; i < boxes.length; ++i) {
       boundingBox = boundingBox.expandToInclude(boxes[i].toRect());
     }
 
@@ -1602,8 +1602,8 @@ class AddTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -1732,8 +1732,8 @@ class RemoveTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -1868,15 +1868,15 @@ class ToggleTextAttributionsCommand extends EditCommand {
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, SpanRange>();
 
-    bool alreadyHasAttributions = true;
+    var alreadyHasAttributions = true;
 
     for (final textNode in nodes) {
       if (textNode is! TextNode) {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node

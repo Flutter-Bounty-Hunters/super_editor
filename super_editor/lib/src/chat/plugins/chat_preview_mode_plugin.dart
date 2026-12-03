@@ -76,7 +76,7 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
 
   set _isInPreviewMode(bool newValue) => _previewStylePhase.isInPreviewMode = newValue;
 
-  bool _isModeLocked = false;
+  var _isModeLocked = false;
 
   /// Sets this plugin to "preview mode", regardless of the current focus state, and
   /// keeps it there until [unlockDisplayMode] is called.
@@ -99,7 +99,7 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
     _syncPreviewModeWithFocus();
   }
 
-  bool _hasFocus = false;
+  var _hasFocus = false;
 
   @override
   void onFocusChange(FocusNode editorFocusNode) {

@@ -12,12 +12,12 @@ void main() {
         supportedDevices: {PointerDeviceKind.touch},
         reportPrecedingGestures: true,
       );
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -111,13 +111,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(recognizer, onTapDown: (_) {
@@ -178,13 +178,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -272,13 +272,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -371,10 +371,10 @@ void main() {
     });
 
     testWidgets("cancels tap if another recognizer wins after tap down", (tester) async {
-      int tapDownCount = 0;
-      int tapCancelCount = 0;
-      int tapUpCount = 0;
-      int dragUpdateCount = 0;
+      var tapDownCount = 0;
+      var tapCancelCount = 0;
+      var tapUpCount = 0;
+      var dragUpdateCount = 0;
 
       // Pump a tree with a tap recognizer and a drag recognizer to check if dragging
       // after onTapDown was called causes the tap to be cancelled.

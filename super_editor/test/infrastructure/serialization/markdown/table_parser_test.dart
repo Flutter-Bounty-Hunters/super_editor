@@ -766,8 +766,8 @@ class _TableBlockNodeMatcher extends Matcher {
     }
 
     final messages = <String>[];
-    bool rowCountMismatch = false;
-    bool rowContentMismatch = false;
+    var rowCountMismatch = false;
+    var rowContentMismatch = false;
 
     if (_expected.rowCount != target.rowCount) {
       messages.add("expected ${_expected.rowCount} rows but found ${target.rowCount}");
@@ -778,19 +778,19 @@ class _TableBlockNodeMatcher extends Matcher {
 
     final maxRowCount = max(_expected.rowCount, target.rowCount);
     final rowComparisons = List.generate(maxRowCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxRowCount; i += 1) {
+    for (var i = 0; i < maxRowCount; i += 1) {
       if (i < _expected.rowCount && i < target.rowCount) {
         rowComparisons[i][0] = _tableRowToString(_expected.getRow(i));
         rowComparisons[i][1] = _tableRowToString(target.getRow(i));
 
-        bool columnCountMismatch = _expected.getRow(i).length != target.getRow(i).length;
+        var columnCountMismatch = _expected.getRow(i).length != target.getRow(i).length;
         if (columnCountMismatch) {
           rowComparisons[i][2] = "Column count mismatch";
           rowContentMismatch = true;
         } else {
           rowComparisons[i][2] = "Same number of columns";
 
-          for (int j = 0; j < _expected.getRow(i).length; j++) {
+          for (var j = 0; j < _expected.getRow(i).length; j++) {
             final expectedCell = _expected.getRow(i)[j];
             final targetCell = target.getRow(i)[j];
 

@@ -9,7 +9,7 @@ import "package:super_editor/super_text_field_test.dart";
 void main() {
   group("SuperTextField > Mac > Selectors > ", () {
     testWidgetsOnMac("allows apps to handle selectors in their own way", (tester) async {
-      bool customHandlerCalled = false;
+      var customHandlerCalled = false;
 
       final controller = AttributedTextEditingController(
         text: AttributedText("Selectors test"),
@@ -55,7 +55,7 @@ void main() {
     // Shortcuts higher up in the tree, e.g., ESC to generate a DismissIntent. Therefore, SuperTextField
     // needs to explicitly tell Flutter to stop propagating any key event that's expected to generate a
     // selector on the OS side.
-    bool receivedOsSelector = false;
+    var receivedOsSelector = false;
 
     await tester.pumpWidget(
       _buildScaffold(

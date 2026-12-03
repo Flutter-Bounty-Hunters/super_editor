@@ -285,10 +285,10 @@ void main() {
 /// A plugin that tracks whether it was detached.
 class _FakePlugin extends SuperEditorPlugin {
   int get attachCallCount => _attachCallCount;
-  int _attachCallCount = 0;
+  var _attachCallCount = 0;
 
   int get detachCallCount => _detachCallCount;
-  int _detachCallCount = 0;
+  var _detachCallCount = 0;
 
   final fakeResource = _FakePluginResource();
 

@@ -28,7 +28,7 @@ class SlackChatPage extends StatefulWidget {
 }
 
 class _SlackChatPageState extends State<SlackChatPage> {
-  final ScrollController _messageListScrollController = ScrollController();
+  final _messageListScrollController = ScrollController();
   final GlobalKey _scaffoldKey = GlobalKey();
 
   final User _user = fakeUsers[1];

@@ -46,7 +46,7 @@ class SuperMessageIosToolbarOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperMessageIosToolbarOverlayManagerState extends State<SuperMessageIosToolbarOverlayManager> {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperMessageIosControlsController? _controlsController;
 
   @visibleForTesting
@@ -112,7 +112,7 @@ class SuperMessageIosMagnifierOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperMessageIosControlsController? _controlsController;
 
   @visibleForTesting
@@ -371,7 +371,7 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 

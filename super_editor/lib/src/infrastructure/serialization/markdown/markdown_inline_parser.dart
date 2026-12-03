@@ -66,7 +66,7 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
   AttributedText get attributedText => _textStack.first;
 
-  final List<AttributedText> _textStack = [AttributedText()];
+  final _textStack = <AttributedText>[AttributedText()];
 
   @override
   bool visitElementBefore(md.Element element) {

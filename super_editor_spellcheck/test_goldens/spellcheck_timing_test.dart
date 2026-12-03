@@ -291,7 +291,7 @@ class _FakeSpellChecker extends SpellCheckService {
 
     final fakeSuggestions = <SuggestionSpan>[];
     for (final misspelledWord in _replacements.keys) {
-      int nextMisspelledWord = 0;
+      var nextMisspelledWord = 0;
       do {
         nextMisspelledWord = text.indexOf(misspelledWord, nextMisspelledWord);
         if (nextMisspelledWord >= 0) {

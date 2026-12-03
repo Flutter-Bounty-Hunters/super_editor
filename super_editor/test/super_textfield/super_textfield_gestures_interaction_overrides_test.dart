@@ -351,28 +351,28 @@ Future<void> _pumpSingleFieldTestApp(
 /// returns [TapHandlingInstruction.halt].
 class _SuperTextFieldTestTapHandler extends SuperTextFieldTapHandler {
   bool get wasTapDownHandled => _wasTapDownHandled;
-  bool _wasTapDownHandled = false;
+  var _wasTapDownHandled = false;
 
   bool get wasTapUpHandled => _wasTapUpHandled;
-  bool _wasTapUpHandled = false;
+  var _wasTapUpHandled = false;
 
   bool get wasDoubleTapDownHandled => _wasDoubleTapDownHandled;
-  bool _wasDoubleTapDownHandled = false;
+  var _wasDoubleTapDownHandled = false;
 
   bool get wasDoubleTapUpHandled => _wasDoubleTapUpHandled;
-  bool _wasDoubleTapUpHandled = false;
+  var _wasDoubleTapUpHandled = false;
 
   bool get wasTripleTapDownHandled => _wasTripleTapDownHandled;
-  bool _wasTripleTapDownHandled = false;
+  var _wasTripleTapDownHandled = false;
 
   bool get wasTripleTapUpHandled => _wasTripleTapUpHandled;
-  bool _wasTripleTapUpHandled = false;
+  var _wasTripleTapUpHandled = false;
 
   bool get wasSecondaryTapDownHandled => _wasSecondaryTapDownHandled;
-  bool _wasSecondaryTapDownHandled = false;
+  var _wasSecondaryTapDownHandled = false;
 
   bool get wasSecondaryTapUpHandled => _wasSecondaryTapUpHandled;
-  bool _wasSecondaryTapUpHandled = false;
+  var _wasSecondaryTapUpHandled = false;
 
   @override
   MouseCursor? mouseCursorForContentHover(SuperTextFieldGestureDetails details) {

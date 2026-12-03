@@ -47,12 +47,12 @@ class DocumentImeSerializer {
   final selectedNodes = <DocumentNode>[];
   late String imeText;
   final PrependedCharacterPolicy _prependedCharacterPolicy;
-  String _prependedPlaceholder = "";
+  var _prependedPlaceholder = "";
 
   void _serialize() {
     editorImeLog.fine("Creating an IME model from document, selection, and composing region");
     final buffer = StringBuffer();
-    int characterCount = 0;
+    var characterCount = 0;
 
     if (_shouldPrependPlaceholder()) {
       // Put an arbitrary character at the front of the text so that
@@ -72,7 +72,7 @@ class DocumentImeSerializer {
 
     selectedNodes.clear();
     selectedNodes.addAll(_doc.getNodesInContentOrder(selection));
-    for (int i = 0; i < selectedNodes.length; i += 1) {
+    for (var i = 0; i < selectedNodes.length; i += 1) {
       // Append a newline character before appending another node's text.
       //
       // The choice to separate each node with a newline was a judgement call.

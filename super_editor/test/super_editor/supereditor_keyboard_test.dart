@@ -324,7 +324,7 @@ void main() {
       final textFieldFocusNode = FocusNode();
       final overlayController = OverlayPortalController();
 
-      bool keyHandlerCalled = false;
+      var keyHandlerCalled = false;
 
       // Pump a tree with an OverlayPortal that displays a SuperTextField.
       // The textfield shares focus with SuperEditor, simulating a popover toolbar.

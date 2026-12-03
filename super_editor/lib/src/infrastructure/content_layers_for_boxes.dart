@@ -38,10 +38,10 @@ class RenderBoxContentLayers extends RenderBox implements RenderContentLayers {
 
   @override
   bool get contentNeedsLayout => _contentNeedsLayout;
-  bool _contentNeedsLayout = true;
+  var _contentNeedsLayout = true;
 
   /// Whether we are in the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {
@@ -89,10 +89,10 @@ class RenderBoxContentLayers extends RenderBox implements RenderContentLayers {
       childDiagnostics.add(_content!.toDiagnosticsNode(name: "content"));
     }
 
-    for (int i = 0; i < _underlays.length; i += 1) {
+    for (var i = 0; i < _underlays.length; i += 1) {
       childDiagnostics.add(_underlays[i].toDiagnosticsNode(name: "underlay-$i"));
     }
-    for (int i = 0; i < _overlays.length; i += 1) {
+    for (var i = 0; i < _overlays.length; i += 1) {
       childDiagnostics.add(_overlays[i].toDiagnosticsNode(name: "overlay-#$i"));
     }
 
@@ -239,7 +239,7 @@ class RenderBoxContentLayers extends RenderBox implements RenderContentLayers {
     }
 
     // Run hit tests in reverse-paint order.
-    bool didHit = false;
+    var didHit = false;
 
     // First, hit-test overlays.
     for (final overlay in _overlays) {

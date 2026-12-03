@@ -53,7 +53,7 @@ class _PopoverListState extends State<PopoverList> {
 
   final _listKey = GlobalKey<ScrollableState>();
   late final ScrollController _scrollController;
-  int _selectedValueIndex = 0;
+  var _selectedValueIndex = 0;
 
   @override
   void initState() {

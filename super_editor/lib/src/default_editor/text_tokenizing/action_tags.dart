@@ -572,8 +572,8 @@ class ComposingActionTag with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {

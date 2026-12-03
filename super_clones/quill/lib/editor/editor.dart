@@ -183,8 +183,8 @@ class ClearTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node

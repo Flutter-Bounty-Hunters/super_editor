@@ -78,10 +78,10 @@ class DocsAppMenu extends StatefulWidget {
 
 class _DocsAppMenuState extends State<DocsAppMenu> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {

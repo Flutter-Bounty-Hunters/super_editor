@@ -518,7 +518,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   bool get _isLongPressInProgress => _longPressStrategy != null;
   AndroidDocumentLongPressSelectionStrategy? _longPressStrategy;
 
-  bool _isCaretDragInProgress = false;
+  var _isCaretDragInProgress = false;
 
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;
@@ -813,7 +813,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
     final docPosition = _docLayout.getDocumentPositionNearestToOffset(docOffset);
     editorGesturesLog.fine(" - tapped document position: $docPosition");
 
-    bool didTapOnExistingSelection = false;
+    var didTapOnExistingSelection = false;
     if (docPosition != null) {
       final selection = widget.selection.value;
       didTapOnExistingSelection = selection != null &&

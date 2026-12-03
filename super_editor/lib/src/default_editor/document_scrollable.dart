@@ -346,7 +346,7 @@ class AutoScrollController with ChangeNotifier {
   ViewportResolver? _getViewport;
   ScrollPositionResolver? _getScrollPosition;
 
-  bool _isAutoScrollingEnabled = false;
+  var _isAutoScrollingEnabled = false;
   double? _autoScrollingStartOffset;
   Rect? _autoScrollGlobalRegion;
 

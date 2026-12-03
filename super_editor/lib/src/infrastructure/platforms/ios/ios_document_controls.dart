@@ -161,7 +161,7 @@ class IosDocumentGestureEditingController extends GestureEditingController {
     Offset? top,
     double? height,
   }) {
-    bool changed = false;
+    var changed = false;
     if (top != null) {
       _caretTop = top;
       changed = true;
@@ -701,7 +701,7 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
 
     // Check if we have a position to the right of the current position within the same node.
     NodePosition? extentNodePosition = component.movePositionRight(position.nodePosition);
-    bool isExtentDownstream = extentNodePosition != null;
+    var isExtentDownstream = extentNodePosition != null;
 
     // ignore: prefer_conditional_assignment
     if (extentNodePosition == null) {

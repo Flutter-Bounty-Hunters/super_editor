@@ -14,7 +14,7 @@ class SpellCheckerPopoverController {
 
   /// Whether or not the popover is currently showing.
   bool get isShowing => _isShowing;
-  bool _isShowing = false;
+  var _isShowing = false;
 
   /// Attaches this controller to a delegate that knows how to
   /// show a popover with spelling suggestions.

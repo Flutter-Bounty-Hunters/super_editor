@@ -56,7 +56,7 @@ void main() {
 
       // Pump a few more frames and ensure that every frame moves the caret further.
       int previousCaretPosition = controller.selection.extentOffset;
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await tester.pump(const Duration(milliseconds: 50));
         final newCaretPosition = controller.selection.extentOffset;
         expect(newCaretPosition, greaterThan(previousCaretPosition),
@@ -121,7 +121,7 @@ void main() {
 
       // Pump a few more frames and ensure that every frame moves the caret further.
       int previousCaretPosition = controller.selection.extentOffset;
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await tester.pump(const Duration(milliseconds: 50));
         final newCaretPosition = controller.selection.extentOffset;
         expect(newCaretPosition, lessThan(previousCaretPosition),

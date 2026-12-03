@@ -19,7 +19,7 @@ class _MarkdownSerializationDemoState extends State<MarkdownSerializationDemo> {
   late MutableDocumentComposer _composer;
   late Editor _docEditor;
 
-  String _markdown = "";
+  var _markdown = "";
 
   Timer? _updateTimer;
   final _markdownUpdateWaitTime = const Duration(milliseconds: 250);

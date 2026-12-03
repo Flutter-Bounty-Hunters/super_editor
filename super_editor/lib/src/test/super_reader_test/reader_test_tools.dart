@@ -95,9 +95,9 @@ class TestDocumentConfigurator {
   List<ComponentBuilder>? _componentBuilders;
   WidgetTreeBuilder? _widgetTreeBuilder;
   ScrollController? _scrollController;
-  bool _insideCustomScrollView = false;
+  var _insideCustomScrollView = false;
   FocusNode? _focusNode;
-  bool _autoFocus = false;
+  var _autoFocus = false;
   String? _tapRegionGroupId;
   DocumentSelection? _selection;
   WidgetBuilder? _androidToolbarBuilder;
@@ -482,8 +482,8 @@ class EquivalentDocumentMatcher extends Matcher {
     }
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.nodeCount != actualDocument.nodeCount) {
       messages.add("expected ${_expectedDocument.nodeCount} document nodes but found ${actualDocument.nodeCount}");
@@ -494,7 +494,7 @@ class EquivalentDocumentMatcher extends Matcher {
 
     final maxNodeCount = max(_expectedDocument.nodeCount, actualDocument.nodeCount);
     final nodeComparisons = List.generate(maxNodeCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxNodeCount; i += 1) {
+    for (var i = 0; i < maxNodeCount; i += 1) {
       if (i < _expectedDocument.nodeCount && i < actualDocument.nodeCount) {
         nodeComparisons[i][0] = _expectedDocument.getNodeAt(i)!.runtimeType.toString();
         nodeComparisons[i][1] = actualDocument.getNodeAt(i)!.runtimeType.toString();

@@ -29,7 +29,7 @@ void main() {
 
       // Press and drag the caret to the beginning of the line.
       final gesture = await tester.tapDownInParagraph("1", 241);
-      for (int i = 1; i < 7; i++) {
+      for (var i = 1; i < 7; i++) {
         await gesture.moveBy(const Offset(-12, 0));
         await tester.pump();
       }

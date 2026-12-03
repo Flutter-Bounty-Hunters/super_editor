@@ -85,10 +85,10 @@ class SuperEditorDemoTextItemSelector extends StatefulWidget {
 
 class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextItemSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -268,10 +268,10 @@ class SuperEditorDemoIconItemSelector extends StatefulWidget {
 
 class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconItemSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {

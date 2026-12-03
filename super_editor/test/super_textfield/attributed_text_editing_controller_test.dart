@@ -805,7 +805,7 @@ void main() {
 
     group("clearing text and selection", () {
       test("can remove the text, selection, and composing region at the same time", () {
-        int listenerNotifyCount = 0;
+        var listenerNotifyCount = 0;
         final controller = AttributedTextEditingController(
           text: AttributedText("my text"),
           selection: const TextSelection.collapsed(offset: 7),
@@ -856,7 +856,7 @@ void main() {
       });
 
       test("can remove the text and composing region, and place the caret at the start, at the same time", () {
-        int listenerNotifyCount = 0;
+        var listenerNotifyCount = 0;
         final controller = AttributedTextEditingController(
           text: AttributedText("my text"),
           selection: const TextSelection.collapsed(offset: 7),

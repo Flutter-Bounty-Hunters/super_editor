@@ -174,7 +174,7 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
     final blockFormats = getBlockFormats(textBlock);
 
     final textByLine = textBlock.text.split("\n");
-    for (int i = 0; i < textByLine.length; i += 1) {
+    for (var i = 0; i < textByLine.length; i += 1) {
       _serializeLine(deltas, blockFormats, inlineEmbedDeltaSerializers, textByLine[i]);
     }
 
@@ -194,13 +194,13 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
       spans = [const MultiAttributionSpan(attributions: {}, start: 0, end: 0)];
     }
 
-    for (int i = 0; i < spans.length; i += 1) {
+    for (var i = 0; i < spans.length; i += 1) {
       final span = spans[i];
       final spanText = line.copyText(span.start, line.isNotEmpty ? span.end + 1 : span.end);
       final spanPlainText = line.toPlainText().substring(span.start, line.isNotEmpty ? span.end + 1 : span.end);
 
       // Attempt to serialize this text span as an inline embed.
-      bool didSerializeAsInlineEmbed = false;
+      var didSerializeAsInlineEmbed = false;
       for (final inlineEmbedSerializer in inlineEmbedDeltaSerializers) {
         didSerializeAsInlineEmbed = inlineEmbedSerializer.serializeText(spanPlainText, span.attributions, deltas);
         if (didSerializeAsInlineEmbed) {
@@ -219,7 +219,7 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
       // Serialize the text and styles.
       final placeholderIndices = spanText.placeholders.keys.toList();
       final textRunsAndPlaceholders = <Object>[];
-      int start = 0;
+      var start = 0;
       for (final placeholderIndex in placeholderIndices) {
         if (placeholderIndex >= spanText.length) {
           continue;
@@ -397,8 +397,8 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
 extension Split on AttributedText {
   List<AttributedText> split(String pattern) {
     final segments = <AttributedText>[];
-    int segmentStart = 0;
-    int searchIndex = 0;
+    var segmentStart = 0;
+    var searchIndex = 0;
     // FIXME: This doesn't account for space taken up by placeholders
     final plainText = toPlainText();
 

@@ -158,7 +158,7 @@ class _MarkdownToDocument implements md.NodeVisitor {
   /// We track the item count because when there are sublists, [visitElementBefore] is
   /// called for the sublist item before [visitElementAfter] is called for the
   /// main list item.
-  int _listItemVisitedCount = 0;
+  var _listItemVisitedCount = 0;
 
   /// If `true`, special HTML symbols are encoded with HTML escape codes, otherwise those
   /// symbols are left as-is.
@@ -454,7 +454,7 @@ class _MarkdownToDocument implements md.NodeVisitor {
   }
 
   void _addTask(md.Element element) {
-    bool checked = false;
+    var checked = false;
     if (element.children != null && //
         element.children!.isNotEmpty &&
         element.children!.first is md.Element &&
@@ -517,7 +517,7 @@ class _MarkdownToDocument implements md.NodeVisitor {
     final lines = markdown.split("\n");
     final segments = <_ParagraphOrImage>[];
     final textBuffer = StringBuffer();
-    bool foundImage = false;
+    var foundImage = false;
 
     for (final line in lines) {
       final image = _maybeParseBlockImage(line);
@@ -1001,7 +1001,7 @@ class _InlineMarkdownImageVisitor implements md.NodeVisitor {
   String? get height => _height;
   String? _height;
 
-  final List<AttributedText> _textStack = [AttributedText()];
+  final _textStack = <AttributedText>[AttributedText()];
 
   @override
   bool visitElementBefore(md.Element element) {

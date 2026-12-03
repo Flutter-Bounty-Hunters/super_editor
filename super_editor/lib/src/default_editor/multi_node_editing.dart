@@ -207,7 +207,7 @@ class PasteStructuredContentEditorCommand extends EditCommand {
     }
 
     // (Possibly) merge or delete the upstream split node.
-    bool deleteInitiallySelectedNode = false;
+    var deleteInitiallySelectedNode = false;
     final firstPastedNode = nodesToInsert.first;
     if (_canMergeNodes(currentNodeWithSelection, firstPastedNode)) {
       // The text in the first pasted node is stylistically compatible with the
@@ -625,7 +625,7 @@ class MoveNodeCommand extends EditCommand {
 
     // Collect change events for everything that will happen when we tell the
     // MutableDocument to move the desired node to its new index.
-    for (int i = startIndex; i <= endIndex; i += 1) {
+    for (var i = startIndex; i <= endIndex; i += 1) {
       if (i == targetNodeIndex) {
         // This is the node that we care about moving. Report its move to the
         // new index.

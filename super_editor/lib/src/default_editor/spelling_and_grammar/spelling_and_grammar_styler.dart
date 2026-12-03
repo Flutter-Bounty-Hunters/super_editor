@@ -38,7 +38,7 @@ class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
   ///
   /// On mobile platforms, when the suggestions popover is opened, the selected text uses a different
   /// highlight color.
-  bool _overrideSelectionColor = false;
+  var _overrideSelectionColor = false;
 
   /// The color to use for the selection highlight [overrideSelectionColor] is called.
   final Color? selectionHighlightColor;

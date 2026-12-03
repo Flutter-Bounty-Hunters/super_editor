@@ -10,7 +10,7 @@ class SuperIOSTextFieldDemo extends StatefulWidget {
 }
 
 class _SuperIOSTextFieldDemoState extends State<SuperIOSTextFieldDemo> {
-  final String _tapRegionGroupId = "iOS";
+  final _tapRegionGroupId = "iOS";
 
   late final FocusNode _focusNode;
 

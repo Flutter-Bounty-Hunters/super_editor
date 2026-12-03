@@ -78,7 +78,7 @@ class SuperTextState extends ProseTextState<SuperText> with ProseTextBlock {
   @override
   ProseTextLayout get textLayout => RenderSuperTextLayout.textLayoutFrom(_textLayoutKey)!;
 
-  int _textBuildCount = 0;
+  var _textBuildCount = 0;
   @visibleForTesting
   int get textBuildCount => _textBuildCount;
 
@@ -414,7 +414,7 @@ class RenderLayoutAwareParagraph extends RenderParagraph {
   }
 
   bool get needsLayout => _needsLayout;
-  bool _needsLayout = true;
+  var _needsLayout = true;
 
   @override
   void markNeedsLayout() {

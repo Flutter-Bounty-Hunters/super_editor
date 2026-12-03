@@ -119,7 +119,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   ///
   /// Returns `null` if it can't find an integer number.
   int? _tryParseNumber(md.InlineParser parser) {
-    StringBuffer numberCharacters = StringBuffer();
+    var numberCharacters = StringBuffer();
 
     while (!parser.isDone && //
         parser.charAt(parser.pos) >= AsciiTable.numberZero &&
@@ -603,127 +603,127 @@ String _escapeAttribute(String value) {
 /// Codes for a set of characters in the ascii table.
 class AsciiTable {
   /// "Horizontal Tab" character.
-  static const int tab = 0x09;
+  static const tab = 0x09;
 
   /// "Line feed" control character.
-  static const int lineFeed = 0x0A;
+  static const lineFeed = 0x0A;
 
   /// "Vertical Tab" control character.
-  static const int vTab = 0x0B;
+  static const vTab = 0x0B;
 
   /// "Form feed" control character.
-  static const int formFeed = 0x0C;
+  static const formFeed = 0x0C;
 
   /// "Carriage return" control character.
-  static const int carriageReturn = 0x0D;
+  static const carriageReturn = 0x0D;
 
   /// Space character.
-  static const int space = 0x20;
+  static const space = 0x20;
 
   /// Character `!`.
-  static const int exclamation = 0x21;
+  static const exclamation = 0x21;
 
   /// Character `"`.
-  static const int quote = 0x22;
+  static const quote = 0x22;
 
   /// Character `"`.
-  static const int doubleQuote = 0x22; // ignore: constant_identifier_names
+  static const doubleQuote = 0x22; // ignore: constant_identifier_names
 
   /// Character `#`.
-  static const int hashSign = 0x23;
+  static const hashSign = 0x23;
 
   /// Character `$`.
-  static const int dollar = 0x24;
+  static const dollar = 0x24;
 
   /// Character `%`.
-  static const int percent = 0x25;
+  static const percent = 0x25;
 
   /// Character `&`.
-  static const int ampersand = 0x26;
+  static const ampersand = 0x26;
 
   /// Character `'`.
-  static const int apostrophe = 0x27;
+  static const apostrophe = 0x27;
 
   /// Character `(`.
-  static const int leftParen = 0x28;
+  static const leftParen = 0x28;
 
   /// Character `)`.
-  static const int rightParen = 0x29;
+  static const rightParen = 0x29;
 
   /// Character `*`.
-  static const int asterisk = 0x2A;
+  static const asterisk = 0x2A;
 
   /// Character `+`.
-  static const int plus = 0x2B;
+  static const plus = 0x2B;
 
   /// Character `,`.
-  static const int comma = 0x2C;
+  static const comma = 0x2C;
 
   /// Character `-`.
-  static const int dash = 0x2D;
+  static const dash = 0x2D;
 
   /// Character `.`.
-  static const int dot = 0x2E;
+  static const dot = 0x2E;
 
   /// Character `/`.
-  static const int slash = 0x2F;
+  static const slash = 0x2F;
 
   /// Character `0`.
-  static const int numberZero = 0x30;
+  static const numberZero = 0x30;
 
   /// Character `9`.
-  static const int numberNine = 0x39;
+  static const numberNine = 0x39;
 
   /// Character `:`.
-  static const int colon = 0x3A;
+  static const colon = 0x3A;
 
   /// Character `;`.
-  static const int semicolon = 0x3B;
+  static const semicolon = 0x3B;
 
   /// Character `<`.
-  static const int lessThan = 0x3C;
+  static const lessThan = 0x3C;
 
   /// Character `=`.
-  static const int equal = 0x3D;
+  static const equal = 0x3D;
 
   /// Character `>`.
-  static const int greaterThan = 0x3E;
+  static const greaterThan = 0x3E;
 
   /// Character `?`.
-  static const int questionMark = 0x3F;
+  static const questionMark = 0x3F;
 
   /// Character `@`.
-  static const int at = 0x40;
+  static const at = 0x40;
 
   /// Character `[`.
-  static const int leftBracket = 0x5B;
+  static const leftBracket = 0x5B;
 
   /// Character `\`.
-  static const int backslash = 0x5C;
+  static const backslash = 0x5C;
 
   /// Character `]`.
-  static const int rightBracket = 0x5D;
+  static const rightBracket = 0x5D;
 
   /// Character `^`.
-  static const int caret = 0x5E;
+  static const caret = 0x5E;
 
   /// Character `_`.
-  static const int underscore = 0x5F;
+  static const underscore = 0x5F;
 
   /// Character `` ` ``.
-  static const int backquote = 0x60;
+  static const backquote = 0x60;
 
   /// Character `{`.
-  static const int leftBrace = 0x7B;
+  static const leftBrace = 0x7B;
 
   /// Character `|`.
-  static const int pipe = 0x7C;
+  static const pipe = 0x7C;
 
   /// Character `}`.
-  static const int rightBrace = 0x7D;
+  static const rightBrace = 0x7D;
 
   /// Character `~`.
-  static const int tilde = 0x7E;
+  static const tilde = 0x7E;
 }
 
 /// A parsed image notation.

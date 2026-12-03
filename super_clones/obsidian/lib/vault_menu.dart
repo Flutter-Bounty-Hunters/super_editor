@@ -86,7 +86,7 @@ class VaultLineItem extends StatefulWidget {
 }
 
 class _VaultLineItemState extends State<VaultLineItem> {
-  bool _isHighlighted = false;
+  var _isHighlighted = false;
 
   @override
   void initState() {
@@ -204,7 +204,7 @@ class _IndentPainter extends CustomPainter {
 
     // Draw vertical lines at each indentation level.
     double x = indentSpace / 2;
-    for (int i = 0; i < indentLevel; i += 1) {
+    for (var i = 0; i < indentLevel; i += 1) {
       linesPath.addRect(Rect.fromLTWH(x, 0, 1, size.height));
 
       if (i < indentLevel - 1) {

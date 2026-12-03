@@ -81,9 +81,9 @@ class TextItemSelector extends StatefulWidget {
 }
 
 class _TextItemSelectorState extends State<TextItemSelector> {
-  final PopoverController _popoverController = PopoverController();
-  final WidgetStatesController _buttonStatesController = WidgetStatesController();
-  final FocusNode _focusNode = FocusNode();
+  final _popoverController = PopoverController();
+  final _buttonStatesController = WidgetStatesController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {

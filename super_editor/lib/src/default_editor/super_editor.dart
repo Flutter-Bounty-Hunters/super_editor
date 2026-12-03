@@ -1809,7 +1809,7 @@ TextStyle defaultInlineTextStyler(Set<Attribution> attributions, TextStyle exist
 
 /// Creates [TextStyles] for the standard [SuperEditor].
 TextStyle defaultStyleBuilder(Set<Attribution> attributions) {
-  TextStyle newStyle = const TextStyle();
+  var newStyle = const TextStyle();
 
   for (final attribution in attributions) {
     if (attribution == boldAttribution) {

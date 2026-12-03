@@ -73,7 +73,7 @@ class RenderRowWrap extends RenderBox
   final List<double> _rowHeights = [];
 
   int findNearestRowForY(double y) {
-    for (int i = 0; i < _rowTops.length; i += 1) {
+    for (var i = 0; i < _rowTops.length; i += 1) {
       if (y <= _rowTops[i] + _rowHeights[i]) {
         return i;
       }
@@ -93,8 +93,8 @@ class RenderRowWrap extends RenderBox
       );
     }
 
-    int countBeforeRow = 0;
-    for (int i = 0; i < row; i += 1) {
+    var countBeforeRow = 0;
+    for (var i = 0; i < row; i += 1) {
       countBeforeRow += _rows[i].length;
     }
 
@@ -120,11 +120,11 @@ class RenderRowWrap extends RenderBox
       return boxes;
     }
 
-    int currentRow = -1;
-    int firstInRow = -1;
-    int lastInRow = -1;
+    var currentRow = -1;
+    var firstInRow = -1;
+    var lastInRow = -1;
 
-    for (int i = start; i <= end; i++) {
+    for (var i = start; i <= end; i++) {
       final int rowIndex = findRowIndexForChildAt(i);
       if (rowIndex != currentRow) {
         if (currentRow != -1) {
@@ -163,7 +163,7 @@ class RenderRowWrap extends RenderBox
 
     final int rowIndex = findRowIndexForChildAt(childIndex);
     final RenderBox child = _orderedChildren[childIndex];
-    final RowWrapParentData parentData = child.parentData as RowWrapParentData;
+    final parentData = child.parentData as RowWrapParentData;
 
     final double left = parentData.offset.dx - (_spacing / 2);
 
@@ -179,7 +179,7 @@ class RenderRowWrap extends RenderBox
 
     final int rowIndex = findRowIndexForChildAt(childIndex);
     final RenderBox child = _orderedChildren[childIndex];
-    final RowWrapParentData parentData = child.parentData as RowWrapParentData;
+    final parentData = child.parentData as RowWrapParentData;
 
     final double right = parentData.offset.dx + child.size.width + (_spacing / 2);
 
@@ -343,13 +343,13 @@ class RenderRowWrap extends RenderBox
     List<RenderBox> currentRun = [];
     double currentX = _spacing / 2;
     double currentY = _rowSpacing;
-    double maxRunHeight = 0.0;
-    double maxRowWidth = 0.0;
-    int currentRowIndex = 0;
+    var maxRunHeight = 0.0;
+    var maxRowWidth = 0.0;
+    var currentRowIndex = 0;
 
     RenderBox? child = firstChild;
     while (child != null) {
-      final RowWrapParentData childParentData = child.parentData as RowWrapParentData;
+      final childParentData = child.parentData as RowWrapParentData;
 
       child.layout(const BoxConstraints(), parentUsesSize: true);
 
@@ -408,8 +408,8 @@ class RenderRowWrap extends RenderBox
     final RenderBox firstChild = _orderedChildren[startChildIndex];
     final RenderBox lastChild = _orderedChildren[endChildIndex];
 
-    final RowWrapParentData firstParentData = firstChild.parentData as RowWrapParentData;
-    final RowWrapParentData lastParentData = lastChild.parentData as RowWrapParentData;
+    final firstParentData = firstChild.parentData as RowWrapParentData;
+    final lastParentData = lastChild.parentData as RowWrapParentData;
 
     final double left = firstParentData.offset.dx - (_spacing / 2);
     final double right = lastParentData.offset.dx + lastChild.size.width + (_spacing / 2);

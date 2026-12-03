@@ -11,7 +11,7 @@ Future<void> main() async {
   //
   // This affects all the tests in this file, and can't be reset, so only tests
   // that use this binding are in this test file.
-  final FakeServicesBinding fakeServicesBinding = FakeServicesBinding();
+  final fakeServicesBinding = FakeServicesBinding();
 
   group("text.dart", () {
     group("ToggleTextAttributionsCommand", () {

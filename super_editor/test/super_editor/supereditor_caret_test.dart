@@ -453,8 +453,8 @@ Future<void> _resizeWindow({
   required Size finalScreenSize,
   required int frameCount,
 }) async {
-  double resizedWidth = 0.0;
-  double resizedHeight = 0.0;
+  var resizedWidth = 0.0;
+  var resizedHeight = 0.0;
   double totalWidthResize = initialScreenSize.width - finalScreenSize.width;
   double totalHeightResize = initialScreenSize.height - finalScreenSize.height;
   double widthShrinkPerFrame = totalWidthResize / frameCount;

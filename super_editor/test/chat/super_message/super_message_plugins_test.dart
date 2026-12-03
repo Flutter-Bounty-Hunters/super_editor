@@ -131,8 +131,8 @@ Widget _buildMessage(
 }
 
 class _FakePlugin extends SuperMessagePlugin {
-  int attachCallCount = 0;
-  int detachCallCount = 0;
+  var attachCallCount = 0;
+  var detachCallCount = 0;
   Editor? attachedEditor;
   FocusNode? lastFocusNode;
 

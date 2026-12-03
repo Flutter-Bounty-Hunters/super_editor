@@ -404,7 +404,7 @@ void main() {
         await tester.placeCaretInParagraph("1", 0);
 
         // Listen for tag notifications.
-        int tagNotificationCount = 0;
+        var tagNotificationCount = 0;
         testContext.editor.context.stableTagIndex.addListener(() {
           tagNotificationCount += 1;
         });

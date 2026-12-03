@@ -11,7 +11,7 @@ void main() {
     testWidgetsOnAllPlatforms("allows apps to handle performAction in their own way", (tester) async {
       final document = singleParagraphEmptyDoc();
 
-      int performActionCount = 0;
+      var performActionCount = 0;
       TextInputAction? performedAction;
       final imeOverrides = _TestImeOverrides(
         (action) {
@@ -60,7 +60,7 @@ void main() {
 
       final document = singleParagraphEmptyDoc();
 
-      int performActionCount = 0;
+      var performActionCount = 0;
       TextInputAction? performedAction;
       final imeOverrides = _TestImeOverrides(
         (action) {
@@ -92,7 +92,7 @@ void main() {
     });
 
     testWidgetsOnMac("allows apps to handle selectors in their own way", (tester) async {
-      bool customHandlerCalled = false;
+      var customHandlerCalled = false;
 
       await tester //
           .createDocument()

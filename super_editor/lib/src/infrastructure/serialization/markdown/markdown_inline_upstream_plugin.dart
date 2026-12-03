@@ -529,20 +529,20 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   final String _triggerCharacter;
   final int _triggerIndex;
   final int _maxSyntaxLength;
-  String _allParsedText = "";
+  var _allParsedText = "";
   late int _currentIndex;
 
   String _closingSyntax;
-  String _openingSyntax = "";
+  var _openingSyntax = "";
   late int _phase = _lookingForCloseSyntax;
 
   @override
   bool get isValid => _isValid;
-  bool _isValid = true;
+  var _isValid = true;
 
   @override
   bool get isComplete => _isComplete;
-  bool _isComplete = false;
+  var _isComplete = false;
 
   @override
   void prependCharacter(String character) {

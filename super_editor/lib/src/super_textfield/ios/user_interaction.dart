@@ -38,7 +38,7 @@ final _log = iosTextFieldLog;
 class IOSTextFieldTouchInteractor extends StatefulWidget {
   /// {@macro ios_use_selection_heuristics}
   @visibleForTesting
-  static bool useIosSelectionHeuristics = true;
+  static var useIosSelectionHeuristics = true;
 
   const IOSTextFieldTouchInteractor({
     Key? key,
@@ -115,7 +115,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   final _textViewportOffsetLink = LayerLink();
 
   // Whether the user is dragging a collapsed selection.
-  bool _isDraggingCaret = false;
+  var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
   Offset? _globalDragOffset;
@@ -704,7 +704,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     final textBoxes = _textLayout.getBoxesForSelection(widget.textController.selection);
 
     Rect boundingBox = textBoxes.first.toRect();
-    for (int i = 1; i < textBoxes.length; i += 1) {
+    for (var i = 1; i < textBoxes.length; i += 1) {
       boundingBox = boundingBox.expandToInclude(textBoxes[i].toRect());
     }
     _toolbarFocusSelectionRect.value = boundingBox;

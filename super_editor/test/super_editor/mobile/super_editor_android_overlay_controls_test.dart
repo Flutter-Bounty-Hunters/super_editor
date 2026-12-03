@@ -32,7 +32,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.tapDownInParagraph("1", 200);
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -54,7 +54,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.pressDownOnCollapsedMobileHandle();
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -342,7 +342,7 @@ void main() {
 
       // Press and drag upstream handle
       final gesture = await tester.pressDownOnUpstreamMobileHandle();
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(-24, 0));
         await tester.pump();
       }
@@ -602,7 +602,7 @@ void main() {
 
         // Press and drag the caret somewhere else in the paragraph.
         final gesture = await tester.pressDownOnCollapsedMobileHandle();
-        for (int i = 0; i < 5; i += 1) {
+        for (var i = 0; i < 5; i += 1) {
           await gesture.moveBy(const Offset(24, 0));
           await tester.pump();
         }
@@ -649,7 +649,7 @@ void main() {
 
         // Press and drag the caret somewhere else in the paragraph.
         final gesture = await tester.pressDownOnCollapsedMobileHandle();
-        for (int i = 0; i < 5; i += 1) {
+        for (var i = 0; i < 5; i += 1) {
           await gesture.moveBy(const Offset(24, 0));
           await tester.pump();
         }
@@ -714,7 +714,7 @@ void main() {
 
         // Press and drag the caret somewhere else in the paragraph.
         final gesture = await tester.pressDownOnCollapsedMobileHandle();
-        for (int i = 0; i < 5; i += 1) {
+        for (var i = 0; i < 5; i += 1) {
           await gesture.moveBy(const Offset(24, 0));
           await tester.pump();
         }
@@ -777,7 +777,7 @@ void main() {
         await _pumpSingleParagraphApp(tester);
 
         final gesture = await tester.longPressDownInParagraph("1", 1);
-        for (int i = 0; i < 5; i += 1) {
+        for (var i = 0; i < 5; i += 1) {
           await gesture.moveBy(const Offset(-24, 0));
           await tester.pump();
         }
@@ -812,7 +812,7 @@ void main() {
 
         // Long press and drag so that the magnifier appears.
         final gesture = await tester.longPressDownInParagraph("1", 1);
-        for (int i = 0; i < 5; i += 1) {
+        for (var i = 0; i < 5; i += 1) {
           await gesture.moveBy(const Offset(-24, 0));
           await tester.pump();
         }

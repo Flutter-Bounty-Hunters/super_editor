@@ -28,7 +28,7 @@ class SpanRange {
         end = offset;
 
   /// A span range that contains nothing and is not in the text.
-  static const SpanRange empty = SpanRange(-1, -1);
+  static const empty = SpanRange(-1, -1);
 
   /// The index of the first character in the range.
   ///

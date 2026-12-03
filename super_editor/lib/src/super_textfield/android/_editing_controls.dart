@@ -108,9 +108,9 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   final _upstreamHandleKey = GlobalKey();
   final _downstreamHandleKey = GlobalKey();
 
-  bool _isDraggingCollapsed = false;
-  bool _isDraggingBase = false;
-  bool _isDraggingExtent = false;
+  var _isDraggingCollapsed = false;
+  var _isDraggingBase = false;
+  var _isDraggingExtent = false;
   Offset? _globalDragOffset;
   Offset? _localDragOffset;
   AndroidDocumentDragHandleSelectionStrategy? _dragHandleSelectionStrategy;
@@ -127,7 +127,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   // want to do that once per frame to prevent cyclical calls between
   // the text editing controller and the scroll controller. This property
   // is used to make sure we only sync them once per frame.
-  bool _needToSyncSelectionWithHandleLocation = false;
+  var _needToSyncSelectionWithHandleLocation = false;
 
   bool get _shouldShowCollapsedHandle =>
       widget.editingController.textController.selection.isCollapsed && !_isDraggingBase && !_isDraggingExtent;
@@ -548,7 +548,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     } else {
       final selectionBoxes = _textLayout.getBoxesForSelection(widget.editingController.textController.selection);
       Rect selectionBounds = selectionBoxes.first.toRect();
-      for (int i = 1; i < selectionBoxes.length; ++i) {
+      for (var i = 1; i < selectionBoxes.length; ++i) {
         selectionBounds = selectionBounds.expandToInclude(selectionBoxes[i].toRect());
       }
       final selectionTopInText = selectionBounds.topCenter;
@@ -846,7 +846,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
     super.dispose();
   }
 
-  bool _isToolbarVisible = false;
+  var _isToolbarVisible = false;
   bool get isToolbarVisible => _isToolbarVisible;
 
   /// The [AttributedTextEditingController] controlling the text
@@ -896,7 +896,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
   final LeaderLink _magnifierFocalPoint;
   LeaderLink get magnifierFocalPoint => _magnifierFocalPoint;
 
-  bool _isMagnifierVisible = false;
+  var _isMagnifierVisible = false;
   bool get isMagnifierVisible => _isMagnifierVisible;
 
   void showMagnifier(Offset globalOffset) {
@@ -912,7 +912,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
     notifyListeners();
   }
 
-  bool _areHandlesVisible = false;
+  var _areHandlesVisible = false;
   bool get areHandlesVisible => _areHandlesVisible;
 
   void showHandles() {
@@ -936,9 +936,9 @@ class AndroidEditingOverlayController with ChangeNotifier {
   // are not inadvertently hidden due to the collapsed handle being hidden. Also,
   // this allows for fading out of the collapsed handle, rather than the abrupt
   // disappearance of all handles.
-  final Duration _handleAutoHideDuration = const Duration(seconds: 4);
+  final _handleAutoHideDuration = const Duration(seconds: 4);
   Timer? _handleAutoHideTimer;
-  bool _isCollapsedHandleAutoHidden = false;
+  var _isCollapsedHandleAutoHidden = false;
   bool get isCollapsedHandleAutoHidden => _isCollapsedHandleAutoHidden;
 
   void unHideCollapsedHandle() {

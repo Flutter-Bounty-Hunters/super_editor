@@ -200,7 +200,7 @@ void main() {
     });
 
     test("notifies listeners when style changes", () {
-      bool listenerCalled = false;
+      var listenerCalled = false;
 
       final text = AttributedText("abcdefghij");
       text.addListener(() {

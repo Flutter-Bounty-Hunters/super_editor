@@ -236,8 +236,8 @@ class _KeyboardToggle {
   final int frameCount;
 
   Future<void> open() async {
-    double resizedWidth = 0.0;
-    double resizedHeight = 0.0;
+    var resizedWidth = 0.0;
+    var resizedHeight = 0.0;
     double totalWidthResize = sizeWithoutKeyboard.width - sizeWithKeyboard.width;
     double totalHeightResize = sizeWithoutKeyboard.height - sizeWithKeyboard.height;
     double widthShrinkPerFrame = totalWidthResize / frameCount;

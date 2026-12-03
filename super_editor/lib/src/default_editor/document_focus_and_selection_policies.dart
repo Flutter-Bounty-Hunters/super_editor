@@ -77,7 +77,7 @@ class EditorSelectionAndFocusPolicy extends StatefulWidget {
 }
 
 class _EditorSelectionAndFocusPolicyState extends State<EditorSelectionAndFocusPolicy> {
-  bool _wasFocused = false;
+  var _wasFocused = false;
   DocumentSelection? _previousSelection;
 
   @override

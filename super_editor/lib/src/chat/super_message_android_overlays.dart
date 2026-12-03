@@ -908,7 +908,7 @@ class DefaultAndroidSuperMessageToolbar extends StatelessWidget {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 

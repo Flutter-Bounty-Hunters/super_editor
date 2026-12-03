@@ -134,7 +134,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const upstreamDragDistance = -130 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -159,7 +159,7 @@ void main() {
           // We do this with manual distances because the attempt to look up character
           // offsets was producing unpredictable results.
           const downstreamDragDistance = 100 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -210,7 +210,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const downstreamDragDistance = 80 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -235,7 +235,7 @@ void main() {
           // We do this with manual distances because the attempt to look up character
           // offsets was producing unpredictable results.
           const upstreamDragDistance = -40 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -264,7 +264,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -294,13 +294,13 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
 
           // Drag vertically.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(0, -10));
             await tester.pump();
           }

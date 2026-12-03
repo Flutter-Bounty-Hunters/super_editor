@@ -23,7 +23,7 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
   final _baseContentWidth = 10.0;
   final _expansionExtent = ValueNotifier<double>(0);
 
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
 
   @override
   void initState() {

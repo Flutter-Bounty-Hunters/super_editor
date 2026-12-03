@@ -97,19 +97,19 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   /// Notifies whenever the current [TextInputConnection] changes.
   ValueListenable<TextInputConnection?> get inputConnectionNotifier => _inputConnectionNotifier;
-  final ValueNotifier<TextInputConnection?> _inputConnectionNotifier = ValueNotifier<TextInputConnection?>(null);
+  final _inputConnectionNotifier = ValueNotifier<TextInputConnection?>(null);
 
-  bool _isKeyboardDisplayDesired = false;
+  var _isKeyboardDisplayDesired = false;
 
   bool get isAttachedToIme => _inputConnectionNotifier.value != null && _inputConnectionNotifier.value!.attached;
 
   /// Holds the current editing value in the IME.
   ///
   /// Used to determine whether or not we need to send our editing value to the IME.
-  TextEditingValue _osCurrentTextEditingValue = const TextEditingValue();
+  var _osCurrentTextEditingValue = const TextEditingValue();
 
   /// Whether or not a `TextInputAction` differente from `TextInputAction.newLine` was performed on the current frame.
-  bool _hasPerformedNonNewLineTextInputActionThisFrame = false;
+  var _hasPerformedNonNewLineTextInputActionThisFrame = false;
 
   void attachToIme({
     required int viewId,
@@ -235,7 +235,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   // when changes originate from the platform, we don't want to send those back
   // to the platform as changes. This flag differentiates between the two situations.
   TextEditingValue? _latestTextEditingValueSentToPlatform;
-  bool _sendTextChangesToPlatform = true;
+  var _sendTextChangesToPlatform = true;
 
   void _onInnerControllerChange() {
     if (_sendTextChangesToPlatform) {

@@ -112,7 +112,7 @@ void main() {
       await dragGesture.moveBy(Offset(windowSize.width - 20, windowSize.height - 20));
       // Pump enough times to scroll all the way to the top.
       // TODO: find a way to scroll as much as possible without pumping an arbitrary number of times
-      for (int i = 0; i < 60; i += 1) {
+      for (var i = 0; i < 60; i += 1) {
         await tester.pump();
       }
       await tester.endDocumentDragGesture(dragGesture);
@@ -175,7 +175,7 @@ void main() {
       await dragGesture.moveBy(-Offset(windowSize.width - 20, windowSize.height - 20));
       // Pump enough times to scroll all the way to the top.
       // TODO: find a way to scroll as much as possible without pumping an arbitrary number of times
-      for (int i = 0; i < 60; i += 1) {
+      for (var i = 0; i < 60; i += 1) {
         await tester.pump();
       }
       await tester.endDocumentDragGesture(dragGesture);
@@ -234,7 +234,7 @@ void main() {
       await tester.pump();
 
       // Pump some frames to let the auto-scroll kick in.
-      for (int i = 0; i < 60; i += 1) {
+      for (var i = 0; i < 60; i += 1) {
         await tester.pump();
       }
 
@@ -311,7 +311,7 @@ void main() {
       // "In aliquet convallis efficitur|.". This position was chosen arbitrarily, we
       // just need a position that is outside of the viewport.
       const destinationOffset = 226;
-      int currentOffset = 0;
+      var currentOffset = 0;
       while (currentOffset < destinationOffset) {
         await tester.ime.sendDeltas(
           [
@@ -584,7 +584,7 @@ void main() {
       await tester.fling(find.byType(SuperEditor), const Offset(0.0, -1000), 1000);
 
       // Pump a few frames of momentum.
-      for (int i = 0; i < 25; i += 1) {
+      for (var i = 0; i < 25; i += 1) {
         await tester.pump(const Duration(milliseconds: 16));
       }
       final scrollOffsetInMiddleOfMomentum = scrollController.offset;
@@ -627,7 +627,7 @@ void main() {
       await scrollGesture.up();
 
       // Pump a few frames of momentum.
-      for (int i = 0; i < 25; i += 1) {
+      for (var i = 0; i < 25; i += 1) {
         await tester.pump(const Duration(milliseconds: 16));
       }
       final scrollOffsetInMiddleOfMomentum = scrollController.offset;
@@ -1044,7 +1044,7 @@ void main() {
 
         // Drag from the bottom all the way up to the top of the scrollable.
         final dragGesture = await tester.startGesture(scrollableRect.bottomCenter - const Offset(0, 1));
-        for (int i = 0; i < dragFrameCount; i += 1) {
+        for (var i = 0; i < dragFrameCount; i += 1) {
           await dragGesture.moveBy(Offset(0, -dragAmountPerFrame));
           await tester.pump();
         }
@@ -1086,7 +1086,7 @@ void main() {
 
         // Drag from the bottom all the way up to the top of the scrollable.
         final dragGesture = await tester.startGesture(scrollableRect.bottomCenter - const Offset(0, 1));
-        for (int i = 0; i < dragFrameCount; i += 1) {
+        for (var i = 0; i < dragFrameCount; i += 1) {
           await dragGesture.moveBy(Offset(0, -dragAmountPerFrame));
           await tester.pump();
         }
@@ -1413,7 +1413,7 @@ void main() {
             final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
             final Offset scrollEventLocation = tester.getCenter(find.byType(SuperEditor));
-            final TestPointer testPointer = TestPointer(1, PointerDeviceKind.mouse);
+            final testPointer = TestPointer(1, PointerDeviceKind.mouse);
 
             // Send initial pointer event to set the location for subsequent pointer scroll events.
             await tester.sendEventToBinding(testPointer.hover(scrollEventLocation));
@@ -1656,7 +1656,7 @@ Future<void> _simulateKeyboardAppearance({
   required int frameCount,
 }) async {
   // Shrink the height of the screen, one frame at a time.
-  double keyboardHeight = 0.0;
+  var keyboardHeight = 0.0;
   for (var i = 0; i < frameCount; i++) {
     // Shrink the height of the screen by a small amount.
     keyboardHeight += shrinkPerFrame;
@@ -1673,7 +1673,7 @@ Future<void> _addNewLines(
   WidgetTester tester, {
   required int count,
 }) async {
-  for (int i = 0; i < count; i++) {
+  for (var i = 0; i < count; i++) {
     await tester.testTextInput.receiveAction(TextInputAction.newline);
     await tester.pump();
   }

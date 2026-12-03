@@ -328,7 +328,7 @@ class DocumentEditingRobot {
     int count = 1,
     bool expand = false,
   }) {
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -343,7 +343,7 @@ class DocumentEditingRobot {
     int count = 1,
     bool expand = false,
   }) {
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {

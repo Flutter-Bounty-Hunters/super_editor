@@ -151,7 +151,7 @@ void main() {
         );
 
         // Move caret, attachment by attachment, all the way to the right.
-        for (int i = 1; i <= 4; i += 1) {
+        for (var i = 1; i <= 4; i += 1) {
           await tester.pressRightArrow();
 
           expect(
@@ -161,7 +161,7 @@ void main() {
         }
 
         // Move caret, attachment by attachment, all the way back to the left.
-        for (int i = 3; i >= 0; i -= 1) {
+        for (var i = 3; i >= 0; i -= 1) {
           await tester.pressLeftArrow();
 
           expect(

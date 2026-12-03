@@ -73,7 +73,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   _TapTracker? _secondTap;
   TapDownDetails? _secondTapDownDetails;
   TapUpDetails? _secondTapUpDetails;
-  final Map<int, _TapTracker> _trackers = <int, _TapTracker>{};
+  final _trackers = <int, _TapTracker>{};
 
   @override
   bool isPointerAllowed(PointerDownEvent event) {
@@ -97,7 +97,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         _reset();
         return _trackTap(event);
       } else if (onTripleTapDown != null) {
-        final TapDownDetails details = TapDownDetails(
+        final details = TapDownDetails(
           globalPosition: event.position,
           localPosition: event.localPosition,
           kind: getKindForPointer(event.pointer),
@@ -139,7 +139,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
 
   void _trackTap(PointerDownEvent event) {
     _stopTapTimer();
-    final _TapTracker tracker = _TapTracker(
+    final tracker = _TapTracker(
       event: event,
       entry: GestureBinding.instance.gestureArena.add(event.pointer, this),
       tapMinTime: kTapMinTime,
@@ -385,7 +385,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
       }
     } else if (_secondTap != null) {
       if (onTripleTapUp != null) {
-        final TapUpDetails details = TapUpDetails(
+        final details = TapUpDetails(
           globalPosition: event.position,
           localPosition: event.localPosition,
           kind: getKindForPointer(event.pointer),
@@ -446,7 +446,7 @@ class _TapTracker {
   final int initialButtons;
   final _CountdownZoned _tapMinTimeCountdown;
 
-  bool _isTrackingPointer = false;
+  var _isTrackingPointer = false;
 
   void startTrackingPointer(PointerRoute route, Matrix4 transform) {
     if (!_isTrackingPointer) {
@@ -483,7 +483,7 @@ class _CountdownZoned {
     Timer(duration, _onTimeout);
   }
 
-  bool _timeout = false;
+  var _timeout = false;
 
   bool get timeout => _timeout;
 

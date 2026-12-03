@@ -108,7 +108,7 @@ void main() {
       await dragGesture.moveBy(Offset(windowSize.width - 20, windowSize.height - 20));
       // Pump enough times to scroll all the way to the top.
       // TODO: find a way to scroll as much as possible without pumping an arbitrary number of times
-      for (int i = 0; i < 60; i += 1) {
+      for (var i = 0; i < 60; i += 1) {
         await tester.pump();
       }
       await tester.endDocumentDragGesture(dragGesture);
@@ -171,7 +171,7 @@ void main() {
       await dragGesture.moveBy(-Offset(windowSize.width - 20, windowSize.height - 20));
       // Pump enough times to scroll all the way to the top.
       // TODO: find a way to scroll as much as possible without pumping an arbitrary number of times
-      for (int i = 0; i < 60; i += 1) {
+      for (var i = 0; i < 60; i += 1) {
         await tester.pump();
       }
       await tester.endDocumentDragGesture(dragGesture);
@@ -457,7 +457,7 @@ void main() {
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
           final Offset scrollEventLocation = tester.getCenter(find.byType(SuperReader));
-          final TestPointer testPointer = TestPointer(1, PointerDeviceKind.mouse);
+          final testPointer = TestPointer(1, PointerDeviceKind.mouse);
 
           // Send initial pointer event to set the location for subsequent pointer scroll events.
           await tester.sendEventToBinding(testPointer.hover(scrollEventLocation));
@@ -505,7 +505,7 @@ void main() {
 
         // Drag from the bottom all the way up to the top of the scrollable.
         final dragGesture = await tester.startGesture(scrollableRect.bottomCenter - const Offset(0, 1));
-        for (int i = 0; i < dragFrameCount; i += 1) {
+        for (var i = 0; i < dragFrameCount; i += 1) {
           await dragGesture.moveBy(Offset(0, -dragAmountPerFrame));
           await tester.pump();
         }
@@ -546,7 +546,7 @@ void main() {
 
         // Drag from the bottom all the way up to the top of the scrollable.
         final dragGesture = await tester.startGesture(scrollableRect.bottomCenter - const Offset(0, 1));
-        for (int i = 0; i < dragFrameCount; i += 1) {
+        for (var i = 0; i < dragFrameCount; i += 1) {
           await dragGesture.moveBy(Offset(0, -dragAmountPerFrame));
           await tester.pump();
         }

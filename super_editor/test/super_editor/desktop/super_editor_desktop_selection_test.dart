@@ -13,7 +13,7 @@ void main() {
 
       final gesture = await tester.doubleTapDownInParagraph("1", 14);
 
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await gesture.moveBy(const Offset(10, 0));
         await tester.pump();
       }
@@ -43,7 +43,7 @@ void main() {
 
       final gesture = await tester.doubleTapDownInParagraph("1", 14);
 
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await gesture.moveBy(const Offset(-10, 0));
         await tester.pump();
       }

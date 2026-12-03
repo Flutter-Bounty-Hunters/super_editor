@@ -312,7 +312,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    String newExtentNodeId = nodeId;
+    var newExtentNodeId = nodeId;
     NodePosition? newExtentNodePosition =
         extentComponent.movePositionLeft(currentExtent.nodePosition, movementModifier);
 
@@ -435,7 +435,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    String newExtentNodeId = nodeId;
+    var newExtentNodeId = nodeId;
     NodePosition? newExtentNodePosition =
         extentComponent.movePositionRight(currentExtent.nodePosition, movementModifier);
 
@@ -545,7 +545,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    String newExtentNodeId = nodeId;
+    var newExtentNodeId = nodeId;
     NodePosition? newExtentNodePosition = extentComponent.movePositionUp(currentExtent.nodePosition);
 
     if (newExtentNodePosition == null) {
@@ -616,7 +616,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    String newExtentNodeId = nodeId;
+    var newExtentNodeId = nodeId;
     NodePosition? newExtentNodePosition = extentComponent.movePositionDown(currentExtent.nodePosition);
 
     if (newExtentNodePosition == null) {
@@ -865,8 +865,8 @@ class CommonEditorOperations {
   /// Returns the first [DocumentNode] before [startingNode] whose
   /// [DocumentComponent] is visually selectable.
   DocumentNode? _getUpstreamSelectableNodeBefore(DocumentNode startingNode) {
-    bool foundSelectableNode = false;
-    DocumentNode prevNode = startingNode;
+    var foundSelectableNode = false;
+    var prevNode = startingNode;
     DocumentNode? selectableNode;
     do {
       selectableNode = document.getNodeBeforeById(prevNode.id);
@@ -886,8 +886,8 @@ class CommonEditorOperations {
   /// Returns the first [DocumentNode] after [startingNode] whose
   /// [DocumentComponent] is visually selectable.
   DocumentNode? _getDownstreamSelectableNodeAfter(DocumentNode startingNode) {
-    bool foundSelectableNode = false;
-    DocumentNode prevNode = startingNode;
+    var foundSelectableNode = false;
+    var prevNode = startingNode;
     DocumentNode? selectableNode;
     do {
       selectableNode = document.getNodeAfterById(prevNode.id);
@@ -2319,7 +2319,7 @@ class CommonEditorOperations {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 
@@ -2581,7 +2581,7 @@ class PasteEditorCommand extends EditCommand {
   /// Finds all URLs in the [pastedText] and returns an [AttributedSpans], which
   /// contains [LinkAttribution]s that span each URL.
   AttributedSpans _findUrlSpansInText({required String pastedText}) {
-    final AttributedSpans linkAttributionSpans = AttributedSpans();
+    final linkAttributionSpans = AttributedSpans();
 
     final wordBoundaries = pastedText.calculateAllWordBoundaries();
 

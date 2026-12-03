@@ -181,7 +181,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     final headerTextStyles = styles[TableStyles.headerTextStyle] as TextStyle?;
     final cellDecorator = styles[TableStyles.cellDecorator] as TableCellDecorator?;
 
-    EdgeInsets cellPadding = const EdgeInsets.all(0);
+    var cellPadding = const EdgeInsets.all(0);
     final cascadingPadding = styles[TableStyles.cellPadding] as CascadingPadding?;
     if (cascadingPadding != null) {
       cellPadding = cascadingPadding.toEdgeInsets();
@@ -189,7 +189,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
 
     // Apply the styles to the header.
     final headerRow = cells[0];
-    for (int i = 0; i < headerRow.length; i += 1) {
+    for (var i = 0; i < headerRow.length; i += 1) {
       final headerCell = headerRow[i];
       // Applies the header text style on top of the base style.
       headerCell.textStyleBuilder = (attributions) {
@@ -211,9 +211,9 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     }
 
     // Apply the styles to the data rows.
-    for (int i = 1; i < cells.length; i += 1) {
+    for (var i = 1; i < cells.length; i += 1) {
       final dataRow = cells[i];
-      for (int j = 0; j < dataRow.length; j += 1) {
+      for (var j = 0; j < dataRow.length; j += 1) {
         final dataCell = dataRow[j];
         dataCell.textStyleBuilder = (attributions) {
           return inlineTextStyler(attributions, baseTextStyle);
@@ -563,18 +563,18 @@ final markdownTableStyles = StyleRule(
 /// The keys to the style metadata used to style a table.
 class TableStyles {
   /// Applies a [TextStyle] to the cells of the header row.
-  static const String headerTextStyle = "tableHeaderTextStyle";
+  static const headerTextStyle = "tableHeaderTextStyle";
 
   /// Applies a [TableBorder] to the table.
-  static const String border = "tableBorder";
+  static const border = "tableBorder";
 
   /// Applies a [TableCellDecorator] to each cell in the table.
   ///
   /// A [TableCellDecorator] is applied after the [TableStyles.rowDecorator],
   /// which means that the cell decorator can paint the cell with a different
   /// background color than its parent row.
-  static const String cellDecorator = "tableCellDecorator";
+  static const cellDecorator = "tableCellDecorator";
 
   /// Applies padding to each cell in the table.
-  static const String cellPadding = "tableCellPadding";
+  static const cellPadding = "tableCellPadding";
 }

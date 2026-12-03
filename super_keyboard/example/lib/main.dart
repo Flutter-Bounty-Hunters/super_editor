@@ -18,9 +18,9 @@ class SuperKeyboardDemoApp extends StatefulWidget {
 class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
   final _textFieldFocusNode = FocusNode(debugLabel: "demo-textfield");
 
-  bool _closeOnOutsideTap = true;
-  bool _isFlutterLoggingEnabled = false;
-  bool _isPlatformLoggingEnabled = false;
+  var _closeOnOutsideTap = true;
+  var _isFlutterLoggingEnabled = false;
+  var _isPlatformLoggingEnabled = false;
 
   @override
   void initState() {

@@ -3,13 +3,13 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/flutter/cupertino_scrollbar.dart";
 import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
 
-const double _kScrollbarThickness = 8.0;
-const double _kScrollbarThicknessWithTrack = 12.0;
-const double _kScrollbarMargin = 2.0;
-const double _kScrollbarMinLength = 48.0;
-const Radius _kScrollbarRadius = Radius.circular(8.0);
-const Duration _kScrollbarFadeDuration = Duration(milliseconds: 300);
-const Duration _kScrollbarTimeToFade = Duration(milliseconds: 600);
+const _kScrollbarThickness = 8.0;
+const _kScrollbarThicknessWithTrack = 12.0;
+const _kScrollbarMargin = 2.0;
+const _kScrollbarMinLength = 48.0;
+const _kScrollbarRadius = Radius.circular(8.0);
+const _kScrollbarFadeDuration = Duration(milliseconds: 300);
+const _kScrollbarTimeToFade = Duration(milliseconds: 600);
 
 /// A copy of Flutter [Scrollbar] with a configurable [ScrollPhysics].
 ///
@@ -159,8 +159,8 @@ class _MaterialScrollbar extends RawScrollbarWithCustomPhysics {
 
 class _MaterialScrollbarState extends RawScrollbarWithCustomPhysicsState<_MaterialScrollbar> {
   late AnimationController _hoverAnimationController;
-  bool _dragIsActive = false;
-  bool _hoverIsActive = false;
+  var _dragIsActive = false;
+  var _hoverIsActive = false;
   late ColorScheme _colorScheme;
   late ScrollbarThemeData _scrollbarTheme;
   // On Android, scrollbars should match native appearance.

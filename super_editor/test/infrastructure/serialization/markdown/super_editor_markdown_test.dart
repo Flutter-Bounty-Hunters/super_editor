@@ -1596,13 +1596,13 @@ with multiple lines
 
         expect(document.getNodeAt(3)!, isA<ParagraphNode>());
 
-        for (int i = 4; i < 9; ++i) {
+        for (var i = 4; i < 9; ++i) {
           expect(document.getNodeAt(i)!, isA<ListItemNode>());
         }
 
         expect(document.getNodeAt(9)!, isA<HorizontalRuleNode>());
 
-        for (int i = 10; i < 15; ++i) {
+        for (var i = 10; i < 15; ++i) {
           expect(document.getNodeAt(i)!, isA<ListItemNode>());
         }
 

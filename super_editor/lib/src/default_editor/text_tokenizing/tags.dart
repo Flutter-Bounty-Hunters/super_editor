@@ -94,7 +94,7 @@ class TagFinder {
     final plainText = textNode.text.toPlainText();
     final tags = <IndexedTag>{};
 
-    int characterIndex = 0;
+    var characterIndex = 0;
     int? tagStartIndex;
     late StringBuffer tagBuffer;
     for (final character in plainText.characters) {

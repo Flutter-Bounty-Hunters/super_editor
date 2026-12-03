@@ -1126,7 +1126,7 @@ class UpdateSubTaskIndentAfterTaskDeletionReaction extends EditReaction {
     // indentation in the document.
     final document = editorContext.document;
     final changeIndentationRequests = <EditRequest>[];
-    int maxIndentation = 0;
+    var maxIndentation = 0;
     for (final node in document) {
       if (node is! TaskNode) {
         // This node isn't a task. The first task in a list of tasks

@@ -93,8 +93,8 @@ DocumentNode? getDownstreamSelectableNodeAfter(
   DocumentLayoutResolver documentLayoutResolver,
   DocumentNode startingNode,
 ) {
-  bool foundSelectableNode = false;
-  DocumentNode prevNode = startingNode;
+  var foundSelectableNode = false;
+  var prevNode = startingNode;
   DocumentNode? selectableNode;
   do {
     selectableNode = document.getNodeAfter(prevNode);
@@ -118,8 +118,8 @@ DocumentNode? getUpstreamSelectableNodeBefore(
   DocumentLayoutResolver documentLayoutResolver,
   DocumentNode startingNode,
 ) {
-  bool foundSelectableNode = false;
-  DocumentNode prevNode = startingNode;
+  var foundSelectableNode = false;
+  var prevNode = startingNode;
   DocumentNode? selectableNode;
   do {
     selectableNode = document.getNodeBefore(prevNode);
@@ -214,7 +214,7 @@ bool moveCaretUpstream({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionLeft(currentExtent.nodePosition, movementModifier);
 
   if (newExtentNodePosition == null) {
@@ -292,7 +292,7 @@ bool moveCaretDownstream({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionRight(currentExtent.nodePosition, movementModifier);
 
   if (newExtentNodePosition == null) {
@@ -373,7 +373,7 @@ bool moveCaretUp({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionUp(currentExtent.nodePosition);
 
   if (newExtentNodePosition == null) {
@@ -456,7 +456,7 @@ bool moveCaretDown({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionDown(currentExtent.nodePosition);
 
   if (newExtentNodePosition == null) {
@@ -552,7 +552,7 @@ String _textInSelection({
   );
 
   final buffer = StringBuffer();
-  for (int i = 0; i < selectedNodes.length; ++i) {
+  for (var i = 0; i < selectedNodes.length; ++i) {
     final selectedNode = selectedNodes[i];
     dynamic nodeSelection;
 

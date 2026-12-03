@@ -21,7 +21,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final fieldFinder =
         SuperTextFieldInspector.findInnerPlatformTextField(superTextFieldFinder ?? find.byType(SuperTextField));
     final match = fieldFinder.evaluate().single.widget;
-    bool found = false;
+    var found = false;
     final scrollDelta = SuperTextFieldInspector.findScrollOffset(superTextFieldFinder)!;
     final scrollOffset =
         SuperTextFieldInspector.isSingleLine(superTextFieldFinder) ? Offset(scrollDelta, 0) : Offset(0, scrollDelta);
@@ -85,7 +85,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(caretGeometry.center);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -114,7 +114,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(handleCenter);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -277,7 +277,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(handleCenter);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -346,7 +346,7 @@ extension SuperTextFieldRobot on WidgetTester {
 
     if (match is SuperDesktopTextField) {
       final superDesktopTextField = state<SuperDesktopTextFieldState>(fieldFinder);
-      for (int i = 1; i <= tapCount; i++) {
+      for (var i = 1; i <= tapCount; i++) {
         bool didTap = await _tapAtTextPositionOnDesktop(
           superDesktopTextField,
           offset,
@@ -366,7 +366,7 @@ extension SuperTextFieldRobot on WidgetTester {
     }
 
     if (match is SuperAndroidTextField) {
-      for (int i = 1; i <= tapCount; i++) {
+      for (var i = 1; i <= tapCount; i++) {
         bool didTap = await _tapAtTextPositionOnAndroid(
           state<SuperAndroidTextFieldState>(fieldFinder),
           offset,
@@ -386,7 +386,7 @@ extension SuperTextFieldRobot on WidgetTester {
     }
 
     if (match is SuperIOSTextField) {
-      for (int i = 1; i <= tapCount; i++) {
+      for (var i = 1; i <= tapCount; i++) {
         bool didTap = await _tapAtTextPositionOnIOS(
           state<SuperIOSTextFieldState>(fieldFinder),
           offset,

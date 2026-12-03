@@ -93,7 +93,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   String serializeForIme() {
     final buffer = StringBuffer();
-    for (int i = 0; i < attachments.length; i += 1) {
+    for (var i = 0; i < attachments.length; i += 1) {
       buffer.write("~");
     }
     return buffer.toString();

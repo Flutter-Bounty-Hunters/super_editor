@@ -744,7 +744,7 @@ void main() {
         expect(context.document.nodeCount, 6);
 
         // Ensure the nodes have the correct type.
-        for (int i = 0; i < 6; i++) {
+        for (var i = 0; i < 6; i++) {
           expect(context.document.getNodeAt(i), isA<ListItemNode>());
           expect((context.document.getNodeAt(i) as ListItemNode).type, ListItemType.ordered);
         }

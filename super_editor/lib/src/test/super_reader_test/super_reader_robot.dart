@@ -54,7 +54,7 @@ extension SuperReaderRobot on WidgetTester {
     // auto-scroll, or throw exception when it's not tappable.
 
     // Tap the desired number of times in SuperReader at the given position.
-    for (int i = 0; i < tapCount; i += 1) {
+    for (var i = 0; i < tapCount; i += 1) {
       await tapAt(globalTapOffset);
       await pump(kTapMinTime + const Duration(milliseconds: 1));
     }

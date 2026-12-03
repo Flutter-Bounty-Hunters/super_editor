@@ -39,12 +39,12 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
 
   final _fullySelectedTextFormats = <Attribution>{};
 
-  final FocusNode _urlFocusNode = FocusNode();
-  final PopoverController _linkPopoverController = PopoverController();
+  final _urlFocusNode = FocusNode();
+  final _linkPopoverController = PopoverController();
   ImeAttributedTextEditingController? _urlController;
 
-  final FocusNode _imageFocusNode = FocusNode();
-  final PopoverController _imagePopoverController = PopoverController();
+  final _imageFocusNode = FocusNode();
+  final _imagePopoverController = PopoverController();
   ImeAttributedTextEditingController? _imageController;
 
   @override

@@ -17,7 +17,7 @@ class DeltasDisplay extends StatefulWidget {
 
 class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   final _scrollController = ScrollController();
-  bool _autoScrollToBottom = true;
+  var _autoScrollToBottom = true;
 
   Delta? _delta;
 

@@ -656,14 +656,14 @@ class NodeMetadata {
   ///
   /// For example, a `ParagraphNode` can have a block type for a paragraph,
   /// blockquote, header 1, header 2, etc.
-  static const String blockType = "blockType";
+  static const blockType = "blockType";
 
   /// A timestamp for the moment that a given node was created.
   ///
   /// The value should be a [CreatedAtAttribution], which allows the concept
   /// of a timestamp to work at the node level (with this metadata), as well
   /// as the text level (within an `AttributedText`).
-  static const String createdAt = "createdAt";
+  static const createdAt = "createdAt";
 
   /// Whether or not the node is deletable.
   ///
@@ -674,5 +674,5 @@ class NodeMetadata {
   /// Apps can still remove non-deletable nodes by issuing a `DeleteNodeRequest`.
   ///
   /// If the node doesn't have this metadata, it is assumed to be deletable.
-  static const String isDeletable = "isDeletable";
+  static const isDeletable = "isDeletable";
 }

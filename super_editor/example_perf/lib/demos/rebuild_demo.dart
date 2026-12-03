@@ -122,7 +122,7 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
   @override
   TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
 
-  int _counter = 0;
+  var _counter = 0;
 
   @override
   Widget build(BuildContext context) {

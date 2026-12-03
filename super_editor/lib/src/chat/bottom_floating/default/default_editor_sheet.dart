@@ -44,7 +44,7 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
 
   final _hasSelection = ValueNotifier(false);
 
-  bool _isUserPressingDown = false;
+  var _isUserPressingDown = false;
 
   @override
   void initState() {

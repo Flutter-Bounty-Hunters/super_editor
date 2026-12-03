@@ -77,8 +77,8 @@ class TableBlockNode extends BlockNode {
       return false;
     }
 
-    for (int row = 0; row < rowCount; row += 1) {
-      for (int col = 0; col < columnCount; col += 1) {
+    for (var row = 0; row < rowCount; row += 1) {
+      for (var col = 0; col < columnCount; col += 1) {
         final myCell = getCell(rowIndex: row, columnIndex: col);
         final otherCell = other.getCell(rowIndex: row, columnIndex: col);
         if (!myCell.hasEquivalentContent(otherCell)) {
@@ -124,14 +124,14 @@ class TableBlockNode extends BlockNode {
     }
 
     final buffer = StringBuffer();
-    for (int i = 0; i < _cells.length; i++) {
+    for (var i = 0; i < _cells.length; i++) {
       final row = _cells[i];
       if (i > 0) {
         // Separate rows with a newline.
         buffer.writeln("");
       }
 
-      for (int j = 0; j < row.length; j++) {
+      for (var j = 0; j < row.length; j++) {
         final cell = row[j];
         if (j > 0) {
           // Separate cells with a tab.

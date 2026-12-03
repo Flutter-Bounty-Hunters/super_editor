@@ -266,7 +266,7 @@ void main() {
       "lays out the content before building the layers during full tree build",
       (tester) async {
         final didContentLayout = ValueNotifier<bool>(false);
-        bool didUnderlayLayout = false;
+        var didUnderlayLayout = false;
 
         await _pumpScaffold(
           tester,

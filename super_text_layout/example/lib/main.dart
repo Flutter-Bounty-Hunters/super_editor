@@ -394,8 +394,8 @@ class _TypingRobotExample extends StatefulWidget {
 class _TypingRobotExampleState extends State<_TypingRobotExample> {
   final _caretLink = LayerLink();
   late TextEditingController _controller;
-  String _plainText = "";
-  TextSpan _richText = const TextSpan(text: "", style: _textStyle);
+  var _plainText = "";
+  var _richText = const TextSpan(text: "", style: _textStyle);
 
   late TypingRobot _robot;
 

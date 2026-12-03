@@ -209,7 +209,7 @@ class DottedUnderlinePainter extends CustomPainter {
       // Draw the dots.
       final delta = Offset(dotDiameter + dotSpace, (underline.end.dy - underline.start.dy) / dotCount);
       Offset offset = underline.start + Offset(dotDiameter / 2, 0) + Offset(0, this.offset);
-      for (int i = 0; i < dotCount; i += 1) {
+      for (var i = 0; i < dotCount; i += 1) {
         canvas.drawCircle(offset, dotDiameter / 2, dotPaint);
         offset = offset + delta;
       }
@@ -291,7 +291,7 @@ class SquiggleUnderlinePainter extends CustomPainter {
     for (final underline in _underlines) {
       // Draw the squiggle.
       Offset offset = underline.start + Offset(delta.dy / 2, 0) + Offset(0, this.offset);
-      int nextDirection = -1;
+      var nextDirection = -1;
       while (offset.dx <= underline.end.dx) {
         // Calculate the endpoint of this jagged squiggle segment.
         final endPoint = offset + Offset(delta.dx, delta.dy * nextDirection);

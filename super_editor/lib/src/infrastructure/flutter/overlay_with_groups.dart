@@ -16,7 +16,7 @@ class GroupedOverlayPortalController extends OverlayPortalController {
   static final _visibleControllers =
       PriorityQueue<GroupedOverlayPortalController>((a, b) => a.displayPriority.compareTo(b.displayPriority));
 
-  static bool _isReworkingOrder = false;
+  static var _isReworkingOrder = false;
 
   static void _show(GroupedOverlayPortalController controller) {
     if (_isReworkingOrder) {

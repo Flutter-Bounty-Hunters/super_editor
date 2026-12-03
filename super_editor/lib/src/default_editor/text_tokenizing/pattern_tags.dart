@@ -152,8 +152,8 @@ class PatternTagIndex with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {
@@ -462,7 +462,7 @@ class PatternTagReaction extends EditReaction {
 
       // Add a new attribution for each individual pattern tag.
       final allTriggers = _tagRule.findAllTriggers(tagContent);
-      for (int i = 0; i < allTriggers.length; i += 1) {
+      for (var i = 0; i < allTriggers.length; i += 1) {
         final tagStart = allTriggers[i].$1;
         final tagEnd = i < allTriggers.length - 1 ? allTriggers[i + 1].$1 - 1 : tagContent.length - 1;
 

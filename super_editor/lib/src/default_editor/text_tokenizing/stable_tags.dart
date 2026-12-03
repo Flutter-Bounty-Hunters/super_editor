@@ -1065,8 +1065,8 @@ class StableTagIndex with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {
@@ -1133,7 +1133,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
     editorStableTagsLog.info("KeepCaretOutOfTagReaction - react()");
 
     SelectionChangeEvent? selectionChangeEvent;
-    bool hasNonSelectionOrComposingRegionChange = false;
+    var hasNonSelectionOrComposingRegionChange = false;
 
     if (changeList.length == 2) {
       // Check if we have any event that isn't a selection or composing region change.

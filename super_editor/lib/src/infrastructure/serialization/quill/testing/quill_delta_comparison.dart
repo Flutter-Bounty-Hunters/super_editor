@@ -48,8 +48,8 @@ class EquivalentQuillDocumentMatcher extends Matcher {
     final actualDocument = target;
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.operations.length != actualDocument.operations.length) {
       messages.add(
@@ -61,7 +61,7 @@ class EquivalentQuillDocumentMatcher extends Matcher {
 
     final maxOpCount = max(_expectedDocument.operations.length, actualDocument.operations.length);
     final opComparisons = List.generate(maxOpCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxOpCount; i += 1) {
+    for (var i = 0; i < maxOpCount; i += 1) {
       if (i < _expectedDocument.operations.length && i < actualDocument.operations.length) {
         opComparisons[i][0] = _expectedDocument.operations[i].describe();
         opComparisons[i][1] = actualDocument.operations[i].describe();

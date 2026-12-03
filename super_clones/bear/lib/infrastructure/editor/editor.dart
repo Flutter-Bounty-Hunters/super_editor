@@ -15,8 +15,8 @@ class _TextEditorState extends State<TextEditor> {
   final _composer = MutableDocumentComposer();
   late final Editor _editor;
 
-  bool _isTopToolbarVisible = true;
-  bool _isFormattingToolbarVisible = false;
+  var _isTopToolbarVisible = true;
+  var _isFormattingToolbarVisible = false;
 
   @override
   void initState() {

@@ -160,7 +160,7 @@ class MessagePageController with ChangeNotifier {
       !isDragging;
 
   bool get isSliding => _isSliding;
-  bool _isSliding = false;
+  var _isSliding = false;
   set isSliding(bool newValue) {
     if (newValue == _isSliding) {
       return;
@@ -358,7 +358,7 @@ class MessagePageElement extends RenderObjectElement {
   }
 
   // Whether this `Element` has been built since the last time `deactivate()` was run.
-  bool _didDeactivateSinceLastBuild = false;
+  var _didDeactivateSinceLastBuild = false;
 
   @override
   void unmount() {
@@ -659,7 +659,7 @@ class RenderMessagePageScaffold extends RenderBox {
   MessagePageDragMode _currentDragMode = MessagePageDragMode.idle;
   double? _currentDesiredGlobalTopY;
   double? _desiredDragHeight;
-  bool _isExpandingOrCollapsing = false;
+  var _isExpandingOrCollapsing = false;
   double _animatedHeight = 300;
   double _animatedVelocity = 0;
 
@@ -912,10 +912,10 @@ class RenderMessagePageScaffold extends RenderBox {
   /// This is set to `true` when `markNeedsLayout` is called and it's
   /// set to `false` after laying out the content.
   bool get bottomSheetNeedsLayout => _bottomSheetNeedsLayout;
-  bool _bottomSheetNeedsLayout = true;
+  var _bottomSheetNeedsLayout = true;
 
   /// Whether we are at the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {

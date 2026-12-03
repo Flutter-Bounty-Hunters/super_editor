@@ -29,7 +29,7 @@ class _AndroidTextEditingFloatingToolbarState extends State<AndroidTextEditingFl
   /// Whether the toolbar is above or below the focal point.
   ///
   /// This is used to determine the position of the back button in the overflow menu.
-  bool _isAbove = true;
+  var _isAbove = true;
 
   @override
   void initState() {

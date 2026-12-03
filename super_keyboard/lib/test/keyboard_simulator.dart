@@ -70,7 +70,7 @@ class SoftwareKeyboardHeightSimulator extends StatefulWidget {
 
 class _SoftwareKeyboardHeightSimulatorState extends State<SoftwareKeyboardHeightSimulator>
     with SingleTickerProviderStateMixin {
-  static int _nextTestKeyboardId = 1;
+  static var _nextTestKeyboardId = 1;
 
   late final String _testKeyboardId;
 

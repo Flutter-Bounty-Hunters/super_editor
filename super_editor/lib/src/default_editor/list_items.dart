@@ -883,11 +883,11 @@ String? _intToRoman(int number) {
   const values = [1000, 500, 100, 50, 10, 5, 1];
   const symbols = ["M", "D", "C", "L", "X", "V", "I"];
 
-  int remainingValueToConvert = number;
+  var remainingValueToConvert = number;
 
   final result = StringBuffer();
 
-  for (int i = 0; i < values.length; i++) {
+  for (var i = 0; i < values.length; i++) {
     final currentSymbol = symbols[i];
     final currentSymbolValue = values[i];
 
@@ -955,7 +955,7 @@ String _intToAlpha(int num) {
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const base = characters.length;
 
-  String result = "";
+  var result = "";
 
   while (num > 0) {
     // Convert to 0-based index.
@@ -1431,7 +1431,7 @@ int computeListItemOrdinalValue(ListItemNode listItem, Document document) {
     return 0;
   }
 
-  int ordinalValue = 1;
+  var ordinalValue = 1;
   DocumentNode? nodeAbove = document.getNodeBeforeById(listItem.id);
   while (nodeAbove != null && nodeAbove is ListItemNode && nodeAbove.indent >= listItem.indent) {
     if (nodeAbove.indent == listItem.indent) {

@@ -29,13 +29,13 @@ class MobileChatDemo extends StatefulWidget {
 }
 
 class _MobileChatDemoState extends State<MobileChatDemo> {
-  final FocusNode _screenFocusNode = FocusNode();
+  final _screenFocusNode = FocusNode();
 
-  final FocusNode _editorFocusNode = FocusNode();
+  final _editorFocusNode = FocusNode();
   late final Editor _editor;
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
-  final SoftwareKeyboardController _softwareKeyboardController = SoftwareKeyboardController();
+  final _softwareKeyboardController = SoftwareKeyboardController();
 
   final _imeConnectionNotifier = ValueNotifier<bool>(false);
 

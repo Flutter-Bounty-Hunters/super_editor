@@ -29,7 +29,7 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
   _TextFieldSizeMode _sizeMode = _TextFieldSizeMode.short;
   late MobileTextFieldDemoConfig _demoConfig;
 
-  bool _showDebugPaint = false;
+  var _showDebugPaint = false;
 
   @override
   void initState() {

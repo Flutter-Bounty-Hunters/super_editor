@@ -161,7 +161,7 @@ class SuperEditorImeInteractor extends StatefulWidget {
 
 @visibleForTesting
 class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> implements ImeInputOwner {
-  static bool _willCheckUniqueInputsNextFrame = false;
+  static var _willCheckUniqueInputsNextFrame = false;
 
   static final _registeredInputsThisFrame = <(SuperImeInputId inputId, StackTrace stacktrace)>[];
 
@@ -848,7 +848,7 @@ void insertNewLine(SuperEditorContext context) {
 }
 
 void deleteWordBackward(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretUpstream(
     expand: true,
@@ -861,7 +861,7 @@ void deleteWordBackward(SuperEditorContext context) {
 }
 
 void deleteWordForward(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretDownstream(
     expand: true,
@@ -874,7 +874,7 @@ void deleteWordForward(SuperEditorContext context) {
 }
 
 void deleteToBeginningOfLine(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretUpstream(
     expand: true,
@@ -887,7 +887,7 @@ void deleteToBeginningOfLine(SuperEditorContext context) {
 }
 
 void deleteToEndOfLine(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretDownstream(
     expand: true,

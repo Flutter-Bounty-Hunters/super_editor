@@ -4,7 +4,7 @@ import "package:super_text_layout/src/infrastructure/blink_controller.dart";
 void main() {
   group("BlinkController", () {
     testWidgets("notifies listeners when it stops blinking", (tester) async {
-      bool hasNotifiedItsListener = false;
+      var hasNotifiedItsListener = false;
 
       final blinkController = BlinkController(tickerProvider: tester);
       blinkController.addListener(() {
@@ -21,7 +21,7 @@ void main() {
       // Configure BlinkController to animate, otherwise it won't blink
       BlinkController.indeterminateAnimationsEnabled = true;
 
-      bool hasNotifiedItsListeners = false;
+      var hasNotifiedItsListeners = false;
 
       final blinkController = BlinkController(tickerProvider: tester);
       blinkController.stopBlinking();
@@ -46,7 +46,7 @@ void main() {
       // duration to switch between visible and invisible
       const flashPeriod = Duration(milliseconds: 500);
 
-      int notificationCount = 0;
+      var notificationCount = 0;
 
       final blinkController = BlinkController(tickerProvider: tester, flashPeriod: flashPeriod);
       blinkController.addListener(() {
@@ -76,7 +76,7 @@ void main() {
       // Configure BlinkController to animate, otherwise it won't blink
       BlinkController.indeterminateAnimationsEnabled = true;
 
-      int notificationCount = 0;
+      var notificationCount = 0;
 
       final blinkController = BlinkController(tickerProvider: tester);
       blinkController.addListener(() {

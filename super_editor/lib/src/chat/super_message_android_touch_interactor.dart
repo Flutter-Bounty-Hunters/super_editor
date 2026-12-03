@@ -278,7 +278,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   bool get _isLongPressInProgress => _longPressStrategy != null;
   AndroidDocumentLongPressSelectionStrategy? _longPressStrategy;
 
-  bool _isCaretDragInProgress = false;
+  var _isCaretDragInProgress = false;
 
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;

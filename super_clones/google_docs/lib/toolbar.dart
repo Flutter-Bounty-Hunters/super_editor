@@ -46,14 +46,14 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// like the color picker.
   static const _tapRegionGroupId = "docs_toolbar";
 
-  final FocusNode _urlFocusNode = FocusNode();
-  final PopoverController _linkPopoverController = PopoverController();
+  final _urlFocusNode = FocusNode();
+  final _linkPopoverController = PopoverController();
   ImeAttributedTextEditingController? _urlController;
 
-  final PopoverController _searchPopoverController = PopoverController();
-  final FocusNode _searchFocusNode = FocusNode();
+  final _searchPopoverController = PopoverController();
+  final _searchFocusNode = FocusNode();
 
-  TextItem _selectedZoom = const TextItem(id: "100", label: "100%");
+  var _selectedZoom = const TextItem(id: "100", label: "100%");
 
   @override
   void initState() {
@@ -1263,7 +1263,7 @@ class _GroupedToolbarItems extends StatefulWidget {
 }
 
 class _GroupedToolbarItemsState extends State<_GroupedToolbarItems> {
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   @override
   void dispose() {
@@ -1435,7 +1435,7 @@ class ToolbarImageButton extends StatefulWidget {
 }
 
 class _ToolbarImageButtonState extends State<ToolbarImageButton> {
-  final WidgetStatesController _statesController = WidgetStatesController();
+  final _statesController = WidgetStatesController();
 
   @override
   void initState() {

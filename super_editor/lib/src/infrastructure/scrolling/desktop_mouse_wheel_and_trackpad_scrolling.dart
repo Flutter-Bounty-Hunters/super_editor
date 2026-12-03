@@ -222,7 +222,7 @@ class _DeferredOwnershipTrackpadAndMouseWheelScrollerState
 /// use [SingleAxisTrackpadAndWheelScroller] or [VerticalTrackpadAndWheelScroller]. Or, build
 /// your own with a [_DeferredOwnershipTrackpadAndMouseWheelScroller].
 class GlobalScrollLock {
-  static final GlobalScrollLock instance = GlobalScrollLock._();
+  static final instance = GlobalScrollLock._();
 
   GlobalScrollLock._();
 

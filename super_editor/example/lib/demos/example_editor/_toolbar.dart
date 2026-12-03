@@ -66,7 +66,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   late final FollowerAligner _toolbarAligner;
   late FollowerBoundary _screenBoundary;
 
-  bool _showUrlField = false;
+  var _showUrlField = false;
   late FocusNode _popoverFocusNode;
   late FocusNode _urlFocusNode;
   ImeAttributedTextEditingController? _urlController;

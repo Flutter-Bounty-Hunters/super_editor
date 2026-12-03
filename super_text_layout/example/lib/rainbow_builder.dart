@@ -20,7 +20,7 @@ class _RainbowBuilderState extends State<RainbowBuilder> with SingleTickerProvid
 
   late final Ticker _ticker;
   Duration _lastFrameTime = Duration.zero;
-  HSVColor _color = const HSVColor.fromAHSV(1.0, 0, 1.0, 1.0);
+  var _color = const HSVColor.fromAHSV(1.0, 0, 1.0, 1.0);
 
   @override
   void initState() {

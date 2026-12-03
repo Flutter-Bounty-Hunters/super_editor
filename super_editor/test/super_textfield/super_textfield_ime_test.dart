@@ -77,7 +77,7 @@ void main() {
 
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
           int? composingBase;
           int? composingExtent;
 
@@ -115,7 +115,7 @@ void main() {
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform.
           tester
@@ -152,7 +152,7 @@ void main() {
 
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform.
           tester
@@ -193,7 +193,7 @@ void main() {
           // Select the word REPLACE.
           await tester.doubleTapAtSuperTextField(3);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform to check if we sent the value
           // back to the IME.
@@ -769,7 +769,7 @@ void main() {
 
   testWidgetsOnAllPlatforms("doesn't re-attach to IME if the configuration doesn't change", (tester) async {
     // Keeps track of how many times TextInput.setClient was called.
-    int imeConnectionCount = 0;
+    var imeConnectionCount = 0;
 
     // Explicitly avoid using const to ensure that we have two
     // TextInputConfiguration instances with the same values.

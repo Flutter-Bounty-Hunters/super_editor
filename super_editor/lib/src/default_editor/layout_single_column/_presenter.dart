@@ -66,7 +66,7 @@ class SingleColumnLayoutPresenter {
   final List<ComponentBuilder> _componentBuilders;
   final List<SingleColumnLayoutStylePhase> _pipeline;
   final List<SingleColumnLayoutViewModel?> _phaseViewModels = [];
-  int _earliestDirtyPhase = 0;
+  var _earliestDirtyPhase = 0;
 
   bool get isDirty => _earliestDirtyPhase < _pipeline.length;
 
@@ -99,7 +99,7 @@ class SingleColumnLayoutPresenter {
 
   void _assemblePipeline() {
     // Add all the phases that were provided by the client.
-    for (int i = 0; i < _pipeline.length; i += 1) {
+    for (var i = 0; i < _pipeline.length; i += 1) {
       // Create an empty placeholder for cached view models for this phase.
       _phaseViewModels.add(null);
 
@@ -222,7 +222,7 @@ class SingleColumnLayoutPresenter {
     final changeMap = <String, int>{};
 
     // Catalog the components in the previous view model.
-    for (int i = 0; i < oldViewModel.componentViewModels.length; i += 1) {
+    for (var i = 0; i < oldViewModel.componentViewModels.length; i += 1) {
       final oldComponent = oldViewModel.componentViewModels[i];
       final nodeId = oldComponent.nodeId;
 
@@ -233,7 +233,7 @@ class SingleColumnLayoutPresenter {
     }
 
     // Accumulate all changes that we can find between the old view model and the new one.
-    for (int i = 0; i < newViewModel.componentViewModels.length; i += 1) {
+    for (var i = 0; i < newViewModel.componentViewModels.length; i += 1) {
       final newComponent = newViewModel.componentViewModels[i];
       final nodeId = newComponent.nodeId;
 

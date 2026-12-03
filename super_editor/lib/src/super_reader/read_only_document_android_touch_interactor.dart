@@ -938,8 +938,8 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
     final baseHandleRect = _docLayout.getRectForPosition(selection.base)!;
     final extentHandleRect = _docLayout.getRectForPosition(selection.extent)!;
     final affinity = widget.readerContext.document.getAffinityBetween(base: selection.base, extent: selection.extent);
-    late Rect upstreamHandleRect = affinity == TextAffinity.downstream ? baseHandleRect : extentHandleRect;
-    late Rect downstreamHandleRect = affinity == TextAffinity.downstream ? extentHandleRect : baseHandleRect;
+    late var upstreamHandleRect = affinity == TextAffinity.downstream ? baseHandleRect : extentHandleRect;
+    late var downstreamHandleRect = affinity == TextAffinity.downstream ? extentHandleRect : baseHandleRect;
 
     _editingController
       ..removeCaret()
@@ -1182,8 +1182,8 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   final _upstreamHandleKey = GlobalKey();
   final _downstreamHandleKey = GlobalKey();
 
-  bool _isDraggingExpandedHandle = false;
-  bool _isDraggingHandle = false;
+  var _isDraggingExpandedHandle = false;
+  var _isDraggingHandle = false;
   Offset? _localDragOffset;
 
   late BlinkController _caretBlinkController;

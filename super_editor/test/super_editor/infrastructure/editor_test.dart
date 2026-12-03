@@ -55,8 +55,8 @@ void main() {
             ),
           ),
         );
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -180,7 +180,7 @@ void main() {
       });
 
       test("runs reactions after a command", () {
-        int reactionCount = 0;
+        var reactionCount = 0;
 
         final document = MutableDocument.empty("1");
 
@@ -406,7 +406,7 @@ void main() {
           ),
         );
 
-        int reactionRunCount = 0;
+        var reactionRunCount = 0;
 
         final editor = Editor(
           editables: {
@@ -564,8 +564,8 @@ void main() {
             ),
           ),
         );
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         final document = editorPieces.document;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
@@ -609,8 +609,8 @@ void main() {
           ),
         );
 
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -655,8 +655,8 @@ void main() {
           ),
         );
 
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -803,7 +803,7 @@ class _ExpandingCommand extends EditCommand {
     );
 
     if (request.levelsOfGeneration > 0) {
-      for (int i = 0; i < request.newCommandCount; i += 1) {
+      for (var i = 0; i < request.newCommandCount; i += 1) {
         executor.executeCommand(
           _ExpandingCommand(
             _ExpandingCommandRequest(

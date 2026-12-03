@@ -77,7 +77,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
   final GlobalKey _scrollableKey = GlobalKey();
 
   @visibleForTesting
-  final ScrollController scrollController = ScrollController();
+  final scrollController = ScrollController();
 
   /// Holds keys to each item on the list.
   ///
@@ -226,7 +226,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
   Widget build(BuildContext context) {
     _itemKeys.clear();
 
-    for (int i = 0; i < widget.items.length; i++) {
+    for (var i = 0; i < widget.items.length; i++) {
       _itemKeys.add(GlobalKey());
     }
     return Focus(

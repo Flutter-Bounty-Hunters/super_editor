@@ -23,8 +23,8 @@ class TextFieldDemoRobot {
   final GlobalKey<SuperDesktopTextFieldState>? textKey;
 
   final List<RobotCommand> _commands = [];
-  bool _executionDesired = false;
-  bool _isExecuting = false;
+  var _executionDesired = false;
+  var _isExecuting = false;
   RobotCommand? _activeCommand;
 
   Future<void> typeText(AttributedText text) async {
@@ -120,7 +120,7 @@ class TypeTextCommand implements RobotCommand {
 
   final TickerProvider tickerProvider;
   final AttributedText textToType;
-  bool isCancelled = false;
+  var isCancelled = false;
   Completer? _characterCompleter;
   late Duration _characterDelay;
   Ticker? _characterDelayTicker;
@@ -139,7 +139,7 @@ class TypeTextCommand implements RobotCommand {
     focusNode!.requestFocus();
 
     final plainText = textToType.toPlainText();
-    for (int i = 0; i < plainText.length; ++i) {
+    for (var i = 0; i < plainText.length; ++i) {
       _typeCharacter(textController, i, plainText[i]);
 
       await _waitForCharacterDelay();
@@ -204,7 +204,7 @@ class DeleteCharactersCommand implements RobotCommand {
   final TickerProvider tickerProvider;
   final int characterCount;
   final TextAffinity direction;
-  bool isCancelled = false;
+  var isCancelled = false;
   Completer? _deleteCompleter;
   late Duration _deleteDelay;
   Ticker? _deleteDelayTicker;

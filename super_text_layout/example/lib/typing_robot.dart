@@ -19,7 +19,7 @@ class TypingRobot {
   final _actionQueue = <RobotAction>[];
   final TextEditingController _controller;
   final Random _random;
-  bool _isDisposed = false;
+  var _isDisposed = false;
 
   void placeCaret(TextPosition position) {
     _ensureNotDisposed();
@@ -66,7 +66,7 @@ class TypingRobot {
   }) {
     _ensureNotDisposed();
 
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -87,7 +87,7 @@ class TypingRobot {
   }) {
     _ensureNotDisposed();
 
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {

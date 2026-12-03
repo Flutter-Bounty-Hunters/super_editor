@@ -160,7 +160,7 @@ void printLog(logging.LogRecord record) {
 
 // TODO: get rid of this custom Logger when all references are replaced with logging package
 class Logger {
-  static bool _printLogs = false;
+  static var _printLogs = false;
   static void setLoggingMode(bool enabled) {
     _printLogs = enabled;
   }

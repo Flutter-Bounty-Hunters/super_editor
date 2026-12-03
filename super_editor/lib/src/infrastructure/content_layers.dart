@@ -107,9 +107,9 @@ class ContentLayersElement extends RenderObjectElement {
 
   ContentLayersElement(ContentLayers widget) : super(widget);
 
-  List<Element> _underlays = <Element>[];
+  var _underlays = <Element>[];
   Element? _content;
-  List<Element> _overlays = <Element>[];
+  var _overlays = <Element>[];
 
   // We need to track the children for which framework has called `forgetChild`,
   // these need to be excluded from the `visitChildren` method until next `update()`.
@@ -213,7 +213,7 @@ class ContentLayersElement extends RenderObjectElement {
 
   bool _isAnyLayerDirty() {
     contentLayersLog.finer("Checking if any layer is dirty");
-    bool hasDirtyElements = false;
+    var hasDirtyElements = false;
 
     contentLayersLog.finer("Checking underlays");
     for (final underlay in _underlays) {
@@ -230,7 +230,7 @@ class ContentLayersElement extends RenderObjectElement {
     return hasDirtyElements;
   }
 
-  static bool _isDirty = false;
+  static var _isDirty = false;
 
   bool _isSubtreeDirty(Element element) {
     _isDirty = false;
@@ -274,8 +274,8 @@ class ContentLayersElement extends RenderObjectElement {
   /// Builds the underlays and overlays.
   void buildLayers() {
     contentLayersLog.finer("ContentLayersElement - (re)building layers");
-    final List<Element> underlays = List<Element>.filled(widget.underlays.length, _NullElement.instance);
-    for (int i = 0; i < underlays.length; i += 1) {
+    final underlays = List<Element>.filled(widget.underlays.length, _NullElement.instance);
+    for (var i = 0; i < underlays.length; i += 1) {
       late final Element child;
       if (i > _underlays.length - 1) {
         child = inflateWidget(widget.underlays[i](this), UnderlaySlot(i));
@@ -291,8 +291,8 @@ class ContentLayersElement extends RenderObjectElement {
     }
     _underlays = underlays;
 
-    final List<Element> overlays = List<Element>.filled(widget.overlays.length, _NullElement.instance);
-    for (int i = 0; i < overlays.length; i += 1) {
+    final overlays = List<Element>.filled(widget.overlays.length, _NullElement.instance);
+    for (var i = 0; i < overlays.length; i += 1) {
       late final Element child;
       if (i > _overlays.length - 1) {
         child = inflateWidget(widget.overlays[i](this), OverlaySlot(i));
@@ -520,7 +520,7 @@ class _IndexedSlot {
 class _NullElement extends Element {
   _NullElement() : super(const _NullWidget());
 
-  static _NullElement instance = _NullElement();
+  static var instance = _NullElement();
 
   @override
   bool get debugDoingBuild => throw UnimplementedError();
@@ -634,7 +634,7 @@ abstract class ContentLayerStatefulWidget<LayoutDataType> extends StatefulWidget
 class ContentLayerStatefulElement extends StatefulElement {
   ContentLayerStatefulElement(super.widget);
 
-  bool _isActive = false;
+  var _isActive = false;
 
   @override
   void activate() {

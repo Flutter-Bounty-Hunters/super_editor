@@ -205,7 +205,7 @@ class _UserSelectionPopoverState extends State<UserSelectionPopover> {
   ];
   final _matchingUsers = <String>[];
 
-  bool _isLoadingMatches = false;
+  var _isLoadingMatches = false;
 
   @override
   void initState() {

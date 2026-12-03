@@ -64,7 +64,7 @@ class AttributedSpans {
     required int end,
   }) {
     final attributionsToFind = Set.from(attributions);
-    for (int i = start; i <= end; ++i) {
+    for (var i = start; i <= end; ++i) {
       final foundAttributions = <Attribution>{};
       for (final attribution in attributionsToFind) {
         if (hasAttributionAt(i, attribution: attribution)) {
@@ -372,7 +372,7 @@ class AttributedSpans {
           int? conflictStart;
           int? conflictEnd;
 
-          for (int i = start; i <= end; ++i) {
+          for (var i = start; i <= end; ++i) {
             if (hasAttributionAt(i, attribution: matchingAttribution)) {
               conflictStart ??= i;
               conflictEnd = i;

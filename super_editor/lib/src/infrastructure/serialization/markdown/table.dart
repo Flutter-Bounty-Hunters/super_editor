@@ -73,7 +73,7 @@ extension ElementTableExtension on md.Element {
         }
 
         final row = <TextNode>[];
-        for (int i = 0; i < rowElement.children!.length; i++) {
+        for (var i = 0; i < rowElement.children!.length; i++) {
           final cellElement = rowElement.children![i];
           if (cellElement is! md.Element || cellElement.tag != "td") {
             throw Exception("Table body cells must be <td> elements");

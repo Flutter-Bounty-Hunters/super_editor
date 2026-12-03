@@ -172,7 +172,7 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
   final _textKey = GlobalKey<ProseTextState>();
   final _textScrollKey = GlobalKey<SuperTextFieldScrollviewState>();
   late FocusNode _focusNode;
-  bool _hasFocus = false; // cache whether we have focus so we know when it changes
+  var _hasFocus = false; // cache whether we have focus so we know when it changes
 
   late SuperTextFieldContext _textFieldContext;
   late ImeAttributedTextEditingController _controller;
@@ -1384,7 +1384,7 @@ class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboar
     }
 
     TextFieldKeyboardHandlerResult result = TextFieldKeyboardHandlerResult.notHandled;
-    int index = 0;
+    var index = 0;
     while (result == TextFieldKeyboardHandlerResult.notHandled && index < widget.keyboardActions.length) {
       result = widget.keyboardActions[index](
         textFieldContext: widget.textFieldContext,
@@ -1808,8 +1808,8 @@ class SuperTextFieldScrollview extends StatefulWidget {
 }
 
 class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with SingleTickerProviderStateMixin {
-  bool _scrollToStartOnTick = false;
-  bool _scrollToEndOnTick = false;
+  var _scrollToStartOnTick = false;
+  var _scrollToEndOnTick = false;
   double _scrollAmountPerFrame = 0;
   late Ticker _ticker;
 
@@ -2321,7 +2321,7 @@ class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    bool moveLeft = false;
+    var moveLeft = false;
     if (!HardwareKeyboard.instance.isControlPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }

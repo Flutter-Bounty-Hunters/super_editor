@@ -62,7 +62,7 @@ class DrawerLayout extends StatefulWidget {
 }
 
 class _DrawerLayoutState extends State<DrawerLayout> {
-  bool _open = false;
+  var _open = false;
 
   void _toggle() {
     setState(() {

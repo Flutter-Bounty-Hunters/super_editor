@@ -39,10 +39,10 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   bool get contentNeedsLayout => _contentNeedsLayout;
-  bool _contentNeedsLayout = true;
+  var _contentNeedsLayout = true;
 
   /// Whether we are at the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {
@@ -90,10 +90,10 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
       childDiagnostics.add(_content!.toDiagnosticsNode(name: "content"));
     }
 
-    for (int i = 0; i < _underlays.length; i += 1) {
+    for (var i = 0; i < _underlays.length; i += 1) {
       childDiagnostics.add(_underlays[i].toDiagnosticsNode(name: "underlay-$i"));
     }
-    for (int i = 0; i < _overlays.length; i += 1) {
+    for (var i = 0; i < _overlays.length; i += 1) {
       childDiagnostics.add(_overlays[i].toDiagnosticsNode(name: "overlay-#$i"));
     }
 
@@ -254,7 +254,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     }
 
     // Run hit tests in reverse-paint order.
-    bool didHit = false;
+    var didHit = false;
 
     final boxResult = BoxHitTestResult.wrap(result);
 

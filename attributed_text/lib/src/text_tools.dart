@@ -24,7 +24,7 @@ int getCharacterEndBounds(String text, int startingCodePointIndex) {
     return text.length;
   }
 
-  final CharacterRange range = CharacterRange.at(text, 0, startingCodePointIndex);
+  final range = CharacterRange.at(text, 0, startingCodePointIndex);
   // If index is not on a character boundary, return the next character
   // boundary.
   if (range.current.length != startingCodePointIndex) {
@@ -59,7 +59,7 @@ int getCharacterStartBounds(String text, int endingCodePointIndex) {
     return 0;
   }
 
-  final CharacterRange range = CharacterRange.at(text, 0, endingCodePointIndex);
+  final range = CharacterRange.at(text, 0, endingCodePointIndex);
   // If index is not on a character boundary, return the previous character
   // boundary.
   if (range.current.length != endingCodePointIndex) {

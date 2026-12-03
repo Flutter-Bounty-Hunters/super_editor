@@ -131,7 +131,7 @@ class AndroidDocumentLongPressSelectionStrategy {
   int? _longPressMostRecentDownstreamWordBoundary;
 
   /// Whether the user is currently selecting by character, or by word.
-  bool _isSelectingByCharacter = false;
+  var _isSelectingByCharacter = false;
 
   /// The [DocumentPosition] that the user most recently touched with the
   /// long-press finger.
@@ -437,7 +437,7 @@ class AndroidDocumentLongPressSelectionStrategy {
           nodeId: _longPressMostRecentBoundaryNodeId!,
           nodePosition: TextNodePosition(offset: _longPressMostRecentUpstreamWordBoundary!),
         );
-        final DocumentPosition boundary = longPressMostRecentUpstreamWordBoundaryPosition;
+        final boundary = longPressMostRecentUpstreamWordBoundaryPosition;
 
         final boundaryOffsetInDocument = _docLayout.getRectForPosition(boundary)!.center;
         _longPressCharacterSelectionXOffset = boundaryOffsetInDocument.dx - fingerDocumentOffset.dx;
@@ -621,7 +621,7 @@ class AndroidDocumentLongPressSelectionStrategy {
           nodeId: _longPressMostRecentBoundaryNodeId!,
           nodePosition: TextNodePosition(offset: _longPressMostRecentDownstreamWordBoundary!),
         );
-        final DocumentPosition boundary = longPressMostRecentDownstreamWordBoundaryPosition;
+        final boundary = longPressMostRecentDownstreamWordBoundaryPosition;
 
         final boundaryOffsetInDocument = _docLayout.getRectForPosition(boundary)!.center;
         _longPressCharacterSelectionXOffset = boundaryOffsetInDocument.dx - fingerDocumentOffset.dx;

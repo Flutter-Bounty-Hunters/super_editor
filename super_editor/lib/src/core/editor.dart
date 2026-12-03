@@ -26,7 +26,7 @@ import "package:uuid/uuid.dart";
 ///  - [EditReaction] - (optionally) requests more changes after some original change.
 ///  - [EditListener] - is notified of all changes made by an [Editor].
 class Editor implements RequestDispatcher {
-  static const Uuid _uuid = Uuid();
+  static const _uuid = Uuid();
 
   /// Service locator key to obtain a [Document] from [find], if a [Document]
   /// is available in the [EditContext].
@@ -146,14 +146,14 @@ class Editor implements RequestDispatcher {
   List<EditEvent>? _activeChangeList;
 
   /// Tracks the number of request executions that are in the process of running.
-  int _activeCommandCount = 0;
+  var _activeCommandCount = 0;
 
-  bool _isInTransaction = false;
-  bool _isImplicitTransaction = false;
+  var _isInTransaction = false;
+  var _isImplicitTransaction = false;
   CommandTransaction? _transaction;
 
   /// Whether the editor is currently running reactions for the current transaction.
-  bool _isReacting = false;
+  var _isReacting = false;
 
   /// Starts a transaction that runs across multiple calls to [execute], until [endTransaction]
   /// is called.
@@ -1120,7 +1120,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }
 
   late final List<DocumentNode> _latestNodesSnapshot;
-  bool _didReset = false;
+  var _didReset = false;
 
   final List<DocumentNode> _nodes;
 
@@ -1277,7 +1277,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
 
   /// Deletes the given [node] from the [Document].
   bool deleteNode(String nodeId) {
-    bool isRemoved = false;
+    var isRemoved = false;
 
     final index = getNodeIndexById(nodeId);
     if (index < 0) {
@@ -1423,7 +1423,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   void _refreshNodeIdCaches() {
     _nodeIndicesById.clear();
     _nodesById.clear();
-    for (int i = 0; i < _nodes.length; i++) {
+    for (var i = 0; i < _nodes.length; i++) {
       final node = _nodes[i];
       _nodeIndicesById[node.id] = i;
       _nodesById[node.id] = node;

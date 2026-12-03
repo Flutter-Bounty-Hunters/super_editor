@@ -174,7 +174,7 @@ class SuperEditorIosControlsController {
   /// Reports the [HandleType] of the handle being dragged by the user.
   ///
   /// If no drag handle is being dragged, this value is `null`.
-  final ValueNotifier<HandleType?> handleBeingDragged = ValueNotifier<HandleType?>(null);
+  final handleBeingDragged = ValueNotifier<HandleType?>(null);
 
   /// Controls the iOS floating cursor.
   late final FloatingCursorController floatingCursorController;
@@ -360,7 +360,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
   /// Whether the user is holding a long-press, which places the caret under
   /// their finger and magnifies it, as iOS does in editable text.
-  bool _isLongPressInProgress = false;
+  var _isLongPressInProgress = false;
 
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;
@@ -1646,7 +1646,7 @@ class SuperEditorIosToolbarOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolbarOverlayManager> {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperEditorIosControlsController? _controlsController;
 
   @override
@@ -1712,7 +1712,7 @@ class SuperEditorIosMagnifierOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
+  final _overlayPortalController = OverlayPortalController();
   SuperEditorIosControlsController? _controlsController;
 
   @visibleForTesting

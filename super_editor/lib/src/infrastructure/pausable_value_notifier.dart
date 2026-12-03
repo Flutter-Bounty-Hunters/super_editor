@@ -23,7 +23,7 @@ import "package:flutter/foundation.dart";
 class PausableValueNotifier<T> extends ValueNotifier<T> {
   PausableValueNotifier(T value) : super(value);
 
-  bool _isPaused = false;
+  var _isPaused = false;
 
   late T _currentValueDuringPause;
 

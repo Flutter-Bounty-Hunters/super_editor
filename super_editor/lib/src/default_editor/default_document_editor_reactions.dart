@@ -654,10 +654,10 @@ class LinkifyReaction extends EditReaction {
     final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
     final selection = composer.selection;
 
-    bool didInsertSpace = false;
+    var didInsertSpace = false;
 
     TextInsertionEvent? linkifyCandidate;
-    for (int i = 0; i < edits.length; i++) {
+    for (var i = 0; i < edits.length; i++) {
       final edit = edits[i];
       if (edit is DocumentEdit) {
         final change = edit.change;

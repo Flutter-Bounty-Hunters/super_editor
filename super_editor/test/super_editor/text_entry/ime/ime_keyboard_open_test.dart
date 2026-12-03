@@ -19,7 +19,7 @@ void main() {
       // Hide the software keyboard using the system button.
       tester.testTextInput.hide();
 
-      bool wasKeyboardShown = false;
+      var wasKeyboardShown = false;
 
       // Intercept the messages sent to the platform to check if
       // we showed the software keyboard.
@@ -54,7 +54,7 @@ void main() {
       // Hide the software keyboard using the system button.
       tester.testTextInput.hide();
 
-      bool wasKeyboardShown = false;
+      var wasKeyboardShown = false;
 
       // Intercept the messages sent to the platform to check if
       // we showed the software keyboard.

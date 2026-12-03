@@ -145,7 +145,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.tapDownInParagraph("1", 200);
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -170,7 +170,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.tapDownInParagraph("1", 200);
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -290,7 +290,7 @@ void main() {
 
       // Press and drag upstream handle
       final gesture = await tester.pressDownOnUpstreamMobileHandle();
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(-24, 0));
         await tester.pump();
       }
@@ -368,7 +368,7 @@ void main() {
       // Press and drag the caret to "con|sectetur" because dragging is the only way
       // we can place the caret at the middle of a word when caret snapping is enabled.
       final gesture = await tester.tapDownInParagraph("1", 39);
-      for (int i = 0; i < 7; i += 1) {
+      for (var i = 0; i < 7; i += 1) {
         await gesture.moveBy(const Offset(-19, 0));
         await tester.pump();
       }

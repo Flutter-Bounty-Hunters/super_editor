@@ -2,7 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 TextStyle demoTextStyleBuilder(Set<Attribution> attributions) {
-  TextStyle textStyle = const TextStyle(
+  var textStyle = const TextStyle(
     color: Colors.black,
     fontSize: 14,
   );

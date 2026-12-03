@@ -29,7 +29,7 @@ class _MyAppState extends State<MyApp> {
   CheckGrammarResult? _grammarAnalysis;
   int? _wordCount;
   int? _documentTag;
-  Map<String, String> _userReplacementsDictionary = <String, String>{};
+  var _userReplacementsDictionary = <String, String>{};
   List<String> _completionsForLastWord = [];
   Timer? _searchTimer;
 

@@ -69,7 +69,7 @@ extension HtmlSerialization on Document {
         nodeSelection = null;
       }
 
-      bool didSerializeNode = false;
+      var didSerializeNode = false;
       for (final serializer in nodeSerializers) {
         final html = serializer(this, node, nodeSelection, inlineSerializers);
         if (html != null) {

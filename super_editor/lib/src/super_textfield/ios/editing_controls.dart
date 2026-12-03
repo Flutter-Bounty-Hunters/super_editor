@@ -105,8 +105,8 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   final _upstreamHandleKey = GlobalKey();
   final _downstreamHandleKey = GlobalKey();
 
-  bool _isDraggingBase = false;
-  bool _isDraggingExtent = false;
+  var _isDraggingBase = false;
+  var _isDraggingExtent = false;
   Offset? _globalDragOffset;
   Offset? _localDragOffset;
   @override
@@ -327,7 +327,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     } else {
       final selectionBoxes = _textLayout.getBoxesForSelection(widget.editingController.textController.selection);
       Rect selectionBounds = selectionBoxes.first.toRect();
-      for (int i = 1; i < selectionBoxes.length; ++i) {
+      for (var i = 1; i < selectionBoxes.length; ++i) {
         selectionBounds = selectionBounds.expandToInclude(selectionBoxes[i].toRect());
       }
       final selectionTopInText = selectionBounds.topCenter;
@@ -648,7 +648,7 @@ class IOSEditingOverlayController with ChangeNotifier {
   final LeaderLink _magnifierFocalPoint;
 
   bool get isMagnifierVisible => overlayController.shouldDisplayMagnifier;
-  final ValueNotifier<bool> _shouldShowMagnifier = ValueNotifier<bool>(false);
+  final _shouldShowMagnifier = ValueNotifier<bool>(false);
   ValueListenable<bool> get shouldShowMagnifier => _shouldShowMagnifier;
 
   void showMagnifier(Offset globalOffset) {
@@ -659,7 +659,7 @@ class IOSEditingOverlayController with ChangeNotifier {
     overlayController.hideMagnifier();
   }
 
-  bool _areSelectionHandlesVisible = false;
+  var _areSelectionHandlesVisible = false;
   bool get areSelectionHandlesVisible => _areSelectionHandlesVisible;
 
   void showSelectionHandles() {

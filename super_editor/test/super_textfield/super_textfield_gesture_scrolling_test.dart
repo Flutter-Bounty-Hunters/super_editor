@@ -221,7 +221,7 @@ void main() {
       await scrollGesture.up();
 
       // Pump a few frames of momentum.
-      for (int i = 0; i < 25; i += 1) {
+      for (var i = 0; i < 25; i += 1) {
         await tester.pump(const Duration(milliseconds: 16));
       }
       final scrollOffsetInMiddleOfMomentum = SuperTextFieldInspector.findScrollOffset();

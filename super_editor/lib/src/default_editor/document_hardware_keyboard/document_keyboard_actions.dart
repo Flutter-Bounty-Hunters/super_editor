@@ -521,7 +521,7 @@ ExecutionInstruction moveUpAndDownWithArrowKeys({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.arrowUp) {
     if (CurrentPlatform.isApple && HardwareKeyboard.instance.isAltPressed) {
       didMove = editContext.commonOps.moveCaretUpstream(
@@ -579,7 +579,7 @@ ExecutionInstruction moveLeftAndRightWithArrowKeys({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   MovementModifier? movementModifier;
   if ((defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux) &&
       HardwareKeyboard.instance.isControlPressed) {
@@ -745,7 +745,7 @@ ExecutionInstruction moveToLineStartOrEndWithCtrlAOrE({
   if (!HardwareKeyboard.instance.isControlPressed) {
     return ExecutionInstruction.continueExecution;
   }
-  bool didMove = false;
+  var didMove = false;
 
   if (keyEvent.logicalKey == LogicalKeyboardKey.keyA) {
     didMove = editContext.commonOps.moveCaretUpstream(
@@ -776,7 +776,7 @@ ExecutionInstruction moveToLineStartWithHome({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.home) {
     didMove = editContext.commonOps.moveCaretUpstream(
       expand: HardwareKeyboard.instance.isShiftPressed,
@@ -799,7 +799,7 @@ ExecutionInstruction moveToLineEndWithEnd({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.end) {
     didMove = editContext.commonOps.moveCaretDownstream(
       expand: HardwareKeyboard.instance.isShiftPressed,
@@ -828,7 +828,7 @@ ExecutionInstruction deleteToStartOfLineWithCmdBackspaceOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -861,7 +861,7 @@ ExecutionInstruction deleteToEndOfLineWithCmdDeleteOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,
@@ -894,7 +894,7 @@ ExecutionInstruction deleteWordUpstreamWithAltBackspaceOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -927,7 +927,7 @@ ExecutionInstruction deleteWordUpstreamWithControlBackspaceOnWindowsAndLinux({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -960,7 +960,7 @@ ExecutionInstruction deleteWordDownstreamWithAltDeleteOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,
@@ -993,7 +993,7 @@ ExecutionInstruction deleteWordDownstreamWithControlDeleteOnWindowsAndLinux({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,

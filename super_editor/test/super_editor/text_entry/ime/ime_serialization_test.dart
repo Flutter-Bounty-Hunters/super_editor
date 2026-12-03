@@ -121,9 +121,9 @@ void main() {
       // Place caret at Lorem| ipsum.
       await tester.placeCaretInParagraph("1", 5);
 
-      int selectionBase = -1;
-      int selectionExtent = -1;
-      String selectionAffinity = "";
+      var selectionBase = -1;
+      var selectionExtent = -1;
+      var selectionAffinity = "";
 
       // Intercept messages sent to the platform.
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
@@ -395,7 +395,7 @@ class TextEditingValueMatcher extends Matcher {
     final int baseOffset = max(0, min(selection.baseOffset, text.length));
     final int extentOffset = max(0, min(selection.extentOffset, text.length));
 
-    final StringBuffer buffer = StringBuffer();
+    final buffer = StringBuffer();
     buffer.write('"');
 
     if (selection.isCollapsed) {

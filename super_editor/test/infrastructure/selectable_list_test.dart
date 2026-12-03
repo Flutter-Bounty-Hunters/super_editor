@@ -101,7 +101,7 @@ void main() {
 
     testWidgetsOnAllPlatforms("calls onCancel on ESC", (tester) async {
       String? selectedValue;
-      bool isCanceled = false;
+      var isCanceled = false;
 
       await _pumpItemSelectionListTestApp(
         tester,

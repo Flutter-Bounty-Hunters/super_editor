@@ -49,7 +49,7 @@ class SuperMessageKeyboardInteractor extends StatelessWidget {
   KeyEventResult _onKeyEventPressed(FocusNode node, KeyEvent keyEvent) {
     readerKeyLog.info("Handling key press: $keyEvent");
     ExecutionInstruction instruction = ExecutionInstruction.continueExecution;
-    int index = 0;
+    var index = 0;
     while (instruction == ExecutionInstruction.continueExecution && index < keyboardActions.length) {
       instruction = keyboardActions[index](
         documentContext: messageContext,

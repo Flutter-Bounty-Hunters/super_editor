@@ -22,7 +22,7 @@ class ExpectedSpans {
     // list of character collections representing the
     // set of attributions at a given index.
     _combinedSpans = List.filled(templateLength, "");
-    for (int i = 0; i < templateLength; ++i) {
+    for (var i = 0; i < templateLength; ++i) {
       for (final template in spanTemplates) {
         if (_combinedSpans[i].isEmpty) {
           _combinedSpans[i] = template[i];
@@ -38,8 +38,8 @@ class ExpectedSpans {
   List<String> _combinedSpans;
 
   void expectSpans(AttributedSpans spans) {
-    for (int characterIndex = 0; characterIndex < _combinedSpans.length; ++characterIndex) {
-      for (int attributionIndex = 0; attributionIndex < _combinedSpans[characterIndex].length; ++attributionIndex) {
+    for (var characterIndex = 0; characterIndex < _combinedSpans.length; ++characterIndex) {
+      for (var attributionIndex = 0; attributionIndex < _combinedSpans[characterIndex].length; ++attributionIndex) {
         // The attribution name is just a letter, like 'b', 'i', or 's'.
         final attributionName = _combinedSpans[characterIndex][attributionIndex];
         if (attributionName == "_") {

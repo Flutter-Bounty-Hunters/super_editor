@@ -25,7 +25,7 @@ class _MobileEditingAndroidDemoState extends State<MobileEditingAndroidDemo> {
   late MagnifierAndToolbarController _overlayController;
 
   FocusNode? _editorFocusNode;
-  SuperEditorImeConfiguration _imeConfiguration = const SuperEditorImeConfiguration();
+  var _imeConfiguration = const SuperEditorImeConfiguration();
 
   @override
   void initState() {

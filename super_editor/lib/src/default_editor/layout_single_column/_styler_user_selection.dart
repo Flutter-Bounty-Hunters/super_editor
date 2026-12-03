@@ -54,7 +54,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
     markDirty();
   }
 
-  bool _shouldDocumentShowCaret = false;
+  var _shouldDocumentShowCaret = false;
   set shouldDocumentShowCaret(bool newValue) {
     if (newValue == _shouldDocumentShowCaret) {
       return;

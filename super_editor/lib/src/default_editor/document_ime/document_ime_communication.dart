@@ -86,10 +86,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
   /// Whether the floating cursor is being displayed.
   ///
   /// This value is updated on [updateFloatingCursor].
-  bool _isFloatingCursorVisible = false;
+  var _isFloatingCursorVisible = false;
 
   /// Whether or not a `TextInputAction.newline` was performed on the current frame.
-  bool _hasPerformedNewLineActionThisFrame = false;
+  var _hasPerformedNewLineActionThisFrame = false;
 
   void _onContentChange() {
     if (!attached) {
@@ -184,10 +184,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
   @override
   TextEditingValue get currentTextEditingValue => _currentTextEditingValue;
 
-  TextEditingValue _currentTextEditingValue = const TextEditingValue();
+  var _currentTextEditingValue = const TextEditingValue();
 
   // What the platform IME *thinks* the current value is.
-  TextEditingValue _platformTextEditingValue = const TextEditingValue();
+  var _platformTextEditingValue = const TextEditingValue();
 
   void _updatePlatformImeValueWithDeltas(List<TextEditingDelta> textEditingDeltas) {
     // Apply the deltas to the previous platform-side IME value, to find out
@@ -197,7 +197,7 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     }
   }
 
-  bool _isApplyingDeltas = false;
+  var _isApplyingDeltas = false;
 
   @override
   void updateEditingValue(TextEditingValue value) {
@@ -253,7 +253,7 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     _sendDocumentToIme();
   }
 
-  bool _isSendingToIme = false;
+  var _isSendingToIme = false;
 
   void _sendDocumentToIme() {
     if (_isApplyingDeltas) {

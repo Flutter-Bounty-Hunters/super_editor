@@ -575,7 +575,7 @@ a scrollbar
 
       // mobile only because precise input (mouse) doesn't use touch slop
       testWidgetsOnMobile("MediaQuery gesture settings are respected", (tester) async {
-        bool horizontalDragStartCalled = false;
+        var horizontalDragStartCalled = false;
         final controller = AttributedTextEditingController(
           text: AttributedText("a b c"),
         );
@@ -685,7 +685,7 @@ a scrollbar
       testWidgetsOnMobile("tap up shows the keyboard if the field already has focus", (tester) async {
         await _pumpTestApp(tester);
 
-        bool isShowKeyboardCalled = false;
+        var isShowKeyboardCalled = false;
 
         // Tap down and up so the field is focused.
         await tester.tapAt(tester.getTopLeft(find.byType(SuperTextField)));

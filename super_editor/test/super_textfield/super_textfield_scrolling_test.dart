@@ -56,7 +56,7 @@ void main() {
         // Type characters to the right, well beyond the right edge of the
         // viewport. Ensure that the caret remains visible at all times.
         const textToType = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna.";
-        for (int i = 0; i < textToType.length; i += 1) {
+        for (var i = 0; i < textToType.length; i += 1) {
           await tester.typeImeText(textToType[i]);
           await tester.pump();
 
@@ -88,7 +88,7 @@ void main() {
         // Move the caret to the right a large number of times, such that it's
         // guaranteed to push beyond the right edge of the viewport. Ensure that
         // the caret remains visible at all times.
-        for (int i = 0; i < 100; i += 1) {
+        for (var i = 0; i < 100; i += 1) {
           await tester.pressRightArrow();
           await tester.pump();
 

@@ -764,7 +764,7 @@ class SuperEditorTestConfiguration {
   ThemeData? appTheme;
   Key? key;
   FocusNode? focusNode;
-  bool autoFocus = false;
+  var autoFocus = false;
   String? tapRegionGroupId;
   ui.Size? editorSize;
   final MutableDocument document;
@@ -775,19 +775,19 @@ class SuperEditorTestConfiguration {
   List<ComponentBuilder>? componentBuilders;
   Stylesheet? stylesheet;
   ScrollController? scrollController;
-  bool insideCustomScrollView = false;
+  var insideCustomScrollView = false;
   DocumentGestureMode? gestureMode;
-  bool isHistoryEnabled = false;
+  var isHistoryEnabled = false;
   HistoryGroupingPolicy? historyGroupPolicy;
   TextInputSource? inputSource;
   SuperEditorSelectionPolicies? selectionPolicies;
   SelectionStyles? selectionStyles;
-  bool displayCaretWithExpandedSelection = true;
+  var displayCaretWithExpandedSelection = true;
   CaretStyle? caretStyle;
 
   // By default we don't use iOS-style selection heuristics in tests because in tests
   // we want to know exactly where we're placing the caret.
-  bool useIosSelectionHeuristics = false;
+  var useIosSelectionHeuristics = false;
   double? iosCaretWidth;
   Color? iosHandleColor;
   double? iosHandleBallDiameter;
@@ -796,13 +796,13 @@ class SuperEditorTestConfiguration {
   Color? androidCaretColor;
 
   SoftwareKeyboardController? softwareKeyboardController;
-  bool simulateSoftwareKeyboardInsets = false;
+  var simulateSoftwareKeyboardInsets = false;
   double simulatedKeyboardHeight = 300;
-  bool animateSimulatedSoftwareKeyboard = false;
+  var animateSimulatedSoftwareKeyboard = false;
   SuperEditorImePolicies? imePolicies;
   SuperEditorImeConfiguration? imeConfiguration;
   DeltaTextInputClientDecorator? imeOverrides;
-  ValueNotifier<bool> isImeConnected = ValueNotifier<bool>(false);
+  var isImeConnected = ValueNotifier<bool>(false);
   Map<String, SuperEditorSelectorHandler>? selectorHandlers;
   final prependedKeyboardActions = <SuperEditorKeyboardAction>[];
   final appendedKeyboardActions = <SuperEditorKeyboardAction>[];
@@ -974,8 +974,8 @@ class EquivalentDocumentMatcher extends Matcher {
     }
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.nodeCount != actualDocument.nodeCount) {
       messages.add("expected ${_expectedDocument.nodeCount} document nodes but found ${actualDocument.nodeCount}");
@@ -986,7 +986,7 @@ class EquivalentDocumentMatcher extends Matcher {
 
     final maxNodeCount = max(_expectedDocument.nodeCount, actualDocument.nodeCount);
     final nodeComparisons = List.generate(maxNodeCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxNodeCount; i += 1) {
+    for (var i = 0; i < maxNodeCount; i += 1) {
       if (i < _expectedDocument.nodeCount && i < actualDocument.nodeCount) {
         nodeComparisons[i][0] = _expectedDocument.getNodeAt(i)!.runtimeType.toString();
         nodeComparisons[i][1] = actualDocument.getNodeAt(i)!.runtimeType.toString();

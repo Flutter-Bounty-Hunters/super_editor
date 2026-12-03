@@ -516,7 +516,7 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
     Offset? top,
     double? height,
   }) {
-    bool changed = false;
+    var changed = false;
     if (top != null) {
       _caretTop = top;
       changed = true;
@@ -553,7 +553,7 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
   ///
   /// When this is `true`, the handles MAY be shown, assuming all other necessary
   /// conditions are met, e.g., there's a selection.
-  bool _allowedToShowHandles = true;
+  var _allowedToShowHandles = true;
 
   /// Whether a collapsed handle should be displayed.
   bool get shouldDisplayCollapsedHandle => _allowedToShowHandles && _collapsedHandleOffset != null;
@@ -595,13 +595,13 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
     }
   }
 
-  final Duration _collapsedHandleAutoHideDuration = const Duration(seconds: 4);
+  final _collapsedHandleAutoHideDuration = const Duration(seconds: 4);
   Timer? _collapsedHandleAutoHideTimer;
 
   /// Whether the collapsed handle should be faded out for the purpose of
   /// auto-hiding while the user is inactive.
   bool get isCollapsedHandleAutoHidden => _isCollapsedHandleAutoHidden;
-  bool _isCollapsedHandleAutoHidden = false;
+  var _isCollapsedHandleAutoHidden = false;
 
   /// Starts a countdown that, if reached, fades out the collapsed drag handle.
   void startCollapsedHandleAutoHideCountdown() {

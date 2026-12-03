@@ -300,7 +300,7 @@ void main() {
 
           // Drag downstream.
           const dragIncrementCount = 10;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(80 / dragIncrementCount, 0));
             await tester.pump();
           }
@@ -314,7 +314,7 @@ void main() {
           expect(SuperEditorInspector.isMobileMagnifierVisible(), isTrue);
 
           // Drag back upstream, past the original long-press offset.
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(-130 / dragIncrementCount, 0));
             await tester.pump();
           }
@@ -370,7 +370,7 @@ void main() {
           const dragIncrementCount = 10;
           final verticalDragDistance =
               Offset(0, (tester.getTopLeft(find.byType(TextComponent)).dy - tapDownOffset.dy) / dragIncrementCount);
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(verticalDragDistance);
             await tester.pump();
           }
@@ -402,7 +402,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -432,7 +432,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -441,7 +441,7 @@ void main() {
           expect(scrollController.offset, 0);
 
           // Drag vertically.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(0, -10));
             await tester.pump();
           }

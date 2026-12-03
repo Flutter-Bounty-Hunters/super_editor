@@ -236,26 +236,26 @@ class ScrollingMinimapPainter extends CustomPainter {
   /// the viewport is not scrolling.
   final ScrollDirection? scrollingDirection;
 
-  final Paint _viewportPaint = Paint()
+  final _viewportPaint = Paint()
     ..color = Colors.black
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
-  final Paint _contentPaint = Paint()
+  final _contentPaint = Paint()
     ..color = const Color(0xFFF0F0F0)
     ..style = PaintingStyle.fill;
-  final Paint _scrollOffsetPaint = Paint()
+  final _scrollOffsetPaint = Paint()
     ..color = Colors.lightBlueAccent
     ..style = PaintingStyle.fill;
-  final Paint _viewportDragPaint = Paint()
+  final _viewportDragPaint = Paint()
     ..color = Colors.red
     ..style = PaintingStyle.fill;
-  final Paint _contentDragPaint = Paint()
+  final _contentDragPaint = Paint()
     ..color = Colors.lightBlueAccent
     ..style = PaintingStyle.fill;
-  final Paint _autoScrollEdgePaint = Paint()
+  final _autoScrollEdgePaint = Paint()
     ..color = Colors.red
     ..style = PaintingStyle.fill;
-  final Paint _scrollingPaint = Paint()
+  final _scrollingPaint = Paint()
     ..color = Colors.lightGreenAccent
     ..style = PaintingStyle.fill;
 
