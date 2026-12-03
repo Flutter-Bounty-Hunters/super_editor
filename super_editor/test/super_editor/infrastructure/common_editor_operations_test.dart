@@ -159,6 +159,32 @@ void main() {
       });
     });
 
+    group('insertPlainText', () {
+      test('inserts into the caret paragraph without splitting it', () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "1", text: AttributedText('Hello world')),
+        ]);
+        final composer = MutableDocumentComposer(
+          initialSelection: const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 6)),
+          ),
+        );
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+        final commonOps = CommonEditorOperations(
+          editor: editor,
+          document: document,
+          composer: composer,
+          documentLayoutResolver: () => FakeDocumentLayout(),
+        );
+
+        expect(commonOps.insertPlainText('big '), isTrue);
+
+        expect(document.nodeCount, 1);
+        expect((document.first as ParagraphNode).text.toPlainText(), 'Hello big world');
+        expect(composer.selection!.extent, const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 10)));
+      });
+    });
+
     group('pasting', () {
       testWidgetsOnMac('splits a link in two when pasting in the middle of a link', (tester) async {
         tester
