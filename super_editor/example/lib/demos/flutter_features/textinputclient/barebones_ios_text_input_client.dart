@@ -209,7 +209,6 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
     switch (point.state) {
       case FloatingCursorDragState.Start:
         _floatingCursorStartOffset = _getOffsetAtTextPosition(_currentSelection.extent);
-        break;
       case FloatingCursorDragState.Update:
         _floatingCursorCurrentOffset = _floatingCursorStartOffset! + point.offset!;
 
@@ -221,11 +220,9 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
         );
         _textInputConnection!.setEditingState(currentTextEditingValue!);
 
-        break;
       case FloatingCursorDragState.End:
         _floatingCursorStartOffset = null;
         _floatingCursorCurrentOffset = null;
-        break;
     }
   }
 

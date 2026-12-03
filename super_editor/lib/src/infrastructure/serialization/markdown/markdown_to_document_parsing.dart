@@ -195,22 +195,16 @@ class _MarkdownToDocument implements md.NodeVisitor {
     switch (element.tag) {
       case "h1":
         _addHeader(element, level: 1);
-        break;
       case "h2":
         _addHeader(element, level: 2);
-        break;
       case "h3":
         _addHeader(element, level: 3);
-        break;
       case "h4":
         _addHeader(element, level: 4);
-        break;
       case "h5":
         _addHeader(element, level: 5);
-        break;
       case "h6":
         _addHeader(element, level: 6);
-        break;
       case "p":
         final mixedContent = syntax == MarkdownSyntax.superEditor
             ? _parseMixedParagraphContent(element.textContent)
@@ -239,7 +233,6 @@ class _MarkdownToDocument implements md.NodeVisitor {
           _addParagraph(attributedText, element.attributes);
         }
 
-        break;
       case "blockquote":
         _addBlockquote(element);
 
@@ -248,15 +241,12 @@ class _MarkdownToDocument implements md.NodeVisitor {
         return false;
       case "code":
         _addCodeBlock(element);
-        break;
       case "ul":
         // A list just started. Push that list type on top of the list type stack.
         _listItemTypeStack.add(ListItemType.unordered);
-        break;
       case "ol":
         // A list just started. Push that list type on top of the list type stack.
         _listItemTypeStack.add(ListItemType.ordered);
-        break;
       case "li":
         if (_listItemTypeStack.isEmpty) {
           throw Exception("Tried to parse a markdown list item but the list item type was null");
@@ -288,11 +278,9 @@ class _MarkdownToDocument implements md.NodeVisitor {
           listItemType: _listItemTypeStack.last,
           indent: _listItemTypeStack.length - 1,
         );
-        break;
 
       case "hr":
         _addHorizontalRule();
-        break;
       case "table":
         _addTable(element);
 
@@ -308,12 +296,10 @@ class _MarkdownToDocument implements md.NodeVisitor {
     switch (element.tag) {
       case "li":
         _listItemVisitedCount -= 1;
-        break;
       // A list has ended. Pop the most recent list type from the stack.
       case "ul":
       case "ol":
         _listItemTypeStack.removeLast();
-        break;
     }
   }
 
@@ -327,22 +313,16 @@ class _MarkdownToDocument implements md.NodeVisitor {
     switch (level) {
       case 1:
         headerAttribution = header1Attribution;
-        break;
       case 2:
         headerAttribution = header2Attribution;
-        break;
       case 3:
         headerAttribution = header3Attribution;
-        break;
       case 4:
         headerAttribution = header4Attribution;
-        break;
       case 5:
         headerAttribution = header5Attribution;
-        break;
       case 6:
         headerAttribution = header6Attribution;
-        break;
     }
 
     _content.add(

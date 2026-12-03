@@ -418,7 +418,6 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
             buffer.writeCharCode(char);
           }
           buffer.writeCharCode(next);
-          break;
 
         case AsciiTable.space:
         case AsciiTable.lineFeed:
@@ -458,12 +457,10 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
           if (parenCount == 0) {
             return MarkdownImage(destination, size: imageSize, title: title);
           }
-          break;
 
         case AsciiTable.leftParen:
           parenCount++;
           buffer.writeCharCode(char);
-          break;
 
         case AsciiTable.rightParen:
           parenCount--;
@@ -472,7 +469,6 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
             return MarkdownImage(destination, size: imageSize);
           }
           buffer.writeCharCode(char);
-          break;
 
         default:
           buffer.writeCharCode(char);
@@ -553,7 +549,6 @@ String _escapeAttribute(String value) {
       switch (ch) {
         case AsciiTable.quote:
           result.write("&quot;");
-          break;
         case AsciiTable.exclamation:
         case AsciiTable.hashSign:
         case AsciiTable.dollar:
@@ -586,7 +581,6 @@ String _escapeAttribute(String value) {
         case AsciiTable.rightBrace:
         case AsciiTable.tilde:
           result.writeCharCode(ch);
-          break;
         default:
           result
             ..write("%5C")

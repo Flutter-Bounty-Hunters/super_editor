@@ -71,20 +71,16 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
         _textController.text = widget.initialText.copyText(0);
         minLines = 1;
         maxLines = 1;
-        break;
       case _TextFieldSizeMode.short:
         _textController.text = widget.initialText.copyText(0);
         maxLines = 5;
-        break;
       case _TextFieldSizeMode.tall:
         _textController.text = widget.initialText.copyText(0);
         // no-op
-        break;
       case _TextFieldSizeMode.empty:
         _textController.text = AttributedText();
         minLines = 1;
         maxLines = 1;
-        break;
     }
 
     return MobileTextFieldDemoConfig(

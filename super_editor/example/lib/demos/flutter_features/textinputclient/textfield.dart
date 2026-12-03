@@ -83,10 +83,8 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
       case _TextFieldSizeMode.singleLine:
         minLines = 1;
         maxLines = 1;
-        break;
       case _TextFieldSizeMode.short:
         maxLines = 5;
-        break;
       case _TextFieldSizeMode.tall:
         // no-op
         break;

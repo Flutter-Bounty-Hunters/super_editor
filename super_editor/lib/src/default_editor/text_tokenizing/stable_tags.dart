@@ -1231,11 +1231,9 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       case SelectionChangeType.deleteContent:
         // Move the caret to the nearest edge of the tag.
         _moveCaretToNearestTagEdge(requestDispatcher, selectionChangeEvent, textNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.pushCaret:
         // Move the caret to the side of the tag in the direction of push motion.
         _pushCaretToOppositeTagEdge(editContext, requestDispatcher, selectionChangeEvent, textNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.placeExtent:
       case SelectionChangeType.pushExtent:
       case SelectionChangeType.expandSelection:
@@ -1284,7 +1282,6 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
 
         // Move the caret to the nearest edge of the tag.
         _moveCaretToNearestTagEdge(requestDispatcher, selectionChangeEvent, extentNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.pushExtent:
         if (tagAroundCaret == null) {
           return;
@@ -1299,7 +1296,6 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           tagAroundCaret,
           expand: true,
         );
-        break;
       case SelectionChangeType.expandSelection:
         // Move the base or extent to the side of the tag in the direction of push motion.
         TextNode? baseNode;
@@ -1315,7 +1311,6 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           baseNode: baseNode,
           extentNode: extentNode,
         );
-        break;
       case SelectionChangeType.placeCaret:
       case SelectionChangeType.pushCaret:
       case SelectionChangeType.collapseSelection:
@@ -1424,11 +1419,9 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       case TextAffinity.upstream:
         // Move to starting edge.
         textOffset = tagAroundCaret.indexedTag.startOffset;
-        break;
       case TextAffinity.downstream:
         // Move to ending edge.
         textOffset = tagAroundCaret.indexedTag.endOffset;
-        break;
     }
 
     final newSelection = expand

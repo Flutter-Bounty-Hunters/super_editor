@@ -118,7 +118,6 @@ class SuperKeyboardIOS {
         for (final listener in _listeners) {
           listener.onKeyboardWillShow();
         }
-        break;
       case "keyboardDidShow":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -131,7 +130,6 @@ class SuperKeyboardIOS {
         for (final listener in _listeners) {
           listener.onKeyboardDidShow();
         }
-        break;
       case "keyboardWillChangeFrame":
         break;
       case "keyboardWillHide":
@@ -146,7 +144,6 @@ class SuperKeyboardIOS {
         for (final listener in _listeners) {
           listener.onKeyboardWillHide();
         }
-        break;
       case "keyboardDidHide":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -159,10 +156,8 @@ class SuperKeyboardIOS {
         for (final listener in _listeners) {
           listener.onKeyboardDidHide();
         }
-        break;
       case "log":
         _printIOSLog(message);
-        break;
     }
   }
 

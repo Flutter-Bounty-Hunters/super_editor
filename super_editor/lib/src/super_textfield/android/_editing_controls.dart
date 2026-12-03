@@ -738,15 +738,12 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       case HandleType.collapsed:
         fractionalTranslation = const Offset(-0.5, 0.0);
         expandedTouchAreaAdjustment = Offset(0, -AndroidSelectionHandle.defaultTouchRegionExpansion.top);
-        break;
       case HandleType.upstream:
         fractionalTranslation = const Offset(-1.0, 0.0);
         expandedTouchAreaAdjustment = -AndroidSelectionHandle.defaultTouchRegionExpansion.topRight;
-        break;
       case HandleType.downstream:
         fractionalTranslation = Offset.zero;
         expandedTouchAreaAdjustment = -AndroidSelectionHandle.defaultTouchRegionExpansion.topLeft;
-        break;
     }
 
     return CompositedTransformFollower(

@@ -95,7 +95,6 @@ class FloatingCursorController with ChangeNotifier {
         _textController.selection = TextSelection.collapsed(
           offset: textPosition.offset,
         );
-        break;
       case FloatingCursorDragState.Update:
         _floatingCursorCurrentOffset = point.offset;
 
@@ -107,12 +106,10 @@ class FloatingCursorController with ChangeNotifier {
         _textController.selection = TextSelection.collapsed(
           offset: textPosition.offset,
         );
-        break;
       case FloatingCursorDragState.End:
         _floatingCursorStartOffset = null;
         _floatingCursorCurrentOffset = null;
         _floatingCursorHeight = 0;
-        break;
     }
 
     notifyListeners();

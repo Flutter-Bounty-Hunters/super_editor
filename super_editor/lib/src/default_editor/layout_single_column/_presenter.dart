@@ -279,24 +279,19 @@ class SingleColumnLayoutPresenter {
       switch (entry.value) {
         case -1:
           removedComponents.add(entry.key);
-          break;
         case 0:
           // Component was unchanged. Do nothing.
           break;
         case 1:
           changedComponents.add(entry.key);
-          break;
         case 2:
           movedComponents.add(entry.key);
-          break;
         case 3:
           addedComponents.add(entry.key);
-          break;
         default:
           if (kDebugMode) {
             throw Exception("Unknown component change value: ${entry.value}");
           }
-          break;
       }
     }
 

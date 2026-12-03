@@ -524,13 +524,10 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
     switch (action) {
       case TextInputAction.done:
         _focusNode.unfocus();
-        break;
       case TextInputAction.next:
         _focusNode.nextFocus();
-        break;
       case TextInputAction.previous:
         _focusNode.previousFocus();
-        break;
       default:
         _log.warning("User pressed unhandled action button: $action");
     }

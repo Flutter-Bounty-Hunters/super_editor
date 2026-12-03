@@ -110,7 +110,6 @@ class SuperKeyboardAndroid {
         for (final listener in _listeners) {
           listener.onKeyboardOpening();
         }
-        break;
       case "keyboardOpened":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -123,7 +122,6 @@ class SuperKeyboardAndroid {
         for (final listener in _listeners) {
           listener.onKeyboardOpen();
         }
-        break;
       case "keyboardClosing":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -136,7 +134,6 @@ class SuperKeyboardAndroid {
         for (final listener in _listeners) {
           listener.onKeyboardClosing();
         }
-        break;
       case "keyboardClosed":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -151,7 +148,6 @@ class SuperKeyboardAndroid {
         for (final listener in _listeners) {
           listener.onKeyboardClosed();
         }
-        break;
       case "onProgress":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -159,7 +155,6 @@ class SuperKeyboardAndroid {
             bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
           ),
         );
-        break;
       case "metricsUpdate":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -167,10 +162,8 @@ class SuperKeyboardAndroid {
             bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
           ),
         );
-        break;
       case "log":
         _printAndroidLog(message);
-        break;
       default:
         SKLog.android.warning("Unknown Android plugin platform message: $message");
     }

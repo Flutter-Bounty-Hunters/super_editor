@@ -793,12 +793,10 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
         _handleType = selectionAffinity == TextAffinity.downstream
             ? SelectionHandleType.upstream
             : SelectionHandleType.downstream;
-        break;
       case HandleType.downstream:
         _handleType = selectionAffinity == TextAffinity.downstream
             ? SelectionHandleType.downstream
             : SelectionHandleType.upstream;
-        break;
     }
 
     _globalStartDragOffset = globalOffset;
@@ -908,11 +906,9 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
       case SelectionHandleType.upstream:
         basePosition = dragPosition;
         extentPosition = widget.readerContext.composer.selection!.extent;
-        break;
       case SelectionHandleType.downstream:
         basePosition = widget.readerContext.composer.selection!.base;
         extentPosition = dragPosition;
-        break;
     }
 
     _setSelection(DocumentSelection(

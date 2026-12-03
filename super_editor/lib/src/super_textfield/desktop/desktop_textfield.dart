@@ -1737,13 +1737,10 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
         break;
       case TextInputAction.done:
         widget.focusNode.unfocus();
-        break;
       case TextInputAction.next:
         widget.focusNode.nextFocus();
-        break;
       case TextInputAction.previous:
         widget.focusNode.previousFocus();
-        break;
       default:
         _log.warning("User pressed unhandled action button: $action");
     }

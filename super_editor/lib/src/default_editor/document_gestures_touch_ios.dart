@@ -1339,17 +1339,14 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
         basePosition = dragPosition;
         extentPosition = dragPosition;
         changeType = SelectionChangeType.placeCaret;
-        break;
       case HandleType.upstream:
         basePosition = dragPosition;
         extentPosition = widget.selection.value!.extent;
         changeType = SelectionChangeType.expandSelection;
-        break;
       case HandleType.downstream:
         basePosition = widget.selection.value!.base;
         extentPosition = dragPosition;
         changeType = SelectionChangeType.expandSelection;
-        break;
     }
 
     widget.editor.execute([

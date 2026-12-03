@@ -50,13 +50,10 @@ class ExpectedSpans {
         switch (attributionName) {
           case "b":
             namedAttribution = bold;
-            break;
           case "i":
             namedAttribution = italics;
-            break;
           case "s":
             namedAttribution = strikethrough;
-            break;
           default:
             throw Exception("Unknown span template character: $attributionName");
         }

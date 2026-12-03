@@ -342,14 +342,11 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
         floatingCursorController!
           ..onStart()
           ..onMove(point.offset);
-        break;
       case FloatingCursorDragState.Update:
         floatingCursorController!.onMove(point.offset);
-        break;
       case FloatingCursorDragState.End:
         _isFloatingCursorVisible = false;
         floatingCursorController!.onStop();
-        break;
     }
   }
 

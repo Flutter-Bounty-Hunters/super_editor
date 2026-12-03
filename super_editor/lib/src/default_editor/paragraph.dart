@@ -135,16 +135,12 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     switch (textAlignName) {
       case "left":
         textAlign = TextAlign.left;
-        break;
       case "center":
         textAlign = TextAlign.center;
-        break;
       case "right":
         textAlign = TextAlign.right;
-        break;
       case "justify":
         textAlign = TextAlign.justify;
-        break;
     }
 
     return ParagraphComponentViewModel(
@@ -617,17 +613,13 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
       case TextAlign.left:
       case TextAlign.start:
         alignmentName = "left";
-        break;
       case TextAlign.center:
         alignmentName = "center";
-        break;
       case TextAlign.right:
       case TextAlign.end:
         alignmentName = "right";
-        break;
       case TextAlign.justify:
         alignmentName = "justify";
-        break;
     }
 
     document.replaceNodeById(

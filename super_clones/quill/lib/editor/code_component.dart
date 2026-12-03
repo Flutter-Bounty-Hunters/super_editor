@@ -20,16 +20,12 @@ class FeatherCodeComponentBuilder implements ComponentBuilder {
     switch (textAlignName) {
       case "left":
         textAlign = TextAlign.left;
-        break;
       case "center":
         textAlign = TextAlign.center;
-        break;
       case "right":
         textAlign = TextAlign.right;
-        break;
       case "justify":
         textAlign = TextAlign.justify;
-        break;
     }
 
     return CodeBlockComponentViewModel(

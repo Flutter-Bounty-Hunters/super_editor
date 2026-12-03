@@ -264,10 +264,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
     switch (constraints.axis) {
       case Axis.horizontal:
         childExtent = child!.size.width;
-        break;
       case Axis.vertical:
         childExtent = child!.size.height;
-        break;
     }
     final paintedChildSize = calculatePaintOffset(
       constraints,

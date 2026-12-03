@@ -536,7 +536,6 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
         // Notify delegate listeners.
         notifyListeners();
 
-        break;
       case KeyboardState.closed:
         if (!wantsToShowKeyboardPanel) {
           // Now that the keyboard is fully closed, and we don't want a panel, close the panel
@@ -558,11 +557,9 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
           // Update the safe area to account for the new height value.
           onNextFrame((_) => _updateSafeArea());
         }
-        break;
       case KeyboardState.opening:
         // The keyboard is changing size. Update our safe area.
         onNextFrame((_) => _updateSafeArea());
-        break;
       case KeyboardState.closing:
         if (!wantsToShowKeyboardPanel && !wantsToShowSoftwareKeyboard) {
           // The keyboard is collapsing and we don't want the keyboard panel to be visible.
@@ -579,7 +576,6 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
 
         // The keyboard is changing size. Update our safe area.
         onNextFrame((_) => _updateSafeArea());
-        break;
       case null:
       // no-op
     }

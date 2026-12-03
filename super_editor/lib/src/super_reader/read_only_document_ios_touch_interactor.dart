@@ -852,11 +852,9 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       case HandleType.upstream:
         basePosition = dragPosition;
         extentPosition = widget.readerContext.composer.selection!.extent;
-        break;
       case HandleType.downstream:
         basePosition = widget.readerContext.composer.selection!.base;
         extentPosition = dragPosition;
-        break;
     }
 
     _setSelection(DocumentSelection(
