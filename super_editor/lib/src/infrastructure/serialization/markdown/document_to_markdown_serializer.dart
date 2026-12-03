@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:attributed_text/attributed_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:super_editor/src/core/document.dart';
@@ -721,8 +719,8 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
 
     final textAlign = firstDataCell.getMetadataValue('textAlign');
     return switch (textAlign) {
-      TextAlign.center => ':--:',
-      TextAlign.right => '--:',
+      'center' => ':--:',
+      'right' => '--:',
       _ => '---',
     };
   }
