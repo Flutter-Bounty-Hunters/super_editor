@@ -81,9 +81,9 @@ class _MessagePageScaffoldDemoState extends State<MessagePageScaffoldDemo> {
 
   Widget _buildDemo() {
     return switch (_demo) {
-      _Demo.chaosMonkey => ChaosMonkeyMessagePageDemo(),
-      _Demo.textfield => TextFieldMessagePageDemo(),
-      _Demo.superEditor => SuperEditorMessagePageDemo(),
+      _Demo.chaosMonkey => const ChaosMonkeyMessagePageDemo(),
+      _Demo.textfield => const TextFieldMessagePageDemo(),
+      _Demo.superEditor => const SuperEditorMessagePageDemo(),
     };
   }
 }

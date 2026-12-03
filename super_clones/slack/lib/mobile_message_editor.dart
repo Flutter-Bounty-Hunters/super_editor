@@ -152,7 +152,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
   Widget build(BuildContext context) {
     return DecoratedBox(
       key: _editorSheetKey,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(32),
@@ -261,7 +261,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
         padding: const EdgeInsets.symmetric(horizontal: 5.0),
         child: Row(
           children: [
-            _AddButton(),
+            const _AddButton(),
             Expanded(
               child: Text(
                 widget.hintText,
@@ -359,8 +359,8 @@ class _ChatEditorState extends State<_ChatEditor> {
         focusNode: widget.editorFocusNode,
         editor: widget.editor,
         isImeConnected: _isImeConnected,
-        imePolicies: SuperEditorImePolicies(),
-        selectionPolicies: SuperEditorSelectionPolicies(),
+        imePolicies: const SuperEditorImePolicies(),
+        selectionPolicies: const SuperEditorSelectionPolicies(),
         shrinkWrap: false,
         stylesheet: messageEditorStylesheet,
         componentBuilders: [
@@ -375,7 +375,7 @@ class _ChatEditorState extends State<_ChatEditor> {
   }
 }
 
-TextStyle _hintTextStyleBuilder(context) => TextStyle(
+TextStyle _hintTextStyleBuilder(context) => const TextStyle(
       fontSize: 14,
       color: Colors.grey,
     );
@@ -408,11 +408,11 @@ class _SlackMobileEditorToolbarState extends State<_SlackMobileEditorToolbar> {
           color: backgroundColor,
           child: Row(
             children: [
-              _AddButton(),
+              const _AddButton(),
               IconButton(onPressed: () {}, icon: const Icon(Icons.format_size)),
               IconButton(onPressed: () {}, icon: const Icon(Icons.emoji_emotions_outlined)),
               IconButton(onPressed: () {}, icon: const Icon(Icons.alternate_email)),
-              Spacer(),
+              const Spacer(),
               widget.onSendMessage != null
                   ? CircleAvatar(
                       backgroundColor: Colors.green,
@@ -421,9 +421,9 @@ class _SlackMobileEditorToolbarState extends State<_SlackMobileEditorToolbar> {
                         icon: const Icon(Icons.send),
                       ),
                     )
-                  : IconButton(
+                  : const IconButton(
                       onPressed: null,
-                      icon: const Icon(Icons.send),
+                      icon: Icon(Icons.send),
                     ),
               const SizedBox(width: 10),
             ],
@@ -442,9 +442,9 @@ class _AddButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: () {},
       style: ElevatedButton.styleFrom(
-        shape: CircleBorder(),
-        padding: EdgeInsets.all(6),
-        backgroundColor: Color(0xFF22242A),
+        shape: const CircleBorder(),
+        padding: const EdgeInsets.all(6),
+        backgroundColor: const Color(0xFF22242A),
       ),
       child: Icon(
         Icons.add,

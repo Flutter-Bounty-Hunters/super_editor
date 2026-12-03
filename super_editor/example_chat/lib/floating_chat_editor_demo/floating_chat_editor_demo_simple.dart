@@ -98,7 +98,7 @@ class _ChatPage extends StatelessWidget {
       extendBodyBehindAppBar: true,
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
-      body: ColoredBox(
+      body: const ColoredBox(
         color: Colors.white,
         child: FakeChatThread(),
       ),

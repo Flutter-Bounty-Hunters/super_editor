@@ -19,7 +19,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -48,7 +48,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 13),
@@ -66,7 +66,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -98,7 +98,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 17),
@@ -116,7 +116,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -145,7 +145,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 13),
@@ -163,7 +163,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -204,7 +204,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.getNodeAt(2)!.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -219,7 +219,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -260,7 +260,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.getNodeAt(2)!.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -274,7 +274,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -313,7 +313,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 0),
+              nodePosition: const TextNodePosition(offset: 0),
             ),
           ),
         );
@@ -327,7 +327,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -367,7 +367,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 0),
+              nodePosition: const TextNodePosition(offset: 0),
             ),
           ),
         );
@@ -381,7 +381,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -421,7 +421,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -439,7 +439,7 @@ void main() {
       )
         // Place the caret so we know where to paste.
         ..execute([
-          ChangeSelectionRequest(
+          const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
                 nodeId: "1",
@@ -460,7 +460,7 @@ void main() {
 
       await pasteIntoEditorFromNativeClipboard(editor, testClipboard: fakeClipboard);
 
-      final urlAttribution = LinkAttribution("https://google.com");
+      const urlAttribution = LinkAttribution("https://google.com");
       expect(
         editor.document,
         documentEquivalentTo(
@@ -472,8 +472,8 @@ void main() {
                   "https://google.com",
                   AttributedSpans(
                     attributions: [
-                      SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
-                      SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
+                      const SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
+                      const SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
                     ],
                   ),
                 ),
@@ -493,7 +493,7 @@ void main() {
         )
           // Place the caret so we know where to paste.
           ..execute([
-            ChangeSelectionRequest(
+            const ChangeSelectionRequest(
               DocumentSelection.collapsed(
                 position: DocumentPosition(
                   nodeId: "1",
@@ -514,7 +514,7 @@ void main() {
 
         await pasteIntoEditorFromNativeClipboard(editor, testClipboard: fakeClipboard);
 
-        final urlAttribution = LinkAttribution("https://google.com");
+        const urlAttribution = LinkAttribution("https://google.com");
         expect(
           editor.document,
           documentEquivalentTo(
@@ -526,8 +526,8 @@ void main() {
                     "Hello, https://google.com world",
                     AttributedSpans(
                       attributions: [
-                        SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
-                        SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
+                        const SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
+                        const SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
                       ],
                     ),
                   ),

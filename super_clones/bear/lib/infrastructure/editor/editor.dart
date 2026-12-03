@@ -170,7 +170,7 @@ class _TextEditorState extends State<TextEditor> {
   Widget _buildFormattingToolbar() {
     return Center(
       child: IconTheme(
-        data: IconThemeData(
+        data: const IconThemeData(
           size: 18,
           color: Color(0xFF777777),
         ),
@@ -185,33 +185,33 @@ class _TextEditorState extends State<TextEditor> {
             children: [
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.text_fields),
+                icon: const Icon(Icons.text_fields),
               ),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.list),
-              ),
-              const SizedBox(width: 24),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.format_bold),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.format_italic),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.highlight),
+                icon: const Icon(Icons.list),
               ),
               const SizedBox(width: 24),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.link),
+                icon: const Icon(Icons.format_bold),
               ),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.image_outlined),
+                icon: const Icon(Icons.format_italic),
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.highlight),
+              ),
+              const SizedBox(width: 24),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.link),
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.image_outlined),
               ),
             ],
           ),

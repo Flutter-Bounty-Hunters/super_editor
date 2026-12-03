@@ -48,6 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEditor() {
-    return TextEditor();
+    return const TextEditor();
   }
 }

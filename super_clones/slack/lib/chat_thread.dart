@@ -137,8 +137,8 @@ class ChatThread extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 15.0),
       child: Row(
         children: [
-          Expanded(
-            child: const Divider(color: dividerColor),
+          const Expanded(
+            child: Divider(color: dividerColor),
           ),
           Container(
             decoration: BoxDecoration(
@@ -154,8 +154,8 @@ class ChatThread extends StatelessWidget {
             ),
             child: Text(_formatDate(date)),
           ),
-          Expanded(
-            child: const Divider(color: dividerColor),
+          const Expanded(
+            child: Divider(color: dividerColor),
           ),
         ],
       ),

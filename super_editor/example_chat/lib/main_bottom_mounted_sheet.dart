@@ -10,7 +10,7 @@ void main() {
   });
 
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: MessagePageScaffoldDemo(),
     ),
   );
