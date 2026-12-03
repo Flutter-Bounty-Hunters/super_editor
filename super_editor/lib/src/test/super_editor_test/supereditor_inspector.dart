@@ -109,7 +109,7 @@ class SuperEditorInspector {
   static Offset findComponentOffset(String nodeId, Alignment alignment, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
     final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);
@@ -121,7 +121,7 @@ class SuperEditorInspector {
   static Size findComponentSize(String nodeId, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
     final componentBox = component!.context.findRenderObject()! as RenderBox;
     return componentBox.size;
   }
@@ -132,7 +132,7 @@ class SuperEditorInspector {
   static Offset calculateOffsetForCaret(DocumentPosition position, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final positionRect = documentLayout.getRectForPosition(position);
-    assert(positionRect != null);
+    assert(positionRect != null, "Couldn't find a rect for position $position");
     return positionRect!.topLeft;
   }
 

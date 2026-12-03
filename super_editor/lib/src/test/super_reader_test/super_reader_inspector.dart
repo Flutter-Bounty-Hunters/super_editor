@@ -47,7 +47,7 @@ class SuperReaderInspector {
   static Offset findComponentOffset(String nodeId, Alignment alignment, [Finder? finder]) {
     final documentLayout = _findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
     final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);

@@ -18,7 +18,7 @@ import "package:characters/characters.dart";
 int getCharacterEndBounds(String text, int startingCodePointIndex) {
   // This implementation was copied and adapted from text_editing_action_target
   // in the Flutter repo.
-  assert(startingCodePointIndex >= 0 && startingCodePointIndex <= text.length);
+  assert(startingCodePointIndex >= 0 && startingCodePointIndex <= text.length, "startingCodePointIndex ($startingCodePointIndex) must be within [0, ${text.length}]");
 
   if (startingCodePointIndex == text.length) {
     return text.length;
@@ -53,7 +53,7 @@ int getCharacterEndBounds(String text, int startingCodePointIndex) {
 int getCharacterStartBounds(String text, int endingCodePointIndex) {
   // This implementation was copied and adapted from text_editing_action_target
   // in the Flutter repo.
-  assert(endingCodePointIndex >= 0 && endingCodePointIndex <= text.length);
+  assert(endingCodePointIndex >= 0 && endingCodePointIndex <= text.length, "endingCodePointIndex ($endingCodePointIndex) must be within [0, ${text.length}]");
 
   if (endingCodePointIndex == 0) {
     return 0;

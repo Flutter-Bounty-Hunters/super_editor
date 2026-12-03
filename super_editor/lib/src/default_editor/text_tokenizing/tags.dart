@@ -271,7 +271,7 @@ class TagRule {
 
   @Deprecated("Use 'triggers' and 'hasTrigger' instead - plugin now supports multiple triggers")
   String get trigger {
-    assert(triggers.length == 1);
+    assert(triggers.length == 1, "The deprecated 'trigger' getter only works with exactly one trigger, but there are ${triggers.length}");
 
     return triggers.first;
   }

@@ -1576,8 +1576,8 @@ class CommonEditorOperations {
   }
 
   void deleteNonSelectedNode(DocumentNode node) {
-    assert(composer.selection?.base.nodeId != node.id);
-    assert(composer.selection?.extent.nodeId != node.id);
+    assert(composer.selection?.base.nodeId != node.id, "Can't delete a non-selected node when the selection base is in that node (${node.id})");
+    assert(composer.selection?.extent.nodeId != node.id, "Can't delete a non-selected node when the selection extent is in that node (${node.id})");
 
     editor.execute([DeleteNodeRequest(nodeId: node.id)]);
   }

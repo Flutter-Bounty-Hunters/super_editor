@@ -280,8 +280,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
       to: childExtent,
     );
 
-    assert(paintedChildSize.isFinite);
-    assert(paintedChildSize >= 0.0);
+    assert(paintedChildSize.isFinite, "The painted child size must be finite, but it was $paintedChildSize");
+    assert(paintedChildSize >= 0.0, "The painted child size must be non-negative, but it was $paintedChildSize");
     geometry = SliverGeometry(
       paintOrigin: max(0, constraints.remainingPaintExtent - childExtent),
       scrollExtent: childExtent,

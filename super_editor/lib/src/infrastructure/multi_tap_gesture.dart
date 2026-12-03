@@ -339,7 +339,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
 
   void _clearTrackers() {
     _trackers.values.toList().forEach(_reject);
-    assert(_trackers.isEmpty);
+    assert(_trackers.isEmpty, "All tap trackers should be gone after rejecting them");
   }
 
   void _freezeTracker(_TapTracker tracker) {
@@ -358,7 +358,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   }
 
   void _checkUp(PointerEvent event, int buttons) {
-    assert(buttons == kPrimaryButton);
+    assert(buttons == kPrimaryButton, "Only primary-button taps are supported, but received buttons: $buttons");
     if (_firstTap == null && _secondTap == null) {
       _firstTapUpDetails = TapUpDetails(
         globalPosition: event.position,

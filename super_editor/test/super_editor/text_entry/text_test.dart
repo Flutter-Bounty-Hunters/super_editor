@@ -60,7 +60,7 @@ Future<void> main() async {
       test("it does nothing when meta is pressed", () {
         // Make sure we're using our fake binding so we can override keyboard
         // modifier state.
-        assert(ServicesBinding.instance == fakeServicesBinding);
+        assert(ServicesBinding.instance == fakeServicesBinding, "This test requires the fake ServicesBinding");
 
         // Activate the fake binding.
         fakeServicesBinding.activate();

@@ -907,7 +907,7 @@ class TextScrollController with ChangeNotifier {
   }
 
   void _ensureRectIsVisible(Rect rectInContentSpace) {
-    assert(_delegate != null);
+    assert(_delegate != null, "Can't scroll a rect into view without a delegate");
 
     _log.finer("Ensuring rect is visible: $rectInContentSpace");
     if (_delegate!.isMultiline) {

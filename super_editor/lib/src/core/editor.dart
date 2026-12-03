@@ -1004,7 +1004,7 @@ class FunctionalEditReaction extends EditReaction {
     Reaction? react,
   })  : _modifyContent = modifyContent,
         _react = react,
-        assert(modifyContent != null || react != null);
+        assert(modifyContent != null || react != null, "A FunctionalEditReaction needs at least one of modifyContent or react");
 
   final Reaction? _modifyContent;
   final Reaction? _react;

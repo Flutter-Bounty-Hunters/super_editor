@@ -309,8 +309,8 @@ class NextOrderedListItem {
   const NextOrderedListItem({
     this.ordinalValue,
     this.indent = 0,
-  })  : assert(ordinalValue == null || ordinalValue >= 0),
-        assert(indent >= 0);
+  })  : assert(ordinalValue == null || ordinalValue >= 0, "ordinalValue must be null or >= 0, but it was $ordinalValue"),
+        assert(indent >= 0, "indent must be >= 0, but it was $indent");
 
   final int? ordinalValue;
   final int indent;

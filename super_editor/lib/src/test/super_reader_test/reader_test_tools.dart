@@ -251,7 +251,7 @@ class TestDocumentConfigurator {
   /// a [TestDocumentContext], which includes the artifacts connected to the widget
   /// tree, e.g., the [DocumentEditor], [DocumentComposer], etc.
   Future<TestDocumentContext> pump() async {
-    assert(_document != null);
+    assert(_document != null, "A document must be configured before calling pump()");
 
     final layoutKey = GlobalKey();
     final documentContext = SuperReaderContext(

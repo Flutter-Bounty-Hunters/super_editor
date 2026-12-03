@@ -60,6 +60,7 @@ class AttributedText {
       placeholders?.entries.sorted((a, b) => a.key - b.key) ?? [],
     );
 
+    // ignore: prefer_asserts_with_message
     assert(() {
       // ^ Run this in an assert with a callback so that the validation doesn't run in
       //   production and cost processor cycles.

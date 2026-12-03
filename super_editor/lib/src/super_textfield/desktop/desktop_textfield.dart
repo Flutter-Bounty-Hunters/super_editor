@@ -1106,7 +1106,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   void _scrollIfNearBoundary() {
     if (_dragEndInViewport == null) {
       _log.finer("_scrollIfNearBoundary - Can't scroll near boundary because _dragEndInViewport is null");
-      assert(_dragEndInViewport != null);
+      assert(_dragEndInViewport != null, "Can't auto-scroll without knowing where the drag ended");
       return;
     }
 
@@ -1153,7 +1153,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   void _startScrollingToStart() {
     if (_dragEndInViewport == null) {
       _log.finer("_scrollUp - Can't scroll up because _dragEndInViewport is null");
-      assert(_dragEndInViewport != null);
+      assert(_dragEndInViewport != null, "Can't auto-scroll without knowing where the drag ended");
       return;
     }
 
@@ -1171,7 +1171,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   void _startScrollingToEnd() {
     if (_dragEndInViewport == null) {
       _log.finer("_scrollDown - Can't scroll down because _dragEndInViewport is null");
-      assert(_dragEndInViewport != null);
+      assert(_dragEndInViewport != null, "Can't auto-scroll without knowing where the drag ended");
       return;
     }
 
@@ -1969,7 +1969,7 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
   }
 
   void startScrollingToStart({required double amountPerFrame}) {
-    assert(amountPerFrame > 0);
+    assert(amountPerFrame > 0, "amountPerFrame must be > 0, but it was $amountPerFrame");
 
     if (_scrollToStartOnTick) {
       _scrollAmountPerFrame = amountPerFrame;
@@ -2001,7 +2001,7 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
   }
 
   void startScrollingToEnd({required double amountPerFrame}) {
-    assert(amountPerFrame > 0);
+    assert(amountPerFrame > 0, "amountPerFrame must be > 0, but it was $amountPerFrame");
 
     if (_scrollToEndOnTick) {
       _scrollAmountPerFrame = amountPerFrame;

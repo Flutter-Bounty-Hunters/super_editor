@@ -146,8 +146,8 @@ class TextNode extends DocumentNode {
     required NodePosition base,
     required NodePosition extent,
   }) {
-    assert(base is TextNodePosition);
-    assert(extent is TextNodePosition);
+    assert(base is TextNodePosition, "Text node selections require a TextNodePosition base, but it was $base");
+    assert(extent is TextNodePosition, "Text node selections require a TextNodePosition extent, but it was $extent");
 
     return TextNodeSelection(
       baseOffset: (base as TextNodePosition).offset,
@@ -158,7 +158,7 @@ class TextNode extends DocumentNode {
 
   @override
   String copyContent(dynamic selection) {
-    assert(selection is TextSelection);
+    assert(selection is TextSelection, "Text nodes can only copy a TextSelection, but received $selection");
 
     return (selection as TextSelection).textInside(text.toPlainText());
   }
@@ -2173,7 +2173,7 @@ class InsertTextRequest implements EditRequest {
     required this.textToInsert,
     required this.attributions,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final String textToInsert;
@@ -2189,7 +2189,7 @@ class InsertTextCommand extends EditCommand {
     required this.textToInsert,
     required this.attributions,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final String textToInsert;
@@ -2651,7 +2651,7 @@ abstract class BaseInsertNewlineAtCaretCommand extends EditCommand {
       // The selection is expanded. Delete the selected content.
       executor.executeCommand(DeleteSelectionCommand(affinity: TextAffinity.downstream));
     }
-    assert(context.composer.selection!.isCollapsed);
+    assert(context.composer.selection!.isCollapsed, "The selection should be collapsed after deleting the selected content");
 
     final caretPosition = context.composer.selection!.extent;
     final caretNodePosition = caretPosition.nodePosition;
@@ -2702,7 +2702,7 @@ class InsertSoftNewlineCommand extends EditCommand {
       // The selection is expanded. Delete the selected content.
       executor.executeCommand(DeleteSelectionCommand(affinity: TextAffinity.downstream));
     }
-    assert(context.composer.selection!.isCollapsed);
+    assert(context.composer.selection!.isCollapsed, "The selection should be collapsed after deleting the selected content");
 
     final caretPosition = context.composer.selection!.extent;
     executor.executeCommand(
@@ -2786,7 +2786,7 @@ class InsertAttributedTextCommand extends EditCommand {
     required this.documentPosition,
     required this.textToInsert,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final AttributedText textToInsert;

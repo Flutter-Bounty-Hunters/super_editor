@@ -859,7 +859,7 @@ class _IOSSuperTextFieldSystemContextMenuState extends State<IOSSuperTextFieldSy
 
   @override
   Widget build(BuildContext context) {
-    assert(IOSSystemContextMenu.isSupported(context));
+    assert(IOSSystemContextMenu.isSupported(context), "The iOS system context menu isn't supported on this platform");
     return const SizedBox.shrink();
   }
 }

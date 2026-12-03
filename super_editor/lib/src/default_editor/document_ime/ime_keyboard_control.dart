@@ -150,7 +150,7 @@ class SoftwareKeyboardController {
 
   /// Whether the delegate is currently connected to the platform IME.
   bool get isConnectedToIme {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     return _delegate?.isConnectedToIme ?? false;
   }
 
@@ -161,18 +161,18 @@ class SoftwareKeyboardController {
   void open({
     required int viewId,
   }) {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.open(viewId: viewId);
   }
 
   void hide() {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.hide();
   }
 
   /// Closes the software keyboard.
   void close() {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.close();
   }
 }

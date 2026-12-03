@@ -566,7 +566,7 @@ class AutoScrollController with ChangeNotifier {
       return;
     }
 
-    assert(hasScrollable);
+    assert(hasScrollable, "Tried to auto-scroll, but there's no Scrollable to scroll");
     if (!hasScrollable) {
       // This shouldn't happen. The Ticker should have been stopped whenever
       // the scrollable was detached.

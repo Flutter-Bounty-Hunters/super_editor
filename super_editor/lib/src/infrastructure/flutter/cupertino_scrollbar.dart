@@ -47,8 +47,8 @@ class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics 
     this.radiusWhileDragging = defaultRadiusWhileDragging,
     ScrollNotificationPredicate? notificationPredicate,
     super.scrollbarOrientation,
-  })  : assert(thickness < double.infinity),
-        assert(thicknessWhileDragging < double.infinity),
+  })  : assert(thickness < double.infinity, "thickness must be finite, but it was $thickness"),
+        assert(thicknessWhileDragging < double.infinity, "thicknessWhileDragging must be finite, but it was $thicknessWhileDragging"),
         super(
           thumbVisibility: thumbVisibility ?? false,
           fadeDuration: _kScrollbarFadeDuration,

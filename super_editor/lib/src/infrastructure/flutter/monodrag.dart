@@ -238,6 +238,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   @visibleForTesting
   Duration? get debugLastPendingEventTimestamp {
     Duration? lastPendingEventTimestamp;
+    // ignore: prefer_asserts_with_message
     assert(() {
       lastPendingEventTimestamp = _lastPendingEventTimestamp;
       return true;
@@ -361,12 +362,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   void _recordMoveDeltaForMultitouch(int pointer, Offset localDelta) {
     if (multitouchDragStrategy != MultitouchDragStrategy.averageBoundaryPointers) {
-      assert(_frameTimeStamp == null);
-      assert(_moveDeltaBeforeFrame.isEmpty);
+      assert(_frameTimeStamp == null, "Frame timestamps are only tracked for the averageBoundaryPointers strategy");
+      assert(_moveDeltaBeforeFrame.isEmpty, "Move deltas are only tracked for the averageBoundaryPointers strategy");
       return;
     }
 
-    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp);
+    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp, "The recorded frame timestamp doesn't match the current frame");
 
     if (_state != _DragState.accepted || localDelta == Offset.zero) {
       return;
@@ -439,7 +440,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         }
       }
     }
-    assert(ret != null);
+    assert(ret != null, "Couldn't find a pointer with the maximum summed delta");
     return ret;
   }
 
@@ -460,7 +461,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       _frameTimeStamp = currentSystemFrameTimeStamp;
     }
 
-    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp);
+    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp, "The recorded frame timestamp doesn't match the current frame");
 
     final _DragDirection? axis = _getPrimaryDragAxis();
 
@@ -471,12 +472,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     final double dx, dy;
     if (axis == _DragDirection.horizontal) {
       dx = _resolveDelta(pointer: pointer, axis: _DragDirection.horizontal, localDelta: localDelta);
-      assert(dx.abs() <= localDelta.dx.abs());
+      assert(dx.abs() <= localDelta.dx.abs(), "The resolved horizontal delta ($dx) must not exceed the pointer's delta (${localDelta.dx})");
       dy = 0.0;
     } else if (axis == _DragDirection.vertical) {
       dx = 0.0;
       dy = _resolveDelta(pointer: pointer, axis: _DragDirection.vertical, localDelta: localDelta);
-      assert(dy.abs() <= localDelta.dy.abs());
+      assert(dy.abs() <= localDelta.dy.abs(), "The resolved vertical delta ($dy) must not exceed the pointer's delta (${localDelta.dy})");
     } else {
       final double averageX = _resolveDeltaForPanGesture(axis: _DragDirection.horizontal, localDelta: localDelta);
       final double averageY = _resolveDeltaForPanGesture(axis: _DragDirection.vertical, localDelta: localDelta);
@@ -497,7 +498,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     final bool positive = axis == _DragDirection.horizontal ? localDelta.dx > 0 : localDelta.dy > 0;
     final double delta = axis == _DragDirection.horizontal ? localDelta.dx : localDelta.dy;
     final int? maxSumDeltaPointer = _getMaxSumDeltaPointer(positive: positive, axis: axis);
-    assert(maxSumDeltaPointer != null);
+    assert(maxSumDeltaPointer != null, "Couldn't find a pointer with the maximum summed delta");
 
     if (maxSumDeltaPointer == pointer) {
       return delta;
@@ -526,7 +527,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   }) {
     final double delta = axis == _DragDirection.horizontal ? localDelta.dx : localDelta.dy;
     final int pointerCount = _acceptedActivePointers.length;
-    assert(pointerCount >= 1);
+    assert(pointerCount >= 1, "Expected at least one accepted active pointer");
 
     var sum = delta;
     for (final Offset offset in _moveDeltaBeforeFrame.values) {
@@ -541,7 +542,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void handleEvent(PointerEvent event) {
-    assert(_state != _DragState.ready);
+    assert(_state != _DragState.ready, "Received a pointer event while the drag is in the ready state");
     if (!event.synthesized &&
         (event is PointerDownEvent ||
             event is PointerMoveEvent ||
@@ -616,7 +617,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void acceptGesture(int pointer) {
-    assert(!_acceptedActivePointers.contains(pointer));
+    assert(!_acceptedActivePointers.contains(pointer), "Pointer $pointer was already accepted");
     _acceptedActivePointers.add(pointer);
     _activePointer = pointer;
     if (!onlyAcceptDragOnThreshold || _hasDragThresholdBeenMet) {
@@ -631,7 +632,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void didStopTrackingLastPointer(int pointer) {
-    assert(_state != _DragState.ready);
+    assert(_state != _DragState.ready, "Stopped tracking the last pointer while the drag is in the ready state");
     switch (_state) {
       case _DragState.ready:
         break;

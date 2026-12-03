@@ -15,7 +15,7 @@ class ExpectedSpans {
   ) : _combinedSpans = [] {
     final templateLength = spanTemplates.first.length;
     for (final template in spanTemplates) {
-      assert(template.length == templateLength);
+      assert(template.length == templateLength, "All span templates must have the same length ($templateLength), but found one with length ${template.length}");
     }
 
     // Collapse spanTemplates down into a single

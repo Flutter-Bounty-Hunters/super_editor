@@ -53,10 +53,10 @@ class RawScrollbarWithCustomPhysics extends StatefulWidget {
           !(thumbVisibility == false && (trackVisibility ?? false)),
           "A scrollbar track cannot be drawn without a scrollbar thumb.",
         ),
-        assert(minThumbLength >= 0),
-        assert(minOverscrollLength == null || minOverscrollLength <= minThumbLength),
-        assert(minOverscrollLength == null || minOverscrollLength >= 0),
-        assert(radius == null || shape == null);
+        assert(minThumbLength >= 0, "minThumbLength must be >= 0, but it was $minThumbLength"),
+        assert(minOverscrollLength == null || minOverscrollLength <= minThumbLength, "minOverscrollLength ($minOverscrollLength) must not exceed minThumbLength ($minThumbLength)"),
+        assert(minOverscrollLength == null || minOverscrollLength >= 0, "minOverscrollLength must be >= 0, but it was $minOverscrollLength"),
+        assert(radius == null || shape == null, "Provide either a radius or a shape, not both");
 
   /// {@template flutter.widgets.Scrollbar.child}
   /// The widget below this widget in the tree.
@@ -477,6 +477,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // ignore: prefer_asserts_with_message
     assert(_debugScheduleCheckHasValidScrollPosition());
   }
 
@@ -485,6 +486,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       return true;
     }
     WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
+      // ignore: prefer_asserts_with_message
       assert(_debugCheckHasValidScrollPosition());
     }, debugLabel: "RawScrollbar.checkScrollPosition");
     return true;
@@ -492,12 +494,13 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
 
   void _validateInteractions(AnimationStatus status) {
     if (status == AnimationStatus.dismissed) {
-      assert(_fadeoutOpacityAnimation.value == 0.0);
+      assert(_fadeoutOpacityAnimation.value == 0.0, "The scrollbar finished fading out, but its opacity isn't 0");
       // We do not check for a valid scroll position if the scrollbar is not
       // visible, because it cannot be interacted with.
     } else if (_effectiveScrollController != null && enableGestures) {
       // Interactive scrollbars need to be properly configured. If it is visible
       // for interaction, ensure we are set up properly.
+      // ignore: prefer_asserts_with_message
       assert(_debugCheckHasValidScrollPosition());
     }
   }
@@ -525,6 +528,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       '${tryPrimary ? 'The Scrollbar was not provided a ScrollController, '
           'and attempted to use the PrimaryScrollController, but none was found.' : ''}',
     );
+    // ignore: prefer_asserts_with_message
     assert(() {
       if (!scrollController!.hasClients) {
         throw FlutterError.fromParts(<DiagnosticsNode>[
@@ -550,6 +554,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       }
       return true;
     }());
+    // ignore: prefer_asserts_with_message
     assert(() {
       try {
         scrollController!.position;
@@ -613,6 +618,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     super.didUpdateWidget(oldWidget);
     if (widget.thumbVisibility != oldWidget.thumbVisibility) {
       if (widget.thumbVisibility ?? false) {
+        // ignore: prefer_asserts_with_message
         assert(_debugScheduleCheckHasValidScrollPosition());
         _fadeoutTimer?.cancel();
         _fadeoutAnimationController.animateTo(1.0);
@@ -623,10 +629,10 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   }
 
   void _updateScrollPosition(Offset updatedOffset) {
-    assert(_cachedController != null);
-    assert(_startDragScrollbarAxisOffset != null);
-    assert(_lastDragUpdateOffset != null);
-    assert(_startDragThumbOffset != null);
+    assert(_cachedController != null, "Can't update the scroll position without a ScrollController");
+    assert(_startDragScrollbarAxisOffset != null, "Can't update the scroll position before a drag starts");
+    assert(_lastDragUpdateOffset != null, "Can't update the scroll position before a drag starts");
+    assert(_startDragThumbOffset != null, "Can't update the scroll position before a drag starts");
 
     final ScrollPosition position = _cachedController!.position;
     late double primaryDeltaFromDragStart;
@@ -693,7 +699,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   /// current scroll controller does not have any attached positions.
   @protected
   Axis? getScrollbarDirection() {
-    assert(_cachedController != null);
+    assert(_cachedController != null, "Can't get the scrollbar direction without a ScrollController");
     if (_cachedController!.hasClients) {
       return _cachedController!.position.axis;
     }
@@ -706,6 +712,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @protected
   @mustCallSuper
   void handleThumbPress() {
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasValidScrollPosition());
     if (getScrollbarDirection() == null) {
       return;
@@ -719,6 +726,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @protected
   @mustCallSuper
   void handleThumbPressStart(Offset localPosition) {
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasValidScrollPosition());
     _cachedController = _effectiveScrollController;
     final Axis? direction = getScrollbarDirection();
@@ -739,6 +747,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @protected
   @mustCallSuper
   void handleThumbPressUpdate(Offset localPosition) {
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasValidScrollPosition());
     if (_lastDragUpdateOffset == localPosition) {
       return;
@@ -759,6 +768,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @protected
   @mustCallSuper
   void handleThumbPressEnd(Offset localPosition, Velocity velocity) {
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasValidScrollPosition());
     _thumbDragging = false;
     final Axis? direction = getScrollbarDirection();
@@ -774,6 +784,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
 
   void _handleTrackTapDown(TapDownDetails details) {
     // The Scrollbar should page towards the position of the tap on the track.
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasValidScrollPosition());
     _cachedController = _effectiveScrollController;
 
@@ -804,7 +815,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
 
     final ScrollableState? state = Scrollable.maybeOf(position.context.notificationContext!);
     final intent = ScrollIntent(direction: scrollDirection, type: ScrollIncrementType.page);
-    assert(state != null);
+    assert(state != null, "The scrollbar's scroll position has no Scrollable ancestor");
     final double scrollIncrement = ScrollAction.getDirectionalIncrement(state!, intent);
 
     _cachedController!.position.moveTo(
@@ -1018,7 +1029,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   // Returns the delta that should result from applying [event] with axis and
   // direction taken into account.
   double _pointerSignalEventDelta(PointerScrollEvent event) {
-    assert(_cachedController != null);
+    assert(_cachedController != null, "Can't handle a pointer scroll without a ScrollController");
     double delta = _cachedController!.position.axis == Axis.horizontal ? event.scrollDelta.dx : event.scrollDelta.dy;
 
     if (axisDirectionIsReversed(_cachedController!.position.axisDirection)) {
@@ -1030,7 +1041,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   // Returns the offset that should result from applying [event] to the current
   // position, taking min/max scroll extent into account.
   double _targetScrollOffsetForPointerScroll(double delta) {
-    assert(_cachedController != null);
+    assert(_cachedController != null, "Can't handle a pointer scroll without a ScrollController");
     return math.min(
       math.max(_cachedController!.position.pixels + delta, _cachedController!.position.minScrollExtent),
       _cachedController!.position.maxScrollExtent,
@@ -1038,7 +1049,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   }
 
   void _handlePointerScroll(PointerEvent event) {
-    assert(event is PointerScrollEvent);
+    assert(event is PointerScrollEvent, "Expected a PointerScrollEvent, but received $event");
     _cachedController = _effectiveScrollController;
     final double delta = _pointerSignalEventDelta(event as PointerScrollEvent);
     final double targetScrollOffset = _targetScrollOffsetForPointerScroll(delta);
@@ -1183,11 +1194,11 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
     double? minOverscrollLength,
     this._scrollbarOrientation,
     this._ignorePointer = false,
-  })  : assert(radius == null || shape == null),
-        assert(minLength >= 0),
-        assert(minOverscrollLength == null || minOverscrollLength <= minLength),
-        assert(minOverscrollLength == null || minOverscrollLength >= 0),
-        assert(padding.isNonNegative),
+  })  : assert(radius == null || shape == null, "Provide either a radius or a shape, not both"),
+        assert(minLength >= 0, "minLength must be >= 0, but it was $minLength"),
+        assert(minOverscrollLength == null || minOverscrollLength <= minLength, "minOverscrollLength ($minOverscrollLength) must not exceed minLength ($minLength)"),
+        assert(minOverscrollLength == null || minOverscrollLength >= 0, "minOverscrollLength must be >= 0, but it was $minOverscrollLength"),
+        assert(padding.isNonNegative, "padding must be non-negative, but it was $padding"),
         _radius = radius,
         _shape = shape,
         _padding = padding,
@@ -1252,7 +1263,7 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   TextDirection? get textDirection => _textDirection;
   TextDirection? _textDirection;
   set textDirection(TextDirection? value) {
-    assert(value != null);
+    assert(value != null, "textDirection can't be set to null");
     if (textDirection == value) {
       return;
     }
@@ -1318,7 +1329,7 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   Radius? get radius => _radius;
   Radius? _radius;
   set radius(Radius? value) {
-    assert(shape == null || value == null);
+    assert(shape == null || value == null, "Can't set a radius when a shape is set");
     if (radius == value) {
       return;
     }
@@ -1340,7 +1351,7 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   OutlinedBorder? get shape => _shape;
   OutlinedBorder? _shape;
   set shape(OutlinedBorder? value) {
-    assert(radius == null || value == null);
+    assert(radius == null || value == null, "Can't set a shape when a radius is set");
     if (shape == value) {
       return;
     }

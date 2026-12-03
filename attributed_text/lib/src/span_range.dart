@@ -19,14 +19,14 @@ class SpanRange {
   const SpanRange(
     this.start,
     this.end,
-  )   : assert(start >= -1),
-        assert(end >= -1);
+  )   : assert(start >= -1, "SpanRange start must be >= -1, but it was $start"),
+        assert(end >= -1, "SpanRange end must be >= -1, but it was $end");
 
   /// A span range that starts and ends at offset.
   ///
   /// The [offset] argument must be non-null and greater than or equal to -1.
   const SpanRange.collapsed(int offset)
-      : assert(offset >= -1),
+      : assert(offset >= -1, "SpanRange offset must be >= -1, but it was $offset"),
         start = offset,
         end = offset;
 
@@ -54,19 +54,19 @@ class SpanRange {
 
   /// The text before this range.
   String textBefore(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(0, start);
   }
 
   /// The text after this range.
   String textAfter(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(end);
   }
 
   /// The text inside this range.
   String textInside(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(start, end);
   }
 

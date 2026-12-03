@@ -135,7 +135,7 @@ class ListDeltaFormat extends FilterByNameBlockDeltaFormat {
   }
 
   bool _isChecked(String name) {
-    assert(_isTask(name));
+    assert(_isTask(name), "'$name' isn't a task format");
     return name == "checked";
   }
 

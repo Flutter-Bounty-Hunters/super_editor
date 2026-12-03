@@ -197,7 +197,6 @@ linter:
     - unnecessary_this
     - unnecessary_this_alias
     - unnecessary_to_list_in_spreads
-    - unnecessary_type_name_in_constructor
     - unnecessary_unawaited
     - unnecessary_underscores
     - unreachable_from_main
@@ -264,5 +263,6 @@ linter:
 #   - specify_nonobvious_local_variable_types
 #   - type_annotate_public_apis
 #   - unnecessary_final
+#   - unnecessary_type_name_in_constructor
 #   - use_raw_strings
 #   - use_setters_to_change_properties

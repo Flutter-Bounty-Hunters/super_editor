@@ -525,6 +525,7 @@ class AttributedSpans {
     // Else, `range.end` is in the middle of larger span and
     // doesn't need to be inserted.
 
+    // ignore: prefer_asserts_with_message
     assert(() {
       // Only run this loop in debug mode to avoid unnecessary iteration
       // in a release build (when logging should be turned off, anyway).

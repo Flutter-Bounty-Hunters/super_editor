@@ -137,6 +137,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
   @override
   void initState() {
     super.initState();
+    // ignore: prefer_asserts_with_message
     assert(() {
       final scaffold = Scaffold.maybeOf(context);
       if (scaffold != null && scaffold.widget.resizeToAvoidBottomInset != false) {
@@ -664,6 +665,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
         (wantsToShowSoftwareKeyboard &&
             SuperKeyboard.instance.mobileGeometry.value.keyboardState != KeyboardState.open);
 
+    // ignore: prefer_asserts_with_message
     assert(() {
       keyboardPanelLog.fine("""
 Building keyboard scaffold

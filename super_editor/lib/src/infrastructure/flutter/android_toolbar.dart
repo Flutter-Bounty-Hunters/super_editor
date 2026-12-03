@@ -67,6 +67,7 @@ class _AndroidPopoverToolbarState extends State<AndroidPopoverToolbar> with Tick
 
   @override
   Widget build(BuildContext context) {
+    // ignore: prefer_asserts_with_message
     assert(debugCheckHasMaterialLocalizations(context));
     final MaterialLocalizations localizations = MaterialLocalizations.of(context);
     final TextDirection textDirection = Directionality.of(context);
@@ -223,7 +224,7 @@ class _TextSelectionToolbarTrailingEdgeAlignRenderBox extends RenderProxyBox {
       offset: childParentData.offset,
       position: position,
       hitTest: (BoxHitTestResult result, Offset transformed) {
-        assert(transformed == position - childParentData.offset);
+        assert(transformed == position - childParentData.offset, "The hit test position wasn't transformed by the child's offset");
         return child!.hitTest(result, position: transformed);
       },
     );
@@ -603,7 +604,7 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
         offset: childParentData.offset,
         position: position,
         hitTest: (BoxHitTestResult result, Offset transformed) {
-          assert(transformed == position - childParentData.offset);
+          assert(transformed == position - childParentData.offset, "The hit test position wasn't transformed by the child's offset");
           return child!.hitTest(result, position: transformed);
         },
       );

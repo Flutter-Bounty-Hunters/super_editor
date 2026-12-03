@@ -102,7 +102,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void insertChild(RenderObject child, Object slot) {
-    assert(isContentLayersSlot(slot));
+    assert(isContentLayersSlot(slot), "Invalid ContentLayers slot: $slot");
 
     if (slot == contentSlot) {
       _content = child as RenderSliver;
@@ -117,14 +117,14 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void moveChildLayer(RenderBox child, Object oldSlot, Object newSlot) {
-    assert(oldSlot is UnderlaySlot || oldSlot is OverlaySlot);
-    assert(newSlot is UnderlaySlot || newSlot is OverlaySlot);
+    assert(oldSlot is UnderlaySlot || oldSlot is OverlaySlot, "Only underlays and overlays can move, but the old slot was $oldSlot");
+    assert(newSlot is UnderlaySlot || newSlot is OverlaySlot, "Only underlays and overlays can move, but the new slot was $newSlot");
 
     if (oldSlot is UnderlaySlot) {
-      assert(_underlays.contains(child));
+      assert(_underlays.contains(child), "The child isn't in the underlays, but its old slot was $oldSlot");
       _underlays.remove(child);
     } else if (oldSlot is OverlaySlot) {
-      assert(_overlays.contains(child));
+      assert(_overlays.contains(child), "The child isn't in the overlays, but its old slot was $oldSlot");
       _overlays.remove(child);
     }
 
@@ -137,7 +137,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void removeChild(RenderObject child, Object slot) {
-    assert(isContentLayersSlot(slot));
+    assert(isContentLayersSlot(slot), "Invalid ContentLayers slot: $slot");
 
     if (slot == contentSlot) {
       _content = null;

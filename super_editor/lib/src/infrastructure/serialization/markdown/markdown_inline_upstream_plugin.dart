@@ -509,8 +509,8 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   static const _done = 3;
 
   StyleUpstreamMarkdownToken(this._triggerCharacter, this._maxSyntaxLength, this._triggerIndex)
-      : assert(_triggerCharacter.length == 1),
-        assert(possibleStartCharacters.contains(_triggerCharacter)),
+      : assert(_triggerCharacter.length == 1, "The trigger must be a single character, but it was '$_triggerCharacter'"),
+        assert(possibleStartCharacters.contains(_triggerCharacter), "'$_triggerCharacter' isn't a possible start character"),
         _closingSyntax = _triggerCharacter {
     if (_maxSyntaxLength == 1) {
       // Only one closing character is allowed, so we start off already looking

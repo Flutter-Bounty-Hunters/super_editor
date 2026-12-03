@@ -242,6 +242,7 @@ class ContentLayersElement extends RenderObjectElement {
   // the traversal of the element tree.
   static void _isSubtreeDirtyVisitor(Element element) {
     // Can't use the () => message syntax because it allocates a closure.
+    // ignore: prefer_asserts_with_message
     assert(() {
       if (contentLayersLog.isLoggable(Level.FINEST)) {
         contentLayersLog.finest("Finding dirty children for: $element");
@@ -249,6 +250,7 @@ class ContentLayersElement extends RenderObjectElement {
       return true;
     }());
     if (element.dirty) {
+      // ignore: prefer_asserts_with_message
       assert(() {
         if (contentLayersLog.isLoggable(Level.FINEST)) {
           contentLayersLog.finest("Found a dirty child: $element");
@@ -313,6 +315,7 @@ class ContentLayersElement extends RenderObjectElement {
   Element inflateWidget(Widget newWidget, Object? newSlot) {
     final Element newChild = super.inflateWidget(newWidget, newSlot);
 
+    // ignore: prefer_asserts_with_message
     assert(_debugCheckHasAssociatedRenderObject(newChild));
 
     return newChild;
@@ -349,8 +352,8 @@ class ContentLayersElement extends RenderObjectElement {
 
     final newContent = widget.content(_onContentBuildScheduled);
 
-    assert(widget == newWidget);
-    assert(!debugChildrenHaveDuplicateKeys(widget, [newContent]));
+    assert(widget == newWidget, "ContentLayersElement was updated with a widget other than its own");
+    assert(!debugChildrenHaveDuplicateKeys(widget, [newContent]), "ContentLayers children must not have duplicate keys");
 
     _content = updateChild(_content, newContent, contentSlot);
 
@@ -383,7 +386,7 @@ class ContentLayersElement extends RenderObjectElement {
 
   @override
   void insertRenderObjectChild(RenderObject child, Object? slot) {
-    assert(slot != null);
+    assert(slot != null, "Can't insert a ContentLayers child into a null slot");
     assert(isContentLayersSlot(slot!), "Invalid ContentLayers slot: $slot");
 
     renderObject.insertChild(child, slot!);
@@ -391,15 +394,15 @@ class ContentLayersElement extends RenderObjectElement {
 
   @override
   void moveRenderObjectChild(RenderObject child, Object? oldSlot, Object? newSlot) {
-    assert(child.parent == renderObject);
-    assert(oldSlot != null);
-    assert(newSlot != null);
+    assert(child.parent == renderObject, "Can't move a render object that isn't a child of this ContentLayers");
+    assert(oldSlot != null, "Can't move a ContentLayers child from a null slot");
+    assert(newSlot != null, "Can't move a ContentLayers child to a null slot");
     assert(isContentLayersSlot(oldSlot!), "Invalid ContentLayers slot: $oldSlot");
     assert(isContentLayersSlot(newSlot!), "Invalid ContentLayers slot: $newSlot");
 
     // Can't move renderBox children to and from content slot (which is a sliver)
     if (oldSlot == contentSlot || newSlot == contentSlot) {
-      assert(false);
+      assert(false, "Can't move the content child to or from the content slot (from $oldSlot to $newSlot)");
     } else {
       renderObject.moveChildLayer(child as RenderBox, oldSlot!, newSlot!);
     }
@@ -407,8 +410,8 @@ class ContentLayersElement extends RenderObjectElement {
 
   @override
   void removeRenderObjectChild(RenderObject child, Object? slot) {
-    assert(child.parent == renderObject);
-    assert(slot != null);
+    assert(child.parent == renderObject, "Can't remove a render object that isn't a child of this ContentLayers");
+    assert(slot != null, "Can't remove a ContentLayers child from a null slot");
     assert(isContentLayersSlot(slot!), "Invalid ContentLayers slot: $slot");
 
     renderObject.removeChild(child, slot!);
@@ -452,6 +455,7 @@ class ContentLayersElement extends RenderObjectElement {
   }
 
   bool _debugCheckHasAssociatedRenderObject(Element newChild) {
+    // ignore: prefer_asserts_with_message
     assert(() {
       if (newChild.renderObject == null) {
         FlutterError.reportError(

@@ -650,7 +650,7 @@ class TextDeltasDocumentEditor {
     // communication between the IME and the app text editing state, we have
     // to handle the update with a bit of extra tracking. See below...
     editorOpsLog.fine("Inserting block-level newline");
-    assert(selection.value != null && selection.value!.isCollapsed);
+    assert(selection.value != null && selection.value!.isCollapsed, "Inserting a block-level newline requires a collapsed selection, but the selection was ${selection.value}");
 
     // Log the node that will receive the newline. We only care about node
     // splits, which only happens with text nodes.

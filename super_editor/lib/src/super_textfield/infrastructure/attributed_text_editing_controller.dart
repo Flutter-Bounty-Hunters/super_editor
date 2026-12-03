@@ -914,7 +914,7 @@ class AttributedTextEditingController with ChangeNotifier {
   }
 
   void deleteCharacter(TextAffinity direction) {
-    assert(selection.isCollapsed);
+    assert(selection.isCollapsed, "deleteCharacter() requires a collapsed selection, but it was $selection");
 
     int deleteStartIndex;
     int deleteEndIndex;
@@ -939,7 +939,7 @@ class AttributedTextEditingController with ChangeNotifier {
   void deleteTextOnLineBeforeCaret({
     required ProseTextLayout textLayout,
   }) {
-    assert(selection.isCollapsed);
+    assert(selection.isCollapsed, "deleteTextOnLineBeforeCaret() requires a collapsed selection, but it was $selection");
 
     final startOfLinePosition = textLayout.getPositionAtStartOfLine(selection.extent);
     selection = TextSelection(
@@ -955,7 +955,7 @@ class AttributedTextEditingController with ChangeNotifier {
   void deleteTextOnLineAfterCaret({
     required ProseTextLayout textLayout,
   }) {
-    assert(selection.isCollapsed);
+    assert(selection.isCollapsed, "deleteTextOnLineAfterCaret() requires a collapsed selection, but it was $selection");
 
     final endOfLinePosition = textLayout.getPositionAtEndOfLine(selection.extent);
     selection = TextSelection(
@@ -969,7 +969,7 @@ class AttributedTextEditingController with ChangeNotifier {
   }
 
   void deleteSelectedText() {
-    assert(!selection.isCollapsed);
+    assert(!selection.isCollapsed, "deleteSelectedText() requires an expanded selection, but it was $selection");
 
     final deleteStartIndex = selection.start;
     final deleteEndIndex = selection.end;

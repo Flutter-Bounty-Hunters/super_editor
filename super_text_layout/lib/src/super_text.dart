@@ -320,6 +320,7 @@ class LayoutAwareRichText extends RichText {
 
   @override
   RenderLayoutAwareParagraph createRenderObject(BuildContext context) {
+    // ignore: prefer_asserts_with_message
     assert(textDirection != null || debugCheckHasDirectionality(context));
     return RenderLayoutAwareParagraph(
       text,
@@ -339,6 +340,7 @@ class LayoutAwareRichText extends RichText {
 
   @override
   void updateRenderObject(BuildContext context, RenderLayoutAwareParagraph renderObject) {
+    // ignore: prefer_asserts_with_message
     assert(textDirection != null || debugCheckHasDirectionality(context));
     renderObject
       ..text = text

@@ -711,7 +711,7 @@ class CombineParagraphsRequest implements EditRequest {
   CombineParagraphsRequest({
     required this.firstNodeId,
     required this.secondNodeId,
-  }) : assert(firstNodeId != secondNodeId);
+  }) : assert(firstNodeId != secondNodeId, "Can't combine a paragraph with itself ($firstNodeId)");
 
   final String firstNodeId;
   final String secondNodeId;
@@ -728,7 +728,7 @@ class CombineParagraphsCommand extends EditCommand {
   CombineParagraphsCommand({
     required this.firstNodeId,
     required this.secondNodeId,
-  }) : assert(firstNodeId != secondNodeId);
+  }) : assert(firstNodeId != secondNodeId, "Can't combine a paragraph with itself ($firstNodeId)");
 
   final String firstNodeId;
   final String secondNodeId;
