@@ -73,7 +73,7 @@ class SpotCheckScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),

@@ -681,7 +681,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
     // the ancestor scrollable, despite the fact that the user's
     // finger/mouse position hasn't changed.
     _dragStartScrollOffset = scrollPosition.pixels;
-    _startDragPositionOffset = _dragStartInDoc!;
+    _startDragPositionOffset = _dragStartInDoc;
 
     if (_isLongPressInProgress) {
       _longPressStrategy!.onLongPressDragStart(details);
@@ -1368,7 +1368,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
         child: BlinkingCaret(
           controller: _caretBlinkController,
           caretOffset: const Offset(0, 0),
-          caretHeight: widget.editingController.caretHeight!,
+          caretHeight: widget.editingController.caretHeight,
           width: 2,
           color: widget.showDebugPaint ? Colors.green : widget.handleColor,
           borderRadius: BorderRadius.zero,

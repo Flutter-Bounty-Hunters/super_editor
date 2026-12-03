@@ -256,6 +256,8 @@ class TestDocumentConfigurator {
     final layoutKey = GlobalKey();
     final documentContext = SuperReaderContext(
       editor: createDefaultDocumentEditor(
+        // Null check promotes _document for the uses below.
+        // ignore: unnecessary_null_checks
         document: _document!,
         composer: MutableDocumentComposer(
           initialSelection: _selection,

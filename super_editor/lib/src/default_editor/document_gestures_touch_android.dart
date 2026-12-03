@@ -1060,7 +1060,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
     // the ancestor scrollable, despite the fact that the user's
     // finger/mouse position hasn't changed.
     _dragStartScrollOffset = scrollPosition.pixels;
-    _startDragPositionOffset = _dragStartInDoc!;
+    _startDragPositionOffset = _dragStartInDoc;
 
     if (_isLongPressInProgress) {
       _onLongPressPanStart(details);

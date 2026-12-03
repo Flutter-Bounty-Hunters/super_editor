@@ -89,7 +89,7 @@ class InTheLabScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),
@@ -141,7 +141,7 @@ class InTheLabScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),

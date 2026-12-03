@@ -540,7 +540,7 @@ class TestSuperEditorConfigurator {
                   preferredSize: ui.Size(double.infinity, _config.appBarHeight!),
                   child: SafeArea(
                     child: SizedBox(
-                      height: _config.appBarHeight!,
+                      height: _config.appBarHeight,
                       child: const ColoredBox(color: Colors.yellow),
                     ),
                   ),

@@ -909,7 +909,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     } else {
       // User is long-press dragging, which is why there's no drag handle type.
       // In this case, the start drag offset is wherever the user touched.
-      _startDragPositionOffset = _dragStartInDoc!;
+      _startDragPositionOffset = _dragStartInDoc;
     }
 
     // We need to record the scroll offset at the beginning of

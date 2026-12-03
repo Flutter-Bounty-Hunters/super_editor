@@ -1008,7 +1008,7 @@ class _InlineMarkdownImageVisitor implements md.NodeVisitor {
   @override
   bool visitElementBefore(md.Element element) {
     if (element.tag == "img" && element.attributes.containsKey("src")) {
-      _imageUrl = element.attributes["src"]!;
+      _imageUrl = element.attributes["src"];
       _imageAltText = element.attributes["alt"] ?? "";
       _width = element.attributes["width"];
       _height = element.attributes["height"];

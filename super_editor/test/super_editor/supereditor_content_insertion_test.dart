@@ -31,10 +31,10 @@ void main() {
         expect(doc.nodeCount, 2);
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(0)!, isA<ImageNode>());
+        expect(doc.getNodeAt(0), isA<ImageNode>());
 
         // Ensure that the paragraph node content remains unchanged, but is moved down.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure the selection was placed at the beginning of the paragraph.
@@ -70,14 +70,14 @@ void main() {
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node has the text from before the caret.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Before the image");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that the last node has the text from after the caret.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), " after the image");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
@@ -114,14 +114,14 @@ void main() {
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
@@ -163,14 +163,14 @@ Second paragraph"""). //
         expect(doc.nodeCount, 4);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the newly created paragraph.
@@ -210,7 +210,7 @@ Second paragraph"""). //
         expect(doc.first, isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the empty paragraph.
@@ -246,10 +246,10 @@ Second paragraph"""). //
         expect(doc.nodeCount, 2);
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(0)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(0), isA<HorizontalRuleNode>());
 
         // Ensure that the paragraph node content remains unchanged, but is moved down.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure the selection was placed at the beginning of the paragraph.
@@ -282,14 +282,14 @@ Second paragraph"""). //
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node has the text from before the caret.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Before the hr");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that the last node has the text from after the caret.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), " after the hr");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
@@ -323,14 +323,14 @@ Second paragraph"""). //
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added at the end.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
@@ -369,14 +369,14 @@ Second paragraph"""). //
         expect(doc.nodeCount, 4);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
         expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added at the end.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
         expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the newly created paragraph.
@@ -413,7 +413,7 @@ Second paragraph"""). //
         expect(doc.first, isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added after the horizontal rule.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure that the selection was placed at the empty paragraph.
@@ -475,7 +475,7 @@ Second paragraph"""). //
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),
@@ -533,7 +533,7 @@ Second paragraph"""). //
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),
@@ -592,7 +592,7 @@ Second paragraph"""). //
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
         expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),

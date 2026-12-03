@@ -131,7 +131,7 @@ class ContentLayersElement extends RenderObjectElement {
     // Intercept calls to the BuildOwner's onBuildScheduled so that we can hijack an
     // opportunity to check our subtrees for dirty elements before they rebuild.
     if (_realOnBuildScheduled == null) {
-      _realOnBuildScheduled = owner!.onBuildScheduled!;
+      _realOnBuildScheduled = owner!.onBuildScheduled;
       owner!.onBuildScheduled = _globalOnBuildScheduled;
       _onBuildListeners.add(_onBuildScheduled);
     }

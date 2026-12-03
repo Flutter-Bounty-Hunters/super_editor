@@ -245,7 +245,7 @@ void main() {
       await tester.drag(find.byType(SuperTextField), const Offset(-100, 0));
 
       // Ensure the scroll offset didn't change and there's still no selection or focus.
-      expect(SuperTextFieldInspector.findScrollOffset()!, 0);
+      expect(SuperTextFieldInspector.findScrollOffset(), 0);
       expect(SuperTextFieldInspector.findSelection()!.isValid, isFalse);
       expect(SuperTextFieldInspector.hasFocus(), isFalse);
 
@@ -285,7 +285,7 @@ void main() {
       await tester.drag(find.byType(SuperTextField), const Offset(100, 0));
 
       // Ensure the scroll offset and the selection didn't change.
-      expect(SuperTextFieldInspector.findScrollOffset()!, 0);
+      expect(SuperTextFieldInspector.findScrollOffset(), 0);
       expect(SuperTextFieldInspector.findSelection(), selectionBeforeDrag);
 
       // Pump with enough time to expire the tap recognizer timer.

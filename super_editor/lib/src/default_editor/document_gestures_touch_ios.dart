@@ -1487,7 +1487,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
     } else {
       // User is long-press dragging, which is why there's no drag handle type.
       // In this case, the start drag offset is wherever the user touched.
-      _startDragPositionOffset = _dragStartInDoc!;
+      _startDragPositionOffset = _dragStartInDoc;
     }
 
     // We need to record the scroll offset at the beginning of
@@ -1908,7 +1908,7 @@ class _EditorFloatingCursorState extends State<EditorFloatingCursor> {
     final verticalCenterOfCaret = nearestPositionRect.center;
     final initialFloatingCursorOffsetInDocument = verticalCenterOfCaret + const Offset(-1, 0);
     _initialFloatingCursorOffsetInViewport = _documentOffsetToViewportOffset(initialFloatingCursorOffsetInDocument);
-    _floatingCursorFocalPointInViewport = _initialFloatingCursorOffsetInViewport!;
+    _floatingCursorFocalPointInViewport = _initialFloatingCursorOffsetInViewport;
     _floatingCursorFocalPointInDocument = _viewportOffsetToDocumentOffset(_floatingCursorFocalPointInViewport!);
 
     _controlsContext!.hideToolbar();

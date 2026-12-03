@@ -1309,10 +1309,10 @@ Paragraph after the captioned image.""",
 
         expect(document.nodeCount, 2);
 
-        expect(document.getNodeAt(0)!, isA<ListItemNode>());
+        expect(document.getNodeAt(0), isA<ListItemNode>());
         expect((document.getNodeAt(0)! as ListItemNode).type, ListItemType.unordered);
         expect((document.getNodeAt(0)! as ListItemNode).text.toPlainText(), "list item 1");
-        expect(document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(document.getNodeAt(1), isA<ListItemNode>());
         expect((document.getNodeAt(1)! as ListItemNode).type, ListItemType.unordered);
         expect((document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
@@ -1401,19 +1401,19 @@ Paragraph after the captioned image.""",
         final document = deserializeMarkdownToDocument(markdown);
 
         expect(document.nodeCount, 7);
-        expect(document.getNodeAt(0)!, isA<ListItemNode>());
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(0), isA<ListItemNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "task node");
         expect((document.getNodeAt(1)! as TaskNode).isComplete, isFalse);
-        expect(document.getNodeAt(2)!, isA<TaskNode>());
+        expect(document.getNodeAt(2), isA<TaskNode>());
         expect((document.getNodeAt(2)! as TaskNode).text.toPlainText(), "completed task node");
         expect((document.getNodeAt(2)! as TaskNode).isComplete, isTrue);
-        expect(document.getNodeAt(3)!, isA<ListItemNode>());
-        expect(document.getNodeAt(4)!, isA<TaskNode>());
+        expect(document.getNodeAt(3), isA<ListItemNode>());
+        expect(document.getNodeAt(4), isA<TaskNode>());
         expect((document.getNodeAt(4)! as TaskNode).text.toPlainText(), "another task node");
         expect((document.getNodeAt(4)! as TaskNode).isComplete, isFalse);
-        expect(document.getNodeAt(5)!, isA<ListItemNode>());
-        expect(document.getNodeAt(6)!, isA<ListItemNode>());
+        expect(document.getNodeAt(5), isA<ListItemNode>());
+        expect(document.getNodeAt(6), isA<ListItemNode>());
       });
 
       test("ordered list", () {
@@ -1564,10 +1564,10 @@ with multiple lines
 
         expect(document.nodeCount, 4);
 
-        expect(document.getNodeAt(0)!, isA<TaskNode>());
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
-        expect(document.getNodeAt(2)!, isA<TaskNode>());
-        expect(document.getNodeAt(3)!, isA<TaskNode>());
+        expect(document.getNodeAt(0), isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
+        expect(document.getNodeAt(2), isA<TaskNode>());
+        expect(document.getNodeAt(3), isA<TaskNode>());
 
         expect((document.getNodeAt(0)! as TaskNode).text.toPlainText(), "Task 1");
         expect((document.getNodeAt(0)! as TaskNode).isComplete, isTrue);
@@ -1587,54 +1587,54 @@ with multiple lines
 
         expect(document.nodeCount, 26);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).getMetadataValue("blockType"), header1Attribution);
 
-        expect(document.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
 
-        expect(document.getNodeAt(3)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(3), isA<ParagraphNode>());
 
         for (var i = 4; i < 9; ++i) {
-          expect(document.getNodeAt(i)!, isA<ListItemNode>());
+          expect(document.getNodeAt(i), isA<ListItemNode>());
         }
 
-        expect(document.getNodeAt(9)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(9), isA<HorizontalRuleNode>());
 
         for (var i = 10; i < 15; ++i) {
-          expect(document.getNodeAt(i)!, isA<ListItemNode>());
+          expect(document.getNodeAt(i), isA<ListItemNode>());
         }
 
-        expect(document.getNodeAt(15)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(15), isA<HorizontalRuleNode>());
 
-        expect(document.getNodeAt(16)!, isA<ImageNode>());
+        expect(document.getNodeAt(16), isA<ImageNode>());
 
-        expect(document.getNodeAt(17)!, isA<TaskNode>());
+        expect(document.getNodeAt(17), isA<TaskNode>());
 
-        expect(document.getNodeAt(18)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(18), isA<ParagraphNode>());
 
-        expect(document.getNodeAt(19)!, isA<TaskNode>());
+        expect(document.getNodeAt(19), isA<TaskNode>());
 
-        expect(document.getNodeAt(20)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(20), isA<HorizontalRuleNode>());
 
-        expect(document.getNodeAt(21)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(21), isA<ParagraphNode>());
         expect((document.getNodeAt(21)! as ParagraphNode).getMetadataValue("blockType"), header1Attribution);
         expect((document.getNodeAt(21)! as ParagraphNode).getMetadataValue("textAlign"), "left");
 
-        expect(document.getNodeAt(22)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(22), isA<ParagraphNode>());
         expect((document.getNodeAt(22)! as ParagraphNode).getMetadataValue("blockType"), header1Attribution);
         expect((document.getNodeAt(22)! as ParagraphNode).getMetadataValue("textAlign"), "center");
 
-        expect(document.getNodeAt(23)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(23), isA<ParagraphNode>());
         expect((document.getNodeAt(23)! as ParagraphNode).getMetadataValue("blockType"), header1Attribution);
         expect((document.getNodeAt(23)! as ParagraphNode).getMetadataValue("textAlign"), "right");
 
-        expect(document.getNodeAt(24)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(24), isA<ParagraphNode>());
         expect((document.getNodeAt(24)! as ParagraphNode).getMetadataValue("blockType"), header1Attribution);
         expect((document.getNodeAt(24)! as ParagraphNode).getMetadataValue("textAlign"), "justify");
 
-        expect(document.getNodeAt(25)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(25), isA<ParagraphNode>());
       });
 
       test("paragraph with single strikethrough", () {
@@ -1733,7 +1733,7 @@ with multiple lines
         expect(paragraph.text.toPlainText(), "---:");
 
         // Ensure the horizontal rule is parsed.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
       });
 
       test("treats alignment token as text when not using supereditor syntax", () {

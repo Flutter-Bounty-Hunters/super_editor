@@ -24,7 +24,7 @@ void main() {
       // Press a control key.
       await tester.sendKeyEvent(
         _desktopInputSourceAndControlKeyVariant.currentValue!.controlKey,
-        platform: _platformNames[defaultTargetPlatform]!,
+        platform: _platformNames[defaultTargetPlatform],
       );
 
       // Make sure the content and selection remains the same.
@@ -48,7 +48,7 @@ void main() {
       // Press a control key.
       await tester.sendKeyEvent(
         _mobileInputSourceAndControlKeyVariant.currentValue!.controlKey,
-        platform: _platformNames[defaultTargetPlatform]!,
+        platform: _platformNames[defaultTargetPlatform],
       );
 
       // Make sure the content and selection remains the same.

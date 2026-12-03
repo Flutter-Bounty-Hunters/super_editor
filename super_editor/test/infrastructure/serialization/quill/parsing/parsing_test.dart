@@ -373,17 +373,17 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
         expect(
           (document.getNodeAt(0)! as ParagraphNode).text.getAttributionSpansByFilter((a) => true),
           const <AttributionSpan>{},
         );
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
 
@@ -399,7 +399,7 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
         expect((document.getNodeAt(0)! as ParagraphNode).metadata["blockType"], paragraphAttribution);
         expect(
@@ -407,10 +407,10 @@ void main() {
           const <AttributionSpan>{},
         );
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
     });
@@ -518,13 +518,13 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
     });

@@ -20,19 +20,19 @@ This is another normal paragraph.""",
 
       expect(document.nodeCount, 4);
       expect(
-        document.getNodeAt(0)!,
+        document.getNodeAt(0),
         isA<ParagraphNode>(),
       );
       expect(
-        document.getNodeAt(1)!,
+        document.getNodeAt(1),
         isA<ParagraphNode>(),
       );
       expect(
-        document.getNodeAt(2)!,
+        document.getNodeAt(2),
         isA<UpsellNode>(),
       );
       expect(
-        document.getNodeAt(3)!,
+        document.getNodeAt(3),
         isA<ParagraphNode>(),
       );
     });
@@ -53,15 +53,15 @@ This is another normal paragraph.""",
 
       expect(document.nodeCount, 4);
       expect(
-        document.getNodeAt(0)!,
+        document.getNodeAt(0),
         isA<ParagraphNode>(),
       );
       expect(
-        document.getNodeAt(1)!,
+        document.getNodeAt(1),
         isA<ParagraphNode>(),
       );
       expect(
-        document.getNodeAt(2)!,
+        document.getNodeAt(2),
         isA<ParagraphNode>(),
       );
       expect(
@@ -69,7 +69,7 @@ This is another normal paragraph.""",
         const NamedAttribution("callout"),
       );
       expect(
-        document.getNodeAt(3)!,
+        document.getNodeAt(3),
         isA<ParagraphNode>(),
       );
     });

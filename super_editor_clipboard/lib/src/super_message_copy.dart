@@ -15,7 +15,7 @@ final DocumentKeyboardAction copyMessageAsRichTextWhenCmdCIsPressedOnMac = creat
     }
 
     documentContext.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.composer.selection!,
+      selection: documentContext.composer.selection,
     );
 
     return ExecutionInstruction.haltExecution;
@@ -38,7 +38,7 @@ final DocumentKeyboardAction copyMessageAsRichTextWhenCtrlCIsPressedOnWindowsAnd
     }
 
     documentContext.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.composer.selection!,
+      selection: documentContext.composer.selection,
     );
 
     return ExecutionInstruction.haltExecution;

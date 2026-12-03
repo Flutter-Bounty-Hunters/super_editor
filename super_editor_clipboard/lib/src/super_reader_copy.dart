@@ -16,7 +16,7 @@ final SuperReaderKeyboardAction copyAsRichTextWhenCmdCIsPressedOnMac = createSho
     }
 
     documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.editor.composer.selection!,
+      selection: documentContext.editor.composer.selection,
     );
 
     return ExecutionInstruction.haltExecution;
@@ -40,7 +40,7 @@ final SuperReaderKeyboardAction copyAsRichTextWhenCtrlCIsPressedOnWindowsAndLinu
     }
 
     documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.editor.composer.selection!,
+      selection: documentContext.editor.composer.selection,
     );
 
     return ExecutionInstruction.haltExecution;

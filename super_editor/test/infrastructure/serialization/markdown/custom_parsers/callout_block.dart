@@ -131,7 +131,7 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
   bool visitElementBefore(md.Element element) {
     if (element.tag == "img") {
       // TODO: handle missing "src" attribute
-      _imageUrl = element.attributes["src"]!;
+      _imageUrl = element.attributes["src"];
       _imageAltText = element.attributes["alt"] ?? "";
       return true;
     }

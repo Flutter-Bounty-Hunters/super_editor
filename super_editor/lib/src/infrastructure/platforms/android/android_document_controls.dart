@@ -394,10 +394,10 @@ class AndroidControlsDocumentLayerState
       return DocumentSelectionLayout(
         upstream: documentLayout.getRectForPosition(
           widget.document.selectUpstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         downstream: documentLayout.getRectForPosition(
           widget.document.selectDownstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         expandedSelectionBounds: documentLayout.getRectForSelection(
           selection.base,
           selection.extent,

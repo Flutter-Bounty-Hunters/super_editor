@@ -24,7 +24,7 @@ ExecutionInstruction copyAsRichTextWhenCmdCOrCtrlCIsPressed({
   }
 
   editContext.document.copyAsRichTextWithPlainTextFallback(
-    selection: editContext.composer.selection!,
+    selection: editContext.composer.selection,
   );
 
   return ExecutionInstruction.haltExecution;

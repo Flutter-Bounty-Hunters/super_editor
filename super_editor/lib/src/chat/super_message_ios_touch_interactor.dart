@@ -734,7 +734,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     } else {
       // User is long-press dragging, which is why there's no drag handle type.
       // In this case, the start drag offset is wherever the user touched.
-      _startDragPositionOffset = _dragStartInDoc!;
+      _startDragPositionOffset = _dragStartInDoc;
     }
   }
 

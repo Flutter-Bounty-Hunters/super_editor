@@ -568,8 +568,8 @@ void main() {
 
         expect(composer.selection!.isCollapsed, true);
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
-        expect(document.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
         expect(composer.selection!.extent.nodePosition, const TextNodePosition(offset: 1));
       });
 
@@ -587,8 +587,8 @@ void main() {
 
         expect(composer.selection!.isCollapsed, true);
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(0)!, isA<HorizontalRuleNode>());
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect(composer.selection!.extent.nodePosition, const TextNodePosition(offset: 1));
       });
 
@@ -611,7 +611,7 @@ void main() {
 
         expect(composer.selection!.isCollapsed, true);
         expect(document.nodeCount, 1);
-        expect(document.getNodeAt(0)!, isA<HorizontalRuleNode>());
+        expect(document.getNodeAt(0), isA<HorizontalRuleNode>());
         expect(composer.selection!.extent.nodePosition, const UpstreamDownstreamNodePosition.upstream());
       });
     });

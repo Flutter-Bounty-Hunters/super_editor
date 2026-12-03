@@ -622,7 +622,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     _globalStartDragOffset = details.globalPosition;
     _dragStartInDoc = _getDocumentOffsetFromGlobalOffset(details.globalPosition);
 
-    _startDragPositionOffset = _dragStartInDoc!;
+    _startDragPositionOffset = _dragStartInDoc;
 
     if (_isLongPressInProgress) {
       _onLongPressPanStart(details);

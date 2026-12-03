@@ -98,7 +98,7 @@ void main() {
 
         // Ensure we added a new empty paragraph.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
@@ -149,7 +149,7 @@ void main() {
 
         // Ensure we split the paragraph.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
@@ -200,7 +200,7 @@ void main() {
 
         // Ensure we added a new empty paragraph.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
@@ -253,7 +253,7 @@ void main() {
 
         // Ensure we split the paragraph.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
@@ -305,7 +305,7 @@ void main() {
 
         // Ensure we added a new empty line.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
@@ -359,7 +359,7 @@ void main() {
 
         // Ensure we split the paragraph.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(textContext.document.getNodeAt(1), isA<ParagraphNode>());
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
@@ -410,7 +410,7 @@ void main() {
 
         // Ensure we added a new empty list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
@@ -461,7 +461,7 @@ void main() {
 
         // Ensure we split the list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
@@ -514,7 +514,7 @@ void main() {
 
         // Ensure we added a new empty list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
@@ -567,7 +567,7 @@ void main() {
 
         // Ensure we split the list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
@@ -621,7 +621,7 @@ void main() {
 
         // Ensure we added a new empty list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
@@ -675,7 +675,7 @@ void main() {
 
         // Ensure we split the list item.
         expect(textContext.document.nodeCount, 2);
-        expect(textContext.document.getNodeAt(1)!, isA<ListItemNode>());
+        expect(textContext.document.getNodeAt(1), isA<ListItemNode>());
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
@@ -739,7 +739,7 @@ void main() {
 
         // Ensure we added a new empty task.
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
@@ -803,7 +803,7 @@ void main() {
 
         // Ensure we split the task
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "after link");
       });
 
@@ -869,7 +869,7 @@ void main() {
 
         // Ensure we added a new empty task.
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
@@ -935,7 +935,7 @@ void main() {
 
         // Ensure we split the task.
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "after link");
       });
 
@@ -1002,7 +1002,7 @@ void main() {
 
         // Ensure we added a new empty task.
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
@@ -1069,7 +1069,7 @@ void main() {
 
         // Ensure we split the task.
         expect(document.nodeCount, 2);
-        expect(document.getNodeAt(1)!, isA<TaskNode>());
+        expect(document.getNodeAt(1), isA<TaskNode>());
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "after link");
       });
     });
@@ -2157,7 +2157,7 @@ void main() {
       // an empty list item, but were removed after the user started typing. So, first,
       // ensure that no link markers were added to the empty list item.
       expect(doc.nodeCount, 2);
-      expect(doc.getNodeAt(1)!, isA<ListItemNode>());
+      expect(doc.getNodeAt(1), isA<ListItemNode>());
       final newListItemId = doc.getNodeAt(1)!.id;
       AttributedText newListItemText = SuperEditorInspector.findTextInComponent(newListItemId);
       expect(newListItemText.spans.markers, isEmpty);
