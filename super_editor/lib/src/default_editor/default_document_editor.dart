@@ -34,7 +34,7 @@ Editor createDefaultDocumentEditor({
   return editor;
 }
 
-final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
+final List<dynamic> defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
   (editor, request) => request is ChangeSelectionRequest
       ? ChangeSelectionCommand(
           request.newSelection,
@@ -374,7 +374,7 @@ final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
       : null,
 ]);
 
-final defaultEditorReactions = List.unmodifiable([
+final List<dynamic> defaultEditorReactions = List.unmodifiable([
   UpdateComposerTextStylesReaction(),
   const LinkifyReaction(),
 

@@ -5,7 +5,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
 import "package:super_editor/super_editor.dart";
 
-final inputSourceVariant = ValueVariant({
+final ValueVariant<TextInputSource> inputSourceVariant = ValueVariant({
   TextInputSource.keyboard,
   TextInputSource.ime,
 });

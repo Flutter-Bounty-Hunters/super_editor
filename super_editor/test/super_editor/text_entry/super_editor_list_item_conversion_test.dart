@@ -158,18 +158,18 @@ void main() {
   });
 }
 
-final _unorderedListItemPrefixes = ValueVariant({
+final ValueVariant<String> _unorderedListItemPrefixes = ValueVariant({
   "- ",
   " - ",
   " • ",
 });
 
-final _orderedListItemPrefixes = ValueVariant({
+final ValueVariant<String> _orderedListItemPrefixes = ValueVariant({
   "1. ",
   " 1. ",
 });
 
-final _secondOrderedListItemPrefixes = ValueVariant({
+final ValueVariant<String> _secondOrderedListItemPrefixes = ValueVariant({
   "2. ",
   " 2. ",
 });

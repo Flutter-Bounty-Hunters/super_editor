@@ -410,7 +410,7 @@ class SuperEditorState extends State<SuperEditor> {
   @visibleForTesting
   FocusNode get focusNode => _focusNode;
   late FocusNode _focusNode;
-  final _primaryFocusListener = ValueNotifier(false);
+  final ValueNotifier<bool> _primaryFocusListener = ValueNotifier(false);
 
   late DocumentComposer _composer;
 
@@ -433,13 +433,13 @@ class SuperEditorState extends State<SuperEditor> {
   // GlobalKey for the iOS editor controls scope so that the scope's controller doesn't
   // continuously replace itself every time we rebuild. We want to retain the same
   // controls because they're shared throughout a number of disconnected widgets.
-  final _iosControlsContextKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _iosControlsContextKey = GlobalKey();
   final _iosControlsController = SuperEditorIosControlsController();
 
   // GlobalKey for the Android editor controls scope so that the scope's controller doesn't
   // continuously replace itself every time we rebuild. We want to retain the same
   // controls because they're shared throughout a number of disconnected widgets.
-  final _androidControlsContextKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _androidControlsContextKey = GlobalKey();
   final _androidControlsController = SuperEditorAndroidControlsController();
 
   // Leader links that connect leader widgets near the user's selection

@@ -18,7 +18,7 @@ class MarketingVideo extends StatefulWidget {
 }
 
 class _MarketingVideoState extends State<MarketingVideo> {
-  final _docLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _docLayoutKey = GlobalKey();
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
   late Editor _editor;

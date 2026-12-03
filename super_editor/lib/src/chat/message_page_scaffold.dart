@@ -139,7 +139,7 @@ class MessagePageController with ChangeNotifier {
       !isDragging;
 
   MessagePageSheetCollapsedMode get collapsedMode => _collapsedMode;
-  var _collapsedMode = MessagePageSheetCollapsedMode.preview;
+  MessagePageSheetCollapsedMode _collapsedMode = MessagePageSheetCollapsedMode.preview;
   set collapsedMode(MessagePageSheetCollapsedMode newMode) {
     if (newMode == _collapsedMode) {
       return;

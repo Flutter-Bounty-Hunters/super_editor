@@ -63,7 +63,7 @@ class SuperMessageAndroidControlsOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageAndroidControlsOverlayManager> {
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
   final _overlayController = OverlayPortalController();
 
   SuperMessageAndroidControlsController? _controlsController;

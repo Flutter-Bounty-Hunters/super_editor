@@ -26,7 +26,7 @@ class TaskAndChatWithCustomScrollViewDemo extends StatefulWidget {
 }
 
 class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCustomScrollViewDemo> {
-  final _scrollViewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _scrollViewportKey = GlobalKey();
 
   late MutableDocument _doc;
   late MutableDocumentComposer _composer;

@@ -76,7 +76,7 @@ class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
 
 class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseInteractor>
     with SingleTickerProviderStateMixin {
-  final _documentWrapperKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _documentWrapperKey = GlobalKey();
 
   late FocusNode _focusNode;
 

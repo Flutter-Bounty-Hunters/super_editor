@@ -2,6 +2,7 @@ import "dart:math";
 
 import "package:flutter/foundation.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
@@ -15,7 +16,7 @@ import "package:super_editor/src/super_textfield/metrics.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = iosTextFieldLog;
+final logging.Logger _log = iosTextFieldLog;
 
 /// Overlay editing controls for an iOS-style text field.
 ///
@@ -101,8 +102,8 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
   var _isDraggingBase = false;
   var _isDraggingExtent = false;

@@ -128,7 +128,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
       (widget.controller.toolbarVisibility == KeyboardToolbarVisibility.auto &&
           (widget.isImeConnected.value || wantsToShowKeyboardPanel));
 
-  final _toolbarKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _toolbarKey = GlobalKey();
 
   SoftwareKeyboardController? _softwareKeyboardController;
 
@@ -1173,7 +1173,7 @@ class KeyboardScaffoldSafeArea extends StatefulWidget {
 }
 
 class _KeyboardScaffoldSafeAreaState extends State<KeyboardScaffoldSafeArea> {
-  final _myBoxKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _myBoxKey = GlobalKey();
 
   KeyboardScaffoldSafeAreaMutator? _ancestorSafeAreaScope;
   _KeyboardScaffoldSafeAreaState? _ancestorSafeArea;

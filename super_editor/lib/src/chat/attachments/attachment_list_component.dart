@@ -175,7 +175,7 @@ typedef AttachmentThumbnailBuilder = Widget Function(
 );
 
 class _AttachmentListComponentState extends State<AttachmentListComponent> with DocumentComponent {
-  final _rowWrapKey = GlobalKey(debugLabel: "attachment-list_row-wrap");
+  final GlobalKey<State<StatefulWidget>> _rowWrapKey = GlobalKey(debugLabel: "attachment-list_row-wrap");
 
   @override
   NodePosition getBeginningPosition() => AttachmentListNodePosition.start;

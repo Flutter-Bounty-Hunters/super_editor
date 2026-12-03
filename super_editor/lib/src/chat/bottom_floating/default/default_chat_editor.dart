@@ -41,10 +41,10 @@ Editor createDefaultChatEditor({
   return editor;
 }
 
-final defaultChatRequestHandlers = [
+final List<dynamic> defaultChatRequestHandlers = [
   ...defaultRequestHandlers,
 ];
 
-final defaultChatEditorReactions = [
+final List<dynamic> defaultChatEditorReactions = [
   ...defaultEditorReactions,
 ];

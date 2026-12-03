@@ -12,7 +12,7 @@ class _SuperEditorSpellcheckPluginApp extends StatefulWidget {
 }
 
 class _SuperEditorSpellcheckPluginAppState extends State<_SuperEditorSpellcheckPluginApp> {
-  var _brightness = Brightness.light;
+  Brightness _brightness = Brightness.light;
 
   void _toggleBrightness() {
     setState(() {

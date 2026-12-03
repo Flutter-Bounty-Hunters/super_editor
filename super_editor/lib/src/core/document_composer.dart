@@ -88,7 +88,7 @@ abstract class DocumentComposer with ChangeNotifier {
   /// your app window loses focus (called "blurring") and then set this value
   /// to `false`.
   ValueListenable<bool> get isInInteractionMode => _isInInteractionMode;
-  final _isInInteractionMode = PausableValueNotifier(false);
+  final PausableValueNotifier<bool> _isInInteractionMode = PausableValueNotifier(false);
 
   final ComposerPreferences _preferences;
 

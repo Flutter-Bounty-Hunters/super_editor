@@ -4,6 +4,7 @@ import "dart:math";
 import "package:flutter/gestures.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
@@ -18,7 +19,7 @@ import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.
 import "package:super_editor/src/super_textfield/metrics.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = androidTextFieldLog;
+final logging.Logger _log = androidTextFieldLog;
 
 /// Overlay editing controls for an Android-style text field.
 ///
@@ -103,9 +104,9 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _collapsedHandleKey = GlobalKey();
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _collapsedHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
   var _isDraggingCollapsed = false;
   var _isDraggingBase = false;

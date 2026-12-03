@@ -10,7 +10,7 @@ class SpellCheckerPopoverController {
 
   SpellCheckerPopoverDelegate? _delegate;
 
-  var _orientation = SpellcheckToolbarOrientation.auto;
+  SpellcheckToolbarOrientation _orientation = SpellcheckToolbarOrientation.auto;
 
   /// Whether or not the popover is currently showing.
   bool get isShowing => _isShowing;

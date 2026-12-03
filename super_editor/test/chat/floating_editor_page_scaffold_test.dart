@@ -271,8 +271,8 @@ const _keyboardHeight = 300.0;
 // settings, which leaves less room above it than a typical keyboard does.
 const _tallKeyboardHeight = 500.0;
 
-const _editorSheetKey = ValueKey("editorSheet");
-const _keyboardPanelKey = ValueKey("keyboardPanel");
+const ValueKey<String> _editorSheetKey = ValueKey("editorSheet");
+const ValueKey<String> _keyboardPanelKey = ValueKey("keyboardPanel");
 
 enum _Panel {
   panel1,

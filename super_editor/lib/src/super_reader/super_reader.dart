@@ -253,7 +253,7 @@ class SuperReaderState extends State<SuperReader> {
   // GlobalKey for the iOS editor controls context so that the context data doesn't
   // continuously replace itself every time we rebuild. We want to retain the same
   // controls because they're shared throughout a number of disconnected widgets.
-  final _iosControlsContextKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _iosControlsContextKey = GlobalKey();
   final _iosControlsController = SuperReaderIosControlsController();
 
   @override
@@ -596,7 +596,7 @@ class DefaultIosReaderToolbar extends StatelessWidget {
 
 /// Default list of document overlays that are displayed on top of the document
 /// layout in a [SuperReader].
-const defaultSuperReaderDocumentOverlayBuilders = [
+const List<SuperReaderDocumentLayerBuilder> defaultSuperReaderDocumentOverlayBuilders = [
   // Adds a Leader around the document selection at a focal point for the
   // iOS floating toolbar.
   SuperReaderIosToolbarFocalPointDocumentLayerBuilder(),

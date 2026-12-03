@@ -14,7 +14,7 @@ class _KeyboardPanelScaffoldDemoState extends State<KeyboardPanelScaffoldDemo> {
 
   late final KeyboardPanelController<_Panel> _panelController;
   final _softwareKeyboardController = SoftwareKeyboardController();
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {

@@ -21,7 +21,7 @@ class NativeIosContextMenuFeatureDemo extends StatefulWidget {
 }
 
 class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFeatureDemo> {
-  final _documentLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _documentLayoutKey = GlobalKey();
 
   late final MutableDocument _document;
   late final MutableDocumentComposer _composer;

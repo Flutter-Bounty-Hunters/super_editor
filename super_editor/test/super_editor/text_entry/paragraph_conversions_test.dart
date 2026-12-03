@@ -440,7 +440,7 @@ void main() {
   });
 }
 
-final _headerVariant = ValueVariant({
+final ValueVariant<(String, NamedAttribution)> _headerVariant = ValueVariant({
   ("# ", header1Attribution),
   ("## ", header2Attribution),
   ("### ", header3Attribution),
@@ -449,21 +449,21 @@ final _headerVariant = ValueVariant({
   ("###### ", header6Attribution),
 });
 
-final _unorderedListVariant = ValueVariant({
+final ValueVariant<String> _unorderedListVariant = ValueVariant({
   "* ",
   " * ",
   "- ",
   " - ",
 });
 
-final _orderedListVariant = ValueVariant({
+final ValueVariant<String> _orderedListVariant = ValueVariant({
   "1. ",
   " 1. ",
   "1) ",
   " 1) ",
 });
 
-final _orderedListNumberVariant = ValueVariant({
+final ValueVariant<String> _orderedListNumberVariant = ValueVariant({
   "n. ",
   " n. ",
   "n) ",
@@ -472,7 +472,7 @@ final _orderedListNumberVariant = ValueVariant({
 
 /// Holds sequence of character that shouldn't produce a horizontal rule
 /// and the expected resulting text after running the editor reactions.
-final _nonHrVariant = ValueVariant(const {
+final ValueVariant<_TestInput> _nonHrVariant = ValueVariant(const {
   // We ignore " - " because that is a conversion for unordered list items
   _TestInput(input: "-- ", expectedResult: "— "),
   _TestInput(input: "---- ", expectedResult: "—— "),

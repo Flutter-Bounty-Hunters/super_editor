@@ -104,7 +104,7 @@ class _DocsEditorState extends State<DocsEditor> {
 }
 
 // Selection styles when the editor has focus.
-const _standardEditorSelectionStyle = defaultSelectionStyle;
+const SelectionStyles _standardEditorSelectionStyle = defaultSelectionStyle;
 
 // Selection styles when the editor doesn't have focus.
 final _unfocusedEditorSelectionStyle = SelectionStyles(

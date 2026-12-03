@@ -304,7 +304,7 @@ Future<bool> _maybePasteImage(Editor editor, ClipboardReader reader) async {
   return false;
 }
 
-const _supportedBitmapImageFormats = [
+const List<SimpleFileFormat> _supportedBitmapImageFormats = [
   Formats.png,
   Formats.jpeg,
   Formats.heic,

@@ -495,7 +495,7 @@ void main() {
   });
 }
 
-const _serializersWithInlineEmbeds = [
+const List<DeltaSerializer> _serializersWithInlineEmbeds = [
   ParagraphDeltaSerializer(inlineEmbedDeltaSerializers: _inlineEmbedSerializers),
   ListItemDeltaSerializer(inlineEmbedDeltaSerializers: _inlineEmbedSerializers),
   TaskDeltaSerializer(inlineEmbedDeltaSerializers: _inlineEmbedSerializers),
@@ -505,7 +505,7 @@ const _serializersWithInlineEmbeds = [
   fileDeltaSerializer,
 ];
 
-const _inlineEmbedSerializers = [
+const List<InlineEmbedDeltaSerializer> _inlineEmbedSerializers = [
   _InlineImageEmbedSerializer(),
   _UserTagInlineEmbedSerializer(),
 ];

@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:super_editor/super_editor.dart";
 
-const dashComponentBuilders = [
+const List<ComponentBuilder> dashComponentBuilders = [
   DashListItemComponentBuilder(),
   ...defaultComponentBuilders,
 ];

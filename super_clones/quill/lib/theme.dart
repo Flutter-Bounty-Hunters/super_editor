@@ -80,7 +80,7 @@ final defaultToolbarButtonStyle = ButtonStyle(
   shadowColor: WidgetStateProperty.all(Colors.transparent),
 );
 
-final featherStylesheet = defaultStylesheet.copyWith(
+final Stylesheet featherStylesheet = defaultStylesheet.copyWith(
     addRulesAfter: featherStyles,
     inlineTextStyler: (Set<Attribution> attributions, TextStyle existingStyle) {
       var newStyle = defaultInlineTextStyler(attributions, existingStyle);

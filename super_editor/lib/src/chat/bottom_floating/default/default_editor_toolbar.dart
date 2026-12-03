@@ -211,14 +211,14 @@ class _SuperChatFloatingSheetToolbarState extends State<SuperChatFloatingSheetTo
   }
 }
 
-const _blockTypes = [
+const List<SimpleSuperChatToolbarOptions> _blockTypes = [
   SimpleSuperChatToolbarOptions.blockquote,
   SimpleSuperChatToolbarOptions.unorderedListItem,
   SimpleSuperChatToolbarOptions.orderedListItem,
   SimpleSuperChatToolbarOptions.codeBlock,
 ];
 
-const _textFormats = [
+const List<SimpleSuperChatToolbarOptions> _textFormats = [
   SimpleSuperChatToolbarOptions.bold,
   SimpleSuperChatToolbarOptions.italics,
   SimpleSuperChatToolbarOptions.underline,

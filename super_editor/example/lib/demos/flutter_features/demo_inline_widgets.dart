@@ -7,8 +7,8 @@ class TextInlineWidgetDemo extends StatefulWidget {
 }
 
 class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
-  final _paragraphKey = GlobalKey();
-  final _inlineCodeKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _paragraphKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _inlineCodeKey = GlobalKey();
 
   final _inlineCodePrefix = "Use the ";
   final _inlineCodePostfix = " widget to get started with Super Editor";

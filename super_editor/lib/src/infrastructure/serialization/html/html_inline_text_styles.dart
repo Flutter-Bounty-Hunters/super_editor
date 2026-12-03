@@ -111,7 +111,7 @@ enum TagType {
   closing;
 }
 
-const defaultInlineHtmlSerializers = [
+const InlineHtmlSerializerChain defaultInlineHtmlSerializers = [
   defaultBoldHtmlSerializer,
   defaultItalicsHtmlSerializer,
   defaultUnderlineHtmlSerializer,

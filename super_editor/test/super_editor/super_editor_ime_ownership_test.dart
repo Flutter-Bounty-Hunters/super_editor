@@ -205,7 +205,7 @@ void main() {
   });
 }
 
-final _roleVariant = ValueVariant({null, "Chat"});
+final ValueVariant<String?> _roleVariant = ValueVariant({null, "Chat"});
 
 Future<void> _pumpScaffold(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(

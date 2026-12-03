@@ -82,20 +82,20 @@ Future<void> _pumpApp(WidgetTester tester, TextInputSource inputSource) async {
   }).pump();
 }
 
-final _mobileInputSourceAndControlKeyVariant = ValueVariant({
+final ValueVariant<_InputSourceAndControlKey> _mobileInputSourceAndControlKeyVariant = ValueVariant({
   for (final inputSource in TextInputSource.values)
     for (final controlKey in _allPlatformControlKeys) //
       _InputSourceAndControlKey(inputSource, controlKey),
 });
 
-final _desktopInputSourceAndControlKeyVariant = ValueVariant({
+final ValueVariant<_InputSourceAndControlKey> _desktopInputSourceAndControlKeyVariant = ValueVariant({
   for (final inputSource in TextInputSource.values)
     for (final controlKey in _desktopControlKeys) //
       _InputSourceAndControlKey(inputSource, controlKey),
 });
 
 // TODO: Replace raw strings with constants when Flutter offers them (https://github.com/flutter/flutter/issues/133295)
-final _platformNames = {
+final Map<TargetPlatform, String> _platformNames = {
   TargetPlatform.android: "android",
   TargetPlatform.iOS: "ios",
   TargetPlatform.macOS: "macos",
@@ -116,7 +116,7 @@ class _InputSourceAndControlKey {
   String toString() => "$inputSource, ${controlKey.keyLabel}";
 }
 
-final _allPlatformControlKeys = {
+final Set<LogicalKeyboardKey> _allPlatformControlKeys = {
   LogicalKeyboardKey.capsLock,
   LogicalKeyboardKey.shift,
   LogicalKeyboardKey.control,
@@ -144,7 +144,7 @@ final _allPlatformControlKeys = {
 
 // Apparently Flutter blows up if you simulate certain keys on mobile. Those
 // keys are separated here as desktop-only control keys.
-final _desktopControlKeys = {
+final Set<LogicalKeyboardKey> _desktopControlKeys = {
   ..._allPlatformControlKeys,
   LogicalKeyboardKey.f13,
   LogicalKeyboardKey.f14,

@@ -74,7 +74,7 @@ class SuperText extends StatefulWidget {
 
 @visibleForTesting
 class SuperTextState extends ProseTextState<SuperText> with ProseTextBlock {
-  final _textLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textLayoutKey = GlobalKey();
   @override
   ProseTextLayout get textLayout => RenderSuperTextLayout.textLayoutFrom(_textLayoutKey)!;
 

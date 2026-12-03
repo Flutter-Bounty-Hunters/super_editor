@@ -114,7 +114,7 @@ class _AnimatedTaskComponent extends StatefulWidget {
 
 class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     with ProxyDocumentComponent<_AnimatedTaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
@@ -191,5 +191,5 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     );
   }
 
-  final _animatedSizeKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _animatedSizeKey = GlobalKey();
 }

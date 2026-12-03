@@ -48,7 +48,7 @@ final messageListStyles = [
   ),
 ];
 
-final messageEditorStylesheet = defaultStylesheet.copyWith(
+final Stylesheet messageEditorStylesheet = defaultStylesheet.copyWith(
   addRulesAfter: [
     ...messageListStyles,
     StyleRule(

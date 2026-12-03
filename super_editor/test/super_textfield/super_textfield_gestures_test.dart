@@ -958,5 +958,5 @@ class _GestureSettings extends DeviceGestureSettings {
   final double panSlop;
 }
 
-final _popoverToolbarKey = GlobalKey();
-final _textFieldKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _popoverToolbarKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _textFieldKey = GlobalKey();

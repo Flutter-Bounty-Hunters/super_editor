@@ -394,7 +394,7 @@ class _FloatingEditorSheetState extends State<FloatingEditorSheet> {
 
   final _editorFocusNode = FocusNode();
   late GlobalKey _sheetKey;
-  final _editorSheetKey = GlobalKey(debugLabel: "editor-sheet-within-bigger-sheet");
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey(debugLabel: "editor-sheet-within-bigger-sheet");
   // late final Editor _editor;
   // late final SoftwareKeyboardController _softwareKeyboardController;
 

@@ -16,9 +16,9 @@ class _SliverExampleEditorState extends State<SliverExampleEditor> {
   // paint on/off.
   static const _showDebugPaint = false;
 
-  final _scrollableKey = GlobalKey(debugLabel: "sliver_scrollable");
+  final GlobalKey<State<StatefulWidget>> _scrollableKey = GlobalKey(debugLabel: "sliver_scrollable");
   late ScrollController _scrollController;
-  final _minimapKey = GlobalKey(debugLabel: "sliver_minimap");
+  final GlobalKey<State<StatefulWidget>> _minimapKey = GlobalKey(debugLabel: "sliver_minimap");
 
   late MutableDocument _doc;
   late MutableDocumentComposer _composer;

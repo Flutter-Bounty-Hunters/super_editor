@@ -62,7 +62,7 @@ class IosFloatingToolbarOverlay extends StatefulWidget {
 }
 
 class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> with SingleTickerProviderStateMixin {
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -561,9 +561,9 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _collapsedHandleKey = GlobalKey();
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _collapsedHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
   late BlinkController _caretBlinkController;
 

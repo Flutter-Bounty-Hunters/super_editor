@@ -6,13 +6,13 @@ import "package:super_editor/src/infrastructure/document_gestures.dart";
 import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 
 class DocumentKeys {
-  static const caret = ValueKey("document_caret");
-  static const upstreamHandle = ValueKey("document_upstream_handle");
-  static const downstreamHandle = ValueKey("document_downstream_handle");
-  static const mobileToolbar = ValueKey("document_mobile_toolbar");
-  static const magnifier = ValueKey("document_magnifier");
+  static const ValueKey<String> caret = ValueKey("document_caret");
+  static const ValueKey<String> upstreamHandle = ValueKey("document_upstream_handle");
+  static const ValueKey<String> downstreamHandle = ValueKey("document_downstream_handle");
+  static const ValueKey<String> mobileToolbar = ValueKey("document_mobile_toolbar");
+  static const ValueKey<String> magnifier = ValueKey("document_magnifier");
 
-  static const androidCaretHandle = ValueKey("document_android_caret_handle");
+  static const ValueKey<String> androidCaretHandle = ValueKey("document_android_caret_handle");
 
   DocumentKeys._();
 }

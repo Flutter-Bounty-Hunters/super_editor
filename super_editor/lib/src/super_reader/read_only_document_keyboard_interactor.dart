@@ -135,7 +135,7 @@ final superReaderDefaultKeyboardActions = <SuperReaderKeyboardAction>[
 /// pressing shift, we want to allow any selection. When the user releases the
 /// shift key (and triggers this shortcut), we want to remove the document selection
 /// if it's collapsed.
-final removeCollapsedSelectionWhenShiftIsReleased = createDocumentShortcut(
+final DocumentKeyboardAction removeCollapsedSelectionWhenShiftIsReleased = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -158,7 +158,7 @@ final removeCollapsedSelectionWhenShiftIsReleased = createDocumentShortcut(
   onKeyDown: false,
 );
 
-final scrollUpWithArrowKey = createSuperReaderShortcut(
+final SuperReaderKeyboardAction scrollUpWithArrowKey = createSuperReaderShortcut(
   ({
     required SuperReaderContext documentContext,
     required KeyEvent keyEvent,
@@ -170,7 +170,7 @@ final scrollUpWithArrowKey = createSuperReaderShortcut(
   isShiftPressed: false,
 );
 
-final scrollDownWithArrowKey = createSuperReaderShortcut(
+final SuperReaderKeyboardAction scrollDownWithArrowKey = createSuperReaderShortcut(
   ({
     required SuperReaderContext documentContext,
     required KeyEvent keyEvent,
@@ -182,7 +182,7 @@ final scrollDownWithArrowKey = createSuperReaderShortcut(
   isShiftPressed: false,
 );
 
-final expandSelectionWithLeftArrow = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionWithLeftArrow = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -210,7 +210,7 @@ final expandSelectionWithLeftArrow = createDocumentShortcut(
   keyPressedOrReleased: LogicalKeyboardKey.arrowLeft,
 );
 
-final expandSelectionWithRightArrow = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionWithRightArrow = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -251,7 +251,7 @@ MovementModifier? _getHorizontalMovementModifier(KeyEvent keyEvent) {
   return null;
 }
 
-final expandSelectionWithUpArrow = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionWithUpArrow = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -275,7 +275,7 @@ final expandSelectionWithUpArrow = createDocumentShortcut(
   keyPressedOrReleased: LogicalKeyboardKey.arrowUp,
 );
 
-final expandSelectionWithDownArrow = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionWithDownArrow = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -299,7 +299,7 @@ final expandSelectionWithDownArrow = createDocumentShortcut(
   keyPressedOrReleased: LogicalKeyboardKey.arrowDown,
 );
 
-final expandSelectionToLineStartWithHomeOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionToLineStartWithHomeOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -318,7 +318,7 @@ final expandSelectionToLineStartWithHomeOnWindowsAndLinux = createDocumentShortc
   platforms: {TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.fuchsia},
 );
 
-final expandSelectionToLineEndWithEndOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionToLineEndWithEndOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -337,7 +337,7 @@ final expandSelectionToLineEndWithEndOnWindowsAndLinux = createDocumentShortcut(
   platforms: {TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.fuchsia},
 );
 
-final expandSelectionToLineStartWithCtrlAOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionToLineStartWithCtrlAOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -357,7 +357,7 @@ final expandSelectionToLineStartWithCtrlAOnWindowsAndLinux = createDocumentShort
   platforms: {TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.fuchsia},
 );
 
-final expandSelectionToLineEndWithCtrlEOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction expandSelectionToLineEndWithCtrlEOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -377,7 +377,7 @@ final expandSelectionToLineEndWithCtrlEOnWindowsAndLinux = createDocumentShortcu
   platforms: {TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.fuchsia},
 );
 
-final selectAllWhenCmdAIsPressedOnMac = createDocumentShortcut(
+final DocumentKeyboardAction selectAllWhenCmdAIsPressedOnMac = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -390,7 +390,7 @@ final selectAllWhenCmdAIsPressedOnMac = createDocumentShortcut(
   platforms: {TargetPlatform.macOS, TargetPlatform.iOS},
 );
 
-final selectAllWhenCtlAIsPressedOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction selectAllWhenCtlAIsPressedOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -408,7 +408,7 @@ final selectAllWhenCtlAIsPressedOnWindowsAndLinux = createDocumentShortcut(
   },
 );
 
-final copyWhenCmdCIsPressedOnMac = createDocumentShortcut(
+final DocumentKeyboardAction copyWhenCmdCIsPressedOnMac = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,
@@ -433,7 +433,7 @@ final copyWhenCmdCIsPressedOnMac = createDocumentShortcut(
   platforms: {TargetPlatform.macOS, TargetPlatform.iOS},
 );
 
-final copyWhenCtlCIsPressedOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction copyWhenCtlCIsPressedOnWindowsAndLinux = createDocumentShortcut(
   ({
     required DocumentContext documentContext,
     required KeyEvent keyEvent,

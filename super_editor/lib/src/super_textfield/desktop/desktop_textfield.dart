@@ -5,6 +5,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
@@ -28,7 +29,7 @@ import "package:super_editor/src/super_textfield/infrastructure/text_field_scrol
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = textFieldLog;
+final logging.Logger _log = textFieldLog;
 
 /// Highly configurable text field intended for web and desktop uses.
 ///

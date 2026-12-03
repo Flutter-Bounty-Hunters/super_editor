@@ -12,7 +12,7 @@ import "package:super_editor/src/default_editor/text.dart";
 /// where a user might open a chat screen with a draft message, and only the beginning of the
 /// message should be displayed.
 class ChatPreviewModePlugin extends SuperEditorPlugin {
-  static const defaultPreviewAdjusters = [
+  static const List<PreviewComponentViewModelAdjuster> defaultPreviewAdjusters = [
     shortenPreviewText,
     adjustListItemPadding,
   ];

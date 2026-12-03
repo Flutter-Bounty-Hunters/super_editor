@@ -1,11 +1,12 @@
 import "package:collection/collection.dart";
+import "package:logging/logging.dart" as logging;
 
 import "attributed_spans.dart";
 import "attribution.dart";
 import "logging.dart";
 import "span_range.dart";
 
-final _log = attributionsLog;
+final logging.Logger _log = attributionsLog;
 
 /// Text with attributions applied to desired spans of text.
 ///

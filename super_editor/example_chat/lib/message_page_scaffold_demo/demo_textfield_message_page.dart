@@ -100,11 +100,11 @@ class _EditorBottomSheet extends StatefulWidget {
 }
 
 class _EditorBottomSheetState extends State<_EditorBottomSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
 
   @override
   void dispose() {
@@ -191,7 +191,7 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
     return Row(
@@ -243,7 +243,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -377,7 +377,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
     );
   }
 
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 }
 
 enum _Panel {

@@ -35,14 +35,14 @@ class DefaultFloatingEditorSheet extends StatefulWidget {
 }
 
 class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
   final _editorFocusNode = FocusNode();
   late final SoftwareKeyboardController _softwareKeyboardController;
 
-  final _hasSelection = ValueNotifier(false);
+  final ValueNotifier<bool> _hasSelection = ValueNotifier(false);
 
   var _isUserPressingDown = false;
 
@@ -236,7 +236,7 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
   }
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
     return ListenableBuilder(

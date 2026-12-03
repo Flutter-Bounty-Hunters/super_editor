@@ -17,7 +17,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   late final Editor _editor;
 
-  final _documentLayoutKey = GlobalKey(debugLabel: "super-editor_document-layout");
+  final GlobalKey<State<StatefulWidget>> _documentLayoutKey = GlobalKey(debugLabel: "super-editor_document-layout");
   late final SuperEditorIosControlsController _iosControlsController;
   late final SuperEditorAndroidControlsController _androidControlsController;
 

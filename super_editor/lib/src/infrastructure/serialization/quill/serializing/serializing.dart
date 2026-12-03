@@ -48,7 +48,7 @@ extension QuillDelta on MutableDocument {
 
 /// The serializers the are used by default to convert a Super Editor [Document] to a
 /// Quill [Delta] document.
-const defaultDeltaSerializers = [
+const List<DeltaSerializer> defaultDeltaSerializers = [
   paragraphDeltaSerializer,
   listItemDeltaSerializer,
   taskDeltaSerializer,

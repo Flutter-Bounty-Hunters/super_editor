@@ -16,8 +16,8 @@ class ToolbarFollowingContentInLayer extends StatefulWidget {
 
 class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContentInLayer> {
   final _leaderLink = LeaderLink();
-  final _viewportKey = GlobalKey();
-  final _leaderBoundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _viewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _leaderBoundsKey = GlobalKey();
 
   final _baseContentWidth = 10.0;
   final _expansionExtent = ValueNotifier<double>(0);

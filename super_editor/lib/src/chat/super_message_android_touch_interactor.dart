@@ -284,7 +284,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   Size? _lastSize;
   ViewPadding? _lastInsets;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {

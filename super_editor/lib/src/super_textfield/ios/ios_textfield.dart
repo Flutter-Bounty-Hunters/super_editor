@@ -1,5 +1,6 @@
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
@@ -30,7 +31,7 @@ export "caret.dart";
 export "editing_controls.dart";
 export "user_interaction.dart";
 
-final _log = iosTextFieldLog;
+final logging.Logger _log = iosTextFieldLog;
 
 class SuperIOSTextField extends StatefulWidget {
   const SuperIOSTextField({
@@ -178,7 +179,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
   static const _autoScrollAnimationDuration = Duration(milliseconds: 100);
   static const Curve _autoScrollAnimationCurve = Curves.fastOutSlowIn;
 
-  final _textFieldKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textFieldKey = GlobalKey();
   final _textFieldLayerLink = LayerLink();
   final _textContentLayerLink = LayerLink();
   final _scrollKey = GlobalKey<IOSTextFieldTouchInteractorState>();

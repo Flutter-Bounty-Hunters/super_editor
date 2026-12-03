@@ -312,7 +312,7 @@ const _taskMarkdown = "- [ ] Typing with composing a";
 /// A [StyleSheet] which applies the Roboto font for all nodes.
 ///
 /// This is needed to use real font glyphs in the golden tests.
-final _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
+final Stylesheet _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {
@@ -326,7 +326,7 @@ final _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
 
 /// The same as [_stylesheetWithNoSpellingErrorStyles] but with an explicit style
 /// for spelling errors.
-final _stylesheetWithSpellingErrorStyles = defaultStylesheet.copyWith(
+final Stylesheet _stylesheetWithSpellingErrorStyles = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {

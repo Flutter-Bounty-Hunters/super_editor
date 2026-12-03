@@ -198,7 +198,7 @@ class SuperChatEditor<PanelType> extends StatefulWidget {
 }
 
 class _SuperChatEditorState<PanelType> extends State<SuperChatEditor<PanelType>> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   late FocusNode _editorFocusNode;
 
   final _previewModePlugin = ChatPreviewModePlugin();

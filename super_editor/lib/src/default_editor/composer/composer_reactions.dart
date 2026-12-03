@@ -194,7 +194,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
 /// doesn't extend to include additional characters.
 typedef AttributionExtensionSelector = bool Function(Attribution attribution);
 
-final defaultExtendableStyles = Set.unmodifiable({
+final Set<NamedAttribution> defaultExtendableStyles = Set.unmodifiable({
   boldAttribution,
   italicsAttribution,
   underlineAttribution,

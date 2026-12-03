@@ -879,7 +879,7 @@ Widget _buildContentLayers(
         );
 }
 
-final _layoutVariant = ValueVariant(_LayoutMode.values.toSet());
+final ValueVariant<_LayoutMode> _layoutVariant = ValueVariant(_LayoutMode.values.toSet());
 
 enum _LayoutMode {
   boxes,

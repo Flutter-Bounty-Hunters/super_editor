@@ -10,6 +10,7 @@ import "package:super_editor/super_editor.dart";
 import "package:super_editor/super_editor_test.dart";
 import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
 
+
 void main() {
   group("SuperEditor spellcheck > timing >", () {
     testGoldenSceneOnAndroid(
@@ -267,7 +268,7 @@ Future<Editor> _pumpTestApp(
   return editor;
 }
 
-final _stylesheet = defaultStylesheet.copyWith(
+final Stylesheet _stylesheet = defaultStylesheet.copyWith(
   inlineTextStyler: (Set<Attribution> attributions, TextStyle baseStyle) {
     return defaultStylesheet.inlineTextStyler(attributions, baseStyle).copyWith(
           fontFamily: goldenBricks,
@@ -310,7 +311,7 @@ class _FakeSpellChecker extends SpellCheckService {
   }
 }
 
-final spellcheckDelayVariant = ValueVariant(SpellcheckDelayVariant.values.toSet());
+final ValueVariant<SpellcheckDelayVariant> spellcheckDelayVariant = ValueVariant(SpellcheckDelayVariant.values.toSet());
 
 enum SpellcheckDelayVariant {
   noDelay,

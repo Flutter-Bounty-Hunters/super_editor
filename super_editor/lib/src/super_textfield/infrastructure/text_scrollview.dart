@@ -3,6 +3,7 @@ import "dart:ui";
 
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
@@ -10,7 +11,7 @@ import "package:super_editor/src/infrastructure/flutter/geometry.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = scrollingTextFieldLog;
+final logging.Logger _log = scrollingTextFieldLog;
 
 /// A scrollable that positions its [child] based on text metrics.
 ///
@@ -117,7 +118,7 @@ class _TextScrollViewState extends State<TextScrollView>
   final _singleLineFieldAutoScrollGap = 24.0;
   final _mulitlineFieldAutoScrollGap = 20.0;
 
-  final _textFieldViewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textFieldViewportKey = GlobalKey();
 
   final _scrollController = ScrollController();
 

@@ -175,7 +175,7 @@ MutableDocument parseQuillDeltaOps(
 
 /// The standard block-level text formats that are parsed from Quill Deltas,
 /// e.g., headers, blockquotes, list items.
-const defaultBlockFormats = [
+const List<FilterByNameBlockDeltaFormat> defaultBlockFormats = [
   HeaderDeltaFormat(),
   BlockquoteDeltaFormat(),
   CodeBlockDeltaFormat(),
@@ -186,7 +186,7 @@ const defaultBlockFormats = [
 
 /// The standard inline text formats that are parsed from Quill Deltas, e.g.,
 /// bold, italics, underline, links.
-const defaultInlineFormats = [
+const List<InlineDeltaFormat> defaultInlineFormats = [
   // Named inline attributes (no parsing).
   NamedInlineDeltaFormat("bold", boldAttribution),
   NamedInlineDeltaFormat("italic", italicsAttribution),
@@ -205,7 +205,7 @@ const defaultInlineFormats = [
 
 /// The standard block-level embed formats that are parsed from Quill Deltas,
 /// e.g., images, audio, video.
-const defaultEmbedBockFormats = [
+const List<StandardEmbedBlockDeltaFormat> defaultEmbedBockFormats = [
   ImageEmbedBlockDeltaFormat(),
   VideoEmbedBlockDeltaFormat(),
   AudioEmbedBlockDeltaFormat(),

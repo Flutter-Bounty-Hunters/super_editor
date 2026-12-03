@@ -219,7 +219,7 @@ class WidgetTestSpellcheckClock implements SpellcheckClock {
 
   /// The simulated duration since the creation of this clock, which is calculated by taking the latest
   /// Flutter epoch timestamp from a post frame callback, and subtracting [_frameReferenceTime].
-  var _elapsedTime = Duration.zero;
+  Duration _elapsedTime = Duration.zero;
 
   final TickerProvider? _tickerProvider;
   Ticker? _ticker;

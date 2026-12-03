@@ -35,14 +35,14 @@ AttributedText parseInlineMarkdown(
   return inlineVisitor.attributedText;
 }
 
-final defaultSuperEditorInlineSyntaxes = [
+final List<md.DelimiterSyntax> defaultSuperEditorInlineSyntaxes = [
   SingleStrikethroughSyntax(), // this needs to be before md.StrikethroughSyntax to be recognized
   md.StrikethroughSyntax(),
   UnderlineSyntax(),
   SuperEditorImageSyntax(),
 ];
 
-final defaultNonSuperEditorInlineSyntaxes = [
+final List<md.DelimiterSyntax> defaultNonSuperEditorInlineSyntaxes = [
   SingleStrikethroughSyntax(), // this needs to be before md.StrikethroughSyntax to be recognized
   md.StrikethroughSyntax(),
   UnderlineSyntax(),
@@ -104,7 +104,7 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
   }
 }
 
-const defaultInlineHtmlSyntaxes = [
+const List<InlineHtmlSyntax> defaultInlineHtmlSyntaxes = [
   boldHtmlSyntax,
   italicHtmlSyntax,
   underlineHtmlSyntax,

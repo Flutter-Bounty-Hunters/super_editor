@@ -523,7 +523,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   Size? _lastSize;
   ViewPadding? _lastInsets;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {
@@ -1420,7 +1420,7 @@ class SuperEditorAndroidControlsOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAndroidControlsOverlayManager> {
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
   final _overlayController = OverlayPortalController();
 
   SuperEditorAndroidControlsController? _controlsController;

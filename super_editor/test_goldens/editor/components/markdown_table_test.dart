@@ -354,7 +354,7 @@ Future<void> _pumpCustomizationTestApp(
 }
 
 /// Applies the markdown table styles to the default stylesheet.
-final markdownTableStylesheet = defaultStylesheet.copyWith(
+final Stylesheet markdownTableStylesheet = defaultStylesheet.copyWith(
   addRulesAfter: [
     markdownTableStyles,
   ],

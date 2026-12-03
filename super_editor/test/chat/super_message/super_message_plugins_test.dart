@@ -160,8 +160,8 @@ class _FakePlugin extends SuperMessagePlugin {
 }
 
 class _FakeLayersPlugin extends SuperMessagePlugin {
-  static const underlayKey = ValueKey("fake-underlay");
-  static const overlayKey = ValueKey("fake-overlay");
+  static const ValueKey<String> underlayKey = ValueKey("fake-underlay");
+  static const ValueKey<String> overlayKey = ValueKey("fake-overlay");
 
   @override
   List<SuperMessageDocumentLayerBuilder> get documentUnderlayBuilders => const [_FakeLayerBuilder(underlayKey)];
@@ -186,7 +186,7 @@ class _FakeLayerBuilder implements SuperMessageDocumentLayerBuilder {
 class _FakeParagraphComponentBuilder implements ComponentBuilder {
   const _FakeParagraphComponentBuilder();
 
-  static const componentKey = ValueKey("fake-paragraph");
+  static const ValueKey<String> componentKey = ValueKey("fake-paragraph");
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {

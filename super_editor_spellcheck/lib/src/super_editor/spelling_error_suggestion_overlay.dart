@@ -103,13 +103,13 @@ class _SpellingErrorSuggestionOverlayState
     implements SpellCheckerPopoverDelegate {
   final _suggestionToolbarOverlayController = OverlayPortalController();
 
-  var _toolbarOrientation = SpellcheckToolbarOrientation.auto;
+  SpellcheckToolbarOrientation _toolbarOrientation = SpellcheckToolbarOrientation.auto;
 
   DocumentRange? _ignoredSpellingErrorRange;
 
   final _suggestionListenable = ValueNotifier<SpellingError?>(null);
 
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
 
   SpellingError? _currentSpellingSuggestions;
 

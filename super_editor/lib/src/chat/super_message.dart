@@ -178,7 +178,7 @@ class _SuperMessageState extends State<SuperMessage> {
 
   late DocumentContext _messageContext;
 
-  final _documentLayoutKey = GlobalKey(debugLabel: "SuperMessage-DocumentLayout");
+  final GlobalKey<State<StatefulWidget>> _documentLayoutKey = GlobalKey(debugLabel: "SuperMessage-DocumentLayout");
 
   Brightness? _mostRecentPresenterBrightness;
   SingleColumnLayoutPresenter? _presenter;
@@ -695,7 +695,7 @@ const defaultLightChatSelectionStyles = SelectionStyles(
   selectionColor: Color(0xFFACCEF7),
 );
 
-final defaultDarkChatStylesheet = defaultLightChatStylesheet.copyWith(
+final Stylesheet defaultDarkChatStylesheet = defaultLightChatStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(
       BlockSelector.all,

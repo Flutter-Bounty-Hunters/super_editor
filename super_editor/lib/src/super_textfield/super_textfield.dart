@@ -232,7 +232,7 @@ class SuperTextField extends StatefulWidget {
 }
 
 class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner {
-  final _platformFieldKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _platformFieldKey = GlobalKey();
   late FocusNode _focusNode;
   late ImeAttributedTextEditingController _controller;
 

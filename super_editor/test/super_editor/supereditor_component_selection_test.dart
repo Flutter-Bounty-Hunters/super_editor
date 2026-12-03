@@ -779,7 +779,7 @@ class _ButtonComponentBuilder implements ComponentBuilder {
   }
 }
 
-final _testStylesheet = defaultStylesheet.copyWith(
+final Stylesheet _testStylesheet = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {

@@ -42,7 +42,7 @@ Future<void> pumpEmptySuperText(
   );
 }
 
-final superTextKey = GlobalKey(debugLabel: "super_text");
+final GlobalKey<State<StatefulWidget>> superTextKey = GlobalKey(debugLabel: "super_text");
 
 const threeLineTextSpan = TextSpan(
   text: "This is some text. It is explicitly laid out in\n" // Line indices: 0 -> 47/48 (upstream/downstream)

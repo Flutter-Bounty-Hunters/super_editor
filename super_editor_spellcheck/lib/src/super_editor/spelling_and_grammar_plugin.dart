@@ -8,6 +8,7 @@ import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_spellcheck/src/platform/spell_checker.dart";
+import "package:super_editor_spellcheck/src/platform/spell_checker_mac.dart";
 import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";
 import "package:super_editor_spellcheck/src/super_editor/spellcheck_clock.dart";
 import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestion_overlay.dart";
@@ -1168,7 +1169,7 @@ class SpellingIgnoreRules {
 
 /// A [SpellCheckService] that uses a macOS plugin to check spelling.
 class MacSpellCheckService implements SpellCheckService {
-  final _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
+  final SuperEditorSpellCheckerMacPlugin _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
 
   @override
   Future<List<SuggestionSpan>?> fetchSpellCheckSuggestions(Locale locale, String text) async {
@@ -1215,7 +1216,7 @@ abstract class GrammarCheckService {
 
 /// A [GrammarCheckService] that uses a macOS plugin to check grammar.
 class MacGrammarCheckService implements GrammarCheckService {
-  final _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
+  final SuperEditorSpellCheckerMacPlugin _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
 
   @override
   Future<List<GrammarError>?> checkGrammar(Locale locale, String text) async {

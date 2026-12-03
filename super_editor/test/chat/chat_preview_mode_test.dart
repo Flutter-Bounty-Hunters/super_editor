@@ -113,14 +113,14 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   final _editorFocusNode = FocusNode();
 
   final _previewModePlugin = ChatPreviewModePlugin();
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {

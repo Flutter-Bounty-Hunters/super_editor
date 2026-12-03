@@ -301,7 +301,7 @@ class TestSuperKeyboard implements SuperKeyboard {
 
   @override
   ValueListenable<MobileWindowGeometry> get mobileGeometry => _geometry;
-  final _geometry = ValueNotifier(const MobileWindowGeometry());
+  final ValueNotifier<MobileWindowGeometry> _geometry = ValueNotifier(const MobileWindowGeometry());
 
   void _simulatePlatformOpeningKeyboard() {
     _keyboardHeightController.forward();

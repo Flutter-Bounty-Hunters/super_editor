@@ -1,6 +1,7 @@
 import "package:flutter/gestures.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
@@ -10,7 +11,7 @@ import "package:super_editor/src/super_textfield/android/_editing_controls.dart"
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = androidTextFieldLog;
+final logging.Logger _log = androidTextFieldLog;
 
 /// Android text field touch interaction surface.
 ///

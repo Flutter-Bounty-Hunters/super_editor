@@ -568,7 +568,7 @@ Future<void> _pumpSingleCharacterText(WidgetTester tester, {TextScaler? textScal
 
 double _textHeight(WidgetTester tester) => tester.renderObject<RenderBox>(find.byKey(_textKey)).size.height;
 
-final _textKey = GlobalKey(debugLabel: "super_text");
+final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey(debugLabel: "super_text");
 
 const _threeLineSpan = TextSpan(
   text: "This is some text. It is explicitly laid out in\n" // Line indices: 0 -> 47/48 (upstream/downstream)

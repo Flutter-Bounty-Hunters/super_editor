@@ -31,7 +31,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
   final _selectionLayerLinks = SelectionLayerLinks();
 
   final _darkBackground = const Color(0xFF222222);
-  final _lightBackground = Colors.white;
+  final Color _lightBackground = Colors.white;
   final _brightness = ValueNotifier<Brightness>(Brightness.light);
 
   SuperEditorDebugVisualsConfig? _debugConfig;

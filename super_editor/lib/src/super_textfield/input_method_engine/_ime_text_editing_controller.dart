@@ -4,13 +4,14 @@ import "package:attributed_text/attributed_text.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:logging/logging.dart" as logging;
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
-final _log = imeTextFieldLog;
+final logging.Logger _log = imeTextFieldLog;
 
 /// An [AttributedTextEditingController] that integrates the platform's Input
 /// Method Engine (IME) changes into the text, selection, and composing region

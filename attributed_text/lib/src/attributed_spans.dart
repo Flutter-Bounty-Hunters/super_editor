@@ -1,13 +1,14 @@
 import "dart:math";
 
 import "package:collection/collection.dart";
+import "package:logging/logging.dart" as logging;
 import "package:meta/meta.dart";
 
 import "attribution.dart";
 import "logging.dart";
 import "span_range.dart";
 
-final _log = attributionsLog;
+final logging.Logger _log = attributionsLog;
 
 /// A set of spans, each with an associated [Attribution], that take
 /// up some amount of space in a discrete range.

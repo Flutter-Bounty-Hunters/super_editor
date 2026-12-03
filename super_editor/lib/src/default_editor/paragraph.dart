@@ -520,7 +520,7 @@ class ParagraphComponent extends StatefulWidget {
 
 class _ParagraphComponentState extends State<ParagraphComponent>
     with ProxyDocumentComponent<ParagraphComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
@@ -850,7 +850,7 @@ bool defaultAttributionsToExtendToNewParagraph(Attribution attribution) {
   return _defaultAttributionsToExtend.contains(attribution);
 }
 
-final _defaultAttributionsToExtend = {
+final Set<NamedAttribution> _defaultAttributionsToExtend = {
   boldAttribution,
   italicsAttribution,
   underlineAttribution,

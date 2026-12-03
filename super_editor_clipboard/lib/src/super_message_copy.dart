@@ -4,7 +4,7 @@ import "package:super_editor_clipboard/src/document_copy.dart";
 
 /// [SuperMessage] shortcut to copy the selected content within the document
 /// as rich text, on Mac.
-final copyMessageAsRichTextWhenCmdCIsPressedOnMac = createDocumentShortcut(
+final DocumentKeyboardAction copyMessageAsRichTextWhenCmdCIsPressedOnMac = createDocumentShortcut(
   ({required DocumentContext documentContext, required KeyEvent keyEvent}) {
     if (documentContext.composer.selection == null) {
       return ExecutionInstruction.continueExecution;
@@ -27,7 +27,7 @@ final copyMessageAsRichTextWhenCmdCIsPressedOnMac = createDocumentShortcut(
 
 /// [SuperMessage] shortcut to copy the selected content within the document
 /// as rich text, on Windows and Linux.
-final copyMessageAsRichTextWhenCtrlCIsPressedOnWindowsAndLinux = createDocumentShortcut(
+final DocumentKeyboardAction copyMessageAsRichTextWhenCtrlCIsPressedOnWindowsAndLinux = createDocumentShortcut(
   ({required DocumentContext documentContext, required KeyEvent keyEvent}) {
     if (documentContext.composer.selection == null) {
       return ExecutionInstruction.continueExecution;

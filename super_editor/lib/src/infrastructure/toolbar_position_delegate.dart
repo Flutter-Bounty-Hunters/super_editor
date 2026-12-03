@@ -2,10 +2,11 @@ import "dart:math";
 
 import "package:cupertino_ui/cupertino_ui.dart";
 import "package:flutter/widgets.dart";
+import "package:logging/logging.dart" as logging;
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/super_textfield/metrics.dart";
 
-final _log = textFieldLog;
+final logging.Logger _log = textFieldLog;
 
 /// A [SingleChildLayoutDelegate] that interprets its child as a text editing
 /// toolbar and positions that toolbar either above [desiredTopAnchorInTextField],

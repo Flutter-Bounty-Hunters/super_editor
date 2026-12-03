@@ -179,8 +179,8 @@ class _Pixels {
 }
 
 // Stable keys, so that re-pumping within a test updates the tree instead of rebuilding it.
-final _captureKey = GlobalKey();
-final _sheetKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _captureKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _sheetKey = GlobalKey();
 
 const _canvasSize = Size(300, 300);
 const _editorSheetSize = Size(200, 100);

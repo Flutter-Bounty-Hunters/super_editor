@@ -14,7 +14,7 @@ class MarkdownSerializationDemo extends StatefulWidget {
 }
 
 class _MarkdownSerializationDemoState extends State<MarkdownSerializationDemo> {
-  final _docKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _docKey = GlobalKey();
   late MutableDocument _doc;
   late MutableDocumentComposer _composer;
   late Editor _docEditor;

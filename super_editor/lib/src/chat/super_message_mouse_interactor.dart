@@ -68,7 +68,7 @@ class SuperMessageMouseInteractor extends StatefulWidget {
 }
 
 class _SuperMessageMouseInteractorState extends State<SuperMessageMouseInteractor> with SingleTickerProviderStateMixin {
-  final _documentWrapperKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _documentWrapperKey = GlobalKey();
 
   late FocusNode _focusNode;
 

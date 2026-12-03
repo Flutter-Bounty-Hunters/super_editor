@@ -993,13 +993,13 @@ class _TestAppWithSingleSafeAreaScope extends StatelessWidget {
   }
 }
 
-const _chatTabKey = ValueKey("chat_tab_button");
-const _chatPageKey = ValueKey("chat_content");
+const ValueKey<String> _chatTabKey = ValueKey("chat_tab_button");
+const ValueKey<String> _chatPageKey = ValueKey("chat_content");
 
-const _accountTabKey = ValueKey("account_tab_button");
-const _accountPageKey = ValueKey("account_content");
+const ValueKey<String> _accountTabKey = ValueKey("account_tab_button");
+const ValueKey<String> _accountPageKey = ValueKey("account_content");
 
-const _screen2BodyKey = ValueKey("screen_2_body");
+const ValueKey<String> _screen2BodyKey = ValueKey("screen_2_body");
 
 /// Pumps a tree that can display two screens - the first screen has an editor
 /// with a keyboard panel scaffold, the second screen has a keyboard safe area
@@ -1215,8 +1215,8 @@ const _expandedAndroidTabletKeyboardHeight = 300.0;
 // a button to open a menu.
 const _minimizedAndroidTabletKeyboardHeight = 62.0;
 
-const _aboveKeyboardToolbarKey = ValueKey("toolbar");
-const _keyboardPanelKey = ValueKey("keyboardPanel");
+const ValueKey<String> _aboveKeyboardToolbarKey = ValueKey("toolbar");
+const ValueKey<String> _keyboardPanelKey = ValueKey("keyboardPanel");
 
 enum _Panel {
   panel1;

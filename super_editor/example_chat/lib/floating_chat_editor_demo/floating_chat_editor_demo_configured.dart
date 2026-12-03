@@ -19,7 +19,7 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
   late final Editor _editor;
   final _softwareKeyboardController = SoftwareKeyboardController();
 
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   var _showShadowSheetBanner = false;
 

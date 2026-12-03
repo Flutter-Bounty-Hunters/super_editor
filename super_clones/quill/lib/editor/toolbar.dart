@@ -686,7 +686,7 @@ class _NamedTextSizeSelector extends StatefulWidget {
 
 class _NamedTextSizeSelectorState extends State<_NamedTextSizeSelector> {
   static const _defaultSizeName = "Normal";
-  static const _sizeNames = ["Huge", "Large", _defaultSizeName, "Small"];
+  static const List<String> _sizeNames = ["Huge", "Large", _defaultSizeName, "Small"];
 
   void _onChangeSizeRequested(String? newSizeName) {
     if (newSizeName == null) {
@@ -804,7 +804,7 @@ class _HeaderSelectorState extends State<_HeaderSelector> {
     "Heading 6",
     "Normal",
   ];
-  static const _headerLevelFormats = {
+  static const Map<String, FeatherTextBlock> _headerLevelFormats = {
     "Heading 1": FeatherTextBlock.header1,
     "Heading 2": FeatherTextBlock.header2,
     "Heading 3": FeatherTextBlock.header3,
@@ -813,7 +813,7 @@ class _HeaderSelectorState extends State<_HeaderSelector> {
     "Heading 6": FeatherTextBlock.header6,
     "Normal": FeatherTextBlock.paragraph,
   };
-  static final _headerLevelNames = {
+  static final Map<NamedAttribution?, String> _headerLevelNames = {
     header1Attribution: "Heading 1",
     header2Attribution: "Heading 2",
     header3Attribution: "Heading 3",

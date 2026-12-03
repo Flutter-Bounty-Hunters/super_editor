@@ -233,7 +233,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   bool get _isLongPressInProgress => _longPressStrategy != null;
   IosLongPressSelectionStrategy? _longPressStrategy;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {

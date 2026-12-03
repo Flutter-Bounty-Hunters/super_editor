@@ -1111,7 +1111,7 @@ class ExpandingTaskComponent extends StatefulWidget {
 
 class _ExpandingTaskComponentState extends State<ExpandingTaskComponent>
     with ProxyDocumentComponent<ExpandingTaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;

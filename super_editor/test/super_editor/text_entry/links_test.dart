@@ -2237,4 +2237,4 @@ void main() {
 /// schemes are often omitted, and we need to ensure that link attribution
 /// adjustments preserve existing schemes, but that we don't add schemes when
 /// they didn't exist in the first place.
-final _urlSchemeVariant = ValueVariant({"", "https://"});
+final ValueVariant<String> _urlSchemeVariant = ValueVariant({"", "https://"});

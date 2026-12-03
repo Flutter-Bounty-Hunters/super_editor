@@ -2003,7 +2003,7 @@ class FloatingBottomSheetBoundary extends StatefulWidget {
 }
 
 class _FloatingBottomSheetBoundaryState extends State<FloatingBottomSheetBoundary> {
-  final _sheetKey = GlobalKey(debugLabel: "FloatingBottomSheet");
+  final GlobalKey<State<StatefulWidget>> _sheetKey = GlobalKey(debugLabel: "FloatingBottomSheet");
 
   @override
   Widget build(BuildContext context) {

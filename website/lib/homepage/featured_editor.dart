@@ -23,8 +23,8 @@ class FeaturedEditor extends StatefulWidget {
 }
 
 class _FeaturedEditorState extends State<FeaturedEditor> {
-  final _viewportKey = GlobalKey();
-  final _docLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _viewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _docLayoutKey = GlobalKey();
 
   late final MutableDocument _doc;
   late final Editor _docEditor;
@@ -273,7 +273,7 @@ const _baseTextStyle = TextStyle(
 );
 
 /// Produces all [TextStyle]s for the editor in compact mode.
-final _compactStylesheet = defaultStylesheet.copyWith(
+final Stylesheet _compactStylesheet = defaultStylesheet.copyWith(
   documentPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, docNode) => {"textStyle": _baseTextStyle}),
@@ -324,7 +324,7 @@ final _compactStylesheet = defaultStylesheet.copyWith(
 );
 
 /// Produces all [TextStyle]s for the editor in wide mode.
-final _wideStylesheet = defaultStylesheet.copyWith(
+final Stylesheet _wideStylesheet = defaultStylesheet.copyWith(
   documentPadding: const EdgeInsets.symmetric(horizontal: 54, vertical: 60),
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, docNode) => {Styles.textStyle: _baseTextStyle}),

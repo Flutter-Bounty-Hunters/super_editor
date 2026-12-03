@@ -1365,7 +1365,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
 /// The default priority list of inline widget builders, which map [AttributedText]
 /// placeholders to widgets.
-const defaultInlineWidgetBuilderChain = [
+const InlineWidgetBuilderChain defaultInlineWidgetBuilderChain = [
   inlineNetworkImageBuilder,
   inlineAssetImageBuilder,
 ];

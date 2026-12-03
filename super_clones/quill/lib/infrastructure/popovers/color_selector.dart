@@ -261,7 +261,7 @@ class _ColorSelectorState extends State<ColorSelector> {
   }
 }
 
-const defaultColors = [
+const List<Color> defaultColors = [
   Colors.black,
   Color(0xFF434343),
   Color(0xFF666666),

@@ -20,13 +20,13 @@ class MobileMessageEditor extends StatefulWidget {
 }
 
 class _MobileMessageEditorState extends State<MobileMessageEditor> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
   final _panelFocusNode = FocusNode();
   final _editorFocusNode = FocusNode();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
   late Editor _editor;
 
   /// The message being composed.
@@ -36,7 +36,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   @override
   void initState() {
@@ -306,9 +306,9 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {

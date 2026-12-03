@@ -246,7 +246,7 @@ Widget _buildSuperEditorFromMarkdown(
 /// A [StyleSheet] which applies the Roboto font for all nodes.
 ///
 /// This is needed to use real font glyphs in the golden tests.
-final _stylesheet = defaultStylesheet.copyWith(
+final Stylesheet _stylesheet = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {
