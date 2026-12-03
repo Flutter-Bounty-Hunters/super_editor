@@ -291,12 +291,10 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
 
   @override
   TaskComponentViewModel internalCopy(TaskComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as TaskComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as TaskComponentViewModel
       ..indent = indent
-      ..isComplete = isComplete
-      ..setComplete = setComplete;
+        ..isComplete = isComplete
+        ..setComplete = setComplete;
 
     return copy;
   }
@@ -899,10 +897,10 @@ class SplitExistingTaskCommand extends EditCommand {
     final updatedNode = node.copyTextNodeWith(
       text: node.text.removeRegion(startOffset: splitOffset, endOffset: node.text.length),
     );
-    document.replaceNodeById(node.id, updatedNode);
-
-    // Insert a new TextNode after the currently selected TaskNode.
-    document.insertNodeAfter(existingNodeId: updatedNode.id, newNode: newTaskNode);
+    document
+      ..replaceNodeById(node.id, updatedNode)
+      // Insert a new TextNode after the currently selected TaskNode.
+      ..insertNodeAfter(existingNodeId: updatedNode.id, newNode: newTaskNode);
 
     // Move the caret to the beginning of the new TaskNode.
     final oldSelection = composer.selection;
@@ -914,8 +912,9 @@ class SplitExistingTaskCommand extends EditCommand {
       ),
     );
 
-    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
-    composer.setComposingRegion(null);
+    composer
+      ..setSelectionWithReason(newSelection, SelectionReason.userInteraction)
+      ..setComposingRegion(null);
 
     executor.logChanges([
       SplitTaskIntention.start(),

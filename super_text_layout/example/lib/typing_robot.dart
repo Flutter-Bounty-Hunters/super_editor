@@ -157,8 +157,9 @@ class TypingRobot {
 
   void _typeCharacter(String character) {
     if (_controller.selection.extentOffset < 0 || _controller.selection.extentOffset > _controller.text.length) {
-      robotLog.warning("WARNING: Can't type character because the selection extent is invalid");
-      robotLog.warning(" - tried to type: '$character' at selection: ${_controller.selection}");
+      robotLog
+        ..warning("WARNING: Can't type character because the selection extent is invalid")
+        ..warning(" - tried to type: '$character' at selection: ${_controller.selection}");
       return;
     }
     if (!_controller.selection.isCollapsed) {

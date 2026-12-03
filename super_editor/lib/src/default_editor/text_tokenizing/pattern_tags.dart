@@ -218,8 +218,9 @@ class PatternTagReaction extends EditReaction {
       return;
     }
 
-    editorPatternTagsLog.info("Reacting to possible hash tagging");
-    editorPatternTagsLog.info("Incoming change list:");
+    editorPatternTagsLog
+      ..info("Reacting to possible hash tagging")
+      ..info("Incoming change list:");
     editorPatternTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorPatternTagsLog.info(
         "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
@@ -600,11 +601,12 @@ class PatternTagReaction extends EditReaction {
           _findAllTagsInNode(document, change.nodeId),
         );
       } else if (change is NodeChangeEvent) {
-        index._clearNode(change.nodeId);
-        index._setTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId),
-        );
+        index
+          .._clearNode(change.nodeId)
+          .._setTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId),
+          );
       }
     }
   }

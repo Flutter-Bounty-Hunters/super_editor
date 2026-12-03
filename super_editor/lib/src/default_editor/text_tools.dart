@@ -21,8 +21,9 @@ DocumentSelection? getWordSelection({
   required DocumentPosition docPosition,
   required DocumentLayout docLayout,
 }) {
-  _log.log("getWordSelection", "_getWordSelection()");
-  _log.log("getWordSelection", " - doc position: $docPosition");
+  _log
+    ..log("getWordSelection", "_getWordSelection()")
+    ..log("getWordSelection", " - doc position: $docPosition");
 
   final component = docLayout.getComponentByNodeId(docPosition.nodeId);
   if (component is! TextComposable) {
@@ -88,8 +89,9 @@ DocumentSelection? getParagraphSelection({
   required DocumentPosition docPosition,
   required DocumentLayout docLayout,
 }) {
-  _log.log("getParagraphSelection", "_getWordSelection()");
-  _log.log("getParagraphSelection", " - doc position: $docPosition");
+  _log
+    ..log("getParagraphSelection", "_getWordSelection()")
+    ..log("getParagraphSelection", " - doc position: $docPosition");
 
   final component = docLayout.getComponentByNodeId(docPosition.nodeId);
   if (component is! TextComposable) {

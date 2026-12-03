@@ -171,9 +171,10 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     editorLayoutLog.fine("Building paragraph component for node: ${componentViewModel.nodeId}");
 
     if (componentViewModel.selection != null) {
-      editorLayoutLog.finer(" - painting a text selection:");
-      editorLayoutLog.finer("   base: ${componentViewModel.selection!.base}");
-      editorLayoutLog.finer("   extent: ${componentViewModel.selection!.extent}");
+      editorLayoutLog
+        ..finer(" - painting a text selection:")
+        ..finer("   base: ${componentViewModel.selection!.base}")
+        ..finer("   extent: ${componentViewModel.selection!.extent}");
     } else {
       editorLayoutLog.finer(" - not painting any text selection");
     }
@@ -277,13 +278,11 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
 
   @override
   ParagraphComponentViewModel internalCopy(ParagraphComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as ParagraphComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as ParagraphComponentViewModel
       ..blockType = blockType
-      ..indent = indent
-      ..indentCalculator = indentCalculator
-      ..textScaler = textScaler;
+        ..indent = indent
+        ..indentCalculator = indentCalculator
+        ..textScaler = textScaler;
 
     return copy;
   }
@@ -472,12 +471,10 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
 
   @override
   HintComponentViewModel internalCopy(HintComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as HintComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as HintComponentViewModel
       ..blockType = blockType
-      ..indent = indent
-      ..hintText = hintText;
+        ..indent = indent
+        ..hintText = hintText;
 
     return copy;
   }
@@ -735,8 +732,9 @@ class CombineParagraphsCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info("Executing CombineParagraphsCommand");
-    editorDocLog.info(' - merging "$firstNodeId" <- "$secondNodeId"');
+    editorDocLog
+      ..info("Executing CombineParagraphsCommand")
+      ..info(' - merging "$firstNodeId" <- "$secondNodeId"');
     final document = context.document;
     final secondNode = document.getNodeById(secondNodeId);
     if (secondNode is! TextNode) {
@@ -890,9 +888,10 @@ class SplitParagraphCommand extends EditCommand {
     final text = node.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = text.copyText(splitPosition.offset);
-    editorDocLog.info("Splitting paragraph:");
-    editorDocLog.info(' - start text: "${startText.toPlainText()}"');
-    editorDocLog.info(' - end text: "${endText.toPlainText()}"');
+    editorDocLog
+      ..info("Splitting paragraph:")
+      ..info(' - start text: "${startText.toPlainText()}"')
+      ..info(' - end text: "${endText.toPlainText()}"');
 
     if (splitPosition.offset == text.length) {
       // The paragraph was split at the very end, the user is creating a new,
@@ -955,8 +954,9 @@ class SplitParagraphCommand extends EditCommand {
       ),
     );
 
-    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
-    composer.setComposingRegion(null);
+    composer
+      ..setSelectionWithReason(newSelection, SelectionReason.userInteraction)
+      ..setComposingRegion(null);
 
     final documentChanges = [
       DocumentEdit(
@@ -1226,8 +1226,9 @@ class DeleteParagraphCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info("Executing DeleteParagraphCommand");
-    editorDocLog.info(' - deleting "$nodeId"');
+    editorDocLog
+      ..info("Executing DeleteParagraphCommand")
+      ..info(' - deleting "$nodeId"');
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! TextNode) {

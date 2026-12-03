@@ -253,8 +253,9 @@ class _ChatEditorState extends State<_ChatEditor> {
                     _keyboardPanelController.showKeyboardPanel(_Panel.thePanel);
                   } else {
                     // This line is here to debug an issue in ClickUp
-                    _keyboardPanelController.hideKeyboardPanel();
-                    _keyboardPanelController.showSoftwareKeyboard();
+                    _keyboardPanelController
+                      ..hideKeyboardPanel()
+                      ..showSoftwareKeyboard();
                   }
                 },
                 child: const Icon(Icons.add),

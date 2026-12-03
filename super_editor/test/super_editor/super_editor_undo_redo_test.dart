@@ -37,29 +37,29 @@ void main() {
         final editor = createDefaultDocumentEditor(document: document, composer: composer, isHistoryEnabled: true);
         final paragraphId = document.first.id;
 
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
+        editor
+          ..execute([
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: paragraphId,
+                  nodePosition: const TextNodePosition(offset: 6),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
+            )
+          ])
+          ..execute([
+            InsertTextRequest(
+              documentPosition: DocumentPosition(
                 nodeId: paragraphId,
                 nodePosition: const TextNodePosition(offset: 6),
               ),
+              textToInsert: "another",
+              attributions: {},
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          )
-        ]);
-
-        editor.execute([
-          InsertTextRequest(
-            documentPosition: DocumentPosition(
-              nodeId: paragraphId,
-              nodePosition: const TextNodePosition(offset: 6),
-            ),
-            textToInsert: "another",
-            attributions: {},
-          ),
-        ]);
+          ]);
 
         expect(serializeDocumentToMarkdown(document), "Hello another world");
         expect(

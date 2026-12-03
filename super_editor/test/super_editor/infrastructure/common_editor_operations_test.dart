@@ -34,14 +34,12 @@ void main() {
           ),
         );
         final editor = createDefaultDocumentEditor(document: document, composer: composer);
-        final commonOps = CommonEditorOperations(
+        CommonEditorOperations(
           editor: editor,
           document: document,
           composer: composer,
           documentLayoutResolver: () => FakeDocumentLayout(),
-        );
-
-        commonOps.deleteSelection(TextAffinity.downstream);
+        ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
         expect(document.first.id, "2");
@@ -72,14 +70,12 @@ void main() {
           ),
         );
         final editor = createDefaultDocumentEditor(document: document, composer: composer);
-        final commonOps = CommonEditorOperations(
+        CommonEditorOperations(
           editor: editor,
           document: document,
           composer: composer,
           documentLayoutResolver: () => FakeDocumentLayout(),
-        );
-
-        commonOps.deleteSelection(TextAffinity.downstream);
+        ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
         expect(document.first.id, "2");
@@ -110,14 +106,12 @@ void main() {
           ),
         );
         final editor = createDefaultDocumentEditor(document: document, composer: composer);
-        final commonOps = CommonEditorOperations(
+        CommonEditorOperations(
           editor: editor,
           document: document,
           composer: composer,
           documentLayoutResolver: () => FakeDocumentLayout(),
-        );
-
-        commonOps.deleteSelection(TextAffinity.downstream);
+        ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
         expect(document.first.id, "1");
@@ -143,14 +137,12 @@ void main() {
           ),
         );
         final editor = createDefaultDocumentEditor(document: document, composer: composer);
-        final commonOps = CommonEditorOperations(
+        CommonEditorOperations(
           editor: editor,
           document: document,
           composer: composer,
           documentLayoutResolver: () => FakeDocumentLayout(),
-        );
-
-        commonOps.deleteSelection(TextAffinity.downstream);
+        ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
         expect(document.first, isA<ParagraphNode>());

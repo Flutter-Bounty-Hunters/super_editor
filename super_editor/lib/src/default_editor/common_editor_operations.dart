@@ -2542,8 +2542,9 @@ class PasteEditorCommand extends EditCommand {
         SelectionReason.userInteraction,
       ),
     );
-    editorOpsLog.fine("New selection after paste operation: ${composer.selection}");
-    editorOpsLog.fine("Done with paste command.");
+    editorOpsLog
+      ..fine("New selection after paste operation: ${composer.selection}")
+      ..fine("Done with paste command.");
   }
 
   List<DocumentNode> _parseContent() {
@@ -2560,8 +2561,9 @@ class PasteEditorCommand extends EditCommand {
     // Split the pasted content by newlines, because each new line of content
     // needs to placed in its own ParagraphNode.
     final lines = content.split("\n");
-    editorOpsLog.fine("Breaking pasted content into lines and adding attributions:");
-    editorOpsLog.fine("Lines of content:");
+    editorOpsLog
+      ..fine("Breaking pasted content into lines and adding attributions:")
+      ..fine("Lines of content:");
     for (final line in lines) {
       editorOpsLog.fine(' - "$line"');
     }
@@ -2824,23 +2826,22 @@ class DeleteDownstreamCommand extends EditCommand {
     final newCaretPosition = updatedNodeAndPosition.$2;
 
     document.replaceNodeById(nodeWithCaret.id, updatedNode);
-    executor.logChanges([
-      DocumentEdit(
-        NodeChangeEvent(nodeWithCaret.id),
-      )
-    ]);
-
     executor
+      ..logChanges([
+        DocumentEdit(
+          NodeChangeEvent(nodeWithCaret.id),
+        )
+      ])
       ..executeCommand(
-        ChangeSelectionCommand(
-          DocumentSelection.collapsed(
-            position: selection.extent.copyWith(nodePosition: newCaretPosition),
+          ChangeSelectionCommand(
+            DocumentSelection.collapsed(
+              position: selection.extent.copyWith(nodePosition: newCaretPosition),
+            ),
+            SelectionChangeType.deleteContent,
+            SelectionReason.userInteraction,
           ),
-          SelectionChangeType.deleteContent,
-          SelectionReason.userInteraction,
-        ),
-      )
-      ..executeCommand(ChangeComposingRegionCommand(null));
+        )
+        ..executeCommand(ChangeComposingRegionCommand(null));
   }
 }
 

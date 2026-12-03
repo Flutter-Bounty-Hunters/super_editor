@@ -498,8 +498,9 @@ class SpellingAndGrammarReaction implements EditReaction {
       );
     }
 
-    _styler.clearErrorsForNode(change.nodeId);
-    _styler.addErrors(change.nodeId, updatedErrors);
+    _styler
+      ..clearErrorsForNode(change.nodeId)
+      ..addErrors(change.nodeId, updatedErrors);
 
     // Update bounds on spelling correction suggestion bounds, which are separate from the
     // error bounds.
@@ -556,8 +557,9 @@ class SpellingAndGrammarReaction implements EditReaction {
       );
     }
 
-    _styler.clearErrorsForNode(change.nodeId);
-    _styler.addErrors(change.nodeId, updatedErrors);
+    _styler
+      ..clearErrorsForNode(change.nodeId)
+      ..addErrors(change.nodeId, updatedErrors);
 
     // Update bounds on spelling correction suggestion bounds, which are separate from the
     // error bounds.

@@ -2230,32 +2230,32 @@ class InsertTextCommand extends EditCommand {
       textNode,
     );
 
-    executor.logChanges([
-      DocumentEdit(
-        TextInsertionEvent(
-          nodeId: textNode.id,
-          offset: textOffset,
-          text: AttributedText(textToInsert),
-        ),
-      ),
-    ]);
-
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        DocumentSelection.collapsed(
-          position: DocumentPosition(
+    executor
+      ..logChanges([
+        DocumentEdit(
+          TextInsertionEvent(
             nodeId: textNode.id,
-            nodePosition: TextNodePosition(
-              offset: textOffset + textToInsert.length,
-              affinity: textPosition.affinity,
-            ),
+            offset: textOffset,
+            text: AttributedText(textToInsert),
           ),
         ),
-        SelectionChangeType.insertContent,
-        SelectionReason.userInteraction,
-        notifyListeners: false,
-      ),
-    );
+      ])
+      ..executeCommand(
+        ChangeSelectionCommand(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: textNode.id,
+              nodePosition: TextNodePosition(
+                offset: textOffset + textToInsert.length,
+                affinity: textPosition.affinity,
+              ),
+            ),
+          ),
+          SelectionChangeType.insertContent,
+          SelectionReason.userInteraction,
+          notifyListeners: false,
+        ),
+      );
   }
 }
 
@@ -3229,19 +3229,19 @@ void _deleteExpandedSelection({
   );
 
   // Delete the selected content.
-  executor.executeCommand(
-    DeleteContentCommand(
-      documentRange: composer.selection!,
-    ),
-  );
-
-  executor.executeCommand(
-    ChangeSelectionCommand(
-      DocumentSelection.collapsed(position: newSelectionPosition),
-      SelectionChangeType.deleteContent,
-      SelectionReason.userInteraction,
-    ),
-  );
+  executor
+    ..executeCommand(
+      DeleteContentCommand(
+        documentRange: composer.selection!,
+      ),
+    )
+    ..executeCommand(
+      ChangeSelectionCommand(
+        DocumentSelection.collapsed(position: newSelectionPosition),
+        SelectionChangeType.deleteContent,
+        SelectionReason.userInteraction,
+      ),
+    );
 }
 
 // FIXME: This method appears to be the same as CommonEditorOperations.getDocumentPositionAfterExpandedDeletion

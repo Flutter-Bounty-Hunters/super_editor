@@ -117,19 +117,19 @@ void main() {
           //
           // The IME sends the replacement and changes the composing region in the same frame,
           // in separate delta batches.
-          final imeClient = imeClientGetter();
-          imeClient.updateEditingValueWithDeltas(const [
-            TextEditingDeltaReplacement(
-              oldText: ". a a a",
-              replacementText: "呵呵呵",
-              replacedRange: TextRange(start: 2, end: 7),
-              selection: TextSelection.collapsed(
-                offset: 5,
-                affinity: TextAffinity.upstream,
+          final imeClient = imeClientGetter()
+            ..updateEditingValueWithDeltas(const [
+              TextEditingDeltaReplacement(
+                oldText: ". a a a",
+                replacementText: "呵呵呵",
+                replacedRange: TextRange(start: 2, end: 7),
+                selection: TextSelection.collapsed(
+                  offset: 5,
+                  affinity: TextAffinity.upstream,
+                ),
+                composing: TextRange(start: 2, end: 5),
               ),
-              composing: TextRange(start: 2, end: 5),
-            ),
-          ]);
+            ]);
 
           // Intercept the setEditingState message sent to the platform so we can check
           // which composing region was sent.

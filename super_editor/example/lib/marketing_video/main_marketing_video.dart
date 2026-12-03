@@ -53,13 +53,11 @@ class _MarketingVideoState extends State<MarketingVideo> {
       document: _document,
       composer: _composer,
       documentLayoutFinder: () => _docLayoutKey.currentState as DocumentLayout?,
-    );
-
-    robot
+    )
       ..pause(const Duration(seconds: 20))
-      ..typeText("🔥")
-      ..pause(const Duration(seconds: 5))
-      ..backspace();
+        ..typeText("🔥")
+        ..pause(const Duration(seconds: 5))
+        ..backspace();
     await robot.start();
 
     // TODO: fix bug here. If we use select all to select the emoji

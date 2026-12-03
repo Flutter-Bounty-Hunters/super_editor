@@ -174,13 +174,11 @@ class BlockquoteComponentViewModel extends SingleColumnLayoutComponentViewModel 
 
   @override
   BlockquoteComponentViewModel internalCopy(BlockquoteComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as BlockquoteComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as BlockquoteComponentViewModel
       ..indent = indent
-      ..indentCalculator = indentCalculator
-      ..backgroundColor = backgroundColor
-      ..borderRadius = borderRadius;
+        ..indentCalculator = indentCalculator
+        ..backgroundColor = backgroundColor
+        ..borderRadius = borderRadius;
 
     return copy;
   }

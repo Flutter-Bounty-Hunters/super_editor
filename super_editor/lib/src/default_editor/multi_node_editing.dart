@@ -62,37 +62,38 @@ class PasteStructuredContentEditorCommand extends EditCommand {
       _pasteMultipleNodes(executor, document, _content, currentNodeWithSelection);
     }
 
-    editorOpsLog.fine("New selection after paste operation: ${composer.selection}");
-    editorOpsLog.fine("Done with paste command.");
+    editorOpsLog
+      ..fine("New selection after paste operation: ${composer.selection}")
+      ..fine("Done with paste command.");
   }
 
   void _pasteSingleNode(CommandExecutor executor, MutableDocument document, DocumentNode pastedNode,
       DocumentPosition pastePosition, TextNode currentNodeWithSelection) {
     if (_canMergeNodes(currentNodeWithSelection, pastedNode)) {
-      executor.executeCommand(
-        InsertAttributedTextCommand(
-          documentPosition: pastePosition,
-          // Only text nodes are merge-able, therefore we know that the first pasted node
-          // is a TextNode.
-          textToInsert: (pastedNode as TextNode).text,
-        ),
-      );
       executor
         ..executeCommand(
-          ChangeSelectionCommand(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: pastePosition.nodeId,
-                nodePosition: TextNodePosition(
-                    offset: (pastePosition.nodePosition as TextNodePosition).offset + pastedNode.text.length),
-              ),
-            ),
-            SelectionChangeType.insertContent,
-            SelectionReason.userInteraction,
+          InsertAttributedTextCommand(
+            documentPosition: pastePosition,
+            // Only text nodes are merge-able, therefore we know that the first pasted node
+            // is a TextNode.
+            textToInsert: (pastedNode as TextNode).text,
           ),
         )
-        // Clear the composing region after content change and selection move.
-        ..executeCommand(ChangeComposingRegionCommand(null));
+        ..executeCommand(
+            ChangeSelectionCommand(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: pastePosition.nodeId,
+                  nodePosition: TextNodePosition(
+                      offset: (pastePosition.nodePosition as TextNodePosition).offset + pastedNode.text.length),
+                ),
+              ),
+              SelectionChangeType.insertContent,
+              SelectionReason.userInteraction,
+            ),
+          )
+          // Clear the composing region after content change and selection move.
+          ..executeCommand(ChangeComposingRegionCommand(null));
 
       return;
     }
@@ -373,8 +374,7 @@ class InsertNodeAtIndexCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    final document = context.document;
-    document.insertNodeAt(nodeIndex, newNode);
+    context.document.insertNodeAt(nodeIndex, newNode);
     executor.logChanges([
       DocumentEdit(
         NodeInsertedEvent(newNode.id, nodeIndex),
@@ -732,30 +732,29 @@ class ReplaceNodeWithEmptyParagraphWithCaretCommand extends EditCommand {
     );
     document.replaceNodeById(oldNode.id, newNode);
 
-    executor.logChanges([
-      DocumentEdit(
-        NodeRemovedEvent(oldNode.id, oldNode),
-      ),
-      DocumentEdit(
-        NodeInsertedEvent(newNode.id, document.getNodeIndexById(newNode.id)),
-      ),
-    ]);
-
     executor
-      ..executeCommand(ChangeSelectionCommand(
-        DocumentSelection.collapsed(
-          position: DocumentPosition(
-            nodeId: newNode.id,
-            nodePosition: newNode.beginningPosition,
-          ),
+      ..logChanges([
+        DocumentEdit(
+          NodeRemovedEvent(oldNode.id, oldNode),
         ),
-        SelectionChangeType.placeCaret,
-        SelectionReason.userInteraction,
-        notifyListeners: false,
-      ))
-      // The content changed, and selection moved, so the previous composing region
-      // no longer applies, and might even be invalid. Clear it.
-      ..executeCommand(ChangeComposingRegionCommand(null));
+        DocumentEdit(
+          NodeInsertedEvent(newNode.id, document.getNodeIndexById(newNode.id)),
+        ),
+      ])
+      ..executeCommand(ChangeSelectionCommand(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: newNode.id,
+              nodePosition: newNode.beginningPosition,
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+          notifyListeners: false,
+        ))
+        // The content changed, and selection moved, so the previous composing region
+        // no longer applies, and might even be invalid. Clear it.
+        ..executeCommand(ChangeComposingRegionCommand(null));
   }
 }
 
@@ -1177,9 +1176,10 @@ class DeleteContentCommand extends EditCommand {
       );
     }
 
-    _log.log("_deleteNodesBetweenFirstAndLast", " - start node: ${startNode.id}");
-    _log.log("_deleteNodesBetweenFirstAndLast", " - end node: ${endNode.id}");
-    _log.log("_deleteNodesBetweenFirstAndLast", " - initially ${document.nodeCount} nodes");
+    _log
+      ..log("_deleteNodesBetweenFirstAndLast", " - start node: ${startNode.id}")
+      ..log("_deleteNodesBetweenFirstAndLast", " - end node: ${endNode.id}")
+      ..log("_deleteNodesBetweenFirstAndLast", " - initially ${document.nodeCount} nodes");
 
     // Remove nodes from last to first so that indices don't get
     // screwed up during removal.
@@ -1501,16 +1501,16 @@ class DeleteSelectionCommand extends EditCommand {
       }
     }
 
-    executor.executeCommand(
-      DeleteContentCommand(
-        documentRange: selection,
-        updateSelection: true,
-      ),
-    );
-
-    // We expect that the selection is now collapsed, and also is probably in a different
-    // location. Clear the composing region.
-    executor.executeCommand(ChangeComposingRegionCommand(null));
+    executor
+      ..executeCommand(
+        DeleteContentCommand(
+          documentRange: selection,
+          updateSelection: true,
+        ),
+      )
+      // We expect that the selection is now collapsed, and also is probably in a different
+      // location. Clear the composing region.
+      ..executeCommand(ChangeComposingRegionCommand(null));
   }
 }
 

@@ -62,8 +62,9 @@ class FloatingShadowSheet extends SlottedMultiChildRenderObjectWidget<ShadowShee
 
   @override
   void updateRenderObject(BuildContext context, RenderShadowSheet renderObject) {
-    renderObject.style = style;
-    renderObject.editorSheetClipBehavior = editorSheetClipBehavior;
+    renderObject
+      ..style = style
+      ..editorSheetClipBehavior = editorSheetClipBehavior;
   }
 }
 
@@ -218,8 +219,8 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
 
   @override
   void performLayout() {
-    final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!;
-    editorSheet.layout(constraints, parentUsesSize: true);
+    final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!
+      ..layout(constraints, parentUsesSize: true);
     var editorSheetSize = editorSheet.size;
 
     final banner = childForSlot(ShadowSheetSlot.banner);

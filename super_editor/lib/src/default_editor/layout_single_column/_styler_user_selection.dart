@@ -66,8 +66,9 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
 
   @override
   SingleColumnLayoutViewModel style(Document document, SingleColumnLayoutViewModel viewModel) {
-    editorStyleLog.info("(Re)calculating selection view model for document layout");
-    editorStyleLog.fine("Applying selection to components: ${_selection.value}");
+    editorStyleLog
+      ..info("(Re)calculating selection view model for document layout")
+      ..fine("Applying selection to components: ${_selection.value}");
     return SingleColumnLayoutViewModel(
       padding: viewModel.padding,
       componentViewModels: [
@@ -123,9 +124,10 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
         editorStyleLog.finer("   - ^ showing caret");
       }
 
-      editorStyleLog.finer(" - building a paragraph with selection:");
-      editorStyleLog.finer("   - base: ${textSelection?.base}");
-      editorStyleLog.finer("   - extent: ${textSelection?.extent}");
+      editorStyleLog
+        ..finer(" - building a paragraph with selection:")
+        ..finer("   - base: ${textSelection?.base}")
+        ..finer("   - extent: ${textSelection?.extent}");
 
       if (viewModel is TextComponentViewModel) {
         final componentTextColor = viewModel.textStyleBuilder({}).color;
@@ -174,9 +176,10 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
       return null;
     }
 
-    editorStyleLog.finer("_computeNodeSelection(): ${node.id}");
-    editorStyleLog.finer(" - base: ${documentSelection.base.nodeId}");
-    editorStyleLog.finer(" - extent: ${documentSelection.extent.nodeId}");
+    editorStyleLog
+      ..finer("_computeNodeSelection(): ${node.id}")
+      ..finer(" - base: ${documentSelection.base.nodeId}")
+      ..finer(" - extent: ${documentSelection.extent.nodeId}");
 
     if (documentSelection.base.nodeId == documentSelection.extent.nodeId) {
       editorStyleLog.finer(" - selection is within 1 node.");

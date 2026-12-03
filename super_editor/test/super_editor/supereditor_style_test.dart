@@ -157,8 +157,7 @@ A paragraph
 
       await tester.placeCaretInParagraph(SuperEditorInspector.findDocument()!.last.id, 0);
 
-      final presenter = tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter;
-      presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
+      tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
         onViewModelChange: ({
           required addedComponents,
           required movedComponents,
@@ -193,8 +192,7 @@ A paragraph
           .withLongTextContent()
           .pump();
 
-      final presenter = tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter;
-      presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
+      tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
         onViewModelChange: ({
           required addedComponents,
           required movedComponents,

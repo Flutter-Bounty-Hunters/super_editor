@@ -10,19 +10,17 @@ extension RichTextCopy on Document {
       return; // Clipboard API is not supported on this platform.
     }
 
-    final item = DataWriterItem();
-
-    // Serialize to HTML as the most common representation of rich text
-    // across apps.
-    item.add(Formats.htmlText(toHtml(
-      selection: selection,
-      nodeSerializers: SuperEditorClipboardConfig.nodeHtmlSerializers,
-      inlineSerializers: SuperEditorClipboardConfig.inlineHtmlSerializers,
-    )));
-
-    // Serialize a backup copy in plain text so that this clipboard content
-    // can be pasted into plain-text apps, too.
-    item.add(Formats.plainText(toPlainText(selection: selection)));
+    final item = DataWriterItem()
+      // Serialize to HTML as the most common representation of rich text
+      // across apps.
+      ..add(Formats.htmlText(toHtml(
+        selection: selection,
+        nodeSerializers: SuperEditorClipboardConfig.nodeHtmlSerializers,
+        inlineSerializers: SuperEditorClipboardConfig.inlineHtmlSerializers,
+      )))
+      // Serialize a backup copy in plain text so that this clipboard content
+      // can be pasted into plain-text apps, too.
+      ..add(Formats.plainText(toPlainText(selection: selection)));
 
     // Write the document to the clipboard.
     await clipboard.write([item]);
@@ -36,20 +34,18 @@ extension RichTextCopy on Document {
       return; // Clipboard API is not supported on this platform.
     }
 
-    final item = DataWriterItem();
-
-    // Serialize to HTML as the most common representation of rich text
-    // across apps.
-    item.add(Formats.htmlText(toHtml(
-      selection: selection,
-      nodeSerializers: SuperEditorClipboardConfig.nodeHtmlSerializers,
-      inlineSerializers: SuperEditorClipboardConfig.inlineHtmlSerializers,
-    )));
-
-    // Serialize to Markdown as a plain text representation of rich text.
-    item.add(Formats.plainText(
-      serializeDocumentToMarkdown(this, selection: selection),
-    ));
+    final item = DataWriterItem()
+      // Serialize to HTML as the most common representation of rich text
+      // across apps.
+      ..add(Formats.htmlText(toHtml(
+        selection: selection,
+        nodeSerializers: SuperEditorClipboardConfig.nodeHtmlSerializers,
+        inlineSerializers: SuperEditorClipboardConfig.inlineHtmlSerializers,
+      )))
+      // Serialize to Markdown as a plain text representation of rich text.
+      ..add(Formats.plainText(
+        serializeDocumentToMarkdown(this, selection: selection),
+      ));
 
     // Write the document to the clipboard.
     await clipboard.write([item]);

@@ -22,13 +22,12 @@ void main() {
       await tester.placeCaretInParagraph(document.first.id, 0);
 
       // Convert the empty paragraph into a horizontal rule.
-      final toolbarOps = KeyboardEditingToolbarOperations(
+      KeyboardEditingToolbarOperations(
         editor: context.findEditContext().editor,
         document: context.findEditContext().document,
         composer: context.findEditContext().composer,
         commonOps: context.findEditContext().commonOps,
-      );
-      toolbarOps.convertToHr();
+      ).convertToHr();
       await tester.pump();
 
       // Ensure the first node is now a horizontal rule node, and there's a

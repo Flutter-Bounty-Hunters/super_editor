@@ -135,9 +135,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
       return;
     }
 
-    editorImeLog.fine("Wants to send a value to IME: $newValue");
-    editorImeLog.fine("The current local IME value: $_currentTextEditingValue");
-    editorImeLog.fine("The current platform IME value: $_currentTextEditingValue");
+    editorImeLog
+      ..fine("Wants to send a value to IME: $newValue")
+      ..fine("The current local IME value: $_currentTextEditingValue")
+      ..fine("The current platform IME value: $_currentTextEditingValue");
     if (newValue != _platformTextEditingValue) {
       // We've been given a new IME value. We compare its value to _platformTextEditingValue
       // instead of _currentTextEditingValue. Why is that?
@@ -165,9 +166,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
       // was before, it's not identical to what the operating system thinks it is. We need to
       // send our TextEditingValue back to the OS so that the OS doesn't think there's a "\n"
       // sitting in the edit region.
-      editorImeLog.fine(
-          "Sending forceful update to IME because our local TextEditingValue didn't change, but the IME may have:");
-      editorImeLog.fine("$newValue");
+      editorImeLog
+        ..fine(
+            "Sending forceful update to IME because our local TextEditingValue didn't change, but the IME may have:")
+        ..fine("$newValue");
       imeConnection.value?.setEditingState(newValue);
     } else {
       editorImeLog.fine("Ignoring new TextEditingValue because it's the same as the existing one: $newValue");
@@ -274,9 +276,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     }
 
     _isSendingToIme = true;
-    editorImeLog.fine("[DocumentImeInputClient] - Serializing and sending document and selection to IME");
-    editorImeLog.fine("[DocumentImeInputClient] - Selection: ${textDeltasDocumentEditor.selection.value}");
-    editorImeLog.fine("[DocumentImeInputClient] - Composing region: ${textDeltasDocumentEditor.composingRegion.value}");
+    editorImeLog
+      ..fine("[DocumentImeInputClient] - Serializing and sending document and selection to IME")
+      ..fine("[DocumentImeInputClient] - Selection: ${textDeltasDocumentEditor.selection.value}")
+      ..fine("[DocumentImeInputClient] - Composing region: ${textDeltasDocumentEditor.composingRegion.value}");
     final imeSerialization = DocumentImeSerializer(
       textDeltasDocumentEditor.document,
       textDeltasDocumentEditor.selection.value!,
@@ -287,8 +290,9 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
         .fine("[DocumentImeInputClient] - Adding invisible characters?: ${imeSerialization.didPrependPlaceholder}");
     TextEditingValue textEditingValue = imeSerialization.toTextEditingValue();
 
-    editorImeLog.fine("[DocumentImeInputClient] - Sending IME serialization:");
-    editorImeLog.fine("[DocumentImeInputClient] - $textEditingValue");
+    editorImeLog
+      ..fine("[DocumentImeInputClient] - Sending IME serialization:")
+      ..fine("[DocumentImeInputClient] - $textEditingValue");
     setEditingState(textEditingValue);
     editorImeLog.fine("[DocumentImeInputClient] - Done sending document to IME");
 

@@ -201,8 +201,7 @@ class _TextSelectionToolbarTrailingEdgeAlignRenderBox extends RenderProxyBox {
 
     // Set the offset in the parent data such that the child will be aligned to
     // the trailing edge, depending on the text direction.
-    final childParentData = child!.parentData! as ToolbarItemsParentData;
-    childParentData.offset = Offset(
+    (child!.parentData! as ToolbarItemsParentData).offset = Offset(
       textDirection == TextDirection.rtl ? 0.0 : size.width - child!.size.width,
       0.0,
     );
@@ -357,8 +356,8 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
         return;
       }
 
-      final child = renderObjectChild as RenderBox;
-      child.layout(sizedConstraints.loosen(), parentUsesSize: true);
+      final child = renderObjectChild as RenderBox
+        ..layout(sizedConstraints.loosen(), parentUsesSize: true);
       width += child.size.width;
 
       if (width > sizedConstraints.maxWidth && _lastIndexThatFits == -1) {
@@ -434,8 +433,7 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
     if (isRtl) {
       // In RTL, we want the nav button on the left and items right-aligned.
       if (showNavButton) {
-        final navParentData = navButton.parentData! as ToolbarItemsParentData;
-        navParentData.offset = Offset.zero;
+        (navButton.parentData! as ToolbarItemsParentData).offset = Offset.zero;
         currentX += navButton.size.width;
       }
 
@@ -443,22 +441,19 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
       var rightEdge = totalWidth;
       for (final item in contentItems) {
         rightEdge -= item.size.width;
-        final itemParentData = item.parentData! as ToolbarItemsParentData;
-        itemParentData.offset = Offset(rightEdge, 0.0);
+        (item.parentData! as ToolbarItemsParentData).offset = Offset(rightEdge, 0.0);
       }
     } else {
       // LTR: Place content items first, then nav button.
       // First position all content items from left to right.
       for (final item in contentItems) {
-        final itemParentData = item.parentData! as ToolbarItemsParentData;
-        itemParentData.offset = Offset(currentX, 0.0);
+        (item.parentData! as ToolbarItemsParentData).offset = Offset(currentX, 0.0);
         currentX += item.size.width;
       }
 
       // Then place the nav button at the end.
       if (showNavButton) {
-        final navParentData = navButton.parentData! as ToolbarItemsParentData;
-        navParentData.offset = Offset(currentX, 0.0);
+        (navButton.parentData! as ToolbarItemsParentData).offset = Offset(currentX, 0.0);
       }
     }
 
@@ -503,8 +498,9 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
         return;
       }
 
-      childParentData.shouldPaint = true;
-      childParentData.offset = Offset(0.0, currentY);
+      childParentData
+        ..shouldPaint = true
+        ..offset = Offset(0.0, currentY);
       currentY += child.size.height;
       maxWidth = math.max(maxWidth, child.size.width);
     });

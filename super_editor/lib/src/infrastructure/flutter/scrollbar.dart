@@ -909,12 +909,13 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
         duration: widget.pressDuration,
       ),
       (_ThumbPressGestureRecognizer instance) {
-        instance.onLongPress = handleThumbPress;
-        instance.onLongPressStart = (LongPressStartDetails details) => handleThumbPressStart(details.localPosition);
-        instance.onLongPressMoveUpdate =
-            (LongPressMoveUpdateDetails details) => handleThumbPressUpdate(details.localPosition);
-        instance.onLongPressEnd =
-            (LongPressEndDetails details) => handleThumbPressEnd(details.localPosition, details.velocity);
+        instance
+          ..onLongPress = handleThumbPress
+          ..onLongPressStart = ((LongPressStartDetails details) => handleThumbPressStart(details.localPosition))
+          ..onLongPressMoveUpdate =
+              ((LongPressMoveUpdateDetails details) => handleThumbPressUpdate(details.localPosition))
+          ..onLongPressEnd =
+              ((LongPressEndDetails details) => handleThumbPressEnd(details.localPosition, details.velocity));
       },
     );
 

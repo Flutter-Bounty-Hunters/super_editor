@@ -109,7 +109,7 @@ void main() {
           composer: composer,
           documentLayoutResolver: () => FakeDocumentLayout(),
         );
-        final softwareKeyboardHandler = TextDeltasDocumentEditor(
+        (TextDeltasDocumentEditor(
           editor: editor,
           document: document,
           documentLayoutResolver: () => FakeDocumentLayout(),
@@ -118,27 +118,25 @@ void main() {
           composingRegion: composer.composingRegion,
           commonOps: commonOps,
           onPerformAction: (_) {},
-        );
-
-        softwareKeyboardHandler.applyDeltas([
-          const TextEditingDeltaInsertion(
-            textInserted: " ",
-            insertionOffset: 20,
-            selection: TextSelection.collapsed(offset: 21),
-            composing: TextRange(start: -1, end: -1),
-            oldText: ". This is a sentence",
-          ),
-        ]);
-        softwareKeyboardHandler.applyDeltas([
-          const TextEditingDeltaReplacement(
-            oldText: ". This is a sentence ",
-            replacementText: ".",
-            replacedRange: TextRange(start: 20, end: 21),
-            selection: TextSelection.collapsed(offset: 21),
-            composing: TextRange(start: -1, end: -1),
-          ),
-        ]);
-        softwareKeyboardHandler.applyDeltas([
+        )
+          ..applyDeltas([
+            const TextEditingDeltaInsertion(
+              textInserted: " ",
+              insertionOffset: 20,
+              selection: TextSelection.collapsed(offset: 21),
+              composing: TextRange(start: -1, end: -1),
+              oldText: ". This is a sentence",
+            ),
+          ])
+          ..applyDeltas([
+            const TextEditingDeltaReplacement(
+              oldText: ". This is a sentence ",
+              replacementText: ".",
+              replacedRange: TextRange(start: 20, end: 21),
+              selection: TextSelection.collapsed(offset: 21),
+              composing: TextRange(start: -1, end: -1),
+            ),
+          ])).applyDeltas([
           const TextEditingDeltaInsertion(
             textInserted: " ",
             insertionOffset: 21,

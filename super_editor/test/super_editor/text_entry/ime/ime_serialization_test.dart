@@ -395,22 +395,24 @@ class TextEditingValueMatcher extends Matcher {
     final int baseOffset = max(0, min(selection.baseOffset, text.length));
     final int extentOffset = max(0, min(selection.extentOffset, text.length));
 
-    final buffer = StringBuffer();
-    buffer.write('"');
+    final buffer = StringBuffer()
+      ..write('"');
 
     if (selection.isCollapsed) {
-      buffer.write(text.substring(0, baseOffset));
-      buffer.write("|");
-      buffer.write(text.substring(baseOffset));
+      buffer
+        ..write(text.substring(0, baseOffset))
+        ..write("|")
+        ..write(text.substring(baseOffset));
     } else {
       final int startOffset = min(baseOffset, extentOffset);
       final int endOffset = max(baseOffset, extentOffset);
 
-      buffer.write(text.substring(0, startOffset));
-      buffer.write("|");
-      buffer.write(text.substring(startOffset, endOffset));
-      buffer.write("|");
-      buffer.write(text.substring(endOffset));
+      buffer
+        ..write(text.substring(0, startOffset))
+        ..write("|")
+        ..write(text.substring(startOffset, endOffset))
+        ..write("|")
+        ..write(text.substring(endOffset));
     }
 
     buffer.write('"');

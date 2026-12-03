@@ -134,18 +134,22 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
 
     appLog.info("Received list of text editing deltas.");
     for (final delta in textEditingDeltas) {
-      appLog.info(" - delta: $delta");
-      appLog.info(" - old text: ${delta.oldText}");
+      appLog
+        ..info(" - delta: $delta")
+        ..info(" - old text: ${delta.oldText}");
       if (delta is TextEditingDeltaInsertion) {
-        appLog.info(" - text inserted: ${delta.textInserted}");
-        appLog.info(" - insertion offset: ${delta.insertionOffset}");
+        appLog
+          ..info(" - text inserted: ${delta.textInserted}")
+          ..info(" - insertion offset: ${delta.insertionOffset}");
       } else if (delta is TextEditingDeltaReplacement) {
-        appLog.info(" - replacing: ${delta.textReplaced}");
-        appLog.info(" - with text: ${delta.replacementText}");
-        appLog.info(" - replaced range: ${delta.replacedRange}");
+        appLog
+          ..info(" - replacing: ${delta.textReplaced}")
+          ..info(" - with text: ${delta.replacementText}")
+          ..info(" - replaced range: ${delta.replacedRange}");
       } else if (delta is TextEditingDeltaDeletion) {
-        appLog.info(" - text deleted: ${delta.textDeleted}");
-        appLog.info(" - deleted range: ${delta.deletedRange}");
+        appLog
+          ..info(" - text deleted: ${delta.textDeleted}")
+          ..info(" - deleted range: ${delta.deletedRange}");
       }
 
       setState(() {

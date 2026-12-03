@@ -281,10 +281,10 @@ class _SuperMessageState extends State<SuperMessage> {
 
   void _attachPlugins(Iterable<SuperMessagePlugin> plugins, Editor editor) {
     for (final plugin in plugins) {
-      plugin._attachToSuperMessage(editor);
-
-      // Tell the plugin the focus state at the time it attaches.
-      plugin.onFocusChange(_focusNode);
+      plugin
+        .._attachToSuperMessage(editor)
+        // Tell the plugin the focus state at the time it attaches.
+        ..onFocusChange(_focusNode);
     }
   }
 

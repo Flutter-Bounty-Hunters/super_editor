@@ -58,8 +58,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       // reference link.
 
       // Reset the parser position.
-      parser.pos = leftParenIndex;
-      parser.advanceBy(-1);
+      parser
+        ..pos = leftParenIndex
+        ..advanceBy(-1);
       return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
     }
 
@@ -588,8 +589,9 @@ String _escapeAttribute(String value) {
           result.writeCharCode(ch);
           break;
         default:
-          result.write("%5C");
-          result.writeCharCode(ch);
+          result
+            ..write("%5C")
+            ..writeCharCode(ch);
       }
     } else if (ch == AsciiTable.quote) {
       result.write("%22");

@@ -306,11 +306,12 @@ class SingleColumnLayoutPresenter {
       return;
     }
 
-    editorLayoutLog.fine("Notifying layout presenter listeners of changes:");
-    editorLayoutLog.fine(" - added: $addedComponents");
-    editorLayoutLog.fine(" - added: $movedComponents");
-    editorLayoutLog.fine(" - changed: $changedComponents");
-    editorLayoutLog.fine(" - removed: $removedComponents");
+    editorLayoutLog
+      ..fine("Notifying layout presenter listeners of changes:")
+      ..fine(" - added: $addedComponents")
+      ..fine(" - added: $movedComponents")
+      ..fine(" - changed: $changedComponents")
+      ..fine(" - removed: $removedComponents");
     for (final listener in _listeners.toList()) {
       listener.onViewModelChange(
         addedComponents: addedComponents,

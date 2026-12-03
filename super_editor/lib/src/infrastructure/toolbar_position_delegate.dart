@@ -65,15 +65,16 @@ class ToolbarPositionDelegate extends SingleChildLayoutDelegate {
 
     final constrainedOffset = Offset(x, desiredTopLeft.dy);
 
-    _log.finer("ToolbarPositionDelegate:");
-    _log.finer(" - available space: $size");
-    _log.finer(" - child size: $childSize");
-    _log.finer(" - text field offset: $textFieldGlobalOffset");
-    _log.finer(" - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}");
-    _log.finer(" - fits above text field: $fitsAboveTextField");
-    _log.finer(" - desired anchor: $desiredAnchor");
-    _log.finer(" - desired top left: $desiredTopLeft");
-    _log.finer(" - actual offset: $constrainedOffset");
+    _log
+      ..finer("ToolbarPositionDelegate:")
+      ..finer(" - available space: $size")
+      ..finer(" - child size: $childSize")
+      ..finer(" - text field offset: $textFieldGlobalOffset")
+      ..finer(" - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}")
+      ..finer(" - fits above text field: $fitsAboveTextField")
+      ..finer(" - desired anchor: $desiredAnchor")
+      ..finer(" - desired top left: $desiredTopLeft")
+      ..finer(" - actual offset: $constrainedOffset");
 
     return constrainedOffset;
   }

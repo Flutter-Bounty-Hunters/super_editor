@@ -107,9 +107,9 @@ void main() {
     group("span manipulation", () {
       test("combines overlapping spans when adding from left to right", () {
         // Note: span overlaps at the boundary had a bug that was filed in #582.
-        final text = AttributedText("01234567");
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
+        final text = AttributedText("01234567")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -124,9 +124,9 @@ void main() {
       });
 
       test("combines overlapping spans when adding from left to right", () {
-        final text = AttributedText("01234567");
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+        final text = AttributedText("01234567")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -141,9 +141,9 @@ void main() {
       });
 
       test("automatically combines back-to-back spans after addition", () {
-        final text = AttributedText("ABCD");
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 1));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
+        final text = AttributedText("ABCD")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
 
         // Ensure that we only have a single span
         expect(text.spans.markers.length, 2);
@@ -158,9 +158,9 @@ void main() {
       });
 
       test("keeps back-to-back spans separate when requested", () {
-        final text = AttributedText("#john#sally");
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
+        final text = AttributedText("#john#sally")
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
 
         // Ensure that the hash tag spans were kept separate
         expect(text.spans.markers.length, 2 * 2);
@@ -189,8 +189,8 @@ void main() {
       });
 
       test("throws exception when compatible attributions overlap but auto-merge is false", () {
-        final text = AttributedText("#john#sally");
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
+        final text = AttributedText("#john#sally")
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
 
         expect(
           () => text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 10), autoMerge: false),
@@ -202,12 +202,10 @@ void main() {
     test("notifies listeners when style changes", () {
       var listenerCalled = false;
 
-      final text = AttributedText("abcdefghij");
-      text.addListener(() {
-        listenerCalled = true;
-      });
-
-      text.addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
+      (AttributedText("abcdefghij")
+        ..addListener(() {
+          listenerCalled = true;
+        })).addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
 
       expect(listenerCalled, isTrue);
     });

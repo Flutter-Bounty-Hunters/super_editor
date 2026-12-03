@@ -43,10 +43,9 @@ void main() {
         // Ensure the document started without any scrolling.
         expect(controller.offset, 0.0);
 
-        final pointer = TestPointer(1, PointerDeviceKind.mouse);
-
-        // Hover the image.
-        pointer.hover(SuperEditorInspector.findComponentOffset("img-node", Alignment.center));
+        final pointer = TestPointer(1, PointerDeviceKind.mouse)
+          // Hover the image.
+          ..hover(SuperEditorInspector.findComponentOffset("img-node", Alignment.center));
         await tester.pump();
 
         // Simulate scrolling with mouse wheel.

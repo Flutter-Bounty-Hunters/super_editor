@@ -588,7 +588,8 @@ class DragHandleAutoScroller {
   /// Stops any on-going auto-scrolling and removes references there were
   /// setup in [startAutoScrollHandleMonitoring].
   void stopAutoScrollHandleMonitoring() {
-    _autoScroller.stopScrolling();
-    _autoScroller.scrollPosition = null;
+    _autoScroller
+      ..stopScrolling()
+      ..scrollPosition = null;
   }
 }

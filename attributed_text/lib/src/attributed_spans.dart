@@ -358,8 +358,9 @@ class AttributedSpans {
       return;
     }
 
-    _log.info("Adding attribution ($newAttribution) from $start to $end");
-    _log.finer("Has ${_markers.length} markers before addition");
+    _log
+      ..info("Adding attribution ($newAttribution) from $start to $end")
+      ..finer("Has ${_markers.length} markers before addition");
 
     final conflicts = <_AttributionConflict>[];
 
@@ -663,13 +664,15 @@ class AttributedSpans {
     _log.fine("next marker: $nextMarker");
 
     if (nextMarker == null) {
-      _log.warning("Inconsistent attribution markers. Found a `start` marker with no matching `end`.");
-      _log.warning(this);
+      _log
+        ..warning("Inconsistent attribution markers. Found a `start` marker with no matching `end`.")
+        ..warning(this);
       throw Exception("Inconsistent attributions state. Found a `start` marker with no matching `end`.");
     }
     if (nextMarker.isStart) {
-      _log.warning("Inconsistent attributions state. Found a `start` marker following a `start` marker.");
-      _log.warning(this);
+      _log
+        ..warning("Inconsistent attributions state. Found a `start` marker following a `start` marker.")
+        ..warning(this);
       throw Exception("Inconsistent attributions state. Found a `start` marker following a `start` marker.");
     }
 
@@ -745,16 +748,18 @@ class AttributedSpans {
           "Another AttributedSpans can only be appended after the final marker in this AttributedSpans. Final marker: ${_markers.last}");
     }
 
-    _log.fine("attributions before pushing them:");
-    _log.fine(toString());
+    _log
+      ..fine("attributions before pushing them:")
+      ..fine(toString());
 
     // Push back all the `other` markers to make room for the
     // spans we're putting in front of them.
 
     final pushDistance = index;
-    _log.fine("pushing `other` markers by: $pushDistance");
-    _log.fine("`other` attributions before pushing them:");
-    _log.fine(other.toString());
+    _log
+      ..fine("pushing `other` markers by: $pushDistance")
+      ..fine("`other` attributions before pushing them:")
+      ..fine(other.toString());
     final pushedSpans = other.copy()..pushAttributionsBack(pushDistance);
 
     // Combine `this` and `other` attributions into one list.
@@ -799,10 +804,11 @@ class AttributedSpans {
         // These two attributions should be combined into one.
         // To do this, delete these two markers from the original
         // attribution list.
-        _log.fine("combining left/right spans at edge at index $mergePoint");
-        _log.fine("Removing markers:");
-        _log.fine(" - $startMarker");
-        _log.fine(" - $endMarker");
+        _log
+          ..fine("combining left/right spans at edge at index $mergePoint")
+          ..fine("Removing markers:")
+          ..fine(" - $startMarker")
+          ..fine(" - $endMarker");
         attributions
           ..remove(startMarker)
           ..remove(endMarker);
@@ -935,10 +941,10 @@ class AttributedSpans {
     required int startOffset,
     required int count,
   }) {
-    final contractedAttributions = <SpanMarker>[];
-
-    // Add all the markers that are unchanged.
-    contractedAttributions.addAll(_markers.where((marker) => marker.offset < startOffset));
+    final contractedAttributions = <SpanMarker>[
+      // Add all the markers that are unchanged.
+      ..._markers.where((marker) => marker.offset < startOffset),
+    ];
 
     _log.fine("removing $count characters starting at $startOffset");
     final needToEndAttributions = <dynamic>{};
@@ -1021,8 +1027,9 @@ class AttributedSpans {
   List<MultiAttributionSpan> collapseSpans({
     required int contentLength,
   }) {
-    _log.fine("content length: $contentLength");
-    _log.fine("attributions used to compute spans:");
+    _log
+      ..fine("content length: $contentLength")
+      ..fine("attributions used to compute spans:");
     for (final marker in _markers) {
       _log.fine("   - $marker");
     }

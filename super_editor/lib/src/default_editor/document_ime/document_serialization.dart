@@ -186,9 +186,9 @@ class DocumentImeSerializer {
       expandedSelectionEdge:
           imeSelection.affinity == TextAffinity.downstream ? TextAffinity.upstream : TextAffinity.downstream,
     );
-    editorImeLog.fine("Selection base: $base");
-
-    editorImeLog.fine("Calculating the extent DocumentPosition for the DocumentSelection");
+    editorImeLog
+      ..fine("Selection base: $base")
+      ..fine("Calculating the extent DocumentPosition for the DocumentSelection");
     final extent = _imeToDocumentPosition(
       imeSelection.extent,
       expandedSelectionEdge:
@@ -221,9 +221,10 @@ class DocumentImeSerializer {
         // The IME is trying to select some invisible characters and some real
         // characters. Remove the invisible characters from the IME range before
         // converting it to a document range.
-        editorImeLog.fine("Removing arbitrary character from IME range.");
-        editorImeLog.fine("Before adjustment, range: $imeRange");
-        editorImeLog.fine("Prepended characters length: ${_prependedPlaceholder.length}");
+        editorImeLog
+          ..fine("Removing arbitrary character from IME range.")
+          ..fine("Before adjustment, range: $imeRange")
+          ..fine("Prepended characters length: ${_prependedPlaceholder.length}");
         imeRange = TextRange(
           start: max(imeRange.start, _prependedPlaceholder.length),
           end: max(imeRange.end, _prependedPlaceholder.length),
@@ -349,20 +350,22 @@ class DocumentImeSerializer {
       }
     }
 
-    editorImeLog.shout("---------------DocumentImeSerializer----------------------");
-    editorImeLog.shout("Couldn't map an IME position to a document position.");
-    editorImeLog.shout("Desired IME position: '$imePosition'");
-    editorImeLog.shout("");
-    editorImeLog.shout("IME text: '$imeText'");
-    editorImeLog.shout("IME prepended placeholder: '$_prependedPlaceholder'");
-    editorImeLog.shout("");
-    editorImeLog.shout("Document selection: $selection");
-    editorImeLog.shout("Document composing region: $composingRegion");
-    editorImeLog.shout("");
-    editorImeLog.shout("IME Ranges to text nodes:");
+    editorImeLog
+      ..shout("---------------DocumentImeSerializer----------------------")
+      ..shout("Couldn't map an IME position to a document position.")
+      ..shout("Desired IME position: '$imePosition'")
+      ..shout("")
+      ..shout("IME text: '$imeText'")
+      ..shout("IME prepended placeholder: '$_prependedPlaceholder'")
+      ..shout("")
+      ..shout("Document selection: $selection")
+      ..shout("Document composing region: $composingRegion")
+      ..shout("")
+      ..shout("IME Ranges to text nodes:");
     for (final entry in imeRangesToDocTextNodes.entries) {
-      editorImeLog.shout(" - IME range: ${entry.key} -> Text node: ${entry.value}");
-      editorImeLog.shout("    ^ node content: '${(_doc.getNodeById(entry.value)! as TextNode).text.toPlainText()}'");
+      editorImeLog
+        ..shout(" - IME range: ${entry.key} -> Text node: ${entry.value}")
+        ..shout("    ^ node content: '${(_doc.getNodeById(entry.value)! as TextNode).text.toPlainText()}'");
     }
     editorImeLog.shout("-----------------------------------------------------------");
     throw FailedToMapImePositionToDocumentPositionException(
@@ -378,8 +381,9 @@ class DocumentImeSerializer {
     final startImePosition = _documentToImePosition(docSelection.base);
     final endImePosition = _documentToImePosition(docSelection.extent);
 
-    editorImeLog.fine("Start IME position: $startImePosition");
-    editorImeLog.fine("End IME position: $endImePosition");
+    editorImeLog
+      ..fine("Start IME position: $startImePosition")
+      ..fine("End IME position: $endImePosition");
     return TextSelection(
       baseOffset: startImePosition.offset,
       extentOffset: endImePosition.offset,
@@ -397,9 +401,10 @@ class DocumentImeSerializer {
     final startImePosition = _documentToImePosition(documentRange.start);
     final endImePosition = _documentToImePosition(documentRange.end);
 
-    editorImeLog.fine("After converting DocumentRange to TextRange:");
-    editorImeLog.fine("Start IME position: $startImePosition");
-    editorImeLog.fine("End IME position: $endImePosition");
+    editorImeLog
+      ..fine("After converting DocumentRange to TextRange:")
+      ..fine("Start IME position: $startImePosition")
+      ..fine("End IME position: $endImePosition");
     return TextRange(
       start: startImePosition.offset,
       end: endImePosition.offset,
@@ -446,8 +451,9 @@ class DocumentImeSerializer {
   }
 
   TextEditingValue toTextEditingValue() {
-    editorImeLog.fine("Creating TextEditingValue from document. Selection: $selection");
-    editorImeLog.fine("Text:\n'$imeText'");
+    editorImeLog
+      ..fine("Creating TextEditingValue from document. Selection: $selection")
+      ..fine("Text:\n'$imeText'");
     final imeSelection = documentToImeSelection(selection);
     editorImeLog.fine("Selection: $imeSelection");
     final imeComposingRegion = documentToImeRange(composingRegion);
@@ -482,9 +488,8 @@ class FailedToMapImePositionToDocumentPositionException implements Exception {
   String toString() {
     final buffer = StringBuffer("Couldn't map an IME position to a document position.\n")
       ..writeln(" • IME text: '$imeText'")
-      ..writeln(" • IME position: $imePosition");
-
-    buffer.writeln(" • IME to Doc Ranges:");
+      ..writeln(" • IME position: $imePosition")
+      ..writeln(" • IME to Doc Ranges:");
     for (final entry in imeRangesToDocumentRanges.entries) {
       buffer.writeln("    > IME range: ${entry.key} -> Node: '${entry.value}'");
     }
@@ -506,9 +511,8 @@ class FailedToMapDocumentPositionToImePositionException implements Exception {
 
   @override
   String toString() {
-    final buffer = StringBuffer("Couldn't map a document position to an IME position.\n");
-
-    buffer.writeln(" • Document:");
+    final buffer = StringBuffer("Couldn't map a document position to an IME position.\n")
+      ..writeln(" • Document:");
     for (final node in document) {
       buffer.writeln("    > node ID: ${node.id}, type: ${node.runtimeType}");
       if (node is TextNode) {
@@ -516,11 +520,11 @@ class FailedToMapDocumentPositionToImePositionException implements Exception {
       }
     }
 
-    buffer.writeln(" • Document selection:");
-    buffer.writeln("    > base: ${selection.base}");
-    buffer.writeln("    > extent: ${selection.extent}");
-
-    buffer.writeln(" • IME to Doc Ranges:");
+    buffer
+      ..writeln(" • Document selection:")
+      ..writeln("    > base: ${selection.base}")
+      ..writeln("    > extent: ${selection.extent}")
+      ..writeln(" • IME to Doc Ranges:");
     for (final entry in documentNodesToImeRanges.entries) {
       buffer.writeln("    > Node: ${entry.key} -> IME range: '${entry.value}'");
     }

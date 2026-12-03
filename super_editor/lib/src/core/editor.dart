@@ -403,10 +403,10 @@ class Editor implements RequestDispatcher {
     editorEditsLog.finer("Resetting all editables to their last checkpoint...");
     for (final editable in context._resources.values) {
       // Don't let editables notify listeners during undo.
-      editable.onTransactionStart();
-
-      // Revert all editables to the last snapshot.
-      editable.reset();
+      editable
+        ..onTransactionStart()
+        // Revert all editables to the last snapshot.
+        ..reset();
     }
 
     // Replay all history except for the most recent command transaction.
@@ -422,9 +422,9 @@ class Editor implements RequestDispatcher {
       }
     }
 
-    editorEditsLog.info("Finished undo");
-
-    editorEditsLog.finer("Ending transaction on all editables");
+    editorEditsLog
+      ..info("Finished undo")
+      ..finer("Ending transaction on all editables");
     for (final editable in context._resources.values) {
       // Let editables start notifying listeners again.
       editable.onTransactionEnd(changeEvents);
@@ -463,9 +463,9 @@ class Editor implements RequestDispatcher {
     }
     _history.add(commandTransaction);
 
-    editorEditsLog.info("Finished redo");
-
-    editorEditsLog.finer("Ending transaction on all editables");
+    editorEditsLog
+      ..info("Finished redo")
+      ..finer("Ending transaction on all editables");
     for (final editable in context._resources.values) {
       // Let editables start notifying listeners again.
       editable.onTransactionEnd(edits);
@@ -701,8 +701,7 @@ class _DocumentEditorCommandExecutor implements CommandExecutor {
     while (_commandsBeingProcessed.hasCommands) {
       _commandsBeingProcessed.prepareForExecution();
 
-      final command = _commandsBeingProcessed.activeCommand!;
-      command.execute(_context, this);
+      (_commandsBeingProcessed.activeCommand!).execute(_context, this);
 
       _commandsBeingProcessed.onCommandExecutionComplete();
     }
@@ -1321,8 +1320,9 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     final index = _nodes.indexOf(oldNode);
 
     if (index >= 0) {
-      _nodes.removeAt(index);
-      _nodes.insert(index, newNode);
+      _nodes
+        ..removeAt(index)
+        ..insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
       throw Exception("Could not find oldNode: ${oldNode.id}");
@@ -1339,8 +1339,9 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     final index = getNodeIndexById(nodeId);
 
     if (index >= 0) {
-      _nodes.removeAt(index);
-      _nodes.insert(index, newNode);
+      _nodes
+        ..removeAt(index)
+        ..insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
       throw Exception("Could not find node with ID: $nodeId");

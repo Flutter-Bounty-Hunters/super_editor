@@ -801,11 +801,11 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine("Auto-scrolling one line up");
-
-    _log.finer("Old offset: $_scrollOffset.");
-    _log.finer("Viewport height: $viewportHeight");
-    _log.finer("Vertical offset for top of line above viewport: $verticalOffsetForTopOfLineAboveViewport");
+    _log
+      ..fine("Auto-scrolling one line up")
+      ..finer("Old offset: $_scrollOffset.")
+      ..finer("Viewport height: $viewportHeight")
+      ..finer("Vertical offset for top of line above viewport: $verticalOffsetForTopOfLineAboveViewport");
     _timeOfNextAutoScroll += _autoScrollTimePerLine;
     _setScrollOffset(verticalOffsetForTopOfLineAboveViewport);
     _log.fine("New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll");
@@ -831,11 +831,11 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine("Auto-scrolling one line down");
-
-    _log.finer("Old offset: $_scrollOffset.");
-    _log.finer("Viewport height: ${_delegate!.viewportHeight}");
-    _log.finer("Vertical offset for bottom of line below viewport: $verticalOffsetForBottomOfLineBelowViewport");
+    _log
+      ..fine("Auto-scrolling one line down")
+      ..finer("Old offset: $_scrollOffset.")
+      ..finer("Viewport height: ${_delegate!.viewportHeight}")
+      ..finer("Vertical offset for bottom of line below viewport: $verticalOffsetForBottomOfLineBelowViewport");
     _timeOfNextAutoScroll += _autoScrollTimePerLine;
     _setScrollOffset(verticalOffsetForBottomOfLineBelowViewport - viewportHeight);
     _log.fine("New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll");

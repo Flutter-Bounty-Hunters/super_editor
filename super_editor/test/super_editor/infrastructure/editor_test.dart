@@ -89,7 +89,7 @@ void main() {
             ),
           ),
         );
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -104,9 +104,7 @@ void main() {
               changeList = newChangeList;
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           const _ExpandingCommandRequest(
             generationId: 0,
             batchId: 0,
@@ -192,7 +190,7 @@ void main() {
             ),
           ),
         );
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -205,9 +203,7 @@ void main() {
               },
             ),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -234,7 +230,7 @@ void main() {
           ),
         );
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -272,10 +268,7 @@ void main() {
               ]);
             }),
           ],
-        );
-
-        editor
-          ..execute([
+        )..execute([
             InsertTextRequest(
               documentPosition: const DocumentPosition(
                 nodeId: "1",
@@ -322,7 +315,7 @@ void main() {
           ),
         );
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -378,9 +371,7 @@ void main() {
               expect(insertEEvent, isNotNull, reason: "Reaction 2 didn't receive the change from reaction 1");
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -408,7 +399,7 @@ void main() {
 
         var reactionRunCount = 0;
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -443,9 +434,7 @@ void main() {
               ]);
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -475,7 +464,8 @@ void main() {
           ]);
         });
 
-        editor = Editor(
+        // Make a change, which will cause our listener to run.
+        (editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty("1"),
             Editor.composerKey: MutableDocumentComposer(
@@ -489,10 +479,7 @@ void main() {
           },
           requestHandlers: List.from(defaultRequestHandlers),
           listeners: [editorChangeListener],
-        );
-
-        // Make a change, which will cause our listener to run.
-        editor.execute([
+        )).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",

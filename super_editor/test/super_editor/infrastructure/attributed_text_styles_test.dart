@@ -59,8 +59,8 @@ void main() {
     });
 
     test("add single character style", () {
-      final text = AttributedText("abcdefghij");
-      text.addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
+      final text = AttributedText("abcdefghij")
+        ..addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
       final textSpan = text.computeTextSpan(_styleBuilder);
 
       expect(textSpan.text, null);

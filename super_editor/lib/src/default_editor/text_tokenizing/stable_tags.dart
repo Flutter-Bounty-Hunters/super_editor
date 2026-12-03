@@ -229,38 +229,39 @@ class FillInComposingUserTagCommand extends EditCommand {
     final stableTagAttribution = CommittedStableTagAttribution(_tag);
 
     // Delete the composing stable tag text.
-    executor.executeCommand(
-      DeleteContentCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
-        ),
-      ),
-    );
-    // Insert a committed stable tag.
-    executor.executeCommand(
-      InsertAttributedTextCommand(
-        documentPosition: textNode.positionAt(composingToken.indexedTag.startOffset),
-        textToInsert: AttributedText(
-          "${composingToken.indexedTag.tag.trigger}$_tag ",
-          AttributedSpans(
-            attributions: [
-              SpanMarker(attribution: stableTagAttribution, offset: 0, markerType: SpanMarkerType.start),
-              SpanMarker(attribution: stableTagAttribution, offset: _tag.length, markerType: SpanMarkerType.end),
-            ],
+    executor
+      ..executeCommand(
+        DeleteContentCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
           ),
         ),
-      ),
-    );
-    // Place the caret at the end of the inserted text.
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        // +1 for trigger symbol, +1 for space after the token
-        textNode.selectionAt(composingToken.indexedTag.startOffset + _tag.length + 2),
-        SelectionChangeType.placeCaret,
-        SelectionReason.contentChange,
-      ),
-    );
+      )
+      // Insert a committed stable tag.
+      ..executeCommand(
+        InsertAttributedTextCommand(
+          documentPosition: textNode.positionAt(composingToken.indexedTag.startOffset),
+          textToInsert: AttributedText(
+            "${composingToken.indexedTag.tag.trigger}$_tag ",
+            AttributedSpans(
+              attributions: [
+                SpanMarker(attribution: stableTagAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: stableTagAttribution, offset: _tag.length, markerType: SpanMarkerType.end),
+              ],
+            ),
+          ),
+        ),
+      )
+      // Place the caret at the end of the inserted text.
+      ..executeCommand(
+        ChangeSelectionCommand(
+          // +1 for trigger symbol, +1 for space after the token
+          textNode.selectionAt(composingToken.indexedTag.startOffset + _tag.length + 2),
+          SelectionChangeType.placeCaret,
+          SelectionReason.contentChange,
+        ),
+      );
   }
 }
 
@@ -342,24 +343,25 @@ class CancelComposingStableTagCommand extends EditCommand {
     }
 
     // Remove the composing attribution.
-    executor.executeCommand(
-      RemoveTextAttributionsCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
+    executor
+      ..executeCommand(
+        RemoveTextAttributionsCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
+          ),
+          attributions: {stableTagComposingAttribution},
         ),
-        attributions: {stableTagComposingAttribution},
-      ),
-    );
-    executor.executeCommand(
-      AddTextAttributionsCommand(
-        documentRange: textNode.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.startOffset + 1,
+      )
+      ..executeCommand(
+        AddTextAttributionsCommand(
+          documentRange: textNode.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.startOffset + 1,
+          ),
+          attributions: {stableTagCancelledAttribution},
         ),
-        attributions: {stableTagCancelledAttribution},
-      ),
-    );
+      );
   }
 }
 
@@ -385,8 +387,9 @@ class TagUserReaction extends EditReaction {
 
   @override
   void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
-    editorStableTagsLog.info("Reacting to possible stable tagging");
-    editorStableTagsLog.info("Incoming change list:");
+    editorStableTagsLog
+      ..info("Reacting to possible stable tagging")
+      ..info("Incoming change list:");
     editorStableTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorStableTagsLog.info(
         "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
@@ -938,28 +941,30 @@ class TagUserReaction extends EditReaction {
       }
 
       if (change is NodeRemovedEvent) {
-        index._clearCommittedTagsInNode(change.nodeId);
-        index._clearCancelledTagsInNode(change.nodeId);
+        index
+          .._clearCommittedTagsInNode(change.nodeId)
+          .._clearCancelledTagsInNode(change.nodeId);
       } else if (change is NodeInsertedEvent) {
-        index._setCommittedTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
-        );
-        index._setCancelledTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
-        );
+        index
+          .._setCommittedTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
+          )
+          .._setCancelledTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
+          );
       } else if (change is NodeChangeEvent) {
-        index._setCommittedTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
-        );
-
-        index._clearCancelledTagsInNode(change.nodeId);
-        index._setCancelledTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
-        );
+        index
+          .._setCommittedTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
+          )
+          .._clearCancelledTagsInNode(change.nodeId)
+          .._setCancelledTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
+          );
       }
     }
   }
@@ -1208,10 +1213,10 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           .fine(" - the caret isn't in a tag. Fizzling. Selection:\n${selectionChangeEvent.newSelection}");
       return;
     }
-    editorStableTagsLog.fine("Found tag around caret - $tagAroundCaret");
-
-    // The new caret position sits inside of a tag. We need to move it outside the tag.
-    editorStableTagsLog.fine("Selection change type: ${selectionChangeEvent.changeType}");
+    editorStableTagsLog
+      ..fine("Found tag around caret - $tagAroundCaret")
+      // The new caret position sits inside of a tag. We need to move it outside the tag.
+      ..fine("Selection change type: ${selectionChangeEvent.changeType}");
     switch (selectionChangeEvent.changeType) {
       case SelectionChangeType.insertContent:
         // It's not obvious how this would happen when inserting content. We'll play it

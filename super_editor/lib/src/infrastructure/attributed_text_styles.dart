@@ -104,9 +104,10 @@ extension ComputeTextSpan on AttributedText {
   /// attribution and constructs [TextStyle]s accordingly.
   @Deprecated("Use computeInlineSpan() instead, which adds support for inline widgets.")
   TextSpan computeTextSpan(AttributionStyleBuilder styleBuilder) {
-    attributionsLog.fine("text length: ${text.length}");
-    attributionsLog.fine("attributions used to compute spans:");
-    attributionsLog.fine(spans.toString());
+    attributionsLog
+      ..fine("text length: ${text.length}")
+      ..fine("attributions used to compute spans:")
+      ..fine(spans.toString());
 
     if (text.isEmpty) {
       // There is no text and therefore no attributions.

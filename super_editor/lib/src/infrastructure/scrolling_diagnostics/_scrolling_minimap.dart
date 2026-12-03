@@ -273,20 +273,20 @@ class ScrollingMinimapPainter extends CustomPainter {
     }
 
     // Paint a border that represents the viewport.
-    canvas.drawRect(
-      Rect.fromPoints(Offset.zero, _scaleOffset(viewportSize.bottomRight(Offset.zero))),
-      _viewportPaint,
-    );
-
-    // Paint a line that shows the scroll offset, i.e., the top of the
-    // content within the viewport.
-    canvas.drawRect(
-      Rect.fromPoints(
-        _scaleOffset(Offset(0.0, -scrollOffset)),
-        _scaleOffset(Offset(viewportSize.width, -scrollOffset)) + const Offset(0, 2),
-      ),
-      _scrollOffsetPaint,
-    );
+    canvas
+      ..drawRect(
+        Rect.fromPoints(Offset.zero, _scaleOffset(viewportSize.bottomRight(Offset.zero))),
+        _viewportPaint,
+      )
+      // Paint a line that shows the scroll offset, i.e., the top of the
+      // content within the viewport.
+      ..drawRect(
+        Rect.fromPoints(
+          _scaleOffset(Offset(0.0, -scrollOffset)),
+          _scaleOffset(Offset(viewportSize.width, -scrollOffset)) + const Offset(0, 2),
+        ),
+        _scrollOffsetPaint,
+      );
 
     // If the user is auto-scrolling, paint an indicator for the
     // auto-scroll region.
@@ -338,16 +338,18 @@ class ScrollingMinimapPainter extends CustomPainter {
 
     // Paint a representation of the user's drag behavior in the viewport.
     if (viewportStartDragOffset != null && viewportEndDragOffset != null) {
-      canvas.drawCircle(_scaleOffset(viewportStartDragOffset!), 2, _viewportDragPaint);
-      canvas.drawCircle(_scaleOffset(viewportEndDragOffset!), 2, _viewportDragPaint);
-      canvas.drawLine(_scaleOffset(viewportStartDragOffset!), _scaleOffset(viewportEndDragOffset!), _viewportDragPaint);
+      canvas
+        ..drawCircle(_scaleOffset(viewportStartDragOffset!), 2, _viewportDragPaint)
+        ..drawCircle(_scaleOffset(viewportEndDragOffset!), 2, _viewportDragPaint)
+        ..drawLine(_scaleOffset(viewportStartDragOffset!), _scaleOffset(viewportEndDragOffset!), _viewportDragPaint);
     }
 
     // Paint a representation of the user's drag behavior in the content.
     if (contentStartDragOffset != null && contentEndDragOffset != null) {
-      canvas.drawCircle(_scaleOffset(contentStartDragOffset!), 2, _contentDragPaint);
-      canvas.drawCircle(_scaleOffset(contentEndDragOffset!), 2, _contentDragPaint);
-      canvas.drawLine(_scaleOffset(contentStartDragOffset!), _scaleOffset(contentEndDragOffset!), _contentDragPaint);
+      canvas
+        ..drawCircle(_scaleOffset(contentStartDragOffset!), 2, _contentDragPaint)
+        ..drawCircle(_scaleOffset(contentEndDragOffset!), 2, _contentDragPaint)
+        ..drawLine(_scaleOffset(contentStartDragOffset!), _scaleOffset(contentEndDragOffset!), _contentDragPaint);
     }
   }
 

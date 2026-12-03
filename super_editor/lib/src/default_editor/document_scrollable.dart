@@ -482,12 +482,13 @@ class AutoScrollController with ChangeNotifier {
 
     final beyondBottomExtent = max(selectionExtentRectInViewport.bottom - viewportBox.size.height, 0);
 
-    editorScrollingLog.finest("Ensuring extent is visible.");
-    editorScrollingLog.finest(" - viewport size: ${viewportBox.size}");
-    editorScrollingLog.finest(" - scroll controller offset: ${scrollPosition.pixels}");
-    editorScrollingLog.finest(" - selection extent rect in viewport: $selectionExtentRectInViewport");
-    editorScrollingLog.finest(" - beyond top: $beyondTopExtent");
-    editorScrollingLog.finest(" - beyond bottom: $beyondBottomExtent");
+    editorScrollingLog
+      ..finest("Ensuring extent is visible.")
+      ..finest(" - viewport size: ${viewportBox.size}")
+      ..finest(" - scroll controller offset: ${scrollPosition.pixels}")
+      ..finest(" - selection extent rect in viewport: $selectionExtentRectInViewport")
+      ..finest(" - beyond top: $beyondTopExtent")
+      ..finest(" - beyond bottom: $beyondBottomExtent");
 
     late double newScrollPosition;
     if (beyondTopExtent > 0) {
@@ -608,8 +609,9 @@ class AutoScrollController with ChangeNotifier {
     final speedPercent = distanceInGutter / _gutter.leading;
     final scrollAmount = lerpDouble(0, _maxScrollSpeed, speedPercent)!;
 
-    editorScrollingLog.finest("Speed percent: $speedPercent");
-    editorScrollingLog.finest("Jumping from ${scrollPosition.pixels} to ${scrollPosition.pixels + scrollAmount}");
+    editorScrollingLog
+      ..finest("Speed percent: $speedPercent")
+      ..finest("Jumping from ${scrollPosition.pixels} to ${scrollPosition.pixels + scrollAmount}");
 
     scrollPosition.jumpTo(scrollPosition.pixels - scrollAmount);
   }
@@ -626,8 +628,9 @@ class AutoScrollController with ChangeNotifier {
     final speedPercent = distanceInGutter / _gutter.trailing;
     final scrollAmount = lerpDouble(0, _maxScrollSpeed, speedPercent)!;
 
-    editorScrollingLog.finest("Speed percent: $speedPercent");
-    editorScrollingLog.finest("Jumping from ${scrollPosition.pixels} to ${scrollPosition.pixels + scrollAmount}");
+    editorScrollingLog
+      ..finest("Speed percent: $speedPercent")
+      ..finest("Jumping from ${scrollPosition.pixels} to ${scrollPosition.pixels + scrollAmount}");
 
     scrollPosition.jumpTo(scrollPosition.pixels + scrollAmount);
   }

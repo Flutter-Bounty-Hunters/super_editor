@@ -180,8 +180,8 @@ class ImageNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<ImageN
       return "![${node.altText}](${node.imageUrl})";
     }
 
-    var sizeNotation = StringBuffer();
-    sizeNotation.write(" =");
+    var sizeNotation = StringBuffer()
+      ..write(" =");
 
     if (node.expectedBitmapSize?.width != null) {
       sizeNotation.write(node.expectedBitmapSize!.width!.toInt());
@@ -479,8 +479,9 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
         // The Markdown spec defines that a line ending with two or more spaces
         // represents a hard line break, which causes the next line to be part of
         // the previous paragraph during deserialization.
-        _buffer.write("  ");
-        _buffer.write("\n");
+        _buffer
+          ..write("  ")
+          ..write("\n");
       }
 
       _buffer.write(lines[i]);
@@ -677,14 +678,16 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
     // Serialize the header values.
     buffer.write("|");
     for (final cell in headerRow) {
-      buffer.write(" ");
-      buffer.write(cell.text.toMarkdown());
-      buffer.write(" |");
+      buffer
+        ..write(" ")
+        ..write(cell.text.toMarkdown())
+        ..write(" |");
     }
 
     // Serialize the header separator row.
-    buffer.writeln();
-    buffer.write("|");
+    buffer
+      ..writeln()
+      ..write("|");
     for (var i = 0; i < headerRow.length; i++) {
       buffer.write(" ");
 
@@ -692,8 +695,9 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
           ? node.getCell(rowIndex: 1, columnIndex: i)
           : null;
 
-      buffer.write(_getHeaderSeparatorColumnContent(firstDataCell));
-      buffer.write(" |");
+      buffer
+        ..write(_getHeaderSeparatorColumnContent(firstDataCell))
+        ..write(" |");
     }
 
     // Serialize the data rows.
@@ -704,9 +708,10 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
 
         buffer.write("|");
         for (final cell in row) {
-          buffer.write(" ");
-          buffer.write(cell.text.toMarkdown());
-          buffer.write(" |");
+          buffer
+            ..write(" ")
+            ..write(cell.text.toMarkdown())
+            ..write(" |");
         }
       }
     }

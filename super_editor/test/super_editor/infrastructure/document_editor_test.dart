@@ -70,9 +70,8 @@ void main() {
             node,
             HorizontalRuleNode(id: "2"),
           ],
-        );
-
-        document.moveNode(nodeId: "move-me", targetIndex: 0);
+        )
+          ..moveNode(nodeId: "move-me", targetIndex: 0);
         expect(
           document,
           documentEquivalentTo(

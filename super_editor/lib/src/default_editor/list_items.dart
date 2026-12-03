@@ -299,9 +299,8 @@ abstract class ListItemComponentViewModel extends SingleColumnLayoutComponentVie
 
   @override
   ListItemComponentViewModel internalCopy(ListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as ListItemComponentViewModel;
-
-    copy.indent = indent;
+    final copy = super.internalCopy(viewModel) as ListItemComponentViewModel
+      ..indent = indent;
 
     return copy;
   }
@@ -375,11 +374,9 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
 
   @override
   UnorderedListItemComponentViewModel internalCopy(UnorderedListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as UnorderedListItemComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as UnorderedListItemComponentViewModel
       ..indent = indent
-      ..dotStyle = dotStyle.copyWith();
+        ..dotStyle = dotStyle.copyWith();
 
     return copy;
   }
@@ -450,12 +447,10 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
 
   @override
   OrderedListItemComponentViewModel internalCopy(OrderedListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as OrderedListItemComponentViewModel;
-
-    copy
+    final copy = super.internalCopy(viewModel) as OrderedListItemComponentViewModel
       ..indent = indent
-      ..ordinalValue = ordinalValue
-      ..numeralStyle = numeralStyle;
+        ..ordinalValue = ordinalValue
+        ..numeralStyle = numeralStyle;
 
     return copy;
   }
@@ -1289,12 +1284,12 @@ class SplitListItemCommand extends EditCommand {
     final text = listItemNode.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = splitPosition.offset < text.length ? text.copyText(splitPosition.offset) : AttributedText();
-    _log.log("SplitListItemCommand", "Splitting list item:");
-    _log.log("SplitListItemCommand", ' - start text: "$startText"');
-    _log.log("SplitListItemCommand", ' - end text: "$endText"');
-
-    // Change the current node's content to just the text before the caret.
-    _log.log("SplitListItemCommand", " - changing the original list item text due to split");
+    _log
+      ..log("SplitListItemCommand", "Splitting list item:")
+      ..log("SplitListItemCommand", ' - start text: "$startText"')
+      ..log("SplitListItemCommand", ' - end text: "$endText"')
+      // Change the current node's content to just the text before the caret.
+      ..log("SplitListItemCommand", " - changing the original list item text due to split");
     final updatedListItemNode = listItemNode.copyListItemWith(text: startText);
     document.replaceNodeById(
       listItemNode.id,

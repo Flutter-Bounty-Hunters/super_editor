@@ -620,10 +620,10 @@ class SuperEditorState extends State<SuperEditor> {
     );
 
     for (final plugin in widget.plugins) {
-      plugin._attachToSuperEditor(widget.editor);
-
-      // Notify plugin of focus state at time of attachment.
-      plugin.onFocusChange(_focusNode);
+      plugin
+        .._attachToSuperEditor(widget.editor)
+        // Notify plugin of focus state at time of attachment.
+        ..onFocusChange(_focusNode);
     }
 
     // The ContentTapDelegate depends upon the EditContext. Recreate the

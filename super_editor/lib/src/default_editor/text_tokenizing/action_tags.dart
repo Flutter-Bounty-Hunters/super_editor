@@ -171,21 +171,22 @@ class SubmitComposingActionTagCommand extends EditCommand {
 
     context.composingActionTag.value = null;
 
-    executor.executeCommand(
-      DeleteContentCommand(
-        documentRange: DocumentSelection(
-          base: tagAroundPosition.indexedTag.start,
-          extent: tagAroundPosition.indexedTag.end,
+    executor
+      ..executeCommand(
+        DeleteContentCommand(
+          documentRange: DocumentSelection(
+            base: tagAroundPosition.indexedTag.start,
+            extent: tagAroundPosition.indexedTag.end,
+          ),
         ),
-      ),
-    );
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        DocumentSelection.collapsed(position: tagAroundPosition.indexedTag.start),
-        SelectionChangeType.deleteContent,
-        SelectionReason.userInteraction,
-      ),
-    );
+      )
+      ..executeCommand(
+        ChangeSelectionCommand(
+          DocumentSelection.collapsed(position: tagAroundPosition.indexedTag.start),
+          SelectionChangeType.deleteContent,
+          SelectionReason.userInteraction,
+        ),
+      );
   }
 }
 
@@ -263,24 +264,25 @@ class CancelComposingActionTagCommand extends EditCommand {
     }
 
     // Remove the composing attribution.
-    executor.executeCommand(
-      RemoveTextAttributionsCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
+    executor
+      ..executeCommand(
+        RemoveTextAttributionsCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
+          ),
+          attributions: {actionTagComposingAttribution},
         ),
-        attributions: {actionTagComposingAttribution},
-      ),
-    );
-    executor.executeCommand(
-      AddTextAttributionsCommand(
-        documentRange: textNode.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.startOffset + 1,
+      )
+      ..executeCommand(
+        AddTextAttributionsCommand(
+          documentRange: textNode.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.startOffset + 1,
+          ),
+          attributions: {actionTagCancelledAttribution},
         ),
-        attributions: {actionTagCancelledAttribution},
-      ),
-    );
+      );
   }
 }
 

@@ -190,17 +190,17 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     // Apply the styles to the header.
     final headerRow = cells[0];
     for (var i = 0; i < headerRow.length; i += 1) {
-      final headerCell = headerRow[i];
-      // Applies the header text style on top of the base style.
-      headerCell.textStyleBuilder = (attributions) {
-        return inlineTextStyler(
-          attributions,
-          headerTextStyles != null //
-              ? baseTextStyle.merge(headerTextStyles)
-              : baseTextStyle,
-        );
-      };
-      headerCell.padding = cellPadding;
+      final headerCell = headerRow[i]
+        // Applies the header text style on top of the base style.
+        ..textStyleBuilder = (attributions) {
+          return inlineTextStyler(
+            attributions,
+            headerTextStyles != null //
+                ? baseTextStyle.merge(headerTextStyles)
+                : baseTextStyle,
+          );
+        }
+        ..padding = cellPadding;
       headerCell.decoration = cellDecorator?.call(
             rowIndex: 0,
             columnIndex: i,
@@ -214,11 +214,11 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     for (var i = 1; i < cells.length; i += 1) {
       final dataRow = cells[i];
       for (var j = 0; j < dataRow.length; j += 1) {
-        final dataCell = dataRow[j];
-        dataCell.textStyleBuilder = (attributions) {
-          return inlineTextStyler(attributions, baseTextStyle);
-        };
-        dataCell.padding = cellPadding;
+        final dataCell = dataRow[j]
+          ..textStyleBuilder = (attributions) {
+            return inlineTextStyler(attributions, baseTextStyle);
+          }
+          ..padding = cellPadding;
         dataCell.decoration = cellDecorator?.call(
               rowIndex: i,
               columnIndex: j,

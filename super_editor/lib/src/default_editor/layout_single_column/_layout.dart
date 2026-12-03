@@ -424,8 +424,9 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       final componentOverlap = _getLocalOverlapWithComponent(region, component);
 
       if (componentOverlap != null) {
-        editorLayoutLog.fine(" - drag intersects: $componentKey}");
-        editorLayoutLog.fine(" - intersection: $componentOverlap");
+        editorLayoutLog
+          ..fine(" - drag intersects: $componentKey}")
+          ..fine(" - intersection: $componentOverlap");
         final componentBaseOffset = _componentOffset(
           componentKey.currentContext!.findRenderObject()! as RenderBox,
           baseOffset,

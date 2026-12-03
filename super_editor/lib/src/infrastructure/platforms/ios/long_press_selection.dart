@@ -74,8 +74,9 @@ class IosLongPressSelectionStrategy {
   /// Clients should call this method whenever a long-press gesture pans, after
   /// initially calling [onLongPressStart].
   void onLongPressDragUpdate(Offset fingerDocumentOffset, DocumentPosition? fingerDocumentPosition) {
-    longPressSelectionLog.finer("--------------------------------------------");
-    longPressSelectionLog.fine("Long press drag update");
+    longPressSelectionLog
+      ..finer("--------------------------------------------")
+      ..fine("Long press drag update");
 
     if (fingerDocumentPosition == null) {
       return;

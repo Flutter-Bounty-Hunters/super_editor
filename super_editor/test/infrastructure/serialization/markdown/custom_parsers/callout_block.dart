@@ -199,10 +199,10 @@ class CalloutSerializer implements DocumentNodeMarkdownSerializer {
       return null;
     }
 
-    final buffer = StringBuffer();
-    buffer.writeln("@@@ callout");
-    buffer.writeln(node.text.toMarkdown());
-    buffer.writeln("@@@");
+    final buffer = StringBuffer()
+      ..writeln("@@@ callout")
+      ..writeln(node.text.toMarkdown())
+      ..writeln("@@@");
     return buffer.toString();
   }
 }

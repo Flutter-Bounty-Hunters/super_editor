@@ -143,8 +143,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
     // Delta model is required for SuperTextField to work.
     final imeConfig = configuration.copyWith(enableDeltaModel: true);
-    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig);
-    inputConnection.show();
+    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig)
+      ..show();
 
     _inputConnectionNotifier.value = inputConnection;
     _sendEditingValueToPlatform();
@@ -185,8 +185,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
       keyboardAppearance: keyboardAppearance,
       textCapitalization: textCapitalization,
     );
-    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig);
-    inputConnection.show();
+    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig)
+      ..show();
 
     _inputConnectionNotifier.value = inputConnection;
     _sendEditingValueToPlatform();

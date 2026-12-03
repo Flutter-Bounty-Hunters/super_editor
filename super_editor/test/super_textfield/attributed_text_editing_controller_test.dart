@@ -16,15 +16,14 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection.collapsed(offset: 0);
-
-        // Move upstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: false,
-          moveLeft: true,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection.collapsed(offset: 0)
+          // Move upstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: false,
+            moveLeft: true,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection didn't change.
         expect(controller.selection, const TextSelection.collapsed(offset: 0));
@@ -35,15 +34,14 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection(extentOffset: 0, baseOffset: 3);
-
-        // Move upstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: true,
-          moveLeft: true,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection(extentOffset: 0, baseOffset: 3)
+          // Move upstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: true,
+            moveLeft: true,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection didn't change.
         expect(controller.selection, const TextSelection(extentOffset: 0, baseOffset: 3));
@@ -54,15 +52,15 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection.collapsed(offset: 13); // at the end of the text.
-
-        // Move downstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: false,
-          moveLeft: false,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection.collapsed(offset: 13)
+          // at the end of the text.
+          // Move downstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: false,
+            moveLeft: false,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection didn't change.
         expect(controller.selection, const TextSelection.collapsed(offset: 13));
@@ -73,15 +71,14 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection(extentOffset: 13, baseOffset: 8);
-
-        // Move upstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: true,
-          moveLeft: false,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection(extentOffset: 13, baseOffset: 8)
+          // Move upstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: true,
+            moveLeft: false,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection didn't change.
         expect(controller.selection, const TextSelection(extentOffset: 13, baseOffset: 8));
@@ -92,15 +89,14 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection.collapsed(offset: 7);
-
-        // Move upstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: false,
-          moveLeft: true,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection.collapsed(offset: 7)
+          // Move upstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: false,
+            moveLeft: true,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection moved upstream by one word.
         expect(controller.selection, const TextSelection.collapsed(offset: 4));
@@ -111,15 +107,14 @@ void main() {
           text: AttributedText(
             "one two three",
           ),
-        )..selection = const TextSelection.collapsed(offset: 4);
-
-        // Move downstream by word.
-        controller.moveCaretHorizontally(
-          textLayout: _NoOpTextLayout(),
-          expandSelection: false,
-          moveLeft: false,
-          movementModifier: MovementModifier.word,
-        );
+        )..selection = const TextSelection.collapsed(offset: 4)
+          // Move downstream by word.
+          ..moveCaretHorizontally(
+            textLayout: _NoOpTextLayout(),
+            expandSelection: false,
+            moveLeft: false,
+            movementModifier: MovementModifier.word,
+          );
 
         // Ensure that the selection moved downstream by one word.
         expect(controller.selection, const TextSelection.collapsed(offset: 7));
@@ -300,8 +295,8 @@ void main() {
       test("into empty text with caret", () {
         final controller = AttributedTextEditingController(
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("newtext"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 7)));
@@ -311,8 +306,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText(":existing text"),
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
       });
@@ -321,8 +316,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText(":existing text"),
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 7)));
@@ -335,8 +330,8 @@ void main() {
             baseOffset: 1,
             extentOffset: 9,
           ),
-        );
-        controller.insert(newText: AttributedText("newtext"), insertIndex: 0);
+        )
+          ..insert(newText: AttributedText("newtext"), insertIndex: 0);
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
         expect(
@@ -357,8 +352,8 @@ void main() {
             baseOffset: 0,
             extentOffset: 9,
           ),
-        );
-        controller.insert(newText: AttributedText("newtext"), insertIndex: 0);
+        )
+          ..insert(newText: AttributedText("newtext"), insertIndex: 0);
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
         expect(
@@ -376,8 +371,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("existing text:"),
           selection: const TextSelection.collapsed(offset: 14),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("existing text:newtext"));
       });
@@ -386,8 +381,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("existing text:"),
           selection: const TextSelection.collapsed(offset: 14),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("existing text:newtext"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 21)));
@@ -397,8 +392,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("existing text:"),
           selection: const TextSelection(baseOffset: 0, extentOffset: 8),
-        );
-        controller.insert(newText: AttributedText("newtext"), insertIndex: 14);
+        )
+          ..insert(newText: AttributedText("newtext"), insertIndex: 14);
 
         expect(controller.text.toPlainText(), equals("existing text:newtext"));
         expect(
@@ -418,8 +413,8 @@ void main() {
             "[]:existing text",
           ),
           selection: const TextSelection.collapsed(offset: 1),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("[newtext]:existing text"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 8)));
@@ -434,8 +429,8 @@ void main() {
             baseOffset: 0,
             extentOffset: 2,
           ),
-        );
-        controller.insert(newText: AttributedText("newtext"), insertIndex: 1);
+        )
+          ..insert(newText: AttributedText("newtext"), insertIndex: 1);
 
         expect(controller.text.toPlainText(), equals("[newtext]:existing text"));
         expect(
@@ -458,8 +453,8 @@ void main() {
             baseOffset: 3,
             extentOffset: 11,
           ),
-        );
-        controller.insert(newText: AttributedText("newtext"), insertIndex: 1);
+        )
+          ..insert(newText: AttributedText("newtext"), insertIndex: 1);
 
         expect(controller.text.toPlainText(), equals("[newtext]:existing text"));
         expect(
@@ -485,8 +480,8 @@ void main() {
             ),
           ),
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("newtext[]:unstyled text"));
         ExpectedSpans([
@@ -506,8 +501,8 @@ void main() {
             ),
           ),
           selection: const TextSelection.collapsed(offset: 1),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("[newtext]:unstyled text"));
         ExpectedSpans([
@@ -527,8 +522,8 @@ void main() {
             ),
           ),
           selection: const TextSelection.collapsed(offset: 1),
-        );
-        controller.insertAtCaret(text: "newtext");
+        )
+          ..insertAtCaret(text: "newtext");
 
         expect(controller.text.toPlainText(), equals("[newtext]:unstyled text"));
         ExpectedSpans([
@@ -542,8 +537,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText(":existing text"),
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.replace(newText: AttributedText("newtext"), from: 0, to: 0);
+        )
+          ..replace(newText: AttributedText("newtext"), from: 0, to: 0);
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
       });
@@ -555,8 +550,8 @@ void main() {
             baseOffset: 0,
             extentOffset: 1,
           ),
-        );
-        controller.replace(newText: AttributedText("newtext"), from: 0, to: 0);
+        )
+          ..replace(newText: AttributedText("newtext"), from: 0, to: 0);
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
         expect(
@@ -572,8 +567,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("deleteme:existing text"),
           selection: const TextSelection.collapsed(offset: 0),
-        );
-        controller.replace(newText: AttributedText(""), from: 0, to: 8);
+        )
+          ..replace(newText: AttributedText(""), from: 0, to: 8);
 
         expect(controller.text.toPlainText(), equals(":existing text"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 0)));
@@ -583,8 +578,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("replaceme:existing text"),
           selection: const TextSelection(baseOffset: 0, extentOffset: 9),
-        );
-        controller.replace(newText: AttributedText("newtext"), from: 0, to: 9);
+        )
+          ..replace(newText: AttributedText("newtext"), from: 0, to: 9);
 
         expect(controller.text.toPlainText(), equals("newtext:existing text"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 7)));
@@ -594,8 +589,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("existing text:replaceme"),
           selection: const TextSelection(baseOffset: 14, extentOffset: 23),
-        );
-        controller.replace(newText: AttributedText("newtext"), from: 14, to: 23);
+        )
+          ..replace(newText: AttributedText("newtext"), from: 14, to: 23);
 
         expect(controller.text.toPlainText(), equals("existing text:newtext"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 21)));
@@ -605,8 +600,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("[replaceme]"),
           selection: const TextSelection(baseOffset: 1, extentOffset: 10),
-        );
-        controller.replace(newText: AttributedText("newtext"), from: 1, to: 10);
+        )
+          ..replace(newText: AttributedText("newtext"), from: 1, to: 10);
 
         expect(controller.text.toPlainText(), equals("[newtext]"));
       });
@@ -646,8 +641,8 @@ void main() {
       test("from beginning", () {
         final controller = AttributedTextEditingController(
           text: AttributedText("deleteme:existing text"),
-        );
-        controller.delete(from: 0, to: 8);
+        )
+          ..delete(from: 0, to: 8);
 
         expect(controller.text.toPlainText(), equals(":existing text"));
       });
@@ -656,8 +651,8 @@ void main() {
         final controller = AttributedTextEditingController(
           text: AttributedText("deleteme:existing text"),
           selection: const TextSelection.collapsed(offset: 8),
-        );
-        controller.delete(from: 0, to: 8);
+        )
+          ..delete(from: 0, to: 8);
 
         expect(controller.text.toPlainText(), equals(":existing text"));
         expect(controller.selection, equals(const TextSelection.collapsed(offset: 0)));
@@ -670,8 +665,8 @@ void main() {
             baseOffset: 4,
             extentOffset: 17,
           ),
-        );
-        controller.delete(from: 0, to: 8);
+        )
+          ..delete(from: 0, to: 8);
 
         expect(controller.text.toPlainText(), equals(":existing text"));
         expect(
@@ -688,8 +683,8 @@ void main() {
       test("from end", () {
         final controller = AttributedTextEditingController(
           text: AttributedText("existing text:deleteme"),
-        );
-        controller.delete(from: 14, to: 22);
+        )
+          ..delete(from: 14, to: 22);
 
         expect(controller.text.toPlainText(), equals("existing text:"));
       });
@@ -699,8 +694,8 @@ void main() {
           text: AttributedText("existing text:deleteme"),
           // Caret part of the way into the text that will be deleted.
           selection: const TextSelection.collapsed(offset: 18),
-        );
-        controller.delete(from: 14, to: 22);
+        )
+          ..delete(from: 14, to: 22);
 
         expect(controller.text.toPlainText(), equals("existing text:"));
         expect(
@@ -717,8 +712,8 @@ void main() {
           // Selection that starts near the end of remaining text and
           // extends part way into text that's deleted.
           selection: const TextSelection(baseOffset: 11, extentOffset: 18),
-        );
-        controller.delete(from: 14, to: 22);
+        )
+          ..delete(from: 14, to: 22);
 
         expect(controller.text.toPlainText(), equals("existing text:"));
         expect(
@@ -735,8 +730,8 @@ void main() {
       test("from middle", () {
         final controller = AttributedTextEditingController(
           text: AttributedText("[deleteme]"),
-        );
-        controller.delete(from: 1, to: 9);
+        )
+          ..delete(from: 1, to: 9);
 
         expect(controller.text.toPlainText(), equals("[]"));
       });
@@ -748,8 +743,8 @@ void main() {
             baseOffset: 0,
             extentOffset: 5,
           ),
-        );
-        controller.delete(from: 1, to: 9);
+        )
+          ..delete(from: 1, to: 9);
 
         expect(controller.text.toPlainText(), equals("[]"));
         expect(
@@ -770,8 +765,8 @@ void main() {
             baseOffset: 3,
             extentOffset: 6,
           ),
-        );
-        controller.delete(from: 1, to: 9);
+        )
+          ..delete(from: 1, to: 9);
 
         expect(controller.text.toPlainText(), equals("[]"));
         expect(
@@ -787,8 +782,8 @@ void main() {
             baseOffset: 5,
             extentOffset: 10,
           ),
-        );
-        controller.delete(from: 1, to: 9);
+        )
+          ..delete(from: 1, to: 9);
 
         expect(controller.text.toPlainText(), equals("[]"));
         expect(
@@ -816,9 +811,8 @@ void main() {
           }
           ..addListener(() {
             listenerNotifyCount += 1;
-          });
-
-        controller.clearTextAndSelection();
+          })
+          ..clearTextAndSelection();
 
         expect(controller.text.toPlainText(), isEmpty);
         expect(
@@ -867,9 +861,8 @@ void main() {
           }
           ..addListener(() {
             listenerNotifyCount += 1;
-          });
-
-        controller.clearText();
+          })
+          ..clearText();
 
         expect(controller.text.toPlainText(), isEmpty);
         expect(
@@ -902,10 +895,10 @@ void main() {
         test("should remove the given attributions", () {
           final controller = AttributedTextEditingController(
             text: AttributedText("my text"),
-          );
-          controller.addComposingAttributions(
-            {boldAttribution, italicsAttribution, underlineAttribution},
-          );
+          )
+            ..addComposingAttributions(
+              {boldAttribution, italicsAttribution, underlineAttribution},
+            );
           expect(controller.composingAttributions.length, 3);
 
           controller.removeComposingAttributions({boldAttribution, underlineAttribution});
@@ -917,10 +910,10 @@ void main() {
         test("does nothing when it doesn't have the given composing attributions", () {
           final controller = AttributedTextEditingController(
             text: AttributedText("my text"),
-          );
-          controller.addComposingAttributions(
-            {boldAttribution, italicsAttribution},
-          );
+          )
+            ..addComposingAttributions(
+              {boldAttribution, italicsAttribution},
+            );
           expect(controller.composingAttributions.length, 2);
 
           controller.removeComposingAttributions({underlineAttribution});

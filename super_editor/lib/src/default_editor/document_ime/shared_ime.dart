@@ -302,8 +302,9 @@ class SuperImeLog {
     SuperImeInputId previousOwner, {
     required bool willCloseConnection,
   }) {
-    superImeLog.info("Releasing IME ownership from: '$previousOwner'");
-    superImeLog.info(" - SuperIme will close the connection after releasing ownership");
+    superImeLog
+      ..info("Releasing IME ownership from: '$previousOwner'")
+      ..info(" - SuperIme will close the connection after releasing ownership");
   }
 
   /// A new IME connection was opened with the OS, via `TextInput.attach()`, and

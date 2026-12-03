@@ -15,8 +15,8 @@ extension RenderSliverExt on RenderSliver {
 
   Offset globalToLocal(Offset point, {RenderObject? ancestor}) {
     assert(attached);
-    final transform = getTransformTo(ancestor);
-    transform.invert();
+    final transform = getTransformTo(ancestor)
+      ..invert();
     return MatrixUtils.transformPoint(transform, point);
   }
 

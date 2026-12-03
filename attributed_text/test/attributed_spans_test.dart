@@ -585,14 +585,13 @@ void main() {
       });
 
       test("incompatible attributions cannot overlap", () {
-        final spans = AttributedSpans();
-
-        // Add link at beginning
-        spans.addAttribution(
-          newAttribution: _LinkAttribution(url: "https://flutter.dev"),
-          start: 0,
-          end: 6,
-        );
+        final spans = AttributedSpans()
+          // Add link at beginning
+          ..addAttribution(
+            newAttribution: _LinkAttribution(url: "https://flutter.dev"),
+            start: 0,
+            end: 6,
+          );
 
         // Try to add a different link at the end but overlapping
         // the first link. Expect an exception.
@@ -620,14 +619,13 @@ void main() {
             startOffset: 0,
             endOffset: 6,
           ),
-        );
-
-        // Add an overlapping link at the beginning.
-        spans.addAttribution(
-          newAttribution: _LinkAttribution(url: "https://pub.dev"),
-          start: 0,
-          end: 4,
-        );
+        )
+          // Add an overlapping link at the beginning.
+          ..addAttribution(
+            newAttribution: _LinkAttribution(url: "https://pub.dev"),
+            start: 0,
+            end: 4,
+          );
 
         expect(
           spans,
@@ -669,14 +667,13 @@ void main() {
             startOffset: 10,
             endOffset: 16,
           ),
-        ]);
-
-        // Add an overlapping at the middle.
-        spans.addAttribution(
-          newAttribution: _LinkAttribution(url: "https://google.com"),
-          start: 4,
-          end: 12,
-        );
+        ])
+          // Add an overlapping at the middle.
+          ..addAttribution(
+            newAttribution: _LinkAttribution(url: "https://google.com"),
+            start: 4,
+            end: 12,
+          );
 
         expect(
           spans,
@@ -716,14 +713,13 @@ void main() {
             startOffset: 0,
             endOffset: 6,
           ),
-        );
-
-        // Add an overlapping link at the end.
-        spans.addAttribution(
-          newAttribution: _LinkAttribution(url: "https://pub.dev"),
-          start: 4,
-          end: 12,
-        );
+        )
+          // Add an overlapping link at the end.
+          ..addAttribution(
+            newAttribution: _LinkAttribution(url: "https://pub.dev"),
+            start: 4,
+            end: 12,
+          );
 
         expect(
           spans,
@@ -773,14 +769,13 @@ void main() {
               endOffset: 25,
             ),
           ],
-        );
-
-        // Add a link overlapping with all existing spans.
-        spans.addAttribution(
-          newAttribution: _LinkAttribution(url: "https://youtube.com"),
-          start: 4,
-          end: 22,
-        );
+        )
+          // Add a link overlapping with all existing spans.
+          ..addAttribution(
+            newAttribution: _LinkAttribution(url: "https://youtube.com"),
+            start: 4,
+            end: 22,
+          );
 
         expect(
           spans,
@@ -807,21 +802,19 @@ void main() {
       });
 
       test("compatible attributions are merged", () {
-        final spans = AttributedSpans();
-
-        // Add ExpectedSpans.bold at beginning
-        spans.addAttribution(
-          newAttribution: ExpectedSpans.bold,
-          start: 0,
-          end: 6,
-        );
-
-        // Add ExpectedSpans.bold at end but overlapping earlier ExpectedSpans.bold
-        spans.addAttribution(
-          newAttribution: ExpectedSpans.bold,
-          start: 4,
-          end: 12,
-        );
+        final spans = AttributedSpans()
+          // Add ExpectedSpans.bold at beginning
+          ..addAttribution(
+            newAttribution: ExpectedSpans.bold,
+            start: 0,
+            end: 6,
+          )
+          // Add ExpectedSpans.bold at end but overlapping earlier ExpectedSpans.bold
+          ..addAttribution(
+            newAttribution: ExpectedSpans.bold,
+            start: 4,
+            end: 12,
+          );
 
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 0, end: 12), true);
       });

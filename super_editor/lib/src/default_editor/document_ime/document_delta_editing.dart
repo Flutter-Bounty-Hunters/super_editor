@@ -85,9 +85,9 @@ class TextDeltasDocumentEditor {
 
     try {
       for (final delta in textEditingDeltas) {
-        editorImeLog.info("---------------------------------------------------");
-
-        editorImeLog.info("Applying delta: $delta");
+        editorImeLog
+          ..info("---------------------------------------------------")
+          ..info("Applying delta: $delta");
 
         _nextImeValue = delta.apply(_previousImeValue);
         if (delta is TextEditingDeltaInsertion) {
@@ -165,8 +165,9 @@ class TextDeltasDocumentEditor {
     // for the last delta. If the version of our document serialized hidden
     // characters in the IME, adjust for those hidden characters before setting
     // the IME composing region.
-    editorImeLog.fine("After applying all deltas, converting the final composing region to a document range.");
-    editorImeLog.fine("Raw IME delta composing region: ${textEditingDeltas.last.composing}");
+    editorImeLog
+      ..fine("After applying all deltas, converting the final composing region to a document range.")
+      ..fine("Raw IME delta composing region: ${textEditingDeltas.last.composing}");
 
     DocumentRange? docComposingRegion = _calculateNewComposingRegion(textEditingDeltas);
 
@@ -266,11 +267,12 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyInsertion(TextEditingDeltaInsertion delta) {
-    editorImeLog.fine('Inserted text: "${delta.textInserted}"');
-    editorImeLog.fine("Insertion offset: ${delta.insertionOffset}");
-    editorImeLog.fine("Selection: ${delta.selection}");
-    editorImeLog.fine("Composing: ${delta.composing}");
-    editorImeLog.fine('Old text: "${delta.oldText}"');
+    editorImeLog
+      ..fine('Inserted text: "${delta.textInserted}"')
+      ..fine("Insertion offset: ${delta.insertionOffset}")
+      ..fine("Selection: ${delta.selection}")
+      ..fine("Composing: ${delta.composing}")
+      ..fine('Old text: "${delta.oldText}"');
 
     if (delta.textInserted == "\n") {
       // On iOS native and Android Web, newlines are reported here and also to performAction().
@@ -339,12 +341,13 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyReplacement(TextEditingDeltaReplacement delta) {
-    editorImeLog.fine("Text replaced: '${delta.textReplaced}'");
-    editorImeLog.fine("Replacement text: '${delta.replacementText}'");
-    editorImeLog.fine("Replaced range: ${delta.replacedRange}");
-    editorImeLog.fine("Selection: ${delta.selection}");
-    editorImeLog.fine("Composing: ${delta.composing}");
-    editorImeLog.fine('Old text: "${delta.oldText}"');
+    editorImeLog
+      ..fine("Text replaced: '${delta.textReplaced}'")
+      ..fine("Replacement text: '${delta.replacementText}'")
+      ..fine("Replaced range: ${delta.replacedRange}")
+      ..fine("Selection: ${delta.selection}")
+      ..fine("Composing: ${delta.composing}")
+      ..fine('Old text: "${delta.oldText}"');
 
     if (delta.replacementText == "\n") {
       // On iOS native and Android Web, newlines are reported here and also to performAction().
@@ -398,9 +401,10 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyNonTextChange(TextEditingDeltaNonTextUpdate delta) {
-    editorImeLog.fine("Non-text change:");
-    editorImeLog.fine("OS-side selection - ${delta.selection}");
-    editorImeLog.fine("OS-side composing - ${delta.composing}");
+    editorImeLog
+      ..fine("Non-text change:")
+      ..fine("OS-side selection - ${delta.selection}")
+      ..fine("OS-side composing - ${delta.composing}");
 
     var docSelection = _calculateNewDocumentSelection(delta);
     DocumentRange? docComposingRegion = _calculateNewComposingRegion([delta]);
@@ -475,9 +479,9 @@ class TextDeltasDocumentEditor {
   }
 
   void insert(DocumentSelection insertionSelection, String textInserted) {
-    editorImeLog.fine('Inserting "$textInserted" at position "$insertionSelection"');
     editorImeLog
-        .fine("Updating the Document Composer's selection to place caret at insertion offset:\n$insertionSelection");
+      ..fine('Inserting "$textInserted" at position "$insertionSelection"')
+      ..fine("Updating the Document Composer's selection to place caret at insertion offset:\n$insertionSelection");
     final selectionBeforeInsertion = selection.value;
 
     editorImeLog.fine("Inserting the text at the Document Composer's selection");
@@ -527,8 +531,9 @@ class TextDeltasDocumentEditor {
       return false;
     }
 
-    editorOpsLog.fine("Executing text insertion command.");
-    editorOpsLog.finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
+    editorOpsLog
+      ..fine("Executing text insertion command.")
+      ..finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
     editor.execute([
       if (selection.value != DocumentSelection.collapsed(position: insertionPosition))
         ChangeSelectionRequest(
@@ -566,8 +571,9 @@ class TextDeltasDocumentEditor {
         ),
       ]);
     }
-    editorImeLog.fine("Replacing selection: $replacementSelection");
-    editorImeLog.fine('With text: "$replacementText"');
+    editorImeLog
+      ..fine("Replacing selection: $replacementSelection")
+      ..fine('With text: "$replacementText"');
 
     if (replacementText == "\n") {
       onPerformAction(TextInputAction.newline);
@@ -786,9 +792,10 @@ class ConsolePrintTextDeltasDocumentEditorLog implements TextDeltasDocumentEdito
     FailedToMapImePositionToDocumentPositionException exception,
     StackTrace stacktrace,
   ) {
-    editorImeLog.warning("Failed to apply some deltas due to bad IME-to-document mapping.");
-    editorImeLog.warning(exception);
-    editorImeLog.warning("$stacktrace");
+    editorImeLog
+      ..warning("Failed to apply some deltas due to bad IME-to-document mapping.")
+      ..warning(exception)
+      ..warning("$stacktrace");
   }
 
   @override
@@ -796,15 +803,17 @@ class ConsolePrintTextDeltasDocumentEditorLog implements TextDeltasDocumentEdito
     FailedToMapDocumentPositionToImePositionException exception,
     StackTrace stacktrace,
   ) {
-    editorImeLog.warning("Failed to apply some deltas due to bad document-to-IME mapping.");
-    editorImeLog.warning(exception);
-    editorImeLog.warning("$stacktrace");
+    editorImeLog
+      ..warning("Failed to apply some deltas due to bad document-to-IME mapping.")
+      ..warning(exception)
+      ..warning("$stacktrace");
   }
 
   @override
   void onFailedToApplyDeltasForUnknownReason(Object exception, StackTrace stacktrace) {
-    editorImeLog.shout("Unknown exception while applying deltas:");
-    editorImeLog.shout(exception);
-    editorImeLog.shout(stacktrace);
+    editorImeLog
+      ..shout("Unknown exception while applying deltas:")
+      ..shout(exception)
+      ..shout(stacktrace);
   }
 }

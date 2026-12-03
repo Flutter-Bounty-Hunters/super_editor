@@ -6,12 +6,10 @@ void main() {
     testWidgets("notifies listeners when it stops blinking", (tester) async {
       var hasNotifiedItsListener = false;
 
-      final blinkController = BlinkController(tickerProvider: tester);
-      blinkController.addListener(() {
-        hasNotifiedItsListener = true;
-      });
-
-      blinkController.stopBlinking();
+      (BlinkController(tickerProvider: tester)
+        ..addListener(() {
+          hasNotifiedItsListener = true;
+        })).stopBlinking();
 
       // Ensure that the callback was called
       expect(hasNotifiedItsListener, true);
@@ -23,14 +21,12 @@ void main() {
 
       var hasNotifiedItsListeners = false;
 
-      final blinkController = BlinkController(tickerProvider: tester);
-      blinkController.stopBlinking();
-
-      blinkController.addListener(() {
-        hasNotifiedItsListeners = true;
-      });
-
-      blinkController.startBlinking();
+      final blinkController = BlinkController(tickerProvider: tester)
+        ..stopBlinking()
+        ..addListener(() {
+          hasNotifiedItsListeners = true;
+        })
+        ..startBlinking();
 
       // Ensure that the callback was called
       expect(hasNotifiedItsListeners, true);
@@ -48,12 +44,11 @@ void main() {
 
       var notificationCount = 0;
 
-      final blinkController = BlinkController(tickerProvider: tester, flashPeriod: flashPeriod);
-      blinkController.addListener(() {
-        notificationCount++;
-      });
-
-      blinkController.startBlinking();
+      final blinkController = BlinkController(tickerProvider: tester, flashPeriod: flashPeriod)
+        ..addListener(() {
+          notificationCount++;
+        })
+        ..startBlinking();
 
       // Ensure that the callback was called before the first blink
       expect(notificationCount, 1);
@@ -78,12 +73,11 @@ void main() {
 
       var notificationCount = 0;
 
-      final blinkController = BlinkController(tickerProvider: tester);
-      blinkController.addListener(() {
-        notificationCount += 1;
-      });
-
-      blinkController.startBlinking();
+      final blinkController = BlinkController(tickerProvider: tester)
+        ..addListener(() {
+          notificationCount += 1;
+        })
+        ..startBlinking();
       expect(notificationCount, 1);
 
       // Ensure the ticker is ticking.

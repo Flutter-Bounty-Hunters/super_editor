@@ -111,9 +111,10 @@ class SingleColumnLayoutComposingRegionStyler extends SingleColumnLayoutStylePha
       return null;
     }
 
-    editorStyleLog.finer("_computeNodeSelection(): ${node.id}");
-    editorStyleLog.finer(" - start: ${documentRange.start.nodeId}");
-    editorStyleLog.finer(" - end: ${documentRange.end.nodeId}");
+    editorStyleLog
+      ..finer("_computeNodeSelection(): ${node.id}")
+      ..finer(" - start: ${documentRange.start.nodeId}")
+      ..finer(" - end: ${documentRange.end.nodeId}");
 
     if (documentRange.start.nodeId == documentRange.end.nodeId) {
       editorStyleLog.finer(" - selection is within 1 node.");

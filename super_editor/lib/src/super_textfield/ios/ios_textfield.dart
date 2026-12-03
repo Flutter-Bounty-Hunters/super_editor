@@ -464,9 +464,10 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
       } else {
         _log.info("Lost focus. Detaching TextInputClient from TextInput.");
         setState(() {
-          _textEditingController.detachFromIme();
-          _textEditingController.selection = const TextSelection.collapsed(offset: -1);
-          _textEditingController.composingRegion = TextRange.empty;
+          _textEditingController
+            ..detachFromIme()
+            ..selection = const TextSelection.collapsed(offset: -1)
+            ..composingRegion = TextRange.empty;
           _removeEditingOverlayControls();
         });
       }

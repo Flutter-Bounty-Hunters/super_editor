@@ -1015,8 +1015,9 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
       _dragRectInViewport = null;
     });
 
-    _textScroll.stopScrollingToStart();
-    _textScroll.stopScrollingToEnd();
+    _textScroll
+      ..stopScrollingToStart()
+      ..stopScrollingToEnd();
   }
 
   void _onPanCancel() {
@@ -1027,8 +1028,9 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
       _dragRectInViewport = null;
     });
 
-    _textScroll.stopScrollingToStart();
-    _textScroll.stopScrollingToEnd();
+    _textScroll
+      ..stopScrollingToStart()
+      ..stopScrollingToEnd();
   }
 
   void _updateDragSelection() {
@@ -1588,8 +1590,9 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
     } else {
       _log.info("Lost focus. Detaching TextInputClient from TextInput.");
       setState(() {
-        _textController.detachFromIme();
-        _textController.selection = const TextSelection.collapsed(offset: -1);
+        _textController
+          ..detachFromIme()
+          ..selection = const TextSelection.collapsed(offset: -1);
       });
     }
   }
@@ -1935,12 +1938,13 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
             (widget.estimatedLineHeight / 2), // manual adjustment to avoid line getting half cut off
         0);
 
-    _log.finer("_ensureSelectionExtentIsVisible - Ensuring extent is visible.");
-    _log.finer("_ensureSelectionExtentIsVisible    - interaction size: ${myBox.size}");
-    _log.finer("_ensureSelectionExtentIsVisible    - scroll extent: ${widget.scrollController.offset}");
-    _log.finer("_ensureSelectionExtentIsVisible    - extent rect: $extentOffset");
-    _log.finer("_ensureSelectionExtentIsVisible    - beyond top: $beyondTopExtent");
-    _log.finer("_ensureSelectionExtentIsVisible    - beyond bottom: $beyondBottomExtent");
+    _log
+      ..finer("_ensureSelectionExtentIsVisible - Ensuring extent is visible.")
+      ..finer("_ensureSelectionExtentIsVisible    - interaction size: ${myBox.size}")
+      ..finer("_ensureSelectionExtentIsVisible    - scroll extent: ${widget.scrollController.offset}")
+      ..finer("_ensureSelectionExtentIsVisible    - extent rect: $extentOffset")
+      ..finer("_ensureSelectionExtentIsVisible    - beyond top: $beyondTopExtent")
+      ..finer("_ensureSelectionExtentIsVisible    - beyond bottom: $beyondBottomExtent");
 
     if (beyondTopExtent > 0) {
       final newScrollPosition = (widget.scrollController.offset - beyondTopExtent)
@@ -2632,13 +2636,14 @@ class DefaultSuperTextFieldKeyboardHandlers {
       return;
     }
 
-    controller.moveCaretHorizontally(
-      textLayout: textLayout,
-      expandSelection: true,
-      moveLeft: true,
-      movementModifier: MovementModifier.word,
-    );
-    controller.deleteSelectedText();
+    controller
+      ..moveCaretHorizontally(
+        textLayout: textLayout,
+        expandSelection: true,
+        moveLeft: true,
+        movementModifier: MovementModifier.word,
+      )
+      ..deleteSelectedText();
   }
 
   /// [insertNewlineWhenEnterIsPressed] inserts a new line character when the enter key is pressed.
@@ -2899,8 +2904,8 @@ class _EstimatedLineHeight {
       ..pushStyle(style.getTextStyle(textScaler: textScaler))
       ..addText("A");
 
-    final paragraph = builder.build();
-    paragraph.layout(const ui.ParagraphConstraints(width: double.infinity));
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: double.infinity));
 
     _lastLineHeight = paragraph.height;
     _lastComputedStyle = style;

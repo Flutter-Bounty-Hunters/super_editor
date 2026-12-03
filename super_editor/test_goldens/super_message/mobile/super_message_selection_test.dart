@@ -18,11 +18,10 @@ void main() {
             ),
         // TODO: Document how to create an item scaffold, including the need for GoldenImageBounds
         itemScaffold: _chatItemScaffold,
-      );
-
-      timeline.setupWithWidget(
-        _buildSuperMessage(),
-      );
+      )
+        ..setupWithWidget(
+          _buildSuperMessage(),
+        );
 
       await _runLongPressTimeline(tester, timeline);
     });
@@ -38,11 +37,10 @@ void main() {
             ),
         // TODO: Document how to create an item scaffold, including the need for GoldenImageBounds
         itemScaffold: _chatItemScaffold,
-      );
-
-      timeline.setupWithWidget(
-        _buildSuperMessage(),
-      );
+      )
+        ..setupWithWidget(
+          _buildSuperMessage(),
+        );
 
       await _runLongPressTimeline(tester, timeline);
     });

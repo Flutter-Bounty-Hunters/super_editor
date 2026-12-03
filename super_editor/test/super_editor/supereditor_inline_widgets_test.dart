@@ -35,12 +35,11 @@ void main() {
       // Keep track of whether of not the layout was invalidated.
       var wasLayoutInvalidated = false;
 
-      final renderParagraph = find
+      (find
           .byType(LayoutAwareRichText) //
           .evaluate()
           .first
-          .findRenderObject()! as RenderLayoutAwareParagraph;
-      renderParagraph.onMarkNeedsLayout = () {
+          .findRenderObject()! as RenderLayoutAwareParagraph).onMarkNeedsLayout = () {
         wasLayoutInvalidated = true;
       };
 

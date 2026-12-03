@@ -214,9 +214,9 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
         _element!.buildLayers();
       });
     });
-    contentLayersLog.finer("Done building layers");
-
-    contentLayersLog.fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
+    contentLayersLog
+      ..finer("Done building layers")
+      ..fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
     // Layout the layers below and above the content.
     final layerConstraints = ScrollingBoxConstraints(
       minWidth: constraints.crossAxisExtent,
@@ -227,14 +227,12 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     );
 
     for (final underlay in _underlays) {
-      final childParentData = underlay.parentData! as SliverLogicalParentData;
-      childParentData.layoutOffset = -constraints.scrollOffset;
+      (underlay.parentData! as SliverLogicalParentData).layoutOffset = -constraints.scrollOffset;
       contentLayersLog.fine("Laying out underlay: $underlay");
       underlay.layout(layerConstraints);
     }
     for (final overlay in _overlays) {
-      final childParentData = overlay.parentData! as SliverLogicalParentData;
-      childParentData.layoutOffset = -constraints.scrollOffset;
+      (overlay.parentData! as SliverLogicalParentData).layoutOffset = -constraints.scrollOffset;
       contentLayersLog.fine("Laying out overlay: $overlay");
       overlay.layout(layerConstraints);
     }

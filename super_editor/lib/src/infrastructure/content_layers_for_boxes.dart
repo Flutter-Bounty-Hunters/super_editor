@@ -213,9 +213,9 @@ class RenderBoxContentLayers extends RenderBox implements RenderContentLayers {
         _element!.buildLayers();
       });
     });
-    contentLayersLog.finer("Done building layers");
-
-    contentLayersLog.fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
+    contentLayersLog
+      ..finer("Done building layers")
+      ..fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
     // Layout the layers below and above the content.
     final layerConstraints = BoxConstraints.tight(size);
 

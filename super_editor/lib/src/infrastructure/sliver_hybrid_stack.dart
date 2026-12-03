@@ -84,8 +84,7 @@ class _RenderSliverHybridStack extends RenderSliver
     child = firstChild;
     while (child != null) {
       if (child is RenderBox) {
-        final childParentData = child.parentData! as SliverLogicalParentData;
-        childParentData.layoutOffset = -constraints.scrollOffset;
+        (child.parentData! as SliverLogicalParentData).layoutOffset = -constraints.scrollOffset;
         if (constraints.scrollOffset == 0.0 && constraints.viewportMainAxisExtent.isFinite && fillViewport) {
           child.layout(
             BoxConstraints.tightFor(

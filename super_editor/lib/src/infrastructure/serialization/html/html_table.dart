@@ -42,8 +42,8 @@ String? defaultTableToHtmlSerializer(
 
 extension TableBlockNodeToHtml on TableBlockNode {
   String toHtml(Document document, InlineHtmlSerializerChain inlineSerializers) {
-    final htmlBuffer = StringBuffer();
-    htmlBuffer.write("<table>");
+    final htmlBuffer = StringBuffer()
+      ..write("<table>");
 
     final headers = <List<TextNode>>[];
     final dataRows = <List<TextNode>>[];
