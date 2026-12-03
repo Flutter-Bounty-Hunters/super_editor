@@ -405,6 +405,8 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
 }
 
 enum _Panel {
+  // Placeholder: this demo doesn't open custom keyboard panels.
+  // ignore: unused_field
   thePanel;
 }
 
@@ -418,7 +420,6 @@ class _DoNothingSoftwareKeyboardControllerDelegate implements SoftwareKeyboardCo
   void open({
     required int viewId,
   }) {
-    print("ATTACHING TO TEXT INPUT CLIENT");
     _textInputConnection = TextInput.attach(
       _InvisibleTextInputClient(),
       TextInputConfiguration(viewId: viewId),

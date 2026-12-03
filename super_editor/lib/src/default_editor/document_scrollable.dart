@@ -291,11 +291,10 @@ class _DocumentScrollableState extends State<DocumentScrollable> with SingleTick
 /// based on client requests.
 class AutoScrollController with ChangeNotifier {
   AutoScrollController({
-    double maxScrollSpeed = 20.0,
+    this._maxScrollSpeed = 20.0,
     this.selectionExtentAutoScrollBoundary = AxisOffset.zero,
-    AxisOffset gutter = const AxisOffset(leading: 100, trailing: 100),
-  })  : _maxScrollSpeed = maxScrollSpeed,
-        _gutter = gutter;
+    this._gutter = const AxisOffset(leading: 100, trailing: 100),
+  });
 
   @override
   void dispose() {

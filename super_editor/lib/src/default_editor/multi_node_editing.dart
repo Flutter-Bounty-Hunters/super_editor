@@ -31,10 +31,9 @@ class PasteStructuredContentEditorRequest implements EditRequest {
 /// given paste position within the document.
 class PasteStructuredContentEditorCommand extends EditCommand {
   PasteStructuredContentEditorCommand({
-    required Document content,
-    required DocumentPosition pastePosition,
-  })  : _content = content,
-        _pastePosition = pastePosition;
+    required this._content,
+    required this._pastePosition,
+  });
 
   final Document _content;
   final DocumentPosition _pastePosition;

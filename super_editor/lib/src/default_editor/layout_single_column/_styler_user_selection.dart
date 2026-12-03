@@ -16,14 +16,11 @@ import 'package:super_editor/src/default_editor/layout_single_column/_presenter.
 /// e.g., text selections, image selections, caret positioning.
 class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
   SingleColumnLayoutSelectionStyler({
-    required Document document,
-    required ValueListenable<DocumentSelection?> selection,
-    required SelectionStyles selectionStyles,
-    SelectedTextColorStrategy? selectedTextColorStrategy,
-  })  : _document = document,
-        _selection = selection,
-        _selectionStyles = selectionStyles,
-        _selectedTextColorStrategy = selectedTextColorStrategy {
+    required this._document,
+    required this._selection,
+    required this._selectionStyles,
+    this._selectedTextColorStrategy,
+  }) {
     // Our styles need to be re-applied whenever the document selection changes.
     _selection.addListener(markDirty);
   }

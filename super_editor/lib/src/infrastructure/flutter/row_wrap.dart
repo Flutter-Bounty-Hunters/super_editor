@@ -40,11 +40,10 @@ class RenderRowWrap extends RenderBox
         ContainerRenderObjectMixin<RenderBox, RowWrapParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, RowWrapParentData> {
   RenderRowWrap({
-    double spacing = 0.0,
-    double rowSpacing = 0.0,
+    this._spacing = 0.0,
+    this._rowSpacing = 0.0,
     List<RenderBox>? children,
-  })  : _spacing = spacing,
-        _rowSpacing = rowSpacing {
+  }) {
     addAll(children);
   }
 

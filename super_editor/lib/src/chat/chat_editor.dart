@@ -309,10 +309,6 @@ class _SuperChatEditorState<PanelType> extends State<SuperChatEditor<PanelType>>
     _syncPreviewModeWithFocusAndSelection();
   }
 
-  void _onSelectionChange() {
-    _syncPreviewModeWithFocusAndSelection();
-  }
-
   void _syncPreviewModeWithFocusAndSelection() {
     // Note: Make sure we don't show preview mode when the editor has a selection. If the
     //       selection sits in a node other than the first node, the selection painter will
@@ -527,7 +523,6 @@ class SuperEditorFocusOnTap extends StatelessWidget {
 
   void _selectEditor() {
     editorFocusNode.requestFocus();
-    ;
 
     final endNode = editor.document.last;
     editor.execute([

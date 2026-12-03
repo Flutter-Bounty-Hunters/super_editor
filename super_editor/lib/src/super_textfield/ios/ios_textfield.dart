@@ -851,6 +851,8 @@ class _IOSSuperTextFieldSystemContextMenuState extends State<IOSSuperTextFieldSy
       return;
     }
 
+    // Preserve system-selected actions until explicit menu items are supported.
+    // ignore: deprecated_member_use
     _systemContextMenuController.show(Rect.fromLTRB(topAnchor.dx, topAnchor.dy, bottomAnchor.dx, bottomAnchor.dy));
   }
 

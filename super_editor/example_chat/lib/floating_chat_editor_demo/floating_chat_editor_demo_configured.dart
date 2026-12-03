@@ -193,7 +193,6 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
           return const SizedBox();
         }
 
-        print("Building FloatingEditorToolbar - open panel: ${_pageController.openPanel}");
         return FloatingEditorToolbar(
           onAttachPressed: () {
             _pageController.toggleKeyboardPanel(_MessageEditingPanels.slashCommandPanel);

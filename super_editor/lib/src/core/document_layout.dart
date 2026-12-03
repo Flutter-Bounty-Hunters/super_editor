@@ -381,6 +381,9 @@ mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentCompon
   @protected
   GlobalKey get childDocumentComponentKey;
 
+  /// The wrapped component, or null if its state isn't available.
+  DocumentComponent? get childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent?;
+
   DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent;
 
   Offset _getChildOffset(Offset myOffset) {

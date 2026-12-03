@@ -133,9 +133,9 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
 ///     in preview mode.
 class ChatPreviewStylePhase extends SingleColumnLayoutStylePhase {
   ChatPreviewStylePhase({
-    bool isInPreviewMode = false,
+    this._isInPreviewMode = false,
     List<PreviewComponentViewModelAdjuster> previewAdjusters = const [],
-  }) : _isInPreviewMode = isInPreviewMode {
+  }) {
     // We create a list here so that the list is modifiable (not const).
     this.previewAdjusters = [...previewAdjusters];
   }

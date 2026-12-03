@@ -581,9 +581,6 @@ class MessagePageElement extends RenderObjectElement {
       if (_content != null) {
         visitor(_content!);
       }
-    } else {
-      print("NOT ALLOWING CHILD VISITATION!");
-      print("StackTrace:\n${StackTrace.current}");
     }
   }
 }
@@ -595,12 +592,10 @@ class RenderMessagePageScaffold extends RenderBox {
   RenderMessagePageScaffold(
     this._element,
     MessagePageController? controller, {
-    required double bottomSheetMinimumTopGap,
-    required double bottomSheetMinimumHeight,
-    required double bottomSheetCollapsedMaximumHeight,
-  })  : _bottomSheetMinimumTopGap = bottomSheetMinimumTopGap,
-        _bottomSheetMinimumHeight = bottomSheetMinimumHeight,
-        _bottomSheetCollapsedMaximumHeight = bottomSheetCollapsedMaximumHeight {
+    required this._bottomSheetMinimumTopGap,
+    required this._bottomSheetMinimumHeight,
+    required this._bottomSheetCollapsedMaximumHeight,
+  }) {
     _controller = controller ?? MessagePageController();
     _attachToController();
   }
@@ -1328,8 +1323,8 @@ class BottomSheetEditorHeight extends SingleChildRenderObjectWidget {
 class RenderMessageEditorHeight extends RenderBox
     with RenderObjectWithChildMixin<RenderBox>, RenderProxyBoxMixin<RenderBox> {
   RenderMessageEditorHeight({
-    required double previewHeight,
-  }) : _previewHeight = previewHeight;
+    required this._previewHeight,
+  });
 
   double _previewHeight;
   // ignore: avoid_setters_without_getters

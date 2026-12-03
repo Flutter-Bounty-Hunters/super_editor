@@ -365,7 +365,7 @@ class ConvertSelectedTextNodeCommand extends EditCommand {
         );
     }
 
-    document.replaceNode(oldNode: oldNode, newNode: newNode);
+    document.replaceNodeById(oldNode.id, newNode);
 
     executor.logChanges([
       DocumentEdit(

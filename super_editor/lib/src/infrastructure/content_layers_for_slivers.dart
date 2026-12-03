@@ -316,7 +316,12 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
   @override
   void applyPaintTransform(covariant RenderObject child, Matrix4 transform) {
     final childParentData = child.parentData! as SliverLogicalParentData;
-    transform.translate(0.0, childParentData.layoutOffset!);
+    transform.translateByDouble(
+      0.0,
+      childParentData.layoutOffset!,
+      0.0,
+      1.0,
+    );
   }
 
   @override

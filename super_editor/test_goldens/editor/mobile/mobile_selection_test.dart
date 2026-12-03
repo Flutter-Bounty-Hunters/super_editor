@@ -765,9 +765,8 @@ class _DragLinePaint extends StatelessWidget {
 
 class _DragLinePainter extends CustomPainter {
   _DragLinePainter({
-    required _Line line,
-  })  : _line = line,
-        _paint = Paint();
+    required this._line,
+  })  : _paint = Paint();
 
   final _Line _line;
   final Paint _paint;

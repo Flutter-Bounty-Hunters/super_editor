@@ -443,8 +443,8 @@ class HorizontalRuleConversionReaction extends EditReaction {
 /// the beginning of a paragraph, which matches a given [RegExp].
 abstract class ParagraphPrefixConversionReaction extends EditReaction {
   const ParagraphPrefixConversionReaction({
-    bool requireSpaceInsertion = true,
-  }) : _requireSpaceInsertion = requireSpaceInsertion;
+    this._requireSpaceInsertion = true,
+  });
 
   /// Whether the [_prefixPattern] requires a trailing space.
   ///

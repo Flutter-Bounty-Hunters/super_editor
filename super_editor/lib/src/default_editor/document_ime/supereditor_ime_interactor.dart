@@ -574,9 +574,8 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
     DocumentComponent? selectedComponent = docLayout.getComponentByNodeId(selection.extent.nodeId);
     if (selectedComponent is ProxyDocumentComponent) {
-      // The selected component is a proxy.
-      // If this component displays text, the text component is bounded to childDocumentComponentKey.
-      selectedComponent = selectedComponent.childDocumentComponentKey.currentState as DocumentComponent?;
+      // Query the wrapped component directly for its text style.
+      selectedComponent = selectedComponent.childDocumentComponent;
     }
 
     if (selectedComponent == null) {
@@ -590,12 +589,14 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     }
 
     final style = selectedComponent.getTextStyleAt(nodePosition.offset);
-    SuperIme.instance.getImeConnectionForOwner(_myImeId)!.setStyle(
-          fontFamily: style.fontFamily,
-          fontSize: style.fontSize,
-          fontWeight: style.fontWeight,
-          textDirection: selectedComponent.textDirection ?? TextDirection.ltr,
-          textAlign: selectedComponent.textAlign ?? TextAlign.left,
+    SuperIme.instance.getImeConnectionForOwner(_myImeId)!.updateStyle(
+          TextInputStyle(
+            fontFamily: style.fontFamily,
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+            textDirection: selectedComponent.textDirection ?? TextDirection.ltr,
+            textAlign: selectedComponent.textAlign ?? TextAlign.left,
+          ),
         );
   }
 
@@ -643,9 +644,8 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
     DocumentComponent? selectedComponent = documentLayout.getComponentByNodeId(selection.extent.nodeId);
     if (selectedComponent is ProxyDocumentComponent) {
-      // The selected componente is a proxy.
-      // If this component displays text, the text component is bounded to childDocumentComponentKey.
-      selectedComponent = selectedComponent.childDocumentComponentKey.currentState as DocumentComponent;
+      // Use the wrapped component to compute its size and transform.
+      selectedComponent = selectedComponent.childDocumentComponent!;
     }
 
     if (selectedComponent == null) {

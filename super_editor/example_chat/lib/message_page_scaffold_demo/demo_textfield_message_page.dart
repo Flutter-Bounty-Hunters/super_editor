@@ -381,5 +381,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
 }
 
 enum _Panel {
+  // Placeholder: this demo doesn't open custom keyboard panels.
+  // ignore: unused_field
   thePanel;
 }

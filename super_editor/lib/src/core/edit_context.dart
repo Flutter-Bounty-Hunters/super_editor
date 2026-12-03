@@ -17,17 +17,17 @@ class SuperEditorContext {
   /// Creates an edit context that makes up a collection of core artifacts for
   /// editing a document.
   ///
-  /// The [documentLayout] is passed as a [getDocumentLayout] callback that
+  /// The [documentLayout] is passed as a `getDocumentLayout` callback that
   /// should return the current layout as it might change.
   SuperEditorContext({
     required this.editorFocusNode,
     required this.editor,
     required this.document,
-    required DocumentLayout Function() getDocumentLayout,
+    required this._getDocumentLayout,
     required this.composer,
     required this.scroller,
     required this.commonOps,
-  }) : _getDocumentLayout = getDocumentLayout;
+  });
 
   final FocusNode editorFocusNode;
 

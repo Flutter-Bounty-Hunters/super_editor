@@ -257,14 +257,16 @@ class TestDocumentConfigurator {
     final documentContext = SuperReaderContext(
       editor: createDefaultDocumentEditor(
         document: _document!,
-        composer: MutableDocumentComposer(),
+        composer: MutableDocumentComposer(
+          initialSelection: _selection,
+        ),
       ),
       getDocumentLayout: () => layoutKey.currentState as DocumentLayout,
       scroller: DocumentScroller(),
     );
     final testContext = TestDocumentContext._(
       focusNode: _focusNode ?? FocusNode(),
-      document: _document!,
+      document: _document,
       layoutKey: layoutKey,
       documentContext: documentContext,
     );

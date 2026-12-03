@@ -141,6 +141,7 @@ class _SendButton extends StatelessWidget {
 
 class FloatingToolbarIconButton extends StatelessWidget {
   const FloatingToolbarIconButton({
+    super.key,
     required this.icon,
     this.isActivated = false,
     this.onPressed,

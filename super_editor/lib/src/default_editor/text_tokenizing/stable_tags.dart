@@ -375,9 +375,9 @@ extension StableTagIndexEditable on EditContext {
 /// composing tags, causing them to become uneditable.
 class TagUserReaction extends EditReaction {
   const TagUserReaction({
-    required TagRule tagRule,
+    required this._tagRule,
     this.onUpdateComposingStableTag,
-  }) : _tagRule = tagRule;
+  });
 
   final TagRule _tagRule;
 

@@ -9,11 +9,10 @@ import 'package:super_editor/super_editor.dart';
 /// styles across all text components.
 class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
   SpellingAndGrammarStyler({
-    UnderlineStyle? spellingErrorUnderlineStyle,
-    UnderlineStyle? grammarErrorUnderlineStyle,
+    this._spellingErrorUnderlineStyle,
+    this._grammarErrorUnderlineStyle,
     this.selectionHighlightColor,
-  })  : _spellingErrorUnderlineStyle = spellingErrorUnderlineStyle,
-        _grammarErrorUnderlineStyle = grammarErrorUnderlineStyle;
+  });
 
   UnderlineStyle? _spellingErrorUnderlineStyle;
   set spellingErrorUnderlineStyle(UnderlineStyle? style) {

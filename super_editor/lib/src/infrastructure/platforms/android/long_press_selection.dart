@@ -54,12 +54,10 @@ class AndroidDocumentLongPressSelectionStrategy {
   static const _defaultBoundaryDistanceToSwitchToCharacterSelection = 24.0;
 
   AndroidDocumentLongPressSelectionStrategy({
-    required Document document,
+    required this._document,
     required DocumentLayout documentLayout,
-    required void Function(DocumentSelection) select,
-  })  : _document = document,
-        _docLayout = documentLayout,
-        _select = select;
+    required this._select,
+  })  : _docLayout = documentLayout;
 
   final Document _document;
   final DocumentLayout _docLayout;

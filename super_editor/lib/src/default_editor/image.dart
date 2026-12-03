@@ -559,7 +559,7 @@ extension on Uint8List {
       return true;
     }
 
-    if (this.lengthInBytes != other.lengthInBytes) {
+    if (lengthInBytes != other.lengthInBytes) {
       return false;
     }
 

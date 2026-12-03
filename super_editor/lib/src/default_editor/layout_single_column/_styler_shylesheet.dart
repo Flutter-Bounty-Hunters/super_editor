@@ -7,8 +7,8 @@ import 'package:super_editor/src/default_editor/layout_single_column/_presenter.
 /// Style phase that applies a given [Stylesheet] to the document view model.
 class SingleColumnStylesheetStyler extends SingleColumnLayoutStylePhase {
   SingleColumnStylesheetStyler({
-    required Stylesheet stylesheet,
-  }) : _stylesheet = stylesheet;
+    required this._stylesheet,
+  });
 
   Stylesheet _stylesheet;
 

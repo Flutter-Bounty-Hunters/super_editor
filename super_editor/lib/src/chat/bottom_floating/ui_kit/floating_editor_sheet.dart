@@ -125,10 +125,9 @@ enum ShadowSheetSlot {
 
 class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin<ShadowSheetSlot, RenderBox> {
   RenderShadowSheet({
-    required FloatingShadowSheetStyle style,
-    Clip editorSheetClipBehavior = Clip.hardEdge,
-  })  : _style = style,
-        _editorSheetClipBehavior = editorSheetClipBehavior;
+    required this._style,
+    this._editorSheetClipBehavior = Clip.hardEdge,
+  });
 
   Clip _editorSheetClipBehavior;
   set editorSheetClipBehavior(Clip value) {
