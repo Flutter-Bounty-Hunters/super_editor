@@ -10,8 +10,8 @@ import 'package:super_editor/src/infrastructure/keyboard.dart';
 class DocumentContext {
   DocumentContext({
     required this.editor,
-    required DocumentLayout Function() getDocumentLayout,
-  }) : _getDocumentLayout = getDocumentLayout;
+    required this._getDocumentLayout,
+  });
 
   final Editor editor;
 

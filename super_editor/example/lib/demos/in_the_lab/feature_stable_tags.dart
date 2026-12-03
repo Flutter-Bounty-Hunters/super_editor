@@ -1,9 +1,9 @@
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/material.dart' hide ListenableBuilder;
+import 'package:material_ui/material_ui.dart' hide ListenableBuilder;
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'popover_list.dart';
+import 'package:example/demos/in_the_lab/popover_list.dart';
 
 class UserTagsFeatureDemo extends StatefulWidget {
   const UserTagsFeatureDemo({super.key});
@@ -92,7 +92,7 @@ class _UserTagsFeatureDemoState extends State<UserTagsFeatureDemo> {
         if (_userTagPlugin.tagIndex.composingStableTag.value != null)
           Follower.withOffset(
             link: _composingLink,
-            offset: Offset(0, 16),
+            offset: const Offset(0, 16),
             leaderAnchor: Alignment.bottomCenter,
             followerAnchor: Alignment.topCenter,
             showWhenUnlinked: false,
@@ -145,7 +145,7 @@ class _UserTagsFeatureDemoState extends State<UserTagsFeatureDemo> {
           },
         ),
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
       plugins: {

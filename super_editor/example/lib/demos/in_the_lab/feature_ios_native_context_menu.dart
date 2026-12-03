@@ -1,6 +1,6 @@
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:super_editor/super_editor.dart';
 
@@ -92,9 +92,9 @@ class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFe
             if (defaultTargetPlatform == TargetPlatform.iOS) ...[
               // Adds a Leader around the document selection at a focal point for the
               // iOS floating toolbar.
-              SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+              const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
               // Displays caret and drag handles, specifically for iOS.
-              SuperEditorIosHandlesDocumentLayerBuilder(
+              const SuperEditorIosHandlesDocumentLayerBuilder(
                 handleColor: Colors.red,
               ),
             ],
@@ -102,9 +102,9 @@ class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFe
             if (defaultTargetPlatform == TargetPlatform.android) ...[
               // Adds a Leader around the document selection at a focal point for the
               // Android floating toolbar.
-              SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
+              const SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
               // Displays caret and drag handles, specifically for Android.
-              SuperEditorAndroidHandlesDocumentLayerBuilder(
+              const SuperEditorAndroidHandlesDocumentLayerBuilder(
                 caretColor: Colors.red,
               ),
             ],
@@ -138,8 +138,8 @@ class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFe
   }
 
   Widget _buildTextField() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
+    return const Padding(
+      padding: EdgeInsets.all(24),
       child: _SuperTextFieldWithNativeContextMenu(),
     );
   }
@@ -162,7 +162,7 @@ class _SuperTextFieldWithNativeContextMenuState extends State<_SuperTextFieldWit
       ),
       child: SuperIOSTextField(
         padding: const EdgeInsets.all(12),
-        caretStyle: CaretStyle(color: Colors.red),
+        caretStyle: const CaretStyle(color: Colors.red),
         selectionColor: defaultSelectionColor,
         handlesColor: Colors.red,
         textStyleBuilder: (attributions) {
@@ -173,7 +173,7 @@ class _SuperTextFieldWithNativeContextMenuState extends State<_SuperTextFieldWit
         },
         hintBehavior: HintBehavior.displayHintUntilTextEntered,
         hintBuilder: (_) {
-          return Text(
+          return const Text(
             "Enter text and open toolbar",
             style: TextStyle(
               color: Colors.grey,

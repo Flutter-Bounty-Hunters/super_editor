@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 import 'package:super_keyboard/super_keyboard.dart';
 
@@ -30,7 +30,7 @@ class _SuperEditorMessagePageDemoState extends State<SuperEditorMessagePageDemo>
 
   @override
   Widget build(BuildContext context) {
-    return _ChatPage(
+    return const _ChatPage(
       inputRole: "Home",
     );
   }
@@ -80,7 +80,7 @@ class _ChatPageState extends State<_ChatPage> {
                 right: 0,
                 top: 0,
                 bottom: bottomSpacing,
-                child: _ChatThread(),
+                child: const _ChatThread(),
               ),
             ],
           ),
@@ -113,7 +113,7 @@ class _ChatThread extends StatelessWidget {
         if (index == 8) {
           // Arbitrarily placed text field to test moving focus between a non-editor
           // and the editor.
-          return TextField(
+          return const TextField(
             decoration: InputDecoration(
               hintText: "Content text field...",
             ),
@@ -273,7 +273,7 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
       key: _editorSheetKey,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.5),
-        border: Border(top: BorderSide(color: Colors.grey)),
+        border: const Border(top: BorderSide(color: Colors.grey)),
       ),
       child: KeyboardScaffoldSafeArea(
         child: Column(
@@ -471,7 +471,7 @@ class _ChatEditorState extends State<_ChatEditor> {
                     _keyboardPanelController.showKeyboardPanel(_Panel.thePanel);
                   });
                 },
-                icon: Icon(Icons.add),
+                icon: const Icon(Icons.add),
               ),
             ),
             Expanded(child: _buildEditor()),
@@ -484,7 +484,7 @@ class _ChatEditorState extends State<_ChatEditor> {
 
                 return child!;
               },
-              child: IconButton(onPressed: () {}, icon: Icon(Icons.multitrack_audio)),
+              child: IconButton(onPressed: () {}, icon: const Icon(Icons.multitrack_audio)),
             ),
           ],
         );
@@ -507,14 +507,14 @@ class _ChatEditorState extends State<_ChatEditor> {
                     _keyboardPanelController.showSoftwareKeyboard();
                   }
                 },
-                child: Icon(Icons.add),
+                child: const Icon(Icons.add),
               ),
-              Spacer(),
+              const Spacer(),
               GestureDetector(
                 onTap: () {
                   _softwareKeyboardController.close();
                 },
-                child: Icon(Icons.keyboard_hide_outlined),
+                child: const Icon(Icons.keyboard_hide_outlined),
               ),
             ],
           ),
@@ -522,7 +522,7 @@ class _ChatEditorState extends State<_ChatEditor> {
       },
       keyboardPanelBuilder: (BuildContext context, _Panel? openPanel) {
         if (openPanel == null) {
-          return SizedBox();
+          return const SizedBox();
         }
 
         return Container(width: double.infinity, height: 300, color: Colors.red);
@@ -543,12 +543,12 @@ class _ChatEditorState extends State<_ChatEditor> {
           inputRole: widget.inputRole,
           softwareKeyboardController: _softwareKeyboardController,
           isImeConnected: _isImeConnected,
-          imePolicies: SuperEditorImePolicies(),
-          selectionPolicies: SuperEditorSelectionPolicies(),
+          imePolicies: const SuperEditorImePolicies(),
+          selectionPolicies: const SuperEditorSelectionPolicies(),
           shrinkWrap: false,
           stylesheet: _chatStylesheet,
-          componentBuilders: [
-            const HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
+          componentBuilders: const [
+            HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
             ...defaultComponentBuilders,
           ],
           plugins: {
@@ -645,7 +645,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => TextStyle(
+TextStyle _hintTextStyleBuilder(context) => const TextStyle(
       color: Colors.grey,
     );
 

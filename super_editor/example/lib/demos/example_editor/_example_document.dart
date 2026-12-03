@@ -7,7 +7,7 @@ MutableDocument createInitialDocument() {
       ImageNode(
         id: "1",
         imageUrl: 'https://i.ibb.co/5nvRdx1/flutter-horizon.png',
-        expectedBitmapSize: ExpectedSize(1911, 630),
+        expectedBitmapSize: const ExpectedSize(1911, 630),
         metadata: const SingleColumnLayoutComponentStyles(
           width: double.infinity,
           padding: EdgeInsets.zero,
@@ -16,7 +16,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Welcome to Super Editor 💙 🚀'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -29,7 +29,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Ready-made solutions 📦'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),
@@ -48,7 +48,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Quickstart 🚀'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),
@@ -86,7 +86,7 @@ MutableDocument createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Explore the toolkit 🔎'),
-        metadata: {
+        metadata: const {
           'blockType': header2Attribution,
         },
       ),

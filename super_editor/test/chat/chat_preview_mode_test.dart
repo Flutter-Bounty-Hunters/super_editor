@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/src/test/super_editor_test/supereditor_inspector.dart';
 import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
@@ -419,7 +419,6 @@ enum _Panel {
 /// which owns the [editor] and [editorFocusNode].
 class _SuperEditorFocusOnTap extends StatelessWidget {
   const _SuperEditorFocusOnTap({
-    super.key,
     required this.editorFocusNode,
     required this.editor,
     required this.child,

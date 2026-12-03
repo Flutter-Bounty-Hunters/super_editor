@@ -23,12 +23,10 @@ import 'package:super_text_layout/super_text_layout.dart';
 ///   at the drag handle focal point.
 class AndroidDocumentDragHandleSelectionStrategy {
   AndroidDocumentDragHandleSelectionStrategy({
-    required GlobalKey textContentKey,
-    required ProseTextLayout textLayout,
-    required void Function(TextSelection) select,
-  })  : _textContentKey = textContentKey,
-        _textLayout = textLayout,
-        _select = select;
+    required this._textContentKey,
+    required this._textLayout,
+    required this._select,
+  });
 
   final GlobalKey _textContentKey;
   final ProseTextLayout _textLayout;

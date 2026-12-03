@@ -102,7 +102,7 @@ class SuperReaderInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponentKey.currentState as TextComponentState).widget.text;
+      return (component.childDocumentComponent as TextComponentState).widget.text;
     }
 
     throw Exception('The component for node id $nodeId is not a TextComponent.');

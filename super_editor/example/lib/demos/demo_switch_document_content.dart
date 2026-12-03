@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Demo of an [SuperEditor] widget where the [DocumentEditor] changes.
@@ -19,8 +19,6 @@ class _SwitchDocumentDemoState extends State<SwitchDocumentDemo> {
   late MutableDocumentComposer _composer2;
   late Editor _docEditor2;
 
-  late Document _activeDocument;
-  late DocumentComposer _activeComposer;
   late Editor _activeDocumentEditor;
 
   @override
@@ -34,8 +32,6 @@ class _SwitchDocumentDemoState extends State<SwitchDocumentDemo> {
     _composer2 = MutableDocumentComposer();
     _docEditor2 = createDefaultDocumentEditor(document: _doc2, composer: _composer2);
 
-    _activeDocument = _doc1;
-    _activeComposer = _composer1;
     _activeDocumentEditor = _docEditor1;
   }
 
@@ -70,8 +66,6 @@ class _SwitchDocumentDemoState extends State<SwitchDocumentDemo> {
         TextButton(
           onPressed: () {
             setState(() {
-              _activeDocument = _doc1;
-              _activeComposer = _composer1;
               _activeDocumentEditor = _docEditor1;
             });
           },
@@ -81,8 +75,6 @@ class _SwitchDocumentDemoState extends State<SwitchDocumentDemo> {
         TextButton(
           onPressed: () {
             setState(() {
-              _activeDocument = _doc2;
-              _activeComposer = _composer2;
               _activeDocumentEditor = _docEditor2;
             });
           },
@@ -99,7 +91,7 @@ MutableDocument _createDocument1() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Document #1'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -119,7 +111,7 @@ MutableDocument _createDocument2() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Document #2'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

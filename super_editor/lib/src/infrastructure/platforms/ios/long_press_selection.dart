@@ -16,12 +16,10 @@ import 'package:super_editor/src/infrastructure/_logging.dart';
 /// they should be logged as bugs.
 class IosLongPressSelectionStrategy {
   IosLongPressSelectionStrategy({
-    required Document document,
+    required this._document,
     required DocumentLayout documentLayout,
-    required void Function(DocumentSelection) select,
-  })  : _document = document,
-        _docLayout = documentLayout,
-        _select = select;
+    required this._select,
+  })  : _docLayout = documentLayout;
 
   final Document _document;
   final DocumentLayout _docLayout;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:super_editor/src/super_textfield/super_textfield.dart';
 import 'package:super_text_layout/super_text_layout.dart';
@@ -53,8 +53,8 @@ class IOSFloatingCursor extends StatelessWidget {
 /// new offsets back to [TextPosition]s.
 class FloatingCursorController with ChangeNotifier {
   FloatingCursorController({
-    required AttributedTextEditingController textController,
-  }) : _textController = textController;
+    required this._textController,
+  });
 
   final AttributedTextEditingController _textController;
 

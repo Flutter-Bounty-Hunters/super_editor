@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/message_page_scaffold.dart';
 import 'package:super_editor/src/chat/plugins/chat_preview_mode_plugin.dart';
 import 'package:super_editor/src/core/document.dart';
@@ -323,10 +323,6 @@ class _SuperChatEditorState<PanelType> extends State<SuperChatEditor<PanelType>>
     _syncPreviewModeWithFocusAndSelection();
   }
 
-  void _onSelectionChange() {
-    _syncPreviewModeWithFocusAndSelection();
-  }
-
   void _syncPreviewModeWithFocusAndSelection() {
     // Note: Make sure we don't show preview mode when the editor has a selection. If the
     //       selection sits in a node other than the first node, the selection painter will
@@ -542,7 +538,6 @@ class SuperEditorFocusOnTap extends StatelessWidget {
 
   void _selectEditor() {
     editorFocusNode.requestFocus();
-    ;
 
     final endNode = editor.document.last;
     editor.execute([

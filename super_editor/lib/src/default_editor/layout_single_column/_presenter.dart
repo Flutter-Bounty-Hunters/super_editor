@@ -1,6 +1,6 @@
 import 'package:attributed_text/attributed_text.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/core/document.dart';
 import 'package:super_editor/src/core/document_layout.dart';
 import 'package:super_editor/src/core/styles.dart';
@@ -47,12 +47,10 @@ class SingleColumnDocumentComponentContext {
 /// volatile phases should be placed at the end of the [pipeline].
 class SingleColumnLayoutPresenter {
   SingleColumnLayoutPresenter({
-    required Document document,
-    required List<ComponentBuilder> componentBuilders,
-    required List<SingleColumnLayoutStylePhase> pipeline,
-  })  : _document = document,
-        _componentBuilders = componentBuilders,
-        _pipeline = pipeline {
+    required this._document,
+    required this._componentBuilders,
+    required this._pipeline,
+  }) {
     _assemblePipeline();
     _viewModel = _createNewViewModel();
     _document.addListener(_onDocumentChange);
@@ -326,10 +324,9 @@ class SingleColumnLayoutPresenter {
 
 class SingleColumnLayoutPresenterChangeListener {
   const SingleColumnLayoutPresenterChangeListener({
-    VoidCallback? onPresenterMarkedDirty,
-    ViewModelChangeCallback? onViewModelChange,
-  })  : _onPresenterMarkedDirty = onPresenterMarkedDirty,
-        _onViewModelChange = onViewModelChange;
+    this._onPresenterMarkedDirty,
+    this._onViewModelChange,
+  });
 
   final VoidCallback? _onPresenterMarkedDirty;
   final ViewModelChangeCallback? _onViewModelChange;
@@ -428,9 +425,8 @@ TextStyle noStyleBuilder(Set<Attribution> attributions) {
 class SingleColumnLayoutViewModel {
   SingleColumnLayoutViewModel({
     this.padding = EdgeInsets.zero,
-    required List<SingleColumnLayoutComponentViewModel> componentViewModels,
-  })  : _componentViewModels = componentViewModels,
-        _viewModelsByNodeId = {} {
+    required this._componentViewModels,
+  })  : _viewModelsByNodeId = {} {
     for (final componentViewModel in _componentViewModels) {
       _viewModelsByNodeId[componentViewModel.nodeId] = componentViewModel;
     }

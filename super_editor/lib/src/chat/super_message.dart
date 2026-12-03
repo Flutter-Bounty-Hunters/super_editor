@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/super_message_android_overlays.dart';
 import 'package:super_editor/src/chat/super_message_android_touch_interactor.dart';
 import 'package:super_editor/src/chat/super_message_ios_overlays.dart';

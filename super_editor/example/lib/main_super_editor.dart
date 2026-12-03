@@ -1,8 +1,6 @@
 import 'package:example/demos/example_editor/_example_document.dart';
-import 'package:example/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:logging/logging.dart';
+import 'package:example/l10n/localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// A demo of a [SuperEditor] experience.
@@ -29,20 +27,15 @@ void main() {
   });
 
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: Scaffold(
         body: _Demo(),
       ),
-      supportedLocales: const [
+      supportedLocales: [
         Locale('en', ''),
         Locale('es', ''),
       ],
-      localizationsDelegates: const [
-        ...AppLocalizations.localizationsDelegates,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
     ),
   );
@@ -99,7 +92,7 @@ class _DemoState extends State<_Demo> {
           width: 24,
           height: double.infinity,
           color: const Color(0xFF2F2F2F),
-          child: Column(),
+          child: const Column(),
         ),
       ],
     );
@@ -176,7 +169,7 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
                 for (final history in widget.editor.history)
                   ListTile(
                     title: Text("${history.changes.length} changes"),
-                    titleTextStyle: TextStyle(
+                    titleTextStyle: const TextStyle(
                       fontSize: 16,
                     ),
                     subtitle: Text(
