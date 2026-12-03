@@ -742,6 +742,7 @@ const defaultSuperMessageDocumentOverlayBuilders = <SuperMessageDocumentLayerBui
 
 /// Styles that apply to a given [SuperMessage], including a document stylesheet,
 /// and selection styles, for both light and dark modes.
+@immutable
 class SuperMessageStyles {
   SuperMessageStyles({
     required Stylesheet stylesheet,

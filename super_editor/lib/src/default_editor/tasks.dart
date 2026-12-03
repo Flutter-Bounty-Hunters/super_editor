@@ -300,6 +300,7 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -310,6 +311,7 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
           isComplete == other.isComplete;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ textViewModelHashCode ^ indent.hashCode ^ isComplete.hashCode;
 }
 
@@ -681,6 +683,7 @@ class InsertNewlineInTaskAtCaretCommand extends BaseInsertNewlineAtCaretCommand 
   }
 }
 
+@immutable
 class ChangeTaskCompletionRequest implements EditRequest {
   ChangeTaskCompletionRequest({required this.nodeId, required this.isComplete});
 
@@ -728,6 +731,7 @@ class ChangeTaskCompletionCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertParagraphToTaskRequest implements EditRequest {
   const ConvertParagraphToTaskRequest({
     required this.nodeId,
@@ -783,6 +787,7 @@ class ConvertParagraphToTaskCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertTaskToParagraphRequest implements EditRequest {
   const ConvertTaskToParagraphRequest({
     required this.nodeId,

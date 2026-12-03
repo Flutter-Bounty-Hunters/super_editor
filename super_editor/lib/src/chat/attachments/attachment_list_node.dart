@@ -475,6 +475,7 @@ const attachmentListBlockAttribution = NamedAttribution("attachment-list-block")
 /// A selection within an [AttachmentListNode] - this selection might represent a
 /// caret positioned between attachments, or an expanded selection that includes one
 /// or more attachments.
+@immutable
 class AttachmentListNodeSelection extends NodeSelection {
   AttachmentListNodeSelection.collapsed(
     AttachmentListNodePosition position,
@@ -523,6 +524,7 @@ class AttachmentListNodeSelection extends NodeSelection {
 /// end of a row is the same as the position at the start of the next row. But a caret needs to be
 /// able to sit at either location in the layout. The [affinity] points to one of these two locations
 /// for the same [gapIndex].
+@immutable
 class AttachmentListNodePosition implements NodePosition {
   /// The position that sits at the beginning of an [AttachmentListNode].
   static const start = AttachmentListNodePosition(0, TextAffinity.downstream);

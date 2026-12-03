@@ -151,6 +151,7 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -169,6 +170,7 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
           showComposingRegionUnderline == other.showComposingRegionUnderline;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^

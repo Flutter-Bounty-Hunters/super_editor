@@ -947,6 +947,7 @@ void scrollPageDown(SuperEditorContext context) {
 /// A collection of policies that dictate how a [SuperEditor]'s focus, selection, and
 /// IME should interact, such as opening the software keyboard whenever [SuperEditor]'s
 /// selection changes ([openKeyboardOnSelectionChange]).
+@immutable
 class SuperEditorImePolicies {
   const SuperEditorImePolicies({
     this.openKeyboardOnGainPrimaryFocus = true,
@@ -1022,6 +1023,7 @@ class SuperEditorImePolicies {
 }
 
 /// Input Method Engine (IME) configuration for document text input.
+@immutable
 class SuperEditorImeConfiguration {
   const SuperEditorImeConfiguration({
     this.enableAutocorrect = true,

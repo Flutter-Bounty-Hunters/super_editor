@@ -150,6 +150,7 @@ class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
 /// Each error refers to the node with the error, the text range in the node that
 /// constitutes the error, the type of error, the text with the error, and (possibly)
 /// suggested corrections for that error.
+@immutable
 class TextError {
   const TextError.spelling({
     required this.nodeId,

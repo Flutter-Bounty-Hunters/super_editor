@@ -318,6 +318,7 @@ mixin DocumentComponent<T extends StatefulWidget> on State<T> {
 /// This geometry is used instead of a `Rect` because it's up to the editor
 /// to choose a width for a caret. However, [toRect] is provided as a quick
 /// way to create a caret `Rect` from a [CaretGeometry].
+@immutable
 class CaretGeometry {
   const CaretGeometry({
     required this.x,
@@ -533,6 +534,7 @@ mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentCompon
 /// There is no default value for character-by-character movement because that
 /// is the default movement that occurs when **no** movement modifiers are at
 /// play.
+@immutable
 class MovementModifier {
   /// Move text selection word-by-word.
   ///

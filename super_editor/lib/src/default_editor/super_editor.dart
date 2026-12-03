@@ -1314,6 +1314,7 @@ abstract class SuperEditorPlugin {
 
 /// A collection of policies that dictate how a [SuperEditor]'s selection will change
 /// based on other behaviors, such as focus changes.
+@immutable
 class SuperEditorSelectionPolicies {
   const SuperEditorSelectionPolicies({
     this.placeCaretAtEndOfDocumentOnGainFocus = true,

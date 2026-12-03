@@ -264,6 +264,7 @@ class _RebuildOptimizedSuperTextWithSelectionState extends State<_RebuildOptimiz
 
 /// A user's selection, including a highlight style, caret style, and the logical
 /// [TextSelection].
+@immutable
 class UserSelection {
   const UserSelection({
     required this.selection,

@@ -1,8 +1,10 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/src/core/document.dart";
 
 /// [NodePosition] that either sits at the upstream edge, or the downstream edge of
 /// the given content, like sitting before or after an image.
+@immutable
 class UpstreamDownstreamNodePosition implements NodePosition {
   const UpstreamDownstreamNodePosition.upstream() : affinity = TextAffinity.upstream;
   const UpstreamDownstreamNodePosition.downstream() : affinity = TextAffinity.downstream;
@@ -28,6 +30,7 @@ class UpstreamDownstreamNodePosition implements NodePosition {
 
 /// A [NodeSelection] for a [DocumentNode] that only supports an upstream and downstream
 /// position, like a caret sitting before or after an image.
+@immutable
 class UpstreamDownstreamNodeSelection implements NodeSelection {
   const UpstreamDownstreamNodeSelection.all()
       : base = const UpstreamDownstreamNodePosition.upstream(),

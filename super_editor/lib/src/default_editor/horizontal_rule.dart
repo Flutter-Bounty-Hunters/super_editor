@@ -132,6 +132,7 @@ class HorizontalRuleComponentViewModel extends SingleColumnLayoutComponentViewMo
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -145,6 +146,7 @@ class HorizontalRuleComponentViewModel extends SingleColumnLayoutComponentViewMo
           caretColor == other.caretColor;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^

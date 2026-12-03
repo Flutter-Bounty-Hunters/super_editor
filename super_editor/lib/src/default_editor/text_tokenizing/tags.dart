@@ -2,6 +2,7 @@ import "dart:math";
 
 import "package:attributed_text/attributed_text.dart";
 import "package:characters/characters.dart";
+import "package:flutter/foundation.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/text.dart";
@@ -150,6 +151,7 @@ class TagFinder {
 /// An [IndexedTag], along with a text position about which the tag was found.
 ///
 /// This data structure is useful for inspecting active typing into a token.
+@immutable
 class TagAroundPosition {
   const TagAroundPosition({
     required this.indexedTag,
@@ -343,6 +345,7 @@ class TagRule {
 /// that the attribution is currently out of sync with the tag text bounds. It's the client's
 /// responsibility to monitor the attribution bounds and keep them in sync with the content.
 /// The [IndexedTag] data structure is a tool that makes such management easier.
+@immutable
 class IndexedTag {
   const IndexedTag(this.tag, this.nodeId, this.startOffset);
 
@@ -406,6 +409,7 @@ class IndexedTag {
 }
 
 /// A text tag, e.g., "@dash", "#flutter".
+@immutable
 class Tag {
   factory Tag.fromRaw(String tag) => Tag(tag[0], tag.substring(1));
 

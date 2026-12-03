@@ -250,6 +250,7 @@ class ComposerPreferences with ChangeNotifier {
 /// needs to jump past a piece of content that doesn't allow partial selection, such as a
 /// user tag. In the case of pushing the caret, we know which direction to jump over that
 /// content.
+@immutable
 class PushCaretRequest extends ChangeSelectionRequest {
   PushCaretRequest(
     DocumentPosition newPosition,
@@ -303,6 +304,7 @@ class ClearSelectionRequest implements EditRequest {
 }
 
 /// [EditRequest] that changes the [DocumentSelection] to the given [newSelection].
+@immutable
 class ChangeSelectionRequest implements EditRequest {
   const ChangeSelectionRequest(
     this.newSelection,
@@ -445,6 +447,7 @@ class ComposingRegionChangeEvent extends EditEvent {
 /// The [reason] represents what cause the selection to change.
 /// For example, [SelectionReason.userInteraction] represents
 /// a selection change caused by the user interacting with the editor.
+@immutable
 class DocumentSelectionChange {
   DocumentSelectionChange({
     this.selection,
@@ -509,6 +512,7 @@ enum SelectionChangeType {
   clearSelection,
 }
 
+@immutable
 class ChangeComposingRegionRequest implements EditRequest {
   ChangeComposingRegionRequest(this.composingRegion);
 
@@ -553,6 +557,7 @@ class ClearComposingRegionRequest implements EditRequest {
   const ClearComposingRegionRequest();
 }
 
+@immutable
 class ChangeInteractionModeRequest implements EditRequest {
   const ChangeInteractionModeRequest({
     required this.isInteractionModeDesired,

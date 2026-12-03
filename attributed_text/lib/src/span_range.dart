@@ -1,7 +1,10 @@
+import "package:meta/meta.dart";
+
 /// A range of characters in a string of text, based on Flutter's `TextRange`.
 ///
 /// This was copied from Flutter so that attributed_text could be distributed
 /// as a Dart package, instead of a Flutter package.
+@immutable
 class SpanRange {
   /// Creates a span range.
   ///

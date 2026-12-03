@@ -140,6 +140,7 @@ abstract class NodeDocumentChange extends DocumentChange {
 }
 
 /// A new [DocumentNode] was inserted in the [Document].
+@immutable
 class NodeInsertedEvent extends NodeDocumentChange {
   const NodeInsertedEvent(this.nodeId, this.insertionIndex);
 
@@ -167,6 +168,7 @@ class NodeInsertedEvent extends NodeDocumentChange {
 }
 
 /// A [DocumentNode] was moved to a new index.
+@immutable
 class NodeMovedEvent extends NodeDocumentChange {
   const NodeMovedEvent({
     required this.nodeId,
@@ -199,6 +201,7 @@ class NodeMovedEvent extends NodeDocumentChange {
 }
 
 /// A [DocumentNode] was removed from the [Document].
+@immutable
 class NodeRemovedEvent extends NodeDocumentChange {
   const NodeRemovedEvent(this.nodeId, this.removedNode);
 
@@ -226,6 +229,7 @@ class NodeRemovedEvent extends NodeDocumentChange {
 /// A node change might signify a content change, such as text changing in a paragraph, or
 /// it might signify a node changing its type of content, such as converting a paragraph
 /// to an image.
+@immutable
 class NodeChangeEvent extends NodeDocumentChange {
   const NodeChangeEvent(this.nodeId);
 
@@ -255,6 +259,7 @@ class NodeChangeEvent extends NodeDocumentChange {
 /// The type of the [nodePosition] depends upon the type of [DocumentNode]
 /// that this position points to. For example, a [ParagraphNode]
 /// uses a [TextPosition] to represent a [nodePosition].
+@immutable
 class DocumentPosition {
   /// Creates a document position from its node ID and node-specific
   /// representation of the position.

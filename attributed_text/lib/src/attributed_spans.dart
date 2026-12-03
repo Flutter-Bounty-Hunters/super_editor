@@ -1,6 +1,7 @@
 import "dart:math";
 
 import "package:collection/collection.dart";
+import "package:meta/meta.dart";
 
 import "attribution.dart";
 import "logging.dart";
@@ -1111,6 +1112,7 @@ class AttributedSpans {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AttributedSpans &&
@@ -1118,6 +1120,7 @@ class AttributedSpans {
           const DeepCollectionEquality.unordered().equals(_markers, other._markers);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => _markers.hashCode;
 
   @override
@@ -1134,6 +1137,7 @@ class AttributedSpans {
 ///
 /// The given [AttributionType] must implement equality for
 /// span management to work correctly.
+@immutable
 class SpanMarker implements Comparable<SpanMarker> {
   /// Constructs a [SpanMarker] with the given [attribution], [offset] within
   /// some discrete content, and [markerType] of [start] or [end].
@@ -1208,6 +1212,7 @@ enum SpanMarkerType {
 }
 
 /// An [Attribution] span from [start] to [end], inclusive.
+@immutable
 class AttributionSpan {
   const AttributionSpan({
     required this.attribution,
@@ -1269,6 +1274,7 @@ class AttributionSpan {
 ///
 /// An [AttributedSpans] can be collapsed to a single list
 /// of [MultiAttributionSpan]s with [AttributedSpans.collapseSpans].
+@immutable
 class MultiAttributionSpan {
   const MultiAttributionSpan({
     required this.attributions,
@@ -1330,6 +1336,7 @@ class IncompatibleOverlappingAttributionsException implements Exception {
 /// A conflict between the [newAttribution] and [existingAttribution] between [conflictStart] and [conflictEnd] (inclusive).
 ///
 /// This means [newAttribution] and [existingAttribution] have the same id, but they can't be merged.
+@immutable
 class _AttributionConflict {
   _AttributionConflict({
     required this.newAttribution,

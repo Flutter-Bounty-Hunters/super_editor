@@ -1478,6 +1478,7 @@ class _ToolbarImageButtonState extends State<ToolbarImageButton> {
 }
 
 /// An option displayed on the "Search" button popover.
+@immutable
 class _ActionMenu {
   _ActionMenu({
     required this.icon,

@@ -293,6 +293,7 @@ class DocsMenuButton extends StatelessWidget {
 /// an app's "File" menu.
 ///
 /// Two [DocsAppMenuItem]s are considered to be equal if they have the same [id].
+@immutable
 class DocsAppMenuItem {
   const DocsAppMenuItem({
     required this.id,

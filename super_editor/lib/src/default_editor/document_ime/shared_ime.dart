@@ -210,6 +210,7 @@ class SuperIme with ChangeNotifier {
 /// This class is just a composite ID, which is registered with [SuperIme] to
 /// claim ownership over the IME. See [role] and [instance] for their individual
 /// meaning.
+@immutable
 class SuperImeInputId {
   SuperImeInputId({
     required this.role,

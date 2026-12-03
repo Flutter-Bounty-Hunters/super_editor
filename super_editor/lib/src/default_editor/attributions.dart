@@ -1,6 +1,7 @@
 import "dart:ui";
 
 import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
 
 /// Header 1 style block attribution.
 const header1Attribution = NamedAttribution("header1");
@@ -79,6 +80,7 @@ class ScriptAttribution implements Attribution {
 /// Every [ColorAttribution] is considered equivalent so
 /// that [AttributedText] prevents multiple [ColorAttribution]s
 /// from overlapping.
+@immutable
 class ColorAttribution implements Attribution {
   const ColorAttribution(this.color);
 
@@ -111,6 +113,7 @@ class ColorAttribution implements Attribution {
 /// Every [BackgroundColorAttribution] is considered equivalent so
 /// that [AttributedText] prevents multiple [BackgroundColorAttribution]s
 /// from overlapping.
+@immutable
 class BackgroundColorAttribution implements Attribution {
   const BackgroundColorAttribution(this.color);
 
@@ -172,6 +175,7 @@ class BackgroundColorAttribution implements Attribution {
 ///
 /// [CustomUnderlineAttribution] is provided for situations where the underline doesn't
 /// mean anything more than an underline.
+@immutable
 class CustomUnderlineAttribution implements Attribution {
   static const standard = "standard";
 
@@ -208,6 +212,7 @@ class CustomUnderlineAttribution implements Attribution {
 
 /// Attribution to be used within [AttributedText] to apply a given [opacity]
 /// to a span of text.
+@immutable
 class OpacityAttribution implements Attribution {
   const OpacityAttribution(this.opacity);
 
@@ -241,6 +246,7 @@ class OpacityAttribution implements Attribution {
 /// Every [FontSizeAttribution] is considered equivalent so
 /// that [AttributedText] prevents multiple [FontSizeAttribution]s
 /// from overlapping.
+@immutable
 class FontSizeAttribution implements Attribution {
   const FontSizeAttribution(this.fontSize);
 
@@ -274,6 +280,7 @@ class FontSizeAttribution implements Attribution {
 /// Every [FontFamilyAttribution] is considered equivalent so
 /// that [AttributedText] prevents multiple [FontFamilyAttribution]s
 /// from overlapping.
+@immutable
 class FontFamilyAttribution implements Attribution {
   const FontFamilyAttribution(this.fontFamily);
 
@@ -317,6 +324,7 @@ class FontFamilyAttribution implements Attribution {
 /// a different class or value can be used to implement links
 /// within [AttributedText]. This class doesn't have a special
 /// relationship with [AttributedText].
+@immutable
 class LinkAttribution implements Attribution {
   /// Creates a [LinkAttribution] from a structured [URI] (instead of plain text).
   ///

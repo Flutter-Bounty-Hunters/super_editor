@@ -25,6 +25,7 @@ class SuperEditorDebugVisuals extends InheritedWidget {
   }
 }
 
+@immutable
 class SuperEditorDebugVisualsConfig {
   const SuperEditorDebugVisualsConfig({
     this.showFocus = false,

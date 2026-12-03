@@ -1,3 +1,5 @@
+import "package:meta/meta.dart";
+
 /// An attribution that can be associated with a span within
 /// an [AttributedSpan].
 ///
@@ -27,6 +29,7 @@ abstract class Attribution {
 ///
 /// Any two [NamedAttribution]s with the same [id]/[name] are
 /// considered equivalent and merge-able.
+@immutable
 class NamedAttribution implements Attribution {
   const NamedAttribution(this.id);
 

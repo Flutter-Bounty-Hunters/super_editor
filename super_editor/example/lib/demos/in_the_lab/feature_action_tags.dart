@@ -281,6 +281,7 @@ class _ActionTagsListPopoverState extends State<_ActionTagsListPopover> {
   }
 }
 
+@immutable
 class ConvertSelectedTextNodeRequest implements EditRequest {
   ConvertSelectedTextNodeRequest(this.newType);
 

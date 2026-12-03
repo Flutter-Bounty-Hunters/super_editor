@@ -212,6 +212,7 @@ class SingleColumnLayoutComposingRegionStyler extends SingleColumnLayoutStylePha
 /// The [SelectionType] is a generic subtype of [NodeSelection], e.g., a
 /// [TextNodeSelection] that describes which characters of text are
 /// selected within the text node.
+@immutable
 class _DocumentNodeSelection<SelectionType extends NodeSelection> {
   _DocumentNodeSelection({
     required this.nodeId,

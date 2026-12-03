@@ -456,6 +456,7 @@ Offset _getOffsetAtPosition(WidgetTester tester, TextPosition textPosition) {
 }
 
 /// A placeholder that is identified by a name.
+@immutable
 class _NamedPlaceHolder {
   const _NamedPlaceHolder(this.name);
 

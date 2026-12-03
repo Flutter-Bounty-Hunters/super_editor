@@ -175,6 +175,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -187,6 +188,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
           selectionColor == other.selectionColor;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^
@@ -277,6 +279,7 @@ class ImageComponent extends StatelessWidget {
 }
 
 /// The expected size of a piece of content, such as an image that's loading.
+@immutable
 class ExpectedSize {
   const ExpectedSize(this.width, this.height);
 
@@ -376,6 +379,7 @@ class BitmapImageComponentViewModel extends SingleColumnLayoutComponentViewModel
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -388,6 +392,7 @@ class BitmapImageComponentViewModel extends SingleColumnLayoutComponentViewModel
           imageData.isSameAs(other.imageData);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^

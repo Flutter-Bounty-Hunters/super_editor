@@ -317,6 +317,7 @@ class SquiggleUnderlinePainter extends CustomPainter {
   }
 }
 
+@immutable
 class LineSegment {
   const LineSegment(this.start, this.end);
 

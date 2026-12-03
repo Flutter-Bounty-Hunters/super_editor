@@ -191,6 +191,7 @@ abstract interface class InlineEmbedFormat {
   bool insert(Editor editor, DocumentComposer composer, Map<String, dynamic> embed);
 }
 
+@immutable
 class InlineEmbed {
   const InlineEmbed(this.text, this.data);
 

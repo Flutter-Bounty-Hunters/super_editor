@@ -144,6 +144,7 @@ class ClearSelectedStylesCommand extends EditCommand {
   }
 }
 
+@immutable
 class ClearTextAttributionsRequest implements EditRequest {
   const ClearTextAttributionsRequest(this.documentRange);
 
@@ -256,6 +257,7 @@ class ClearTextAttributionsCommand extends EditCommand {
   }
 }
 
+@immutable
 class ToggleInlineFormatRequest implements EditRequest {
   const ToggleInlineFormatRequest(this.inlineFormat);
 
@@ -297,6 +299,7 @@ class ToggleInlineFormatCommand extends EditCommand {
   }
 }
 
+@immutable
 class ToggleTextBlockFormatRequest implements EditRequest {
   const ToggleTextBlockFormatRequest(this.blockFormat);
 
@@ -458,6 +461,7 @@ class ToggleTextBlockFormatCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertTextBlockToFormatRequest implements EditRequest {
   const ConvertTextBlockToFormatRequest(this.blockFormat);
 

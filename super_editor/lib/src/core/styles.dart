@@ -1,4 +1,5 @@
 import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/text/custom_underlines.dart";
@@ -239,6 +240,7 @@ class _IndexBlockMatcher implements _BlockMatcher {
 /// Padding that accepts null padding values for desired sides, so that this
 /// [CascadingPadding] can combine with other [CascadingPadding]s to produce
 /// an overall padding configuration.
+@immutable
 class CascadingPadding {
   /// Padding where all four sides have the given [padding].
   const CascadingPadding.all(double padding)
@@ -299,6 +301,7 @@ class CascadingPadding {
 }
 
 /// Styles applied to the user's selection, e.g., selected text.
+@immutable
 class SelectionStyles {
   const SelectionStyles({
     required this.selectionColor,

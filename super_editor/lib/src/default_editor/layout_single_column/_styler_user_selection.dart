@@ -286,6 +286,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
 /// The [SelectionType] is a generic subtype of [NodeSelection], e.g., a
 /// [TextNodeSelection] that describes which characters of text are
 /// selected within the text node.
+@immutable
 class DocumentNodeSelection<SelectionType extends NodeSelection> {
   DocumentNodeSelection({
     required this.nodeId,

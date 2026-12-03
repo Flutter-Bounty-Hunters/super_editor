@@ -1,6 +1,7 @@
 import "package:attributed_text/attributed_text.dart";
 import "package:attributed_text/src/logging.dart";
 import "package:logging/logging.dart";
+import "package:meta/meta.dart";
 import "package:test/test.dart";
 
 import "test_tools.dart";
@@ -985,6 +986,7 @@ void main() {
   });
 }
 
+@immutable
 class _LinkAttribution implements Attribution {
   _LinkAttribution({
     required this.url,

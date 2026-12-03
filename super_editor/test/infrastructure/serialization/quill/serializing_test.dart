@@ -1,4 +1,5 @@
 import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor/super_editor_test.dart";
@@ -569,6 +570,7 @@ class _UserTagInlineEmbedSerializer implements InlineEmbedDeltaSerializer {
   bool serializeInlinePlaceholder(Object placeholder, Map<String, dynamic> attributes, Delta deltas) => false;
 }
 
+@immutable
 class _UserTagAttribution implements Attribution {
   const _UserTagAttribution(this.userId);
 

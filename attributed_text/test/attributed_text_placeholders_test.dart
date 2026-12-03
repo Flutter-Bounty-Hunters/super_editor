@@ -1,4 +1,5 @@
 import "package:attributed_text/attributed_text.dart";
+import "package:meta/meta.dart";
 import "package:test/test.dart";
 
 void main() {
@@ -795,6 +796,7 @@ void main() {
 
 const _bold = NamedAttribution("bold");
 
+@immutable
 class _FakePlaceholder {
   const _FakePlaceholder(this.name);
 

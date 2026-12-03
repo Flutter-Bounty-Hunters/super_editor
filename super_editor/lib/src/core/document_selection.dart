@@ -1,5 +1,6 @@
 import "dart:ui";
 
+import "package:flutter/foundation.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/text.dart";
 
@@ -18,6 +19,7 @@ import "package:super_editor/src/default_editor/text.dart";
 /// to locate nodes between [base] and [extent], and to identify
 /// partial content that is selected within the [base] and [extent]
 /// nodes within the document.
+@immutable
 class DocumentSelection extends DocumentRange {
   /// Creates a collapsed selection at the given [position] within the document.
   ///
@@ -256,6 +258,7 @@ class DocumentSelection extends DocumentRange {
 ///
 /// Determining normalization requires a [Document] because a [Document] is the
 /// source of truth for [DocumentNode] content order.
+@immutable
 class DocumentRange {
   /// Creates a document range between [start] and [end].
   const DocumentRange({

@@ -109,6 +109,7 @@ class SpellingErrorSuggestions with ChangeNotifier implements Editable {
   }
 }
 
+@immutable
 class SpellingError {
   const SpellingError({
     required this.word,

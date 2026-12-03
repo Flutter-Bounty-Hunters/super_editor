@@ -796,6 +796,7 @@ class _DragLinePainter extends CustomPainter {
   }
 }
 
+@immutable
 class _Line {
   _Line(this.from, this.to);
 

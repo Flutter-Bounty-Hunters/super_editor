@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
@@ -45,6 +46,7 @@ class SingleColumnLayoutCustomComponentStyler extends SingleColumnLayoutStylePha
   }
 }
 
+@immutable
 class SingleColumnLayoutComponentStyles {
   static const _metadataKey = "singleColumnLayout";
   static const _widthKey = "width";

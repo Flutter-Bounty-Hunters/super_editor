@@ -231,6 +231,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MarkdownTableViewModel &&
@@ -249,6 +250,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
           const DeepCollectionEquality().equals(cells, other.cells);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       nodeId.hashCode ^
       createdAt.hashCode ^
@@ -303,6 +305,7 @@ class MarkdownTableCellViewModel extends SingleColumnLayoutComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MarkdownTableCellViewModel &&
@@ -315,6 +318,7 @@ class MarkdownTableCellViewModel extends SingleColumnLayoutComponentViewModel {
           const DeepCollectionEquality().equals(metadata, other.metadata);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^ //
       text.hashCode ^

@@ -336,6 +336,7 @@ MutableDocument get _documentWithThreeLineList => MutableDocument(
       ],
     );
 
+@immutable
 class _FakeAttachment {
   const _FakeAttachment(this.id);
 

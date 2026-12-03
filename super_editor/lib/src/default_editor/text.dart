@@ -461,6 +461,7 @@ class TextNodeSelection extends TextSelection implements NodeSelection {
 }
 
 /// A logical position within a [TextNode].
+@immutable
 class TextNodePosition extends TextPosition implements NodePosition {
   TextNodePosition.fromTextPosition(TextPosition position)
       : super(offset: position.offset, affinity: position.affinity);
@@ -1998,6 +1999,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
 }
 
 /// A [NodeChangeEvent] for the addition or removal of a set of attributions.
+@immutable
 class AttributionChangeEvent extends NodeChangeEvent {
   AttributionChangeEvent({
     required String nodeId,
@@ -2259,6 +2261,7 @@ class InsertTextCommand extends EditCommand {
   }
 }
 
+@immutable
 class TextInsertionEvent extends NodeChangeEvent {
   TextInsertionEvent({
     required String nodeId,
@@ -2288,6 +2291,7 @@ class TextInsertionEvent extends NodeChangeEvent {
   int get hashCode => super.hashCode ^ offset.hashCode ^ text.hashCode;
 }
 
+@immutable
 class TextDeletedEvent extends NodeChangeEvent {
   const TextDeletedEvent(
     String nodeId, {

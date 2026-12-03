@@ -213,6 +213,7 @@ Widget defaultPopoverListItemBuilder(BuildContext context, TextItem item, bool i
 /// An option that is displayed as text by a [TextItemSelector].
 ///
 /// Two [TextItem]s are considered to be equal if they have the same [id].
+@immutable
 class TextItem {
   const TextItem({
     required this.id,

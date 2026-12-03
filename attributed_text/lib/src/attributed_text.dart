@@ -737,6 +737,7 @@ class AttributedText {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is AttributedText &&
@@ -747,6 +748,7 @@ class AttributedText {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => _text.hashCode ^ spans.hashCode ^ placeholders.hashCode;
 
   @override

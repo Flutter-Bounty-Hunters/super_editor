@@ -166,6 +166,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
 /// An option that is displayed as text by a [SuperEditorDemoTextItemSelector].
 ///
 /// Two [SuperEditorDemoTextItem]s are considered to be equal if they have the same [id].
+@immutable
 class SuperEditorDemoTextItem {
   const SuperEditorDemoTextItem({
     required this.id,
@@ -336,6 +337,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
 /// An option that is displayed as an icon by a [SuperEditorDemoIconItemSelector].
 ///
 /// Two [SuperEditorDemoIconItem]s are considered to be equal if they have the same [id].
+@immutable
 class SuperEditorDemoIconItem {
   const SuperEditorDemoIconItem({
     required this.id,

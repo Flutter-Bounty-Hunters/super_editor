@@ -481,6 +481,7 @@ abstract class SingleColumnLayoutComponentViewModel {
   SingleColumnLayoutComponentViewModel copy();
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is SingleColumnLayoutComponentViewModel &&
@@ -492,5 +493,6 @@ abstract class SingleColumnLayoutComponentViewModel {
           opacity == other.opacity;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => nodeId.hashCode ^ createdAt.hashCode ^ maxWidth.hashCode ^ padding.hashCode ^ opacity.hashCode;
 }

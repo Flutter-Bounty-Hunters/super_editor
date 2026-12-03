@@ -288,6 +288,7 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -299,6 +300,7 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
           textScaler == other.textScaler;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^ textViewModelHashCode ^ blockType.hashCode ^ indent.hashCode ^ textScaler.hashCode;
 }
@@ -480,6 +482,7 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -491,6 +494,7 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
           hintText == hintText;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ textViewModelHashCode ^ blockType.hashCode ^ indent.hashCode ^ hintText.hashCode;
 }
 
@@ -568,6 +572,7 @@ class _ParagraphComponentState extends State<ParagraphComponent>
   }
 }
 
+@immutable
 class ChangeParagraphAlignmentRequest implements EditRequest {
   ChangeParagraphAlignmentRequest({
     required this.nodeId,
@@ -643,6 +648,7 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
   }
 }
 
+@immutable
 class ChangeParagraphBlockTypeRequest implements EditRequest {
   ChangeParagraphBlockTypeRequest({
     required this.nodeId,

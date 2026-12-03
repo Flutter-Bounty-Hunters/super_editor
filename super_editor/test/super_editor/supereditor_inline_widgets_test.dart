@@ -73,6 +73,7 @@ Widget? _boxPlaceHolderBuilder(BuildContext context, TextStyle textStyle, Object
 }
 
 /// A placeholder that is identified by a name.
+@immutable
 class _NamedPlaceHolder {
   const _NamedPlaceHolder(this.name);
 

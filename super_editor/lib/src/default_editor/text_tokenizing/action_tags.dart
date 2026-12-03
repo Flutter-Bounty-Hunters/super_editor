@@ -197,6 +197,7 @@ class SubmitComposingActionTagCommand extends EditCommand {
 /// the text, which will also remove any related UI, such as a suggested user popover.
 ///
 /// This request doesn't change the user's selection.
+@immutable
 class CancelComposingActionTagRequest implements EditRequest {
   const CancelComposingActionTagRequest(this.tagRule);
 

@@ -700,6 +700,7 @@ class _ButtonViewModel extends SingleColumnLayoutComponentViewModel with Selecti
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -710,6 +711,7 @@ class _ButtonViewModel extends SingleColumnLayoutComponentViewModel with Selecti
           selectionColor == other.selectionColor;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ nodeId.hashCode ^ selection.hashCode ^ selectionColor.hashCode;
 }
 

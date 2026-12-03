@@ -68,6 +68,7 @@ class FloatingShadowSheet extends SlottedMultiChildRenderObjectWidget<ShadowShee
   }
 }
 
+@immutable
 class FloatingShadowSheetStyle {
   const FloatingShadowSheetStyle({
     this.background = Colors.grey,
@@ -101,6 +102,7 @@ class FloatingShadowSheetStyle {
 /// the bottom sheet is clipped, a shadow with any y-offset will look buggy. Therefore,
 /// we can't allow for a typical `BoxShadow` or other shadow configuration. We can only
 /// support a color and a blur amount.
+@immutable
 class FloatingEditorShadow {
   const FloatingEditorShadow({
     this.color = const Color(0x33000000),
@@ -476,6 +478,7 @@ class _FloatingEditorSheetState extends State<FloatingEditorSheet> {
   }
 }
 
+@immutable
 class EditorSheetStyle {
   const EditorSheetStyle({
     this.background = Colors.white,

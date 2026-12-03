@@ -1370,6 +1370,7 @@ class _InheritedKeyboardScaffoldSafeArea extends InheritedWidget {
 
 /// Insets applied by a [KeyboardPanelScaffold] to an ancestor [KeyboardScaffoldSafeArea]
 /// to deal with the presence or absence of the software keyboard.
+@immutable
 class KeyboardSafeAreaGeometry {
   const KeyboardSafeAreaGeometry({
     this.bottomInsets = 0,

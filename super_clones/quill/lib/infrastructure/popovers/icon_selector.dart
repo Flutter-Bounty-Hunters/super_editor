@@ -137,6 +137,7 @@ class _IconSelectorState extends State<IconSelector> {
 /// An option that is displayed as an icon by a [IconSelector].
 ///
 /// Two [IconItem]s are considered to be equal if they have the same [id].
+@immutable
 class IconItem {
   const IconItem({
     required this.id,

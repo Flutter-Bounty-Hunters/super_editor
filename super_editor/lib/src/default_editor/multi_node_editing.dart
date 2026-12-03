@@ -1,6 +1,7 @@
 import "dart:math";
 
 import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
@@ -689,6 +690,7 @@ class ReplaceNodeCommand extends EditCommand {
   }
 }
 
+@immutable
 class ReplaceNodeWithEmptyParagraphWithCaretRequest implements EditRequest {
   const ReplaceNodeWithEmptyParagraphWithCaretRequest({
     required this.nodeId,

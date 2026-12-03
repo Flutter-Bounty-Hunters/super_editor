@@ -1,5 +1,6 @@
 import "package:attributed_text/attributed_text.dart";
 import "package:collection/collection.dart";
+import "package:meta/meta.dart";
 import "package:test/test.dart";
 
 void main() {
@@ -900,6 +901,7 @@ void main() {
   });
 }
 
+@immutable
 class _AttributionVisit {
   _AttributionVisit(
     this.index,

@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:super_editor/super_editor.dart";
@@ -722,6 +723,7 @@ class _BannerBlockFormat extends FilterByNameBlockDeltaFormat {
   }
 }
 
+@immutable
 class _BannerAttribution implements Attribution {
   const _BannerAttribution(this.color);
 
@@ -801,6 +803,7 @@ class _UserTagEmbedParser implements InlineEmbedFormat {
   }
 }
 
+@immutable
 class _UserTagAttribution implements Attribution {
   const _UserTagAttribution(this.userId);
 

@@ -145,6 +145,7 @@ final userTagRule = TagRule(trigger: "@", excludedCharacters: {" ", "."});
 ///
 /// For this request to have an effect, the user's selection must sit somewhere within
 /// the composing user tag.
+@immutable
 class FillInComposingStableTagRequest implements EditRequest {
   const FillInComposingStableTagRequest(
     this.tag,
@@ -272,6 +273,7 @@ class FillInComposingUserTagCommand extends EditCommand {
 /// the text, which will also remove any related UI, such as a suggested-value popover.
 ///
 /// This request doesn't change the user's selection.
+@immutable
 class CancelComposingStableTagRequest implements EditRequest {
   const CancelComposingStableTagRequest(this.tagRule);
 
@@ -1104,6 +1106,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
   }
 }
 
+@immutable
 class ComposingStableTag {
   const ComposingStableTag(this.contentBounds, this.trigger, this.token);
 
@@ -1537,6 +1540,7 @@ const stableTagCancelledAttribution = NamedAttribution("stable-tag-cancelled");
 
 /// An attribution for a committed tag, i.e., a stable tag that's done being composed and
 /// shouldn't be partially selectable or editable.
+@immutable
 class CommittedStableTagAttribution implements Attribution {
   const CommittedStableTagAttribution(this.tagValue);
 

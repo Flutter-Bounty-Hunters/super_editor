@@ -953,6 +953,7 @@ abstract class EditEvent {
 /// An [EditEvent] that altered a [Document].
 ///
 /// The specific [Document] change is available in [change].
+@immutable
 class DocumentEdit extends EditEvent {
   DocumentEdit(this.change);
 
@@ -1432,6 +1433,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MutableDocument &&
@@ -1439,5 +1441,6 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
           const DeepCollectionEquality().equals(_nodes, other._nodes);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => _nodes.hashCode;
 }

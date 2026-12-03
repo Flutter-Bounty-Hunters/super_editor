@@ -1913,6 +1913,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   }
 }
 
+@immutable
 class FloatingEditorPageGeometry {
   static const zero = FloatingEditorPageGeometry(
     keyboardHeight: 0,

@@ -306,6 +306,7 @@ abstract class ListItemComponentViewModel extends SingleColumnLayoutComponentVie
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -315,6 +316,7 @@ abstract class ListItemComponentViewModel extends SingleColumnLayoutComponentVie
           indent == other.indent;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ textViewModelHashCode ^ indent.hashCode;
 }
 
@@ -382,6 +384,7 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -390,6 +393,7 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
           dotStyle == other.dotStyle;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ dotStyle.hashCode;
 }
 
@@ -456,6 +460,7 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -465,9 +470,11 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
           numeralStyle == other.numeralStyle;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ ordinalValue.hashCode ^ numeralStyle.hashCode;
 }
 
+@immutable
 class ListItemDotStyle {
   const ListItemDotStyle({
     this.color,

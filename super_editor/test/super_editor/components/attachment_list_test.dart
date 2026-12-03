@@ -672,6 +672,7 @@ MutableDocument get _twoSplitLists => MutableDocument(
       ],
     );
 
+@immutable
 class _FakeAttachment {
   const _FakeAttachment(this.id);
 
