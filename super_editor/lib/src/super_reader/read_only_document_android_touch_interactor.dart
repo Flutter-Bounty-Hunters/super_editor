@@ -327,7 +327,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
     }
 
     // Determines the offset of the editor in the viewport coordinate
-    final editorBox = widget.documentKey.currentContext!.findRenderObject() as RenderSliver;
+    final editorBox = widget.documentKey.currentContext!.findRenderObject()! as RenderSliver;
     final editorInViewportOffset = viewportBox.localToGlobal(Offset.zero) - editorBox.localToGlobal(Offset.zero);
 
     // Determines the offset of the handle in the viewport coordinate
@@ -429,7 +429,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
   RenderBox get viewportBox => context.findViewportBox();
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   Offset _getDocumentOffsetFromGlobalOffset(Offset globalOffset) {
     return _docLayout.getDocumentOffsetFromAncestorOffset(globalOffset);
@@ -1238,7 +1238,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
       _isDraggingHandle = true;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
 
     widget.onHandleDragStart?.call(HandleType.collapsed, details.globalPosition);
@@ -1260,7 +1260,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
       _isDraggingHandle = true;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 

@@ -193,7 +193,7 @@ class PasteStructuredContentEditorCommand extends EditCommand {
     Document pastedNodes,
     TextNode currentNodeWithSelection,
   ) {
-    final textNode = document.getNode(_pastePosition) as TextNode;
+    final textNode = document.getNode(_pastePosition)! as TextNode;
     final pasteTextOffset = (_pastePosition.nodePosition as TextPosition).offset;
     final nodesToInsert = List.from(_content);
 
@@ -203,7 +203,7 @@ class PasteStructuredContentEditorCommand extends EditCommand {
       // The caret sits somewhere in the middle of an existing text node. Split the
       // node at the caret so we can paste structured content in between.
       final (_, downstreamSplitNodeId) = _splitPasteParagraph(executor, currentNodeWithSelection.id, pasteTextOffset);
-      downstreamSplitNode = document.getNodeById(downstreamSplitNodeId) as TextNode;
+      downstreamSplitNode = document.getNodeById(downstreamSplitNodeId)! as TextNode;
     }
 
     // (Possibly) merge or delete the upstream split node.

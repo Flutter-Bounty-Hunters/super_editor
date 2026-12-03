@@ -71,7 +71,7 @@ void main() {
 
         expect(changeLogCount, 5);
         expect(changeEventCount, 10); // 2 events per character insertion
-        expect((editorPieces.document.getNodeAt(0) as ParagraphNode).text.toPlainText(), "Hello");
+        expect((editorPieces.document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Hello");
       });
 
       test("executes multiple expanding commands", () {
@@ -121,7 +121,7 @@ void main() {
         // Each value is "(a.b)" where "a" is the generation, and "b" is the batch ID
         // within the generation. The output should look like a depth first tree
         // traversal.
-        final paragraph = document.getNodeAt(0) as ParagraphNode;
+        final paragraph = document.getNodeAt(0)! as ParagraphNode;
         expect(
           paragraph.text.toPlainText(),
           """(0.0)
@@ -542,7 +542,7 @@ void main() {
           ]);
 
         // Ensure the character was inserted, and the caret moved forward.
-        expect((editorPieces.document.getNodeAt(0) as TextNode).text.toPlainText(), "H");
+        expect((editorPieces.document.getNodeAt(0)! as TextNode).text.toPlainText(), "H");
         expect(editorPieces.composer.selection, isNotNull);
         expect(
           editorPieces.composer.selection,
@@ -788,7 +788,7 @@ class _ExpandingCommand extends EditCommand {
   @override
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.find<MutableDocument>(Editor.documentKey);
-    final paragraph = document.getNodeAt(0) as ParagraphNode;
+    final paragraph = document.getNodeAt(0)! as ParagraphNode;
 
     executor.executeCommand(
       InsertTextCommand(

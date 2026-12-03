@@ -118,7 +118,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
 
   @override
   UpstreamDownstreamNodePosition getBeginningPositionNearX(double x) {
-    final width = (context.findRenderObject() as RenderBox).size.width;
+    final width = (context.findRenderObject()! as RenderBox).size.width;
 
     return x < width / 2
         ? const UpstreamDownstreamNodePosition.upstream()
@@ -179,7 +179,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
 
   @override
   UpstreamDownstreamNodePosition getEndPositionNearX(double x) {
-    final width = (context.findRenderObject() as RenderBox).size.width;
+    final width = (context.findRenderObject()! as RenderBox).size.width;
 
     return x < width / 2
         ? const UpstreamDownstreamNodePosition.upstream()
@@ -192,7 +192,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
       throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
 
     if (nodePosition.affinity == TextAffinity.upstream) {
       // Technically, we could return any offset in the left half of the component.
@@ -213,7 +213,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
       throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
 
     if (nodePosition.affinity == TextAffinity.upstream) {
       return CaretGeometry(x: 0, top: 0, bottom: myBox.size.height);
@@ -244,7 +244,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
       throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
 
     return Rect.fromLTWH(0, 0, myBox.size.width, myBox.size.height);
   }
@@ -264,13 +264,13 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
     }
 
     // The whole component is selected.
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     return Offset.zero & myBox.size;
   }
 
   @override
   UpstreamDownstreamNodePosition getPositionAtOffset(Offset localOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
 
     if (localOffset.dx <= myBox.size.width / 2) {
       return const UpstreamDownstreamNodePosition.upstream();

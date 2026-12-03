@@ -1772,7 +1772,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
         parentUsesSize: true,
       );
 
-      (_keyboardPanel!.parentData as BoxParentData).offset = Offset(0, size.height - _keyboardPanel!.size.height);
+      (_keyboardPanel!.parentData! as BoxParentData).offset = Offset(0, size.height - _keyboardPanel!.size.height);
     }
 
     _runningLayout = false;
@@ -1867,10 +1867,10 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     if (child == _bottomSheet) {
-      final offset = (_bottomSheet!.parentData as BoxParentData).offset;
+      final offset = (_bottomSheet!.parentData! as BoxParentData).offset;
       transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
     } else if (child == _keyboardPanel) {
-      final offset = (_keyboardPanel!.parentData as BoxParentData).offset;
+      final offset = (_keyboardPanel!.parentData! as BoxParentData).offset;
       transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
     }
   }

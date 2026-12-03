@@ -36,7 +36,7 @@ DocumentSelection? getWordSelection({
 
   // Create a new TextNodePosition to ensure that we're searching with downstream affinity, for consistent results.
   final searchPosition = TextNodePosition(offset: nodePosition.offset);
-  final TextSelection wordTextSelection = (component as TextComposable).getWordSelectionAt(searchPosition);
+  final TextSelection wordTextSelection = (component! as TextComposable).getWordSelectionAt(searchPosition);
   final wordNodeSelection = TextNodeSelection.fromTextSelection(wordTextSelection);
 
   _log.log("getWordSelection", " - word selection: $wordNodeSelection");
@@ -101,7 +101,7 @@ DocumentSelection? getParagraphSelection({
     return null;
   }
 
-  final paragraphNodeSelection = (component as TextComposable).getContiguousTextSelectionAt(nodePosition);
+  final paragraphNodeSelection = (component! as TextComposable).getContiguousTextSelectionAt(nodePosition);
 
   return DocumentSelection(
     base: DocumentPosition(

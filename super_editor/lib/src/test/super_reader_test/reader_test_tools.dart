@@ -261,7 +261,7 @@ class TestDocumentConfigurator {
           initialSelection: _selection,
         ),
       ),
-      getDocumentLayout: () => layoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => layoutKey.currentState! as DocumentLayout,
       scroller: DocumentScroller(),
     );
     final testContext = TestDocumentContext._(

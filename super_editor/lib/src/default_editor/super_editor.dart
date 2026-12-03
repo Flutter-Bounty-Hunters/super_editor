@@ -482,7 +482,7 @@ class SuperEditorState extends State<SuperEditor> {
 
     _isImeConnected = widget.isImeConnected ?? ValueNotifier(false);
 
-    _documentLayoutEditable = DocumentLayoutEditable(() => _docLayoutKey.currentState as DocumentLayout);
+    _documentLayoutEditable = DocumentLayoutEditable(() => _docLayoutKey.currentState! as DocumentLayout);
     widget.editor.context.put(
       Editor.layoutKey,
       _documentLayoutEditable,
@@ -528,7 +528,7 @@ class SuperEditorState extends State<SuperEditor> {
         Editor.layoutKey,
         _documentLayoutEditable,
       );
-      _documentLayoutEditable = DocumentLayoutEditable(() => _docLayoutKey.currentState as DocumentLayout);
+      _documentLayoutEditable = DocumentLayoutEditable(() => _docLayoutKey.currentState! as DocumentLayout);
       widget.editor.context.put(
         Editor.layoutKey,
         _documentLayoutEditable,
@@ -610,13 +610,13 @@ class SuperEditorState extends State<SuperEditor> {
       editor: widget.editor,
       document: widget.editor.document,
       composer: _composer,
-      getDocumentLayout: () => _docLayoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => _docLayoutKey.currentState! as DocumentLayout,
       scroller: _scroller!,
       commonOps: CommonEditorOperations(
         editor: widget.editor,
         document: widget.editor.document,
         composer: _composer,
-        documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+        documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
       ),
     );
 
@@ -899,7 +899,7 @@ class SuperEditorState extends State<SuperEditor> {
             child: EditorFloatingCursor(
               editor: widget.editor,
               document: widget.editor.document,
-              getDocumentLayout: () => _docLayoutKey.currentState as DocumentLayout,
+              getDocumentLayout: () => _docLayoutKey.currentState! as DocumentLayout,
               selection: widget.editor.composer.selectionNotifier,
               scrollChangeSignal: _scrollChangeSignal,
               child: child,
@@ -910,7 +910,7 @@ class SuperEditorState extends State<SuperEditor> {
         return SuperEditorAndroidControlsOverlayManager(
           tapRegionGroupId: widget.tapRegionGroupId,
           document: editContext.document,
-          getDocumentLayout: () => _docLayoutKey.currentState as DocumentLayout,
+          getDocumentLayout: () => _docLayoutKey.currentState! as DocumentLayout,
           selection: _composer.selectionNotifier,
           setSelection: (newSelection) {
             if (newSelection == null) {

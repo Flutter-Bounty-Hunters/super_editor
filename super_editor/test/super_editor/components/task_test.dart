@@ -64,7 +64,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -96,7 +96,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -131,7 +131,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -163,7 +163,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -195,7 +195,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.

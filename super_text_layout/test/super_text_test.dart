@@ -163,7 +163,7 @@ void main() {
       final state = superTextKey.currentState;
       expect(state, isA<ProseTextBlock>());
 
-      final textBlock = state as ProseTextBlock;
+      final textBlock = state! as ProseTextBlock;
       expect(textBlock.textLayout, isA<TextLayout>());
     });
 
@@ -277,7 +277,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -301,7 +301,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final secondLineEstimatedMiddle = (textBox.size.height / 6) * 3;
           expect(
@@ -325,7 +325,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final thirdLineEstimatedMiddle = (textBox.size.height / 6) * 5;
           expect(
@@ -351,7 +351,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -376,7 +376,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -401,7 +401,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           expect(
             textLayout.getPositionNearestToOffset(const Offset(0, -50)),
@@ -423,7 +423,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           expect(
             textLayout.getPositionNearestToOffset(Offset(0, textBox.size.height + 50)),

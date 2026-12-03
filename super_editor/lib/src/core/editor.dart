@@ -805,7 +805,7 @@ class EditContext {
           "Tried to find an editor resource of type '$T' for ID '$id', but the resource with that ID is of type '${_resources[id].runtimeType}");
     }
 
-    return _resources[id] as T;
+    return _resources[id]! as T;
   }
 
   /// Finds an object of type [T] within this [EditContext], which is identified by the given [id], or
@@ -822,7 +822,7 @@ class EditContext {
           "Tried to find an editor resource of type '$T' for ID '$id', but the resource with that ID is of type '${_resources[id].runtimeType}");
     }
 
-    return _resources[id] as T;
+    return _resources[id]! as T;
   }
 
   /// Makes the given [editable] available as a resource under the given [id].

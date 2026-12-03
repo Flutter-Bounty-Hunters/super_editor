@@ -154,7 +154,7 @@ class SubmitComposingActionTagCommand extends EditCommand {
       return;
     }
 
-    final textNode = document.getNodeById(extent.nodeId) as TextNode;
+    final textNode = document.getNodeById(extent.nodeId)! as TextNode;
 
     final tagAroundPosition = _findTagUpstream(
       // TODO: deal with these tag rules in requests and commands, should the user really pass them?
@@ -245,7 +245,7 @@ class CancelComposingActionTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = _findTagUpstream(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -321,7 +321,7 @@ class ActionTagComposingReaction extends EditReaction {
     TextNode? textNode;
 
     if (extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       tagAroundPosition = _findTagUpstream(
         tagRule: _tagRule,
         nodeId: textNode.id,

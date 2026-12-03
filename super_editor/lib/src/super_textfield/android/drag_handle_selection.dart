@@ -67,7 +67,7 @@ class AndroidDocumentDragHandleSelectionStrategy {
     final globalOffsetInMiddleOfLine = _getGlobalOffsetOfMiddleOfLine(initialSelection.base);
     final touchHandleOffsetFromLineOfText = globalOffsetInMiddleOfLine - details.globalPosition;
 
-    final textBox = (_textContentKey.currentContext!.findRenderObject() as RenderBox);
+    final textBox = (_textContentKey.currentContext!.findRenderObject()! as RenderBox);
     final textOffset = textBox.globalToLocal(details.globalPosition + touchHandleOffsetFromLineOfText);
 
     _dragHandleType = handleType;
@@ -177,7 +177,7 @@ class AndroidDocumentDragHandleSelectionStrategy {
     final extentOffsetInText = textLayout.getOffsetAtPosition(position);
     final extentLineHeight = textLayout.getCharacterBox(position)?.toRect().height ?? textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (_textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
+        (_textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
 
     return extentGlobalOffset + Offset(0, extentLineHeight / 2);
   }

@@ -298,7 +298,7 @@ class SuperTextFieldInspector {
         .descendant(of: desktopTextField, matching: find.byType(SuperTextFieldScrollview))
         .evaluate()
         .single
-        .renderObject as RenderBox;
+        .renderObject! as RenderBox;
 
     final caretDisplayElement = find
         .descendant(of: desktopTextField, matching: find.byType(TextLayoutCaret))
@@ -316,7 +316,7 @@ class SuperTextFieldInspector {
         .descendant(of: mobileFieldFinder, matching: find.byType(TextScrollView))
         .evaluate()
         .single
-        .renderObject as RenderBox;
+        .renderObject! as RenderBox;
 
     final caretDisplayElement = find
         .descendant(of: mobileFieldFinder, matching: find.byType(TextLayoutCaret))

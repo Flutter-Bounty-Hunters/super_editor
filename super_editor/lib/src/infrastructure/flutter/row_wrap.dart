@@ -163,7 +163,7 @@ class RenderRowWrap extends RenderBox
 
     final int rowIndex = findRowIndexForChildAt(childIndex);
     final RenderBox child = _orderedChildren[childIndex];
-    final parentData = child.parentData as RowWrapParentData;
+    final parentData = child.parentData! as RowWrapParentData;
 
     final double left = parentData.offset.dx - (_spacing / 2);
 
@@ -179,7 +179,7 @@ class RenderRowWrap extends RenderBox
 
     final int rowIndex = findRowIndexForChildAt(childIndex);
     final RenderBox child = _orderedChildren[childIndex];
-    final parentData = child.parentData as RowWrapParentData;
+    final parentData = child.parentData! as RowWrapParentData;
 
     final double right = parentData.offset.dx + child.size.width + (_spacing / 2);
 
@@ -349,7 +349,7 @@ class RenderRowWrap extends RenderBox
 
     RenderBox? child = firstChild;
     while (child != null) {
-      final childParentData = child.parentData as RowWrapParentData;
+      final childParentData = child.parentData! as RowWrapParentData;
 
       child.layout(const BoxConstraints(), parentUsesSize: true);
 
@@ -408,8 +408,8 @@ class RenderRowWrap extends RenderBox
     final RenderBox firstChild = _orderedChildren[startChildIndex];
     final RenderBox lastChild = _orderedChildren[endChildIndex];
 
-    final firstParentData = firstChild.parentData as RowWrapParentData;
-    final lastParentData = lastChild.parentData as RowWrapParentData;
+    final firstParentData = firstChild.parentData! as RowWrapParentData;
+    final lastParentData = lastChild.parentData! as RowWrapParentData;
 
     final double left = firstParentData.offset.dx - (_spacing / 2);
     final double right = lastParentData.offset.dx + lastChild.size.width + (_spacing / 2);

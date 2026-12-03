@@ -41,7 +41,7 @@ class _MobileEditingIOSDemoState extends State<MobileEditingIOSDemo> with Single
       editor: _docEditor,
       document: _doc,
       composer: _composer,
-      documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+      documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
     );
     _editorFocusNode = FocusNode();
 

@@ -167,7 +167,7 @@ class SuperEditorAddEmptyParagraphTapHandler extends ContentTapDelegate {
     final document = editContext.document;
 
     final tappedComponent = documentLayout.getComponentByNodeId(nodeId)!;
-    final componentBox = tappedComponent.context.findRenderObject() as RenderBox;
+    final componentBox = tappedComponent.context.findRenderObject()! as RenderBox;
     final localPosition = componentBox.globalToLocal(globalOffset);
     final node = document.getNodeById(nodeId);
 

@@ -307,7 +307,7 @@ extension OperationParser on Operation {
         ]);
 
       case DeltaOperationType.retain:
-        final count = data as int;
+        final count = data! as int;
         final newPosition = _findPositionDownstream(document, composer, count);
         editor.execute([
           ChangeSelectionRequest(
@@ -318,7 +318,7 @@ extension OperationParser on Operation {
         ]);
 
       case DeltaOperationType.delete:
-        final count = data as int;
+        final count = data! as int;
         final newPosition = _findPositionDownstream(document, composer, count);
         editor.execute([
           DeleteContentRequest(
@@ -371,7 +371,7 @@ extension OperationParser on Operation {
     // The process of inserting text also requires that we handle newline characters.
     // Each newline needs to add a new paragraph. Newlines can appear at the beginning,
     // the end, and in the middle of a single text insertion.
-    var text = data as String;
+    var text = data! as String;
     var currentNodeId = composer.selection!.extent.nodeId;
     var currentTextPosition = composer.selection!.extent.nodePosition as TextNodePosition;
 

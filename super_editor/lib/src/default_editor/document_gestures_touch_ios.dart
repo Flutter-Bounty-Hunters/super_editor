@@ -576,7 +576,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   }
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   /// Converts the given [interactorOffset] from the [DocumentInteractor]'s coordinate
   /// space to the [DocumentLayout]'s coordinate space.
@@ -844,7 +844,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       return docPosition;
     }
 
-    final text = (widget.document.getNodeById(docPosition.nodeId) as TextNode).text;
+    final text = (widget.document.getNodeById(docPosition.nodeId)! as TextNode).text;
     final tapOffset = (docPosition.nodePosition as TextNodePosition).offset;
     if (tapOffset == text.length) {
       return docPosition;
@@ -1981,7 +1981,7 @@ class _EditorFloatingCursorState extends State<EditorFloatingCursor> {
           distance.dx.abs() <= FloatingCursorPolicies.maximumDistanceToBeNearText;
     } else {
       final nearestComponent = _docLayout.getComponentByNodeId(nearestDocumentPosition.nodeId)!;
-      _floatingCursorHeight = (nearestComponent.context.findRenderObject() as RenderBox).size.height;
+      _floatingCursorHeight = (nearestComponent.context.findRenderObject()! as RenderBox).size.height;
       _controlsContext!.floatingCursorController.isNearText.value = false;
     }
 

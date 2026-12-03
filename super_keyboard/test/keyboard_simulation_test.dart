@@ -146,8 +146,8 @@ Future<void> _pumpScaffold(
 }
 
 double _calculateKeyboardHeight(GlobalKey screenKey, GlobalKey contentKey) {
-  final screenBox = screenKey.currentContext!.findRenderObject() as RenderBox;
-  final contentBox = contentKey.currentContext!.findRenderObject() as RenderBox;
+  final screenBox = screenKey.currentContext!.findRenderObject()! as RenderBox;
+  final contentBox = contentKey.currentContext!.findRenderObject()! as RenderBox;
 
   return screenBox.size.height - contentBox.size.height;
 }

@@ -13,7 +13,7 @@ void main() {
           final lineCount = textLayout.getLineCount();
           final lineRects = <Rect>[];
           final lineColors = <Color>[];
-          var textPosition = const TextPosition(offset: 0);
+          TextPosition? textPosition = const TextPosition(offset: 0);
 
           while (textPosition != null) {
             // Select the line

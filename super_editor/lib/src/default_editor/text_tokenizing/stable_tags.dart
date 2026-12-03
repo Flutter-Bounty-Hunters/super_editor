@@ -199,7 +199,7 @@ class FillInComposingUserTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (base.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.base.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.base.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -209,7 +209,7 @@ class FillInComposingUserTagCommand extends EditCommand {
       );
     }
     if (composingToken == null && extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -314,7 +314,7 @@ class CancelComposingStableTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (base.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.base.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.base.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -324,7 +324,7 @@ class CancelComposingStableTagCommand extends EditCommand {
       );
     }
     if (composingToken == null && extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -564,7 +564,7 @@ class TagUserReaction extends EditReaction {
     final removeTagRequests = <EditRequest>{};
     final deleteTagRequests = <EditRequest>{};
     for (final nodeId in nodesToInspect) {
-      final textNode = document.getNodeById(nodeId) as TextNode;
+      final textNode = document.getNodeById(nodeId)! as TextNode;
 
       // If a composing tag no longer contains a trigger ("@"), remove the attribution.
       final allComposingTags = textNode.text.getAttributionSpansInRange(
@@ -830,7 +830,7 @@ class TagUserReaction extends EditReaction {
     final selection = composer.selection;
     for (final textNodeId in composingTagNodeCandidates) {
       editorStableTagsLog.fine("Checking node $textNodeId for composing tags to commit");
-      final textNode = document.getNodeById(textNodeId) as TextNode;
+      final textNode = document.getNodeById(textNodeId)! as TextNode;
       final allTags = TagFinder.findAllTagsInTextNode(textNode, _tagRule);
       final composingTags =
           allTags.where((tag) => tag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution).isValid);
@@ -965,7 +965,7 @@ class TagUserReaction extends EditReaction {
   }
 
   Set<IndexedTag> _findAllTagsInNode(Document document, String nodeId, AttributionFilter attributionFilter) {
-    final textNode = document.getNodeById(nodeId) as TextNode;
+    final textNode = document.getNodeById(nodeId)! as TextNode;
     final allTags = textNode.text
         .getAttributionSpansInRange(
           attributionFilter: attributionFilter,
@@ -1297,7 +1297,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
         TextNode? baseNode;
         final basePosition = selectionChangeEvent.newSelection!.base;
         if (basePosition.nodePosition is TextNodePosition) {
-          baseNode = document.getNodeById(basePosition.nodeId) as TextNode;
+          baseNode = document.getNodeById(basePosition.nodeId)! as TextNode;
         }
 
         _pushExpandedSelectionAroundTags(

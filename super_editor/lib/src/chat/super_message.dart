@@ -337,7 +337,7 @@ class _SuperMessageState extends State<SuperMessage> {
 
     _messageContext = DocumentContext(
       editor: widget.editor,
-      getDocumentLayout: () => _documentLayoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => _documentLayoutKey.currentState! as DocumentLayout,
     );
 
     // Dispose previous tap handlers and create new handlers for our new context.

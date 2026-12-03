@@ -547,7 +547,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   /// Converts a screen-level offset to an offset relative to the top-left
   /// corner of the text within this text field.
   Offset _globalOffsetToTextOffset(Offset globalOffset) {
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(globalOffset);
   }
 
@@ -569,8 +569,8 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
       return const TextPosition(offset: -1);
     }
 
-    final globalOffset = (context.findRenderObject() as RenderBox).localToGlobal(localOffset);
-    final textOffset = (widget.textKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+    final globalOffset = (context.findRenderObject()! as RenderBox).localToGlobal(localOffset);
+    final textOffset = (widget.textKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
     return _textLayout.getPositionNearestToOffset(textOffset);
   }
 
@@ -685,8 +685,8 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
     final extentLineHeight =
         _textLayout.getCharacterBox(extentPosition)?.toRect().height ?? _textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (widget.textKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
-    final extentOffsetInViewport = (context.findRenderObject() as RenderBox).globalToLocal(extentGlobalOffset);
+        (widget.textKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
+    final extentOffsetInViewport = (context.findRenderObject()! as RenderBox).globalToLocal(extentGlobalOffset);
 
     return Positioned(
       left: extentOffsetInViewport.dx,

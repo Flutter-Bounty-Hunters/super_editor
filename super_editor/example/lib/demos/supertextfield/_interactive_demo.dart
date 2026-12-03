@@ -49,7 +49,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
     }
 
     final overlay = Overlay.of(context);
-    final overlayBox = overlay.context.findRenderObject() as RenderBox;
+    final overlayBox = overlay.context.findRenderObject()! as RenderBox;
 
     _popupOffset = overlayBox.globalToLocal(details.globalOffset);
 

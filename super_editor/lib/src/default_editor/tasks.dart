@@ -350,7 +350,7 @@ class _TaskComponentState extends State<TaskComponent> with ProxyDocumentCompone
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   /// Computes the [TextStyle] for this task's inner [TextComponent].
   TextStyle _computeStyles(Set<Attribution> attributions) {
@@ -823,7 +823,7 @@ class ConvertTaskToParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final taskNode = node as TaskNode;
+    final taskNode = node! as TaskNode;
     final newMetadata = Map<String, dynamic>.from(paragraphMetadata ?? {});
     newMetadata["blockType"] = paragraphAttribution;
 

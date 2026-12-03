@@ -48,7 +48,7 @@ class SuperReaderInspector {
     final documentLayout = _findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
     assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);
   }
@@ -78,7 +78,7 @@ class SuperReaderInspector {
   /// {@macro super_document_finder}
   static WidgetType findWidgetForComponent<WidgetType>(String nodeId, [Finder? superDocumentFinder]) {
     final documentLayout = _findDocumentLayout(superDocumentFinder);
-    final widget = (documentLayout.getComponentByNodeId(nodeId) as TextComponentState).widget;
+    final widget = (documentLayout.getComponentByNodeId(nodeId)! as TextComponentState).widget;
     if (widget is! WidgetType) {
       throw Exception("Looking for a component's widget. Expected type $WidgetType, but found ${widget.runtimeType}");
     }
@@ -102,7 +102,7 @@ class SuperReaderInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponent as TextComponentState).widget.text;
+      return (component.childDocumentComponent! as TextComponentState).widget.text;
     }
 
     throw Exception("The component for node id $nodeId is not a TextComponent.");

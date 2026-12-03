@@ -29,10 +29,10 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
 
   void _onTapOnText(TapUpDetails details) {
     final globalTapOffset = details.globalPosition;
-    final textBox = _textGlobalKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = _textGlobalKey.currentContext!.findRenderObject()! as RenderBox;
     final textTapOffset = textBox.globalToLocal(globalTapOffset);
 
-    final textLayout = _textGlobalKey.currentState as TextLayout;
+    final textLayout = _textGlobalKey.currentState! as TextLayout;
     final textTapPosition = textLayout.getPositionNearestToOffset(textTapOffset);
     appLog.info("User tapped at text offset ${textTapPosition.offset}");
 

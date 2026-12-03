@@ -61,7 +61,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
       editor: _docEditor,
       document: _doc,
       composer: _composer,
-      documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+      documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
     );
     _editorFocusNode = FocusNode();
     _scrollController = ScrollController()..addListener(_hideOrShowToolbar);
@@ -151,7 +151,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
     // text.
     // TODO: switch this to use a Leader and Follower
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final layout = _docLayoutKey.currentState as DocumentLayout;
+      final layout = _docLayoutKey.currentState! as DocumentLayout;
       final docBoundingBox = layout.getRectForSelection(_composer.selection!.base, _composer.selection!.extent)!;
       final globalOffset = layout.getGlobalOffsetFromDocumentOffset(Offset.zero);
       final overlayBoundingBox = docBoundingBox.shift(globalOffset);
@@ -218,9 +218,9 @@ class _ExampleEditorState extends State<ExampleEditor> {
     // text.
     // TODO: switch to a Leader and Follower for this
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final docBoundingBox = (_docLayoutKey.currentState as DocumentLayout)
+      final docBoundingBox = (_docLayoutKey.currentState! as DocumentLayout)
           .getRectForSelection(_composer.selection!.base, _composer.selection!.extent)!;
-      final docBox = _docLayoutKey.currentContext!.findRenderObject() as RenderBox;
+      final docBox = _docLayoutKey.currentContext!.findRenderObject()! as RenderBox;
       final overlayBoundingBox = Rect.fromPoints(
         docBox.localToGlobal(docBoundingBox.topLeft),
         docBox.localToGlobal(docBoundingBox.bottomRight),

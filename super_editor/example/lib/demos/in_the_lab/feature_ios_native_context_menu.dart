@@ -49,7 +49,7 @@ class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFe
       document: _document,
       editor: _editor,
       composer: _composer,
-      documentLayoutResolver: () => _documentLayoutKey.currentState as DocumentLayout,
+      documentLayoutResolver: () => _documentLayoutKey.currentState! as DocumentLayout,
     );
 
     _toolbarController = SuperEditorIosControlsController(

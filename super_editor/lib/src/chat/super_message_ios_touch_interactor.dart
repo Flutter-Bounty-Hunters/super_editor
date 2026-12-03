@@ -318,7 +318,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   DocumentLayout get _docLayout => widget.getDocumentLayout();
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   /// Converts the given [interactorOffset] from the [DocumentInteractor]'s coordinate
   /// space to the [DocumentLayout]'s coordinate space.
@@ -328,7 +328,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   Offset _globalOffsetToDocumentOffset(Offset globalOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     final docOffset = myBox.globalToLocal(globalOffset);
     return docOffset;
   }
@@ -549,7 +549,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _onPanStart(DragStartDetails details) {
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     final docOffset = myBox.globalToLocal(details.globalPosition);
 
     // Stop waiting for a long-press to start, if a long press isn't already in-progress.

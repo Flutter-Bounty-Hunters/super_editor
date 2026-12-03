@@ -206,7 +206,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
           .globalToLocal(globalOffsetInMiddleOfLine),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
@@ -223,7 +223,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
@@ -246,7 +246,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
           .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
@@ -266,7 +266,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
       _log.fine(" - done updating all local state for beginning drag");
     });
   }
@@ -283,7 +283,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
           .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
@@ -298,7 +298,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _isDraggingCollapsed = false;
       _isDraggingBase = false;
       _isDraggingExtent = true;
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
@@ -327,7 +327,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
           .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
     );
     _log.fine(" - updated auto scrolling for touch offset");
@@ -370,7 +370,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   }
 
   void _updateSelectionForCurrentDragHandleOffset() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject() as RenderBox);
+    final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
     final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText!);
 
     _dragHandleSelectionStrategy!.onHandlePanUpdate(textOffset);
@@ -419,14 +419,14 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   Offset _textPositionToViewportOffset(TextPosition position) {
     final textOffset = _textLayout.getOffsetAtPosition(position);
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textOffsetToViewportOffset(Offset textOffset) {
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textPositionToTextOffset(TextPosition position) {
@@ -439,13 +439,13 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     final extentOffsetInText = textLayout.getOffsetAtPosition(position);
     final extentLineHeight = textLayout.getCharacterBox(position)?.toRect().height ?? textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
 
     return extentGlobalOffset + Offset(0, extentLineHeight / 2);
   }
 
   Offset _getLocalOffsetOfMiddleOfLine(TextPosition position) {
-    return (context.findRenderObject() as RenderBox).globalToLocal(_getGlobalOffsetOfMiddleOfLine(position));
+    return (context.findRenderObject()! as RenderBox).globalToLocal(_getGlobalOffsetOfMiddleOfLine(position));
   }
 
   /// Update the offset for the collapsed handle.
@@ -574,7 +574,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // The selection might end below the visible area in a scrollable
     // text field. In that case, we don't want the toolbar to sit more
     // than [gapBetweenToolbarAndContent] below the text field.
-    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).size.height;
+    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).size.height;
     toolbarTopAnchor = Offset(
       toolbarTopAnchor.dx,
       min(
@@ -584,7 +584,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     );
 
     final textFieldGlobalOffset =
-        (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(Offset.zero);
+        (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
 
     // TODO: figure out why this approach works. Why isn't the text field's
     //       RenderBox offset stale when the keyboard opens or closes? Shouldn't

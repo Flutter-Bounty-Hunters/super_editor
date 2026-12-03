@@ -117,8 +117,8 @@ void main() {
       await tester.pump();
 
       final document = SuperEditorInspector.findDocument()!;
-      final header = document.getNodeById("Editor2_Header") as ParagraphNode;
-      final paragraph = document.getNodeById("Editor2_Para") as ParagraphNode;
+      final header = document.getNodeById("Editor2_Header")! as ParagraphNode;
+      final paragraph = document.getNodeById("Editor2_Para")! as ParagraphNode;
 
       // Change the selection on the second editor.
       await tester.dragSelectDocumentFromPositionByOffset(

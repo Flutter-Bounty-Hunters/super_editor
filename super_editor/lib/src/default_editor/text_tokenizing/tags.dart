@@ -373,14 +373,14 @@ class IndexedTag {
   /// Collects and returns all attributions in this tag's [TextNode], between the
   /// [start] of the tag and the [end] of the tag.
   AttributedSpans computeTagSpans(Document document) =>
-      (document.getNodeById(nodeId) as TextNode).text.copyText(startOffset, endOffset - 1).spans;
+      (document.getNodeById(nodeId)! as TextNode).text.copyText(startOffset, endOffset - 1).spans;
 
   /// Assuming that this tag begins with the given [attribution], this method returns
   /// the [SpanRange] for the given [attribution], beginning at the [start] of this tag.
   ///
   /// This is useful to determine whether a tag attribution fully spans the tag.
   SpanRange computeLeadingSpanForAttribution(Document document, Attribution attribution) {
-    final text = (document.getNodeById(nodeId) as TextNode).text;
+    final text = (document.getNodeById(nodeId)! as TextNode).text;
     if (!text.hasAttributionAt(startOffset, attribution: attribution)) {
       return SpanRange.empty;
     }

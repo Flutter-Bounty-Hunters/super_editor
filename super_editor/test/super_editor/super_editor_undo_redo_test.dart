@@ -199,14 +199,14 @@ void main() {
         await tester.pressKey(LogicalKeyboardKey.keyB);
 
         // Ensure we inserted the text.
-        expect((testContext.document.getNodeAt(1) as TextNode).text.toPlainText(), "ab");
+        expect((testContext.document.getNodeAt(1)! as TextNode).text.toPlainText(), "ab");
 
         // Undo the text insertion.
         // TODO: remove `tester` reference after updating flutter_test_robots
         await tester.pressCmdZ(tester);
 
         // Ensure that the paragraph removed the last entered character.
-        expect((testContext.document.getNodeAt(1) as TextNode).text.toPlainText(), "a");
+        expect((testContext.document.getNodeAt(1)! as TextNode).text.toPlainText(), "a");
       });
     });
 

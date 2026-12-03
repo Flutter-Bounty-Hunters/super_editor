@@ -692,22 +692,22 @@ void main() {
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ListItemNode>());
-        expect((context.document.getNodeAt(1) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(1)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(3), isA<ListItemNode>());
-        expect((context.document.getNodeAt(3) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(3)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(4), isA<ListItemNode>());
-        expect((context.document.getNodeAt(4) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(4)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(5), isA<ListItemNode>());
-        expect((context.document.getNodeAt(5) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(5)! as ListItemNode).type, ListItemType.unordered);
 
         // Ensure the sequence was kept.
         final firstOrderedItem = tester.widget<OrderedListItemComponent>(
@@ -746,7 +746,7 @@ void main() {
         // Ensure the nodes have the correct type.
         for (var i = 0; i < 6; i++) {
           expect(context.document.getNodeAt(i), isA<ListItemNode>());
-          expect((context.document.getNodeAt(i) as ListItemNode).type, ListItemType.ordered);
+          expect((context.document.getNodeAt(i)! as ListItemNode).type, ListItemType.ordered);
         }
 
         // Ensure the sequence was kept.
@@ -774,22 +774,22 @@ void main() {
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ListItemNode>());
-        expect((context.document.getNodeAt(1) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(1)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(3), isA<ListItemNode>());
-        expect((context.document.getNodeAt(3) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(3)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(4), isA<ListItemNode>());
-        expect((context.document.getNodeAt(4) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(4)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(5), isA<ListItemNode>());
-        expect((context.document.getNodeAt(5) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(5)! as ListItemNode).type, ListItemType.ordered);
 
         // Ensure the sequence restarted after the unordered items.
         expect(SuperEditorInspector.findListItemOrdinal(context.document.getNodeAt(0)!.id), 1);
@@ -813,12 +813,12 @@ A paragraph
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ParagraphNode>());
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.ordered);
 
         // Ensure the sequence reset when reaching the second list item.
         final firstOrderedItem = tester.widget<OrderedListItemComponent>(

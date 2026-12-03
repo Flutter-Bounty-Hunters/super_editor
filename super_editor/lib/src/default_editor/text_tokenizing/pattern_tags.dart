@@ -422,7 +422,7 @@ class PatternTagReaction extends EditReaction {
 
     editorPatternTagsLog.info("Checking edited text nodes for back-to-back pattern tags that need to be split apart");
     for (final textEdit in textEdits) {
-      final node = document.getNodeById(textEdit.nodeId) as TextNode;
+      final node = document.getNodeById(textEdit.nodeId)! as TextNode;
       _splitBackToBackTagsInTextNode(requestDispatcher, node);
     }
   }
@@ -545,7 +545,7 @@ class PatternTagReaction extends EditReaction {
     final document = editContext.document;
     final removeTagRequests = <EditRequest>{};
     for (final nodeId in nodesToInspect) {
-      final textNode = document.getNodeById(nodeId) as TextNode;
+      final textNode = document.getNodeById(nodeId)! as TextNode;
       final allTags = textNode.text.getAttributionSpansInRange(
         attributionFilter: (attribution) => attribution is PatternTagAttribution,
         range: SpanRange(0, textNode.text.length - 1),
@@ -610,7 +610,7 @@ class PatternTagReaction extends EditReaction {
   }
 
   Set<IndexedTag> _findAllTagsInNode(Document document, String nodeId) {
-    final textNode = document.getNodeById(nodeId) as TextNode;
+    final textNode = document.getNodeById(nodeId)! as TextNode;
     final allTags = textNode.text
         .getAttributionSpansInRange(
           attributionFilter: (attribution) => attribution is PatternTagAttribution,

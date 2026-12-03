@@ -386,6 +386,6 @@ bool _isCaretPresent(WidgetTester tester) {
 
 bool _isCaretVisible(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
-  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter as CaretPainter;
+  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
   return caretPainter.blinkController!.opacity == 1.0;
 }

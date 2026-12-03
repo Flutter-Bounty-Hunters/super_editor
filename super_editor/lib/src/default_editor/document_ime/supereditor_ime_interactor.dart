@@ -521,7 +521,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
       (size, transform) = sizeAndTransform;
     } else {
-      final renderSliver = context.findRenderObject() as RenderSliver;
+      final renderSliver = context.findRenderObject()! as RenderSliver;
 
       size = renderSliver.size;
       transform = renderSliver.getTransformTo(null);
@@ -617,7 +617,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
       return null;
     }
 
-    final renderSliver = context.findRenderObject() as RenderSliver;
+    final renderSliver = context.findRenderObject()! as RenderSliver;
 
     // The value returned from getRectForPosition is in the document's layout coordinates.
     // As the document layout is scrollable, this rect might be outside of the viewport height.
@@ -653,7 +653,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
       return null;
     }
 
-    final renderBox = selectedComponent.context.findRenderObject() as RenderBox;
+    final renderBox = selectedComponent.context.findRenderObject()! as RenderBox;
     return (renderBox.size, renderBox.getTransformTo(null));
   }
 

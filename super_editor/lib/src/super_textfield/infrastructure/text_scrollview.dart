@@ -185,8 +185,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   Offset get textLayoutOffsetInViewport {
-    final viewportBox = context.findRenderObject() as RenderBox;
-    final textContentBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final viewportBox = context.findRenderObject()! as RenderBox;
+    final textContentBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffsetInViewport = textContentBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
     if (isMultiline) {
@@ -242,8 +242,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
       // Find where the text sits from the edges of the viewport. This calculation implicitly
       // includes any padding around the content, as well as the current scroll offset.
-      final viewportBox = context.findRenderObject() as RenderBox;
-      final textContentBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+      final viewportBox = context.findRenderObject()! as RenderBox;
+      final textContentBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
       final textOffsetInViewport = textContentBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
       // Find the offset of the text position within the viewport.
@@ -294,8 +294,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   Rect getViewportCharacterRectAtPosition(TextPosition position) {
-    final viewportBox = context.findRenderObject() as RenderBox;
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final viewportBox = context.findRenderObject()! as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffsetInViewport = textBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
     final characterBoxInTextLayout =
@@ -319,7 +319,7 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   double getHorizontalOffsetForEndOfCharacterRightOfViewport() {
-    final viewportWidth = (context.findRenderObject() as RenderBox).size.width;
+    final viewportWidth = (context.findRenderObject()! as RenderBox).size.width;
     // Note: we look for an offset that is slightly further down than zero
     // to avoid any issues with the layout system differentiating between lines.
     final textOffsetInViewport = textLayoutOffsetInViewport;

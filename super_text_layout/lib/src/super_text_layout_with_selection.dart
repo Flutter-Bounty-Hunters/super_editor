@@ -94,7 +94,7 @@ class _SuperTextWithSelectionState extends ProseTextState<SuperTextWithSelection
   }
 
   @override
-  ProseTextLayout get textLayout => (_textLayoutKey.currentState as ProseTextBlock).textLayout;
+  ProseTextLayout get textLayout => (_textLayoutKey.currentState! as ProseTextBlock).textLayout;
 
   @override
   Widget build(BuildContext context) {

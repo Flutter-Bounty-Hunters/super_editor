@@ -401,7 +401,7 @@ class _MarkdownTableComponentState extends State<MarkdownTableComponent> {
         //     the pointer events.
         child: SelectableBox(
           selection: widget.viewModel.selection?.nodeSelection is UpstreamDownstreamNodeSelection
-              ? widget.viewModel.selection?.nodeSelection as UpstreamDownstreamNodeSelection
+              ? widget.viewModel.selection!.nodeSelection! as UpstreamDownstreamNodeSelection
               : null,
           selectionColor: widget.viewModel.selectionColor,
           child: BoxComponent(

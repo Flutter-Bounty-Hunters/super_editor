@@ -246,7 +246,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
 
     _controller = widget.textController != null
         ? widget.textController is ImeAttributedTextEditingController
-            ? (widget.textController as ImeAttributedTextEditingController)
+            ? (widget.textController! as ImeAttributedTextEditingController)
             : ImeAttributedTextEditingController(controller: widget.textController, disposeClientController: false)
         : ImeAttributedTextEditingController();
   }
@@ -265,7 +265,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
     if (widget.textController != oldWidget.textController) {
       _controller = widget.textController != null
           ? widget.textController is ImeAttributedTextEditingController
-              ? (widget.textController as ImeAttributedTextEditingController)
+              ? (widget.textController! as ImeAttributedTextEditingController)
               : ImeAttributedTextEditingController(controller: widget.textController, disposeClientController: false)
           : ImeAttributedTextEditingController();
     }
@@ -287,7 +287,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
   AttributedTextEditingController get controller => _controller;
 
   @visibleForTesting
-  ProseTextLayout get textLayout => (_platformFieldKey.currentState as ProseTextBlock).textLayout;
+  ProseTextLayout get textLayout => (_platformFieldKey.currentState! as ProseTextBlock).textLayout;
 
   @visibleForTesting
   @override
@@ -295,11 +295,11 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
     switch (_configuration) {
       case SuperTextFieldPlatformConfiguration.desktop:
         // ignore: invalid_use_of_visible_for_testing_member
-        return (_platformFieldKey.currentState as SuperDesktopTextFieldState).imeClient;
+        return (_platformFieldKey.currentState! as SuperDesktopTextFieldState).imeClient;
       case SuperTextFieldPlatformConfiguration.android:
-        return (_platformFieldKey.currentState as SuperAndroidTextFieldState).imeClient;
+        return (_platformFieldKey.currentState! as SuperAndroidTextFieldState).imeClient;
       case SuperTextFieldPlatformConfiguration.iOS:
-        return (_platformFieldKey.currentState as SuperIOSTextFieldState).imeClient;
+        return (_platformFieldKey.currentState! as SuperIOSTextFieldState).imeClient;
     }
   }
 

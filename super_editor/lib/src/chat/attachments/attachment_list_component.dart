@@ -723,7 +723,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
     return _rowWrap.findBoundingBoxForChildAt(index);
   }
 
-  RenderRowWrap get _rowWrap => _rowWrapKey.currentContext!.findRenderObject() as RenderRowWrap;
+  RenderRowWrap get _rowWrap => _rowWrapKey.currentContext!.findRenderObject()! as RenderRowWrap;
 
   @override
   Widget build(BuildContext context) {

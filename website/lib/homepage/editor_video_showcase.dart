@@ -21,7 +21,6 @@ class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {
       return IFrameElement()
         ..width = "560"
         ..height = "315"
-        // ignore: unsafe_html
         ..src = widget.url
         ..title = "YouTube video player"
         ..style.border = "none";

@@ -199,7 +199,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
         continue;
       }
 
-      final childParentData = child.parentData as BoxParentData;
+      final childParentData = child.parentData! as BoxParentData;
       final isHit = result.addWithPaintOffset(
         offset: childParentData.offset,
         position: position,
@@ -266,7 +266,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
     final banner = childForSlot(ShadowSheetSlot.banner);
     final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!;
 
-    final editorSheetOffset = offset + (editorSheet.parentData as BoxParentData).offset;
+    final editorSheetOffset = offset + (editorSheet.parentData! as BoxParentData).offset;
     final editorSheetBoundary = Path()
       ..addRSuperellipse(
         RSuperellipse.fromLTRBR(
@@ -313,7 +313,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
       final hollowShadowSheet = Path.combine(PathOperation.xor, shadowSheetBoundaryPath, editorSheetBoundary);
       context.canvas.drawPath(hollowShadowSheet, Paint()..color = _style.background);
 
-      final bannerOffset = offset + (banner.parentData as BoxParentData).offset;
+      final bannerOffset = offset + (banner.parentData! as BoxParentData).offset;
 
       // Paint the banner, clipping it to the superellipse path.
       //

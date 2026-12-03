@@ -110,7 +110,7 @@ class SuperEditorInspector {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
     assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);
   }
@@ -122,7 +122,7 @@ class SuperEditorInspector {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
     assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     return componentBox.size;
   }
 
@@ -161,7 +161,7 @@ class SuperEditorInspector {
   /// {@macro supereditor_finder}
   static WidgetType findWidgetForComponent<WidgetType>(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = findDocumentLayout(superEditorFinder);
-    final widget = (documentLayout.getComponentByNodeId(nodeId) as State).widget;
+    final widget = (documentLayout.getComponentByNodeId(nodeId)! as State).widget;
     if (widget is! WidgetType) {
       throw Exception("Looking for a component's widget. Expected type $WidgetType, but found ${widget.runtimeType}");
     }
@@ -197,7 +197,7 @@ class SuperEditorInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponent as TextComponentState).widget.text;
+      return (component.childDocumentComponent! as TextComponentState).widget.text;
     }
 
     throw Exception("The component for node id $nodeId is not a TextComponent.");
@@ -212,7 +212,7 @@ class SuperEditorInspector {
   static TextSpan findRichTextInParagraph(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = findDocumentLayout(superEditorFinder);
 
-    final component = documentLayout.getComponentByNodeId(nodeId) as DocumentComponent;
+    final component = documentLayout.getComponentByNodeId(nodeId)!;
     final superText = find
         .descendant(of: find.byWidget(component.widget), matching: find.byType(SuperText))
         .evaluate()
@@ -314,7 +314,7 @@ class SuperEditorInspector {
 
     final component = documentLayout.getComponentByNodeId(nodeId);
     final textComponent =
-        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component)! as TextComponentState;
     final textLayout = textComponent.textLayout;
     if (textLayout.getLineCount() < 2) {
       throw Exception("Specified node does not contain a line break");

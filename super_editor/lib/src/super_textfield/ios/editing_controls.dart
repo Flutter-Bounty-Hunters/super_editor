@@ -165,7 +165,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
@@ -177,7 +177,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     setState(() {
       _isDraggingBase = false;
       _isDraggingExtent = true;
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
@@ -188,7 +188,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport:
-          (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(details.globalPosition),
+          (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition),
     );
     widget.textScrollController.addListener(_updateSelectionForNewDragHandleLocation);
 
@@ -205,7 +205,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport:
-          (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(details.globalPosition),
+          (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition),
     );
 
     setState(() {
@@ -215,7 +215,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject() as RenderBox);
+    final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
     final textOffset = textBox.globalToLocal(_globalDragOffset!);
     final textLayout = _textLayout;
     if (_isDraggingBase) {
@@ -264,14 +264,14 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   Offset _textPositionToViewportOffset(TextPosition position) {
     final textOffset = _textLayout.getOffsetAtPosition(position);
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textOffsetToViewportOffset(Offset textOffset) {
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textPositionToTextOffset(TextPosition position) {
@@ -353,7 +353,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     // The selection might end below the visible area in a scrollable
     // text field. In that case, we don't want the toolbar to sit more
     // than [gapBetweenToolbarAndContent] below the text field.
-    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).size.height;
+    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).size.height;
     toolbarTopAnchor = Offset(
       toolbarTopAnchor.dx,
       min(
@@ -362,7 +362,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
       ),
     );
 
-    final textFieldRenderBox = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox);
+    final textFieldRenderBox = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox);
 
     final textFieldGlobalOffset = textFieldRenderBox.localToGlobal(Offset.zero);
 

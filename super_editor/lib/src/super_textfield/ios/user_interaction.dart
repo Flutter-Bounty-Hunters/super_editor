@@ -546,7 +546,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   /// Converts a screen-level offset to an offset relative to the top-left
   /// corner of the text within this text field.
   Offset _globalOffsetToTextOffset(Offset globalOffset) {
-    final textBox = widget.selectableTextKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = widget.selectableTextKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(globalOffset);
   }
 
@@ -568,9 +568,9 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       return const TextPosition(offset: -1);
     }
 
-    final globalOffset = (context.findRenderObject() as RenderBox).localToGlobal(localOffset);
+    final globalOffset = (context.findRenderObject()! as RenderBox).localToGlobal(localOffset);
     final textOffset =
-        (widget.selectableTextKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.selectableTextKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
     return _textLayout.getPositionNearestToOffset(textOffset);
   }
 

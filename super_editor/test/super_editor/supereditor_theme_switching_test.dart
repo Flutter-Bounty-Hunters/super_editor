@@ -99,5 +99,5 @@ Future<void> _pumpThemeSwitchingTestApp(
 
 Color _findDesktopCaretColor(WidgetTester tester) {
   final caret = tester.widget<Container>(find.byKey(DocumentKeys.caret));
-  return (caret.decoration as BoxDecoration).color!;
+  return (caret.decoration! as BoxDecoration).color!;
 }

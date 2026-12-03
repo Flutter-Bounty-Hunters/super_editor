@@ -1245,7 +1245,7 @@ class _KeyboardScaffoldSafeAreaState extends State<KeyboardScaffoldSafeArea> {
     // coming up from the bottom of the screen.
     var bottomInsets = keyboardSafeArea.bottomInsets;
     if (_myBoxKey.currentContext != null && _myBoxKey.currentContext!.findRenderObject() != null) {
-      final myBox = _myBoxKey.currentContext!.findRenderObject() as RenderBox;
+      final myBox = _myBoxKey.currentContext!.findRenderObject()! as RenderBox;
 
       late final double myGlobalBottom;
       try {

@@ -1530,7 +1530,7 @@ class _ProxyTextDocumentComponentState extends State<ProxyTextDocumentComponent>
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => widget.textComponentKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   @override
   Widget build(BuildContext context) {
@@ -2737,7 +2737,7 @@ class ConvertTextNodeToParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
 
-    final extentNode = document.getNodeById(nodeId) as TextNode;
+    final extentNode = document.getNodeById(nodeId)! as TextNode;
     late ParagraphNode newParagraphNode;
     if (extentNode is ParagraphNode) {
       newParagraphNode = extentNode.copyWithAddedMetadata({

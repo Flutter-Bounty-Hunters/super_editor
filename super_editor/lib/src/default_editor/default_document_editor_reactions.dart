@@ -402,7 +402,7 @@ class HorizontalRuleConversionReaction extends EditReaction {
     }
 
     final textInsertionEvent = edit.change as TextInsertionEvent;
-    final paragraph = document.getNodeById(textInsertionEvent.nodeId) as TextNode;
+    final paragraph = document.getNodeById(textInsertionEvent.nodeId)! as TextNode;
     final match = _hrPattern.firstMatch(paragraph.text.toPlainText())?.group(0);
     if (match == null) {
       return;
@@ -702,7 +702,7 @@ class LinkifyReaction extends EditReaction {
 
         // The caret sits directly after an inserted space. Get the word before
         // the space from the document, and linkify, if it fits a schema.
-        final textNode = document.getNodeById(linkifyCandidate.nodeId) as TextNode;
+        final textNode = document.getNodeById(linkifyCandidate.nodeId)! as TextNode;
         _extractUpstreamWordAndLinkify(textNode.text, linkifyCandidate.offset);
       } else if ((edit is SubmitParagraphIntention && edit.isStart) ||
           (edit is SplitParagraphIntention && edit.isStart) ||
@@ -846,7 +846,7 @@ class LinkifyReaction extends EditReaction {
     // altered text.
 
     final changedNodeId = insertionOrDeletionEvent.nodeId;
-    final changedNodeText = (document.getNodeById(changedNodeId) as TextNode).text;
+    final changedNodeText = (document.getNodeById(changedNodeId)! as TextNode).text;
 
     AttributionSpan? upstreamLinkAttribution;
     AttributionSpan? downstreamLinkAttribution;
@@ -1122,7 +1122,7 @@ class DashConversionReaction extends EditReaction {
       return;
     }
 
-    final insertionNode = document.getNodeById(dashInsertionEvent.nodeId) as TextNode;
+    final insertionNode = document.getNodeById(dashInsertionEvent.nodeId)! as TextNode;
     final upstreamCharacter = insertionNode.text.toPlainText()[dashInsertionEvent.offset - 1];
     if (upstreamCharacter != "-") {
       return;

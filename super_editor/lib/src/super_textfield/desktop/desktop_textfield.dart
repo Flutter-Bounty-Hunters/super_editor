@@ -207,7 +207,7 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
 
     _controller = widget.textController != null
         ? widget.textController is ImeAttributedTextEditingController
-            ? (widget.textController as ImeAttributedTextEditingController)
+            ? (widget.textController! as ImeAttributedTextEditingController)
             : ImeAttributedTextEditingController(controller: widget.textController, disposeClientController: false)
         : ImeAttributedTextEditingController();
     _controller.addListener(_onSelectionOrContentChange);
@@ -248,7 +248,7 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
       }
       _controller = widget.textController != null
           ? widget.textController is ImeAttributedTextEditingController
-              ? (widget.textController as ImeAttributedTextEditingController)
+              ? (widget.textController! as ImeAttributedTextEditingController)
               : ImeAttributedTextEditingController(controller: widget.textController, disposeClientController: false)
           : ImeAttributedTextEditingController();
 
@@ -301,8 +301,8 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
   /// Calculates and returns the `Offset` from the top-left corner of this text field
   /// to the top-left corner of the [textLayout] within this text field.
   Offset get textLayoutOffsetInField {
-    final fieldBox = context.findRenderObject() as RenderBox;
-    final textLayoutBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+    final fieldBox = context.findRenderObject()! as RenderBox;
+    final textLayoutBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
     return textLayoutBox.localToGlobal(Offset.zero, ancestor: fieldBox);
   }
 
@@ -672,7 +672,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _updateMouseCursor(Offset globalPosition) {
-    final localPosition = (context.findRenderObject() as RenderBox).globalToLocal(globalPosition);
+    final localPosition = (context.findRenderObject()! as RenderBox).globalToLocal(globalPosition);
     final textOffset = _getTextOffset(localPosition);
 
     for (final handler in widget.tapHandlers) {
@@ -1116,7 +1116,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _scrollIfNearHorizontalBoundary() {
-    final editorBox = context.findRenderObject() as RenderBox;
+    final editorBox = context.findRenderObject()! as RenderBox;
 
     if (_dragEndInViewport!.dx < _dragGutterExtent) {
       _startScrollingToStart();
@@ -1131,7 +1131,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _scrollIfNearVerticalBoundary() {
-    final editorBox = context.findRenderObject() as RenderBox;
+    final editorBox = context.findRenderObject()! as RenderBox;
 
     if (_dragEndInViewport!.dy < _dragGutterExtent) {
       _startScrollingToStart();
@@ -1173,7 +1173,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
       return;
     }
 
-    final editorBox = context.findRenderObject() as RenderBox;
+    final editorBox = context.findRenderObject()! as RenderBox;
     final gutterAmount = (editorBox.size.height - _dragEndInViewport!.dy).clamp(0.0, _dragGutterExtent);
     final speedPercent = 1.0 - (gutterAmount / _dragGutterExtent);
     final scrollAmount = ui.lerpDouble(0, _maxDragSpeed, speedPercent)!;
@@ -1203,7 +1203,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
 
   TextPosition? _getPositionAtOffset(Offset textFieldOffset) {
     final textOffset = _getTextOffset(textFieldOffset);
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
 
     return textBox.size.contains(textOffset) ? _textLayout.getPositionAtOffset(textOffset) : null;
   }
@@ -1217,8 +1217,8 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   Offset _getTextOffset(Offset textFieldOffset) {
-    final textFieldBox = context.findRenderObject() as RenderBox;
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final textFieldBox = context.findRenderObject()! as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(textFieldOffset, ancestor: textFieldBox);
   }
 
@@ -1696,7 +1696,7 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
       return null;
     }
 
-    final renderBox = context.findRenderObject() as RenderBox;
+    final renderBox = context.findRenderObject()! as RenderBox;
 
     // Compute the caret rect in the text layout space.
     final position = TextPosition(offset: selection.baseOffset);
@@ -1706,7 +1706,7 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
     final caretRect = caretOffset & Size(1, caretHeight);
 
     // Convert the coordinates from the text layout space to the text field space.
-    final textRenderBox = text.context.findRenderObject() as RenderBox;
+    final textRenderBox = text.context.findRenderObject()! as RenderBox;
     final textOffset = renderBox.globalToLocal(textRenderBox.localToGlobal(Offset.zero));
     final caretOffsetInTextFieldSpace = caretRect.shift(textOffset);
 
@@ -1866,8 +1866,8 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
       return;
     }
 
-    final viewportBox = context.findRenderObject() as RenderBox;
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final viewportBox = context.findRenderObject()! as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     // Note: the textBoxOffset will be negative.
     final textBoxOffset = textBox.globalToLocal(Offset.zero, ancestor: viewportBox);
 
@@ -1914,7 +1914,7 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
     final firstCharY = _textLayout.getCharacterBox(const TextPosition(offset: 0))?.top ?? 0.0;
     final isAtFirstLine = extentOffset.dy == firstCharY;
 
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     final beyondTopExtent = min<double>(
             extentOffset.dy - //
                 widget.scrollController.offset -

@@ -120,7 +120,7 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   var _counter = 0;
 

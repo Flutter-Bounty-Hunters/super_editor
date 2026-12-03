@@ -35,9 +35,9 @@ extension SuperReaderRobot on WidgetTester {
     // desired caret offset.
     final component = documentLayout.getComponentByNodeId(nodeId);
     final textComponent =
-        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component)! as TextComponentState;
     final textLayout = textComponent.textLayout;
-    final textRenderBox = textComponent.context.findRenderObject() as RenderBox;
+    final textRenderBox = textComponent.context.findRenderObject()! as RenderBox;
 
     // Calculate the global tap position based on the TextLayout and desired
     // TextPosition.
@@ -197,7 +197,7 @@ extension SuperReaderRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on downstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);
@@ -212,7 +212,7 @@ extension SuperReaderRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on upstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);

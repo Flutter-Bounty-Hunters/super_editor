@@ -110,7 +110,7 @@ class TextLayoutCaretState extends State<TextLayoutCaret> with TickerProviderSta
       return null;
     }
 
-    final topLeftInGlobalSpace = (context.findRenderObject() as RenderBox).localToGlobal(Offset.zero);
+    final topLeftInGlobalSpace = (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
     return localCaretGeometry!.translate(topLeftInGlobalSpace.dx, topLeftInGlobalSpace.dy);
   }
 

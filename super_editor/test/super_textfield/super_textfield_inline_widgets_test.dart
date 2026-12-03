@@ -373,7 +373,7 @@ void main() {
           .byType(LayoutAwareRichText) //
           .evaluate()
           .first
-          .findRenderObject() as RenderLayoutAwareParagraph;
+          .findRenderObject()! as RenderLayoutAwareParagraph;
       renderParagraph.onMarkNeedsLayout = () {
         wasLayoutInvalidated = true;
       };

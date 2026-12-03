@@ -4,3 +4,6 @@ include: ../analysis_options.yaml
 analyzer:
   exclude:
     - doc/**
+    - build/**
+    - android/**
+    - ios/**

@@ -363,7 +363,7 @@ extension SuperEditorRobot on WidgetTester {
   Future<TestGesture> pressDownOnCollapsedMobileHandle() async {
     final handleElement = find.byKey(DocumentKeys.androidCaretHandle).evaluate().firstOrNull;
     assert(handleElement != null, "Tried to press down on Android collapsed handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);
@@ -373,7 +373,7 @@ extension SuperEditorRobot on WidgetTester {
   Future<void> tapOnCollapsedMobileHandle() async {
     final handleElement = find.byKey(DocumentKeys.androidCaretHandle).evaluate().firstOrNull;
     assert(handleElement != null, "Tried to press down on Android collapsed handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     await tapAt(handleCenter);
@@ -382,7 +382,7 @@ extension SuperEditorRobot on WidgetTester {
   Future<TestGesture> pressDownOnUpstreamMobileHandle() async {
     final handleElement = find.byKey(DocumentKeys.upstreamHandle).evaluate().firstOrNull;
     assert(handleElement != null, "Tried to press down on upstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);
@@ -392,7 +392,7 @@ extension SuperEditorRobot on WidgetTester {
   Future<TestGesture> pressDownOnDownstreamMobileHandle() async {
     final handleElement = find.byKey(DocumentKeys.downstreamHandle).evaluate().firstOrNull;
     assert(handleElement != null, "Tried to press down on upstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);
@@ -453,7 +453,7 @@ extension SuperEditorRobot on WidgetTester {
     Finder? superEditorFinder,
   ]) {
     final component = _findComponentForNode(nodeId, superEditorFinder);
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
 
     final localTapOffset = _findOffsetInComponentForPosition(nodeId, position, superEditorFinder);
     return componentBox.localToGlobal(localTapOffset);
@@ -466,7 +466,7 @@ extension SuperEditorRobot on WidgetTester {
     Finder? superEditorFinder,
   ]) {
     final textComponent = _findComponentForNode(nodeId, superEditorFinder);
-    final textRenderBox = textComponent.context.findRenderObject() as RenderBox;
+    final textRenderBox = textComponent.context.findRenderObject()! as RenderBox;
 
     final localTapOffset = _findLocalOffsetForTextPosition(nodeId, offset, affinity, superEditorFinder);
     return localTapOffset + textRenderBox.localToGlobal(Offset.zero);
@@ -508,7 +508,7 @@ extension SuperEditorRobot on WidgetTester {
       // The component is a block component. Compute the rect manually, because
       // `getRectForPosition` returns always the rect of the whole block.
       // The returned rect will be half of the width of the component.
-      final componentBox = component.context.findRenderObject() as RenderBox;
+      final componentBox = component.context.findRenderObject()! as RenderBox;
       final edge = component.getEdgeForPosition(position.nodePosition);
 
       final positionRect = position.nodePosition == const UpstreamDownstreamNodePosition.upstream()

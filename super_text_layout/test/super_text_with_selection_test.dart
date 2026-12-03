@@ -96,7 +96,7 @@ void main() {
       final state = textKey.currentState;
       expect(state, isA<ProseTextBlock>());
 
-      final textBlock = state as ProseTextBlock;
+      final textBlock = state! as ProseTextBlock;
       expect(textBlock.textLayout, isA<TextLayout>());
     });
   });

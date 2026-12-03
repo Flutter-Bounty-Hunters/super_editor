@@ -532,7 +532,7 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
   static String _encodeLinkMarker(Set<Attribution> attributions, AttributionVisitEvent event) {
     final linkAttributions = attributions.whereType<LinkAttribution?>();
     if (linkAttributions.isNotEmpty) {
-      final linkAttribution = linkAttributions.first as LinkAttribution;
+      final linkAttribution = linkAttributions.first!;
 
       if (event == AttributionVisitEvent.start) {
         return "[";

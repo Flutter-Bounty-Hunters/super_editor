@@ -148,7 +148,7 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
     Document document,
     DocumentPosition caretPosition,
   ) {
-    final editedNode = document.getNodeById(caretPosition.nodeId) as TextNode;
+    final editedNode = document.getNodeById(caretPosition.nodeId)! as TextNode;
     final caretOffset = (caretPosition.nodePosition as TextNodePosition).offset;
     final inlineParser = _UpstreamInlineMarkdownParser(
       _parsers,

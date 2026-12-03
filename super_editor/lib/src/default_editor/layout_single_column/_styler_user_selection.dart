@@ -109,7 +109,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
     if (node is TextNode) {
       final textSelection = nodeSelection == null || nodeSelection.nodeSelection is! TextSelection
           ? null
-          : nodeSelection.nodeSelection as TextSelection;
+          : nodeSelection.nodeSelection! as TextSelection;
       if (nodeSelection != null && nodeSelection.nodeSelection is! TextSelection) {
         editorStyleLog.shout(
             "ERROR: Building a paragraph component but the selection is not a TextSelection. Node: ${node.id}, Selection: ${nodeSelection.nodeSelection}");

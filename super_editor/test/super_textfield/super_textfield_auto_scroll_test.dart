@@ -254,6 +254,6 @@ class _KeyboardToggle {
 
 Offset _findGlobalCaretOffset(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
-  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter as CaretPainter;
+  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
   return tester.getTopLeft(customPaint) + caretPainter.offset!;
 }

@@ -379,7 +379,7 @@ class _SpellingErrorSuggestionOverlayState
       return null;
     }
 
-    final textNode = widget.editor.context.document.getNodeById(selection.end.nodeId) as TextNode;
+    final textNode = widget.editor.context.document.getNodeById(selection.end.nodeId)! as TextNode;
 
     final selectionBaseOffset = (selection.start.nodePosition as TextNodePosition).offset;
     final spellingSuggestionsAtBase = allSuggestions.getSuggestionsAtTextOffset(textNode.id, selectionBaseOffset);

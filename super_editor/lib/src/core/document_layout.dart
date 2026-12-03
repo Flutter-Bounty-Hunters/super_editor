@@ -384,17 +384,17 @@ mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentCompon
   /// The wrapped component, or null if its state isn't available.
   DocumentComponent? get childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent?;
 
-  DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent;
+  DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState! as DocumentComponent;
 
   Offset _getChildOffset(Offset myOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
-    final childBox = childDocumentComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
+    final childBox = childDocumentComponentKey.currentContext!.findRenderObject()! as RenderBox;
     return childBox.globalToLocal(myOffset, ancestor: myBox);
   }
 
   Offset _getOffsetFromChild(Offset childOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
-    final childBox = childDocumentComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
+    final childBox = childDocumentComponentKey.currentContext!.findRenderObject()! as RenderBox;
     return childBox.localToGlobal(childOffset, ancestor: myBox);
   }
 

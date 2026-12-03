@@ -423,7 +423,7 @@ Future<TestDocumentContext> _pumpScaffold(
 /// or [DocumentGestureMode.iOS]
 Offset _computeExpectedMobileCaretOffsetInDocumentLayout(
     WidgetTester tester, GlobalKey docKey, DocumentPosition documentPosition) {
-  final docLayout = docKey.currentState as DocumentLayout;
+  final docLayout = docKey.currentState! as DocumentLayout;
   final extentRect = docLayout.getRectForPosition(documentPosition)!;
   return Offset(extentRect.left, extentRect.top);
 }

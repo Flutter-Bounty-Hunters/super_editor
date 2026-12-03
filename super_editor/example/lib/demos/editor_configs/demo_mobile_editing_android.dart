@@ -37,7 +37,7 @@ class _MobileEditingAndroidDemoState extends State<MobileEditingAndroidDemo> {
       editor: _docEditor,
       document: _doc,
       composer: _composer,
-      documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+      documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
     );
     _editorFocusNode = FocusNode();
     _overlayController = MagnifierAndToolbarController();
@@ -148,7 +148,7 @@ class _MobileEditingAndroidDemoState extends State<MobileEditingAndroidDemo> {
         editor: _docEditor,
         document: _doc,
         composer: _composer,
-        documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+        documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
       ),
     );
   }

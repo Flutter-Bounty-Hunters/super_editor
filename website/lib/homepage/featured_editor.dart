@@ -33,7 +33,7 @@ class _FeaturedEditorState extends State<FeaturedEditor> {
 
   final _textFormatBarOverlayController = OverlayPortalController();
 
-  final SelectionLayerLinks _selectionLayerLinks = SelectionLayerLinks();
+  final _selectionLayerLinks = SelectionLayerLinks();
 
   @override
   void initState() {

@@ -9,5 +9,5 @@ extension RenderBoxAccess on Finder {
   Rect get globalRect => asRenderBox.globalRect;
 
   /// Assumes this [Finder] found a single [RenderBox] and returns that [RenderBox].
-  RenderBox get asRenderBox => evaluate().first.renderObject as RenderBox;
+  RenderBox get asRenderBox => evaluate().first.renderObject! as RenderBox;
 }

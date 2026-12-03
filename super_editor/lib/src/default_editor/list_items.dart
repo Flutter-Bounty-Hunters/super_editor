@@ -993,15 +993,15 @@ class IndentListItemCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final listItem = node as ListItemNode;
+    final listItem = node! as ListItemNode;
     if (listItem.indent >= 6) {
       _log.log("IndentListItemCommand", "WARNING: Editor does not support an indent level beyond 6.");
       return;
     }
 
     document.replaceNodeById(
-      node.id,
-      node.copyListItemWith(
+      listItem.id,
+      listItem.copyListItemWith(
         indent: listItem.indent + 1,
       ),
     );
@@ -1036,11 +1036,11 @@ class UnIndentListItemCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final listItem = node as ListItemNode;
+    final listItem = node! as ListItemNode;
     if (listItem.indent > 0) {
       document.replaceNodeById(
-        node.id,
-        node.copyListItemWith(
+        listItem.id,
+        listItem.copyListItemWith(
           indent: listItem.indent - 1,
         ),
       );
@@ -1148,7 +1148,7 @@ class ConvertListItemToParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final listItem = node as ListItemNode;
+    final listItem = node! as ListItemNode;
     final newMetadata = Map<String, dynamic>.from(paragraphMetadata ?? {});
     if (newMetadata["blockType"] == listItemAttribution) {
       newMetadata["blockType"] = paragraphAttribution;
@@ -1195,7 +1195,7 @@ class ConvertParagraphToListItemCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final paragraphNode = node as ParagraphNode;
+    final paragraphNode = node! as ParagraphNode;
 
     final newListItemNode = ListItemNode(
       id: paragraphNode.id,
@@ -1237,7 +1237,7 @@ class ChangeListItemTypeCommand extends EditCommand {
   @override
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
-    final existingListItem = document.getNodeById(nodeId) as ListItemNode;
+    final existingListItem = document.getNodeById(nodeId)! as ListItemNode;
 
     final newListItemNode = ListItemNode(
       id: existingListItem.id,
@@ -1286,7 +1286,7 @@ class SplitListItemCommand extends EditCommand {
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
 
     final node = document.getNodeById(nodeId);
-    final listItemNode = node as ListItemNode;
+    final listItemNode = node! as ListItemNode;
     final text = listItemNode.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = splitPosition.offset < text.length ? text.copyText(splitPosition.offset) : AttributedText();

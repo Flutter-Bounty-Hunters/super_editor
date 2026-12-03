@@ -311,7 +311,7 @@ class SuperReaderState extends State<SuperReader> {
   void _createReaderContext() {
     _readerContext = SuperReaderContext(
       editor: widget.editor,
-      getDocumentLayout: () => _docLayoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => _docLayoutKey.currentState! as DocumentLayout,
       scroller: _scroller,
     );
 

@@ -298,7 +298,7 @@ extension SuperTextFieldRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on Android collapsed handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     await tapAt(handleCenter);
@@ -415,7 +415,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -434,7 +434,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -453,7 +453,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -548,7 +548,7 @@ extension SuperTextFieldRobot on WidgetTester {
   Future<bool> _selectTextOnDesktop(SuperDesktopTextFieldState textField, int start, int end) async {
     final startTextPositionOffset = textField.textLayout.getOffsetForCaret(TextPosition(offset: start));
     final endTextPositionOffset = textField.textLayout.getOffsetForCaret(TextPosition(offset: end));
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
 
     // When upgrading Superlist to Flutter 3, some tests showed a caret offset
     // dy of -0.2. This didn't happen everywhere, but it did happen some places.

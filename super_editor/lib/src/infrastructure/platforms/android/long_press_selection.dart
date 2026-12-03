@@ -250,7 +250,7 @@ class AndroidDocumentLongPressSelectionStrategy {
 
     final componentUnderFinger = _docLayout.getComponentByNodeId(fingerDocumentPosition.nodeId);
     final textComponent =
-        componentUnderFinger is TextComponentState ? componentUnderFinger : componentUnderFinger as ProxyTextComposable;
+        componentUnderFinger is TextComponentState ? componentUnderFinger : componentUnderFinger! as ProxyTextComposable;
     final fingerTextOffset = (fingerDocumentPosition.nodePosition as TextNodePosition).offset;
 
     TextNodePosition? mostRecentBoundaryLine;
@@ -364,7 +364,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       // at the end of the text so that any user selection position will be seen
       // as passing that boundary and therefore triggering a selection by word
       // instead of a selection by character.
-      final textNode = _document.getNodeById(focalPointNodeId) as TextNode;
+      final textNode = _document.getNodeById(focalPointNodeId)! as TextNode;
       _longPressMostRecentUpstreamWordBoundary = textNode.endPosition.offset;
     }
 
@@ -476,7 +476,7 @@ class AndroidDocumentLongPressSelectionStrategy {
         extentOffset: (wordUnderFinger.extent.nodePosition as TextNodePosition).offset,
       );
       longPressSelectionLog.finest(" - word selection: $wordSelection");
-      final textNode = _document.getNodeById(wordUnderFinger.base.nodeId) as TextNode;
+      final textNode = _document.getNodeById(wordUnderFinger.base.nodeId)! as TextNode;
       final wordText = textNode.text.substringInRange(wordSelection.toSpanRange());
       longPressSelectionLog.finest("Selected word text: '$wordText'");
 
@@ -548,7 +548,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       // at the beginning of the text so that any user selection position will
       // be seen as passing that boundary and therefore triggering a selection
       // by word instead of a selection by character.
-      final textNode = _document.getNodeById(focalPointNodeId) as TextNode;
+      final textNode = _document.getNodeById(focalPointNodeId)! as TextNode;
       _longPressMostRecentDownstreamWordBoundary = textNode.beginningPosition.offset;
     }
 
@@ -659,7 +659,7 @@ class AndroidDocumentLongPressSelectionStrategy {
         baseOffset: (wordUnderFinger.base.nodePosition as TextNodePosition).offset,
         extentOffset: (wordUnderFinger.extent.nodePosition as TextNodePosition).offset,
       );
-      final textNode = _document.getNodeById(wordUnderFinger.base.nodeId) as TextNode;
+      final textNode = _document.getNodeById(wordUnderFinger.base.nodeId)! as TextNode;
       final wordText = textNode.text.substringInRange(wordSelection.toSpanRange());
       longPressSelectionLog.finest("Selected word text: '$wordText'");
 

@@ -961,7 +961,7 @@ class CommonEditorOperations {
 
     if (extent.nodePosition is TextNodePosition) {
       final textPosition = extent.nodePosition as TextNodePosition;
-      final text = (document.getNodeById(extent.nodeId) as TextNode).text;
+      final text = (document.getNodeById(extent.nodeId)! as TextNode).text;
       if (textPosition.offset == text.length) {
         final node = document.getNodeById(extent.nodeId)!;
         final nodeAfter = document.getNodeAfterById(node.id);
@@ -1083,7 +1083,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    final textNode = document.getNode(composer.selection!.extent) as TextNode;
+    final textNode = document.getNode(composer.selection!.extent)! as TextNode;
     final text = textNode.text;
     final currentTextOffset = (composer.selection!.extent.nodePosition as TextNodePosition).offset;
     if (currentTextOffset >= text.length) {
@@ -1367,7 +1367,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    final textNode = document.getNode(composer.selection!.extent) as TextNode;
+    final textNode = document.getNode(composer.selection!.extent)! as TextNode;
     final currentTextOffset = (composer.selection!.extent.nodePosition as TextNodePosition).offset;
 
     final previousCharacterOffset = getCharacterStartBounds(textNode.text.toPlainText(), currentTextOffset);
@@ -2478,7 +2478,7 @@ class PasteEditorCommand extends EditCommand {
 
     editorOpsLog.info("Pasting clipboard content in document.");
 
-    final textNode = document.getNode(_pastePosition) as TextNode;
+    final textNode = document.getNode(_pastePosition)! as TextNode;
     final pasteTextOffset = (_pastePosition.nodePosition as TextPosition).offset;
 
     if (parsedContent.length > 1 && pasteTextOffset < textNode.endPosition.offset) {
@@ -2873,7 +2873,7 @@ class DeleteUpstreamCharacterCommand extends EditCommand {
       throw Exception("Tried to delete upstream character but the caret is at the beginning of the text.");
     }
 
-    final textNode = document.getNode(selection.extent) as TextNode;
+    final textNode = document.getNode(selection.extent)! as TextNode;
     final currentTextOffset = (selection.extent.nodePosition as TextNodePosition).offset;
 
     final previousCharacterOffset = getCharacterStartBounds(textNode.text.toPlainText(), currentTextOffset);
@@ -2927,7 +2927,7 @@ class DeleteDownstreamCharacterCommand extends EditCommand {
       throw Exception("Tried to delete downstream character but the selected node isn't a TextNode.");
     }
 
-    final textNode = document.getNode(selection.extent) as TextNode;
+    final textNode = document.getNode(selection.extent)! as TextNode;
     final text = textNode.text;
     final currentTextPositionOffset = (selection.extent.nodePosition as TextNodePosition).offset;
     if (currentTextPositionOffset >= text.length) {

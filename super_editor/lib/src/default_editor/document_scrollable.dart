@@ -166,7 +166,7 @@ class _DocumentScrollableState extends State<DocumentScrollable> with SingleTick
   /// widget includes a `ScrollView` and this `State`'s render object
   /// is the viewport `RenderBox`.
   RenderBox get _viewport =>
-      (context.findAncestorScrollableWithVerticalScroll?.context.findRenderObject() ?? context.findRenderObject())
+      (context.findAncestorScrollableWithVerticalScroll?.context.findRenderObject() ?? context.findRenderObject())!
           as RenderBox;
 
   /// Returns the `ScrollPosition` that controls the scroll offset of

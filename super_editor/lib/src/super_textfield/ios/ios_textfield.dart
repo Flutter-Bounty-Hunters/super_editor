@@ -406,8 +406,8 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
   /// Calculates and returns the `Offset` from the top-left corner of this text field
   /// to the top-left corner of the [textLayout] within this text field.
   Offset get textLayoutOffsetInField {
-    final fieldBox = context.findRenderObject() as RenderBox;
-    final textLayoutBox = _textContentKey.currentContext!.findRenderObject() as RenderBox;
+    final fieldBox = context.findRenderObject()! as RenderBox;
+    final textLayoutBox = _textContentKey.currentContext!.findRenderObject()! as RenderBox;
     return textLayoutBox.localToGlobal(Offset.zero, ancestor: fieldBox);
   }
 
@@ -418,7 +418,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
     }
 
     final globalTextOffset =
-        (_textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(Offset.zero);
+        (_textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
 
     final caretPosition = _textEditingController.selection.extent;
     final caretOffset = textLayout.getOffsetForCaret(caretPosition) + globalTextOffset;
@@ -554,7 +554,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
     final lineHeight = _textContentKey.currentState!.textLayout.getLineHeightAtPosition(
       TextPosition(offset: _textEditingController.selection.extentOffset),
     );
-    final fieldBox = context.findRenderObject() as RenderBox;
+    final fieldBox = context.findRenderObject()! as RenderBox;
 
     // The area of the text field that should be revealed.
     // We add a small margin to leave some space between the text field and the keyboard.

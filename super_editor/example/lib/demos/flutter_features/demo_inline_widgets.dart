@@ -14,7 +14,7 @@ class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
   final _inlineCodePostfix = " widget to get started with Super Editor";
   void _onTextTapUp(TapUpDetails details) {
     print("Tap offset: ${details.localPosition}");
-    final renderParagraph = _paragraphKey.currentContext!.findRenderObject() as RenderParagraph;
+    final renderParagraph = _paragraphKey.currentContext!.findRenderObject()! as RenderParagraph;
     final tapTextPosition = renderParagraph.getPositionForOffset(details.localPosition);
     print("Tap text position: $tapTextPosition");
 
@@ -39,7 +39,7 @@ class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
     }
 
     print("You tapped the inline code");
-    final inlineCodeRenderParagraph = _inlineCodeKey.currentContext!.findRenderObject() as RenderParagraph;
+    final inlineCodeRenderParagraph = _inlineCodeKey.currentContext!.findRenderObject()! as RenderParagraph;
     final inlineCodeOffset = inlineCodeRenderParagraph.globalToLocal(details.globalPosition);
     final inlineCodeTextPosition = inlineCodeRenderParagraph.getPositionForOffset(inlineCodeOffset);
     print("Inline code text position: $inlineCodeTextPosition");
