@@ -43,15 +43,13 @@ class UpdateComposerTextStylesReaction extends EditReaction {
     @Deprecated("Use styleValuesToExtend instead") //
     Set<Attribution>? stylesToExtend,
     Set<Attribution>? styleValuesToExtend,
-    Set<Type> styleTypesToExtend = defaultExtendableTypes,
-    Set<AttributionExtensionSelector> styleSelectorsToExtend = const {},
+    this._styleTypesToExtend = defaultExtendableTypes,
+    this._styleSelectorsToExtend = const {},
   })  : assert(
           stylesToExtend == null || styleValuesToExtend == null,
           "stylesToExtend and styleValuesToExtend are the same thing - you should only provide one",
         ),
-        _styleValuesToExtend = styleValuesToExtend ?? stylesToExtend ?? defaultExtendableStyles,
-        _styleTypesToExtend = styleTypesToExtend,
-        _styleSelectorsToExtend = styleSelectorsToExtend;
+        _styleValuesToExtend = styleValuesToExtend ?? stylesToExtend ?? defaultExtendableStyles;
 
   final Set<Attribution> _styleValuesToExtend;
   final Set<Type> _styleTypesToExtend;

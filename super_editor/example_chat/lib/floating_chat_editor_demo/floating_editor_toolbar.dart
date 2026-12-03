@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 class FloatingEditorToolbar extends StatelessWidget {
@@ -43,10 +43,10 @@ class FloatingEditorToolbar extends StatelessWidget {
                     AttachmentButton(
                       onPressed: onAttachPressed!,
                     ),
-                  FloatingToolbarIconButton(icon: Icons.format_bold),
-                  FloatingToolbarIconButton(icon: Icons.format_italic),
-                  FloatingToolbarIconButton(icon: Icons.format_underline),
-                  FloatingToolbarIconButton(icon: Icons.format_strikethrough),
+                  const FloatingToolbarIconButton(icon: Icons.format_bold),
+                  const FloatingToolbarIconButton(icon: Icons.format_italic),
+                  const FloatingToolbarIconButton(icon: Icons.format_underline),
+                  const FloatingToolbarIconButton(icon: Icons.format_strikethrough),
                   if (onTextColorPressed != null) //
                     FloatingToolbarIconButton(
                       icon: Icons.format_color_text,
@@ -69,7 +69,7 @@ class FloatingEditorToolbar extends StatelessWidget {
             _CloseKeyboardButton(onPressed: onCloseKeyboardPressed!),
           ],
           _buildDivider(),
-          _SendButton(),
+          const _SendButton(),
         ],
       ),
     );
@@ -79,7 +79,7 @@ class FloatingEditorToolbar extends StatelessWidget {
     return Container(
       width: 1,
       height: 16,
-      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       color: Colors.grey.shade300,
     );
   }
@@ -110,7 +110,7 @@ class DictationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingToolbarIconButton(icon: Icons.multitrack_audio);
+    return const FloatingToolbarIconButton(icon: Icons.multitrack_audio);
   }
 }
 
@@ -135,12 +135,13 @@ class _SendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingToolbarIconButton(icon: Icons.send);
+    return const FloatingToolbarIconButton(icon: Icons.send);
   }
 }
 
 class FloatingToolbarIconButton extends StatelessWidget {
   const FloatingToolbarIconButton({
+    super.key,
     required this.icon,
     this.isActivated = false,
     this.onPressed,

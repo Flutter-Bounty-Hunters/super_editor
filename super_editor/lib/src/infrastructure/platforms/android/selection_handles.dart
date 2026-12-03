@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/infrastructure/touch_controls.dart';
 
 /// An Android-style mobile selection drag handle.

@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
 import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
@@ -14,7 +14,7 @@ import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
 import 'package:super_editor/src/super_textfield/super_textfield.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
-import '../metrics.dart';
+import 'package:super_editor/src/super_textfield/metrics.dart';
 
 final _log = iosTextFieldLog;
 
@@ -588,11 +588,10 @@ class IOSEditingOverlayController with ChangeNotifier {
   IOSEditingOverlayController({
     required this.textController,
     required this.caretBlinkController,
-    required LeaderLink toolbarFocalPoint,
-    required LeaderLink magnifierFocalPoint,
+    required this._toolbarFocalPoint,
+    required this._magnifierFocalPoint,
     required this.overlayController,
-  })  : _toolbarFocalPoint = toolbarFocalPoint,
-        _magnifierFocalPoint = magnifierFocalPoint {
+  }) {
     overlayController.addListener(_overlayControllerChanged);
   }
 

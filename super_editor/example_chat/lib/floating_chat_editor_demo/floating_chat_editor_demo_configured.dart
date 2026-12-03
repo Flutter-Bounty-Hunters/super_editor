@@ -1,6 +1,6 @@
 import 'package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart';
 import 'package:example_chat/floating_chat_editor_demo/floating_editor_toolbar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart' hide AttachmentButton;
 
 /// A floating chat page demo, which uses custom a custom editor sheet material, a custom
@@ -101,12 +101,12 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
         color: Colors.grey.shade300,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Text.rich(
+      child: const Text.rich(
         TextSpan(
           children: [
             WidgetSpan(
               child: Padding(
-                padding: const EdgeInsets.only(right: 4, bottom: 1),
+                padding: EdgeInsets.only(right: 4, bottom: 1),
                 child: Icon(Icons.supervised_user_circle_rounded, size: 13),
               ),
             ),
@@ -153,7 +153,7 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
       listenable: _editorFocusNode,
       builder: (context, child) {
         if (_editorFocusNode.hasFocus) {
-          return SizedBox();
+          return const SizedBox();
         }
 
         return AttachmentButton(
@@ -174,7 +174,7 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
       listenable: _editorFocusNode,
       builder: (context, child) {
         if (_editorFocusNode.hasFocus) {
-          return SizedBox();
+          return const SizedBox();
         }
 
         return FloatingToolbarIconButton(
@@ -193,7 +193,6 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
           return const SizedBox();
         }
 
-        print("Building FloatingEditorToolbar - open panel: ${_pageController.openPanel}");
         return FloatingEditorToolbar(
           onAttachPressed: () {
             _pageController.toggleKeyboardPanel(_MessageEditingPanels.slashCommandPanel);
@@ -217,17 +216,17 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
   Widget _buildKeyboardPanel(BuildContext context, _MessageEditingPanels openPanel) {
     switch (openPanel) {
       case _MessageEditingPanels.slashCommandPanel:
-        return _SlashCommandPanel();
+        return const _SlashCommandPanel();
       case _MessageEditingPanels.textColorPanel:
-        return _TextColorPanel();
+        return const _TextColorPanel();
       case _MessageEditingPanels.backgroundColorPanel:
-        return _BackgroundColorPanel();
+        return const _BackgroundColorPanel();
     }
   }
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: Text("Floating Editor"),
+      title: const Text("Floating Editor"),
       backgroundColor: Colors.white,
       elevation: 16,
       actions: [
@@ -237,7 +236,7 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
               _showShadowSheetBanner = !_showShadowSheetBanner;
             });
           },
-          icon: Icon(Icons.warning),
+          icon: const Icon(Icons.warning),
         ),
       ],
     );
@@ -258,7 +257,7 @@ class _ChatPage extends StatelessWidget {
     return Scaffold(
       appBar: appBar ??
           AppBar(
-            title: Text("Floating Editor"),
+            title: const Text("Floating Editor"),
             backgroundColor: Colors.white,
             elevation: 16,
           ),
@@ -286,7 +285,7 @@ class _SlashCommandPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(color: Colors.blue);
+    return const ColoredBox(color: Colors.blue);
   }
 }
 
@@ -295,7 +294,7 @@ class _TextColorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(color: Colors.red);
+    return const ColoredBox(color: Colors.red);
   }
 }
 
@@ -304,6 +303,6 @@ class _BackgroundColorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(color: Colors.green);
+    return const ColoredBox(color: Colors.green);
   }
 }

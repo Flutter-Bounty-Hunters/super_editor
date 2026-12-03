@@ -3,7 +3,7 @@ import 'package:flutter/painting.dart';
 import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
 import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
 
-import 'document.dart';
+import 'package:super_editor/src/core/document.dart';
 
 /// Stylesheet for styling content within a document.
 ///
@@ -115,14 +115,11 @@ class BlockSelector {
         _indexMatcher = null;
 
   const BlockSelector._({
-    String? blockType,
-    String? precedingBlockType,
-    String? followingBlockType,
-    _BlockMatcher? indexMatcher,
-  })  : _blockType = blockType,
-        _precedingBlockType = precedingBlockType,
-        _followingBlockType = followingBlockType,
-        _indexMatcher = indexMatcher;
+    this._blockType,
+    this._precedingBlockType,
+    this._followingBlockType,
+    this._indexMatcher,
+  });
 
   /// The desired type of block, or `null` to match any block.
   final String? _blockType;
@@ -179,7 +176,7 @@ class BlockSelector {
       return false;
     }
 
-    if (_indexMatcher != null && !_indexMatcher!.matches(document, node)) {
+    if (_indexMatcher != null && !_indexMatcher.matches(document, node)) {
       return false;
     }
 

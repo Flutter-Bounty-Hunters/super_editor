@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:super_editor/super_editor.dart';
 
@@ -45,7 +45,7 @@ class _ChaosMonkeyMessagePageDemoState extends State<ChaosMonkeyMessagePageDemo>
                 right: 0,
                 top: 0,
                 bottom: bottomSpacing,
-                child: _ChatThread(),
+                child: const _ChatThread(),
               ),
             ],
           ),
@@ -163,7 +163,7 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
       key: _editorSheetKey,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.5),
-        border: Border(top: BorderSide(color: Colors.grey)),
+        border: const Border(top: BorderSide(color: Colors.grey)),
       ),
       child: KeyboardScaffoldSafeArea(
         child: Column(
@@ -352,13 +352,13 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Spacer(),
+              const Spacer(),
               GestureDetector(
                 onTap: () {
                   _softwareKeyboardController.open(viewId: View.of(context).viewId);
                   _isImeConnected.value = true;
                 },
-                child: Icon(Icons.keyboard_alt_rounded),
+                child: const Icon(Icons.keyboard_alt_rounded),
               ),
               const SizedBox(width: 16),
               GestureDetector(
@@ -366,14 +366,14 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
                   _softwareKeyboardController.close();
                   _isImeConnected.value = false;
                 },
-                child: Icon(Icons.keyboard_hide_outlined),
+                child: const Icon(Icons.keyboard_hide_outlined),
               ),
             ],
           ),
         );
       },
       keyboardPanelBuilder: (BuildContext context, _Panel? openPanel) {
-        return SizedBox();
+        return const SizedBox();
       },
       contentBuilder: (BuildContext context, _Panel? openPanel) {
         return AnimatedBuilder(
@@ -387,7 +387,7 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
                 controller: _scrollController,
                 child: Container(
                   height: _chaosMonkeyAnimation.value,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [Colors.purpleAccent, Colors.deepPurple],
                       begin: Alignment.topLeft,
@@ -405,6 +405,8 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
 }
 
 enum _Panel {
+  // Placeholder: this demo doesn't open custom keyboard panels.
+  // ignore: unused_field
   thePanel;
 }
 
@@ -418,7 +420,6 @@ class _DoNothingSoftwareKeyboardControllerDelegate implements SoftwareKeyboardCo
   void open({
     required int viewId,
   }) {
-    print("ATTACHING TO TEXT INPUT CLIENT");
     _textInputConnection = TextInput.attach(
       _InvisibleTextInputClient(),
       TextInputConfiguration(viewId: viewId),
@@ -448,7 +449,7 @@ class _InvisibleTextInputClient implements TextInputClient {
   AutofillScope? get currentAutofillScope => throw UnimplementedError();
 
   @override
-  TextEditingValue? get currentTextEditingValue => TextEditingValue();
+  TextEditingValue? get currentTextEditingValue => const TextEditingValue();
 
   @override
   void didChangeInputControl(TextInputControl? oldControl, TextInputControl? newControl) {

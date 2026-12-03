@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A simulated chat conversation thread, which is simulated as a bottom-aligned
 /// list of tiles.
@@ -20,7 +20,7 @@ class FakeChatThread extends StatelessWidget {
         if (index == 8) {
           // Arbitrarily placed text field to test moving focus between a non-editor
           // and the editor.
-          return TextField(
+          return const TextField(
             decoration: InputDecoration(
               hintText: "Content text field...",
             ),

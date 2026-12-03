@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
@@ -21,11 +21,39 @@ class _BasicTextInputClientDemoState extends State<BasicTextInputClientDemo> {
         _screenFocusNode.requestFocus();
       },
       behavior: HitTestBehavior.translucent,
-      child: Focus(
-        focusNode: _screenFocusNode,
-        child: Center(
-          child: _BareBonesTextFieldWithInputClient(),
-        ),
+      child: Column(
+        children: [
+          Expanded(
+            child: Focus(
+              focusNode: _screenFocusNode,
+              child: Center(
+                child: _BareBonesTextFieldWithInputClient(
+                  textInputConnectionHolder: _textInputConnectionHolder,
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            color: Colors.grey,
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => SystemChannels.textInput.invokeListMethod("TextInput.hide"),
+                  icon: const Icon(Icons.arrow_circle_down),
+                ),
+                IconButton(
+                  onPressed: () => _textInputConnectionHolder.value?.show(),
+                  icon: const Icon(Icons.arrow_circle_up),
+                ),
+                IconButton(
+                  onPressed: () => _textInputConnectionHolder.value?.close(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

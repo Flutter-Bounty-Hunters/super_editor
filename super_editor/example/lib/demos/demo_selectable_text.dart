@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide SelectableText;
+import 'package:material_ui/material_ui.dart' hide SelectableText;
 import 'package:super_text_layout/super_text_layout.dart';
 
 /// Demo of a variety of `SelectableText` configurations.

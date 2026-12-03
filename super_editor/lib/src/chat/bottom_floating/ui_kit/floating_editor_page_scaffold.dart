@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -590,9 +590,14 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
         return;
       } else {
         // The panel is animating closed. We want to let it finish the animation.
+        final lastBuiltPanel = _lastBuiltPanel;
+        if (lastBuiltPanel == null) {
+          throw StateError('Expected a previously built panel while animating closed.');
+        }
+
         _keyboardPanel = updateChild(
           _keyboardPanel,
-          widget.keyboardPanelBuilder!(this, _lastBuiltPanel!),
+          widget.keyboardPanelBuilder!(this, lastBuiltPanel),
           _keyboardPanelSlot,
         );
         _waitingForPanelAnimationToCompleteBeforeRemoval = true;
@@ -807,9 +812,6 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
       if (_content != null) {
         visitor(_content!);
       }
-    } else {
-      print("NOT ALLOWING CHILD VISITATION!");
-      print("StackTrace:\n${StackTrace.current}");
     }
   }
 }
@@ -823,21 +825,15 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     this._element,
     FloatingEditorPageController pageController, {
     required TickerProvider vsync,
-    required int viewId,
-    required double bottomSheetMinimumTopGap,
-    required double bottomSheetMinimumHeight,
-    required double bottomSheetCollapsedMaximumHeight,
-    required double mediaQueryBottomInsets,
-    required double mediaQueryBottomPadding,
+    required this._viewId,
+    required this._bottomSheetMinimumTopGap,
+    required this._bottomSheetMinimumHeight,
+    required this._bottomSheetCollapsedMaximumHeight,
+    required this._mediaQueryBottomInsets,
+    required this._mediaQueryBottomPadding,
     double fallbackKeyboardHeight = 350.0,
     this.onPanelClosedListener,
-  })  : _viewId = viewId,
-        _bottomSheetMinimumTopGap = bottomSheetMinimumTopGap,
-        _bottomSheetMinimumHeight = bottomSheetMinimumHeight,
-        _bottomSheetCollapsedMaximumHeight = bottomSheetCollapsedMaximumHeight,
-        _mediaQueryBottomInsets = mediaQueryBottomInsets,
-        _mediaQueryBottomPadding = mediaQueryBottomPadding,
-        _fallbackPanelHeight = fallbackKeyboardHeight {
+  })  : _fallbackPanelHeight = fallbackKeyboardHeight {
     _pageController = pageController..attach(this);
 
     SuperKeyboard.instance.mobileGeometry.addListener(_onKeyboardHeightChange);
@@ -1872,10 +1868,10 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     if (child == _bottomSheet) {
       final offset = (_bottomSheet!.parentData as BoxParentData).offset;
-      transform.translate(offset.dx, offset.dy);
+      transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
     } else if (child == _keyboardPanel) {
       final offset = (_keyboardPanel!.parentData as BoxParentData).offset;
-      transform.translate(offset.dx, offset.dy);
+      transform.translateByDouble(offset.dx, offset.dy, 0.0, 1.0);
     }
   }
 

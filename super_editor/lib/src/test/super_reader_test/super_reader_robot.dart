@@ -33,16 +33,11 @@ extension SuperReaderRobot on WidgetTester {
 
     // Collect the various text UI artifacts needed to find the
     // desired caret offset.
-    final componentState = documentLayout.getComponentByNodeId(nodeId) as State;
-    late final GlobalKey textComponentKey;
-    if (componentState is ProxyDocumentComponent) {
-      textComponentKey = componentState.childDocumentComponentKey;
-    } else {
-      textComponentKey = componentState.widget.key as GlobalKey;
-    }
-
-    final textLayout = (textComponentKey.currentState as TextComponentState).textLayout;
-    final textRenderBox = textComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final component = documentLayout.getComponentByNodeId(nodeId);
+    final textComponent =
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+    final textLayout = textComponent.textLayout;
+    final textRenderBox = textComponent.context.findRenderObject() as RenderBox;
 
     // Calculate the global tap position based on the TextLayout and desired
     // TextPosition.

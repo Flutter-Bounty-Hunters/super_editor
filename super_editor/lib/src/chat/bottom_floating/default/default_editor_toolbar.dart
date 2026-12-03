@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/chat_editor.dart';
 import 'package:super_editor/src/core/editor.dart';
 import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
@@ -113,6 +113,7 @@ class _SuperChatFloatingSheetToolbarState extends State<SuperChatFloatingSheetTo
     );
   }
 
+  // ignore: unused_element
   List<Widget> _buildTopLevelButtons() {
     if (!_hasBlockTypes) {
       // There are no block types, so instead of placing text formatting in a sub-menu
@@ -227,7 +228,7 @@ const _textFormats = [
 ];
 
 class _OpenTextFormattingButton extends StatelessWidget {
-  const _OpenTextFormattingButton({super.key});
+  const _OpenTextFormattingButton();
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +237,7 @@ class _OpenTextFormattingButton extends StatelessWidget {
 }
 
 class _BoldButton extends StatefulWidget {
-  const _BoldButton({super.key});
+  const _BoldButton();
 
   @override
   State<_BoldButton> createState() => _BoldButtonState();
@@ -250,7 +251,7 @@ class _BoldButtonState extends State<_BoldButton> {
 }
 
 class _ItalicsButton extends StatefulWidget {
-  const _ItalicsButton({super.key});
+  const _ItalicsButton();
 
   @override
   State<_ItalicsButton> createState() => _ItalicsButtonState();
@@ -264,7 +265,7 @@ class _ItalicsButtonState extends State<_ItalicsButton> {
 }
 
 class _UnderlineButton extends StatefulWidget {
-  const _UnderlineButton({super.key});
+  const _UnderlineButton();
 
   @override
   State<_UnderlineButton> createState() => _UnderlineButtonState();
@@ -278,7 +279,7 @@ class _UnderlineButtonState extends State<_UnderlineButton> {
 }
 
 class _StrikethroughButton extends StatefulWidget {
-  const _StrikethroughButton({super.key});
+  const _StrikethroughButton();
 
   @override
   State<_StrikethroughButton> createState() => _StrikethroughButtonState();
@@ -292,7 +293,7 @@ class _StrikethroughButtonState extends State<_StrikethroughButton> {
 }
 
 class _TextColorButton extends StatefulWidget {
-  const _TextColorButton({super.key});
+  const _TextColorButton();
 
   @override
   State<_TextColorButton> createState() => _TextColorButtonState();
@@ -306,7 +307,7 @@ class _TextColorButtonState extends State<_TextColorButton> {
 }
 
 class _BackgroundColorButton extends StatefulWidget {
-  const _BackgroundColorButton({super.key});
+  const _BackgroundColorButton();
 
   @override
   State<_BackgroundColorButton> createState() => _BackgroundColorButtonState();
@@ -320,7 +321,7 @@ class _BackgroundColorButtonState extends State<_BackgroundColorButton> {
 }
 
 class _ClearTextFormattingButton extends StatelessWidget {
-  const _ClearTextFormattingButton({super.key});
+  const _ClearTextFormattingButton();
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +330,7 @@ class _ClearTextFormattingButton extends StatelessWidget {
 }
 
 class _ParagraphBlockButton extends StatefulWidget {
-  const _ParagraphBlockButton({super.key});
+  const _ParagraphBlockButton();
 
   @override
   State<_ParagraphBlockButton> createState() => _ParagraphBlockButtonState();
@@ -343,7 +344,7 @@ class _ParagraphBlockButtonState extends State<_ParagraphBlockButton> {
 }
 
 class _BlockquoteButton extends StatefulWidget {
-  const _BlockquoteButton({super.key});
+  const _BlockquoteButton();
 
   @override
   State<_BlockquoteButton> createState() => _BlockquoteButtonState();
@@ -357,7 +358,7 @@ class _BlockquoteButtonState extends State<_BlockquoteButton> {
 }
 
 class _UnorderedListItemButton extends StatefulWidget {
-  const _UnorderedListItemButton({super.key});
+  const _UnorderedListItemButton();
 
   @override
   State<_UnorderedListItemButton> createState() => _UnorderedListItemButtonState();
@@ -371,7 +372,7 @@ class _UnorderedListItemButtonState extends State<_UnorderedListItemButton> {
 }
 
 class _OrderedListItemButton extends StatefulWidget {
-  const _OrderedListItemButton({super.key});
+  const _OrderedListItemButton();
 
   @override
   State<_OrderedListItemButton> createState() => _OrderedListItemButtonState();
@@ -385,7 +386,7 @@ class _OrderedListItemButtonState extends State<_OrderedListItemButton> {
 }
 
 class _CodeBlockButton extends StatefulWidget {
-  const _CodeBlockButton({super.key});
+  const _CodeBlockButton();
 
   @override
   State<_CodeBlockButton> createState() => _CodeBlockButtonState();
@@ -418,7 +419,7 @@ class _AttachmentButton extends StatelessWidget {
 }
 
 class _DictationButton extends StatelessWidget {
-  const _DictationButton({super.key});
+  const _DictationButton();
 
   @override
   Widget build(BuildContext context) {

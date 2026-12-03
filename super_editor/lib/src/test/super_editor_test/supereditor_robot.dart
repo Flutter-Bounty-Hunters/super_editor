@@ -452,8 +452,8 @@ extension SuperEditorRobot on WidgetTester {
     NodePosition position, [
     Finder? superEditorFinder,
   ]) {
-    final componentKey = _findComponentKeyForNode(nodeId, superEditorFinder);
-    final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+    final component = _findComponentForNode(nodeId, superEditorFinder);
+    final componentBox = component.context.findRenderObject() as RenderBox;
 
     final localTapOffset = _findOffsetInComponentForPosition(nodeId, position, superEditorFinder);
     return componentBox.localToGlobal(localTapOffset);
@@ -465,8 +465,8 @@ extension SuperEditorRobot on WidgetTester {
     TextAffinity affinity, [
     Finder? superEditorFinder,
   ]) {
-    final textComponentKey = _findComponentKeyForNode(nodeId, superEditorFinder);
-    final textRenderBox = textComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final textComponent = _findComponentForNode(nodeId, superEditorFinder);
+    final textRenderBox = textComponent.context.findRenderObject() as RenderBox;
 
     final localTapOffset = _findLocalOffsetForTextPosition(nodeId, offset, affinity, superEditorFinder);
     return localTapOffset + textRenderBox.localToGlobal(Offset.zero);
@@ -478,8 +478,8 @@ extension SuperEditorRobot on WidgetTester {
     TextAffinity affinity, [
     Finder? superEditorFinder,
   ]) {
-    final textComponentKey = _findComponentKeyForNode(nodeId, superEditorFinder);
-    final textLayout = (textComponentKey.currentState as TextComponentState).textLayout;
+    final textComponent = _findComponentForNode(nodeId, superEditorFinder) as TextComponentState;
+    final textLayout = textComponent.textLayout;
 
     // Calculate the global tap position based on the TextLayout and desired
     // TextPosition.
@@ -557,17 +557,12 @@ extension SuperEditorRobot on WidgetTester {
     return layoutFinder.evaluate().single as StatefulElement;
   }
 
-  /// Finds the [GlobalKey] that's attached to the [DocumentComponent], which presents the
-  /// given [nodeId].
-  GlobalKey _findComponentKeyForNode(String nodeId, [Finder? superEditorFinder]) {
+  /// Finds the [DocumentComponent] for the given [nodeId], unwrapping a proxy
+  /// component to return its child.
+  DocumentComponent _findComponentForNode(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = _findDocumentLayout(superEditorFinder);
-
-    final componentState = documentLayout.getComponentByNodeId(nodeId) as State;
-    if (componentState is ProxyDocumentComponent) {
-      return componentState.childDocumentComponentKey;
-    } else {
-      return componentState.widget.key as GlobalKey;
-    }
+    final component = documentLayout.getComponentByNodeId(nodeId);
+    return component is ProxyDocumentComponent ? component.childDocumentComponent! : component!;
   }
 
   Offset _findOffsetInComponentForPosition(
@@ -575,8 +570,7 @@ extension SuperEditorRobot on WidgetTester {
     NodePosition position, [
     Finder? superEditorFinder,
   ]) {
-    final componentKey = _findComponentKeyForNode(nodeId, superEditorFinder);
-    final componentLayout = componentKey.currentState as DocumentComponent;
+    final componentLayout = _findComponentForNode(nodeId, superEditorFinder);
     return componentLayout.getOffsetForPosition(position);
   }
 

@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:super_editor/src/core/editor.dart';
 
-import 'document.dart';
-import 'document_selection.dart';
+import 'package:super_editor/src/core/document.dart';
+import 'package:super_editor/src/core/document_selection.dart';
 
 /// Obtains a [DocumentLayout].
 ///
@@ -380,6 +380,9 @@ class CaretGeometry {
 mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentComponent<T> {
   @protected
   GlobalKey get childDocumentComponentKey;
+
+  /// The wrapped component, or null if its state isn't available.
+  DocumentComponent? get childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent?;
 
   DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent;
 

@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'keyboard_overlay_clipper.dart';
+import 'package:example/demos/editor_configs/keyboard_overlay_clipper.dart';
 
 /// Mobile Android document editing demo.
 ///
@@ -217,7 +217,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Example Document'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -231,7 +231,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a blockquote!'),
-        metadata: {
+        metadata: const {
           'blockType': blockquoteAttribution,
         },
       ),
