@@ -323,7 +323,7 @@ class WidgetTestSpellcheckClock implements SpellcheckClock {
     // Run all alarms and timers that have reached their goal time.
     final nowTime = now;
     final toRemove = <_WidgetTestSpellcheckTimeEvent>{};
-    final alarmsAndTimersCopy = Set.from(_tickerAlarmsAndTimers);
+    final alarmsAndTimersCopy = Set<_WidgetTestSpellcheckTimeEvent>.from(_tickerAlarmsAndTimers);
     for (final alarmOrTimer in alarmsAndTimersCopy) {
       if (alarmOrTimer.time.compareTo(nowTime) <= 0) {
         alarmOrTimer.execute();

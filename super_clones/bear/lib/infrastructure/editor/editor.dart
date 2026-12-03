@@ -31,7 +31,7 @@ class _TextEditorState extends State<TextEditor> {
 
   /// Inspects every editor change and hides the top toolbar whenever the user makes
   /// a content change, e.g., types some text, deletes some text.
-  void _hideTopToolbarOnContentChange(changeList) {
+  void _hideTopToolbarOnContentChange(List<EditEvent> changeList) {
     for (final change in changeList) {
       if (change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent) {
         // We assume any non-selection and non-composing event is a content change.

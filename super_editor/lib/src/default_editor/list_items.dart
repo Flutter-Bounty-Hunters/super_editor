@@ -166,7 +166,7 @@ class ListItemComponentBuilder implements ComponentBuilder {
     return switch (node.type) {
       ListItemType.unordered => UnorderedListItemComponentViewModel(
           nodeId: node.id,
-          createdAt: node.metadata[NodeMetadata.createdAt],
+          createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
           indent: node.indent,
           text: node.text,
           textDirection: textDirection,
@@ -176,7 +176,7 @@ class ListItemComponentBuilder implements ComponentBuilder {
         ),
       ListItemType.ordered => OrderedListItemComponentViewModel(
           nodeId: node.id,
-          createdAt: node.metadata[NodeMetadata.createdAt],
+          createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
           indent: node.indent,
           ordinalValue: ordinalValue,
           text: node.text,
@@ -353,9 +353,9 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
     dotStyle = dotStyle.copyWith(
-      color: styles[Styles.dotColor],
-      shape: styles[Styles.dotShape],
-      size: styles[Styles.dotSize],
+      color: styles[Styles.dotColor] as Color?,
+      shape: styles[Styles.dotShape] as BoxShape?,
+      size: styles[Styles.dotSize] as Size?,
     );
   }
 
@@ -431,7 +431,7 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
   @override
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
-    numeralStyle = styles[Styles.listNumeralStyle] ?? numeralStyle;
+    numeralStyle = (styles[Styles.listNumeralStyle] ?? numeralStyle) as OrderedListNumeralStyle;
   }
 
   @override

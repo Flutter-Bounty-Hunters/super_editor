@@ -115,7 +115,7 @@ class ImageComponentBuilder implements ComponentBuilder {
 
     return ImageComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       imageUrl: node.imageUrl,
       expectedSize: node.expectedBitmapSize,
       selectionColor: const Color(0x00000000),
@@ -317,7 +317,7 @@ class BitmapImageComponentBuilder implements ComponentBuilder {
 
     return BitmapImageComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       imageData: node.imageData,
       expectedSize: node.expectedBitmapSize,
       selectionColor: const Color(0x00000000),

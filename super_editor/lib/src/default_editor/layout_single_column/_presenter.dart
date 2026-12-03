@@ -473,9 +473,9 @@ abstract class SingleColumnLayoutComponentViewModel {
   double opacity;
 
   void applyStyles(Map<String, dynamic> styles) {
-    maxWidth = styles[Styles.maxWidth] ?? double.infinity;
+    maxWidth = (styles[Styles.maxWidth] ?? double.infinity) as double?;
     padding = (styles[Styles.padding] as CascadingPadding?)?.toEdgeInsets() ?? EdgeInsets.zero;
-    opacity = styles[Styles.opacity] ?? 1.0;
+    opacity = (styles[Styles.opacity] ?? 1.0) as double;
   }
 
   SingleColumnLayoutComponentViewModel copy();

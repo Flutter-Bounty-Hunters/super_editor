@@ -166,7 +166,7 @@ class TaskComponentBuilder implements ComponentBuilder {
 
     return TaskComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
       indent: node.indent,
       isComplete: node.isComplete,

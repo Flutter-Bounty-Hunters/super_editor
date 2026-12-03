@@ -37,7 +37,7 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
 
     return MarkdownTableViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
       columnWidth: columnWidth,
       fit: fit,
@@ -47,9 +47,9 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
             for (final cell in node.getRow(i))
               MarkdownTableCellViewModel(
                 nodeId: cell.id,
-                createdAt: cell.metadata[NodeMetadata.createdAt],
+                createdAt: cell.metadata[NodeMetadata.createdAt] as DateTime?,
                 text: cell.text,
-                textAlign: _maybeParseTextAlign(cell.getMetadataValue(TextNodeMetadata.textAlign)) ?? TextAlign.left,
+                textAlign: _maybeParseTextAlign(cell.getMetadataValue(TextNodeMetadata.textAlign) as String?) ?? TextAlign.left,
                 textStyleBuilder: noStyleBuilder,
                 padding: const EdgeInsets.all(8.0),
                 //       ^ Default padding, can be overridden through the stylesheet.
@@ -174,7 +174,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     }
 
     border = styles[TableStyles.border] as TableBorder? ?? border;
-    inlineWidgetBuilders = styles[Styles.inlineWidgetBuilders] ?? inlineWidgetBuilders;
+    inlineWidgetBuilders = (styles[Styles.inlineWidgetBuilders] ?? inlineWidgetBuilders) as InlineWidgetBuilderChain;
     final inlineTextStyler = styles[Styles.inlineTextStyler] as AttributionStyleAdjuster;
 
     final baseTextStyle = (styles[Styles.textStyle] ?? noStyleBuilder({})) as TextStyle;

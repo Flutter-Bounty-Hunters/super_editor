@@ -1,5 +1,6 @@
 import "package:example/demos/super_reader/example_document.dart";
 import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -98,7 +99,7 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
         );
       }
 
-      final nodeContent = selectedNode.copyContent(nodeSelection);
+      final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
       if (nodeContent != null) {
         buffer.write(nodeContent);
         if (i < selectedNodes.length - 1) {
@@ -159,8 +160,8 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
 
   Widget _buildToolbar(context, mobileToolbarKey, focalPoint) {
     return IOSTextEditingFloatingToolbar(
-      key: mobileToolbarKey,
-      focalPoint: focalPoint,
+      key: mobileToolbarKey as Key?,
+      focalPoint: focalPoint as LeaderLink,
       onCopyPressed: _copy,
     );
   }

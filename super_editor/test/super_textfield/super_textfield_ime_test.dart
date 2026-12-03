@@ -89,8 +89,8 @@ void main() {
             (methodCall) {
               if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
-                composingBase = methodCall.arguments["composingBase"];
-                composingExtent = methodCall.arguments["composingExtent"];
+                composingBase = methodCall.arguments["composingBase"] as int?;
+                composingExtent = methodCall.arguments["composingExtent"] as int?;
               }
               return null;
             },
@@ -460,8 +460,8 @@ void main() {
             .interceptMethod(
           "TextInput.setEditingState",
           (methodCall) {
-            composingBase = methodCall.arguments["composingBase"];
-            composingExtent = methodCall.arguments["composingExtent"];
+            composingBase = methodCall.arguments["composingBase"] as int?;
+            composingExtent = methodCall.arguments["composingExtent"] as int?;
             return null;
           },
         );
@@ -539,7 +539,7 @@ void main() {
         final methodCall = const JSONMethodCodec().decodeMethodCall(message);
         if (methodCall.method == "TextInput.setClient") {
           final params = methodCall.arguments[1] as Map;
-          inputAction = params["inputAction"];
+          inputAction = params["inputAction"] as String?;
         }
         return null;
       });
@@ -602,14 +602,14 @@ void main() {
         "TextInput.setClient",
         (methodCall) {
           final params = methodCall.arguments[1] as Map;
-          inputAction = params["inputAction"];
-          autocorrect = params["autocorrect"];
-          enableSuggestions = params["enableSuggestions"];
-          keyboardAppearance = params["keyboardAppearance"];
-          enableDeltaModel = params["enableDeltaModel"];
+          inputAction = params["inputAction"] as String?;
+          autocorrect = params["autocorrect"] as bool?;
+          enableSuggestions = params["enableSuggestions"] as bool?;
+          keyboardAppearance = params["keyboardAppearance"] as String?;
+          enableDeltaModel = params["enableDeltaModel"] as bool?;
 
           final inputTypeConfig = params["inputType"] as Map;
-          inputType = inputTypeConfig["name"];
+          inputType = inputTypeConfig["name"] as String?;
 
           return null;
         },
@@ -639,7 +639,7 @@ void main() {
         "TextInput.setClient",
         (methodCall) {
           final textInputConfig = (methodCall.arguments as List<dynamic>)[1] as Map;
-          viewId = textInputConfig["viewId"];
+          viewId = textInputConfig["viewId"] as int?;
           return null;
         },
       );
@@ -725,15 +725,15 @@ void main() {
       "TextInput.setClient",
       (methodCall) {
         final params = methodCall.arguments[1] as Map;
-        inputAction = params["inputAction"];
-        autocorrect = params["autocorrect"];
-        enableSuggestions = params["enableSuggestions"];
-        keyboardAppearance = params["keyboardAppearance"];
-        enableDeltaModel = params["enableDeltaModel"];
-        textCapitalization = params["textCapitalization"];
+        inputAction = params["inputAction"] as String?;
+        autocorrect = params["autocorrect"] as bool?;
+        enableSuggestions = params["enableSuggestions"] as bool?;
+        keyboardAppearance = params["keyboardAppearance"] as String?;
+        enableDeltaModel = params["enableDeltaModel"] as bool?;
+        textCapitalization = params["textCapitalization"] as String?;
 
         final inputTypeConfig = params["inputType"] as Map;
-        inputType = inputTypeConfig["name"];
+        inputType = inputTypeConfig["name"] as String?;
 
         return null;
       },

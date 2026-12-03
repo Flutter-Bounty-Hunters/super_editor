@@ -65,7 +65,7 @@ class AttributedSpans {
     required int start,
     required int end,
   }) {
-    final attributionsToFind = Set.from(attributions);
+    final attributionsToFind = Set<Attribution>.from(attributions);
     for (var i = start; i <= end; ++i) {
       final foundAttributions = <Attribution>{};
       for (final attribution in attributionsToFind) {
@@ -636,7 +636,7 @@ class AttributedSpans {
     required int end,
   }) {
     _log.info("Toggling attribution $attribution from $start to $end");
-    if (_isContinuousAttribution(attribution: attribution, start: start, end: end)) {
+    if (_isContinuousAttribution(attribution: attribution as Attribution, start: start, end: end)) {
       removeAttribution(attributionToRemove: attribution, start: start, end: end);
     } else {
       addAttribution(newAttribution: attribution, start: start, end: end);
@@ -950,8 +950,8 @@ class AttributedSpans {
     ];
 
     _log.fine("removing $count characters starting at $startOffset");
-    final needToEndAttributions = <dynamic>{};
-    final needToStartAttributions = <dynamic>{};
+    final needToEndAttributions = <Attribution>{};
+    final needToStartAttributions = <Attribution>{};
     _markers
         .where((marker) => (startOffset <= marker.offset) && (marker.offset < startOffset + count))
         .forEach((marker) {

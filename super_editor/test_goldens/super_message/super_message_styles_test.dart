@@ -80,7 +80,7 @@ Widget _chatItemScaffold(tester, content) {
           child: GoldenImageBounds(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-              child: content,
+              child: content as Widget?,
             ),
           ),
         ),

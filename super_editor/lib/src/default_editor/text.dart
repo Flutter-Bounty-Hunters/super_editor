@@ -599,27 +599,27 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
 
-    textAlignment = styles[Styles.textAlign] ?? textAlignment;
+    textAlignment = (styles[Styles.textAlign] ?? textAlignment) as TextAlign;
 
-    maxLines = styles[Styles.maxLines];
-    overflow = styles[Styles.overflow] ?? TextOverflow.clip;
+    maxLines = styles[Styles.maxLines] as int?;
+    overflow = (styles[Styles.overflow] ?? TextOverflow.clip) as TextOverflow;
 
     textStyleBuilder = (attributions) {
       final baseStyle = styles[Styles.textStyle] ?? noStyleBuilder({});
       final inlineTextStyler = styles[Styles.inlineTextStyler] as AttributionStyleAdjuster;
 
-      return inlineTextStyler(attributions, baseStyle);
+      return inlineTextStyler(attributions, baseStyle as TextStyle);
     };
 
-    inlineWidgetBuilders = styles[Styles.inlineWidgetBuilders] ?? [];
+    inlineWidgetBuilders = (styles[Styles.inlineWidgetBuilders] ?? []) as InlineWidgetBuilderChain;
 
-    customUnderlineStyles = styles[Styles.customUnderlineStyles];
+    customUnderlineStyles = styles[Styles.customUnderlineStyles] as CustomUnderlineStyles?;
 
-    composingRegionUnderlineStyle = styles[Styles.composingRegionUnderlineStyle] ?? composingRegionUnderlineStyle;
-    showComposingRegionUnderline = styles[Styles.showComposingRegionUnderline] ?? showComposingRegionUnderline;
+    composingRegionUnderlineStyle = (styles[Styles.composingRegionUnderlineStyle] ?? composingRegionUnderlineStyle) as UnderlineStyle;
+    showComposingRegionUnderline = (styles[Styles.showComposingRegionUnderline] ?? showComposingRegionUnderline) as bool;
 
-    spellingErrorUnderlineStyle = styles[Styles.spellingErrorUnderlineStyle] ?? spellingErrorUnderlineStyle;
-    grammarErrorUnderlineStyle = styles[Styles.grammarErrorUnderlineStyle] ?? grammarErrorUnderlineStyle;
+    spellingErrorUnderlineStyle = (styles[Styles.spellingErrorUnderlineStyle] ?? spellingErrorUnderlineStyle) as UnderlineStyle;
+    grammarErrorUnderlineStyle = (styles[Styles.grammarErrorUnderlineStyle] ?? grammarErrorUnderlineStyle) as UnderlineStyle;
   }
 
   List<Underlines> createUnderlines() {
@@ -1348,7 +1348,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   /// "block type" that's specified in [widget.metadata].
   TextStyle _textStyleWithBlockType(Set<Attribution> attributions) {
     final attributionsWithBlockType = Set<Attribution>.from(attributions);
-    Attribution? blockType = widget.metadata["blockType"];
+    var blockType = widget.metadata["blockType"] as Attribution?;
     if (blockType != null) {
       attributionsWithBlockType.add(blockType);
     }

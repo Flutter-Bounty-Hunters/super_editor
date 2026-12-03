@@ -140,8 +140,8 @@ void main() {
                 (methodCall) {
               final params = methodCall.arguments as Map;
               composingRegion = TextRange(
-                start: params["composingBase"],
-                end: params["composingExtent"],
+                start: params["composingBase"] as int,
+                end: params["composingExtent"] as int,
               );
               return null;
             },

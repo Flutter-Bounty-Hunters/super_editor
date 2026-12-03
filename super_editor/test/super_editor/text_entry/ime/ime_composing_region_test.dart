@@ -102,8 +102,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -163,8 +163,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -224,8 +224,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -285,8 +285,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -346,8 +346,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -412,8 +412,8 @@ void main() {
           "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params["composingBase"];
-            composingExtent = params["composingExtent"];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },

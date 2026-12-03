@@ -75,7 +75,7 @@ MutableDocument parseQuillDeltaDocument(
   List<BlockDeltaFormat> embedBlockFormats = defaultEmbedBockFormats,
 }) {
   return parseQuillDeltaOps(
-    deltaDocument["ops"],
+    deltaDocument["ops"] as List<dynamic>,
     customEditor: customEditor,
     blockMergeRules: blockMergeRules,
     blockFormats: blockFormats,
@@ -265,7 +265,7 @@ extension OperationParser on Operation {
 
           var shouldMerge = false;
           for (final rule in blockMergeRules) {
-            final ruleShouldMerge = rule.shouldMerge(blockTypeToMerge, node.getMetadataValue(NodeMetadata.blockType));
+            final ruleShouldMerge = rule.shouldMerge(blockTypeToMerge as Attribution, node.getMetadataValue(NodeMetadata.blockType) as Attribution);
             if (ruleShouldMerge == true) {
               // The rule says we definitely want to merge.
               shouldMerge = true;

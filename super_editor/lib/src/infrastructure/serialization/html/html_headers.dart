@@ -38,7 +38,7 @@ String? defaultHeaderToHtmlSerializer(
     return "";
   }
 
-  final openTag = _openTag(headerType);
+  final openTag = _openTag(headerType as Attribution);
   final closeTag = _closeTag(headerType);
   final content = node.text.toHtml(
     serializers: inlineSerializers,

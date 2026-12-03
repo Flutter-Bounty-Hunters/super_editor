@@ -32,12 +32,12 @@ void main() {
         "TextInput.setEditingState",
         (methodCall) {
           if (methodCall.method == "TextInput.setEditingState") {
-            text = methodCall.arguments["text"];
-            selectionBase = methodCall.arguments["selectionBase"];
-            selectionExtent = methodCall.arguments["selectionExtent"];
-            selectionAffinity = methodCall.arguments["selectionAffinity"];
-            composingBase = methodCall.arguments["composingBase"];
-            composingExtent = methodCall.arguments["composingExtent"];
+            text = methodCall.arguments["text"] as String?;
+            selectionBase = methodCall.arguments["selectionBase"] as int?;
+            selectionExtent = methodCall.arguments["selectionExtent"] as int?;
+            selectionAffinity = methodCall.arguments["selectionAffinity"] as String?;
+            composingBase = methodCall.arguments["composingBase"] as int?;
+            composingExtent = methodCall.arguments["composingExtent"] as int?;
           }
           return null;
         },

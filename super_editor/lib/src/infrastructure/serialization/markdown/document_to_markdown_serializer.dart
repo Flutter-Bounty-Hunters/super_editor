@@ -296,7 +296,7 @@ class ParagraphNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Pa
 
     final buffer = StringBuffer();
 
-    final Attribution? blockType = node.getMetadataValue("blockType");
+    final blockType = node.getMetadataValue("blockType") as Attribution?;
 
     final inlineMarkdown = (textSelection != null //
             ? node.text.copyText(textSelection.start, textSelection.end)
@@ -324,7 +324,7 @@ class ParagraphNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Pa
         ..writeln(inlineMarkdown) //
         ..write("```");
     } else {
-      final String? textAlign = node.getMetadataValue("textAlign");
+      final textAlign = node.getMetadataValue("textAlign") as String?;
       // Left alignment is the default, so there is no need to add the alignment token.
       if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != "left") {
         final alignmentToken = _convertAlignmentToMarkdown(textAlign);
@@ -568,7 +568,7 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
     }
 
     // Only serialize this node when this is a header node.
-    final Attribution? blockType = node.getMetadataValue("blockType");
+    final blockType = node.getMetadataValue("blockType") as Attribution?;
     final isHeaderNode = blockType == header1Attribution ||
         blockType == header2Attribution ||
         blockType == header3Attribution ||
@@ -604,8 +604,8 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
 
     final buffer = StringBuffer();
 
-    final Attribution? blockType = node.getMetadataValue("blockType");
-    final String? textAlign = node.getMetadataValue("textAlign");
+    final blockType = node.getMetadataValue("blockType") as Attribution?;
+    final textAlign = node.getMetadataValue("textAlign") as String?;
 
     // Add the alignment token, we exclude the left alignment because it's the default.
     if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != "left") {

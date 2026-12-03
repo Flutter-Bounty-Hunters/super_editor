@@ -146,7 +146,7 @@ abstract class FilterByNameInlineDeltaFormat implements InlineDeltaFormat {
       return null;
     }
 
-    return createAttribution(operation.attributes![name]);
+    return createAttribution(operation.attributes![name] as String);
   }
 
   @protected

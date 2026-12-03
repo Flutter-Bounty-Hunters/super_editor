@@ -356,7 +356,7 @@ class DocumentEditingRobot {
     _actionQueue.add(
       _randomPauseBefore(
         () {
-          _editorOps.moveCaretUp(expand: expand);
+          _editorOps.moveCaretUp(expand: expand as bool);
         },
       ),
     );
@@ -366,7 +366,7 @@ class DocumentEditingRobot {
     _actionQueue.add(
       _randomPauseBefore(
         () {
-          _editorOps.moveCaretDown(expand: expand);
+          _editorOps.moveCaretDown(expand: expand as bool);
         },
       ),
     );

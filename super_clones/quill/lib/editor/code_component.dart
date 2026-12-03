@@ -123,8 +123,8 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
   @override
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
-    backgroundColor = styles[Styles.backgroundColor] ?? Colors.transparent;
-    borderRadius = styles[Styles.borderRadius] ?? BorderRadius.zero;
+    backgroundColor = (styles[Styles.backgroundColor] ?? Colors.transparent) as Color;
+    borderRadius = (styles[Styles.borderRadius] ?? BorderRadius.zero) as BorderRadius;
   }
 
   @override

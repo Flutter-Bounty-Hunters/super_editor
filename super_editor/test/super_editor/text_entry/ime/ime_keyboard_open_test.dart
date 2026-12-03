@@ -92,7 +92,7 @@ void main() {
         "TextInput.setClient",
         (methodCall) {
           final textInputConfig = (methodCall.arguments as List<dynamic>)[1] as Map;
-          viewId = textInputConfig["viewId"];
+          viewId = textInputConfig["viewId"] as int?;
           return null;
         },
       );

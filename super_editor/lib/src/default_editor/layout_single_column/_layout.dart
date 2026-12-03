@@ -476,11 +476,11 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       return DocumentSelection(
         base: DocumentPosition(
           nodeId: topNodeId,
-          nodePosition: topNodeBasePosition,
+          nodePosition: topNodeBasePosition as NodePosition,
         ),
         extent: DocumentPosition(
           nodeId: bottomNodeId,
-          nodePosition: topNodeExtentPosition,
+          nodePosition: topNodeExtentPosition as NodePosition,
         ),
       );
     } else {
@@ -494,11 +494,11 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       return DocumentSelection(
         base: DocumentPosition(
           nodeId: isDraggingDown ? topNodeId : bottomNodeId,
-          nodePosition: isDraggingDown ? topNodeBasePosition : bottomNodeBasePosition,
+          nodePosition: (isDraggingDown ? topNodeBasePosition : bottomNodeBasePosition) as NodePosition,
         ),
         extent: DocumentPosition(
           nodeId: isDraggingDown ? bottomNodeId : topNodeId,
-          nodePosition: isDraggingDown ? bottomNodeExtentPosition : topNodeExtentPosition,
+          nodePosition: (isDraggingDown ? bottomNodeExtentPosition : topNodeExtentPosition) as NodePosition,
         ),
       );
     }

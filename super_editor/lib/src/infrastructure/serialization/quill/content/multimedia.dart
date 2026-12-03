@@ -120,7 +120,7 @@ class UrlMediaNode extends BlockNode {
     return UrlMediaNode(
       id: id ?? this.id,
       url: url ?? this.url,
-      blockAttribution: blockAttribution ?? this.metadata[NodeMetadata.blockType],
+      blockAttribution: (blockAttribution ?? this.metadata[NodeMetadata.blockType]) as Attribution,
       metadata: metadata ?? this.metadata,
     );
   }
@@ -130,7 +130,7 @@ class UrlMediaNode extends BlockNode {
       id: id,
       url: url,
       altText: altText,
-      blockAttribution: getMetadataValue("blockType"),
+      blockAttribution: getMetadataValue("blockType") as Attribution,
       metadata: metadata,
     );
   }

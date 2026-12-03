@@ -21,7 +21,7 @@ class AttachmentListComponentBuilder implements ComponentBuilder {
 
     return AttachmentListViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       attachments: List.from(node.attachments),
       selectionColor: const Color(0x00000000),
     );
@@ -75,8 +75,8 @@ class AttachmentListViewModel extends SingleColumnLayoutComponentViewModel with 
   @override
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
-    attachmentSpacing = styles[styleAttachmentSpacing];
-    rowSpacing = styles[styleRowSpacing];
+    attachmentSpacing = styles[styleAttachmentSpacing] as double?;
+    rowSpacing = styles[styleRowSpacing] as double?;
   }
 
   @override

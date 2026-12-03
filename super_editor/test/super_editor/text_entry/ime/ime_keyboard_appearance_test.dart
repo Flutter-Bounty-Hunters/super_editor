@@ -94,7 +94,7 @@ void _interceptKeyboardAppearanceSentToPlatform(
     "TextInput.setClient",
     (methodCall) {
       final params = methodCall.arguments[1] as Map;
-      onSetKeyboard(params["keyboardAppearance"]);
+      onSetKeyboard(params["keyboardAppearance"] as String);
       return null;
     },
   );

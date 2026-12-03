@@ -48,7 +48,7 @@ class BlockquoteComponentBuilder implements ComponentBuilder {
 
     return BlockquoteComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata["createdAt"],
+      createdAt: node.metadata["createdAt"] as DateTime?,
       text: node.text,
       textStyleBuilder: noStyleBuilder,
       indent: node.indent,
@@ -152,8 +152,8 @@ class BlockquoteComponentViewModel extends SingleColumnLayoutComponentViewModel 
   @override
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
-    backgroundColor = styles[Styles.backgroundColor] ?? Colors.transparent;
-    borderRadius = styles[Styles.borderRadius] ?? BorderRadius.zero;
+    backgroundColor = (styles[Styles.backgroundColor] ?? Colors.transparent) as Color;
+    borderRadius = (styles[Styles.borderRadius] ?? BorderRadius.zero) as BorderRadius;
   }
 
   @override

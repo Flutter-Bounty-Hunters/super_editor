@@ -225,7 +225,7 @@ abstract class FilterByNameBlockDeltaFormat implements BlockDeltaFormat {
       return null;
     }
 
-    return doApplyFormat(editor, operation.attributes![name]);
+    return doApplyFormat(editor, operation.attributes![name] as Object);
   }
 
   @protected

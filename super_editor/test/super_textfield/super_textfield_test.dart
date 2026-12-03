@@ -185,7 +185,7 @@ void main() {
           final methodCall = const JSONMethodCodec().decodeMethodCall(message);
           if (methodCall.method == "TextInput.setClient") {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params["keyboardAppearance"];
+            keyboardAppearance = params["keyboardAppearance"] as String?;
           }
           return null;
         });
@@ -221,7 +221,7 @@ void main() {
           "TextInput.setClient",
           (methodCall) {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params["keyboardAppearance"];
+            keyboardAppearance = params["keyboardAppearance"] as String?;
             return null;
           },
         );
@@ -267,7 +267,7 @@ void main() {
           "TextInput.setClient",
           (methodCall) {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params["keyboardAppearance"];
+            keyboardAppearance = params["keyboardAppearance"] as String?;
             return null;
           },
         );

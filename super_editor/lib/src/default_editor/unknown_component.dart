@@ -10,7 +10,7 @@ class UnknownComponentBuilder implements ComponentBuilder {
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
     return _UnknownViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
     );
   }

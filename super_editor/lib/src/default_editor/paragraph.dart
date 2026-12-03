@@ -46,13 +46,13 @@ class ParagraphNode extends TextNode {
   }
 
   (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId}) {
-    if (!canSplitAt(nodePosition)) {
+    if (!canSplitAt(nodePosition as NodePosition)) {
       throw Exception("Can't split paragraph ($id) at $nodePosition");
     }
 
     return (
       copyParagraphWith(
-        text: text.copyText(0, nodePosition.offset),
+        text: text.copyText(0, (nodePosition as TextNodePosition).offset),
       ),
       copyParagraphWith(
         id: newId,
@@ -149,8 +149,8 @@ class ParagraphComponentBuilder implements ComponentBuilder {
 
     return ParagraphComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
-      blockType: node.getMetadataValue(NodeMetadata.blockType),
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
+      blockType: node.getMetadataValue(NodeMetadata.blockType) as Attribution?,
       indent: node.indent,
       indentCalculator: defaultParagraphIndentCalculator,
       text: node.text,

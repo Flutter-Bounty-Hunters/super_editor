@@ -196,7 +196,7 @@ class PasteStructuredContentEditorCommand extends EditCommand {
   ) {
     final textNode = document.getNode(_pastePosition)! as TextNode;
     final pasteTextOffset = (_pastePosition.nodePosition as TextPosition).offset;
-    final nodesToInsert = List.from(_content);
+    final nodesToInsert = List<DocumentNode>.from(_content);
 
     // Split the original node in two, around the caret.
     TextNode? downstreamSplitNode;

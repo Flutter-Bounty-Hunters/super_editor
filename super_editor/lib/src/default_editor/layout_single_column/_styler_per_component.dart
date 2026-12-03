@@ -54,8 +54,8 @@ class SingleColumnLayoutComponentStyles {
 
   factory SingleColumnLayoutComponentStyles.fromMetadata(DocumentNode node) {
     return SingleColumnLayoutComponentStyles(
-      width: node.metadata[_metadataKey]?[_widthKey],
-      padding: node.metadata[_metadataKey]?[_paddingKey],
+      width: node.metadata[_metadataKey]?[_widthKey] as double?,
+      padding: node.metadata[_metadataKey]?[_paddingKey] as EdgeInsetsGeometry?,
     );
   }
 
