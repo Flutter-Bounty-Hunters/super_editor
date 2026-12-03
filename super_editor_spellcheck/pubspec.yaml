@@ -10,9 +10,11 @@ environment:
 dependencies:
   clock: ^1.1.2
   collection: ^1.18.0
+  cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
   follow_the_leader: ^0.5.1
+  material_ui: ^1.0.0
   overlord: ^0.4.2
   plugin_platform_interface: ^2.0.2
 
