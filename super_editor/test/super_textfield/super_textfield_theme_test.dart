@@ -20,7 +20,7 @@ void main() {
       );
 
       // Used to switch between dark/light mode.
-      ValueNotifier<ThemeData> themeData = ValueNotifier(ThemeData.dark());
+      final ValueNotifier<ThemeData> themeData = ValueNotifier(ThemeData.dark());
 
       // Holds the popover theme's brightness.
       Brightness? popoverBrightness;
@@ -62,7 +62,7 @@ void main() {
       );
 
       // Used to switch between dark/light mode.
-      ValueNotifier<ThemeData> themeData = ValueNotifier(ThemeData.dark());
+      final ValueNotifier<ThemeData> themeData = ValueNotifier(ThemeData.dark());
 
       // Holds the popover theme's brightness.
       Brightness? popoverBrightness;

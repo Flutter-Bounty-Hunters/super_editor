@@ -701,7 +701,7 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
 
     // Check if we have a position to the right of the current position within the same node.
     NodePosition? extentNodePosition = component.movePositionRight(position.nodePosition);
-    var isExtentDownstream = extentNodePosition != null;
+    final isExtentDownstream = extentNodePosition != null;
 
     // ignore: prefer_conditional_assignment
     if (extentNodePosition == null) {

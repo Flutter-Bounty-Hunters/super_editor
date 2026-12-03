@@ -45,7 +45,7 @@ String serializeDocumentToMarkdown(
     const TableBlockNodeSerializer(),
   ];
 
-  var buffer = StringBuffer();
+  final buffer = StringBuffer();
 
   late final DocumentRange? selectedRange;
   late final List<DocumentNode> selectedNodes;
@@ -180,7 +180,7 @@ class ImageNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<ImageN
       return "![${node.altText}](${node.imageUrl})";
     }
 
-    var sizeNotation = StringBuffer()
+    final sizeNotation = StringBuffer()
       ..write(" =");
 
     if (node.expectedBitmapSize?.width != null) {

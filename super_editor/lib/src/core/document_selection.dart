@@ -385,7 +385,7 @@ extension InspectDocumentRange on Document {
   /// Returns a [DocumentRange] that ranges from [position1] to [position2],
   /// including [position1] and [position2].
   DocumentRange getRangeBetween(DocumentPosition position1, DocumentPosition position2) {
-    late TextAffinity affinity = getAffinityBetween(base: position1, extent: position2);
+    late final TextAffinity affinity = getAffinityBetween(base: position1, extent: position2);
     return DocumentRange(
       start: affinity == TextAffinity.downstream ? position1 : position2,
       end: affinity == TextAffinity.downstream ? position2 : position1,

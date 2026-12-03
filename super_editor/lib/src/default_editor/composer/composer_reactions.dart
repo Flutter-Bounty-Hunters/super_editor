@@ -148,7 +148,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
       offsetWithAttributionsToExtend = textPosition.offset - 1;
     }
 
-    Set<Attribution> allAttributions = node.text.getAllAttributionsAt(offsetWithAttributionsToExtend);
+    final Set<Attribution> allAttributions = node.text.getAllAttributionsAt(offsetWithAttributionsToExtend);
 
     // Add desired expandable styles.
     final newStyles = {

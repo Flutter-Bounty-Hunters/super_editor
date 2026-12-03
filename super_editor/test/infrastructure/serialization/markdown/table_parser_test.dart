@@ -783,7 +783,7 @@ class _TableBlockNodeMatcher extends Matcher {
         rowComparisons[i][0] = _tableRowToString(_expected.getRow(i));
         rowComparisons[i][1] = _tableRowToString(target.getRow(i));
 
-        var columnCountMismatch = _expected.getRow(i).length != target.getRow(i).length;
+        final columnCountMismatch = _expected.getRow(i).length != target.getRow(i).length;
         if (columnCountMismatch) {
           rowComparisons[i][2] = "Column count mismatch";
           rowContentMismatch = true;

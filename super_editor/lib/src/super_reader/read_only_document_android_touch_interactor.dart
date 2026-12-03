@@ -937,8 +937,8 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
     final baseHandleRect = _docLayout.getRectForPosition(selection.base)!;
     final extentHandleRect = _docLayout.getRectForPosition(selection.extent)!;
     final affinity = widget.readerContext.document.getAffinityBetween(base: selection.base, extent: selection.extent);
-    late var upstreamHandleRect = affinity == TextAffinity.downstream ? baseHandleRect : extentHandleRect;
-    late var downstreamHandleRect = affinity == TextAffinity.downstream ? extentHandleRect : baseHandleRect;
+    late final upstreamHandleRect = affinity == TextAffinity.downstream ? baseHandleRect : extentHandleRect;
+    late final downstreamHandleRect = affinity == TextAffinity.downstream ? extentHandleRect : baseHandleRect;
 
     _editingController
       ..removeCaret()

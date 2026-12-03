@@ -141,11 +141,11 @@ class AttributedSpans {
     int offset, {
     Attribution? attribution,
   }) {
-    SpanMarker? markerBefore = _getStartingMarkerAtOrBefore(offset, attribution: attribution);
+    final SpanMarker? markerBefore = _getStartingMarkerAtOrBefore(offset, attribution: attribution);
     if (markerBefore == null) {
       return false;
     }
-    SpanMarker? markerAfter = _getEndingMarkerAtOrAfter(markerBefore.offset, attribution: attribution);
+    final SpanMarker? markerAfter = _getEndingMarkerAtOrAfter(markerBefore.offset, attribution: attribution);
     if (markerAfter == null) {
       throw Exception("Found an open-ended attribution. It starts with: $markerBefore");
     }
@@ -172,8 +172,8 @@ class AttributedSpans {
     // The following methods should be guaranteed to produce non-null
     // values because we already verified that the given attribution
     // exists at the given offset.
-    SpanMarker markerBefore = _getStartingMarkerAtOrBefore(offset, attribution: attribution)!;
-    SpanMarker markerAfter = _getEndingMarkerAtOrAfter(markerBefore.offset, attribution: attribution)!;
+    final SpanMarker markerBefore = _getStartingMarkerAtOrBefore(offset, attribution: attribution)!;
+    final SpanMarker markerAfter = _getEndingMarkerAtOrAfter(markerBefore.offset, attribution: attribution)!;
 
     return AttributionSpan(
       attribution: attribution,
@@ -270,8 +270,8 @@ class AttributedSpans {
             'Tried to get the attributed range of ($attribution) at offset "$offset" but the given attribution does not exist at that offset.');
       }
 
-      int startMarkerOffset = _getStartingMarkerAtOrBefore(offset, attribution: attribution)!.offset;
-      int endMarkerOffset = _getEndingMarkerAtOrAfter(offset, attribution: attribution)!.offset;
+      final int startMarkerOffset = _getStartingMarkerAtOrBefore(offset, attribution: attribution)!.offset;
+      final int endMarkerOffset = _getEndingMarkerAtOrAfter(offset, attribution: attribution)!.offset;
 
       if (maxStartMarkerOffset == null || startMarkerOffset > maxStartMarkerOffset) {
         maxStartMarkerOffset = startMarkerOffset;
@@ -370,7 +370,7 @@ class AttributedSpans {
     final matchingAttributions = getMatchingAttributionsWithin(attributions: {newAttribution}, start: start, end: end);
     if (matchingAttributions.isNotEmpty) {
       for (final matchingAttribution in matchingAttributions) {
-        bool areAttributionsMergeable = newAttribution.canMergeWith(matchingAttribution);
+        final bool areAttributionsMergeable = newAttribution.canMergeWith(matchingAttribution);
         if (!areAttributionsMergeable || !autoMerge) {
           int? conflictStart;
           int? conflictEnd;
@@ -652,7 +652,7 @@ class AttributedSpans {
     required int end,
   }) {
     _log.fine('attribution: "$attribution", range: $start -> $end');
-    SpanMarker? markerBefore = _getNearestMarkerAtOrBefore(start, attribution: attribution, type: SpanMarkerType.start);
+    final SpanMarker? markerBefore = _getNearestMarkerAtOrBefore(start, attribution: attribution, type: SpanMarkerType.start);
     _log.fine("marker before: $markerBefore");
 
     if (markerBefore == null) {
@@ -724,7 +724,7 @@ class AttributedSpans {
   /// Precondition: There must not already exist a marker with
   /// the same attribution at the same offset.
   void _insertMarker(SpanMarker newMarker) {
-    int indexOfFirstMarkerAfterInsertionPoint =
+    final int indexOfFirstMarkerAfterInsertionPoint =
         _markers.indexWhere((existingMarker) => existingMarker.compareTo(newMarker) > 0);
     // [indexWhere] returns -1 if no matching element is found.
     final foundMarkerToInsertBefore = indexOfFirstMarkerAfterInsertionPoint >= 0;

@@ -107,7 +107,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
       return;
     }
 
-    int selectedItemIndex = widget.items.indexOf(selectedItem);
+    final int selectedItemIndex = widget.items.indexOf(selectedItem);
     if (selectedItemIndex < 0) {
       // A selected item was provided, but it isn't included in the list of items.
       _activeIndex = null;

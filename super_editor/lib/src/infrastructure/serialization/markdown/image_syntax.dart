@@ -30,7 +30,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     String? tag,
     required List<md.Node> Function() getChildren,
   }) {
-    var text = parser.source.substring(opener.endPos, parser.pos);
+    final text = parser.source.substring(opener.endPos, parser.pos);
     // The current character is the `]` that closed the link text. Examine the
     // next character, to determine what type of link we might have (a '('
     // means a possible inline link; otherwise a possible reference link).
@@ -42,13 +42,13 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 
     // Peek at the next character; don't advance, so as to avoid later stepping
     // backward.
-    var char = parser.charAt(parser.pos + 1);
+    final char = parser.charAt(parser.pos + 1);
 
     if (char == AsciiTable.leftParen) {
       // Maybe an inline link, like `[text](destination)`.
       parser.advanceBy(1);
-      var leftParenIndex = parser.pos;
-      var inlineLink = _parseInlineLink(parser);
+      final leftParenIndex = parser.pos;
+      final inlineLink = _parseInlineLink(parser);
       if (inlineLink != null) {
         return [_tryCreateInlineLink(parser, inlineLink, getChildren: getChildren)];
       }
@@ -73,7 +73,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         parser.advanceBy(1);
         return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
       }
-      var label = _parseReferenceLinkLabel(parser);
+      final label = _parseReferenceLinkLabel(parser);
       if (label != null) {
         return _tryCreateReferenceLink(parser, label, getChildren: getChildren);
       }
@@ -119,7 +119,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   ///
   /// Returns `null` if it can't find an integer number.
   int? _tryParseNumber(md.InlineParser parser) {
-    var numberCharacters = StringBuffer();
+    final numberCharacters = StringBuffer();
 
     while (!parser.isDone && //
         parser.charAt(parser.pos) >= AsciiTable.numberZero &&
@@ -279,12 +279,12 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     parser.advanceBy(1);
     if (parser.isDone) return null;
 
-    var buffer = StringBuffer();
+    final buffer = StringBuffer();
     while (true) {
-      var char = parser.charAt(parser.pos);
+      final char = parser.charAt(parser.pos);
       if (char == AsciiTable.backslash) {
         parser.advanceBy(1);
-        var next = parser.charAt(parser.pos);
+        final next = parser.charAt(parser.pos);
         if (next != AsciiTable.backslash && next != AsciiTable.rightBracket) {
           buffer.writeCharCode(char);
         }
@@ -299,7 +299,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       // TODO(srawlins): only check 999 characters, for performance reasons?
     }
 
-    var label = buffer.toString();
+    final label = buffer.toString();
 
     // A link label must contain at least one non-whitespace character.
     if (_entirelyWhitespacePattern.hasMatch(label)) return null;
@@ -317,12 +317,12 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 
     ExpectedSize? imageSize;
 
-    var buffer = StringBuffer();
+    final buffer = StringBuffer();
     while (true) {
-      var char = parser.charAt(parser.pos);
+      final char = parser.charAt(parser.pos);
       if (char == AsciiTable.backslash) {
         parser.advanceBy(1);
-        var next = parser.charAt(parser.pos);
+        final next = parser.charAt(parser.pos);
         // TODO: Follow the backslash spec better here.
         // http://spec.commonmark.org/0.29/#backslash-escapes
         if (next != AsciiTable.backslash && next != AsciiTable.greaterThan) {
@@ -342,10 +342,10 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       parser.advanceBy(1);
       if (parser.isDone) return null;
     }
-    var destination = buffer.toString();
+    final destination = buffer.toString();
 
     parser.advanceBy(1);
-    var char = parser.charAt(parser.pos);
+    final char = parser.charAt(parser.pos);
     if (char == AsciiTable.space ||
         char == AsciiTable.lineFeed ||
         char == AsciiTable.carriageReturn ||
@@ -368,7 +368,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         }
       }
 
-      var title = _parseTitle(parser);
+      final title = _parseTitle(parser);
       if (title == null && parser.charAt(parser.pos) != AsciiTable.rightParen) {
         // This looked like an inline link, until we found this AsciiTable.$space
         // followed by mystery characters; no longer a link.

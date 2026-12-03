@@ -757,9 +757,9 @@ class _UserTagEmbedParser implements InlineEmbedFormat {
     if (embed
         case {
           "tag": {
-            "type": String type,
-            "userId": String userId,
-            "text": String text,
+            "type": final String type,
+            "userId": final String userId,
+            "text": final String text,
           },
         }) {
       if (type != "user") {

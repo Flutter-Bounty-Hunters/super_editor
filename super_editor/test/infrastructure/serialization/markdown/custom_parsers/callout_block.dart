@@ -24,7 +24,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
   List<md.Line?> parseChildLines(md.BlockParser parser) {
     // Grab all of the lines that form the custom block, stripping off the
     // first line, e.g., "@@@ customBlock", and the last line, e.g., "@@@".
-    var childLines = <String>[];
+    final childLines = <String>[];
 
     while (!parser.isDone) {
       final openingLine = pattern.firstMatch(parser.current.content);

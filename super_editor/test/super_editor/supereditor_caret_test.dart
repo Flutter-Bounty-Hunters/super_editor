@@ -455,10 +455,10 @@ Future<void> _resizeWindow({
 }) async {
   var resizedWidth = 0.0;
   var resizedHeight = 0.0;
-  double totalWidthResize = initialScreenSize.width - finalScreenSize.width;
-  double totalHeightResize = initialScreenSize.height - finalScreenSize.height;
-  double widthShrinkPerFrame = totalWidthResize / frameCount;
-  double heightShrinkPerFrame = totalHeightResize / frameCount;
+  final double totalWidthResize = initialScreenSize.width - finalScreenSize.width;
+  final double totalHeightResize = initialScreenSize.height - finalScreenSize.height;
+  final double widthShrinkPerFrame = totalWidthResize / frameCount;
+  final double heightShrinkPerFrame = totalHeightResize / frameCount;
   for (var i = 0; i < frameCount; i++) {
     resizedWidth += widthShrinkPerFrame;
     resizedHeight += heightShrinkPerFrame;

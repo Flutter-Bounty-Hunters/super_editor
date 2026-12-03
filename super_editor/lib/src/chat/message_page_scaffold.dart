@@ -1519,7 +1519,7 @@ class RenderMessageEditorHeight extends RenderBox
       return constraints.constrain(Size(constraints.constrainWidth(), 0));
     }
 
-    var childConstraints = constraints.copyWith(
+    final childConstraints = constraints.copyWith(
       minWidth: constraints.maxWidth,
       minHeight: 0,
       maxHeight: constraints.maxHeight,

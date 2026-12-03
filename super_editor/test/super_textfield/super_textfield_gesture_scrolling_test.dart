@@ -277,8 +277,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ensure the text field has scrolled to the bottom.
-      var textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
-      var viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
+      final textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
+      final viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
       expect(textBottom, moreOrLessEquals(viewportBottom));
 
       // Scroll back up to the top of the text field.
@@ -324,8 +324,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ensure the text field has scrolled to the bottom.
-      var textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
-      var viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
+      final textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
+      final viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
       expect(textBottom, moreOrLessEquals(viewportBottom));
 
       // Scroll back up to the top of the text field.

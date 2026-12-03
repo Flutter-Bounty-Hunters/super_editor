@@ -169,7 +169,7 @@ class TextDeltasDocumentEditor {
       ..fine("After applying all deltas, converting the final composing region to a document range.")
       ..fine("Raw IME delta composing region: ${textEditingDeltas.last.composing}");
 
-    DocumentRange? docComposingRegion = _calculateNewComposingRegion(textEditingDeltas);
+    final DocumentRange? docComposingRegion = _calculateNewComposingRegion(textEditingDeltas);
 
     if (docComposingRegion != composingRegion.value) {
       editor.execute([
@@ -407,7 +407,7 @@ class TextDeltasDocumentEditor {
       ..fine("OS-side composing - ${delta.composing}");
 
     var docSelection = _calculateNewDocumentSelection(delta);
-    DocumentRange? docComposingRegion = _calculateNewComposingRegion([delta]);
+    final DocumentRange? docComposingRegion = _calculateNewComposingRegion([delta]);
 
     if (docSelection != null) {
       // We got a selection from the platform.

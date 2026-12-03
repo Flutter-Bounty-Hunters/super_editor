@@ -21,7 +21,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
   }
 
   void _computeStyledText() {
-    var text = AttributedText(
+    final text = AttributedText(
       "This is some text styled with AttributedText",
     );
 

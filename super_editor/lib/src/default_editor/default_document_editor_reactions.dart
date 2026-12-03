@@ -70,7 +70,7 @@ class HeaderConversionReaction extends ParagraphPrefixConversionReaction {
     String match,
   ) {
     final prefixLength = match.length - 1; // -1 for the space on the end
-    late Attribution headerAttribution = _getHeaderAttributionForLevel(prefixLength);
+    late final Attribution headerAttribution = _getHeaderAttributionForLevel(prefixLength);
 
     final paragraphPatternSelection = DocumentSelection(
       base: DocumentPosition(
@@ -255,7 +255,7 @@ class OrderedListItemConversionReaction extends ParagraphPrefixConversionReactio
 
     // The node immediately before this paragraph is an ordered list item. Compute its ordinal value,
     // so we can check if the user typed the next number in the sequence.
-    int upstreamListItemOrdinalValue = computeListItemOrdinalValue(upstreamNode, document);
+    final int upstreamListItemOrdinalValue = computeListItemOrdinalValue(upstreamNode, document);
     if (numberTyped != upstreamListItemOrdinalValue + 1) {
       // The user typed a number that doesn't continue the sequence of the upstream ordered list item.
       return null;

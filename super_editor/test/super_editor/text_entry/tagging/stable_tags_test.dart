@@ -302,7 +302,7 @@ void main() {
         );
 
         // Ensure we're still composing
-        AttributedText text = SuperEditorInspector.findTextInComponent("1");
+        final AttributedText text = SuperEditorInspector.findTextInComponent("1");
         expect(
           text.getAttributedRange({stableTagComposingAttribution}, 7),
           const SpanRange(7, 11),

@@ -1275,10 +1275,11 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     }
   }
 
-  /// Deletes the given [node] from the [Document].
+  /// Deletes the node with the given [nodeId] from the [Document].
+  ///
+  /// Returns `true` if the node was found and deleted, or `false` if the
+  /// [Document] doesn't contain a node with that ID.
   bool deleteNode(String nodeId) {
-    var isRemoved = false;
-
     final index = getNodeIndexById(nodeId);
     if (index < 0) {
       return false;
@@ -1287,7 +1288,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     _nodes.removeAt(index);
     _refreshNodeIdCaches();
 
-    return isRemoved;
+    return true;
   }
 
   /// Deletes all nodes from the [Document].

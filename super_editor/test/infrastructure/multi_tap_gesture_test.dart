@@ -43,7 +43,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 1);
       expect(tapCount, 0);
@@ -137,7 +137,7 @@ void main() {
         }),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);
@@ -213,7 +213,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);
@@ -307,7 +307,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);

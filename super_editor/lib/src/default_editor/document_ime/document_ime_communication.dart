@@ -288,7 +288,7 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
 
     editorImeLog
         .fine("[DocumentImeInputClient] - Adding invisible characters?: ${imeSerialization.didPrependPlaceholder}");
-    TextEditingValue textEditingValue = imeSerialization.toTextEditingValue();
+    final TextEditingValue textEditingValue = imeSerialization.toTextEditingValue();
 
     editorImeLog
       ..fine("[DocumentImeInputClient] - Sending IME serialization:")

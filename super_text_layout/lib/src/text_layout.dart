@@ -498,7 +498,7 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
       return false;
     }
 
-    List<TextBox> boxes = _renderParagraph.getBoxesForSelection(
+    final List<TextBox> boxes = _renderParagraph.getBoxesForSelection(
       TextSelection(
         baseOffset: 0,
         extentOffset: _textLength,

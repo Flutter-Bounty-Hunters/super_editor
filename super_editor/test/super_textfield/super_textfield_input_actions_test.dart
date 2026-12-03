@@ -6,7 +6,7 @@ import "package:super_editor/super_editor.dart";
 void main() {
   group("SuperTextField input actions", () {
     testWidgetsOnMobile("unfocus on DONE", (tester) async {
-      var focusNode = FocusNode();
+      final focusNode = FocusNode();
 
       await _pumpSingleFieldTestApp(tester, focusNode: focusNode);
 
@@ -26,8 +26,8 @@ void main() {
     });
 
     testWidgetsOnMobile("moves focus to next focusable item on NEXT", (tester) async {
-      var focusNodeFirstField = FocusNode();
-      var focusNodeSecondField = FocusNode();
+      final focusNodeFirstField = FocusNode();
+      final focusNodeSecondField = FocusNode();
 
       // We use a widget tree with three textfields because TextInputAction.previous
       // moves focus to the last focusable item in the scope when the first item is focused
@@ -53,8 +53,8 @@ void main() {
     });
 
     testWidgetsOnMobile("moves focus to previous focusable item on PREVIOUS", (tester) async {
-      var focusNodeFirstField = FocusNode();
-      var focusNodeSecondField = FocusNode();
+      final focusNodeFirstField = FocusNode();
+      final focusNodeSecondField = FocusNode();
 
       // We use a widget tree with three textfields because TextInputAction.next
       // moves focus to the first focusable item in the scope when the last item is focused
@@ -81,10 +81,10 @@ void main() {
 
     group("with custom onPerformActionPressed callback", () {
       testWidgetsOnMobile("does nothing on DONE", (tester) async {
-        var focusNode = FocusNode();
+        final focusNode = FocusNode();
         var callbackCalled = false;
 
-        var textController = ImeAttributedTextEditingController()
+        final textController = ImeAttributedTextEditingController()
           ..onPerformActionPressed = (action) {
             callbackCalled = true;
           };
@@ -114,10 +114,10 @@ void main() {
       });
 
       testWidgetsOnMobile("does nothing on NEXT", (tester) async {
-        var focusNode = FocusNode();
+        final focusNode = FocusNode();
         var callbackCalled = false;
 
-        var textController = ImeAttributedTextEditingController()
+        final textController = ImeAttributedTextEditingController()
           ..onPerformActionPressed = (action) {
             callbackCalled = true;
           };
@@ -147,10 +147,10 @@ void main() {
       });
 
       testWidgetsOnMobile("does nothing on PREVIOUS", (tester) async {
-        var focusNode = FocusNode();
+        final focusNode = FocusNode();
         var callbackCalled = false;
 
-        var textController = ImeAttributedTextEditingController()
+        final textController = ImeAttributedTextEditingController()
           ..onPerformActionPressed = (action) {
             callbackCalled = true;
           };

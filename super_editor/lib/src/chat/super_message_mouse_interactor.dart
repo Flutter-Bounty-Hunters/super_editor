@@ -323,7 +323,7 @@ class _SuperMessageMouseInteractorState extends State<SuperMessageMouseInteracto
 
     if (docPosition != null) {
       final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
-      var didSelectParagraph = paragraphSelection != null;
+      final didSelectParagraph = paragraphSelection != null;
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);
       }

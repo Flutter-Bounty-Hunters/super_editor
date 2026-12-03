@@ -1348,7 +1348,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   /// "block type" that's specified in [widget.metadata].
   TextStyle _textStyleWithBlockType(Set<Attribution> attributions) {
     final attributionsWithBlockType = Set<Attribution>.from(attributions);
-    var blockType = widget.metadata["blockType"] as Attribution?;
+    final blockType = widget.metadata["blockType"] as Attribution?;
     if (blockType != null) {
       attributionsWithBlockType.add(blockType);
     }

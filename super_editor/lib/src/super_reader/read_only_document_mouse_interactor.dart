@@ -371,7 +371,7 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
 
     if (docPosition != null) {
       final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
-      var didSelectParagraph = paragraphSelection != null;
+      final didSelectParagraph = paragraphSelection != null;
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);
       }
@@ -677,7 +677,7 @@ void moveToNearestSelectableComponent(
   // TODO: this was taken from CommonOps. We don't have CommonOps in this
   // interactor, because it's for read-only documents. Selection operations
   // should probably be moved to something outside of CommonOps
-  DocumentNode startingNode = editor.document.getNodeById(nodeId)!;
+  final DocumentNode startingNode = editor.document.getNodeById(nodeId)!;
   String? newNodeId;
   NodePosition? newPosition;
 
@@ -729,7 +729,7 @@ void selectRegion({
   bool expandSelection = false,
 }) {
   docGesturesLog.info("Selecting region with selection mode: $selectionType");
-  DocumentSelection? regionSelection = documentLayout.getDocumentSelectionInRegion(
+  final DocumentSelection? regionSelection = documentLayout.getDocumentSelectionInRegion(
     baseOffsetInDocument,
     extentOffsetInDocument,
   );

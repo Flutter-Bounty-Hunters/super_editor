@@ -140,7 +140,7 @@ class AndroidCursorPainter extends CustomPainter {
   }) {
     caretPaint.color = caretColor.withValues(alpha: blinkController.opacity);
 
-    double caretHeight = textLayout.getHeightForCaret(selection.extent) ?? emptyTextCaretHeight;
+    final double caretHeight = textLayout.getHeightForCaret(selection.extent) ?? emptyTextCaretHeight;
     final caretOffset = textLayout.getOffsetAtPosition(selection.extent);
 
     if (borderRadius == BorderRadius.zero) {

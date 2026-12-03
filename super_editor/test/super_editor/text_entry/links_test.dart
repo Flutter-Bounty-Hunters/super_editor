@@ -1092,7 +1092,7 @@ void main() {
         await tester.typeImeText(" ");
 
         // Ensure it's linkified with a URL schema.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
 
         expect(text.toPlainText(), "www.google.com ");
         expect(
@@ -1124,7 +1124,7 @@ void main() {
         await tester.typeImeText(" ");
 
         // Ensure it's linkified with a URL schema.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
 
         expect(text.toPlainText(), "obsidian://open?vault=MyVault ");
         expect(
@@ -1239,7 +1239,7 @@ void main() {
         }
 
         // Ensure it's linkified with a URL schema.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
 
         expect(text.toPlainText(), "Hello www.google.com world");
         expect(
@@ -1369,7 +1369,7 @@ void main() {
         await tester.typeImeText(" ");
 
         // Ensure it's linkified with a URL schema.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
 
         expect(text.toPlainText(), "me@gmail.com ");
         expect(
@@ -1577,7 +1577,7 @@ void main() {
 
         // Ensure the characters were inserted, the whole link is still attributed.
         final nodeId = doc.first.id;
-        var text = SuperEditorInspector.findTextInComponent(nodeId);
+        final text = SuperEditorInspector.findTextInComponent(nodeId);
 
         expect(text.toPlainText(), "www.googoooole.com");
         expect(
@@ -1669,7 +1669,7 @@ void main() {
 
         // Ensure the characters were inserted, the whole link is still attributed.
         final nodeId = doc.first.id;
-        var text = SuperEditorInspector.findTextInComponent(nodeId);
+        final text = SuperEditorInspector.findTextInComponent(nodeId);
 
         expect(text.toPlainText(), "google.com");
         expect(
@@ -1835,7 +1835,7 @@ void main() {
         await tester.typeImeText("duckduckgo");
 
         // Ensure the text and the link were updated.
-        var text = SuperEditorInspector.findTextInComponent(doc.first.id);
+        final text = SuperEditorInspector.findTextInComponent(doc.first.id);
         expect(text.toPlainText(), "www.duckduckgo.com");
         expect(
           text.getAttributionSpansByFilter((a) => a is LinkAttribution),
@@ -1894,7 +1894,7 @@ void main() {
 
         // Ensure the characters were inserted, the whole link is still attributed.
         final nodeId = doc.first.id;
-        var text = SuperEditorInspector.findTextInComponent(nodeId);
+        final text = SuperEditorInspector.findTextInComponent(nodeId);
 
         expect(text.toPlainText(), "www.google");
         expect(
@@ -2073,7 +2073,7 @@ void main() {
 
       // Ensure the text were inserted, and only the URL is linkified.
       final nodeId = doc.first.id;
-      var text = SuperEditorInspector.findTextInComponent(nodeId);
+      final text = SuperEditorInspector.findTextInComponent(nodeId);
 
       expect(text.toPlainText(), "www.google.co hello");
       expect(

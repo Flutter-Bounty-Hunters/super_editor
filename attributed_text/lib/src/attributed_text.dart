@@ -605,7 +605,7 @@ class AttributedText {
       ..fine(spans.toString());
     final reducedText = substring(0, startOffset) + substring(endOffset, length);
 
-    AttributedSpans contractedAttributions = spans.copy()
+    final AttributedSpans contractedAttributions = spans.copy()
       ..contractAttributions(
         startOffset: startOffset,
         count: endOffset - startOffset,

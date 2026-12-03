@@ -469,7 +469,7 @@ void main() {
           final editor = context.editor;
           final document = SuperEditorInspector.findDocument()!;
 
-          var firstNode = document.getNodeById("1")! as TextNode;
+          final firstNode = document.getNodeById("1")! as TextNode;
 
           // Ensure markers are empty.
           expect(
@@ -613,7 +613,7 @@ void main() {
           final editor = context.editor;
           final document = SuperEditorInspector.findDocument()!;
 
-          var firstNode = document.getNodeById("1")!.asTextNode;
+          final firstNode = document.getNodeById("1")!.asTextNode;
 
           // Ensure markers are empty.
           expect(

@@ -371,7 +371,7 @@ extension OperationParser on Operation {
     // The process of inserting text also requires that we handle newline characters.
     // Each newline needs to add a new paragraph. Newlines can appear at the beginning,
     // the end, and in the middle of a single text insertion.
-    var text = data! as String;
+    final text = data! as String;
     var currentNodeId = composer.selection!.extent.nodeId;
     var currentTextPosition = composer.selection!.extent.nodePosition as TextNodePosition;
 

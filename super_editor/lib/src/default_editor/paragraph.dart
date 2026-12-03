@@ -806,7 +806,7 @@ class CombineParagraphsCommand extends EditCommand {
       );
     }
 
-    bool didRemove = document.deleteNode(secondNode.id);
+    final bool didRemove = document.deleteNode(secondNode.id);
     if (!didRemove) {
       editorDocLog.info("ERROR: Failed to delete the currently selected node from the document.");
     }
@@ -1242,7 +1242,7 @@ class DeleteParagraphCommand extends EditCommand {
       return;
     }
 
-    bool didRemove = document.deleteNode(node.id);
+    final bool didRemove = document.deleteNode(node.id);
     if (!didRemove) {
       editorDocLog.shout('ERROR: Failed to delete node "$node" from the document.');
     }

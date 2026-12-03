@@ -42,10 +42,10 @@ typedef LogPrinter = void Function(LogRecord);
 
 extension on DateTime {
   String toLogTime() {
-    String h = _twoDigits(hour);
-    String min = _twoDigits(minute);
-    String sec = _twoDigits(second);
-    String ms = _threeDigits(millisecond);
+    final String h = _twoDigits(hour);
+    final String min = _twoDigits(minute);
+    final String sec = _twoDigits(second);
+    final String ms = _threeDigits(millisecond);
     if (isUtc) {
       return "$h:$min:$sec.$ms";
     } else {

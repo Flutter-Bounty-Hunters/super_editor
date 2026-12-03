@@ -188,7 +188,7 @@ void main() {
         await tester.typeImeText("@john");
 
         // Ensure that we're composing an action tag.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
         expect(text.toPlainText(), "before @john");
         expect(
           text.getAttributedRange({actionTagComposingAttribution}, 7),
@@ -695,7 +695,7 @@ void main() {
         await tester.typeImeText("/");
 
         // Ensure that we're composing.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
         expect(
           text.getAttributedRange({actionTagComposingAttribution}, 7),
           const SpanRange(7, 7),

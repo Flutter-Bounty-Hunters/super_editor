@@ -347,7 +347,7 @@ extension SuperTextFieldRobot on WidgetTester {
     if (match is SuperDesktopTextField) {
       final superDesktopTextField = state<SuperDesktopTextFieldState>(fieldFinder);
       for (var i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnDesktop(
+        final bool didTap = await _tapAtTextPositionOnDesktop(
           superDesktopTextField,
           offset,
           affinity,
@@ -367,7 +367,7 @@ extension SuperTextFieldRobot on WidgetTester {
 
     if (match is SuperAndroidTextField) {
       for (var i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnAndroid(
+        final bool didTap = await _tapAtTextPositionOnAndroid(
           state<SuperAndroidTextFieldState>(fieldFinder),
           offset,
           affinity,
@@ -387,7 +387,7 @@ extension SuperTextFieldRobot on WidgetTester {
 
     if (match is SuperIOSTextField) {
       for (var i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnIOS(
+        final bool didTap = await _tapAtTextPositionOnIOS(
           state<SuperIOSTextFieldState>(fieldFinder),
           offset,
           affinity,

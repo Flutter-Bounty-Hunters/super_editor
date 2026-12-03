@@ -103,7 +103,7 @@ Future<void> main() async {
         final editContext = _createEditContext();
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -146,7 +146,7 @@ Future<void> main() async {
         ]);
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -182,7 +182,7 @@ Future<void> main() async {
         ]);
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -275,7 +275,7 @@ Future<void> main() async {
         ]);
 
         // Press the "a" key
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             character: "a",
@@ -319,7 +319,7 @@ Future<void> main() async {
         ]);
 
         // Type a non-English character
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             character: "ß",

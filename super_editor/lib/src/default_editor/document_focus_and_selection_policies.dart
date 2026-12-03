@@ -209,7 +209,7 @@ class _EditorSelectionAndFocusPolicyState extends State<EditorSelectionAndFocusP
           return;
         }
 
-        DocumentPosition? position = widget.getDocumentLayout().findLastSelectablePosition();
+        final DocumentPosition? position = widget.getDocumentLayout().findLastSelectablePosition();
         if (position != null) {
           widget.editor.execute([
             ChangeSelectionRequest(
