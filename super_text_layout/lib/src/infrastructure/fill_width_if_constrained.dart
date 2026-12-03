@@ -1,5 +1,5 @@
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
 
 /// Forces [child] to take up all available width when the
 /// incoming width constraint is bounded, otherwise the [child]

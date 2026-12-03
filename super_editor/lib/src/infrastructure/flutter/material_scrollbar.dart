@@ -1,7 +1,7 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/infrastructure/flutter/cupertino_scrollbar.dart';
-import 'package:super_editor/src/infrastructure/flutter/scrollbar.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/flutter/cupertino_scrollbar.dart";
+import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
 
 const double _kScrollbarThickness = 8.0;
 const double _kScrollbarThicknessWithTrack = 12.0;

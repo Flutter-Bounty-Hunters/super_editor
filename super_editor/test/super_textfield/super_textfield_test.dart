@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
   group("SuperTextField", () {
@@ -165,7 +165,7 @@ void main() {
         expect(innerTextField.textInputAction, TextInputAction.done);
       });
 
-      testWidgetsOnIos('applies keyboard appearance', (tester) async {
+      testWidgetsOnIos("applies keyboard appearance", (tester) async {
         await tester.pumpWidget(
           _buildScaffold(
             child: SuperTextField(
@@ -183,9 +183,9 @@ void main() {
         // Intercept messages sent to the platform.
         tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
           final methodCall = const JSONMethodCodec().decodeMethodCall(message);
-          if (methodCall.method == 'TextInput.setClient') {
+          if (methodCall.method == "TextInput.setClient") {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params['keyboardAppearance'];
+            keyboardAppearance = params["keyboardAppearance"];
           }
           return null;
         });
@@ -194,10 +194,10 @@ void main() {
         await tester.placeCaretInSuperTextField(0);
 
         // Ensure the given keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.dark');
+        expect(keyboardAppearance, "Brightness.dark");
       });
 
-      testWidgetsOnIos('updates keyboard appearance', (tester) async {
+      testWidgetsOnIos("updates keyboard appearance", (tester) async {
         final controller = ImeAttributedTextEditingController(
           keyboardAppearance: Brightness.light,
         );
@@ -218,10 +218,10 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setClient',
+          "TextInput.setClient",
           (methodCall) {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params['keyboardAppearance'];
+            keyboardAppearance = params["keyboardAppearance"];
             return null;
           },
         );
@@ -230,7 +230,7 @@ void main() {
         await tester.placeCaretInSuperTextField(0);
 
         // Ensure the initial keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.light');
+        expect(keyboardAppearance, "Brightness.light");
 
         // Change the keyboard appearance from light to dark.
         controller.updateTextInputConfiguration(
@@ -240,10 +240,10 @@ void main() {
         await tester.pump();
 
         // Ensure the given keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.dark');
+        expect(keyboardAppearance, "Brightness.dark");
       });
 
-      testWidgetsOnIos('updates keyboard appearance when not attached to IME', (tester) async {
+      testWidgetsOnIos("updates keyboard appearance when not attached to IME", (tester) async {
         final controller = ImeAttributedTextEditingController(
           keyboardAppearance: Brightness.light,
         );
@@ -264,10 +264,10 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setClient',
+          "TextInput.setClient",
           (methodCall) {
             final params = methodCall.arguments[1] as Map;
-            keyboardAppearance = params['keyboardAppearance'];
+            keyboardAppearance = params["keyboardAppearance"];
             return null;
           },
         );
@@ -282,7 +282,7 @@ void main() {
         await tester.placeCaretInSuperTextField(0);
 
         // Ensure the initial keyboardAppearance was dark.
-        expect(keyboardAppearance, 'Brightness.dark');
+        expect(keyboardAppearance, "Brightness.dark");
       });
     });
 
@@ -348,8 +348,8 @@ void main() {
       });
     });
 
-    group('padding', () {
-      testWidgetsOnAllPlatforms('is applied when configured', (tester) async {
+    group("padding", () {
+      testWidgetsOnAllPlatforms("is applied when configured", (tester) async {
         await tester.pumpWidget(
           _buildScaffold(
             child: const SuperTextField(
@@ -373,7 +373,7 @@ void main() {
       });
     });
 
-    testWidgetsOnAllPlatforms('recalculates its viewport height when text changes for text smaller than maxLines',
+    testWidgetsOnAllPlatforms("recalculates its viewport height when text changes for text smaller than maxLines",
         (tester) async {
       final controller = AttributedTextEditingController();
 
@@ -406,7 +406,7 @@ SuperTextField
       expect(textFieldSize.height, greaterThanOrEqualTo(textSize.height));
     });
 
-    testWidgetsOnAllPlatforms('recalculates its viewport height when text changes for text bigger than maxLines',
+    testWidgetsOnAllPlatforms("recalculates its viewport height when text changes for text bigger than maxLines",
         (tester) async {
       final controller = AttributedTextEditingController();
 

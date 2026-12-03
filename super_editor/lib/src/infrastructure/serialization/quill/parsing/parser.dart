@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/parsing/block_formats.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/parsing/inline_formats.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/parsing/block_formats.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/parsing/inline_formats.dart";
 
 /// Parses a fully formed Quill Delta document (as JSON) into a [MutableDocument].
 ///

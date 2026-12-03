@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// Applies appropriate edits to a document and selection when the user presses
 /// hardware keys.

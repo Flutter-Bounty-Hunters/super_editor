@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
   group("SuperEditor > text entry > text errors >", () {
@@ -317,7 +317,7 @@ final _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
     StyleRule(BlockSelector.all, (doc, node) {
       return {
         Styles.textStyle: const TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: "Roboto",
         ),
       };
     })
@@ -331,7 +331,7 @@ final _stylesheetWithSpellingErrorStyles = defaultStylesheet.copyWith(
     StyleRule(BlockSelector.all, (doc, node) {
       return {
         Styles.textStyle: const TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: "Roboto",
         ),
         Styles.spellingErrorUnderlineStyle: const SquiggleUnderlineStyle(
           color: Colors.orange,

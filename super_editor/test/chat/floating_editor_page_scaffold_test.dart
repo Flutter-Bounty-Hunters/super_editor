@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard_test.dart";
 
-import '../infrastructure/keyboard_panel_scaffold_test.dart';
+import "../infrastructure/keyboard_panel_scaffold_test.dart";
 
 void main() {
-  group('Floating editor page scaffold >', () {
-    group('sheet height >', () {
-      testWidgetsOnMobilePhone('keeps a sheet full of content within the page above a tall keyboard', (tester) async {
+  group("Floating editor page scaffold >", () {
+    group("sheet height >", () {
+      testWidgetsOnMobilePhone("keeps a sheet full of content within the page above a tall keyboard", (tester) async {
         await _pumpScaffold(
           tester,
           keyboardHeight: _tallKeyboardHeight,
@@ -19,7 +19,7 @@ void main() {
 
         // Open the keyboard, which displays the sheet at its intrinsic height, which
         // is taller than the space above the keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         await tester.pumpAndSettle();
 
         // Ensure the sheet sits on top of the keyboard, and stops growing before it
@@ -28,14 +28,14 @@ void main() {
         expect(tester.getTopLeft(find.byKey(_editorSheetKey)).dy, greaterThanOrEqualTo(0));
       });
 
-      testWidgetsOnMobilePhone('keeps an expanded sheet within the page above a tall keyboard', (tester) async {
+      testWidgetsOnMobilePhone("keeps an expanded sheet within the page above a tall keyboard", (tester) async {
         final pageController = await _pumpScaffold(
           tester,
           keyboardHeight: _tallKeyboardHeight,
         );
 
         // Open the keyboard, and then expand the sheet to fill the page.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         await tester.pumpAndSettle();
         pageController.expand();
         await tester.pumpAndSettle();
@@ -47,12 +47,12 @@ void main() {
       });
     });
 
-    group('keyboard panel >', () {
-      testWidgetsOnMobilePhone('holds the sheet above the panel while the keyboard replaces it', (tester) async {
+    group("keyboard panel >", () {
+      testWidgetsOnMobilePhone("holds the sheet above the panel while the keyboard replaces it", (tester) async {
         final pageController = await _pumpScaffold(tester, animateKeyboard: true);
 
         // Open the keyboard, and then replace it with a panel.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         await tester.pumpAndSettle();
         pageController.showKeyboardPanel(_Panel.panel1);
         await tester.pumpAndSettle();
@@ -78,13 +78,13 @@ void main() {
         expect(tester.getBottomLeft(find.byKey(_editorSheetKey)).dy, _screenHeight(tester) - _keyboardHeight);
       });
 
-      testWidgetsOnMobilePhone('moves the sheet to the bottom when the keyboard closes after replacing the panel',
+      testWidgetsOnMobilePhone("moves the sheet to the bottom when the keyboard closes after replacing the panel",
           (tester) async {
         final pageController = await _pumpScaffold(tester);
 
         // Open the keyboard, replace it with a panel, and then replace the panel
         // with the keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         pageController.showKeyboardPanel(_Panel.panel1);
         await tester.pumpAndSettle();
         pageController.showSoftwareKeyboard();
@@ -104,13 +104,13 @@ void main() {
         expect(tester.getBottomLeft(find.byKey(_editorSheetKey)).dy, _screenHeight(tester));
       });
 
-      testWidgetsOnMobilePhone('moves the sheet to the bottom when the keyboard closes after toggling the panel off',
+      testWidgetsOnMobilePhone("moves the sheet to the bottom when the keyboard closes after toggling the panel off",
           (tester) async {
         final pageController = await _pumpScaffold(tester);
 
         // Open the keyboard, replace it with a panel, and then toggle the panel off,
         // which brings the keyboard back up.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         pageController.showKeyboardPanel(_Panel.panel1);
         await tester.pumpAndSettle();
         pageController.toggleKeyboardPanel(_Panel.panel1);
@@ -127,13 +127,13 @@ void main() {
         expect(tester.getBottomLeft(find.byKey(_editorSheetKey)).dy, _screenHeight(tester));
       });
 
-      testWidgetsOnMobilePhone('animates the next panel up after the keyboard replaced the previous panel',
+      testWidgetsOnMobilePhone("animates the next panel up after the keyboard replaced the previous panel",
           (tester) async {
         final pageController = await _pumpScaffold(tester);
 
         // Open the keyboard, replace it with a panel, replace the panel with the
         // keyboard, and then close the keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         pageController.showKeyboardPanel(_Panel.panel1);
         await tester.pumpAndSettle();
         pageController.showSoftwareKeyboard();
@@ -158,12 +158,12 @@ void main() {
         expect(tester.getBottomLeft(find.byKey(_editorSheetKey)).dy, _screenHeight(tester) - _keyboardHeight);
       });
 
-      testWidgetsOnMobilePhone('moves the sheet down with the panel as the panel closes', (tester) async {
+      testWidgetsOnMobilePhone("moves the sheet down with the panel as the panel closes", (tester) async {
         final pageController = await _pumpScaffold(tester);
 
         // Open the keyboard, replace it with a panel, and then close the keyboard
         // connection so that only the panel is showing.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         pageController.showKeyboardPanel(_Panel.panel1);
         await tester.pumpAndSettle();
 
@@ -201,7 +201,7 @@ Future<FloatingEditorPageController<_Panel>> _pumpScaffold(
     document: MutableDocument(
       nodes: [
         for (int i = 1; i <= paragraphCount; i += 1) //
-          ParagraphNode(id: '$i', text: AttributedText('This is a chat message.')),
+          ParagraphNode(id: "$i", text: AttributedText("This is a chat message.")),
       ],
     ),
   );
@@ -257,7 +257,7 @@ Future<FloatingEditorPageController<_Panel>> _pumpScaffold(
 /// The IME connection remains open, just like it does on Android when the OS closes
 /// the keyboard.
 Future<void> _closeKeyboardOutsideOfScaffold(WidgetTester tester) async {
-  await SystemChannels.textInput.invokeMethod('TextInput.hide');
+  await SystemChannels.textInput.invokeMethod("TextInput.hide");
   await tester.pumpAndSettle();
 }
 
@@ -271,8 +271,8 @@ const _keyboardHeight = 300.0;
 // settings, which leaves less room above it than a typical keyboard does.
 const _tallKeyboardHeight = 500.0;
 
-const _editorSheetKey = ValueKey('editorSheet');
-const _keyboardPanelKey = ValueKey('keyboardPanel');
+const _editorSheetKey = ValueKey("editorSheet");
+const _keyboardPanelKey = ValueKey("keyboardPanel");
 
 enum _Panel {
   panel1,

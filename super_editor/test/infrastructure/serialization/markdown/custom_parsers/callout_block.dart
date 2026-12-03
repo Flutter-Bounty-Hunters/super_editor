@@ -1,5 +1,5 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/super_editor.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/super_editor.dart";
 
 /// Markdown block-parser for callouts.
 ///
@@ -11,10 +11,10 @@ import 'package:super_editor/super_editor.dart';
 /// from the main content in the blog post, so that readers can skip the aside,
 /// if desired.
 class CalloutBlockSyntax extends md.BlockSyntax {
-  static final _endLinePattern = RegExp(r'^@@@\s*$');
+  static final _endLinePattern = RegExp(r"^@@@\s*$");
 
   @override
-  RegExp get pattern => RegExp(r'^@@@\s*callout\s*$');
+  RegExp get pattern => RegExp(r"^@@@\s*callout\s*$");
 
   const CalloutBlockSyntax();
 
@@ -61,7 +61,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
   md.Node parse(md.BlockParser parser) {
     final childLines = parseChildLines(parser);
 
-    return md.Element('callout', [md.Text(childLines.join("\n"))]);
+    return md.Element("callout", [md.Text(childLines.join("\n"))]);
   }
 }
 
@@ -78,7 +78,7 @@ class CalloutElementToNodeConverter implements ElementToNodeConverter {
       id: Editor.createNodeId(),
       text: _parseInlineText(element),
       metadata: const {
-        'blockType': NamedAttribution("callout"),
+        "blockType": NamedAttribution("callout"),
       },
     );
   }
@@ -129,10 +129,10 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
   @override
   bool visitElementBefore(md.Element element) {
-    if (element.tag == 'img') {
+    if (element.tag == "img") {
       // TODO: handle missing "src" attribute
-      _imageUrl = element.attributes['src']!;
-      _imageAltText = element.attributes['alt'] ?? '';
+      _imageUrl = element.attributes["src"]!;
+      _imageAltText = element.attributes["alt"] ?? "";
       return true;
     }
 
@@ -153,12 +153,12 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
     // not receive a call to visitElementBefore().
     final styledText = _textStack.removeLast();
 
-    if (element.tag == 'strong') {
+    if (element.tag == "strong") {
       styledText.addAttribution(
         boldAttribution,
         SpanRange(0, styledText.length - 1),
       );
-    } else if (element.tag == 'em') {
+    } else if (element.tag == "em") {
       styledText.addAttribution(
         italicsAttribution,
         SpanRange(0, styledText.length - 1),
@@ -173,9 +173,9 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
         underlineAttribution,
         SpanRange(0, styledText.length - 1),
       );
-    } else if (element.tag == 'a') {
+    } else if (element.tag == "a") {
       styledText.addAttribution(
-        LinkAttribution.fromUri(Uri.parse(element.attributes['href']!)),
+        LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
         SpanRange(0, styledText.length - 1),
       );
     }

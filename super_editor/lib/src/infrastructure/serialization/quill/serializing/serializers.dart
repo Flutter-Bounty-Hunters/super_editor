@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart";
 
 /// A [DeltaSerializer] that serializes [ParagraphNode]s into deltas.
 const paragraphDeltaSerializer = ParagraphDeltaSerializer();
@@ -461,9 +461,9 @@ extension DeltaSerialization on Operation {
   // TODO: make this query extensible
   bool get hasBlockFormats {
     const blockFormats = {
-      'header',
-      'blockquote',
-      'code-block',
+      "header",
+      "blockquote",
+      "code-block",
     };
 
     if (attributes == null || attributes!.isEmpty) {

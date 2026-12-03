@@ -1,22 +1,22 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
-import '../test_runners.dart';
-import '../test_tools.dart';
+import "../test_runners.dart";
+import "../test_tools.dart";
 
 void main() {
-  group('Super Editor keyboard actions', () {
+  group("Super Editor keyboard actions", () {
     group("movement >", () {
       group("Mac and iOS >", () {
         group("jumps to", () {
-          testWidgetsOnApple('beginning of line with CMD + LEFT ARROW', (tester) async {
+          testWidgetsOnApple("beginning of line with CMD + LEFT ARROW", (tester) async {
             // Start the user's selection somewhere after the beginning of the first
             // line in the first node.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
@@ -35,7 +35,7 @@ void main() {
             );
           });
 
-          testWidgetsOnApple('end of line with CMD + RIGHT ARROW', (tester) async {
+          testWidgetsOnApple("end of line with CMD + RIGHT ARROW", (tester) async {
             // Start the user's selection somewhere before the end of the first line
             // in the first node.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
@@ -56,7 +56,7 @@ void main() {
             );
           });
 
-          testWidgetsOnApple('beginning of word with ALT + LEFT ARROW', (tester) async {
+          testWidgetsOnApple("beginning of word with ALT + LEFT ARROW", (tester) async {
             // Start the user's selection somewhere in the middle of a word.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -74,7 +74,7 @@ void main() {
             );
           });
 
-          testWidgetsOnApple('end of word with ALT + RIGHT ARROW', (tester) async {
+          testWidgetsOnApple("end of word with ALT + RIGHT ARROW", (tester) async {
             // Start the user's selection somewhere in the middle of a word.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -92,14 +92,14 @@ void main() {
             );
           });
 
-          testWidgetsOnApple('beginning of paragraph with OPTION + UP ARROW', (tester) async {
+          testWidgetsOnApple("beginning of paragraph with OPTION + UP ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the end of the second paragraph.
-            await tester.placeCaretInParagraph('2', 36);
+            await tester.placeCaretInParagraph("2", 36);
 
             // Press option + up arrow.
             await tester.pressAltUpArrow();
@@ -116,14 +116,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('end of paragraph with OPTION + DOWN ARROW', (tester) async {
+          testWidgetsOnApple("end of paragraph with OPTION + DOWN ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the beginning of the first paragraph.
-            await tester.placeCaretInParagraph('1', 0);
+            await tester.placeCaretInParagraph("1", 0);
 
             // Press option + down arrow.
             await tester.pressAltDownArrow();
@@ -140,14 +140,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('beginning of document with CMD + UP ARROW', (tester) async {
+          testWidgetsOnApple("beginning of document with CMD + UP ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the end of the second paragraph.
-            await tester.placeCaretInParagraph('2', 36);
+            await tester.placeCaretInParagraph("2", 36);
 
             await tester.pressCmdUpArrow();
 
@@ -163,14 +163,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('end of document with CMD + DOWN ARROW', (tester) async {
+          testWidgetsOnApple("end of document with CMD + DOWN ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the beginning of the first paragraph.
-            await tester.placeCaretInParagraph('1', 0);
+            await tester.placeCaretInParagraph("1", 0);
 
             await tester.pressCmdDownArrow();
 
@@ -188,14 +188,14 @@ void main() {
         });
 
         group("expands to", () {
-          testWidgetsOnApple('beginning of paragraph with SHIFT + OPTION + UP ARROW', (tester) async {
+          testWidgetsOnApple("beginning of paragraph with SHIFT + OPTION + UP ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the end of the second paragraph.
-            await tester.placeCaretInParagraph('2', 36);
+            await tester.placeCaretInParagraph("2", 36);
 
             // Press shift option + up arrow.
             await _pressShiftAltUpArrow(tester);
@@ -216,14 +216,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('end of paragraph with SHIFT + OPTION + DOWN ARROW', (tester) async {
+          testWidgetsOnApple("end of paragraph with SHIFT + OPTION + DOWN ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the beginning of the first paragraph.
-            await tester.placeCaretInParagraph('1', 0);
+            await tester.placeCaretInParagraph("1", 0);
 
             // Press shift + option + down arrow.
             await _pressShiftAltDownArrow(tester);
@@ -244,14 +244,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('beginning of document with SHIFT + CMD + UP ARROW', (tester) async {
+          testWidgetsOnApple("beginning of document with SHIFT + CMD + UP ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the end of the second paragraph.
-            await tester.placeCaretInParagraph('2', 36);
+            await tester.placeCaretInParagraph("2", 36);
 
             await tester.pressShiftCmdUpArrow();
 
@@ -271,14 +271,14 @@ void main() {
             );
           }, variant: inputSourceVariant);
 
-          testWidgetsOnApple('end of document with SHIFT + CMD + DOWN ARROW', (tester) async {
+          testWidgetsOnApple("end of document with SHIFT + CMD + DOWN ARROW", (tester) async {
             await _pumpTwoParagraphsTestApp(
               tester,
               inputSource: inputSourceVariant.currentValue!,
             );
 
             // Place caret at the beginning of the first paragraph.
-            await tester.placeCaretInParagraph('1', 0);
+            await tester.placeCaretInParagraph("1", 0);
 
             await tester.pressShiftCmdDownArrow();
 
@@ -471,14 +471,14 @@ void main() {
           );
         }, variant: inputSourceVariant);
 
-        testWidgetsOnMacDesktopAndWeb('with CMD + LEFT ARROW at the beginning of a paragraph', (tester) async {
+        testWidgetsOnMacDesktopAndWeb("with CMD + LEFT ARROW at the beginning of a paragraph", (tester) async {
           await tester //
               .createDocument()
               .withLongTextContent()
               .pump();
 
           // Place caret at the beginning of the second paragraph.
-          await tester.placeCaretInParagraph('2', 0);
+          await tester.placeCaretInParagraph("2", 0);
 
           // Press the key combo to move to the beginning of the line.
           await tester.pressCmdLeftArrow();
@@ -497,14 +497,14 @@ void main() {
           );
         });
 
-        testWidgetsOnMacDesktopAndWeb('with CMD + RIGHT ARROW at the end of a paragraph', (tester) async {
+        testWidgetsOnMacDesktopAndWeb("with CMD + RIGHT ARROW at the end of a paragraph", (tester) async {
           await tester //
               .createDocument()
               .withLongTextContent()
               .pump();
 
           // Place caret at the end of the first paragraph.
-          await tester.placeCaretInParagraph('1', 439);
+          await tester.placeCaretInParagraph("1", 439);
 
           // Press the key combo to move to the end of the line.
           await tester.pressCmdRightArrow();
@@ -524,7 +524,7 @@ void main() {
         });
 
         testWidgetsOnMacDesktopAndWeb(
-            'SHIFT + OPTION + LEFT ARROW: deselects word at end of line after selecting the whole line from start to end',
+            "SHIFT + OPTION + LEFT ARROW: deselects word at end of line after selecting the whole line from start to end",
             (tester) async {
           await tester //
               .createDocument()
@@ -532,8 +532,8 @@ void main() {
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('This is a paragraph'),
+                      id: "1",
+                      text: AttributedText("This is a paragraph"),
                     ),
                   ],
                 ),
@@ -541,7 +541,7 @@ void main() {
               .pump();
 
           // Place caret at the beginning of the paragraph.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Press CMD + SHIFT + RIGHT ARROW to expand the selection to the end of the line.
           await tester.pressShiftCmdRightArrow();
@@ -585,7 +585,7 @@ void main() {
         });
 
         testWidgetsOnMacDesktopAndWeb(
-            'SHIFT + OPTION + RIGHT ARROW: deselects word at start of line after selecting the whole line from end to start',
+            "SHIFT + OPTION + RIGHT ARROW: deselects word at start of line after selecting the whole line from end to start",
             (tester) async {
           await tester //
               .createDocument()
@@ -593,8 +593,8 @@ void main() {
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('This is a paragraph'),
+                      id: "1",
+                      text: AttributedText("This is a paragraph"),
                     ),
                   ],
                 ),
@@ -602,7 +602,7 @@ void main() {
               .pump();
 
           // Place caret at the end of the paragraph.
-          await tester.placeCaretInParagraph('1', 19);
+          await tester.placeCaretInParagraph("1", 19);
 
           // Press CMD + SHIFT + LEFT ARROW to expand the selection to the beginning of the line.
           await tester.pressShiftCmdLeftArrow();
@@ -648,13 +648,13 @@ void main() {
 
       group("Windows and Linux >", () {
         group("jumps to", () {
-          testWidgetsOnWindowsAndLinux('beginning of line with HOME in an auto-wrapping paragraph', (tester) async {
+          testWidgetsOnWindowsAndLinux("beginning of line with HOME in an auto-wrapping paragraph", (tester) async {
             await _pumpAutoWrappingTestSetup(tester);
 
             // Place caret at the second line at "adipiscing |elit"
             // We avoid placing the caret in the first line to make sure HOME doesn't move caret
             // all the way to the beginning of the text
-            await tester.placeCaretInParagraph('1', 51);
+            await tester.placeCaretInParagraph("1", 51);
 
             await tester.pressHome();
 
@@ -670,14 +670,14 @@ void main() {
             );
           });
 
-          testWidgetsOnWindowsAndLinux('beginning of line with HOME in a paragraph with explicit new lines',
+          testWidgetsOnWindowsAndLinux("beginning of line with HOME in a paragraph with explicit new lines",
               (tester) async {
             await _pumpExplicitLineBreakTestSetup(tester);
 
             // Place caret at the second line at "consectetur adipiscing |elit"
             // We avoid placing the caret in the first line to make sure HOME doesn't move caret
             // all the way to the beginning of the text
-            await tester.placeCaretInParagraph('1', 51);
+            await tester.placeCaretInParagraph("1", 51);
 
             await tester.pressHome();
 
@@ -693,13 +693,13 @@ void main() {
             );
           });
 
-          testWidgetsOnWindowsAndLinux('end of line with END in an auto-wrapping paragraph', (tester) async {
+          testWidgetsOnWindowsAndLinux("end of line with END in an auto-wrapping paragraph", (tester) async {
             await _pumpAutoWrappingTestSetup(tester);
 
             // Place caret at the start of the first line
             // We avoid placing the caret in the last line to make sure END doesn't move caret
             // all the way to the end of the text
-            await tester.placeCaretInParagraph('1', 0);
+            await tester.placeCaretInParagraph("1", 0);
 
             await tester.pressEnd();
 
@@ -717,14 +717,14 @@ void main() {
             );
           });
 
-          testWidgetsOnWindowsAndLinux('end of line with END in a paragraph with explicit new lines', (tester) async {
+          testWidgetsOnWindowsAndLinux("end of line with END in a paragraph with explicit new lines", (tester) async {
             // Configure the screen to a size big enough so there's no auto line-wrapping
             await _pumpExplicitLineBreakTestSetup(tester, size: const Size(1024, 400));
 
             // Place caret at the first line at "Lorem |ipsum"
             // Avoid placing caret in the last line to make sure END doesn't move caret
             // all the way to the end of the text
-            await tester.placeCaretInParagraph('1', 6);
+            await tester.placeCaretInParagraph("1", 6);
 
             await tester.pressEnd();
 
@@ -740,7 +740,7 @@ void main() {
             );
           });
 
-          testWidgetsOnWindowsAndLinux('beginning of word with CTRL + LEFT ARROW', (tester) async {
+          testWidgetsOnWindowsAndLinux("beginning of word with CTRL + LEFT ARROW", (tester) async {
             // Start the user's selection somewhere in the middle of a word.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -758,7 +758,7 @@ void main() {
             );
           });
 
-          testWidgetsOnWindowsAndLinux('end of word with CTRL + RIGHT ARROW', (tester) async {
+          testWidgetsOnWindowsAndLinux("end of word with CTRL + RIGHT ARROW", (tester) async {
             // Start the user's selection somewhere in the middle of a word.
             await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -951,7 +951,7 @@ void main() {
         (tester) async {
           final testContext = await tester
               .createDocument() //
-              .fromMarkdown('# A header')
+              .fromMarkdown("# A header")
               .withInputSource(inputSourceVariant.currentValue!)
               .pump();
 
@@ -964,7 +964,7 @@ void main() {
           await tester.pressBackspace();
 
           // Ensure the first character was deleted.
-          expect(document.first.asTextNode.text.toPlainText(), ' header');
+          expect(document.first.asTextNode.text.toPlainText(), " header");
 
           // Ensure the node is still a header.
           expect(document.first.getMetadataValue("blockType"), header1Attribution);
@@ -977,7 +977,7 @@ void main() {
         (tester) async {
           final testContext = await tester
               .createDocument() //
-              .fromMarkdown('# A header')
+              .fromMarkdown("# A header")
               .withInputSource(inputSourceVariant.currentValue!)
               .pump();
 
@@ -990,7 +990,7 @@ void main() {
           await tester.pressBackspace();
 
           // Ensure the text remains the same.
-          expect(document.first.asTextNode.text.toPlainText(), 'A header');
+          expect(document.first.asTextNode.text.toPlainText(), "A header");
 
           // Ensure the header was converted to a paragraph.
           expect(document.first.getMetadataValue("blockType"), paragraphAttribution);
@@ -999,13 +999,13 @@ void main() {
       );
 
       group("jumps to downstream node preserving approximate x-position with DOWN ARROW", () {
-        testWidgetsOnDesktop('from paragraph to paragraph', (tester) async {
+        testWidgetsOnDesktop("from paragraph to paragraph", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 First paragraph
 
-Second paragraph''') //
+Second paragraph""") //
               .pump();
 
           // Place caret at "First para|graph".
@@ -1028,19 +1028,19 @@ Second paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from paragraph to task', (tester) async {
+        testWidgetsOnDesktop("from paragraph to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                ParagraphNode(id: '1', text: AttributedText('This is a paragraph')),
-                TaskNode(id: '2', text: AttributedText('This is a task'), isComplete: false),
+                ParagraphNode(id: "1", text: AttributedText("This is a paragraph")),
+                TaskNode(id: "2", text: AttributedText("This is a task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This is a |paragraph".
-          await tester.placeCaretInParagraph('1', 10);
+          await tester.placeCaretInParagraph("1", 10);
 
           // Press down arrow to move the caret to the downstream node.
           //
@@ -1059,7 +1059,7 @@ Second paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 7),
                 ),
               ),
@@ -1067,13 +1067,13 @@ Second paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from paragraph to list item', (tester) async {
+        testWidgetsOnDesktop("from paragraph to list item", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 This is a paragraph
 
-* This is a list item''') //
+* This is a list item""") //
               .pump();
 
           // Place the caret at "This is a |paragraph".
@@ -1104,19 +1104,19 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from task to paragraph', (tester) async {
+        testWidgetsOnDesktop("from task to paragraph", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is a task'), isComplete: false),
-                ParagraphNode(id: '2', text: AttributedText('This is a paragraph')),
+                TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
+                ParagraphNode(id: "2", text: AttributedText("This is a paragraph")),
               ],
             ),
           );
 
           // Place the caret at "This| is a task".
-          await tester.placeCaretInParagraph('1', 4);
+          await tester.placeCaretInParagraph("1", 4);
 
           // Press down arrow to move the caret to the downstream node.
           //
@@ -1135,7 +1135,7 @@ This is a paragraph
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 7),
                 ),
               ),
@@ -1143,19 +1143,19 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from task to task', (tester) async {
+        testWidgetsOnDesktop("from task to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is another task'), isComplete: false),
-                TaskNode(id: '2', text: AttributedText('This is a task'), isComplete: false),
+                TaskNode(id: "1", text: AttributedText("This is another task"), isComplete: false),
+                TaskNode(id: "2", text: AttributedText("This is a task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This is a|nother task".
-          await tester.placeCaretInParagraph('1', 9);
+          await tester.placeCaretInParagraph("1", 9);
 
           // Press down arrow to move the caret to the downstream node.
           //
@@ -1174,7 +1174,7 @@ This is a paragraph
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 9),
                 ),
               ),
@@ -1182,19 +1182,19 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from task to list item', (tester) async {
+        testWidgetsOnDesktop("from task to list item", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is a task'), isComplete: false),
-                ListItemNode.unordered(id: '2', text: AttributedText('This is a list item')),
+                TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
+                ListItemNode.unordered(id: "2", text: AttributedText("This is a list item")),
               ],
             ),
           );
 
           // Place the caret at "This| is a task".
-          await tester.placeCaretInParagraph('1', 4);
+          await tester.placeCaretInParagraph("1", 4);
 
           // Press down arrow to move the caret to the downstream node.
           //
@@ -1213,7 +1213,7 @@ This is a paragraph
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1221,13 +1221,13 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from list item to paragraph', (tester) async {
+        testWidgetsOnDesktop("from list item to paragraph", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 * This is a list item
 
-This is a paragraph''') //
+This is a paragraph""") //
               .pump();
 
           // Place caret at "This is |a list item".
@@ -1258,19 +1258,19 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from list item to task', (tester) async {
+        testWidgetsOnDesktop("from list item to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                ListItemNode.unordered(id: '1', text: AttributedText('This is a list item')),
-                TaskNode(id: '2', text: AttributedText('This is a task'), isComplete: false),
+                ListItemNode.unordered(id: "1", text: AttributedText("This is a list item")),
+                TaskNode(id: "2", text: AttributedText("This is a task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This| is a list item".
-          await tester.placeCaretInParagraph('1', 4);
+          await tester.placeCaretInParagraph("1", 4);
 
           // Press down arrow to move the caret to the downstream node.
           //
@@ -1289,7 +1289,7 @@ This is a paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1297,13 +1297,13 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from list item to list item', (tester) async {
+        testWidgetsOnDesktop("from list item to list item", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 * This is another list item
 
-* This is a list item''') //
+* This is a list item""") //
               .pump();
 
           // Place the caret at "This is a|nother list item".
@@ -1336,13 +1336,13 @@ This is a paragraph''') //
       });
 
       group("jumps to upstream node preserving approximate x-position with UP ARROW", () {
-        testWidgetsOnDesktop('from paragraph to paragraph', (tester) async {
+        testWidgetsOnDesktop("from paragraph to paragraph", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown(''''
+              .fromMarkdown("""'
 First paragraph
 
-Second paragraph''') //
+Second paragraph""") //
               .pump();
 
           // Place caret at "Second p|aragraph".
@@ -1365,19 +1365,19 @@ Second paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from paragraph to task', (tester) async {
+        testWidgetsOnDesktop("from paragraph to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is a task'), isComplete: false),
-                ParagraphNode(id: '2', text: AttributedText('This is a paragraph')),
+                TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
+                ParagraphNode(id: "2", text: AttributedText("This is a paragraph")),
               ],
             ),
           );
 
           // Place the caret at "This is a |paragraph".
-          await tester.placeCaretInParagraph('2', 10);
+          await tester.placeCaretInParagraph("2", 10);
 
           // Press up arrow to move the caret to the upstream node.
           //
@@ -1396,7 +1396,7 @@ Second paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 7),
                 ),
               ),
@@ -1404,13 +1404,13 @@ Second paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from paragraph to list item', (tester) async {
+        testWidgetsOnDesktop("from paragraph to list item", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 * This is a list item
 
-This is a paragraph''') //
+This is a paragraph""") //
               .pump();
 
           // Place the caret at "This is a |paragraph".
@@ -1441,19 +1441,19 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from task to paragraph', (tester) async {
+        testWidgetsOnDesktop("from task to paragraph", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                ParagraphNode(id: '1', text: AttributedText('This is a paragraph')),
-                TaskNode(id: '2', text: AttributedText('This is a task'), isComplete: false),
+                ParagraphNode(id: "1", text: AttributedText("This is a paragraph")),
+                TaskNode(id: "2", text: AttributedText("This is a task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This| is a task".
-          await tester.placeCaretInParagraph('2', 4);
+          await tester.placeCaretInParagraph("2", 4);
 
           // Press up arrow to move the caret to the upstream node.
           //
@@ -1472,7 +1472,7 @@ This is a paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 7),
                 ),
               ),
@@ -1480,19 +1480,19 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from task to task', (tester) async {
+        testWidgetsOnDesktop("from task to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is a task'), isComplete: false),
-                TaskNode(id: '2', text: AttributedText('This is another task'), isComplete: false),
+                TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
+                TaskNode(id: "2", text: AttributedText("This is another task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This is a|nother task".
-          await tester.placeCaretInParagraph('2', 9);
+          await tester.placeCaretInParagraph("2", 9);
 
           // Press up arrow to move the caret to the upstream node.
           //
@@ -1511,7 +1511,7 @@ This is a paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 9),
                 ),
               ),
@@ -1519,19 +1519,19 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from task to list item', (tester) async {
+        testWidgetsOnDesktop("from task to list item", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                ListItemNode.unordered(id: '1', text: AttributedText('This is a list item')),
-                TaskNode(id: '2', text: AttributedText('This is a task'), isComplete: false),
+                ListItemNode.unordered(id: "1", text: AttributedText("This is a list item")),
+                TaskNode(id: "2", text: AttributedText("This is a task"), isComplete: false),
               ],
             ),
           );
 
           // Place the caret at "This| is a task".
-          await tester.placeCaretInParagraph('2', 4);
+          await tester.placeCaretInParagraph("2", 4);
 
           // Press UP arrow to move the caret to the upstream node.
           //
@@ -1550,7 +1550,7 @@ This is a paragraph''') //
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1558,13 +1558,13 @@ This is a paragraph''') //
           );
         });
 
-        testWidgetsOnDesktop('from list item to paragraph', (tester) async {
+        testWidgetsOnDesktop("from list item to paragraph", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 This is a paragraph
 
-* This is a list item''') //
+* This is a list item""") //
               .pump();
 
           // Place caret at "This is |a list item".
@@ -1595,19 +1595,19 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from list item to task', (tester) async {
+        testWidgetsOnDesktop("from list item to task", (tester) async {
           await _pumpEditorWithTaskComponent(
             tester,
             document: MutableDocument(
               nodes: [
-                TaskNode(id: '1', text: AttributedText('This is a task'), isComplete: false),
-                ListItemNode.unordered(id: '2', text: AttributedText('This is a list item')),
+                TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
+                ListItemNode.unordered(id: "2", text: AttributedText("This is a list item")),
               ],
             ),
           );
 
           // Place the caret at "This| is a list item".
-          await tester.placeCaretInParagraph('2', 4);
+          await tester.placeCaretInParagraph("2", 4);
 
           // Press UP arrow to move the caret to the upstream node.
           //
@@ -1626,7 +1626,7 @@ This is a paragraph
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1634,13 +1634,13 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnDesktop('from list item to list item', (tester) async {
+        testWidgetsOnDesktop("from list item to list item", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown('''
+              .fromMarkdown("""
 * This is a list item
 
-* This is another list item''') //
+* This is another list item""") //
               .pump();
 
           // Place the caret at "This is a|nother list item".
@@ -1674,8 +1674,8 @@ This is a paragraph
     });
 
     group("Linux >", () {
-      group('jumps to', () {
-        testWidgetsOnLinux('preceding character with ALT + LEFT ARROW', (tester) async {
+      group("jumps to", () {
+        testWidgetsOnLinux("preceding character with ALT + LEFT ARROW", (tester) async {
           // Start the user's selection somewhere in the middle of a word.
           await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -1693,7 +1693,7 @@ This is a paragraph
           );
         });
 
-        testWidgetsOnLinux('next character with ALT + RIGHT ARROW', (tester) async {
+        testWidgetsOnLinux("next character with ALT + RIGHT ARROW", (tester) async {
           // Start the user's selection somewhere in the middle of a word.
           await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -1750,11 +1750,11 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnWindowsAndLinux('with ALT + UP ARROW', (tester) async {
+      testWidgetsOnWindowsAndLinux("with ALT + UP ARROW", (tester) async {
         await _pumpExplicitLineBreakTestSetup(tester);
 
         // Place caret at the second line at "consectetur adipiscing |elit"
-        await tester.placeCaretInParagraph('1', 51);
+        await tester.placeCaretInParagraph("1", 51);
 
         await tester.pressAltUpArrow();
 
@@ -1770,11 +1770,11 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnWindowsAndLinux('with ALT + DOWN ARROW', (tester) async {
+      testWidgetsOnWindowsAndLinux("with ALT + DOWN ARROW", (tester) async {
         await _pumpExplicitLineBreakTestSetup(tester);
 
         // Place caret at the first line at "Lorem |ipsum"
-        await tester.placeCaretInParagraph('1', 6);
+        await tester.placeCaretInParagraph("1", 6);
 
         await tester.pressAltDownArrow();
 
@@ -1792,7 +1792,7 @@ This is a paragraph
     });
 
     group("shortcuts for Windows and Linux do nothing on mac", () {
-      testWidgetsOnMac('HOME', (tester) async {
+      testWidgetsOnMac("HOME", (tester) async {
         // Start the user's selection somewhere after the beginning of the first
         // line in the first node.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
@@ -1811,7 +1811,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnMac('END', (tester) async {
+      testWidgetsOnMac("END", (tester) async {
         // Start the user's selection somewhere after the beginning of the first
         // line in the first node.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 2);
@@ -1830,7 +1830,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnMac('CTRL + LEFT ARROW', (tester) async {
+      testWidgetsOnMac("CTRL + LEFT ARROW", (tester) async {
         // Start the user's selection somewhere in the middle of a word.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -1848,7 +1848,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnMac('CTRL + RIGHT ARROW', (tester) async {
+      testWidgetsOnMac("CTRL + RIGHT ARROW", (tester) async {
         // Start the user's selection somewhere in the middle of a word.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
 
@@ -1868,7 +1868,7 @@ This is a paragraph
     });
 
     group("shortcuts for Mac do nothing on Windows and Linux", () {
-      testWidgetsOnWindowsAndLinux('CMD + LEFT ARROW', (tester) async {
+      testWidgetsOnWindowsAndLinux("CMD + LEFT ARROW", (tester) async {
         // Start the user's selection somewhere after the beginning of the first
         // line in the first node.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 8);
@@ -1887,7 +1887,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnWindowsAndLinux('CMD + RIGHT ARROW', (tester) async {
+      testWidgetsOnWindowsAndLinux("CMD + RIGHT ARROW", (tester) async {
         // Start the user's selection somewhere before the end of the first line
         // in the first node.
         await _pumpCaretMovementTestSetup(tester, textOffsetInFirstNode: 2);
@@ -1907,8 +1907,8 @@ This is a paragraph
       });
     });
 
-    group('CMD + A to select all', () {
-      testWidgetsOnApple('does nothing when CMD key is pressed but A-key is not pressed', (tester) async {
+    group("CMD + A to select all", () {
+      testWidgetsOnApple("does nothing when CMD key is pressed but A-key is not pressed", (tester) async {
         await tester //
             .createDocument()
             .withSingleParagraph()
@@ -1931,7 +1931,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnApple('does nothing when A-key is pressed but meta key is not pressed', (tester) async {
+      testWidgetsOnApple("does nothing when A-key is pressed but meta key is not pressed", (tester) async {
         await tester //
             .createDocument()
             .withSingleParagraph()
@@ -1954,7 +1954,7 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnApple('does nothing when CMD+A is pressed but the document is empty', (tester) async {
+      testWidgetsOnApple("does nothing when CMD+A is pressed but the document is empty", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1976,14 +1976,14 @@ This is a paragraph
         );
       });
 
-      testWidgetsOnApple('selects all when CMD+A is pressed with a single-node document', (tester) async {
+      testWidgetsOnApple("selects all when CMD+A is pressed with a single-node document", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
-                  text: AttributedText('This is some text'),
+                  id: "1",
+                  text: AttributedText("This is some text"),
                 ),
               ],
             ))
@@ -1998,30 +1998,30 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 17),
             ),
           ),
         );
       });
 
-      testWidgetsOnApple('selects all when CMD+A is pressed with a two-node document', (tester) async {
+      testWidgetsOnApple("selects all when CMD+A is pressed with a two-node document", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
-                    text: AttributedText('This is some text'),
+                    id: "1",
+                    text: AttributedText("This is some text"),
                   ),
                   ParagraphNode(
-                    id: '2',
-                    text: AttributedText('This is some text'),
+                    id: "2",
+                    text: AttributedText("This is some text"),
                   ),
                 ],
               ),
@@ -2037,34 +2037,34 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '2',
+              nodeId: "2",
               nodePosition: TextNodePosition(offset: 17),
             ),
           ),
         );
       });
 
-      testWidgetsOnApple('selects all when CMD+A is pressed with a three-node document', (tester) async {
+      testWidgetsOnApple("selects all when CMD+A is pressed with a three-node document", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ImageNode(
-                    id: '1',
-                    imageUrl: 'https://fake.com/image/url.png',
+                    id: "1",
+                    imageUrl: "https://fake.com/image/url.png",
                   ),
                   ParagraphNode(
-                    id: '2',
-                    text: AttributedText('This is some text'),
+                    id: "2",
+                    text: AttributedText("This is some text"),
                   ),
                   ImageNode(
-                    id: '3',
-                    imageUrl: 'https://fake.com/image/url.png',
+                    id: "3",
+                    imageUrl: "https://fake.com/image/url.png",
                   ),
                 ],
               ),
@@ -2081,11 +2081,11 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: UpstreamDownstreamNodePosition.upstream(),
             ),
             extent: DocumentPosition(
-              nodeId: '3',
+              nodeId: "3",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
           ),
@@ -2093,16 +2093,16 @@ This is a paragraph
       });
     });
 
-    group('key pressed with selection', () {
-      testWidgetsOnApple('deletes selection if backspace is pressed', (tester) async {
+    group("key pressed with selection", () {
+      testWidgetsOnApple("deletes selection if backspace is pressed", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
-                    text: AttributedText('Text with [DELETEME] selection'),
+                    id: "1",
+                    text: AttributedText("Text with [DELETEME] selection"),
                   ),
                 ],
               ),
@@ -2117,11 +2117,11 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 19),
             ),
           ),
@@ -2135,22 +2135,22 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
           ),
         );
       });
 
-      testWidgetsOnApple('deletes selection if delete is pressed', (tester) async {
+      testWidgetsOnApple("deletes selection if delete is pressed", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
-                    text: AttributedText('Text with [DELETEME] selection'),
+                    id: "1",
+                    text: AttributedText("Text with [DELETEME] selection"),
                   ),
                 ],
               ),
@@ -2165,11 +2165,11 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 19),
             ),
           ),
@@ -2183,22 +2183,22 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
           ),
         );
       });
 
-      testWidgetsOnApple('replaces selected content with character when character key is pressed', (tester) async {
+      testWidgetsOnApple("replaces selected content with character when character key is pressed", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
-                    text: AttributedText('Text with [DELETEME] selection'),
+                    id: "1",
+                    text: AttributedText("Text with [DELETEME] selection"),
                   ),
                 ],
               ),
@@ -2214,11 +2214,11 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 19),
             ),
           ),
@@ -2232,22 +2232,22 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 12),
             ),
           ),
         );
       });
 
-      testWidgetsOnApple('collapses selection if escape is pressed', (tester) async {
+      testWidgetsOnApple("collapses selection if escape is pressed", (tester) async {
         await tester //
             .createDocument()
             .withCustomContent(
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
-                    text: AttributedText('Text with [SELECTME] selection'),
+                    id: "1",
+                    text: AttributedText("Text with [SELECTME] selection"),
                   ),
                 ],
               ),
@@ -2262,11 +2262,11 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 19),
             ),
           ),
@@ -2280,7 +2280,7 @@ This is a paragraph
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 19),
             ),
           ),
@@ -2288,15 +2288,15 @@ This is a paragraph
       });
     });
 
-    testWidgetsOnApple('does nothing when escape is pressed if the selection is collapsed', (tester) async {
+    testWidgetsOnApple("does nothing when escape is pressed if the selection is collapsed", (tester) async {
       await tester //
           .createDocument()
           .withCustomContent(
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
-                  text: AttributedText('This is some text'),
+                  id: "1",
+                  text: AttributedText("This is some text"),
                 ),
               ],
             ),
@@ -2314,7 +2314,7 @@ This is a paragraph
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -2323,14 +2323,14 @@ This is a paragraph
 
     group("page scrolling", () {
       testWidgetsOnAllPlatforms(
-        'PAGE DOWN scrolls down by the viewport height',
+        "PAGE DOWN scrolls down by the viewport height",
         (tester) async {
           await _scrollingVariant.currentValue!.pumpEditor(
             tester,
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2349,14 +2349,14 @@ This is a paragraph
       );
 
       testWidgetsOnAllPlatforms(
-        'PAGE DOWN does not scroll past bottom of the viewport',
+        "PAGE DOWN does not scroll past bottom of the viewport",
         (tester) async {
           await _scrollingVariant.currentValue!.pumpEditor(
             tester,
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2377,14 +2377,14 @@ This is a paragraph
       );
 
       testWidgetsOnAllPlatforms(
-        'PAGE UP scrolls up by the viewport height',
+        "PAGE UP scrolls up by the viewport height",
         (tester) async {
           await _scrollingVariant.currentValue!.pumpEditor(
             tester,
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2406,14 +2406,14 @@ This is a paragraph
       );
 
       testWidgetsOnAllPlatforms(
-        'PAGE UP does not scroll past top of the viewport',
+        "PAGE UP does not scroll past top of the viewport",
         (tester) async {
           await _scrollingVariant.currentValue!.pumpEditor(
             tester,
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2434,14 +2434,14 @@ This is a paragraph
       );
 
       testWidgetsOnAllPlatforms(
-        'CMD + HOME on mac/ios and CTRL + HOME on other platforms scrolls to top of viewport',
+        "CMD + HOME on mac/ios and CTRL + HOME on other platforms scrolls to top of viewport",
         (tester) async {
           await _scrollingVariant.currentValue!.pumpEditor(
             tester,
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2471,7 +2471,7 @@ This is a paragraph
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2500,7 +2500,7 @@ This is a paragraph
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2524,7 +2524,7 @@ This is a paragraph
             _scrollingVariant.currentValue!.textInputSource,
           );
 
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           final scrollState = tester.state<ScrollableState>(find.byType(Scrollable));
 
@@ -2587,9 +2587,9 @@ Future<TestDocumentContext> _pumpExplicitLineBreakTestSetup(
       .withCustomContent(MutableDocument(
         nodes: [
           ParagraphNode(
-            id: '1',
+            id: "1",
             text: AttributedText(
-              'Lorem ipsum dolor sit amet\nconsectetur adipiscing elit',
+              "Lorem ipsum dolor sit amet\nconsectetur adipiscing elit",
             ),
           ),
         ],
@@ -2609,15 +2609,15 @@ Future<TestDocumentContext> _pumpTwoParagraphsTestApp(
       .withCustomContent(MutableDocument(
         nodes: [
           ParagraphNode(
-            id: '1',
+            id: "1",
             text: AttributedText(
-              'First paragraph\nwith multiple lines',
+              "First paragraph\nwith multiple lines",
             ),
           ),
           ParagraphNode(
-            id: '2',
+            id: "2",
             text: AttributedText(
-              'Second paragraph\nwith multiple lines',
+              "Second paragraph\nwith multiple lines",
             ),
           ),
         ],
@@ -2693,7 +2693,7 @@ Future<TestDocumentContext> _pumpPageScrollSliverTestSetup(
             slivers: [
               const SliverAppBar(
                 title: Text(
-                  'Rich Text Editor Sliver Example',
+                  "Rich Text Editor Sliver Example",
                 ),
                 expandedHeight: 200.0,
               ),
@@ -2701,7 +2701,7 @@ Future<TestDocumentContext> _pumpPageScrollSliverTestSetup(
               SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (BuildContext context, int index) {
-                    return ListTile(title: Text('$index'));
+                    return ListTile(title: Text("$index"));
                   },
                   childCount: 100,
                 ),
@@ -2739,22 +2739,22 @@ Future<void> _pumpEditorWithTaskComponent(
 }
 
 Future<void> _pressShiftAltUpArrow(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shift, platform: 'macos');
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.alt, platform: 'macos');
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.alt, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shift, platform: 'macos');
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shift, platform: "macos");
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.alt, platform: "macos");
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.alt, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shift, platform: "macos");
   await tester.pumpAndSettle();
 }
 
 Future<void> _pressShiftAltDownArrow(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shift, platform: 'macos');
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.alt, platform: 'macos');
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.alt, platform: 'macos');
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shift, platform: 'macos');
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shift, platform: "macos");
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.alt, platform: "macos");
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.alt, platform: "macos");
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shift, platform: "macos");
   await tester.pumpAndSettle();
 }
 

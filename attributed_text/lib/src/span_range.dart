@@ -77,5 +77,5 @@ class SpanRange {
   int get hashCode => start.hashCode ^ end.hashCode;
 
   @override
-  String toString() => 'SpanRange(start: $start, end: $end)';
+  String toString() => "SpanRange(start: $start, end: $end)";
 }

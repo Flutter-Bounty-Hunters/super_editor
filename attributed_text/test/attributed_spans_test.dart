@@ -1,14 +1,14 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:attributed_text/src/logging.dart';
-import 'package:logging/logging.dart';
-import 'package:test/test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:attributed_text/src/logging.dart";
+import "package:logging/logging.dart";
+import "package:test/test.dart";
 
-import 'test_tools.dart';
+import "test_tools.dart";
 
 void main() {
-  groupWithLogging('Spans', Level.OFF, {attributionsLog}, () {
-    group('attribution queries', () {
-      test('it expands a span from a given offset', () {
+  groupWithLogging("Spans", Level.OFF, {attributionsLog}, () {
+    group("attribution queries", () {
+      test("it expands a span from a given offset", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 3, end: 16);
         final expandedSpan = spans.expandAttributionToSpan(attribution: ExpectedSpans.bold, offset: 6);
 
@@ -24,7 +24,7 @@ void main() {
         );
       });
 
-      test('it returns spans that fit within a range', () {
+      test("it returns spans that fit within a range", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 2)
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 5, end: 10);
@@ -47,7 +47,7 @@ void main() {
         );
       });
 
-      test('it returns spans that partially overlap range', () {
+      test("it returns spans that partially overlap range", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 3, end: 7)
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 10, end: 15);
@@ -80,7 +80,7 @@ void main() {
         );
       });
 
-      test('it returns spans that completely cover the range', () {
+      test("it returns spans that completely cover the range", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 10);
         final attributionSpans = spans.getAttributionSpansInRange(
           attributionFilter: (attribution) => attribution == ExpectedSpans.bold,
@@ -101,7 +101,7 @@ void main() {
         );
       });
 
-      test('it resizes spans that partially overlap range', () {
+      test("it resizes spans that partially overlap range", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 3, end: 7)
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 10, end: 15);
@@ -135,7 +135,7 @@ void main() {
         );
       });
 
-      test('it resizes spans that completely cover the range', () {
+      test("it resizes spans that completely cover the range", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 10);
         final attributionSpans = spans.getAttributionSpansInRange(
           attributionFilter: (attribution) => attribution == ExpectedSpans.bold,
@@ -157,7 +157,7 @@ void main() {
         );
       });
 
-      test('hasAttributionsWithin can look for multiple attributions at the same time', () {
+      test("hasAttributionsWithin can look for multiple attributions at the same time", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 8)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 1, end: 5)
@@ -165,9 +165,9 @@ void main() {
 
         ExpectedSpans(
           [
-            'bbbbbbbbb_',
-            '_iiiii____',
-            '_____sssss',
+            "bbbbbbbbb_",
+            "_iiiii____",
+            "_____sssss",
           ],
         ).expectSpans(spans);
 
@@ -204,8 +204,8 @@ void main() {
         );
       });
 
-      group('getAttributedRange', () {
-        test('returns the range of a single attribution for an offset in the middle of a span', () {
+      group("getAttributedRange", () {
+        test("returns the range of a single attribution for an offset in the middle of a span", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -219,7 +219,7 @@ void main() {
           expect(range, const SpanRange(4, 9));
         });
 
-        test('returns the range of a single attribution for an offset at the beginning of a span', () {
+        test("returns the range of a single attribution for an offset at the beginning of a span", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -233,7 +233,7 @@ void main() {
           expect(range, const SpanRange(4, 9));
         });
 
-        test('returns the range of a single attribution for an offset at the end of a span', () {
+        test("returns the range of a single attribution for an offset at the end of a span", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -247,7 +247,7 @@ void main() {
           expect(range, const SpanRange(4, 9));
         });
 
-        test('returns the range for multiple attributions for an offset in the middle of the overlapping range', () {
+        test("returns the range for multiple attributions for an offset in the middle of the overlapping range", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -263,7 +263,7 @@ void main() {
           expect(range, const SpanRange(4, 7));
         });
 
-        test('returns the range for multiple attributions for an offset at the beginning of the overlapping range', () {
+        test("returns the range for multiple attributions for an offset at the beginning of the overlapping range", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -279,7 +279,7 @@ void main() {
           expect(range, const SpanRange(4, 7));
         });
 
-        test('returns the range for multiple attributions for an offset at the end of the overlapping range', () {
+        test("returns the range for multiple attributions for an offset at the end of the overlapping range", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -295,13 +295,13 @@ void main() {
           expect(range, const SpanRange(4, 7));
         });
 
-        test('throws when given an empty attribution set', () {
+        test("throws when given an empty attribution set", () {
           final spans = AttributedSpans();
 
           expect(() => spans.getAttributedRange({}, 0), throwsException);
         });
 
-        test('throws when any attribution is not present at the given offset', () {
+        test("throws when any attribution is not present at the given offset", () {
           final spans = AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.start),
@@ -314,41 +314,41 @@ void main() {
       });
     });
 
-    group('single attribution', () {
-      test('applies attribution to full span', () {
+    group("single attribution", () {
+      test("applies attribution to full span", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 16);
 
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 0, end: 16), true);
       });
 
-      test('applies attribution to beginning of span', () {
+      test("applies attribution to beginning of span", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 7);
 
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 0, end: 7), true);
       });
 
-      test('applies attribution to inner span', () {
+      test("applies attribution to inner span", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 2, end: 7);
 
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 2, end: 7), true);
       });
 
-      test('applies attribution to end of span', () {
+      test("applies attribution to end of span", () {
         final spans = AttributedSpans()..addAttribution(newAttribution: ExpectedSpans.bold, start: 7, end: 16);
 
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 7, end: 16), true);
       });
 
-      test('applies exotic span', () {
+      test("applies exotic span", () {
         final linkAttribution = _LinkAttribution(
-          url: 'https://youtube.com/c/superdeclarative',
+          url: "https://youtube.com/c/superdeclarative",
         );
         final spans = AttributedSpans()..addAttribution(newAttribution: linkAttribution, start: 2, end: 7);
 
         expect(spans.hasAttributionsWithin(attributions: {linkAttribution}, start: 2, end: 7), true);
       });
 
-      test('removes attribution from full span', () {
+      test("removes attribution from full span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -359,7 +359,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 0, end: 16), false);
       });
 
-      test('removes attribution from single unit', () {
+      test("removes attribution from single unit", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.start),
@@ -368,17 +368,17 @@ void main() {
         );
 
         ExpectedSpans([
-          '________b_______',
+          "________b_______",
         ]).expectSpans(spans);
 
         spans.removeAttribution(attributionToRemove: ExpectedSpans.bold, start: 8, end: 8);
 
         ExpectedSpans([
-          '________________',
+          "________________",
         ]).expectSpans(spans);
       });
 
-      test('removes attribution from single unit at end of span', () {
+      test("removes attribution from single unit at end of span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -387,17 +387,17 @@ void main() {
         );
 
         ExpectedSpans([
-          'bbbbbbbb_______',
+          "bbbbbbbb_______",
         ]).expectSpans(spans);
 
         spans.removeAttribution(attributionToRemove: ExpectedSpans.bold, start: 8, end: 8);
 
         ExpectedSpans([
-          'bbbbbbb_________',
+          "bbbbbbb_________",
         ]).expectSpans(spans);
       });
 
-      test('removes attribution from all units except the last', () {
+      test("removes attribution from all units except the last", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -406,17 +406,17 @@ void main() {
         );
 
         ExpectedSpans([
-          'bbbbbbbb_______',
+          "bbbbbbbb_______",
         ]).expectSpans(spans);
 
         spans.removeAttribution(attributionToRemove: ExpectedSpans.bold, start: 0, end: 7);
 
         ExpectedSpans([
-          '________b________',
+          "________b________",
         ]).expectSpans(spans);
       });
 
-      test('removes attribution from single unit at start of span', () {
+      test("removes attribution from single unit at start of span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -425,17 +425,17 @@ void main() {
         );
 
         ExpectedSpans([
-          'bbbbbbbb_______',
+          "bbbbbbbb_______",
         ]).expectSpans(spans);
 
         spans.removeAttribution(attributionToRemove: ExpectedSpans.bold, start: 0, end: 0);
 
         ExpectedSpans([
-          '_bbbbbbb_______',
+          "_bbbbbbb_______",
         ]).expectSpans(spans);
       });
 
-      test('removes attribution from all units except the first', () {
+      test("removes attribution from all units except the first", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -444,17 +444,17 @@ void main() {
         );
 
         ExpectedSpans([
-          'bbbbbbbb_______',
+          "bbbbbbbb_______",
         ]).expectSpans(spans);
 
         spans.removeAttribution(attributionToRemove: ExpectedSpans.bold, start: 1, end: 8);
 
         ExpectedSpans([
-          'b________________',
+          "b________________",
         ]).expectSpans(spans);
       });
 
-      test('removes attribution from inner text span', () {
+      test("removes attribution from inner text span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -465,7 +465,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 2, end: 7), false);
       });
 
-      test('removes attribution from partial beginning span', () {
+      test("removes attribution from partial beginning span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -476,7 +476,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 5, end: 7), true);
       });
 
-      test('removes attribution from partial inner span', () {
+      test("removes attribution from partial inner span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -488,7 +488,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 6, end: 7), true);
       });
 
-      test('removes attribution from partial ending span', () {
+      test("removes attribution from partial ending span", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -499,7 +499,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 2, end: 4), true);
       });
 
-      test('applies attribution when mixed span is toggled', () {
+      test("applies attribution when mixed span is toggled", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.start),
@@ -510,7 +510,7 @@ void main() {
         expect(spans.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, start: 0, end: 16), true);
       });
 
-      test('removes attribution when contiguous span is toggled', () {
+      test("removes attribution when contiguous span is toggled", () {
         final spans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -522,54 +522,54 @@ void main() {
       });
     });
 
-    group('multiple attributions', () {
-      test('full length overlap', () {
+    group("multiple attributions", () {
+      test("full length overlap", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 9)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 0, end: 9);
 
         ExpectedSpans([
-          'bbbbbbbbbb',
-          'iiiiiiiiii',
+          "bbbbbbbbbb",
+          "iiiiiiiiii",
         ]).expectSpans(spans);
       });
 
-      test('half and half', () {
+      test("half and half", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 5, end: 9)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 0, end: 4);
 
         ExpectedSpans([
-          '_____bbbbb',
-          'iiiii_____',
+          "_____bbbbb",
+          "iiiii_____",
         ]).expectSpans(spans);
       });
 
-      test('two partial overlap', () {
+      test("two partial overlap", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 4, end: 8)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 1, end: 5);
 
         ExpectedSpans([
-          '____bbbbb_',
-          '_iiiii____',
+          "____bbbbb_",
+          "_iiiii____",
         ]).expectSpans(spans);
       });
 
-      test('three partial overlap', () {
+      test("three partial overlap", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 4, end: 8)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 1, end: 5)
           ..addAttribution(newAttribution: ExpectedSpans.strikethrough, start: 5, end: 9);
 
         ExpectedSpans([
-          '____bbbbb_',
-          '_iiiii____',
-          '_____sssss',
+          "____bbbbb_",
+          "_iiiii____",
+          "_____sssss",
         ]).expectSpans(spans);
       });
 
-      test('many small segments', () {
+      test("many small segments", () {
         final spans = AttributedSpans()
           ..addAttribution(newAttribution: ExpectedSpans.bold, start: 0, end: 1)
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 2, end: 3)
@@ -578,18 +578,18 @@ void main() {
           ..addAttribution(newAttribution: ExpectedSpans.italics, start: 8, end: 9);
 
         ExpectedSpans([
-          'bb____bb__',
-          '__ii____ii',
-          '____ss____',
+          "bb____bb__",
+          "__ii____ii",
+          "____ss____",
         ]).expectSpans(spans);
       });
 
-      test('incompatible attributions cannot overlap', () {
+      test("incompatible attributions cannot overlap", () {
         final spans = AttributedSpans();
 
         // Add link at beginning
         spans.addAttribution(
-          newAttribution: _LinkAttribution(url: 'https://flutter.dev'),
+          newAttribution: _LinkAttribution(url: "https://flutter.dev"),
           start: 0,
           end: 6,
         );
@@ -598,7 +598,7 @@ void main() {
         // the first link. Expect an exception.
         expect(() {
           spans.addAttribution(
-            newAttribution: _LinkAttribution(url: 'https://pub.dev'),
+            newAttribution: _LinkAttribution(url: "https://pub.dev"),
             start: 4,
             end: 12,
             overwriteConflictingSpans: false,
@@ -606,7 +606,7 @@ void main() {
         }, throwsA(isA<IncompatibleOverlappingAttributionsException>()));
       });
 
-      test('overwrites incompatible attributions at the beginning of the span', () {
+      test("overwrites incompatible attributions at the beginning of the span", () {
         // Starting value:
         // |aaaaaaa|
         //
@@ -616,7 +616,7 @@ void main() {
 
         final spans = AttributedSpans(
           attributions: _createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: 'https://flutter.dev'),
+            attribution: _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
@@ -624,7 +624,7 @@ void main() {
 
         // Add an overlapping link at the beginning.
         spans.addAttribution(
-          newAttribution: _LinkAttribution(url: 'https://pub.dev'),
+          newAttribution: _LinkAttribution(url: "https://pub.dev"),
           start: 0,
           end: 4,
         );
@@ -634,12 +634,12 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://pub.dev'),
+                attribution: _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 0,
                 endOffset: 4,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://flutter.dev'),
+                attribution: _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 5,
                 endOffset: 6,
               ),
@@ -648,7 +648,7 @@ void main() {
         );
       });
 
-      test('splits incompatible attributions at the middle of the text', () {
+      test("splits incompatible attributions at the middle of the text", () {
         // Starting value:
         // |aaaaaaa----------|
         // |----------bbbbbbb|
@@ -660,12 +660,12 @@ void main() {
 
         final spans = AttributedSpans(attributions: [
           ..._createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: 'https://flutter.dev'),
+            attribution: _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
           ..._createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: 'https://pub.dev'),
+            attribution: _LinkAttribution(url: "https://pub.dev"),
             startOffset: 10,
             endOffset: 16,
           ),
@@ -673,7 +673,7 @@ void main() {
 
         // Add an overlapping at the middle.
         spans.addAttribution(
-          newAttribution: _LinkAttribution(url: 'https://google.com'),
+          newAttribution: _LinkAttribution(url: "https://google.com"),
           start: 4,
           end: 12,
         );
@@ -683,17 +683,17 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://flutter.dev'),
+                attribution: _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://google.com'),
+                attribution: _LinkAttribution(url: "https://google.com"),
                 startOffset: 4,
                 endOffset: 12,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://pub.dev'),
+                attribution: _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 13,
                 endOffset: 16,
               ),
@@ -702,7 +702,7 @@ void main() {
         );
       });
 
-      test('overwrites incompatible attributions at the end of the span', () {
+      test("overwrites incompatible attributions at the end of the span", () {
         // Starting value:
         // |aaaaaaa------|
         //
@@ -712,7 +712,7 @@ void main() {
 
         final spans = AttributedSpans(
           attributions: _createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: 'https://flutter.dev'),
+            attribution: _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
@@ -720,7 +720,7 @@ void main() {
 
         // Add an overlapping link at the end.
         spans.addAttribution(
-          newAttribution: _LinkAttribution(url: 'https://pub.dev'),
+          newAttribution: _LinkAttribution(url: "https://pub.dev"),
           start: 4,
           end: 12,
         );
@@ -730,12 +730,12 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://flutter.dev'),
+                attribution: _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://pub.dev'),
+                attribution: _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 4,
                 endOffset: 12,
               ),
@@ -744,7 +744,7 @@ void main() {
         );
       });
 
-      test('overwrites multiple incompatible attributions at the midle of the text', () {
+      test("overwrites multiple incompatible attributions at the midle of the text", () {
         // Starting value:
         // |aaaaaa--------------------|
         // |----------bbbbbb----------|
@@ -758,17 +758,17 @@ void main() {
         final spans = AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: 'https://flutter.dev'),
+              attribution: _LinkAttribution(url: "https://flutter.dev"),
               startOffset: 0,
               endOffset: 5,
             ),
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: 'https://pub.dev'),
+              attribution: _LinkAttribution(url: "https://pub.dev"),
               startOffset: 10,
               endOffset: 15,
             ),
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: 'https://google.com'),
+              attribution: _LinkAttribution(url: "https://google.com"),
               startOffset: 20,
               endOffset: 25,
             ),
@@ -777,7 +777,7 @@ void main() {
 
         // Add a link overlapping with all existing spans.
         spans.addAttribution(
-          newAttribution: _LinkAttribution(url: 'https://youtube.com'),
+          newAttribution: _LinkAttribution(url: "https://youtube.com"),
           start: 4,
           end: 22,
         );
@@ -787,17 +787,17 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://flutter.dev'),
+                attribution: _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://youtube.com'),
+                attribution: _LinkAttribution(url: "https://youtube.com"),
                 startOffset: 4,
                 endOffset: 22,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: 'https://google.com'),
+                attribution: _LinkAttribution(url: "https://google.com"),
                 startOffset: 23,
                 endOffset: 25,
               )
@@ -806,7 +806,7 @@ void main() {
         );
       });
 
-      test('compatible attributions are merged', () {
+      test("compatible attributions are merged", () {
         final spans = AttributedSpans();
 
         // Add ExpectedSpans.bold at beginning
@@ -827,14 +827,14 @@ void main() {
       });
     });
 
-    group('collapse spans', () {
-      test('empty spans', () {
+    group("collapse spans", () {
+      test("empty spans", () {
         // Make sure no exceptions are thrown when collapsing
         // spans on an empty AttributedSpans.
         AttributedSpans().collapseSpans(contentLength: 0);
       });
 
-      test('non-empty span with no attributions', () {
+      test("non-empty span with no attributions", () {
         final collapsedSpans = AttributedSpans().collapseSpans(contentLength: 10);
         expect(collapsedSpans, hasLength(1));
         expect(collapsedSpans.first.start, 0);
@@ -842,7 +842,7 @@ void main() {
         expect(collapsedSpans.first.attributions, isEmpty);
       });
 
-      test('single continuous attribution', () {
+      test("single continuous attribution", () {
         final collapsedSpans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -857,7 +857,7 @@ void main() {
         expect(collapsedSpans.first.attributions.first, ExpectedSpans.bold);
       });
 
-      test('single fractured attribution', () {
+      test("single fractured attribution", () {
         final collapsedSpans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -884,7 +884,7 @@ void main() {
         expect(collapsedSpans[3].attributions.length, 0);
       });
 
-      test('adjacent non-overlapping attributions', () {
+      test("adjacent non-overlapping attributions", () {
         final collapsedSpans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -901,7 +901,7 @@ void main() {
         expect(collapsedSpans.last.end, 9);
       });
 
-      test('multiple non-overlapping attributions', () {
+      test("multiple non-overlapping attributions", () {
         final collapsedSpans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -928,7 +928,7 @@ void main() {
         expect(collapsedSpans[3].attributions.length, 0);
       });
 
-      test('multiple overlapping attributions', () {
+      test("multiple overlapping attributions", () {
         final collapsedSpans = AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -954,35 +954,35 @@ void main() {
       });
     });
 
-    group('equality', () {
+    group("equality", () {
       const boldStart = SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start);
       final boldEnd = boldStart.copyWith(markerType: SpanMarkerType.end, offset: 1);
 
       const italicStart = SpanMarker(attribution: ExpectedSpans.italics, offset: 0, markerType: SpanMarkerType.start);
       final italicEnd = italicStart.copyWith(markerType: SpanMarkerType.end, offset: 1);
 
-      test('it is equal to another AttributedSpans with equivalent markers that are stored in the same order', () {
+      test("it is equal to another AttributedSpans with equivalent markers that are stored in the same order", () {
         final span1 = AttributedSpans(attributions: [boldStart, italicStart, boldEnd, italicEnd]);
         final span2 = AttributedSpans(attributions: [boldStart, italicStart, boldEnd, italicEnd]);
 
         expect(span1 == span2, isTrue);
       });
 
-      test('it is equal to another AttributedSpans with equivalent markers that are stored in a different order', () {
+      test("it is equal to another AttributedSpans with equivalent markers that are stored in a different order", () {
         final boldBeforeitalicspan = AttributedSpans(attributions: [boldStart, italicStart, boldEnd, italicEnd]);
         final italicsBeforeBoldSpan = AttributedSpans(attributions: [italicStart, boldStart, italicEnd, boldEnd]);
 
         expect(boldBeforeitalicspan == italicsBeforeBoldSpan, isTrue);
       });
 
-      test('it is equal to another AttributedSpans with empty markers', () {
+      test("it is equal to another AttributedSpans with empty markers", () {
         final span1 = AttributedSpans(attributions: []);
         final span2 = AttributedSpans(attributions: []);
 
         expect(span1 == span2, isTrue);
       });
 
-      test('it is NOT equal to another AttributedSpans with different markers', () {
+      test("it is NOT equal to another AttributedSpans with different markers", () {
         final span1 = AttributedSpans(attributions: [boldStart, boldEnd]);
         final span2 = AttributedSpans(attributions: [italicStart, italicEnd]);
 
@@ -998,7 +998,7 @@ class _LinkAttribution implements Attribution {
   });
 
   @override
-  String get id => 'link';
+  String get id => "link";
 
   final String url;
 

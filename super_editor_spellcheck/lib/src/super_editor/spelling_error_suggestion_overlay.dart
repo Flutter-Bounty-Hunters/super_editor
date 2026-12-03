@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_and_grammar_plugin.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_and_grammar_plugin.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 class SpellingErrorSuggestionOverlayBuilder implements SuperEditorLayerBuilder {
   const SpellingErrorSuggestionOverlayBuilder(
@@ -874,7 +874,7 @@ class _AndroidSpellingSuggestionToolbarState extends State<AndroidSpellingSugges
             ),
           ],
           _buildButton(
-            title: 'Delete',
+            title: "Delete",
             onPressed: _removeWord,
             brightness: brightness,
           ),

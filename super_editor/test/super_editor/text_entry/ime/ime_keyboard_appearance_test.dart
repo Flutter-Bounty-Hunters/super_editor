@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('IME input >', () {
-    group('applies keyboard appearance', () {
-      testWidgetsOnIos('dark from theme', (tester) async {
+  group("IME input >", () {
+    group("applies keyboard appearance", () {
+      testWidgetsOnIos("dark from theme", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -24,13 +24,13 @@ void main() {
         );
 
         // Place the caret at the empty paragraph to trigger the software keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Ensure the given keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.dark');
+        expect(keyboardAppearance, "Brightness.dark");
       });
 
-      testWidgetsOnIos('light from theme', (tester) async {
+      testWidgetsOnIos("light from theme", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -46,13 +46,13 @@ void main() {
         );
 
         // Place the caret at the empty paragraph to trigger the software keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Ensure the given keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.light');
+        expect(keyboardAppearance, "Brightness.light");
       });
 
-      testWidgetsOnIos('from the given configuration', (tester) async {
+      testWidgetsOnIos("from the given configuration", (tester) async {
         // Pump an editor with a light theme to ensure we are a configuration
         // with different brightness.
         await tester //
@@ -75,10 +75,10 @@ void main() {
         );
 
         // Place the caret at the empty paragraph to trigger the software keyboard.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Ensure the given keyboardAppearance was applied.
-        expect(keyboardAppearance, 'Brightness.dark');
+        expect(keyboardAppearance, "Brightness.dark");
       });
     });
   });
@@ -91,10 +91,10 @@ void _interceptKeyboardAppearanceSentToPlatform(
   tester
       .interceptChannel(SystemChannels.textInput.name) //
       .interceptMethod(
-    'TextInput.setClient',
+    "TextInput.setClient",
     (methodCall) {
       final params = methodCall.arguments[1] as Map;
-      onSetKeyboard(params['keyboardAppearance']);
+      onSetKeyboard(params["keyboardAppearance"]);
       return null;
     },
   );

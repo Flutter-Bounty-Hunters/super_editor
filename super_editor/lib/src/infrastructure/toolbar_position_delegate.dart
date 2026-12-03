@@ -1,9 +1,9 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/super_textfield/metrics.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
 
 final _log = textFieldLog;
 
@@ -65,15 +65,15 @@ class ToolbarPositionDelegate extends SingleChildLayoutDelegate {
 
     final constrainedOffset = Offset(x, desiredTopLeft.dy);
 
-    _log.finer('ToolbarPositionDelegate:');
-    _log.finer(' - available space: $size');
-    _log.finer(' - child size: $childSize');
-    _log.finer(' - text field offset: $textFieldGlobalOffset');
-    _log.finer(' - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}');
-    _log.finer(' - fits above text field: $fitsAboveTextField');
-    _log.finer(' - desired anchor: $desiredAnchor');
-    _log.finer(' - desired top left: $desiredTopLeft');
-    _log.finer(' - actual offset: $constrainedOffset');
+    _log.finer("ToolbarPositionDelegate:");
+    _log.finer(" - available space: $size");
+    _log.finer(" - child size: $childSize");
+    _log.finer(" - text field offset: $textFieldGlobalOffset");
+    _log.finer(" - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}");
+    _log.finer(" - fits above text field: $fitsAboveTextField");
+    _log.finer(" - desired anchor: $desiredAnchor");
+    _log.finer(" - desired top left: $desiredTopLeft");
+    _log.finer(" - actual offset: $constrainedOffset");
 
     return constrainedOffset;
   }

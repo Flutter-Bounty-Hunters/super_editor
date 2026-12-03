@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Icons, Colors;
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_keyboard/src/keyboard.dart';
-import 'package:super_keyboard/src/super_keyboard_unified.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart" show Icons, Colors;
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_keyboard/src/keyboard.dart";
+import "package:super_keyboard/src/super_keyboard_unified.dart";
 
 /// A widget that simulates the software keyboard appearance and disappearance.
 ///
@@ -250,28 +250,28 @@ class TestSuperKeyboard implements SuperKeyboard {
   void _interceptPlatformChannel() {
     TestDefaultBinaryMessengerBinding.instance.interceptChannel(SystemChannels.textInput.name) //
       ..interceptMethod(
-        'TextInput.setClient',
+        "TextInput.setClient",
         (methodCall) {
           _simulatePlatformOpeningKeyboard();
           return null;
         },
       )
       ..interceptMethod(
-        'TextInput.show',
+        "TextInput.show",
         (methodCall) {
           _simulatePlatformOpeningKeyboard();
           return null;
         },
       )
       ..interceptMethod(
-        'TextInput.hide',
+        "TextInput.hide",
         (methodCall) {
           _simulatePlatformClosingKeyboard();
           return null;
         },
       )
       ..interceptMethod(
-        'TextInput.clearClient',
+        "TextInput.clearClient",
         (methodCall) {
           _simulatePlatformClosingKeyboard();
           return null;
@@ -367,14 +367,14 @@ class SoftwareKeyboard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: _buildCharacterKeys(
-              ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+              ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
               buttonColor: letterButtonBackgroundColor,
               characterColor: letterButtonForegroundColor,
             ),
           ),
           Row(
             children: _buildCharacterKeys(
-              ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+              ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
               buttonColor: letterButtonBackgroundColor,
               characterColor: letterButtonForegroundColor,
             ),
@@ -392,7 +392,7 @@ class SoftwareKeyboard extends StatelessWidget {
               ),
             ),
             ..._buildCharacterKeys(
-              ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+              ["Z", "X", "C", "V", "B", "N", "M"],
               buttonColor: letterButtonBackgroundColor,
               characterColor: letterButtonForegroundColor,
             ),
@@ -415,7 +415,7 @@ class SoftwareKeyboard extends StatelessWidget {
                 child: _SoftwareKeyboardButton(
                   backgroundColor: controlButtonBackgroundColor,
                   child: Text(
-                    '123',
+                    "123",
                     style: TextStyle(
                       fontSize: 10,
                       color: controlButtonForegroundColor,
@@ -440,7 +440,7 @@ class SoftwareKeyboard extends StatelessWidget {
                   child: _SoftwareKeyboardButton(
                     backgroundColor: controlButtonBackgroundColor,
                     child: Text(
-                      'Space',
+                      "Space",
                       style: TextStyle(
                         fontSize: 14,
                         color: controlButtonForegroundColor,
@@ -454,7 +454,7 @@ class SoftwareKeyboard extends StatelessWidget {
                 child: _SoftwareKeyboardButton(
                   backgroundColor: controlButtonBackgroundColor,
                   child: Text(
-                    'Return',
+                    "Return",
                     style: TextStyle(
                       fontSize: 10,
                       color: controlButtonForegroundColor,

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor_obsidian/window.dart';
-import 'package:tab_kit/tab_kit.dart';
+import "package:flutter/material.dart";
+import "package:super_editor_obsidian/window.dart";
+import "package:tab_kit/tab_kit.dart";
 
 class TabbedEditor extends StatefulWidget {
   const TabbedEditor({

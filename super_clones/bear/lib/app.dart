@@ -1,5 +1,5 @@
-import 'package:bear/features/home_screen.dart';
-import 'package:flutter/material.dart';
+import "package:bear/features/home_screen.dart";
+import "package:flutter/material.dart";
 
 class DashApp extends StatelessWidget {
   const DashApp({super.key});
@@ -7,7 +7,7 @@ class DashApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dash',
+      title: "Dash",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
         useMaterial3: true,

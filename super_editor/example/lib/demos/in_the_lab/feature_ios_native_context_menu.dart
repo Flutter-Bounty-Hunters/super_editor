@@ -1,8 +1,8 @@
-import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Super Editor demo that uses the native iOS context menu as the floating toolbar
 /// for both Super Editor and Super Text Field.

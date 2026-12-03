@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:website/homepage/editor_toolbar.dart';
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
+import "package:website/homepage/editor_toolbar.dart";
 
 /// A Super Editor that displays itself on top of a white sheet of paper
 /// with a popup editor toolbar.
@@ -185,7 +185,7 @@ class _FeaturedEditorState extends State<FeaturedEditor> {
       case DisplayMode.compact:
         return _compactStylesheet;
       default:
-        throw Exception('Invalid displayMode: ${widget.displayMode}');
+        throw Exception("Invalid displayMode: ${widget.displayMode}");
     }
   }
 }
@@ -199,7 +199,7 @@ enum DisplayMode {
 // default. Until it does, we create our own attribution here and then
 // we style the text ourselves in the "text style builders" that we
 // provide to the Editor widget.
-const _underlineAttribution = NamedAttribution('underline');
+const _underlineAttribution = NamedAttribution("underline");
 
 MutableDocument _createInitialDocument() {
   return MutableDocument(
@@ -207,17 +207,17 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'A supercharged rich text editor for Flutter',
+          "A supercharged rich text editor for Flutter",
         ),
         metadata: {
-          'blockType': header1Attribution,
-          'textAlign': 'center',
+          "blockType": header1Attribution,
+          "textAlign": "center",
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'The missing WYSIWYG editor for Flutter.',
+          "The missing WYSIWYG editor for Flutter.",
           AttributedSpans(
             attributions: [
               const SpanMarker(
@@ -237,7 +237,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'Open source and written entirely in Dart. Comes with a modular architecture that allows you to customize it to your needs.',
+          "Open source and written entirely in Dart. Comes with a modular architecture that allows you to customize it to your needs.",
           AttributedSpans(
             attributions: [
               const SpanMarker(
@@ -257,7 +257,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'Try it right here >>',
+          "Try it right here >>",
         ),
       ),
     ],
@@ -265,7 +265,7 @@ MutableDocument _createInitialDocument() {
 }
 
 const _baseTextStyle = TextStyle(
-  fontFamily: 'Aeonik',
+  fontFamily: "Aeonik",
   fontWeight: FontWeight.w400,
   fontSize: 18,
   height: 27 / 18,
@@ -276,7 +276,7 @@ const _baseTextStyle = TextStyle(
 final _compactStylesheet = defaultStylesheet.copyWith(
   documentPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
   addRulesAfter: [
-    StyleRule(BlockSelector.all, (doc, docNode) => {'textStyle': _baseTextStyle}),
+    StyleRule(BlockSelector.all, (doc, docNode) => {"textStyle": _baseTextStyle}),
     StyleRule(
       BlockSelector.all.after(header1Attribution.name),
       (doc, docNode) => {Styles.padding: const CascadingPadding.only(top: 24)},

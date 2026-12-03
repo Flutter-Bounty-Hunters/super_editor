@@ -1,16 +1,16 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_reader_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_reader_test.dart";
+import "package:super_editor/super_test.dart";
 
-import '../test_tools.dart';
+import "../test_tools.dart";
 
 void main() {
   group("SuperReader scrolling", () {
-    testWidgetsOnArbitraryDesktop('scrolls document when dragging using the trackpad (downstream)', (tester) async {
+    testWidgetsOnArbitraryDesktop("scrolls document when dragging using the trackpad (downstream)", (tester) async {
       final scrollController = ScrollController();
       await tester
           .createDocument() //
@@ -45,7 +45,7 @@ void main() {
       expect(scrollController.offset, greaterThan(0));
     });
 
-    testWidgetsOnArbitraryDesktop('scrolls document when dragging using the trackpad (upstream)', (tester) async {
+    testWidgetsOnArbitraryDesktop("scrolls document when dragging using the trackpad (upstream)", (tester) async {
       final scrollController = ScrollController();
       await tester
           .createDocument() //
@@ -291,7 +291,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgetsOnIos('overscrolls when dragging down', (tester) async {
+    testWidgetsOnIos("overscrolls when dragging down", (tester) async {
       final scrollController = ScrollController();
 
       await tester //
@@ -323,7 +323,7 @@ void main() {
       expect(scrollController.offset, 0.0);
     });
 
-    testWidgetsOnIos('overscrolls when dragging up', (tester) async {
+    testWidgetsOnIos("overscrolls when dragging up", (tester) async {
       final scrollController = ScrollController();
 
       await tester //
@@ -404,9 +404,9 @@ void main() {
                     0,
                     ParagraphNode(
                       id: Editor.createNodeId(),
-                      text: AttributedText('Document #1'),
+                      text: AttributedText("Document #1"),
                       metadata: const {
-                        'blockType': header1Attribution,
+                        "blockType": header1Attribution,
                       },
                     ),
                   ),
@@ -445,9 +445,9 @@ void main() {
                     0,
                     ParagraphNode(
                       id: Editor.createNodeId(),
-                      text: AttributedText('Document #1'),
+                      text: AttributedText("Document #1"),
                       metadata: const {
-                        'blockType': header1Attribution,
+                        "blockType": header1Attribution,
                       },
                     ),
                   ),
@@ -482,7 +482,7 @@ void main() {
     });
 
     group("with ancestor scrollable", () {
-      testWidgetsOnMobile('scrolling and holding the pointer doesn\'t change selection', (tester) async {
+      testWidgetsOnMobile("scrolling and holding the pointer doesn't change selection", (tester) async {
         final scrollController = ScrollController();
 
         // Pump a reader inside a CustomScrollView without enough room to display
@@ -522,7 +522,7 @@ void main() {
         await dragGesture.removePointer();
       });
 
-      testWidgetsOnMobile('scrolling and releasing the pointer doesn\'t change selection after gesture ended',
+      testWidgetsOnMobile("scrolling and releasing the pointer doesn't change selection after gesture ended",
           (tester) async {
         final scrollController = ScrollController();
 
@@ -626,7 +626,7 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgetsOnIos('overscrolls when dragging down', (tester) async {
+      testWidgetsOnIos("overscrolls when dragging down", (tester) async {
         final scrollController = ScrollController();
 
         await tester
@@ -659,7 +659,7 @@ void main() {
         expect(scrollController.offset, 0.0);
       });
 
-      testWidgetsOnIos('overscrolls when dragging up', (tester) async {
+      testWidgetsOnIos("overscrolls when dragging up", (tester) async {
         final scrollController = ScrollController();
 
         // Pump a reader inside a CustomScrollView without enough room to display

@@ -1,10 +1,10 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/default_editor/tables/table_markdown.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/default_editor/tables/table_markdown.dart";
 
-import 'package:super_editor/src/test/super_reader_test/reader_test_tools.dart';
+import "package:super_editor/src/test/super_reader_test/reader_test_tools.dart";
 
 void main() {
   group("Super Reader > components > Markdown tables >", () {
@@ -61,7 +61,7 @@ Future<void> _pumpScaffold(
 }) async {
   await tester //
       .createDocument()
-      .fromMarkdown('''# Markdown Table document
+      .fromMarkdown("""# Markdown Table document
 This document contains a Markdown table.
 
 | Version | Release date                                                            | Description / Major changes                                                                                                                                                                         | Release notes / URL / Supplemental info                                                                            |
@@ -77,7 +77,7 @@ This document contains a Markdown table.
 | 2.10.0  | 2022-02-03 (first Windows stable support) ([Wikipedia][1])              | Stable Windows desktop support added — broadening desktop platform support. ([Wikipedia][1])                                                                                                        | Flutter SDK archive / release notes. ([Flutter Documentation][6])                                                  |
 | 3.0.0   | 2022-05-12 ([Wikipedia][1])                                             | Full stable support for all desktop platforms (Windows, macOS, Linux) + continued cross-platform reinforcement. ([Wikipedia][1])                                                                    | Official release notes (on flutter.dev) and SDK archive. ([Flutter Documentation][6])                              |
 
-This text appears after the table.''') //
+This text appears after the table.""") //
       .withAddedComponents(
     [
       MarkdownTableComponentBuilder(

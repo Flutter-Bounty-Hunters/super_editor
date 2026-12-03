@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/scheduler.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/documents/document_layers.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Document overlay that paints a caret with the given [caretStyle].
 class CaretDocumentOverlay extends DocumentLayoutLayerStatefulWidget {

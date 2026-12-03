@@ -1,7 +1,7 @@
-import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/supertextfield/demo_text_styles.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
 class InteractiveTextFieldDemo extends StatefulWidget {
   @override
@@ -13,7 +13,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
 
   final _textFieldController = AttributedTextEditingController(
     text: AttributedText(
-      'Super Editor is an open source text editor for Flutter projects.',
+      "Super Editor is an open source text editor for Flutter projects.",
       AttributedSpans(
         attributions: [
           const SpanMarker(attribution: brandAttribution, offset: 0, markerType: SpanMarkerType.start),
@@ -103,7 +103,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                 },
                 hintBuilder: (context) {
                   return const Text(
-                    'enter some text',
+                    "enter some text",
                     style: TextStyle(
                       color: Colors.grey,
                     ),
@@ -158,7 +158,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                         ));
                         _closePopup();
                       },
-                      child: const Text('Copy'),
+                      child: const Text("Copy"),
                     ),
                   ],
                 ),

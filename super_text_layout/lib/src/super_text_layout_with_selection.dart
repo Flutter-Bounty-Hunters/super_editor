@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/src/infrastructure/blink_controller.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/src/infrastructure/blink_controller.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
-import 'caret_layer.dart';
-import 'super_text.dart';
-import 'text_layout.dart';
-import 'text_selection_layer.dart';
+import "caret_layer.dart";
+import "super_text.dart";
+import "text_layout.dart";
+import "text_selection_layer.dart";
 
 /// Displays rich text with traditional text carets and selection highlights.
 ///

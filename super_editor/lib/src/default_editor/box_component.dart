@@ -1,18 +1,18 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/flutter/geometry.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/geometry.dart";
 
-import 'package:super_editor/src/core/document_layout.dart';
+import "package:super_editor/src/core/document_layout.dart";
 
 // ignore: unused_element
-final _log = Logger(scope: 'box_component.dart');
+final _log = Logger(scope: "box_component.dart");
 
 /// Base implementation for a [DocumentNode] that only supports [UpstreamDownstreamNodeSelection]s.
 @immutable
@@ -33,7 +33,7 @@ abstract class BlockNode extends DocumentNode {
   @override
   bool isPositionCloserToStart(NodePosition position) {
     if (position is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected a UpstreamDownstreamNodePosition for position but received a ${position.runtimeType}');
+      throw Exception("Expected a UpstreamDownstreamNodePosition for position but received a ${position.runtimeType}");
     }
 
     return position == const UpstreamDownstreamNodePosition.upstream();
@@ -43,11 +43,11 @@ abstract class BlockNode extends DocumentNode {
   UpstreamDownstreamNodePosition selectUpstreamPosition(NodePosition position1, NodePosition position2) {
     if (position1 is! UpstreamDownstreamNodePosition) {
       throw Exception(
-          'Expected a UpstreamDownstreamNodePosition for position1 but received a ${position1.runtimeType}');
+          "Expected a UpstreamDownstreamNodePosition for position1 but received a ${position1.runtimeType}");
     }
     if (position2 is! UpstreamDownstreamNodePosition) {
       throw Exception(
-          'Expected a UpstreamDownstreamNodePosition for position2 but received a ${position2.runtimeType}');
+          "Expected a UpstreamDownstreamNodePosition for position2 but received a ${position2.runtimeType}");
     }
 
     if (position1.affinity == TextAffinity.upstream || position2.affinity == TextAffinity.upstream) {
@@ -61,11 +61,11 @@ abstract class BlockNode extends DocumentNode {
   UpstreamDownstreamNodePosition selectDownstreamPosition(NodePosition position1, NodePosition position2) {
     if (position1 is! UpstreamDownstreamNodePosition) {
       throw Exception(
-          'Expected a UpstreamDownstreamNodePosition for position1 but received a ${position1.runtimeType}');
+          "Expected a UpstreamDownstreamNodePosition for position1 but received a ${position1.runtimeType}");
     }
     if (position2 is! UpstreamDownstreamNodePosition) {
       throw Exception(
-          'Expected a UpstreamDownstreamNodePosition for position2 but received a ${position2.runtimeType}');
+          "Expected a UpstreamDownstreamNodePosition for position2 but received a ${position2.runtimeType}");
     }
 
     if (position1.affinity == TextAffinity.downstream || position2.affinity == TextAffinity.downstream) {
@@ -81,10 +81,10 @@ abstract class BlockNode extends DocumentNode {
     required NodePosition extent,
   }) {
     if (base is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected a UpstreamDownstreamNodePosition for base but received a ${base.runtimeType}');
+      throw Exception("Expected a UpstreamDownstreamNodePosition for base but received a ${base.runtimeType}");
     }
     if (extent is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected a UpstreamDownstreamNodePosition for extent but received a ${extent.runtimeType}');
+      throw Exception("Expected a UpstreamDownstreamNodePosition for extent but received a ${extent.runtimeType}");
     }
 
     return UpstreamDownstreamNodeSelection(base: base, extent: extent);
@@ -161,7 +161,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   UpstreamDownstreamNodeSelection getCollapsedSelectionAt(nodePosition) {
     if (nodePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('The given nodePosition ($nodePosition) is not compatible with BoxComponent');
+      throw Exception("The given nodePosition ($nodePosition) is not compatible with BoxComponent");
     }
 
     return UpstreamDownstreamNodeSelection.collapsed(nodePosition);
@@ -189,7 +189,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   Offset getOffsetForPosition(NodePosition nodePosition) {
     if (nodePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
     final myBox = context.findRenderObject() as RenderBox;
@@ -210,7 +210,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   CaretGeometry getCaretForPosition(NodePosition nodePosition) {
     if (nodePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
     final myBox = context.findRenderObject() as RenderBox;
@@ -241,7 +241,7 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   Rect getRectForPosition(NodePosition nodePosition) {
     if (nodePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $nodePosition");
     }
 
     final myBox = context.findRenderObject() as RenderBox;
@@ -252,10 +252,10 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   Rect getRectForSelection(NodePosition basePosition, NodePosition extentPosition) {
     if (basePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected nodePosition of type UpstreamDownstreamNodePosition but received: $basePosition');
+      throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $basePosition");
     }
     if (extentPosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('Expected nodePosition of type UpstreamDownstreamNodePosition but received: $extentPosition');
+      throw Exception("Expected nodePosition of type UpstreamDownstreamNodePosition but received: $extentPosition");
     }
 
     final selection = UpstreamDownstreamNodeSelection(base: basePosition, extent: extentPosition);
@@ -282,10 +282,10 @@ class _BoxComponentState extends State<BoxComponent> with DocumentComponent {
   @override
   UpstreamDownstreamNodeSelection getSelectionBetween({required basePosition, required extentPosition}) {
     if (basePosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('The given basePosition ($basePosition) is not compatible with BoxComponent');
+      throw Exception("The given basePosition ($basePosition) is not compatible with BoxComponent");
     }
     if (extentPosition is! UpstreamDownstreamNodePosition) {
-      throw Exception('The given extentPosition ($extentPosition) is not compatible with BoxComponent');
+      throw Exception("The given extentPosition ($extentPosition) is not compatible with BoxComponent");
     }
 
     return UpstreamDownstreamNodeSelection(base: basePosition, extent: extentPosition);

@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 
 class SuperEditorDebugVisuals extends InheritedWidget {
   static SuperEditorDebugVisualsConfig of(BuildContext context) {

@@ -1,7 +1,7 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/scheduler.dart";
 
 /// Controls the visibility of something that blinks.
 ///

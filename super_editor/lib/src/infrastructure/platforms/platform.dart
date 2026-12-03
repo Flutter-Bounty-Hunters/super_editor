@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
 class CurrentPlatform {
   /// Whether or not we are running on an Apple device (MacOS or iOS).

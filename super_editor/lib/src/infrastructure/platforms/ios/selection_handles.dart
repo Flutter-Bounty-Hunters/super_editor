@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/infrastructure/blinking_caret.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/blinking_caret.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// An iOS-style text selection handle.
 ///

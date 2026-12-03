@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
-import 'package:example/demos/super_reader/example_document.dart';
+import "package:example/demos/super_reader/example_document.dart";
 
 class SuperReaderDemo extends StatefulWidget {
   const SuperReaderDemo({Key? key}) : super(key: key);

@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("SuperEditor > pasting markdown >", () {
@@ -70,11 +70,11 @@ void main() {
     testWidgetsOnArbitraryDesktop("can paste at the beginning of a document (without merging text)", (tester) async {
       final (editor, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''
+        deserializeMarkdownToDocument("""
 # Primary document
 
 This is the document that exists before Markdown is pasted.
-      '''),
+      """),
       );
 
       // Place the caret at the beginning of the document.
@@ -100,25 +100,25 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        '''# A Markdown snippet
+        """# A Markdown snippet
 
 ---
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.
 
 # Primary document
 
-This is the document that exists before Markdown is pasted.''',
+This is the document that exists before Markdown is pasted.""",
       );
     });
 
     testWidgetsOnArbitraryDesktop("can paste at the beginning of a document (with merging text)", (tester) async {
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''
+        deserializeMarkdownToDocument("""
 Primary document
 
 This is the document that exists before Markdown is pasted.
-      '''),
+      """),
       );
 
       // Place the caret at the beginning of the document.
@@ -144,20 +144,20 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        '''Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        """Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
 Aenean mattis ante justo, quis sollicitudin metus interdum id.Primary document
 
-This is the document that exists before Markdown is pasted.''',
+This is the document that exists before Markdown is pasted.""",
       );
     });
 
     testWidgetsOnArbitraryDesktop("can paste in the middle of a document and merge both sides of text", (tester) async {
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''This is a paragraph that will split >< here and continue.'''),
+        deserializeMarkdownToDocument("""This is a paragraph that will split >< here and continue."""),
       );
 
       // Place the caret between chevrons ">|<"
@@ -181,18 +181,18 @@ This is the document that exists before Markdown is pasted.''',
 
       expect(
         documentMarkdown,
-        '''This is a paragraph that will split >Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        """This is a paragraph that will split >Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
-Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continue.''',
+Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continue.""",
       );
     });
 
     testWidgetsOnArbitraryDesktop("can paste a text snippet within a single paragraph", (tester) async {
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''This is a paragraph that will add text >< here and continue.'''),
+        deserializeMarkdownToDocument("""This is a paragraph that will add text >< here and continue."""),
       );
 
       // Place the caret between chevrons ">|<".
@@ -216,7 +216,7 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
 
       expect(
         documentMarkdown,
-        '''This is a paragraph that will add text >this is a snippet of plain text< here and continue.''',
+        """This is a paragraph that will add text >this is a snippet of plain text< here and continue.""",
       );
     });
 
@@ -224,7 +224,7 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
         deserializeMarkdownToDocument(
-          '''This is a paragraph that will split here >< and show an image between paragraphs.''',
+          """This is a paragraph that will split here >< and show an image between paragraphs.""",
         ),
       );
 
@@ -249,21 +249,21 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
 
       expect(
         documentMarkdown,
-        '''This is a paragraph that will split here >
+        """This is a paragraph that will split here >
 
 ![A Fake Test Image](https://flutter.dev/logo.png)
-< and show an image between paragraphs.''',
+< and show an image between paragraphs.""",
       );
     });
 
     testWidgetsOnArbitraryDesktop("can paste at the end of a document (without merging text)", (tester) async {
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''
+        deserializeMarkdownToDocument("""
 # Primary document
 
 This is the document that exists before Markdown is pasted.
-      '''),
+      """),
       );
 
       // Place the caret at the end of the existing document.
@@ -290,25 +290,25 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        '''# Primary document
+        """# Primary document
 
 This is the document that exists before Markdown is pasted.
 
 # A Markdown snippet
 
 ---
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.''',
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.""",
       );
     });
 
     testWidgetsOnArbitraryDesktop("can paste at the end of a document (with merging text)", (tester) async {
       final (_, document, composer) = await _pumpSuperEditor(
         tester,
-        deserializeMarkdownToDocument('''
+        deserializeMarkdownToDocument("""
 # Primary document
 
 This is the document that exists before Markdown is pasted.
-      '''),
+      """),
       );
 
       // Place the caret at the end of the existing document.
@@ -335,13 +335,13 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        '''# Primary document
+        """# Primary document
 
 This is the document that exists before Markdown is pasted.Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
-Aenean mattis ante justo, quis sollicitudin metus interdum id.''',
+Aenean mattis ante justo, quis sollicitudin metus interdum id.""",
       );
     });
 
@@ -411,22 +411,22 @@ Future<(Editor, MutableDocument, MutableDocumentComposer)> _pumpSuperEditor(
   return (editor, document, composer);
 }
 
-const _markdownHeaderSnippet = '''
+const _markdownHeaderSnippet = """
 # A Markdown snippet
 
 ---
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.
-''';
+""";
 
-const _markdownPlainTextSnippet = '''
+const _markdownPlainTextSnippet = """
 Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
 Aenean mattis ante justo, quis sollicitudin metus interdum id.
-''';
+""";
 
-const _fullDocumentMarkdown = '''
+const _fullDocumentMarkdown = """
 # Example Document
 
 ---
@@ -447,4 +447,4 @@ Nam hendrerit vitae elit ut placerat. Maecenas nec congue neque. Fusce eget tort
 Etiam id lacus interdum, efficitur ex convallis, accumsan ipsum. Integer faucibus mollis mauris, a suscipit ante mollis vitae. Fusce justo metus, congue non lectus ac, luctus rhoncus tellus. Phasellus vitae fermentum orci, sit amet sodales orci. Fusce at ante iaculis nunc aliquet pharetra. Nam placerat, nisl in gravida lacinia, nisl nibh feugiat nunc, in sagittis nisl sapien nec arcu. Nunc gravida faucibus massa, sit amet accumsan dolor feugiat in. Mauris ut elementum leo.
 
 - [ ] This is an incomplete task
-- [x] This is a completed task''';
+- [x] This is a completed task""";

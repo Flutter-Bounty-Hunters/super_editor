@@ -1,17 +1,17 @@
-import 'dart:async';
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/platform/spell_checker.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spellcheck_clock.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestion_overlay.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/platform/spell_checker.dart";
+import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";
+import "package:super_editor_spellcheck/src/super_editor/spellcheck_clock.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestion_overlay.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 /// A [SuperEditorPlugin] that checks spelling and grammar across a [Document],
 /// underlining spelling and grammar mistakes, and offering corrections.
@@ -66,10 +66,10 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
         _isGrammarCheckEnabled = isGrammarCheckEnabled,
         _spellCheckDelayAfterEdit = spellCheckDelayAfterEdit {
     assert(defaultTargetPlatform != TargetPlatform.android || androidControlsController != null,
-        'The androidControlsController must be provided when running on Android.');
+        "The androidControlsController must be provided when running on Android.");
 
     assert(defaultTargetPlatform != TargetPlatform.iOS || iosControlsController != null,
-        'The iosControlsController must be provided when running on iOS.');
+        "The iosControlsController must be provided when running on iOS.");
 
     _clock = clock ?? SpellcheckClock.forProduction();
 
@@ -796,7 +796,7 @@ class SpellingAndGrammarReaction implements EditReaction {
       }
 
       // Fill the ignored range with whitespaces.
-      buffer.write(' ' * (range.end - range.start));
+      buffer.write(" " * (range.end - range.start));
 
       currentOffset = range.end;
     }

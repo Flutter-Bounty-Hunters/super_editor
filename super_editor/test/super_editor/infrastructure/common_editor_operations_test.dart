@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Common editor operations", () {
@@ -12,12 +12,12 @@ void main() {
         final document = MutableDocument(nodes: [
           ParagraphNode(
             id: "1",
-            text: AttributedText('This is a blockquote!'),
+            text: AttributedText("This is a blockquote!"),
           ),
           ParagraphNode(
             id: "2",
             text: AttributedText(
-              'Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.',
+              "Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.",
             ),
           ),
         ]);
@@ -55,7 +55,7 @@ void main() {
           ParagraphNode(
             id: "2",
             text: AttributedText(
-              'Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.',
+              "Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.",
             ),
           ),
         ]);
@@ -92,7 +92,7 @@ void main() {
           ParagraphNode(
             id: "1",
             text: AttributedText(
-              'Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.',
+              "Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.",
             ),
           ),
           HorizontalRuleNode(id: "2"),
@@ -159,8 +159,8 @@ void main() {
       });
     });
 
-    group('pasting', () {
-      testWidgetsOnMac('splits a link in two when pasting in the middle of a link', (tester) async {
+    group("pasting", () {
+      testWidgetsOnMac("splits a link in two when pasting in the middle of a link", (tester) async {
         tester
           ..simulateClipboard()
           ..setSimulatedClipboardContent("Some text");
@@ -180,13 +180,13 @@ void main() {
         // Ensure that the link is split
         expect(
           SuperEditorInspector.findDocument(),
-          equalsMarkdown('[https://goo](https://google.com)Some text[gle.com](https://google.com)'),
+          equalsMarkdown("[https://goo](https://google.com)Some text[gle.com](https://google.com)"),
         );
       });
     });
 
-    group('getDocumentPositionAfterExpandedDeletion', () {
-      test('returns null for collapsed selection', () {
+    group("getDocumentPositionAfterExpandedDeletion", () {
+      test("returns null for collapsed selection", () {
         final node = HorizontalRuleNode(
           id: "1",
         );
@@ -220,12 +220,12 @@ MutableDocument _singleParagraphWithLinkDoc() {
           AttributedSpans(
             attributions: [
               SpanMarker(
-                attribution: LinkAttribution.fromUri(Uri.parse('https://google.com')),
+                attribution: LinkAttribution.fromUri(Uri.parse("https://google.com")),
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
               SpanMarker(
-                attribution: LinkAttribution.fromUri(Uri.parse('https://google.com')),
+                attribution: LinkAttribution.fromUri(Uri.parse("https://google.com")),
                 offset: 17,
                 markerType: SpanMarkerType.end,
               ),

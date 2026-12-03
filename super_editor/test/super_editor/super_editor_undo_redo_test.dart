@@ -1,10 +1,10 @@
-import 'package:clock/clock.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:clock/clock.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Super Editor > undo redo >", () {
@@ -226,7 +226,7 @@ void main() {
         // Ensure that the paragraph is now a header.
         final document = editContext.document;
         var paragraph = document.first as ParagraphNode;
-        expect(paragraph.metadata['blockType'], header1Attribution);
+        expect(paragraph.metadata["blockType"], header1Attribution);
         expect(SuperEditorInspector.findTextInComponent(document.first.id).toPlainText(), "");
 
         await tester.pressCmdZ(tester);
@@ -234,7 +234,7 @@ void main() {
 
         // Ensure that the header attribution is gone.
         paragraph = document.first as ParagraphNode;
-        expect(paragraph.metadata['blockType'], paragraphAttribution);
+        expect(paragraph.metadata["blockType"], paragraphAttribution);
         expect(SuperEditorInspector.findTextInComponent(document.first.id).toPlainText(), "# ");
       });
 
@@ -358,10 +358,10 @@ void main() {
 
       // Paste multiple nodes of content.
       tester.simulateClipboard();
-      await tester.setSimulatedClipboardContent('''
+      await tester.setSimulatedClipboardContent("""
 This is paragraph 1
 This is paragraph 2
-This is paragraph 3''');
+This is paragraph 3""");
       await tester.pressCmdV();
 
       // Ensure the pasted content was applied as expected.

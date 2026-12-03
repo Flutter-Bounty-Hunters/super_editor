@@ -1,6 +1,6 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:logging/logging.dart';
+import "package:logging/logging.dart";
 
 /// Loggers for Super Editor Clipboard, which can be activated by log level and by focal
 /// area, and can also print to a given [SECLogPrinter].
@@ -34,7 +34,7 @@ abstract class SECLog {
 
   static void defaultLogPrinter(LogRecord record) {
     // ignore: avoid_print
-    print('${record.level.name}: ${record.time.toLogTime()}: ${record.message}');
+    print("${record.level.name}: ${record.time.toLogTime()}: ${record.message}");
   }
 }
 

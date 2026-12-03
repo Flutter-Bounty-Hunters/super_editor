@@ -1,26 +1,26 @@
-import 'dart:io';
+import "dart:io";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:characters/characters.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:linkify/linkify.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/horizontal_rule.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/strings.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:characters/characters.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:http/http.dart" as http;
+import "package:linkify/linkify.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/horizontal_rule.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/strings.dart";
 
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
 
 /// Converts a [ParagraphNode] from a regular paragraph to a header when the
 /// user types "# " (or similar) at the start of the paragraph.
@@ -118,8 +118,8 @@ typedef HeaderAttributionMapping = Attribution Function(int level);
 /// Converts a [ParagraphNode] to an [UnorderedListItemNode] when the
 /// user types "* " (or similar) at the start of the paragraph.
 class UnorderedListItemConversionReaction extends ParagraphPrefixConversionReaction {
-  static final _unorderedListItemInEmptyParagraphPattern = RegExp(r'^\s*[*•-]\s+$');
-  static final _unorderedListItemInNonEmptyParagraphPattern = RegExp(r'^\s*[*•-]\s+');
+  static final _unorderedListItemInEmptyParagraphPattern = RegExp(r"^\s*[*•-]\s+$");
+  static final _unorderedListItemInNonEmptyParagraphPattern = RegExp(r"^\s*[*•-]\s+");
 
   const UnorderedListItemConversionReaction({
     this.allowConversionOfNonEmptyParagraphs = true,
@@ -171,11 +171,11 @@ class UnorderedListItemConversionReaction extends ParagraphPrefixConversionReact
 /// user types " 1. " (or similar) at the start of the paragraph.
 class OrderedListItemConversionReaction extends ParagraphPrefixConversionReaction {
   /// Matches strings like ` 1. `, ` 2. `, ` 1) `, ` 2) `, etc.
-  static final _orderedListPatternInEmptyParagraph = RegExp(r'^\s*\d+[.)]\s+$');
-  static final _orderedListPatternInNonEmptyParagraph = RegExp(r'^\s*\d+[.)]\s+');
+  static final _orderedListPatternInEmptyParagraph = RegExp(r"^\s*\d+[.)]\s+$");
+  static final _orderedListPatternInNonEmptyParagraph = RegExp(r"^\s*\d+[.)]\s+");
 
   /// Matches one or more numbers.
-  static final _numberRegex = RegExp(r'\d+');
+  static final _numberRegex = RegExp(r"\d+");
 
   const OrderedListItemConversionReaction({
     this.allowConversionOfNonEmptyParagraphs = true,
@@ -320,7 +320,7 @@ class NextOrderedListItem {
 /// Adjusts a [ParagraphNode] to use a blockquote block attribution when a
 /// user types " > " (or similar) at the start of the paragraph.
 class BlockquoteConversionReaction extends ParagraphPrefixConversionReaction {
-  static final _blockquotePattern = RegExp(r'^>\s$');
+  static final _blockquotePattern = RegExp(r"^>\s$");
 
   const BlockquoteConversionReaction();
 
@@ -372,7 +372,7 @@ class BlockquoteConversionReaction extends ParagraphPrefixConversionReaction {
 class HorizontalRuleConversionReaction extends EditReaction {
   // Matches "---" or "—-" (an em-dash followed by a regular dash) at the beginning of a line,
   // followed by a space.
-  static final _hrPattern = RegExp(r'^(---|—-)\s');
+  static final _hrPattern = RegExp(r"^(---|—-)\s");
 
   const HorizontalRuleConversionReaction();
 
@@ -567,15 +567,15 @@ class ImageUrlConversionReaction extends EditReaction {
       }
 
       // The URL is an image. Convert the node.
-      editorOpsLog.finer('The URL is an image. Converting the ParagraphNode to an ImageNode.');
+      editorOpsLog.finer("The URL is an image. Converting the ParagraphNode to an ImageNode.");
       final node = document.getNodeById(previousNode.id);
       if (node is! ParagraphNode) {
-        editorOpsLog.finer('The node has become something other than a ParagraphNode ($node). Can\'t convert node.');
+        editorOpsLog.finer("The node has become something other than a ParagraphNode ($node). Can't convert node.");
         return;
       }
       final currentText = node.text.toPlainText();
       if (currentText.trim() != originalText.trim()) {
-        editorOpsLog.finer('The node content changed in a non-trivial way. Aborting node conversion.');
+        editorOpsLog.finer("The node content changed in a non-trivial way. Aborting node conversion.");
         return;
       }
 
@@ -605,22 +605,22 @@ class ImageUrlConversionReaction extends EditReaction {
     try {
       response = await http.get(Uri.parse(url));
     } on SocketException catch (e) {
-      editorOpsLog.fine('Failed to load URL: ${e.message}');
+      editorOpsLog.fine("Failed to load URL: ${e.message}");
       return false;
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      editorOpsLog.fine('Failed to load URL: ${response.statusCode} - ${response.reasonPhrase}');
+      editorOpsLog.fine("Failed to load URL: ${response.statusCode} - ${response.reasonPhrase}");
       return false;
     }
 
-    final contentType = response.headers['content-type'];
+    final contentType = response.headers["content-type"];
     if (contentType == null) {
-      editorOpsLog.fine('Failed to determine URL content type.');
+      editorOpsLog.fine("Failed to determine URL content type.");
       return false;
     }
-    if (!contentType.startsWith('image/')) {
-      editorOpsLog.fine('URL is not an image. Ignoring');
+    if (!contentType.startsWith("image/")) {
+      editorOpsLog.fine("URL is not an image. Ignoring");
       return false;
     }
 
@@ -1124,7 +1124,7 @@ class DashConversionReaction extends EditReaction {
 
     final insertionNode = document.getNodeById(dashInsertionEvent.nodeId) as TextNode;
     final upstreamCharacter = insertionNode.text.toPlainText()[dashInsertionEvent.offset - 1];
-    if (upstreamCharacter != '-') {
+    if (upstreamCharacter != "-") {
       return;
     }
 

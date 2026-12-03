@@ -1,29 +1,29 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/text_input_configuration.dart';
-import 'package:super_editor/src/infrastructure/ime_input_owner.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/toolbar.dart';
-import 'package:super_editor/src/infrastructure/signal_notifier.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_editor/src/super_textfield/android/_editing_controls.dart';
-import 'package:super_editor/src/super_textfield/android/_user_interaction.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/hint_text.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart';
-import 'package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/text_input_configuration.dart";
+import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/platforms/android/toolbar.dart";
+import "package:super_editor/src/infrastructure/signal_notifier.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_editor/src/super_textfield/android/_editing_controls.dart";
+import "package:super_editor/src/super_textfield/android/_user_interaction.dart";
+import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
+import "package:super_editor/src/super_textfield/infrastructure/hint_text.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart";
+import "package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/super_textfield/metrics.dart';
-import 'package:super_editor/src/super_textfield/styles.dart';
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_editor/src/super_textfield/styles.dart";
 
-export '_caret.dart';
+export "_caret.dart";
 
 final _log = androidTextFieldLog;
 
@@ -141,7 +141,7 @@ class SuperAndroidTextField extends StatefulWidget {
   /// keyboard.
   ///
   /// This property is ignored when an [imeConfiguration] is provided.
-  @Deprecated('This will be removed in a future release. Use imeConfiguration instead')
+  @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
   final TextInputAction? textInputAction;
 
   /// Preferences for how the platform IME should look and behave during editing.
@@ -424,7 +424,7 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
 
       if (_focusNode.hasFocus) {
         if (!_textEditingController.isAttachedToIme) {
-          _log.info('Attaching TextInputClient to TextInput');
+          _log.info("Attaching TextInputClient to TextInput");
           setState(() {
             if (!_textEditingController.selection.isValid) {
               _textEditingController.selection = TextSelection.collapsed(offset: _textEditingController.text.length);
@@ -445,7 +445,7 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
           });
         }
       } else {
-        _log.info('Lost focus. Detaching TextInputClient from TextInput.');
+        _log.info("Lost focus. Detaching TextInputClient from TextInput.");
         setState(() {
           _textEditingController.detachFromIme();
           _textEditingController.selection = const TextSelection.collapsed(offset: -1);
@@ -518,7 +518,7 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
   /// Some third party keyboards report backspace as a key press
   /// rather than a deletion delta, so we need to handle them manually
   KeyEventResult _onKeyEventPressed(FocusNode focusNode, KeyEvent keyEvent) {
-    _log.finer('_onKeyEventPressed - keyEvent: ${keyEvent.character}');
+    _log.finer("_onKeyEventPressed - keyEvent: ${keyEvent.character}");
     if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
       _log.finer('_onKeyEventPressed - not a "down" event. Ignoring.');
       return KeyEventResult.ignored;
@@ -763,7 +763,7 @@ void _onToolbarCopyPressed(AndroidEditingOverlayController controller) {
 }
 
 Future<void> _onToolbarPastePressed(AndroidEditingOverlayController controller) async {
-  final clipboardContent = await Clipboard.getData('text/plain');
+  final clipboardContent = await Clipboard.getData("text/plain");
   if (clipboardContent == null || clipboardContent.text == null) {
     return;
   }

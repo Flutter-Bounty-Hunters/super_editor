@@ -1,13 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
-import '../test_tools.dart';
+import "../test_tools.dart";
 
 void main() {
   group("SuperEditor selection", () {
@@ -52,9 +52,9 @@ void main() {
               MutableDocument(
                 nodes: [
                   ParagraphNode(
-                    id: '1',
+                    id: "1",
                     text: AttributedText(
-                      'Lorem ipsum dolor',
+                      "Lorem ipsum dolor",
                       AttributedSpans(
                         attributions: [
                           const SpanMarker(
@@ -72,10 +72,10 @@ void main() {
             .pump();
 
         // Double tap to select the word "Lorem".
-        await tester.doubleTapInParagraph('1', 2);
+        await tester.doubleTapInParagraph("1", 2);
 
         // Ensure that the first word is white and the rest is green.
-        final richText = SuperEditorInspector.findRichTextInParagraph('1');
+        final richText = SuperEditorInspector.findRichTextInParagraph("1");
 
         expect(richText.getSpanForPosition(const TextPosition(offset: 0))!.style!.color, Colors.white);
         expect(richText.getSpanForPosition(const TextPosition(offset: 4))!.style!.color, Colors.white);
@@ -204,7 +204,7 @@ void main() {
       // Attempt to select from the horizontal rule to the beginning of the first paragraph
       final selection = layout.getDocumentSelectionInRegion(
         tester.getBottomRight(find.byType(Divider)),
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
       );
 
       // Ensure we don't select the horizontal rule
@@ -230,7 +230,7 @@ void main() {
 
       // Attempt to select from the end of the second paragraph to the horizontal rule
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
         tester.getTopLeft(find.byType(Divider)),
       );
 
@@ -263,7 +263,7 @@ void main() {
       // Attempt to select from the horizontal rule to the end of the second paragraph
       final selection = layout.getDocumentSelectionInRegion(
         tester.getTopLeft(find.byType(Divider)),
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
       );
 
       // Ensure we don't select the horizontal rule
@@ -294,7 +294,7 @@ void main() {
 
       // Attempt to select from first paragraph to the horizontal rule
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
         tester.getBottomRight(find.byType(Divider)),
       );
 
@@ -322,8 +322,8 @@ void main() {
 
       // Attempt to select from the end of the second paragraph to the beginning of the first paragraph
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
       );
 
       // Ensure we select the whole document
@@ -353,8 +353,8 @@ void main() {
 
       // Attempt to select from the beginning of the first paragraph to the end of the second paragraph
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
       );
 
       // Ensure we select the whole document
@@ -377,18 +377,18 @@ void main() {
       final document = MutableDocument(
         nodes: [
           TaskNode(
-            id: '1',
-            text: AttributedText('Task 1'),
+            id: "1",
+            text: AttributedText("Task 1"),
             isComplete: false,
           ),
           TaskNode(
-            id: '2',
-            text: AttributedText('Task 2'),
+            id: "2",
+            text: AttributedText("Task 2"),
             isComplete: false,
           ),
           TaskNode(
-            id: '3',
-            text: AttributedText('Task 3'),
+            id: "3",
+            text: AttributedText("Task 3"),
             isComplete: false,
           ),
         ],
@@ -401,13 +401,13 @@ void main() {
           .pump();
 
       // Place the caret at "Tas|k 3" to make it expand.
-      await tester.placeCaretInParagraph('3', 3);
+      await tester.placeCaretInParagraph("3", 3);
       expect(
         SuperEditorInspector.findDocumentSelection(),
         selectionEquivalentTo(
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '3',
+              nodeId: "3",
               nodePosition: TextNodePosition(offset: 3),
             ),
           ),
@@ -417,7 +417,7 @@ void main() {
       // Start dragging from "Tas|k 3" to the beginning of the document.
       final gesture = await tester.startDocumentDragFromPosition(
         from: const DocumentPosition(
-          nodeId: '3',
+          nodeId: "3",
           nodePosition: TextNodePosition(offset: 3),
         ),
       );
@@ -436,11 +436,11 @@ void main() {
         selectionEquivalentTo(
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '3',
+              nodeId: "3",
               nodePosition: TextNodePosition(offset: 3),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
           ),
@@ -898,12 +898,12 @@ Second Paragraph
           .pump();
 
       // Place caret in the middle of a word.
-      await tester.placeCaretInParagraph('1', 8);
+      await tester.placeCaretInParagraph("1", 8);
       expect(
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -925,7 +925,7 @@ Second Paragraph
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -955,12 +955,12 @@ Second Paragraph
           .pump();
 
       // Place caret in the middle of a word.
-      await tester.placeCaretInParagraph('1', 8);
+      await tester.placeCaretInParagraph("1", 8);
       expect(
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -982,7 +982,7 @@ Second Paragraph
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -1016,12 +1016,12 @@ Second Paragraph
           .pump();
 
       // Place caret in the middle of a word.
-      await tester.placeCaretInParagraph('1', 8);
+      await tester.placeCaretInParagraph("1", 8);
       expect(
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -1043,7 +1043,7 @@ Second Paragraph
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 8),
           ),
         ),
@@ -1077,12 +1077,12 @@ Second Paragraph
           .pump();
 
       // Place caret at the beginning of the text.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
       expect(
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 0),
           ),
         ),
@@ -1108,12 +1108,12 @@ Second Paragraph
       expect(SuperEditorInspector.findDocumentSelection(), isNull);
     });
 
-    testWidgetsOnAllPlatforms('retains composer initial selection upon first editor focus', (tester) async {
+    testWidgetsOnAllPlatforms("retains composer initial selection upon first editor focus", (tester) async {
       final focusNode = FocusNode();
 
       const initialSelection = DocumentSelection.collapsed(
         position: DocumentPosition(
-          nodeId: '1',
+          nodeId: "1",
           nodePosition: TextNodePosition(offset: 6),
         ),
       );
@@ -1144,14 +1144,14 @@ Second Paragraph
           .pump();
 
       // Place the caret at the middle of the first word.
-      await tester.placeCaretInParagraph('1', 2);
+      await tester.placeCaretInParagraph("1", 2);
 
-      final text = SuperEditorInspector.findTextInComponent('1').toPlainText();
+      final text = SuperEditorInspector.findTextInComponent("1").toPlainText();
 
       await tester.ime.sendDeltas(
         [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. $text',
+            oldText: ". $text",
             selection: const TextSelection.collapsed(offset: 8),
             composing: const TextSelection.collapsed(offset: 8),
           )
@@ -1163,7 +1163,7 @@ Second Paragraph
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 6),
           ),
         ),

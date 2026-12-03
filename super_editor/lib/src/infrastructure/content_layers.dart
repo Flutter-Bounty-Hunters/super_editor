@@ -1,9 +1,9 @@
-import 'dart:collection';
+import "dart:collection";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Widget that displays [content] above a number of [underlays], and beneath a number of
 /// [overlays].
@@ -457,12 +457,12 @@ class ContentLayersElement extends RenderObjectElement {
         FlutterError.reportError(
           FlutterErrorDetails(
             exception: FlutterError.fromParts(<DiagnosticsNode>[
-              ErrorSummary('The children of `ContentLayersElement` must each have an associated render object.'),
+              ErrorSummary("The children of `ContentLayersElement` must each have an associated render object."),
               ErrorHint(
-                'This typically means that the `${newChild.widget}` or its children\n'
-                'are not a subtype of `RenderObjectWidget`.',
+                "This typically means that the `${newChild.widget}` or its children\n"
+                "are not a subtype of `RenderObjectWidget`.",
               ),
-              newChild.describeElement('The following element does not have an associated render object'),
+              newChild.describeElement("The following element does not have an associated render object"),
               DiagnosticsDebugCreator(DebugCreator(newChild)),
             ]),
           ),

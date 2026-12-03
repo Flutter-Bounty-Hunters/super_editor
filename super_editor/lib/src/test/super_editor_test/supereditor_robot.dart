@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:super_editor/src/test/ime.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:super_editor/src/test/ime.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Extensions on [WidgetTester] for interacting with a [SuperEditor] the way
 /// a user would.
@@ -501,7 +501,7 @@ extension SuperEditorRobot on WidgetTester {
       [Finder? superEditorFinder]) {
     final component = documentLayout.getComponentByNodeId(position.nodeId);
     if (component == null) {
-      throw Exception('No component found for node ID: ${position.nodeId}');
+      throw Exception("No component found for node ID: ${position.nodeId}");
     }
 
     if (component.getBeginningPosition() is UpstreamDownstreamNodePosition) {

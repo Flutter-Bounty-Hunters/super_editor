@@ -1,12 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/physics.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/physics.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A page scaffold that displays page content in a [child], with a floating editor sitting above and at
 /// the bottom of the [child].
@@ -399,7 +399,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
 
   @override
   void mount(Element? parent, Object? newSlot) {
-    messagePageElementLog.info('ChatScaffoldElement - mounting');
+    messagePageElementLog.info("ChatScaffoldElement - mounting");
     super.mount(parent, newSlot);
 
     _content = inflateWidget(
@@ -425,7 +425,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
 
   @override
   void activate() {
-    messagePageElementLog.info('ContentLayersElement - activating');
+    messagePageElementLog.info("ContentLayersElement - activating");
     _didActivateSinceLastBuild = false;
     super.activate();
 
@@ -439,7 +439,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
 
   @override
   void deactivate() {
-    messagePageElementLog.info('ContentLayersElement - deactivating');
+    messagePageElementLog.info("ContentLayersElement - deactivating");
     renderObject.onPanelClosedListener = null;
 
     SuperKeyboard.instance.mobileGeometry.removeListener(_onKeyboardHeightChange);
@@ -453,7 +453,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
 
   @override
   void unmount() {
-    messagePageElementLog.info('ContentLayersElement - unmounting');
+    messagePageElementLog.info("ContentLayersElement - unmounting");
     renderObject.onPanelClosedListener = null;
 
     SuperKeyboard.instance.mobileGeometry.removeListener(_onKeyboardHeightChange);
@@ -496,7 +496,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   }
 
   void buildContent(FloatingEditorPageGeometry pageGeometry) {
-    messagePageElementLog.info('ContentLayersElement ($hashCode) - (re)building layers');
+    messagePageElementLog.info("ContentLayersElement ($hashCode) - (re)building layers");
     // FIXME: The concept of bottom spacing doesn't apply to this scaffold because we report two heights.
     widget.pageController.debugMostRecentBottomSpacing.value = pageGeometry.keyboardOrPanelHeight;
 
@@ -592,7 +592,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
         // The panel is animating closed. We want to let it finish the animation.
         final lastBuiltPanel = _lastBuiltPanel;
         if (lastBuiltPanel == null) {
-          throw StateError('Expected a previously built panel while animating closed.');
+          throw StateError("Expected a previously built panel while animating closed.");
         }
 
         _keyboardPanel = updateChild(
@@ -675,27 +675,27 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   ) {
     assert(
       child.parent == renderObject,
-      'Render object protocol violation - tried to move a render object within a parent that already owns it.',
+      "Render object protocol violation - tried to move a render object within a parent that already owns it.",
     );
     assert(
       oldSlot != null,
-      'Render object protocol violation - tried to move a render object with a null oldSlot',
+      "Render object protocol violation - tried to move a render object with a null oldSlot",
     );
     assert(
       newSlot != null,
-      'Render object protocol violation - tried to move a render object with a null newSlot',
+      "Render object protocol violation - tried to move a render object with a null newSlot",
     );
     assert(
       _isChatScaffoldSlot(oldSlot!),
-      'Invalid ChatScaffold child slot: $oldSlot',
+      "Invalid ChatScaffold child slot: $oldSlot",
     );
     assert(
       _isChatScaffoldSlot(newSlot!),
-      'Invalid ChatScaffold child slot: $newSlot',
+      "Invalid ChatScaffold child slot: $newSlot",
     );
     assert(
       child is RenderBox,
-      'Expected RenderBox child but was given: ${child.runtimeType}',
+      "Expected RenderBox child but was given: ${child.runtimeType}",
     );
 
     if (child is! RenderBox) {
@@ -727,19 +727,19 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   void removeRenderObjectChild(RenderObject child, Object? slot) {
     assert(
       child is RenderBox,
-      'Invalid child type (${child.runtimeType}), expected RenderBox',
+      "Invalid child type (${child.runtimeType}), expected RenderBox",
     );
     assert(
       child.parent == renderObject,
-      'Render object protocol violation - tried to remove render object that is not owned by this parent',
+      "Render object protocol violation - tried to remove render object that is not owned by this parent",
     );
     assert(
       slot != null,
-      'Render object protocol violation - tried to remove a render object for a null slot',
+      "Render object protocol violation - tried to remove a render object for a null slot",
     );
     assert(
       _isChatScaffoldSlot(slot!),
-      'Invalid ChatScaffold child slot: $slot',
+      "Invalid ChatScaffold child slot: $slot",
     );
 
     renderObject.removeChild(child, slot!);
@@ -1069,17 +1069,17 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
     _ticker.stop();
 
-    messagePageLayoutLog.info('Creating expand/collapse simulation:');
+    messagePageLayoutLog.info("Creating expand/collapse simulation:");
     messagePageLayoutLog.info(
-      ' - Desired sheet mode: ${_pageController.desiredSheetMode}',
+      " - Desired sheet mode: ${_pageController.desiredSheetMode}",
     );
-    messagePageLayoutLog.info(' - Minimized height: $minimizedHeight');
-    messagePageLayoutLog.info(' - Expanded height: $_expandedHeight');
+    messagePageLayoutLog.info(" - Minimized height: $minimizedHeight");
+    messagePageLayoutLog.info(" - Expanded height: $_expandedHeight");
     messagePageLayoutLog.info(
-      ' - Drag height on release: $_desiredDragHeight',
+      " - Drag height on release: $_desiredDragHeight",
     );
-    messagePageLayoutLog.info(' - Final height: $_simulationGoalHeight');
-    messagePageLayoutLog.info(' - Initial velocity: $velocity');
+    messagePageLayoutLog.info(" - Final height: $_simulationGoalHeight");
+    messagePageLayoutLog.info(" - Initial velocity: $velocity");
     _simulation = SpringSimulation(
       const SpringDescription(
         mass: 1,
@@ -1498,13 +1498,13 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     final childDiagnostics = <DiagnosticsNode>[];
 
     if (_content != null) {
-      childDiagnostics.add(_content!.toDiagnosticsNode(name: 'content'));
+      childDiagnostics.add(_content!.toDiagnosticsNode(name: "content"));
     }
     if (_bottomSheet != null) {
-      childDiagnostics.add(_bottomSheet!.toDiagnosticsNode(name: 'message_editor'));
+      childDiagnostics.add(_bottomSheet!.toDiagnosticsNode(name: "message_editor"));
     }
     if (_keyboardPanel != null) {
-      childDiagnostics.add(_keyboardPanel!.toDiagnosticsNode(name: 'keyboard_panel'));
+      childDiagnostics.add(_keyboardPanel!.toDiagnosticsNode(name: "keyboard_panel"));
     }
 
     return childDiagnostics;
@@ -1513,7 +1513,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   void insertChild(RenderObject child, Object slot) {
     assert(
       _isChatScaffoldSlot(slot),
-      'Render object protocol violation - tried to insert child for invalid slot ($slot)',
+      "Render object protocol violation - tried to insert child for invalid slot ($slot)",
     );
 
     if (slot == _contentSlot) {
@@ -1533,7 +1533,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   void removeChild(RenderObject child, Object slot) {
     assert(
       _isChatScaffoldSlot(slot),
-      'Render object protocol violation - tried to remove a child for an invalid slot ($slot)',
+      "Render object protocol violation - tried to remove a child for an invalid slot ($slot)",
     );
 
     if (slot == _contentSlot) {
@@ -1597,10 +1597,10 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   @override
   void performLayout() {
-    messagePageLayoutLog.info('---------- LAYOUT -------------');
-    messagePageLayoutLog.info('Laying out RenderChatScaffold');
+    messagePageLayoutLog.info("---------- LAYOUT -------------");
+    messagePageLayoutLog.info("Laying out RenderChatScaffold");
     messagePageLayoutLog
-        .info('Sheet mode: ${_pageController.desiredSheetMode}, collapsed mode: ${_pageController.collapsedMode}');
+        .info("Sheet mode: ${_pageController.desiredSheetMode}, collapsed mode: ${_pageController.collapsedMode}");
     if (_content == null) {
       size = Size.zero;
       _bottomSheetNeedsLayout = false;
@@ -1630,7 +1630,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     // Switch back to a real layout pass.
     _overrideSheetMode = null;
     messagePageLayoutLog.info(
-      ' - Bottom sheet bounded preview height: $_previewHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight',
+      " - Bottom sheet bounded preview height: $_previewHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight",
     );
 
     messagePageLayoutLog.info(
@@ -1641,7 +1641,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       constraints.copyWith(minHeight: 0),
     );
     messagePageLayoutLog.info(
-      ' - Bottom sheet bounded intrinsic height: $_intrinsicHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight',
+      " - Bottom sheet bounded intrinsic height: $_intrinsicHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight",
     );
 
     final isDragging = !_isExpandingOrCollapsing && _desiredDragHeight != null;
@@ -1658,7 +1658,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     );
 
     if (_isExpandingOrCollapsing) {
-      messagePageLayoutLog.info('>>>>>>>> Expanding or collapsing animation');
+      messagePageLayoutLog.info(">>>>>>>> Expanding or collapsing animation");
       // We may have started animating with the keyboard up and since then it
       // has closed, or vis-a-versa. Check for any changes in our destination
       // height. If it's changed, recreate the simulation to stop at the new
@@ -1694,14 +1694,14 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
         parentUsesSize: true,
       );
     } else if (isDragging) {
-      messagePageLayoutLog.info('>>>>>>>> User dragging');
+      messagePageLayoutLog.info(">>>>>>>> User dragging");
       messagePageLayoutLog.info(
-        ' - drag height: $_desiredDragHeight, minimized height: $minimizedHeight',
+        " - drag height: $_desiredDragHeight, minimized height: $minimizedHeight",
       );
       final minimumHeight = min(min(minimizedHeight, _bottomSheetCollapsedMaximumHeight), _bottomSheetMaximumHeight);
       final strictHeight = _desiredDragHeight!.clamp(minimumHeight, _bottomSheetMaximumHeight);
 
-      messagePageLayoutLog.info(' - bounded drag height: $strictHeight');
+      messagePageLayoutLog.info(" - bounded drag height: $strictHeight");
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
           minHeight: max(strictHeight - 1, 0),
@@ -1711,9 +1711,9 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
         parentUsesSize: true,
       );
     } else if (_pageController.desiredSheetMode == MessagePageSheetMode.expanded) {
-      messagePageLayoutLog.info('>>>>>>>> Stationary expanded');
+      messagePageLayoutLog.info(">>>>>>>> Stationary expanded");
       messagePageLayoutLog.info(
-        'Running layout and forcing editor height to the max: $_expandedHeight',
+        "Running layout and forcing editor height to the max: $_expandedHeight",
       );
 
       _bottomSheet!.layout(
@@ -1725,8 +1725,8 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
         parentUsesSize: true,
       );
     } else {
-      messagePageLayoutLog.info('>>>>>>>> Minimized');
-      messagePageLayoutLog.info('Running standard editor layout with constraints: $bottomSheetConstraints');
+      messagePageLayoutLog.info(">>>>>>>> Minimized");
+      messagePageLayoutLog.info("Running standard editor layout with constraints: $bottomSheetConstraints");
       _bottomSheet!.layout(
         // bottomSheetConstraints,
         bottomSheetConstraints.copyWith(
@@ -1740,12 +1740,12 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     (_bottomSheet!.parentData! as BoxParentData).offset =
         Offset(0, size.height - _bottomSheet!.size.height - keyboardOrPanelHeight);
     _bottomSheetNeedsLayout = false;
-    messagePageLayoutLog.info('Bottom sheet height: ${_bottomSheet!.size.height}');
+    messagePageLayoutLog.info("Bottom sheet height: ${_bottomSheet!.size.height}");
 
     // Now that we know the size of the message editor, build the content based
     // on the bottom spacing needed to push above the editor.
-    messagePageLayoutLog.info('');
-    messagePageLayoutLog.info('Building chat scaffold content');
+    messagePageLayoutLog.info("");
+    messagePageLayoutLog.info("Building chat scaffold content");
     invokeLayoutCallback((constraints) {
       final pageGeometry = FloatingEditorPageGeometry(
         keyboardHeight: _keyboardHeight,
@@ -1758,9 +1758,9 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
       _mostRecentPageGeometry = pageGeometry;
     });
-    messagePageLayoutLog.info('Laying out chat scaffold content');
+    messagePageLayoutLog.info("Laying out chat scaffold content");
     _content!.layout(constraints, parentUsesSize: true);
-    messagePageLayoutLog.info('Content layout size: ${_content!.size}');
+    messagePageLayoutLog.info("Content layout size: ${_content!.size}");
 
     // (Maybe) Layout a keyboard panel, which appears where the keyboard would be.
     if (_keyboardPanel != null) {
@@ -1776,16 +1776,16 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     }
 
     _runningLayout = false;
-    messagePageLayoutLog.info('Done laying out RenderChatScaffold');
-    messagePageLayoutLog.info('---------- END LAYOUT ---------');
+    messagePageLayoutLog.info("Done laying out RenderChatScaffold");
+    messagePageLayoutLog.info("---------- END LAYOUT ---------");
   }
 
   double _calculateBoundedIntrinsicHeight(BoxConstraints constraints) {
-    messagePageLayoutLog.info('Running dry layout on bottom sheet content to find the intrinsic height...');
-    messagePageLayoutLog.info(' - Bottom sheet constraints: $constraints');
-    messagePageLayoutLog.info(' - Controller desired sheet mode: ${_pageController.collapsedMode}');
+    messagePageLayoutLog.info("Running dry layout on bottom sheet content to find the intrinsic height...");
+    messagePageLayoutLog.info(" - Bottom sheet constraints: $constraints");
+    messagePageLayoutLog.info(" - Controller desired sheet mode: ${_pageController.collapsedMode}");
     _overrideSheetMode = BottomSheetMode.intrinsic;
-    messagePageLayoutLog.info(' - Override sheet mode: $_overrideSheetMode');
+    messagePageLayoutLog.info(" - Override sheet mode: $_overrideSheetMode");
 
     final bottomSheetHeight = _bottomSheet!
         .computeDryLayout(
@@ -1804,7 +1804,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       _bottomSheetMaximumHeight,
     );
     messagePageLayoutLog.info(
-      ' - Bottom sheet intrinsic bounded height: $boundedIntrinsicHeight',
+      " - Bottom sheet intrinsic bounded height: $boundedIntrinsicHeight",
     );
     return boundedIntrinsicHeight;
   }
@@ -1877,15 +1877,15 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    messagePagePaintLog.info('---------- PAINT ------------');
+    messagePagePaintLog.info("---------- PAINT ------------");
     if (_content != null) {
-      messagePagePaintLog.info('Painting content');
+      messagePagePaintLog.info("Painting content");
       context.paintChild(_content!, offset);
     }
 
     if (_bottomSheet != null) {
       final bottomSheetOffset = (_bottomSheet!.parentData! as BoxParentData).offset;
-      messagePagePaintLog.info('Painting message editor - y-offset: $bottomSheetOffset');
+      messagePagePaintLog.info("Painting message editor - y-offset: $bottomSheetOffset");
       context.paintChild(
         _bottomSheet!,
         offset + bottomSheetOffset,
@@ -1894,10 +1894,10 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
     if (_keyboardPanel != null) {
       final keyboardPanelOffset = (_keyboardPanel!.parentData! as BoxParentData).offset;
-      messagePagePaintLog.info('Painting keyboard panel - y-offset: $keyboardPanelOffset');
+      messagePagePaintLog.info("Painting keyboard panel - y-offset: $keyboardPanelOffset");
       context.paintChild(_keyboardPanel!, offset + keyboardPanelOffset);
     }
-    messagePagePaintLog.info('---------- END PAINT ------------');
+    messagePagePaintLog.info("---------- END PAINT ------------");
   }
 
   @override
@@ -1965,9 +1965,9 @@ class FloatingEditorPageGeometry {
 
 bool _isChatScaffoldSlot(Object slot) => slot == _contentSlot || slot == _bottomSheetSlot || slot == _keyboardPanelSlot;
 
-const _contentSlot = 'content';
-const _bottomSheetSlot = 'bottom_sheet';
-const _keyboardPanelSlot = 'keyboard_panel';
+const _contentSlot = "content";
+const _bottomSheetSlot = "bottom_sheet";
+const _keyboardPanelSlot = "keyboard_panel";
 
 /// A marker widget that wraps the outermost boundary of the bottom sheet in a
 /// [FloatingEditorPageScaffold].

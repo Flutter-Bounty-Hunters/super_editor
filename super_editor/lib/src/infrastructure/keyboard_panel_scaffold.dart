@@ -1,11 +1,11 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/default_editor/document_ime/document_input_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// Scaffold that displays the given [contentBuilder], while also (optionally) displaying
 /// a toolbar docked to the top of the software keyboard, and/or a panel that appears
@@ -141,8 +141,8 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
       final scaffold = Scaffold.maybeOf(context);
       if (scaffold != null && scaffold.widget.resizeToAvoidBottomInset != false) {
         throw FlutterError(
-          'KeyboardPanelScaffold is placed inside a Scaffold with resizeToAvoidBottomInset set to true.\n'
-          'This will produce incorrect results. Set resizeToAvoidBottomInset to false.',
+          "KeyboardPanelScaffold is placed inside a Scaffold with resizeToAvoidBottomInset set to true.\n"
+          "This will produce incorrect results. Set resizeToAvoidBottomInset to false.",
         );
       }
       return true;
@@ -665,7 +665,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
             SuperKeyboard.instance.mobileGeometry.value.keyboardState != KeyboardState.open);
 
     assert(() {
-      keyboardPanelLog.fine('''
+      keyboardPanelLog.fine("""
 Building keyboard scaffold
  - keyboard state: ${SuperKeyboard.instance.mobileGeometry.value.keyboardState}
  - wants to show toolbar? $_wantsToShowToolbar
@@ -676,7 +676,7 @@ Building keyboard scaffold
  - should show keyboard panel? $shouldShowKeyboardPanel
  - active panel: $_activePanel
  - current panel animation progress: ${_panelHeightController.value}, animation height: ${_panelHeight.value}
- - current bottom spacing: ${_currentBottomSpacing.value}''');
+ - current bottom spacing: ${_currentBottomSpacing.value}""");
 
       return true;
     }());

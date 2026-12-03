@@ -1,7 +1,7 @@
-import 'dart:collection';
+import "dart:collection";
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter/gestures.dart';
+import "package:flutter/widgets.dart";
+import "package:flutter/gestures.dart";
 
 /// A widget that scrolls a given [controller], either vertically or horizontally, when the user
 /// interacts with the widget via a trackpad or a mouse wheel, but only when no other scrollable

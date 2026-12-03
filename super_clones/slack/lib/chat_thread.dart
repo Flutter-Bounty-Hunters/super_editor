@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:slack/domain/message.dart';
-import 'package:slack/domain/user.dart';
-import 'package:slack/fake_data/fake_users.dart';
-import 'package:slack/styles.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:intl/intl.dart";
+import "package:slack/domain/message.dart";
+import "package:slack/domain/user.dart";
+import "package:slack/fake_data/fake_users.dart";
+import "package:slack/styles.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A vertical list of messages.
 ///
@@ -29,31 +29,31 @@ class ChatThread extends StatelessWidget {
   String _formatDate(DateTime date) {
     final today = DateTime.now();
     if (date.day == today.day && date.month == today.month && date.year == today.year) {
-      return 'Today';
+      return "Today";
     }
 
     // Get the full month name
-    final month = DateFormat('MMMM').format(date);
+    final month = DateFormat("MMMM").format(date);
 
     final day = date.day;
     final suffix = _getDaySuffix(day);
 
-    return '$month $day$suffix';
+    return "$month $day$suffix";
   }
 
   String _getDaySuffix(int day) {
     if (day >= 11 && day <= 13) {
-      return 'th';
+      return "th";
     }
     switch (day % 10) {
       case 1:
-        return 'st';
+        return "st";
       case 2:
-        return 'nd';
+        return "nd";
       case 3:
-        return 'rd';
+        return "rd";
       default:
-        return 'th';
+        return "th";
     }
   }
 
@@ -328,7 +328,7 @@ class _MessageTileState extends State<_MessageTile> {
 
   Widget _buildMessageTime(DateTime dateTime) {
     return Text(
-      DateFormat('h:mm a').format(dateTime),
+      DateFormat("h:mm a").format(dateTime),
       style: const TextStyle(
         fontSize: 14,
         color: Colors.white54,

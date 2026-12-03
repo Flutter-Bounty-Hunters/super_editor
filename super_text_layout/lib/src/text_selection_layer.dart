@@ -1,8 +1,8 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter/widgets.dart';
+import "package:flutter/widgets.dart";
 
-import 'text_layout.dart';
+import "text_layout.dart";
 
 // The default width of a selection highlight box when a given
 // text area is empty.

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class AttributedTextDemo extends StatefulWidget {
   @override
@@ -22,7 +22,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
 
   void _computeStyledText() {
     AttributedText text = AttributedText(
-      'This is some text styled with AttributedText',
+      "This is some text styled with AttributedText",
     );
 
     for (final range in _boldRanges) {
@@ -76,7 +76,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
           const Padding(
             padding: EdgeInsets.only(left: 20.0),
             child: Text(
-              'AttributedText',
+              "AttributedText",
               style: TextStyle(
                 color: Color(0xFF888888),
                 fontSize: 32,
@@ -114,19 +114,19 @@ Try it yourself by adding and removing attributions to characters in a string...
             children: [
               TableRow(
                 children: [
-                  _buildRowTitle('Bold'),
+                  _buildRowTitle("Bold"),
                   _buildCellSelector(_boldRanges),
                 ],
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Italics'),
+                  _buildRowTitle("Italics"),
                   _buildCellSelector(_italicsRanges),
                 ],
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Strikethrough'),
+                  _buildRowTitle("Strikethrough"),
                   _buildCellSelector(_strikethroughRanges),
                 ],
               ),
@@ -138,9 +138,9 @@ Try it yourself by adding and removing attributions to characters in a string...
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Attributed Text'),
+                  _buildRowTitle("Attributed Text"),
                   SuperTextWithSelection.single(
-                    richText: _richText ?? const TextSpan(text: 'error'),
+                    richText: _richText ?? const TextSpan(text: "error"),
                   )
                 ],
               ),
@@ -215,13 +215,13 @@ class _TextRangeSelectorState extends State<TextRangeSelector> {
 
   void _onPanStart(DragStartDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
-    _selectionMode = _selectedCells[selectedCellIndex] ? 'deselect' : 'select';
+    _selectionMode = _selectedCells[selectedCellIndex] ? "deselect" : "select";
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
     setState(() {
-      _selectedCells[selectedCellIndex] = _selectionMode == 'select';
+      _selectedCells[selectedCellIndex] = _selectionMode == "select";
       _reportSelectedRanges();
     });
   }

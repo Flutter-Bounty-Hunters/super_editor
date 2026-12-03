@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
 
 // TODO: Write golden tests for scrolling minimap
 //       (Matt - April, 2022) - I tried writing the tests but couldn't get the

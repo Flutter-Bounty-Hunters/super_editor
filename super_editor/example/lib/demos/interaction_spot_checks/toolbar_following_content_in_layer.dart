@@ -1,12 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
-import 'package:example/demos/interaction_spot_checks/spot_check_scaffold.dart';
+import "package:example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 
 class ToolbarFollowingContentInLayer extends StatefulWidget {
   const ToolbarFollowingContentInLayer({super.key});
@@ -108,19 +108,19 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
           focalPoint: LeaderMenuFocalPoint(link: _leaderLink),
           children: [
             CupertinoPopoverToolbarMenuItem(
-              label: 'Cut',
+              label: "Cut",
               onPressed: () {
                 print("Pressed 'Cut'");
               },
             ),
             CupertinoPopoverToolbarMenuItem(
-              label: 'Copy',
+              label: "Copy",
               onPressed: () {
                 print("Pressed 'Copy'");
               },
             ),
             CupertinoPopoverToolbarMenuItem(
-              label: 'Paste',
+              label: "Paste",
               onPressed: () {
                 print("Pressed 'Paste'");
               },

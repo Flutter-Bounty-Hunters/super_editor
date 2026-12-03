@@ -1,9 +1,9 @@
-import 'dart:io';
+import "dart:io";
 
-import 'package:flutter/material.dart';
-import 'package:path/path.dart';
-import 'package:super_editor_obsidian/vault_menu.dart';
-import 'package:super_editor_obsidian/window.dart';
+import "package:flutter/material.dart";
+import "package:path/path.dart";
+import "package:super_editor_obsidian/vault_menu.dart";
+import "package:super_editor_obsidian/window.dart";
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});

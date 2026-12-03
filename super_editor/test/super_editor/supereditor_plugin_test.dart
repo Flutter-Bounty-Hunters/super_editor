@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor > plugins > lifecycle', () {
-    testWidgetsOnAllPlatforms('are detached when the editor is disposed', (tester) async {
+  group("SuperEditor > plugins > lifecycle", () {
+    testWidgetsOnAllPlatforms("are detached when the editor is disposed", (tester) async {
       final plugin = _FakePlugin();
 
       await tester //
@@ -25,10 +25,10 @@ void main() {
       expect(plugin.detachCallCount, 1);
     });
 
-    group('rebuild >', () {
-      testWidgetsOnAllPlatforms('different SuperEditor, same Editor, same plugin instance', (tester) async {
-        final pump1Key = GlobalKey(debugLabel: 'pump-1');
-        final pump2Key = GlobalKey(debugLabel: 'pump-2');
+    group("rebuild >", () {
+      testWidgetsOnAllPlatforms("different SuperEditor, same Editor, same plugin instance", (tester) async {
+        final pump1Key = GlobalKey(debugLabel: "pump-1");
+        final pump2Key = GlobalKey(debugLabel: "pump-2");
         final editor = createDefaultDocumentEditor(
           document: MutableDocument(
             nodes: [
@@ -85,11 +85,11 @@ void main() {
         expect(resource1, resource2);
       });
 
-      testWidgetsOnAllPlatforms('different SuperEditor, same Editor, different plugin instance', (tester) async {
-        final pump1Key = GlobalKey(debugLabel: 'pump-1');
+      testWidgetsOnAllPlatforms("different SuperEditor, same Editor, different plugin instance", (tester) async {
+        final pump1Key = GlobalKey(debugLabel: "pump-1");
         final plugin1 = _FakePlugin();
 
-        final pump2Key = GlobalKey(debugLabel: 'pump-2');
+        final pump2Key = GlobalKey(debugLabel: "pump-2");
         final plugin2 = _FakePlugin();
 
         final editor = createDefaultDocumentEditor(
@@ -152,8 +152,8 @@ void main() {
         expect(resource1, isNot(resource2));
       });
 
-      testWidgetsOnAllPlatforms('same SuperEditor, different Editor, same plugin instance', (tester) async {
-        final superEditorKey = GlobalKey(debugLabel: 'SuperEditor');
+      testWidgetsOnAllPlatforms("same SuperEditor, different Editor, same plugin instance", (tester) async {
+        final superEditorKey = GlobalKey(debugLabel: "SuperEditor");
         final plugin = _FakePlugin();
 
         final editor1 = createDefaultDocumentEditor(
@@ -216,10 +216,10 @@ void main() {
         expect(resource2, plugin.fakeResource);
       });
 
-      testWidgetsOnAllPlatforms('different SuperEditor, different Editor, same plugin instance', (tester) async {
+      testWidgetsOnAllPlatforms("different SuperEditor, different Editor, same plugin instance", (tester) async {
         final plugin = _FakePlugin();
 
-        final pump1Key = GlobalKey(debugLabel: 'pump-1');
+        final pump1Key = GlobalKey(debugLabel: "pump-1");
         final editor1 = createDefaultDocumentEditor(
           document: MutableDocument(
             nodes: [
@@ -229,7 +229,7 @@ void main() {
           composer: MutableDocumentComposer(),
         );
 
-        final pump2Key = GlobalKey(debugLabel: 'pump-2');
+        final pump2Key = GlobalKey(debugLabel: "pump-2");
         final editor2 = createDefaultDocumentEditor(
           document: MutableDocument(
             nodes: [

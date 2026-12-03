@@ -1,8 +1,8 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
 class TypingRobot {
   TypingRobot({

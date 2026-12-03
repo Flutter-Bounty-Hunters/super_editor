@@ -1,6 +1,6 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart";
 
 /// Parses [markdown] and returns it as [AttributedText].
 ///

@@ -1,8 +1,8 @@
-import 'package:flutter/painting.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/painting.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
 
-import '../test_documents.dart';
+import "../test_documents.dart";
 
 // Useful links:
 //  - create a Delta document in the browser: https://quilljs.com/playground/snow

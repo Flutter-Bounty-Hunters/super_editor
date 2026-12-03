@@ -1,15 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/super_reader/reader_context.dart';
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/super_reader/reader_context.dart";
 
 /// Governs document input that comes from a physical keyboard.
 ///

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Example of various [TextWithHintComponent] visual configurations.
 ///
@@ -45,22 +45,22 @@ class _TextWithHintDemoState extends State<TextWithHintDemo> {
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: const {'blockType': header1Attribution},
+          metadata: const {"blockType": header1Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: const {'blockType': header2Attribution},
+          metadata: const {"blockType": header2Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: const {'blockType': header3Attribution},
+          metadata: const {"blockType": header3Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(
-            'Nam hendrerit vitae elit ut placerat. Maecenas nec congue neque. Fusce eget tortor pulvinar, cursus neque vitae, sagittis lectus. Duis mollis libero eu scelerisque ullamcorper. Pellentesque eleifend arcu nec augue molestie, at iaculis dui rutrum. Etiam lobortis magna at magna pellentesque ornare. Sed accumsan, libero vel porta molestie, tortor lorem eleifend ante, at egestas leo felis sed nunc. Quisque mi neque, molestie vel dolor a, eleifend tempor odio.',
+            "Nam hendrerit vitae elit ut placerat. Maecenas nec congue neque. Fusce eget tortor pulvinar, cursus neque vitae, sagittis lectus. Duis mollis libero eu scelerisque ullamcorper. Pellentesque eleifend arcu nec augue molestie, at iaculis dui rutrum. Etiam lobortis magna at magna pellentesque ornare. Sed accumsan, libero vel porta molestie, tortor lorem eleifend ante, at egestas leo felis sed nunc. Quisque mi neque, molestie vel dolor a, eleifend tempor odio.",
           ),
         ),
       ],
@@ -172,12 +172,12 @@ class HeaderWithHintComponentBuilder implements ComponentBuilder {
       textStyleBuilder: _textStyleBuilder,
       metadata: componentViewModel.blockType != null
           ? {
-              'blockType': componentViewModel.blockType,
+              "blockType": componentViewModel.blockType,
             }
           : {},
       // This is the text displayed as a hint.
       hintText: AttributedText(
-        'header goes here...',
+        "header goes here...",
         AttributedSpans(
           attributions: [
             const SpanMarker(attribution: italicsAttribution, offset: 12, markerType: SpanMarkerType.start),

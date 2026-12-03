@@ -1,10 +1,10 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A [DocumentNode] that represents a read-only block table.
 ///
@@ -33,14 +33,14 @@ class TableBlockNode extends BlockNode {
 
   List<TextNode> getRow(int index) {
     if (index < 0 || index >= _cells.length) {
-      throw RangeError.range(index, 0, _cells.length - 1, 'index');
+      throw RangeError.range(index, 0, _cells.length - 1, "index");
     }
     return UnmodifiableListView(_cells[index]);
   }
 
   List<TextNode> getColumn(int index) {
     if (_cells.isEmpty || index < 0 || index >= _cells[0].length) {
-      throw RangeError.range(index, 0, _cells[0].length - 1, 'index');
+      throw RangeError.range(index, 0, _cells[0].length - 1, "index");
     }
     return UnmodifiableListView(_cells.map((row) => row[index]));
   }
@@ -50,11 +50,11 @@ class TableBlockNode extends BlockNode {
     required int columnIndex,
   }) {
     if (rowIndex < 0 || rowIndex >= _cells.length) {
-      throw RangeError.range(rowIndex, 0, _cells.length - 1, 'rowIndex');
+      throw RangeError.range(rowIndex, 0, _cells.length - 1, "rowIndex");
     }
     final row = _cells[rowIndex];
     if (columnIndex < 0 || columnIndex >= row.length) {
-      throw RangeError.range(columnIndex, 0, row.length - 1, 'cellIndex');
+      throw RangeError.range(columnIndex, 0, row.length - 1, "cellIndex");
     }
     return row[columnIndex];
   }
@@ -128,14 +128,14 @@ class TableBlockNode extends BlockNode {
       final row = _cells[i];
       if (i > 0) {
         // Separate rows with a newline.
-        buffer.writeln('');
+        buffer.writeln("");
       }
 
       for (int j = 0; j < row.length; j++) {
         final cell = row[j];
         if (j > 0) {
           // Separate cells with a tab.
-          buffer.write('\t');
+          buffer.write("\t");
         }
 
         buffer.write(cell.text.toPlainText(includePlaceholders: false));

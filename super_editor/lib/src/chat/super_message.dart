@@ -1,40 +1,40 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/chat/super_message_android_overlays.dart';
-import 'package:super_editor/src/chat/super_message_android_touch_interactor.dart';
-import 'package:super_editor/src/chat/super_message_ios_overlays.dart';
-import 'package:super_editor/src/chat/super_message_ios_touch_interactor.dart';
-import 'package:super_editor/src/chat/super_message_keyboard_interactor.dart';
-import 'package:super_editor/src/chat/super_message_mouse_interactor.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_debug_paint.dart';
-import 'package:super_editor/src/core/document_interaction.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_layout.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_per_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_shylesheet.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_user_selection.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart'
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/chat/super_message_android_overlays.dart";
+import "package:super_editor/src/chat/super_message_android_touch_interactor.dart";
+import "package:super_editor/src/chat/super_message_ios_overlays.dart";
+import "package:super_editor/src/chat/super_message_ios_touch_interactor.dart";
+import "package:super_editor/src/chat/super_message_keyboard_interactor.dart";
+import "package:super_editor/src/chat/super_message_mouse_interactor.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_debug_paint.dart";
+import "package:super_editor/src/core/document_interaction.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_layout.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_per_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_shylesheet.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_user_selection.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/super_editor.dart"
     show SuperEditor, SuperEditorPlugin, defaultComponentBuilders, defaultInlineTextStyler;
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/content_layers_for_boxes.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/super_reader/read_only_document_keyboard_interactor.dart';
-import 'package:super_editor/src/super_reader/super_reader.dart';
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/content_layers_for_boxes.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/super_reader/read_only_document_keyboard_interactor.dart";
+import "package:super_editor/src/super_reader/super_reader.dart";
 
 /// A chat message widget.
 ///
@@ -178,7 +178,7 @@ class _SuperMessageState extends State<SuperMessage> {
 
   late DocumentContext _messageContext;
 
-  final _documentLayoutKey = GlobalKey(debugLabel: 'SuperMessage-DocumentLayout');
+  final _documentLayoutKey = GlobalKey(debugLabel: "SuperMessage-DocumentLayout");
 
   Brightness? _mostRecentPresenterBrightness;
   SingleColumnLayoutPresenter? _presenter;
@@ -200,7 +200,7 @@ class _SuperMessageState extends State<SuperMessage> {
   void initState() {
     super.initState();
 
-    _focusNode = widget.focusNode ?? FocusNode(debugLabel: 'SuperMessage');
+    _focusNode = widget.focusNode ?? FocusNode(debugLabel: "SuperMessage");
     _focusNode.addListener(_onFocusChange);
 
     _selectionLinks = widget.selectionLayerLinks ?? SelectionLayerLinks();
@@ -229,7 +229,7 @@ class _SuperMessageState extends State<SuperMessage> {
         _focusNode.dispose();
       }
 
-      _focusNode = widget.focusNode ?? FocusNode(debugLabel: 'SuperMessage');
+      _focusNode = widget.focusNode ?? FocusNode(debugLabel: "SuperMessage");
       _focusNode.addListener(_onFocusChange);
 
       // Plugins that are staying attached need to know about the new focus node.

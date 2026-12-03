@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_reader_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("SuperReader mobile selection >", () {
@@ -315,15 +315,15 @@ void main() {
       });
     });
 
-    group('within ancestor scrollable', () {
+    group("within ancestor scrollable", () {
       testWidgetsOnIos("expands selection when dragging horizontally", (tester) async {
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();
@@ -364,10 +364,10 @@ multiple lines.''',
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();

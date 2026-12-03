@@ -1,10 +1,10 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/flutter_extensions/finders.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/flutter_extensions/finders.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperEditor] in the widget tree.
 class SuperEditorInspector {
@@ -100,7 +100,7 @@ class SuperEditorInspector {
       return documentLayout.getDocumentOffsetFromAncestorOffset(globalCaretOffset);
     }
 
-    throw Exception('Could not locate caret in document');
+    throw Exception("Could not locate caret in document");
   }
 
   /// Returns the (x,y) offset for the component which renders the node with the given [nodeId].
@@ -200,7 +200,7 @@ class SuperEditorInspector {
       return (component.childDocumentComponent as TextComponentState).widget.text;
     }
 
-    throw Exception('The component for node id $nodeId is not a TextComponent.');
+    throw Exception("The component for node id $nodeId is not a TextComponent.");
   }
 
   /// Finds the paragraph with the given [nodeId] and returns the paragraph's content as a [TextSpan].
@@ -293,16 +293,16 @@ class SuperEditorInspector {
     final doc = findDocument(superEditorFinder);
 
     if (doc == null) {
-      throw Exception('SuperEditor not found');
+      throw Exception("SuperEditor not found");
     }
 
     if (index >= doc.nodeCount) {
-      throw Exception('Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}');
+      throw Exception("Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}");
     }
 
     final node = doc.getNodeAt(index);
     if (node is! NodeType) {
-      throw Exception('Tried to access a ${node.runtimeType} as $NodeType');
+      throw Exception("Tried to access a ${node.runtimeType} as $NodeType");
     }
 
     return node;
@@ -317,7 +317,7 @@ class SuperEditorInspector {
         (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
     final textLayout = textComponent.textLayout;
     if (textLayout.getLineCount() < 2) {
-      throw Exception('Specified node does not contain a line break');
+      throw Exception("Specified node does not contain a line break");
     }
     return textLayout.getPositionAtEndOfLine(const TextPosition(offset: 0)).offset;
   }

@@ -1,15 +1,15 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:feather/infrastructure/popovers/color_selector.dart';
-import 'package:feather/editor/editor.dart';
-import 'package:feather/infrastructure/popovers/icon_selector.dart';
-import 'package:feather/infrastructure/popovers/text_item_selector.dart';
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/infrastructure/popovers/color_selector.dart";
+import "package:feather/editor/editor.dart";
+import "package:feather/infrastructure/popovers/icon_selector.dart";
+import "package:feather/infrastructure/popovers/text_item_selector.dart";
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:material_symbols_icons/material_symbols_icons.dart";
+import "package:material_symbols_icons/symbols.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 class FormattingToolbar extends StatefulWidget {
   const FormattingToolbar({
@@ -31,7 +31,7 @@ class FormattingToolbar extends StatefulWidget {
 }
 
 class _FormattingToolbarState extends State<FormattingToolbar> {
-  static const _tapRegionGroupId = 'feather_toolbar';
+  static const _tapRegionGroupId = "feather_toolbar";
 
   late DocumentComposer _composer;
   late Document _document;
@@ -231,10 +231,10 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
     int startOffset = range.start;
     int endOffset = range.end;
 
-    while (startOffset < range.end && text.text[startOffset] == ' ') {
+    while (startOffset < range.end && text.text[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && text.text[endOffset] == ' ') {
+    while (endOffset > startOffset && text.text[endOffset] == " ") {
       endOffset -= 1;
     }
 
@@ -1079,7 +1079,7 @@ class _FontFamilySelectorState extends State<_FontFamilySelector> {
 
   @override
   Widget build(BuildContext context) {
-    const defaultFont = 'Sans Serif';
+    const defaultFont = "Sans Serif";
 
     final selectedFont = _getAllAttributions(widget.editor.document, widget.editor.composer)
             .whereType<FontFamilyAttribution>()
@@ -1225,15 +1225,15 @@ class _AlignmentButtonState extends State<_AlignmentButton> {
       return TextAlign.left;
     }
 
-    final align = selectedNode.getMetadataValue('textAlign');
+    final align = selectedNode.getMetadataValue("textAlign");
     switch (align) {
-      case 'left':
+      case "left":
         return TextAlign.left;
-      case 'center':
+      case "center":
         return TextAlign.center;
-      case 'right':
+      case "right":
         return TextAlign.right;
-      case 'justify':
+      case "justify":
         return TextAlign.justify;
       default:
         return TextAlign.left;

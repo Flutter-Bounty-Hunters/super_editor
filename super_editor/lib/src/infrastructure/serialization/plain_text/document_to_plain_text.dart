@@ -1,6 +1,6 @@
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 extension ToPlainText on Document {
   /// Serializes this [Document] to a plain-text representation by writing the text

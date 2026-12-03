@@ -1,57 +1,57 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_goldens/flutter_test_goldens.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_goldens/flutter_test_goldens.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
-  group('Super Editor > Components > Attachment List >', () {
-    testGoldenSceneOnMac('layout', (tester) async {
+  group("Super Editor > Components > Attachment List >", () {
+    testGoldenSceneOnMac("layout", (tester) async {
       tester.view.physicalSize = const Size(350, 300);
 
       await Gallery(
-        'attachment-list_layout',
-        fileName: 'attachment-list_layout',
+        "attachment-list_layout",
+        fileName: "attachment-list_layout",
         layout: const RowSceneLayout(),
       )
           .itemFromPumper(
-            description: 'Partial Row',
+            description: "Partial Row",
             pumper: (tester, scaffold, description) => _pumpWithList(tester, document: _documentWithPartialLineList),
           )
           .itemFromPumper(
-            description: 'Full Row',
+            description: "Full Row",
             pumper: (tester, scaffold, description) => _pumpWithList(tester, document: _documentWithOneLineList),
           )
           .itemFromPumper(
-            description: 'Two and a Half Rows',
+            description: "Two and a Half Rows",
             pumper: (tester, scaffold, description) =>
                 _pumpWithList(tester, document: _documentWithTwoAndAHalfLineList),
           )
           .itemFromPumper(
-            description: 'Three Rows',
+            description: "Three Rows",
             pumper: (tester, scaffold, description) => _pumpWithList(tester, document: _documentWithThreeLineList),
           )
           .run(tester);
     });
 
-    testGoldenSceneOnMac('left/right caret pushing', (tester) async {
+    testGoldenSceneOnMac("left/right caret pushing", (tester) async {
       tester.view.physicalSize = const Size(350, 300);
 
       final timeline = Timeline(
-        'attachment-list_caret-push_left-right',
-        fileName: 'attachment-list_caret-push_left-right',
+        "attachment-list_caret-push_left-right",
+        fileName: "attachment-list_caret-push_left-right",
         layout: const RowSceneLayout(),
       ) //
           .setup((tester) async => await _pumpWithList(tester, document: _documentWithThreeLineList))
-          .takePhoto('No caret')
+          .takePhoto("No caret")
           .modifyScene(
         (tester, context) async {
           // Place caret at end of first paragraph, so we can test movement into attachment list.
           await tester.placeCaretInComponent("1", SuperEditorInspector.findDocument()!.getNodeById("1")!.endPosition);
         },
-      ).takePhoto('Place caret');
+      ).takePhoto("Place caret");
 
       // Push the caret downstream until the end of the list.
       //
@@ -62,7 +62,7 @@ void main() {
           (tester, context) async {
             await tester.pressRightArrow();
           },
-        ).takePhoto('Push $i');
+        ).takePhoto("Push $i");
       }
 
       // Push the caret into start of paragraph after the list.
@@ -70,7 +70,7 @@ void main() {
         (tester, context) async {
           await tester.pressRightArrow();
         },
-      ).takePhoto('Beyond list');
+      ).takePhoto("Beyond list");
 
       // Push the caret upstream until the beginning of the list.
       //
@@ -81,7 +81,7 @@ void main() {
           (tester, context) async {
             await tester.pressLeftArrow();
           },
-        ).takePhoto('Push $i');
+        ).takePhoto("Push $i");
       }
 
       // Push the caret into end of paragraph before the list.
@@ -89,27 +89,27 @@ void main() {
         (tester, context) async {
           await tester.pressLeftArrow();
         },
-      ).takePhoto('Before list');
+      ).takePhoto("Before list");
 
       await timeline.run(tester);
     });
 
-    testGoldenSceneOnMac('up/down caret pushing', (tester) async {
+    testGoldenSceneOnMac("up/down caret pushing", (tester) async {
       tester.view.physicalSize = const Size(350, 300);
 
       final timeline = Timeline(
-        'attachment-list_caret-push_up-down',
-        fileName: 'attachment-list_caret-push_up-down',
+        "attachment-list_caret-push_up-down",
+        fileName: "attachment-list_caret-push_up-down",
         layout: const RowSceneLayout(),
       ) //
           .setup((tester) async => await _pumpWithList(tester, document: _documentWithThreeLineList))
-          .takePhoto('No caret')
+          .takePhoto("No caret")
           .modifyScene(
         (tester, context) async {
           // Place caret at beginning of first paragraph, so we can test movement into attachment list.
           await tester.placeCaretInParagraph("1", 0);
         },
-      ).takePhoto('Place caret');
+      ).takePhoto("Place caret");
 
       // Push the caret down each row on the left side.
       for (int i = 0; i <= 2; i += 1) {
@@ -117,7 +117,7 @@ void main() {
           (tester, context) async {
             await tester.pressDownArrow();
           },
-        ).takePhoto('Row $i');
+        ).takePhoto("Row $i");
       }
 
       // Push the caret into start of paragraph after the list.
@@ -125,7 +125,7 @@ void main() {
         (tester, context) async {
           await tester.pressDownArrow();
         },
-      ).takePhoto('Beyond list');
+      ).takePhoto("Beyond list");
 
       // Push the caret up each row on the left side.
       for (int i = 3; i >= 1; i -= 1) {
@@ -133,7 +133,7 @@ void main() {
           (tester, context) async {
             await tester.pressUpArrow();
           },
-        ).takePhoto('Row $i');
+        ).takePhoto("Row $i");
       }
 
       // Push the caret into beginning of paragraph before the list.
@@ -141,7 +141,7 @@ void main() {
         (tester, context) async {
           await tester.pressUpArrow();
         },
-      ).takePhoto('Before list');
+      ).takePhoto("Before list");
 
       // Place caret at end of first paragraph.
       timeline.modifyScene(
@@ -152,7 +152,7 @@ void main() {
             (SuperEditorInspector.findDocument()!.getNodeById("1")!.endPosition as TextNodePosition).offset,
           );
         },
-      ).takePhoto('Place caret at end');
+      ).takePhoto("Place caret at end");
 
       // Push the caret down each row on the right side.
       for (int i = 0; i <= 2; i += 1) {
@@ -160,7 +160,7 @@ void main() {
           (tester, context) async {
             await tester.pressDownArrow();
           },
-        ).takePhoto('Row $i');
+        ).takePhoto("Row $i");
       }
 
       // Push the caret into end of paragraph after the list.
@@ -168,7 +168,7 @@ void main() {
         (tester, context) async {
           await tester.pressDownArrow();
         },
-      ).takePhoto('Beyond list');
+      ).takePhoto("Beyond list");
 
       // Push the caret up each row on the right side.
       for (int i = 3; i >= 1; i -= 1) {
@@ -176,18 +176,18 @@ void main() {
           (tester, context) async {
             await tester.pressUpArrow();
           },
-        ).takePhoto('Row $i');
+        ).takePhoto("Row $i");
       }
 
       await timeline.run(tester);
     });
 
-    testGoldenSceneOnMac('expanded selection', (tester) async {
+    testGoldenSceneOnMac("expanded selection", (tester) async {
       tester.view.physicalSize = const Size(350, 300);
 
       final timeline = Timeline(
-        'attachment-list_expanded-selection',
-        fileName: 'attachment-list_expanded-selection',
+        "attachment-list_expanded-selection",
+        fileName: "attachment-list_expanded-selection",
         layout: const RowSceneLayout(),
       ) //
           .setup((tester) async => await _pumpWithList(tester, document: _documentWithThreeLineList))
@@ -202,7 +202,7 @@ void main() {
               await tester.pump();
             },
           )
-          .takePhoto('Double Click Selection')
+          .takePhoto("Double Click Selection")
           .modifyScene(
             (tester, context) async {
               // Select all attachments with triple click.
@@ -214,7 +214,7 @@ void main() {
               await tester.pump();
             },
           )
-          .takePhoto('Triple Click Selection')
+          .takePhoto("Triple Click Selection")
           .modifyScene(
             (tester, context) async {
               // Drag to select some attachments.
@@ -227,7 +227,7 @@ void main() {
               await tester.pump();
             },
           )
-          .takePhoto('Drag Selection');
+          .takePhoto("Drag Selection");
 
       await timeline.run(tester);
     });

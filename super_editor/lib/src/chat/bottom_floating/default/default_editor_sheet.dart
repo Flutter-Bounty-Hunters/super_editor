@@ -1,13 +1,13 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart';
-import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart';
-import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart';
-import 'package:super_editor/src/chat/chat_editor.dart';
-import 'package:super_editor/src/chat/message_page_scaffold.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart";
+import "package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart";
+import "package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart";
+import "package:super_editor/src/chat/chat_editor.dart";
+import "package:super_editor/src/chat/message_page_scaffold.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_ime/document_input_ime.dart";
 
 /// A super ellipse sheet, which contains a drag handle, editor, and toolbar.
 ///

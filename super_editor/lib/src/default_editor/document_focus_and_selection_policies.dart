@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Widget that applies policies to an editor's focus and selection, such as placing the
 /// caret at the end of a document when the editor receives focus, and clearing the

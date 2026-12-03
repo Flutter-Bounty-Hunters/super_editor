@@ -1,11 +1,11 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Serializes a [Document] and [DocumentSelection] into a form that's understood by
 /// the Input Method Engine (IME), and vis-a-versa.
@@ -18,7 +18,7 @@ import 'package:super_editor/src/infrastructure/_logging.dart';
 ///
 /// This class implements both [Document] serialization and deserialization for the IME.
 class DocumentImeSerializer {
-  static const _leadingCharacter = '. ';
+  static const _leadingCharacter = ". ";
 
   DocumentImeSerializer(
     this._doc,
@@ -47,7 +47,7 @@ class DocumentImeSerializer {
   final selectedNodes = <DocumentNode>[];
   late String imeText;
   final PrependedCharacterPolicy _prependedCharacterPolicy;
-  String _prependedPlaceholder = '';
+  String _prependedPlaceholder = "";
 
   void _serialize() {
     editorImeLog.fine("Creating an IME model from document, selection, and composing region");
@@ -67,7 +67,7 @@ class DocumentImeSerializer {
       buffer.write(_prependedPlaceholder);
       characterCount = _prependedPlaceholder.length;
     } else {
-      _prependedPlaceholder = '';
+      _prependedPlaceholder = "";
     }
 
     selectedNodes.clear();
@@ -79,7 +79,7 @@ class DocumentImeSerializer {
       // There is no OS-level expectation for how structured content should
       // collapse down to IME content.
       if (i != 0) {
-        buffer.write('\n');
+        buffer.write("\n");
         characterCount += 1;
       }
 
@@ -98,7 +98,7 @@ class DocumentImeSerializer {
 
         continue;
       } else if (node is! TextNode) {
-        buffer.write('~');
+        buffer.write("~");
         characterCount += 1;
 
         final imeRange = TextRange(start: characterCount - 1, end: characterCount);

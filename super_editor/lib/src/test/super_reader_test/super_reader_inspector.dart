@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/flutter_extensions/finders.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/flutter_extensions/finders.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperReader] in the widget tree.
 class SuperReaderInspector {
@@ -105,7 +105,7 @@ class SuperReaderInspector {
       return (component.childDocumentComponent as TextComponentState).widget.text;
     }
 
-    throw Exception('The component for node id $nodeId is not a TextComponent.');
+    throw Exception("The component for node id $nodeId is not a TextComponent.");
   }
 
   /// Finds the paragraph with the given [nodeId] and returns the paragraph's content as a [TextSpan].
@@ -152,16 +152,16 @@ class SuperReaderInspector {
     final doc = findDocument(superDocumentFinder);
 
     if (doc == null) {
-      throw Exception('SuperReader not found');
+      throw Exception("SuperReader not found");
     }
 
     if (index >= doc.nodeCount) {
-      throw Exception('Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}');
+      throw Exception("Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}");
     }
 
     final node = doc.getNodeAt(index);
     if (node is! NodeType) {
-      throw Exception('Tried to access a ${node.runtimeType} as $NodeType');
+      throw Exception("Tried to access a ${node.runtimeType} as $NodeType");
     }
 
     return node;

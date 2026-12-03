@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/scheduler.dart";
 
 /// A copy of Flutter's `DragGestureRecognizer` with public abstract methods.
 ///
@@ -669,7 +669,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         globalPosition: _initialPosition.global,
         localPosition: _initialPosition.local,
       );
-      invokeCallback<void>('onDown', () => onDown!(details));
+      invokeCallback<void>("onDown", () => onDown!(details));
     }
   }
 
@@ -725,7 +725,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         localPosition: _initialPosition.local,
         kind: getKindForPointer(pointer),
       );
-      invokeCallback<void>('onStart', () => onStart!(details));
+      invokeCallback<void>("onStart", () => onStart!(details));
     }
   }
 
@@ -744,7 +744,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         globalPosition: globalPosition,
         localPosition: localPosition,
       );
-      invokeCallback<void>('onUpdate', () => onUpdate!(details));
+      invokeCallback<void>("onUpdate", () => onUpdate!(details));
     }
   }
 
@@ -759,12 +759,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     DragEndDetails? details;
     final String Function() debugReport;
     if (estimate == null) {
-      debugReport = () => 'Could not estimate velocity.';
+      debugReport = () => "Could not estimate velocity.";
     } else {
       details = considerFling(estimate, tracker.kind);
       debugReport = (details != null)
-          ? () => '$estimate; fling at ${details!.velocity}.'
-          : () => '$estimate; judged to not be a fling.';
+          ? () => "$estimate; fling at ${details!.velocity}."
+          : () => "$estimate; judged to not be a fling.";
     }
     details ??= DragEndDetails(
       primaryVelocity: 0.0,
@@ -772,12 +772,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       localPosition: _finalPosition.local,
     );
 
-    invokeCallback<void>('onEnd', () => onEnd!(details!), debugReport: debugReport);
+    invokeCallback<void>("onEnd", () => onEnd!(details!), debugReport: debugReport);
   }
 
   void _checkCancel() {
     if (onCancel != null) {
-      invokeCallback<void>('onCancel', onCancel!);
+      invokeCallback<void>("onCancel", onCancel!);
     }
   }
 
@@ -790,7 +790,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(EnumProperty<DragStartBehavior>('start behavior', dragStartBehavior));
+    properties.add(EnumProperty<DragStartBehavior>("start behavior", dragStartBehavior));
   }
 }
 

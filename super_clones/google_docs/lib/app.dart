@@ -1,9 +1,9 @@
-import 'package:example_docs/app_menu.dart';
-import 'package:example_docs/editor.dart';
-import 'package:example_docs/theme.dart';
-import 'package:example_docs/toolbar.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/app_menu.dart";
+import "package:example_docs/editor.dart";
+import "package:example_docs/theme.dart";
+import "package:example_docs/toolbar.dart";
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 class DocsApp extends StatelessWidget {
   const DocsApp({super.key});
@@ -11,7 +11,7 @@ class DocsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Docs',
+      title: "Flutter Docs",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,

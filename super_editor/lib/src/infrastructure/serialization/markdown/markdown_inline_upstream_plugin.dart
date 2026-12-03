@@ -1,12 +1,12 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A [SuperEditorPlugin] that finds inline Markdown syntax immediately upstream from the
 /// caret and converts it into attributions.
@@ -338,7 +338,7 @@ class _UpstreamInlineMarkdownParser {
       return null;
     }
 
-    final markdownLinkRegex = RegExp(r'\[([\w\s\d]+)]\(((?:|https?://)[\w\d./?=#]+)\)');
+    final markdownLinkRegex = RegExp(r"\[([\w\s\d]+)]\(((?:|https?://)[\w\d./?=#]+)\)");
     final matches = markdownLinkRegex.allMatches(attributedText.toPlainText());
     if (matches.isEmpty) {
       // Didn't find any links.

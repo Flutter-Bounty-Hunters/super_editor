@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/links.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/links.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A [SuperTextFieldTapHandler] that opens links when the user taps text with
 /// a [LinkAttribution].

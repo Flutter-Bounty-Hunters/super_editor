@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
 
 class SuperEditorClipboardIosPlugin {
   @visibleForTesting
-  static final methodChannel = const MethodChannel('super_editor_clipboard.ios');
+  static final methodChannel = const MethodChannel("super_editor_clipboard.ios");
 
   @visibleForTesting
   static const messageToPlatformEnableCustomPaste = "enableCustomPaste";

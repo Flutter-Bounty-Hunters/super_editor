@@ -1,10 +1,10 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'dart:async';
+import "package:material_ui/material_ui.dart";
+import "dart:async";
 
-import 'package:super_editor_spellcheck/super_editor_spellcheck.dart';
+import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
 
 void main() {
   runApp(const MyApp());
@@ -19,7 +19,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final _superEditorSpellcheckPlugin = SuperEditorSpellCheckerPlugin();
-  final _textController = TextEditingController(text: 'She go to the store everys day.');
+  final _textController = TextEditingController(text: "She go to the store everys day.");
 
   List<TextSuggestion> _suggestions = [];
   String? _correction;
@@ -134,7 +134,7 @@ class _MyAppState extends State<MyApp> {
       return;
     }
 
-    final completionOffset = max(textToSearch.lastIndexOf(' '), 0);
+    final completionOffset = max(textToSearch.lastIndexOf(" "), 0);
 
     final completions = await _superEditorSpellcheckPlugin.macSpellChecker.completions(
       partialWordRange: TextRange(start: completionOffset, end: textToSearch.length),
@@ -178,7 +178,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('Plugin example app'),
+          title: const Text("Plugin example app"),
         ),
         body: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -188,21 +188,21 @@ class _MyAppState extends State<MyApp> {
                 controller: _textController,
               ),
               if (_documentTag != null) //
-                Text('Document tag: $_documentTag'),
+                Text("Document tag: $_documentTag"),
               if (_wordCount != null) //
-                Text('Word count: $_wordCount'),
+                Text("Word count: $_wordCount"),
               if (_firstMispelledWord.isValid)
-                Text('First misspelled word: ${_textController.text.substring(
+                Text("First misspelled word: ${_textController.text.substring(
                   _firstMispelledWord.start,
                   _firstMispelledWord.end,
-                )}'),
+                )}"),
               if (_correction != null) //
-                Text('Correction for first misspelled word: $_correction'),
+                Text("Correction for first misspelled word: $_correction"),
               if (_firstMispelledWordSuggestions.isNotEmpty)
                 Text('Suggestions for first misspelled word: ${_firstMispelledWordSuggestions.join(', ')}'),
               const SizedBox(height: 10),
               _suggestions.isEmpty
-                  ? const Text('No spelling errors found.')
+                  ? const Text("No spelling errors found.")
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: _suggestions.map(_buildSuggestions).toList(),
@@ -233,13 +233,13 @@ class _MyAppState extends State<MyApp> {
 
   Widget _buildGrammarAnalysis(GrammaticalAnalysisDetail? detail) {
     return Text(
-      '${_textController.text.substring(detail!.range.start, detail.range.end)}: ${detail.userDescription}',
+      "${_textController.text.substring(detail!.range.start, detail.range.end)}: ${detail.userDescription}",
     );
   }
 
   Widget _buildReplacement(MapEntry<String, String> entry) {
     return Text(
-      'Replace ${entry.key} with ${entry.value}',
+      "Replace ${entry.key} with ${entry.value}",
     );
   }
 }

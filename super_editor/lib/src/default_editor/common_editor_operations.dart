@@ -1,28 +1,28 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/default_document_editor_reactions.dart';
-import 'package:super_editor/src/default_editor/horizontal_rule.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/default_document_editor_reactions.dart";
+import "package:super_editor/src/default_editor/horizontal_rule.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Performs common, high-level editing and composition tasks
 /// with a simplified API.
@@ -179,7 +179,7 @@ class CommonEditorOperations {
     );
     final selectedText = currentSelection.textInside(selectedNode.text.toPlainText());
 
-    if (selectedText.contains(' ')) {
+    if (selectedText.contains(" ")) {
       // The selection already spans multiple paragraphs. Nothing to do.
       return false;
     }
@@ -459,7 +459,7 @@ class CommonEditorOperations {
       final nextComponent = documentLayoutResolver().getComponentByNodeId(nextNode.id);
       if (nextComponent == null) {
         throw Exception(
-            'Could not find next component to move the selection horizontally. Next node ID: ${nextNode.id}');
+            "Could not find next component to move the selection horizontally. Next node ID: ${nextNode.id}");
       }
       newExtentNodePosition = nextComponent.getBeginningPosition();
     }
@@ -1467,13 +1467,13 @@ class CommonEditorOperations {
     final basePosition = selection.base;
     final baseNode = document.getNode(basePosition);
     if (baseNode == null) {
-      throw Exception('Failed to _getDocumentPositionAfterDeletion because the base node no longer exists.');
+      throw Exception("Failed to _getDocumentPositionAfterDeletion because the base node no longer exists.");
     }
 
     final extentPosition = selection.extent;
     final extentNode = document.getNode(extentPosition);
     if (extentNode == null) {
-      throw Exception('Failed to _getDocumentPositionAfterDeletion because the extent node no longer exists.');
+      throw Exception("Failed to _getDocumentPositionAfterDeletion because the extent node no longer exists.");
     }
 
     final selectionAffinity = document.getAffinityForSelection(selection);
@@ -1568,7 +1568,7 @@ class CommonEditorOperations {
         );
       } else {
         throw Exception(
-            'Unknown selection position type: $basePosition, for node: $baseNode, within document selection: $selection');
+            "Unknown selection position type: $basePosition, for node: $baseNode, within document selection: $selection");
       }
     }
 
@@ -2228,7 +2228,7 @@ class CommonEditorOperations {
       return false;
     }
 
-    final newNode = ParagraphNode(id: nodeId, metadata: const {'blockType': blockquoteAttribution}, text: text);
+    final newNode = ParagraphNode(id: nodeId, metadata: const {"blockType": blockquoteAttribution}, text: text);
 
     editor.execute([
       ReplaceNodeRequest(existingNodeId: node.id, newNode: newNode),
@@ -2258,7 +2258,7 @@ class CommonEditorOperations {
     if (extentNode is! TextNode) {
       return false;
     }
-    if (extentNode is ParagraphNode && extentNode.getMetadataValue('blockType') == paragraphAttribution) {
+    if (extentNode is ParagraphNode && extentNode.getMetadataValue("blockType") == paragraphAttribution) {
       // This content is already a regular paragraph.
       return false;
     }
@@ -2419,7 +2419,7 @@ class CommonEditorOperations {
     required DocumentComposer composer,
     required DocumentPosition pastePosition,
   }) async {
-    final content = (await Clipboard.getData('text/plain'))?.text ?? '';
+    final content = (await Clipboard.getData("text/plain"))?.text ?? "";
 
     editor.execute([
       PasteEditorRequest(
@@ -2473,7 +2473,7 @@ class PasteEditorCommand extends EditCommand {
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
     final currentNodeWithSelection = document.getNodeById(_pastePosition.nodeId);
     if (currentNodeWithSelection is! TextNode) {
-      throw Exception('Can\'t handle pasting text within node of type: $currentNodeWithSelection');
+      throw Exception("Can't handle pasting text within node of type: $currentNodeWithSelection");
     }
 
     editorOpsLog.info("Pasting clipboard content in document.");
@@ -2542,8 +2542,8 @@ class PasteEditorCommand extends EditCommand {
         SelectionReason.userInteraction,
       ),
     );
-    editorOpsLog.fine('New selection after paste operation: ${composer.selection}');
-    editorOpsLog.fine('Done with paste command.');
+    editorOpsLog.fine("New selection after paste operation: ${composer.selection}");
+    editorOpsLog.fine("Done with paste command.");
   }
 
   List<DocumentNode> _parseContent() {
@@ -2559,7 +2559,7 @@ class PasteEditorCommand extends EditCommand {
   List<AttributedText> _inferAttributionsForLinesOfPastedText(String content) {
     // Split the pasted content by newlines, because each new line of content
     // needs to placed in its own ParagraphNode.
-    final lines = content.split('\n');
+    final lines = content.split("\n");
     editorOpsLog.fine("Breaking pasted content into lines and adding attributions:");
     editorOpsLog.fine("Lines of content:");
     for (final line in lines) {

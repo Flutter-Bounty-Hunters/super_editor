@@ -1,11 +1,11 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/toolbar_position_delegate.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
 
 void main() {
-  group('SuperTextField', () {
-    group('toolbar delegate', () {
+  group("SuperTextField", () {
+    group("toolbar delegate", () {
       const fakeScreenSize = Size(750, 1334);
       const fakeToolbarSize = Size(200, 48);
       final fakeTextFieldBoundingBox = Rect.fromCenter(
@@ -14,7 +14,7 @@ void main() {
         height: 300,
       );
 
-      test('positions itself above focal point and horizontally centered', () {
+      test("positions itself above focal point and horizontally centered", () {
         // The top anchor point simulates an offset at the top
         // of a line of text.
         final fakeToolbarAnchorTop = fakeTextFieldBoundingBox.size.center(const Offset(0, -16));
@@ -35,7 +35,7 @@ void main() {
         expect(toolbarTopLeft, const Offset(275, 603));
       });
 
-      test('constrains itself to the left side of the screen', () {
+      test("constrains itself to the left side of the screen", () {
         // The top anchor point simulates an offset at the top
         // of a line of text.
         final fakeToolbarAnchorTop = Offset(50, fakeTextFieldBoundingBox.height / 2) + const Offset(0, -16);
@@ -57,7 +57,7 @@ void main() {
         expect(toolbarTopLeft, const Offset(0, 603));
       });
 
-      test('constrains itself to the right side of the screen', () {
+      test("constrains itself to the right side of the screen", () {
         // The top anchor point simulates an offset at the top
         // of a line of text.
         final fakeToolbarAnchorTop = Offset(700, fakeTextFieldBoundingBox.height / 2) + const Offset(0, -16);
@@ -79,7 +79,7 @@ void main() {
         expect(toolbarTopLeft, const Offset(750 - 200, 603));
       });
 
-      test('positions itself below the content when it exceeds safe space above the content', () {
+      test("positions itself below the content when it exceeds safe space above the content", () {
         // The top anchor point simulates an offset at the top
         // of a line of text.
         final fakeToolbarAnchorTop = Offset(fakeTextFieldBoundingBox.width / 2, 0);

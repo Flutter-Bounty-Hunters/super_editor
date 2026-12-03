@@ -1,9 +1,9 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart";
 
 String? defaultHeaderToHtmlSerializer(
   Document document,
@@ -45,7 +45,7 @@ String? defaultHeaderToHtmlSerializer(
     start: textSelection?.start,
     end: textSelection?.end,
   );
-  return '$openTag$content$closeTag';
+  return "$openTag$content$closeTag";
 }
 
 String _openTag(Attribution headerType) {

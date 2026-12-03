@@ -1,33 +1,33 @@
-import 'dart:math';
-import 'dart:ui' as ui;
+import "dart:math";
+import "dart:ui" as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/actions.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/material_scrollbar.dart';
-import 'package:super_editor/src/infrastructure/flutter/text_input_configuration.dart';
-import 'package:super_editor/src/infrastructure/ime_input_owner.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/mac/mac_ime.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/text_input.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_field_scroller.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:flutter/scheduler.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/actions.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/material_scrollbar.dart";
+import "package:super_editor/src/infrastructure/flutter/text_input_configuration.dart";
+import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/mac/mac_ime.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/text_input.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_field_scroller.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart';
+import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
 
 final _log = textFieldLog;
 
@@ -128,7 +128,7 @@ class SuperDesktopTextField extends StatefulWidget {
 
   final DecorationBuilder? decorationBuilder;
 
-  @Deprecated('Use tapHandlers instead')
+  @Deprecated("Use tapHandlers instead")
   final RightClickListener? onRightClick;
 
   /// The [SuperDesktopTextField] input source, e.g., keyboard or Input Method Engine.
@@ -154,7 +154,7 @@ class SuperDesktopTextField extends StatefulWidget {
   /// The type of action associated with ENTER key.
   ///
   /// This property is ignored when an [imeConfiguration] is provided.
-  @Deprecated('This will be removed in a future release. Use imeConfiguration instead')
+  @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
   final TextInputAction? textInputAction;
 
   /// Preferences for how the platform IME should look and behave during editing.
@@ -386,7 +386,7 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
     final offsetAtEndOfText = textLayout.getOffsetAtPosition(TextPosition(offset: _controller.text.length));
     int lineCount = (offsetAtEndOfText.dy / _getEstimatedLineHeight()).ceil();
 
-    if (_controller.text.toPlainText().endsWith('\n')) {
+    if (_controller.text.toPlainText().endsWith("\n")) {
       lineCount += 1;
     }
 
@@ -634,7 +634,7 @@ class SuperTextFieldGestureInteractor extends StatefulWidget {
   final bool isMultiline;
 
   /// Callback invoked when the user right clicks on this text field.
-  @Deprecated('Use tapHandlers instead')
+  @Deprecated("Use tapHandlers instead")
   final RightClickListener? onRightClick;
 
   /// {@macro super_text_field_tap_handlers}
@@ -695,7 +695,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _onTapDown(TapDownDetails details) {
-    _log.fine('Tap down on SuperTextField');
+    _log.fine("Tap down on SuperTextField");
 
     final textOffset = _getTextOffset(details.localPosition);
 
@@ -769,7 +769,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _onDoubleTapDown(TapDownDetails details) {
-    _log.finer('_onDoubleTapDown - EditableDocument: onDoubleTap()');
+    _log.finer("_onDoubleTapDown - EditableDocument: onDoubleTap()");
 
     final textOffset = _getTextOffset(details.localPosition);
 
@@ -838,7 +838,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
   }
 
   void _onTripleTapDown(TapDownDetails details) {
-    _log.finer('_onTripleTapDown - EditableDocument: onTripleTapDown()');
+    _log.finer("_onTripleTapDown - EditableDocument: onTripleTapDown()");
 
     final textOffset = _getTextOffset(details.localPosition);
 
@@ -993,7 +993,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
       _dragEndInViewport = details.localPosition;
       _dragEndInText = _getTextOffset(_dragEndInViewport!);
       _dragRectInViewport = Rect.fromPoints(_dragStartInViewport!, _dragEndInViewport!);
-      _log.finer('_onPanUpdate - drag rect: $_dragRectInViewport');
+      _log.finer("_onPanUpdate - drag rect: $_dragRectInViewport");
       _updateDragSelection();
 
       _scrollIfNearBoundary();
@@ -1377,7 +1377,7 @@ class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboar
   }
 
   KeyEventResult _onKeyPressed(FocusNode focusNode, KeyEvent keyEvent) {
-    _log.fine('_onKeyPressed - keyEvent: ${keyEvent.logicalKey}, character: ${keyEvent.character}');
+    _log.fine("_onKeyPressed - keyEvent: ${keyEvent.logicalKey}, character: ${keyEvent.character}");
     if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
       _log.finer('_onKeyPressed - not a "down" event. Ignoring.');
       return KeyEventResult.ignored;
@@ -1568,7 +1568,7 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
   void _updateSelectionAndImeConnectionOnFocusChange() {
     if (widget.focusNode.hasFocus) {
       if (!_textController.isAttachedToIme) {
-        _log.info('Attaching TextInputClient to TextInput');
+        _log.info("Attaching TextInputClient to TextInput");
         setState(() {
           if (!_textController.selection.isValid) {
             _textController.selection = TextSelection.collapsed(offset: _textController.text.length);
@@ -1587,7 +1587,7 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
         });
       }
     } else {
-      _log.info('Lost focus. Detaching TextInputClient from TextInput.');
+      _log.info("Lost focus. Detaching TextInputClient from TextInput.");
       setState(() {
         _textController.detachFromIme();
         _textController.selection = const TextSelection.collapsed(offset: -1);
@@ -1936,12 +1936,12 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
             (widget.estimatedLineHeight / 2), // manual adjustment to avoid line getting half cut off
         0);
 
-    _log.finer('_ensureSelectionExtentIsVisible - Ensuring extent is visible.');
-    _log.finer('_ensureSelectionExtentIsVisible    - interaction size: ${myBox.size}');
-    _log.finer('_ensureSelectionExtentIsVisible    - scroll extent: ${widget.scrollController.offset}');
-    _log.finer('_ensureSelectionExtentIsVisible    - extent rect: $extentOffset');
-    _log.finer('_ensureSelectionExtentIsVisible    - beyond top: $beyondTopExtent');
-    _log.finer('_ensureSelectionExtentIsVisible    - beyond bottom: $beyondBottomExtent');
+    _log.finer("_ensureSelectionExtentIsVisible - Ensuring extent is visible.");
+    _log.finer("_ensureSelectionExtentIsVisible    - interaction size: ${myBox.size}");
+    _log.finer("_ensureSelectionExtentIsVisible    - scroll extent: ${widget.scrollController.offset}");
+    _log.finer("_ensureSelectionExtentIsVisible    - extent rect: $extentOffset");
+    _log.finer("_ensureSelectionExtentIsVisible    - beyond top: $beyondTopExtent");
+    _log.finer("_ensureSelectionExtentIsVisible    - beyond bottom: $beyondBottomExtent");
 
     if (beyondTopExtent > 0) {
       final newScrollPosition = (widget.scrollController.offset - beyondTopExtent)
@@ -2394,7 +2394,7 @@ class DefaultSuperTextFieldKeyboardHandlers {
     }
 
     if (keyEvent.logicalKey == LogicalKeyboardKey.arrowLeft) {
-      _log.finer('moveUpDownLeftAndRightWithArrowKeys - handling left arrow key');
+      _log.finer("moveUpDownLeftAndRightWithArrowKeys - handling left arrow key");
 
       MovementModifier? movementModifier;
       if ((defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux) &&
@@ -2413,7 +2413,7 @@ class DefaultSuperTextFieldKeyboardHandlers {
         movementModifier: movementModifier,
       );
     } else if (keyEvent.logicalKey == LogicalKeyboardKey.arrowRight) {
-      _log.finer('moveUpDownLeftAndRightWithArrowKeys - handling right arrow key');
+      _log.finer("moveUpDownLeftAndRightWithArrowKeys - handling right arrow key");
 
       MovementModifier? movementModifier;
       if ((defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux) &&
@@ -2432,14 +2432,14 @@ class DefaultSuperTextFieldKeyboardHandlers {
         movementModifier: movementModifier,
       );
     } else if (keyEvent.logicalKey == LogicalKeyboardKey.arrowUp) {
-      _log.finer('moveUpDownLeftAndRightWithArrowKeys - handling up arrow key');
+      _log.finer("moveUpDownLeftAndRightWithArrowKeys - handling up arrow key");
       textFieldContext.controller.moveCaretVertically(
         textLayout: textFieldContext.getTextLayout(),
         expandSelection: HardwareKeyboard.instance.isShiftPressed,
         moveUp: true,
       );
     } else if (keyEvent.logicalKey == LogicalKeyboardKey.arrowDown) {
-      _log.finer('moveUpDownLeftAndRightWithArrowKeys - handling down arrow key');
+      _log.finer("moveUpDownLeftAndRightWithArrowKeys - handling down arrow key");
       textFieldContext.controller.moveCaretVertically(
         textLayout: textFieldContext.getTextLayout(),
         expandSelection: HardwareKeyboard.instance.isShiftPressed,
@@ -2503,7 +2503,7 @@ class DefaultSuperTextFieldKeyboardHandlers {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
-    if (keyEvent.character == null || keyEvent.character == '') {
+    if (keyEvent.character == null || keyEvent.character == "") {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
     if (LogicalKeyboardKey.isControlCharacter(keyEvent.character!)) {
@@ -2898,7 +2898,7 @@ class _EstimatedLineHeight {
 
     final builder = ui.ParagraphBuilder(style.getParagraphStyle())
       ..pushStyle(style.getTextStyle(textScaler: textScaler))
-      ..addText('A');
+      ..addText("A");
 
     final paragraph = builder.build();
     paragraph.layout(const ui.ParagraphConstraints(width: double.infinity));

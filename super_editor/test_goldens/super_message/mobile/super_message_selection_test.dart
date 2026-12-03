@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_goldens/flutter_test_goldens.dart';
-import 'package:flutter_test_goldens/golden_bricks.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_goldens/flutter_test_goldens.dart";
+import "package:flutter_test_goldens/golden_bricks.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("Super Message > selection >", () {
     testGoldenSceneOnAndroid("long press selection", (tester) async {
       final timeline = Timeline(
         "Android - Long Press Selection",
-        fileName: 'supermessage_android_long-press-selection',
+        fileName: "supermessage_android_long-press-selection",
         windowSize: const Size(1179, 2556) / 3.0,
         layout: const ColumnSceneLayout(
             // background: GoldenSceneBackground.widget(ShadcnBackground()),
@@ -30,7 +30,7 @@ void main() {
     testGoldenSceneOnIOS("long press selection", (tester) async {
       final timeline = Timeline(
         "iOS - Long Press Selection",
-        fileName: 'supermessage_ios_long-press-selection',
+        fileName: "supermessage_ios_long-press-selection",
         windowSize: const Size(1179, 2556) / 3.0,
         layout: const ColumnSceneLayout(
             // background: GoldenSceneBackground.widget(ShadcnBackground()),

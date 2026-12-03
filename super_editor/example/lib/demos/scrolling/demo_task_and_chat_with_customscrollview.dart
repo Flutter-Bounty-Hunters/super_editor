@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Displays a task + chat UI.
 ///
@@ -39,9 +39,9 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
     _doc = MutableDocument(
       nodes: [
         ParagraphNode(
-          id: '1234',
+          id: "1234",
           text: AttributedText(
-            'Notice that when this document is short enough, the messages are pushed to the bottom of the viewport.\n\nTry adding more content to see things scroll.',
+            "Notice that when this document is short enough, the messages are pushed to the bottom of the viewport.\n\nTry adding more content to see things scroll.",
           ),
         )
       ],
@@ -115,7 +115,7 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Task and chat scrolling',
+            "Task and chat scrolling",
             style: TextStyle(
               color: Color(0xFF444444),
               fontSize: 20,
@@ -159,7 +159,7 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const Text(
-            'This is the start of your conversation',
+            "This is the start of your conversation",
             style: TextStyle(
               color: Color(0xFF444444),
               fontSize: 12,
@@ -167,18 +167,18 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
             ),
           ),
           const Text(
-            'Yesterday at 23:49',
+            "Yesterday at 23:49",
             style: TextStyle(
               color: Color(0xFF888888),
               fontSize: 10,
             ),
           ),
           const SizedBox(height: 16),
-          _buildMessage('Message input is mounted to bottom.'),
+          _buildMessage("Message input is mounted to bottom."),
           const SizedBox(height: 16),
-          _buildMessage('Messages are pushed down when space is available.'),
+          _buildMessage("Messages are pushed down when space is available."),
           const SizedBox(height: 16),
-          _buildMessage('When the task content is longer, the messages are pushed down.'),
+          _buildMessage("When the task content is longer, the messages are pushed down."),
         ],
       ),
     );

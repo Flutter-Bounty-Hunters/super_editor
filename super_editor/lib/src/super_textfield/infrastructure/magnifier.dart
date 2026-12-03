@@ -1,6 +1,6 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
 /// A magnifying glass that enlarges the content beneath it.
 ///

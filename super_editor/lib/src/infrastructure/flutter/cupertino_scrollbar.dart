@@ -1,6 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/flutter/scrollbar.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
 
 // All values eyeballed.
 const double _kScrollbarMinLength = 36.0;

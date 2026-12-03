@@ -1,14 +1,14 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/strings.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/strings.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class AttributedTextEditingController with ChangeNotifier {
   AttributedTextEditingController({
@@ -201,7 +201,7 @@ class AttributedTextEditingController with ChangeNotifier {
     TextRange? newComposingRegion,
   }) {
     if (!selection.isCollapsed) {
-      textFieldLog.warning('Attempted to insert text at the caret with an expanded selection. Selection: $selection');
+      textFieldLog.warning("Attempted to insert text at the caret with an expanded selection. Selection: $selection");
     }
 
     final updatedText = _text.insertString(
@@ -235,7 +235,7 @@ class AttributedTextEditingController with ChangeNotifier {
     TextRange? newComposingRegion,
   }) {
     if (!selection.isCollapsed) {
-      textFieldLog.warning('Attempted to insert text at the caret with an expanded selection. Selection: $selection');
+      textFieldLog.warning("Attempted to insert text at the caret with an expanded selection. Selection: $selection");
     }
 
     final upstreamAttributions = _text.getAllAttributionsAt(max(selection.extentOffset - 1, 0));
@@ -270,7 +270,7 @@ class AttributedTextEditingController with ChangeNotifier {
     TextRange? newComposingRegion,
   }) {
     if (!selection.isCollapsed) {
-      textFieldLog.warning('Attempted to insert text at the caret with an expanded selection. Selection: $selection');
+      textFieldLog.warning("Attempted to insert text at the caret with an expanded selection. Selection: $selection");
     }
 
     final updatedText = _text.insert(
@@ -301,7 +301,7 @@ class AttributedTextEditingController with ChangeNotifier {
     TextRange? newComposingRegion,
   }) {
     if (!selection.isCollapsed) {
-      textFieldLog.warning('Attempted to insert text at the caret with an expanded selection. Selection: $selection');
+      textFieldLog.warning("Attempted to insert text at the caret with an expanded selection. Selection: $selection");
     }
 
     final updatedText = _text.insertString(
@@ -655,7 +655,7 @@ class AttributedTextEditingController with ChangeNotifier {
     notifyListeners();
   }
 
-  @Deprecated('Use text.computeInlineSpan() instead, which adds support for inline widgets.')
+  @Deprecated("Use text.computeInlineSpan() instead, which adds support for inline widgets.")
   TextSpan buildTextSpan(AttributionStyleBuilder styleBuilder) {
     return text.computeTextSpan(styleBuilder);
   }
@@ -682,7 +682,7 @@ class AttributedTextEditingController with ChangeNotifier {
   }
 
   /// Clears the text, selection, composing attributions, and composing region.
-  @Deprecated('This will be removed in a future release. Use clearText or clearTextAndSelection instead')
+  @Deprecated("This will be removed in a future release. Use clearText or clearTextAndSelection instead")
   void clear() {
     clearTextAndSelection();
   }
@@ -701,7 +701,7 @@ class AttributedTextEditingController with ChangeNotifier {
 
   Future<void> pasteClipboard() async {
     final insertionOffset = selection.extentOffset;
-    final clipboardData = await Clipboard.getData('text/plain');
+    final clipboardData = await Clipboard.getData("text/plain");
 
     if (clipboardData != null && clipboardData.text != null) {
       final textToPaste = clipboardData.text!;
@@ -777,7 +777,7 @@ class AttributedTextEditingController with ChangeNotifier {
 
       int newExtent = selection.extentOffset;
       newExtent -= 1; // we always want to jump at least 1 character.
-      while (newExtent > 0 && plainText[newExtent - 1] != ' ' && plainText[newExtent - 1] != '\n') {
+      while (newExtent > 0 && plainText[newExtent - 1] != " " && plainText[newExtent - 1] != "\n") {
         newExtent -= 1;
       }
 
@@ -820,7 +820,7 @@ class AttributedTextEditingController with ChangeNotifier {
       final plainText = text.toPlainText();
 
       // Note: we compare offset values because we don't care if the affinitys are equal
-      final isAutoWrapLine = endOfLine.offset != endPosition.offset && (plainText[endOfLine.offset] != '\n');
+      final isAutoWrapLine = endOfLine.offset != endPosition.offset && (plainText[endOfLine.offset] != "\n");
 
       // Note: For lines that auto-wrap, moving the cursor to `offset` causes the
       //       cursor to jump to the next line because the cursor is placed after
@@ -849,7 +849,7 @@ class AttributedTextEditingController with ChangeNotifier {
 
       int newExtent = extentPosition.offset;
       newExtent += 1; // we always want to jump at least 1 character.
-      while (newExtent < plainText.length && plainText[newExtent] != ' ' && plainText[newExtent] != '\n') {
+      while (newExtent < plainText.length && plainText[newExtent] != " " && plainText[newExtent] != "\n") {
         newExtent += 1;
       }
 
@@ -985,7 +985,7 @@ class AttributedTextEditingController with ChangeNotifier {
     final currentSelectionExtent = selection.extent;
 
     text = text.insertString(
-      textToInsert: '\n',
+      textToInsert: "\n",
       startOffset: currentSelectionExtent.offset,
     );
     selection = TextSelection.collapsed(offset: currentSelectionExtent.offset + 1);

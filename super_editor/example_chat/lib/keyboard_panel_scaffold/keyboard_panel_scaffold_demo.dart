@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class KeyboardPanelScaffoldDemo extends StatefulWidget {
   const KeyboardPanelScaffoldDemo({super.key});

@@ -1,11 +1,11 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
 
 void main() {
   group("Multi tap gesture", () {
-    final tapTargetFinder = find.byKey(const ValueKey('tap-target'));
+    final tapTargetFinder = find.byKey(const ValueKey("tap-target"));
 
     testWidgets("can report preceding gestures", (tester) async {
       final recognizer = TapSequenceGestureRecognizer(
@@ -408,7 +408,7 @@ void main() {
                 ),
               },
               child: Container(
-                key: const ValueKey('tap-target'),
+                key: const ValueKey("tap-target"),
                 width: 48,
                 height: 48,
                 color: Colors.red,
@@ -470,7 +470,7 @@ Widget _buildGestureScaffold(
           ),
         },
         child: Container(
-          key: const ValueKey('tap-target'),
+          key: const ValueKey("tap-target"),
           width: 48,
           height: 48,
           color: Colors.red,

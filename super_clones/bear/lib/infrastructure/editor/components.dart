@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 const dashComponentBuilders = [
   DashListItemComponentBuilder(),

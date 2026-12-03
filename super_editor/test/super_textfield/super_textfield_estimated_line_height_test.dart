@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
-  group('SuperTextField', () {
+  group("SuperTextField", () {
     setUpAll(() async {
       // We need to load the app fonts, because using Ahem the estimated line height
       // is always equal to the true line height.
@@ -17,7 +17,7 @@ void main() {
       await loadAppFonts();
     });
 
-    testWidgetsOnArbitraryDesktop('computes line height for empty field', (tester) async {
+    testWidgetsOnArbitraryDesktop("computes line height for empty field", (tester) async {
       // Pump an empty SuperTextField containing a hint text.
       final controller = AttributedTextEditingController();
       await _pumpScaffold(tester, controller: controller);
@@ -27,7 +27,7 @@ void main() {
       final heightWithHintText = tester.getSize(find.byType(SuperTextField)).height;
 
       // Change the text, this should recompute viewport height.
-      controller.text = AttributedText('Leave a message');
+      controller.text = AttributedText("Leave a message");
       await tester.pumpAndSettle();
 
       // When the text field has content the line height should be the true line height.
@@ -47,11 +47,11 @@ Future<void> _pumpScaffold(WidgetTester tester, {required AttributedTextEditingC
           textController: controller,
           hintBuilder: (context) {
             return const Text(
-              'Leave a message',
+              "Leave a message",
               style: TextStyle(
                 color: Colors.grey,
                 fontSize: 16,
-                fontFamily: 'Roboto',
+                fontFamily: "Roboto",
               ),
             );
           },
@@ -60,7 +60,7 @@ Future<void> _pumpScaffold(WidgetTester tester, {required AttributedTextEditingC
           maxLines: null,
           textStyleBuilder: (_) => const TextStyle(
             fontSize: 16,
-            fontFamily: 'Roboto',
+            fontFamily: "Roboto",
           ),
         ),
       ),

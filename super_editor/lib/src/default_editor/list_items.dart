@@ -1,25 +1,25 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/blocks/indentation.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/blocks/indentation.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
-final _log = Logger(scope: 'list_items.dart');
+final _log = Logger(scope: "list_items.dart");
 
 @immutable
 class ListItemNode extends TextNode {
@@ -669,7 +669,7 @@ Widget _defaultUnorderedListItemDotBuilder(BuildContext context, UnorderedListIt
         // Place a zero-width joiner before the bullet point to make it properly aligned. Without this,
         // the bullet point is not vertically centered with the text, even when setting the textStyle
         // on the whole rich text or WidgetSpan.
-        text: '\u200C',
+        text: "\u200C",
         style: textStyle,
         children: [
           WidgetSpan(
@@ -845,7 +845,7 @@ Widget _defaultOrderedListItemNumeralBuilder(BuildContext context, OrderedListIt
       child: Padding(
         padding: const EdgeInsets.only(right: 5.0),
         child: Text(
-          '${_numeralForIndex(component.listIndex, component.numeralStyle)}.',
+          "${_numeralForIndex(component.listIndex, component.numeralStyle)}.",
           textAlign: TextAlign.right,
           style: textStyle,
         ),
@@ -857,9 +857,9 @@ Widget _defaultOrderedListItemNumeralBuilder(BuildContext context, OrderedListIt
 /// Returns the text to be displayed for the given [numeral] and [numeralStyle].
 String _numeralForIndex(int numeral, OrderedListNumeralStyle numeralStyle) {
   return switch (numeralStyle) {
-    OrderedListNumeralStyle.arabic => '$numeral',
-    OrderedListNumeralStyle.upperRoman => _intToRoman(numeral) ?? '$numeral',
-    OrderedListNumeralStyle.lowerRoman => _intToRoman(numeral)?.toLowerCase() ?? '$numeral',
+    OrderedListNumeralStyle.arabic => "$numeral",
+    OrderedListNumeralStyle.upperRoman => _intToRoman(numeral) ?? "$numeral",
+    OrderedListNumeralStyle.lowerRoman => _intToRoman(numeral)?.toLowerCase() ?? "$numeral",
     OrderedListNumeralStyle.upperAlpha => _intToAlpha(numeral),
     OrderedListNumeralStyle.lowerAlpha => _intToAlpha(numeral).toLowerCase(),
   };
@@ -871,7 +871,7 @@ String _numeralForIndex(int numeral, OrderedListNumeralStyle numeralStyle) {
 /// vinculum notation. See more at https://en.wikipedia.org/wiki/Roman_numerals#cite_ref-Ifrah2000_52-1.
 String? _intToRoman(int number) {
   if (number <= 0) {
-    throw ArgumentError('Roman numerals are only defined for positive integers');
+    throw ArgumentError("Roman numerals are only defined for positive integers");
   }
 
   if (number > 3999) {
@@ -955,7 +955,7 @@ String _intToAlpha(int num) {
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const base = characters.length;
 
-  String result = '';
+  String result = "";
 
   while (num > 0) {
     // Convert to 0-based index.
@@ -995,7 +995,7 @@ class IndentListItemCommand extends EditCommand {
     final node = document.getNodeById(nodeId);
     final listItem = node as ListItemNode;
     if (listItem.indent >= 6) {
-      _log.log('IndentListItemCommand', 'WARNING: Editor does not support an indent level beyond 6.');
+      _log.log("IndentListItemCommand", "WARNING: Editor does not support an indent level beyond 6.");
       return;
     }
 
@@ -1290,12 +1290,12 @@ class SplitListItemCommand extends EditCommand {
     final text = listItemNode.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = splitPosition.offset < text.length ? text.copyText(splitPosition.offset) : AttributedText();
-    _log.log('SplitListItemCommand', 'Splitting list item:');
-    _log.log('SplitListItemCommand', ' - start text: "$startText"');
-    _log.log('SplitListItemCommand', ' - end text: "$endText"');
+    _log.log("SplitListItemCommand", "Splitting list item:");
+    _log.log("SplitListItemCommand", ' - start text: "$startText"');
+    _log.log("SplitListItemCommand", ' - end text: "$endText"');
 
     // Change the current node's content to just the text before the caret.
-    _log.log('SplitListItemCommand', ' - changing the original list item text due to split');
+    _log.log("SplitListItemCommand", " - changing the original list item text due to split");
     final updatedListItemNode = listItemNode.copyListItemWith(text: startText);
     document.replaceNodeById(
       listItemNode.id,
@@ -1317,7 +1317,7 @@ class SplitListItemCommand extends EditCommand {
           );
 
     // Insert the new node after the current node.
-    _log.log('SplitListItemCommand', ' - inserting new node in document');
+    _log.log("SplitListItemCommand", " - inserting new node in document");
     document.insertNodeAfter(
       existingNodeId: updatedListItemNode.id,
       newNode: newNode,
@@ -1327,7 +1327,7 @@ class SplitListItemCommand extends EditCommand {
     // node that was split.
     composer.setComposingRegion(null);
 
-    _log.log('SplitListItemCommand', ' - inserted new node: ${newNode.id} after old one: ${node.id}');
+    _log.log("SplitListItemCommand", " - inserted new node: ${newNode.id} after old one: ${node.id}");
 
     executor.logChanges([
       SplitListItemIntention.start(),

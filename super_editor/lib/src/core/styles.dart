@@ -1,9 +1,9 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/painting.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/painting.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 
-import 'package:super_editor/src/core/document.dart';
+import "package:super_editor/src/core/document.dart";
 
 /// Stylesheet for styling content within a document.
 ///
@@ -328,31 +328,31 @@ class SelectionStyles {
 /// The keys to the style metadata used by a [StyleRule].
 class Styles {
   /// Applies a [TextStyle] to the content.
-  static const String textStyle = 'textStyle';
+  static const String textStyle = "textStyle";
 
   /// Applies a [CascadingPadding] around the content.
-  static const String padding = 'padding';
+  static const String padding = "padding";
 
   /// Applies an opacity to an entire node.
-  static const String opacity = 'opacity';
+  static const String opacity = "opacity";
 
   /// Key to a `double` that defines the maximum width of the node.
-  static const String maxWidth = 'maxWidth';
+  static const String maxWidth = "maxWidth";
 
   /// Applies a background [Color] to a blockquote.
-  static const String backgroundColor = 'backgroundColor';
+  static const String backgroundColor = "backgroundColor";
 
   /// Applies a [BorderRadius] to a blockquote.
-  static const String borderRadius = 'borderRadius';
+  static const String borderRadius = "borderRadius";
 
   /// Applies a [TextAlign] to a text component.
-  static const String textAlign = 'textAlign';
+  static const String textAlign = "textAlign";
 
   /// Applies a max line count to a text component, or no limit if `null`.
-  static const String maxLines = 'maxLines';
+  static const String maxLines = "maxLines";
 
   /// Applies a text overflow effect to a text component, e.g., clip, ellipsis, fade, show.
-  static const String overflow = 'overflow';
+  static const String overflow = "overflow";
 
   /// Defines the visual style for all custom underlines rendered by all
   /// text that matches the style rule selector.
@@ -362,7 +362,7 @@ class Styles {
 
   /// Applies an [UnderlineStyle] to the composing region, e.g., the word
   /// the user is currently editing on mobile.
-  static const String composingRegionUnderlineStyle = 'composingRegionUnderlineStyle';
+  static const String composingRegionUnderlineStyle = "composingRegionUnderlineStyle";
 
   /// Whether to show an underline beneath the text that is currently in
   /// the composing region.
@@ -370,32 +370,32 @@ class Styles {
   /// It's common for Android to show an underline beneath the composing region.
   /// Showing an underline may not be expected on desktop. With this property app
   /// developers can make that choice for themselves.
-  static const String showComposingRegionUnderline = 'showComposingRegionUnderline';
+  static const String showComposingRegionUnderline = "showComposingRegionUnderline";
 
   /// Applies an [UnderlineStyle] to all spelling errors in a text node.
-  static const String spellingErrorUnderlineStyle = 'spellingErrorUnderlineStyle';
+  static const String spellingErrorUnderlineStyle = "spellingErrorUnderlineStyle";
 
   /// Applies an [UnderlineStyle] to all grammar errors in a text node.
-  static const String grammarErrorUnderlineStyle = 'grammarErrorUnderlineStyle';
+  static const String grammarErrorUnderlineStyle = "grammarErrorUnderlineStyle";
 
   /// Applies a [AttributionStyleAdjuster] to a text node.
-  static const String inlineTextStyler = 'inlineTextStyler';
+  static const String inlineTextStyler = "inlineTextStyler";
 
   /// Applies a [InlineWidgetBuilderChain] to text-based components.
-  static const String inlineWidgetBuilders = 'inlineWidgetBuilders';
+  static const String inlineWidgetBuilders = "inlineWidgetBuilders";
 
   /// Applies a [Color] to the dot of an unordered list item.
-  static const String dotColor = 'dotColor';
+  static const String dotColor = "dotColor";
 
   /// Applies a [BoxShape] to the dot of an unordered list item.
-  static const String dotShape = 'dotShape';
+  static const String dotShape = "dotShape";
 
   /// Applies a [Size] to the dot of an unordered list item.
   ///
   /// This is a [Size] instead of a radius because the dot can be rendered
   /// as a rectangle.
-  static const String dotSize = 'dotSize';
+  static const String dotSize = "dotSize";
 
   /// Applies a [OrderedListNumeralStyle] to an ordered list item.
-  static const String listNumeralStyle = 'listNumeralStyle';
+  static const String listNumeralStyle = "listNumeralStyle";
 }

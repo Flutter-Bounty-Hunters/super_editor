@@ -1,42 +1,42 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:attributed_text/attributed_text.dart';
+import "package:attributed_text/attributed_text.dart";
 
 /// Header 1 style block attribution.
-const header1Attribution = NamedAttribution('header1');
+const header1Attribution = NamedAttribution("header1");
 
 /// Header 2 style block attribution.
-const header2Attribution = NamedAttribution('header2');
+const header2Attribution = NamedAttribution("header2");
 
 /// Header 3 style block attribution.
-const header3Attribution = NamedAttribution('header3');
+const header3Attribution = NamedAttribution("header3");
 
 /// Header 4 style block attribution.
-const header4Attribution = NamedAttribution('header4');
+const header4Attribution = NamedAttribution("header4");
 
 /// Header 5 style block attribution.
-const header5Attribution = NamedAttribution('header5');
+const header5Attribution = NamedAttribution("header5");
 
 /// Header 6 style block attribution.
-const header6Attribution = NamedAttribution('header6');
+const header6Attribution = NamedAttribution("header6");
 
 /// Plain paragraph block attribution.
-const paragraphAttribution = NamedAttribution('paragraph');
+const paragraphAttribution = NamedAttribution("paragraph");
 
 /// Blockquote attribution
-const blockquoteAttribution = NamedAttribution('blockquote');
+const blockquoteAttribution = NamedAttribution("blockquote");
 
 /// Bold style attribution.
-const boldAttribution = NamedAttribution('bold');
+const boldAttribution = NamedAttribution("bold");
 
 /// Italics style attribution.
-const italicsAttribution = NamedAttribution('italics');
+const italicsAttribution = NamedAttribution("italics");
 
 /// Underline style attribution.
-const underlineAttribution = NamedAttribution('underline');
+const underlineAttribution = NamedAttribution("underline");
 
 /// Strikethrough style attribution.
-const strikethroughAttribution = NamedAttribution('strikethrough');
+const strikethroughAttribution = NamedAttribution("strikethrough");
 
 /// Superscript style attribution.
 const superscriptAttribution = ScriptAttribution.superscript();
@@ -45,13 +45,13 @@ const superscriptAttribution = ScriptAttribution.superscript();
 const subscriptAttribution = ScriptAttribution.subscript();
 
 /// Code style attribution.
-const codeAttribution = NamedAttribution('code');
+const codeAttribution = NamedAttribution("code");
 
 /// Spelling error attribution.
-const spellingErrorAttribution = NamedAttribution('spelling-error');
+const spellingErrorAttribution = NamedAttribution("spelling-error");
 
 /// Grammar error attribution.
-const grammarErrorAttribution = NamedAttribution('grammar-error');
+const grammarErrorAttribution = NamedAttribution("grammar-error");
 
 /// An attribution for superscript and subscript text.
 class ScriptAttribution implements Attribution {
@@ -83,7 +83,7 @@ class ColorAttribution implements Attribution {
   const ColorAttribution(this.color);
 
   @override
-  String get id => 'color';
+  String get id => "color";
 
   final Color color;
 
@@ -101,7 +101,7 @@ class ColorAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[ColorAttribution]: $color';
+    return "[ColorAttribution]: $color";
   }
 }
 
@@ -115,7 +115,7 @@ class BackgroundColorAttribution implements Attribution {
   const BackgroundColorAttribution(this.color);
 
   @override
-  String get id => 'background_color';
+  String get id => "background_color";
 
   final Color color;
 
@@ -134,7 +134,7 @@ class BackgroundColorAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[BackgroundColorAttribution]: $color';
+    return "[BackgroundColorAttribution]: $color";
   }
 }
 
@@ -178,7 +178,7 @@ class CustomUnderlineAttribution implements Attribution {
   const CustomUnderlineAttribution([this.type = standard]);
 
   @override
-  String get id => 'custom_underline';
+  String get id => "custom_underline";
 
   /// The type of underline that should be applied to the attributed text.
   ///
@@ -202,7 +202,7 @@ class CustomUnderlineAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[CustomUnderlineAttribution]: $type';
+    return "[CustomUnderlineAttribution]: $type";
   }
 }
 
@@ -212,7 +212,7 @@ class OpacityAttribution implements Attribution {
   const OpacityAttribution(this.opacity);
 
   @override
-  String get id => 'opacity';
+  String get id => "opacity";
 
   final double opacity;
 
@@ -231,7 +231,7 @@ class OpacityAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[Opacity]: $opacity';
+    return "[Opacity]: $opacity";
   }
 }
 
@@ -245,7 +245,7 @@ class FontSizeAttribution implements Attribution {
   const FontSizeAttribution(this.fontSize);
 
   @override
-  String get id => 'font_size';
+  String get id => "font_size";
 
   final double fontSize;
 
@@ -264,7 +264,7 @@ class FontSizeAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[FontSizeAttribution]: $fontSize';
+    return "[FontSizeAttribution]: $fontSize";
   }
 }
 
@@ -278,7 +278,7 @@ class FontFamilyAttribution implements Attribution {
   const FontFamilyAttribution(this.fontFamily);
 
   @override
-  String get id => 'font_family';
+  String get id => "font_family";
 
   final String fontFamily;
 
@@ -297,7 +297,7 @@ class FontFamilyAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[FontFamilyAttribution]: $fontFamily';
+    return "[FontFamilyAttribution]: $fontFamily";
   }
 }
 
@@ -357,7 +357,7 @@ class LinkAttribution implements Attribution {
   const LinkAttribution(this.plainTextUri, [this.uri]);
 
   @override
-  String get id => 'link';
+  String get id => "link";
 
   @Deprecated("Use plainTextUri instead. The term 'url' was a lie - it could always have been a URI.")
   String get url => plainTextUri;

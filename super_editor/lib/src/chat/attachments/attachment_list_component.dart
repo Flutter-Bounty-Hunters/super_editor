@@ -1,7 +1,7 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' hide Placeholder;
-import 'package:super_editor/super_editor.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart" hide Placeholder;
+import "package:super_editor/super_editor.dart";
 
 /// A [ComponentBuilder] that creates and configures components that display
 /// a list of attachment thumbnails.
@@ -175,7 +175,7 @@ typedef AttachmentThumbnailBuilder = Widget Function(
 );
 
 class _AttachmentListComponentState extends State<AttachmentListComponent> with DocumentComponent {
-  final _rowWrapKey = GlobalKey(debugLabel: 'attachment-list_row-wrap');
+  final _rowWrapKey = GlobalKey(debugLabel: "attachment-list_row-wrap");
 
   @override
   NodePosition getBeginningPosition() => AttachmentListNodePosition.start;
@@ -266,17 +266,17 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   Rect getEdgeForPosition(NodePosition nodePosition) {
     if (nodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-        'Invalid node position type. Expected _AttachmentListNodePosition '
-        'but got ${nodePosition.runtimeType}',
+        "Invalid node position type. Expected _AttachmentListNodePosition "
+        "but got ${nodePosition.runtimeType}",
       );
     }
 
     if (nodePosition.gapIndex > widget.attachments.length) {
       if (kDebugMode) {
         throw AssertionError(
-          'Was asked to get edge for position before attachment at index '
-          '${nodePosition.gapIndex} but we only have '
-          '${widget.attachments.length} attachments in this list.',
+          "Was asked to get edge for position before attachment at index "
+          "${nodePosition.gapIndex} but we only have "
+          "${widget.attachments.length} attachments in this list.",
         );
       }
 
@@ -307,7 +307,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   Offset getOffsetForPosition(NodePosition nodePosition) {
     if (nodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}");
     }
 
     if (nodePosition.gapIndex > widget.attachments.length) {
@@ -343,12 +343,12 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   CaretGeometry getCaretForPosition(NodePosition nodePosition) {
     if (nodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}");
     }
 
     if (nodePosition.gapIndex > widget.attachments.length) {
       throw Exception(
-          'Invalid AttachmentListNodePosition. Requested position at gap ${nodePosition.gapIndex} in a node that only has ${widget.attachments.length} attachments.');
+          "Invalid AttachmentListNodePosition. Requested position at gap ${nodePosition.gapIndex} in a node that only has ${widget.attachments.length} attachments.");
     }
 
     final rowIndex = _rowWrap.findRowForGap(nodePosition.gapIndex, nodePosition.affinity);
@@ -425,7 +425,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   Rect getRectForPosition(NodePosition nodePosition) {
     if (nodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${nodePosition.runtimeType}");
     }
 
     if (nodePosition.gapIndex > widget.attachments.length) {
@@ -461,11 +461,11 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   ) {
     if (baseNodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid base node position type. Expected _AttachmentListNodePosition but got ${baseNodePosition.runtimeType}');
+          "Invalid base node position type. Expected _AttachmentListNodePosition but got ${baseNodePosition.runtimeType}");
     }
     if (extentNodePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid extent node position type. Expected _AttachmentListNodePosition but got ${extentNodePosition.runtimeType}');
+          "Invalid extent node position type. Expected _AttachmentListNodePosition but got ${extentNodePosition.runtimeType}");
     }
     if (baseNodePosition.isEquivalentTo(extentNodePosition)) {
       return Rect.zero;
@@ -496,11 +496,11 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   }) {
     if (basePosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid base node position type. Expected _AttachmentListNodePosition but got ${basePosition.runtimeType}');
+          "Invalid base node position type. Expected _AttachmentListNodePosition but got ${basePosition.runtimeType}");
     }
     if (extentPosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid extent node position type. Expected _AttachmentListNodePosition but got ${extentPosition.runtimeType}');
+          "Invalid extent node position type. Expected _AttachmentListNodePosition but got ${extentPosition.runtimeType}");
     }
 
     return AttachmentListNodeSelection(
@@ -545,7 +545,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   NodePosition? movePositionLeft(NodePosition currentPosition, [MovementModifier? movementModifier]) {
     if (currentPosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}");
     }
 
     if (currentPosition.gapIndex == 0) {
@@ -582,7 +582,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   NodePosition? movePositionRight(NodePosition currentPosition, [MovementModifier? movementModifier]) {
     if (currentPosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}");
     }
 
     if (currentPosition.gapIndex >= widget.attachments.length) {
@@ -619,7 +619,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   NodePosition? movePositionUp(NodePosition currentPosition) {
     if (currentPosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}");
     }
 
     final attachmentRow = _rowWrap.findRowForGap(currentPosition.gapIndex, currentPosition.affinity);
@@ -646,7 +646,7 @@ class _AttachmentListComponentState extends State<AttachmentListComponent> with 
   NodePosition? movePositionDown(NodePosition currentPosition) {
     if (currentPosition is! AttachmentListNodePosition) {
       throw ArgumentError(
-          'Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}');
+          "Invalid node position type. Expected _AttachmentListNodePosition but got ${currentPosition.runtimeType}");
     }
 
     final attachmentRow = _rowWrap.findRowForGap(currentPosition.gapIndex, currentPosition.affinity);

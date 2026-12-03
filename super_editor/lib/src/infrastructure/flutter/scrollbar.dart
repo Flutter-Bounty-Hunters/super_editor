@@ -1,9 +1,9 @@
-import 'dart:async';
-import 'dart:math' as math;
+import "dart:async";
+import "dart:math" as math;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/widgets.dart";
 
 const double _kMinThumbExtent = 18.0;
 const double _kMinInteractiveSize = 48.0;
@@ -51,7 +51,7 @@ class RawScrollbarWithCustomPhysics extends StatefulWidget {
     this.padding,
   })  : assert(
           !(thumbVisibility == false && (trackVisibility ?? false)),
-          'A scrollbar track cannot be drawn without a scrollbar thumb.',
+          "A scrollbar track cannot be drawn without a scrollbar thumb.",
         ),
         assert(minThumbLength >= 0),
         assert(minOverscrollLength == null || minOverscrollLength <= minThumbLength),
@@ -486,7 +486,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     }
     WidgetsBinding.instance.addPostFrameCallback((Duration duration) {
       assert(_debugCheckHasValidScrollPosition());
-    }, debugLabel: 'RawScrollbar.checkScrollPosition');
+    }, debugLabel: "RawScrollbar.checkScrollPosition");
     return true;
   }
 
@@ -508,20 +508,20 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     }
     final ScrollController? scrollController = _effectiveScrollController;
     final bool tryPrimary = widget.controller == null;
-    final String controllerForError = tryPrimary ? 'PrimaryScrollController' : 'provided ScrollController';
+    final String controllerForError = tryPrimary ? "PrimaryScrollController" : "provided ScrollController";
 
-    String when = '';
+    String when = "";
     if (widget.thumbVisibility ?? false) {
-      when = 'Scrollbar.thumbVisibility is true';
+      when = "Scrollbar.thumbVisibility is true";
     } else if (enableGestures) {
-      when = 'the scrollbar is interactive';
+      when = "the scrollbar is interactive";
     } else {
-      when = 'using the Scrollbar';
+      when = "using the Scrollbar";
     }
 
     assert(
       scrollController != null,
-      'A ScrollController is required when $when. '
+      "A ScrollController is required when $when. "
       '${tryPrimary ? 'The Scrollbar was not provided a ScrollController, '
           'and attempted to use the PrimaryScrollController, but none was found.' : ''}',
     );
@@ -532,12 +532,12 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
             "The Scrollbar's ScrollController has no ScrollPosition attached.",
           ),
           ErrorDescription(
-            'A Scrollbar cannot be painted without a ScrollPosition. ',
+            "A Scrollbar cannot be painted without a ScrollPosition. ",
           ),
           ErrorHint(
-            'The Scrollbar attempted to use the $controllerForError. This '
-            'ScrollController should be associated with the ScrollView that '
-            'the Scrollbar is being applied to.'
+            "The Scrollbar attempted to use the $controllerForError. This "
+            "ScrollController should be associated with the ScrollView that "
+            "the Scrollbar is being applied to."
             '${tryPrimary ? 'When ScrollView.scrollDirection is Axis.vertical on mobile '
                 'platforms will automatically use the '
                 'PrimaryScrollController if the user has not provided a '
@@ -559,15 +559,15 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
         }
         throw FlutterError.fromParts(<DiagnosticsNode>[
           ErrorSummary(
-            'The $controllerForError is currently attached to more than one '
-            'ScrollPosition.',
+            "The $controllerForError is currently attached to more than one "
+            "ScrollPosition.",
           ),
           ErrorDescription(
-            'The Scrollbar requires a single ScrollPosition in order to be painted.',
+            "The Scrollbar requires a single ScrollPosition in order to be painted.",
           ),
           ErrorHint(
-            'When $when, the associated ScrollController must only have one '
-            'ScrollPosition attached.'
+            "When $when, the associated ScrollController must only have one "
+            "ScrollPosition attached."
             '${tryPrimary ? 'If a ScrollController has not been provided, the '
                 'PrimaryScrollController is used by default on mobile platforms '
                 'for ScrollViews with an Axis.vertical scroll direction. More '
@@ -1563,8 +1563,8 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
       return (_isVertical && isVerticalOrientation(orientation)) ||
           (!_isVertical && !isVerticalOrientation(orientation));
     }(),
-        'The given ScrollbarOrientation: $orientation is incompatible with the '
-        'current AxisDirection: $_lastAxisDirection.');
+        "The given ScrollbarOrientation: $orientation is incompatible with the "
+        "current AxisDirection: $_lastAxisDirection.");
   }
 
   // - Updating
@@ -1621,7 +1621,7 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   void _paintScrollbar(Canvas canvas, Size size) {
     assert(
       textDirection != null,
-      'A TextDirection must be provided before a Scrollbar can be painted.',
+      "A TextDirection must be provided before a Scrollbar can be painted.",
     );
 
     final double x, y;

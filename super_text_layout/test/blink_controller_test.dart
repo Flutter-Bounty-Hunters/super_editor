@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_text_layout/src/infrastructure/blink_controller.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_text_layout/src/infrastructure/blink_controller.dart";
 
 void main() {
   group("BlinkController", () {

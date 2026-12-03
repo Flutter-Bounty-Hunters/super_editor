@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// A strategy for selecting text while the user is dragging a drag handle,
 /// similar to how the Android OS selects text during a handle drag.

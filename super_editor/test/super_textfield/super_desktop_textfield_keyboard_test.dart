@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperDesktopTextField', () {
-    group('on any desktop', () {
-      group('inserts character', () {
-        testWidgetsOnDesktop('in empty text', (tester) async {
+  group("SuperDesktopTextField", () {
+    group("on any desktop", () {
+      group("inserts character", () {
+        testWidgetsOnDesktop("in empty text", (tester) async {
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
@@ -20,11 +20,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnDesktop('in middle of text', (tester) async {
+        testWidgetsOnDesktop("in middle of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('--><--'),
+              text: AttributedText("--><--"),
             ),
           );
           await tester.placeCaretInSuperTextField(3);
@@ -35,11 +35,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnDesktop('at end of text', (tester) async {
+        testWidgetsOnDesktop("at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('-->'),
+              text: AttributedText("-->"),
             ),
           );
           await tester.placeCaretInSuperTextField(3);
@@ -50,11 +50,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnDesktop('and replaces selected text', (tester) async {
+        testWidgetsOnDesktop("and replaces selected text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('-->REPLACE<--'),
+              text: AttributedText("-->REPLACE<--"),
             ),
           );
           await tester.selectSuperTextFieldText(2, 10);
@@ -66,12 +66,12 @@ void main() {
         });
       });
 
-      group('inserts line', () {
-        testWidgetsOnDesktop('when ENTER is pressed in middle of text', (tester) async {
+      group("inserts line", () {
+        testWidgetsOnDesktop("when ENTER is pressed in middle of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(8);
@@ -82,11 +82,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
         });
 
-        testWidgetsOnDesktop('when ENTER is pressed at beginning of text', (tester) async {
+        testWidgetsOnDesktop("when ENTER is pressed at beginning of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -97,11 +97,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnDesktop('when ENTER is pressed at end of text', (tester) async {
+        testWidgetsOnDesktop("when ENTER is pressed at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(17);
@@ -113,12 +113,12 @@ void main() {
         });
       });
 
-      group('move caret upstream', () {
-        testWidgetsOnDesktop('LEFT ARROW does nothing at beginning of text blob', (tester) async {
+      group("move caret upstream", () {
+        testWidgetsOnDesktop("LEFT ARROW does nothing at beginning of text blob", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -145,11 +145,11 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('LEFT ARROW moves left by character', (tester) async {
+        testWidgetsOnDesktop("LEFT ARROW moves left by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(2);
@@ -165,7 +165,7 @@ void main() {
         // impossible in the test. This test verifies that when a caret is at the
         // beginning of a line, pressing LEFT doesn't move upstream by a character,
         // it just moves the caret from DOWNSTREAM to UPSTREAM.
-        testWidgetsOnDesktop('LEFT ARROW moves to previous line by character', (tester) async {
+        testWidgetsOnDesktop("LEFT ARROW moves to previous line by character", (tester) async {
           await _pumpSuperTextField(
               tester,
               AttributedTextEditingController(
@@ -219,11 +219,11 @@ void main() {
           expect(textLayout.getCharacterBox(const TextPosition(offset: 16))?.top, greaterThanOrEqualTo(-0.000001));
         }, skip: true);
 
-        testWidgetsOnDesktop('SHIFT + LEFT ARROW expands left by character', (tester) async {
+        testWidgetsOnDesktop("SHIFT + LEFT ARROW expands left by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(2);
@@ -238,11 +238,11 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('LEFT ARROW collapses downstream selection on left side', (tester) async {
+        testWidgetsOnDesktop("LEFT ARROW collapses downstream selection on left side", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           // TODO: we begin 1 character ahead of where we should because
@@ -254,11 +254,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 6));
         });
 
-        testWidgetsOnDesktop('LEFT ARROW collapses upstream selection on left side', (tester) async {
+        testWidgetsOnDesktop("LEFT ARROW collapses upstream selection on left side", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           // TODO: we begin 1 character behind where we should because
@@ -271,12 +271,12 @@ void main() {
         });
       });
 
-      group('move caret downstream', () {
-        testWidgetsOnDesktop('RIGHT ARROW does nothing at end of text', (tester) async {
+      group("move caret downstream", () {
+        testWidgetsOnDesktop("RIGHT ARROW does nothing at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(16);
@@ -286,11 +286,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
 
-        testWidgetsOnDesktop('RIGHT ARROW moves right by character', (tester) async {
+        testWidgetsOnDesktop("RIGHT ARROW moves right by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(2);
@@ -304,7 +304,7 @@ void main() {
         // impossible in the test. This test verifies that when a caret is at the
         // end of a line, pressing RIGHT doesn't move downstream by a character,
         // it just moves the caret from UPSTREAM to DOWNSTREAM.
-        testWidgetsOnDesktop('RIGHT ARROW moves to next line by character', (tester) async {
+        testWidgetsOnDesktop("RIGHT ARROW moves to next line by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -325,11 +325,11 @@ void main() {
               isNonZero);
         });
 
-        testWidgetsOnDesktop('SHIFT + RIGHT ARROW expands right by character', (tester) async {
+        testWidgetsOnDesktop("SHIFT + RIGHT ARROW expands right by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(2);
@@ -339,11 +339,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 2, extentOffset: 3));
         });
 
-        testWidgetsOnDesktop('RIGHT ARROW collapses downstream selection on right side', (tester) async {
+        testWidgetsOnDesktop("RIGHT ARROW collapses downstream selection on right side", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           // TODO: we begin 1 character ahead of where we should because
@@ -355,11 +355,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 10));
         });
 
-        testWidgetsOnDesktop('RIGHT ARROW collapses upstream selection on right side', (tester) async {
+        testWidgetsOnDesktop("RIGHT ARROW collapses upstream selection on right side", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           // TODO: we begin 1 character after of where we should because
@@ -372,8 +372,8 @@ void main() {
         });
       });
 
-      group('move caret up', () {
-        testWidgetsOnDesktop('UP ARROW moves to start of text when in first line', (tester) async {
+      group("move caret up", () {
+        testWidgetsOnDesktop("UP ARROW moves to start of text when in first line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -387,7 +387,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnDesktop('UP ARROW moves to previous line', (tester) async {
+        testWidgetsOnDesktop("UP ARROW moves to previous line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -401,7 +401,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnDesktop('SHIFT + UP ARROW expands to previous line', (tester) async {
+        testWidgetsOnDesktop("SHIFT + UP ARROW expands to previous line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -415,7 +415,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 18, extentOffset: 0));
         });
 
-        testWidgetsOnDesktop('UP ARROW preserves horizontal position in previous line', (tester) async {
+        testWidgetsOnDesktop("UP ARROW preserves horizontal position in previous line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -430,8 +430,8 @@ void main() {
         });
       });
 
-      group('move caret down', () {
-        testWidgetsOnDesktop('DOWN ARROW moves to end of text when in last line', (tester) async {
+      group("move caret down", () {
+        testWidgetsOnDesktop("DOWN ARROW moves to end of text when in last line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -446,7 +446,7 @@ void main() {
               const TextSelection.collapsed(offset: _multilineLayoutText.length));
         });
 
-        testWidgetsOnDesktop('DOWN ARROW moves to next line', (tester) async {
+        testWidgetsOnDesktop("DOWN ARROW moves to next line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -460,7 +460,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 18));
         });
 
-        testWidgetsOnDesktop('SHIFT + DOWN ARROW expands to next line', (tester) async {
+        testWidgetsOnDesktop("SHIFT + DOWN ARROW expands to next line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -474,7 +474,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 0, extentOffset: 18));
         });
 
-        testWidgetsOnDesktop('DOWN ARROW preserves horizontal position in next line', (tester) async {
+        testWidgetsOnDesktop("DOWN ARROW preserves horizontal position in next line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -489,8 +489,8 @@ void main() {
         });
       });
 
-      group('delete text', () {
-        testWidgetsOnDesktop('BACKSPACE does nothing when text is empty', (tester) async {
+      group("delete text", () {
+        testWidgetsOnDesktop("BACKSPACE does nothing when text is empty", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -505,7 +505,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnDesktop('BACKSPACE deletes the previous character', (tester) async {
+        testWidgetsOnDesktop("BACKSPACE deletes the previous character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -520,7 +520,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnDesktop('BACKSPACE deletes selection when selection is expanded', (tester) async {
+        testWidgetsOnDesktop("BACKSPACE deletes selection when selection is expanded", (tester) async {
           // TODO: We create the controller outside the pump so that we can
           // explicitly set its selection because of bug #549.
           final controller = AttributedTextEditingController(
@@ -542,7 +542,7 @@ void main() {
               "is long enough to be multiline in the available space");
         });
 
-        testWidgetsOnDesktop('DELETE does nothing when text is empty', (tester) async {
+        testWidgetsOnDesktop("DELETE does nothing when text is empty", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -557,7 +557,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnDesktop('DELETE does nothing at end of text', (tester) async {
+        testWidgetsOnDesktop("DELETE does nothing at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -572,7 +572,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 17));
         });
 
-        testWidgetsOnDesktop('DELETE deletes the next character', (tester) async {
+        testWidgetsOnDesktop("DELETE deletes the next character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -587,7 +587,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 2));
         });
 
-        testWidgetsOnDesktop('DELETE deletes selected text', (tester) async {
+        testWidgetsOnDesktop("DELETE deletes selected text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -606,14 +606,14 @@ void main() {
       });
     });
 
-    group('on Mac', () {
-      group('copy text', () {
-        testWidgetsOnMac('CMD + C copies selected text', (tester) async {
+    group("on Mac", () {
+      group("copy text", () {
+        testWidgetsOnMac("CMD + C copies selected text", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -624,15 +624,15 @@ void main() {
           await tester.pressCmdC();
 
           // Ensure that the expected text was copied to the clipboard.
-          expect(tester.getSimulatedClipboardContent(), 'is some');
+          expect(tester.getSimulatedClipboardContent(), "is some");
         });
 
-        testWidgetsOnMac('CTL + C does NOT copy selected text', (tester) async {
+        testWidgetsOnMac("CTL + C does NOT copy selected text", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -646,12 +646,12 @@ void main() {
           expect(tester.getSimulatedClipboardContent(), null);
         });
 
-        testWidgetsOnMac('C does NOT copy text without CMD', (tester) async {
+        testWidgetsOnMac("C does NOT copy text without CMD", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -665,12 +665,12 @@ void main() {
           expect(tester.getSimulatedClipboardContent(), null);
         });
 
-        testWidgetsOnMac('CMD does NOT copy text without C', (tester) async {
+        testWidgetsOnMac("CMD does NOT copy text without C", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -685,8 +685,8 @@ void main() {
         });
       });
 
-      group('paste text', () {
-        testWidgetsOnMac('CMD + V pastes clipboard text', (tester) async {
+      group("paste text", () {
+        testWidgetsOnMac("CMD + V pastes clipboard text", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -698,11 +698,11 @@ void main() {
           await tester.pressCmdV();
 
           // Ensure that the clipboard text was pasted into the SuperTextField
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: this is clipboard text');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: this is clipboard text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 38));
         });
 
-        testWidgetsOnMac('CTL + V does NOT paste clipboard text', (tester) async {
+        testWidgetsOnMac("CTL + V does NOT paste clipboard text", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -714,11 +714,11 @@ void main() {
           await tester.pressCtlV();
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: ');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: ");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
 
-        testWidgetsOnMac('V does NOT paste text without CMD', (tester) async {
+        testWidgetsOnMac("V does NOT paste text without CMD", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -730,11 +730,11 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: v');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: v");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 17));
         });
 
-        testWidgetsOnMac('V does NOT paste text without CMD', (tester) async {
+        testWidgetsOnMac("V does NOT paste text without CMD", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -746,17 +746,17 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.metaLeft);
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: ');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: ");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
       });
 
-      group('select all', () {
-        testWidgetsOnMac('CMD + A selects all text', (tester) async {
+      group("select all", () {
+        testWidgetsOnMac("CMD + A selects all text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -773,11 +773,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('CTL + A does NOT select all', (tester) async {
+        testWidgetsOnMac("CTL + A does NOT select all", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -791,11 +791,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('A does NOT select all without CMD', (tester) async {
+        testWidgetsOnMac("A does NOT select all without CMD", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -809,11 +809,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('CMD does NOT select all without A', (tester) async {
+        testWidgetsOnMac("CMD does NOT select all without A", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -828,12 +828,12 @@ void main() {
         });
       });
 
-      group('move caret upstream', () {
-        testWidgetsOnMac('ALT + LEFT ARROW moves left by word', (tester) async {
+      group("move caret upstream", () {
+        testWidgetsOnMac("ALT + LEFT ARROW moves left by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -845,11 +845,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('SHIFT + ALT + LEFT ARROW expands left by word', (tester) async {
+        testWidgetsOnMac("SHIFT + ALT + LEFT ARROW expands left by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -861,11 +861,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('CMD + LEFT ARROW moves left to beginning of line', (tester) async {
+        testWidgetsOnMac("CMD + LEFT ARROW moves left to beginning of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -877,11 +877,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('CMD + SHIFT + LEFT ARROW expands left to beginning of line', (tester) async {
+        testWidgetsOnMac("CMD + SHIFT + LEFT ARROW expands left to beginning of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -896,11 +896,11 @@ void main() {
           );
         });
 
-        testWidgetsOnMac('CTL + A moves caret to start of line', (tester) async {
+        testWidgetsOnMac("CTL + A moves caret to start of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(5);
@@ -910,11 +910,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnMac('CTL + A does nothing at start of line', (tester) async {
+        testWidgetsOnMac("CTL + A does nothing at start of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -925,12 +925,12 @@ void main() {
         });
       });
 
-      group('move caret downstream', () {
-        testWidgetsOnMac('ALT + RIGHT ARROW moves right by word', (tester) async {
+      group("move caret downstream", () {
+        testWidgetsOnMac("ALT + RIGHT ARROW moves right by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(6);
@@ -940,11 +940,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 10));
         });
 
-        testWidgetsOnMac('ALT/CMD + RIGHT ARROW does nothing at end of text', (tester) async {
+        testWidgetsOnMac("ALT/CMD + RIGHT ARROW does nothing at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(16);
@@ -956,11 +956,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
 
-        testWidgetsOnMac('SHIFT + ALT + RIGHT ARROW expands right by word', (tester) async {
+        testWidgetsOnMac("SHIFT + ALT + RIGHT ARROW expands right by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(6);
@@ -970,11 +970,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 6, extentOffset: 10));
         });
 
-        testWidgetsOnMac('CMD + RIGHT ARROW moves right to end of line', (tester) async {
+        testWidgetsOnMac("CMD + RIGHT ARROW moves right to end of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(6);
@@ -984,11 +984,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
 
-        testWidgetsOnMac('SHIFT + CMD + RIGHT ARROW expands right to end of line', (tester) async {
+        testWidgetsOnMac("SHIFT + CMD + RIGHT ARROW expands right to end of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('super text field'),
+              text: AttributedText("super text field"),
             ),
           );
           await tester.placeCaretInSuperTextField(6);
@@ -998,11 +998,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 6, extentOffset: 16));
         });
 
-        testWidgetsOnMac('CTL + E moves caret to end of line', (tester) async {
+        testWidgetsOnMac("CTL + E moves caret to end of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(5);
@@ -1012,11 +1012,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 17));
         });
 
-        testWidgetsOnMac('CTL + E does nothing at end of line', (tester) async {
+        testWidgetsOnMac("CTL + E does nothing at end of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(17);
@@ -1027,8 +1027,8 @@ void main() {
         });
       });
 
-      group('delete text', () {
-        testWidgetsOnMac('ALT + BACKSPACE deletes the upstream word', (tester) async {
+      group("delete text", () {
+        testWidgetsOnMac("ALT + BACKSPACE deletes the upstream word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1043,7 +1043,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), " is some text");
         });
 
-        testWidgetsOnMac('ALT + BACKSPACE deletes until beginning of word', (tester) async {
+        testWidgetsOnMac("ALT + BACKSPACE deletes until beginning of word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1058,7 +1058,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), "is is some text");
         });
 
-        testWidgetsOnMac('ALT + BACKSPACE deletes previous word with caret after whitespace', (tester) async {
+        testWidgetsOnMac("ALT + BACKSPACE deletes previous word with caret after whitespace", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1073,7 +1073,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), "this some text");
         });
 
-        testWidgetsOnMac('ALT + BACKSPACE deletes expanded selection', (tester) async {
+        testWidgetsOnMac("ALT + BACKSPACE deletes expanded selection", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1091,7 +1091,7 @@ void main() {
               "tis long enough to be multiline in the available space");
         });
 
-        testWidgetsOnMac('CMD + BACKSPACE deletes partial line before caret (flowed multiline)', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE deletes partial line before caret (flowed multiline)", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1110,7 +1110,7 @@ void main() {
         // TODO: When #549 is fixed, un-skip this test. The problem is that we need
         // to place the caret at the end of a line, but TextAffinity doesn't seem to
         // be working correctly.
-        testWidgetsOnMac('CMD + BACKSPACE deletes entire line (flowed multiline)', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE deletes entire line (flowed multiline)", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1126,7 +1126,7 @@ void main() {
               SuperTextFieldInspector.findText().toPlainText(), "this text is long multiline in the available space");
         }, skip: true);
 
-        testWidgetsOnMac('CMD + BACKSPACE deletes partial line before caret (explicit newlines)', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE deletes partial line before caret (explicit newlines)", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1141,7 +1141,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 15));
         });
 
-        testWidgetsOnMac('CMD + BACKSPACE deletes entire line (explicit newlines)', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE deletes entire line (explicit newlines)", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1156,7 +1156,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 15));
         });
 
-        testWidgetsOnMac('CMD + BACKSPACE deletes selection when selection is expanded', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE deletes selection when selection is expanded", (tester) async {
           // TODO: We create the controller outside the pump so that we can
           // explicitly set its selection because of bug #549.
           final controller = AttributedTextEditingController(
@@ -1178,7 +1178,7 @@ void main() {
               "is long enough to be multiline in the available space");
         });
 
-        testWidgetsOnMac('CMD + BACKSPACE does nothing when selection is at start of line', (tester) async {
+        testWidgetsOnMac("CMD + BACKSPACE does nothing when selection is at start of line", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1194,7 +1194,7 @@ void main() {
         });
       });
 
-      group('shortcuts for Windows and Linux do nothing', () {
+      group("shortcuts for Windows and Linux do nothing", () {
         testWidgetsOnMac("HOME", (tester) async {
           await _pumpSuperTextField(
             tester,
@@ -1253,9 +1253,9 @@ void main() {
       });
     });
 
-    group('on Windows', () {
-      group('move caret upstream', () {
-        testWidgetsOnWindows('LEFT ARROW does nothing when ALT is pressed', (tester) async {
+    group("on Windows", () {
+      group("move caret upstream", () {
+        testWidgetsOnWindows("LEFT ARROW does nothing when ALT is pressed", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1270,8 +1270,8 @@ void main() {
         });
       });
 
-      group('move caret downstream', () {
-        testWidgetsOnWindows('RIGHT ARROW does nothing when ALT is pressed', (tester) async {
+      group("move caret downstream", () {
+        testWidgetsOnWindows("RIGHT ARROW does nothing when ALT is pressed", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1287,13 +1287,13 @@ void main() {
       });
     });
 
-    group('on Linux', () {
-      group('move caret upstream', () {
-        testWidgetsOnLinux('ALT + LEFT ARROW moves left by character', (tester) async {
+    group("on Linux", () {
+      group("move caret upstream", () {
+        testWidgetsOnLinux("ALT + LEFT ARROW moves left by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -1306,12 +1306,12 @@ void main() {
         });
       });
 
-      group('move caret downstream', () {
-        testWidgetsOnLinux('ALT + RIGHT ARROW moves right by character', (tester) async {
+      group("move caret downstream", () {
+        testWidgetsOnLinux("ALT + RIGHT ARROW moves right by character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(12);
@@ -1325,14 +1325,14 @@ void main() {
       });
     });
 
-    group('on Windows + Linux', () {
-      group('copy text', () {
-        testWidgetsOnWindowsAndLinux('control+c copies selected text', (tester) async {
+    group("on Windows + Linux", () {
+      group("copy text", () {
+        testWidgetsOnWindowsAndLinux("control+c copies selected text", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -1343,15 +1343,15 @@ void main() {
           await tester.pressCtlC();
 
           // Ensure that the expected text was copied to the clipboard.
-          expect(tester.getSimulatedClipboardContent(), 'is some');
+          expect(tester.getSimulatedClipboardContent(), "is some");
         });
 
-        testWidgetsOnWindowsAndLinux('CMD + C does NOT copy selected text', (tester) async {
+        testWidgetsOnWindowsAndLinux("CMD + C does NOT copy selected text", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -1365,12 +1365,12 @@ void main() {
           expect(tester.getSimulatedClipboardContent(), null);
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores C without CTL', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores C without CTL", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -1384,12 +1384,12 @@ void main() {
           expect(tester.getSimulatedClipboardContent(), null);
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores control without C', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores control without C", (tester) async {
           tester.simulateClipboard();
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
 
@@ -1404,8 +1404,8 @@ void main() {
         });
       });
 
-      group('paste text', () {
-        testWidgetsOnWindowsAndLinux('control+v pastes clipboard text', (tester) async {
+      group("paste text", () {
+        testWidgetsOnWindowsAndLinux("control+v pastes clipboard text", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -1417,11 +1417,11 @@ void main() {
           await tester.pressCtlV();
 
           // Ensure that the clipboard text was pasted into the SuperTextField
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: this is clipboard text');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: this is clipboard text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 38));
         });
 
-        testWidgetsOnWindowsAndLinux('cmd+v does NOT paste clipboard text', (tester) async {
+        testWidgetsOnWindowsAndLinux("cmd+v does NOT paste clipboard text", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -1433,11 +1433,11 @@ void main() {
           await tester.pressCmdV();
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: ');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: ");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores v-key without control', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores v-key without control", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -1449,11 +1449,11 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: v');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: v");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 17));
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores control without v-key', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores control without v-key", (tester) async {
           tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
@@ -1465,17 +1465,17 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.controlLeft);
 
           // Ensure that the clipboard text was NOT pasted into the SuperTextField.
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'Pasted content: ');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "Pasted content: ");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 16));
         });
       });
 
-      group('select all', () {
-        testWidgetsOnWindowsAndLinux('control+a selects all text', (tester) async {
+      group("select all", () {
+        testWidgetsOnWindowsAndLinux("control+a selects all text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -1492,11 +1492,11 @@ void main() {
           );
         });
 
-        testWidgetsOnWindowsAndLinux('cmd+a does NOT select all', (tester) async {
+        testWidgetsOnWindowsAndLinux("cmd+a does NOT select all", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -1510,11 +1510,11 @@ void main() {
           );
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores a-key without control', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores a-key without control", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -1528,11 +1528,11 @@ void main() {
           );
         });
 
-        testWidgetsOnWindowsAndLinux('it ignores control without a-key', (tester) async {
+        testWidgetsOnWindowsAndLinux("it ignores control without a-key", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('This is some text'),
+              text: AttributedText("This is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -1547,8 +1547,8 @@ void main() {
         });
       });
 
-      group('move caret upstream', () {
-        testWidgetsOnWindowsAndLinux('CTL + LEFT ARROW moves left by word', (tester) async {
+      group("move caret upstream", () {
+        testWidgetsOnWindowsAndLinux("CTL + LEFT ARROW moves left by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1562,7 +1562,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 6));
         });
 
-        testWidgetsOnWindowsAndLinux('SHIFT + CTL + LEFT ARROW expands left by word', (tester) async {
+        testWidgetsOnWindowsAndLinux("SHIFT + CTL + LEFT ARROW expands left by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1576,7 +1576,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 10, extentOffset: 6));
         });
 
-        testWidgetsOnWindowsAndLinux('HOME moves left to beginning of line with auto-wrapping lines', (tester) async {
+        testWidgetsOnWindowsAndLinux("HOME moves left to beginning of line with auto-wrapping lines", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1594,7 +1594,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 47));
         });
 
-        testWidgetsOnWindowsAndLinux('HOME moves left to beginning of line with explicit new lines', (tester) async {
+        testWidgetsOnWindowsAndLinux("HOME moves left to beginning of line with explicit new lines", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1613,8 +1613,8 @@ void main() {
         });
       });
 
-      group('move caret downstream', () {
-        testWidgetsOnWindowsAndLinux('CTL + RIGHT ARROW moves right by word', (tester) async {
+      group("move caret downstream", () {
+        testWidgetsOnWindowsAndLinux("CTL + RIGHT ARROW moves right by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1628,7 +1628,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 10));
         });
 
-        testWidgetsOnWindowsAndLinux('SHIFT + CTL + RIGHT ARROW expands by word', (tester) async {
+        testWidgetsOnWindowsAndLinux("SHIFT + CTL + RIGHT ARROW expands by word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1642,7 +1642,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection(baseOffset: 6, extentOffset: 10));
         });
 
-        testWidgetsOnWindowsAndLinux('END moves right to end of line with auto-wrapping lines', (tester) async {
+        testWidgetsOnWindowsAndLinux("END moves right to end of line with auto-wrapping lines", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1660,7 +1660,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 14));
         });
 
-        testWidgetsOnWindowsAndLinux('END moves right to end of line with explicit new lines', (tester) async {
+        testWidgetsOnWindowsAndLinux("END moves right to end of line with explicit new lines", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1679,8 +1679,8 @@ void main() {
         });
       });
 
-      group('delete text', () {
-        testWidgetsOnWindowsAndLinux('CTL + BACKSPACE deletes the upstream word', (tester) async {
+      group("delete text", () {
+        testWidgetsOnWindowsAndLinux("CTL + BACKSPACE deletes the upstream word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1695,7 +1695,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), " is some text");
         });
 
-        testWidgetsOnWindowsAndLinux('CTL + BACKSPACE deletes until beginning of word', (tester) async {
+        testWidgetsOnWindowsAndLinux("CTL + BACKSPACE deletes until beginning of word", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1710,7 +1710,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), "is is some text");
         });
 
-        testWidgetsOnWindowsAndLinux('CTL + BACKSPACE deletes previous word with caret after whitespace',
+        testWidgetsOnWindowsAndLinux("CTL + BACKSPACE deletes previous word with caret after whitespace",
             (tester) async {
           await _pumpSuperTextField(
             tester,
@@ -1726,7 +1726,7 @@ void main() {
           expect(SuperTextFieldInspector.findText().toPlainText(), "this some text");
         });
 
-        testWidgetsOnWindowsAndLinux('CTL + BACKSPACE deletes expanded selection', (tester) async {
+        testWidgetsOnWindowsAndLinux("CTL + BACKSPACE deletes expanded selection", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1745,8 +1745,8 @@ void main() {
         });
       });
 
-      group('shortcuts for Mac do nothing', () {
-        testWidgetsOnWindowsAndLinux('CTL + E', (tester) async {
+      group("shortcuts for Mac do nothing", () {
+        testWidgetsOnWindowsAndLinux("CTL + E", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1760,7 +1760,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 5));
         });
 
-        testWidgetsOnWindowsAndLinux('CMD + LEFT ARROW', (tester) async {
+        testWidgetsOnWindowsAndLinux("CMD + LEFT ARROW", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1774,7 +1774,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnWindowsAndLinux('CMD + RIGHT ARROW', (tester) async {
+        testWidgetsOnWindowsAndLinux("CMD + RIGHT ARROW", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -1798,12 +1798,12 @@ void main() {
 // (18)enough to be (31 - upstream)
 // (31)multiline in the (48 - upstream)
 // (48)available space(63)
-const _multilineLayoutText = 'this text is long enough to be multiline in the available space';
+const _multilineLayoutText = "this text is long enough to be multiline in the available space";
 
 Future<void> _pumpEmptySuperTextField(WidgetTester tester) async {
   await _pumpSuperTextField(
     tester,
-    AttributedTextEditingController(text: AttributedText('')),
+    AttributedTextEditingController(text: AttributedText("")),
   );
 }
 

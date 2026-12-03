@@ -1,20 +1,20 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/toolbar_position_delegate.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/metrics.dart';
+import "package:super_editor/src/super_textfield/metrics.dart";
 
 final _log = iosTextFieldLog;
 
@@ -155,7 +155,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onBasePanStart(DragStartDetails details) {
-    _log.fine('_onBasePanStart');
+    _log.fine("_onBasePanStart");
 
     _onHandleDragStart(details);
 
@@ -170,7 +170,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onExtentPanStart(DragStartDetails details) {
-    _log.fine('_onExtentPanStart');
+    _log.fine("_onExtentPanStart");
 
     _onHandleDragStart(details);
 
@@ -182,7 +182,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onHandleDragStart(DragStartDetails details) {
-    _log.fine('_onHandleDragStart()');
+    _log.fine("_onHandleDragStart()");
 
     widget.editingController.hideToolbar();
 
@@ -230,17 +230,17 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _log.fine('_onPanEnd');
+    _log.fine("_onPanEnd");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel');
+    _log.fine("_onPanCancel");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
     widget.textScrollController.removeListener(_updateSelectionForNewDragHandleLocation);
 
@@ -409,7 +409,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
   List<Widget> _buildDraggableOverlayHandles() {
     if (widget.editingController.textController.selection.extentOffset < 0) {
-      _log.finer('Not building expanded handles because there is no selection');
+      _log.finer("Not building expanded handles because there is no selection");
       // There is no selection. Draw nothing.
       return [];
     }
@@ -464,7 +464,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     }
 
     if (upstreamLineHeight == 0 || downstreamLineHeight == 0) {
-      _log.finer('Not building expanded handles because the text layout reported a zero line-height');
+      _log.finer("Not building expanded handles because the text layout reported a zero line-height");
       // A line height of zero indicates that the text isn't laid out yet.
       // Schedule a rebuild to give the text a frame to layout.
       _scheduleRebuildBecauseTextIsNotLaidOutYet();

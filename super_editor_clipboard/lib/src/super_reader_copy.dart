@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/document_copy.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/document_copy.dart";
 
 /// [SuperReader] shortcut to copy the selected content within the document
 /// as rich text, on Mac.

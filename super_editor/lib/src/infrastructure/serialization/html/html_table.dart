@@ -1,8 +1,8 @@
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/tables/table_block.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/tables/table_block.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart";
 
 /// Serializes a [TableBlockNode] to HTML.
 ///
@@ -33,7 +33,7 @@ String? defaultTableToHtmlSerializer(
       // This selection doesn't include the table - it's a collapsed selection
       // either on the upstream or downstream edge. Return an empty string to
       // signal we handled the serialization, but there's no content to include.
-      return '';
+      return "";
     }
   }
 
@@ -43,7 +43,7 @@ String? defaultTableToHtmlSerializer(
 extension TableBlockNodeToHtml on TableBlockNode {
   String toHtml(Document document, InlineHtmlSerializerChain inlineSerializers) {
     final htmlBuffer = StringBuffer();
-    htmlBuffer.write('<table>');
+    htmlBuffer.write("<table>");
 
     final headers = <List<TextNode>>[];
     final dataRows = <List<TextNode>>[];
@@ -74,51 +74,51 @@ extension TableBlockNodeToHtml on TableBlockNode {
     }
 
     if (headers.isNotEmpty) {
-      htmlBuffer.write('<thead>');
+      htmlBuffer.write("<thead>");
       for (final headerRow in headers) {
-        htmlBuffer.write('<tr>');
+        htmlBuffer.write("<tr>");
         for (final cell in headerRow) {
           final cellContent = cell.text.toHtml(
             serializers: inlineSerializers,
           );
-          htmlBuffer.write('<th${_getTextAlignStyle(cell)}>$cellContent</th>');
+          htmlBuffer.write("<th${_getTextAlignStyle(cell)}>$cellContent</th>");
         }
-        htmlBuffer.write('</tr>');
+        htmlBuffer.write("</tr>");
       }
-      htmlBuffer.write('</thead>');
+      htmlBuffer.write("</thead>");
     }
 
     if (dataRows.isNotEmpty) {
-      htmlBuffer.write('<tbody>');
+      htmlBuffer.write("<tbody>");
       for (final row in dataRows) {
-        htmlBuffer.write('<tr>');
+        htmlBuffer.write("<tr>");
         for (final cell in row) {
           final cellContent = cell.text.toHtml(
             serializers: inlineSerializers,
           );
-          final tag = cell.getMetadataValue(NodeMetadata.blockType) == tableHeaderAttribution ? 'th' : 'td';
-          htmlBuffer.write('<$tag${_getTextAlignStyle(cell)}>$cellContent</$tag>');
+          final tag = cell.getMetadataValue(NodeMetadata.blockType) == tableHeaderAttribution ? "th" : "td";
+          htmlBuffer.write("<$tag${_getTextAlignStyle(cell)}>$cellContent</$tag>");
         }
-        htmlBuffer.write('</tr>');
+        htmlBuffer.write("</tr>");
       }
-      htmlBuffer.write('</tbody>');
+      htmlBuffer.write("</tbody>");
     }
 
-    htmlBuffer.write('</table>');
+    htmlBuffer.write("</table>");
     return htmlBuffer.toString();
   }
 
   String _getTextAlignStyle(TextNode cell) {
-    final textAlign = cell.getMetadataValue('textAlign');
+    final textAlign = cell.getMetadataValue("textAlign");
     final textAlignString = switch (textAlign) {
-      'center' => 'center',
-      'right' => 'right',
-      _ => 'left',
+      "center" => "center",
+      "right" => "right",
+      _ => "left",
     };
-    if (textAlign == 'left') {
+    if (textAlign == "left") {
       // Default alignment is left, so we don't need to specify it.
-      return '';
+      return "";
     }
-    return textAlign != null ? ' style="text-align:$textAlignString"' : '';
+    return textAlign != null ? ' style="text-align:$textAlignString"' : "";
   }
 }

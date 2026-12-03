@@ -1,12 +1,12 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor > Markdown Table >', () {
-    group('gestures >', () {
-      testWidgetsOnAllPlatforms('places caret at left edge when tapping at the left side', (tester) async {
+  group("SuperEditor > Markdown Table >", () {
+    group("gestures >", () {
+      testWidgetsOnAllPlatforms("places caret at left edge when tapping at the left side", (tester) async {
         await _pumpTestApp(tester);
 
         // Tap close to the left edge of the table to place the caret
@@ -31,7 +31,7 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgetsOnAllPlatforms('places caret at right edge when tapping at the right side', (tester) async {
+      testWidgetsOnAllPlatforms("places caret at right edge when tapping at the right side", (tester) async {
         await _pumpTestApp(tester);
 
         // Tap close to the right edge of the table to place the caret
@@ -56,7 +56,7 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgetsOnAllPlatforms('places an expanded selection when double tapping', (tester) async {
+      testWidgetsOnAllPlatforms("places an expanded selection when double tapping", (tester) async {
         await _pumpTestApp(tester);
 
         // Double tap in the middle of the table to select the entire table.
@@ -91,11 +91,11 @@ void main() {
 Future<void> _pumpTestApp(WidgetTester tester) async {
   await tester //
       .createDocument()
-      .fromMarkdown('''
+      .fromMarkdown("""
 | Header 1 | Header 2 |
 |---|---|
 | Cell 1 | Cell 2 |
-| Cell 3 | Cell 4 |''') //
+| Cell 3 | Cell 4 |""") //
       .withAddedComponents([const MarkdownTableComponentBuilder()]) //
       .pump();
 }

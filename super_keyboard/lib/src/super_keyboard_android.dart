@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 class SuperKeyboardAndroidBuilder extends StatefulWidget {
   const SuperKeyboardAndroidBuilder({
@@ -73,7 +73,7 @@ class SuperKeyboardAndroid {
     _methodChannel.setMethodCallHandler(_onPlatformMessage);
   }
 
-  final _methodChannel = const MethodChannel('super_keyboard_android');
+  final _methodChannel = const MethodChannel("super_keyboard_android");
 
   /// Enable platform-side logging, e.g., Android logs.
   ///

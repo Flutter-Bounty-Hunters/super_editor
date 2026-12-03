@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/src/keyboard.dart';
-import 'package:super_keyboard/src/logging.dart';
-import 'package:super_keyboard/src/super_keyboard_android.dart';
-import 'package:super_keyboard/src/super_keyboard_ios.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/src/keyboard.dart";
+import "package:super_keyboard/src/logging.dart";
+import "package:super_keyboard/src/super_keyboard_android.dart";
+import "package:super_keyboard/src/super_keyboard_ios.dart";
 
 /// A widget that rebuilds whenever the window geometry changes in a way that's
 /// relevant to the software keyboard.

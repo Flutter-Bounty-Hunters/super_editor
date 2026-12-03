@@ -1,9 +1,9 @@
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/_scrolling.dart';
-import 'package:super_editor/src/infrastructure/document_gestures.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/_scrolling.dart";
+import "package:super_editor/src/infrastructure/document_gestures.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 
 class DocumentKeys {
   static const caret = ValueKey("document_caret");
@@ -530,7 +530,7 @@ class DragHandleAutoScroller {
       }
     } else if (offsetInViewport.dy > _getViewportBox().size.height - _dragAutoScrollBoundary.trailing) {
       // The offset is below the trailing boundary. We need to scroll down
-      editorGesturesLog.fine('The scrollable needs to scroll down to make offset visible.');
+      editorGesturesLog.fine("The scrollable needs to scroll down to make offset visible.");
       if (currentScrollOffset < scrollPosition.maxScrollExtent) {
         // We want to scroll further to show the offset, and there's still more scrollable
         // distance below. Scroll to where the offset sits at the trailing boundary.
@@ -560,7 +560,7 @@ class DragHandleAutoScroller {
   }) {
     if (dragEndInViewport.dy < _dragAutoScrollBoundary.leading &&
         _getScrollPosition().pixels > _getScrollPosition().minScrollExtent) {
-      editorGesturesLog.finest('Metrics say we should try to scroll up');
+      editorGesturesLog.finest("Metrics say we should try to scroll up");
 
       final leadingScrollBoundary = _dragAutoScrollBoundary.leading;
       final gutterAmount = dragEndInViewport.dy.clamp(0.0, leadingScrollBoundary);
@@ -573,7 +573,7 @@ class DragHandleAutoScroller {
 
     if (_getViewportBox().size.height - dragEndInViewport.dy < _dragAutoScrollBoundary.trailing &&
         _getScrollPosition().pixels < _getScrollPosition().maxScrollExtent) {
-      editorGesturesLog.finest('Metrics say we should try to scroll down');
+      editorGesturesLog.finest("Metrics say we should try to scroll down");
 
       final trailingScrollBoundary = _dragAutoScrollBoundary.trailing;
       final gutterAmount = (_getViewportBox().size.height - dragEndInViewport.dy).clamp(0.0, trailingScrollBoundary);

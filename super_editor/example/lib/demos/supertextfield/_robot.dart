@@ -1,9 +1,9 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/super_editor.dart";
 
 class TextFieldDemoRobot {
   TextFieldDemoRobot({
@@ -132,7 +132,7 @@ class TypeTextCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print('Can\'t type text because the text field doesn\'t have a valid selection.');
+      print("Can't type text because the text field doesn't have a valid selection.");
       return;
     }
 
@@ -216,7 +216,7 @@ class DeleteCharactersCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print('Can\'t delete characters because the text field doesn\'t have a valid selection.');
+      print("Can't delete characters because the text field doesn't have a valid selection.");
       return;
     }
 

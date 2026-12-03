@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/document_copy.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/document_copy.dart";
 
 /// [SuperEditor] shortcut to copy the document as rich text when
 /// `CMD + C` (Mac) or `CTRL + C` (Windows/Linux) is pressed.

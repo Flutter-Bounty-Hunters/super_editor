@@ -1,4 +1,4 @@
-import 'package:super_editor/src/infrastructure/strings.dart';
+import "package:super_editor/src/infrastructure/strings.dart";
 
 /// User interaction heuristics that simulate observed behavior on
 /// iOS devices.

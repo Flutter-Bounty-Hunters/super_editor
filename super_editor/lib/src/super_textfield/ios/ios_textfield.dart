@@ -1,35 +1,35 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/text_input_configuration.dart';
-import 'package:super_editor/src/infrastructure/ime_input_owner.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/toolbar.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/signal_notifier.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/hint_text.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart';
-import 'package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart';
-import 'package:super_editor/src/super_textfield/ios/editing_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/text_input_configuration.dart";
+import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/toolbar.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/signal_notifier.dart";
+import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
+import "package:super_editor/src/super_textfield/infrastructure/hint_text.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart";
+import "package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart";
+import "package:super_editor/src/super_textfield/ios/editing_controls.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/metrics.dart';
-import 'package:super_editor/src/super_textfield/styles.dart';
-import 'package:super_editor/src/super_textfield/ios/floating_cursor.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_system_context_menu.dart';
-import 'package:super_editor/src/super_textfield/ios/user_interaction.dart';
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_editor/src/super_textfield/styles.dart";
+import "package:super_editor/src/super_textfield/ios/floating_cursor.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_system_context_menu.dart";
+import "package:super_editor/src/super_textfield/ios/user_interaction.dart";
 
-export '../infrastructure/magnifier.dart';
-export 'caret.dart';
-export 'editing_controls.dart';
-export '../../infrastructure/platforms/ios/ios_system_context_menu.dart';
-export 'user_interaction.dart';
+export "../infrastructure/magnifier.dart";
+export "caret.dart";
+export "editing_controls.dart";
+export "../../infrastructure/platforms/ios/ios_system_context_menu.dart";
+export "user_interaction.dart";
 
 final _log = iosTextFieldLog;
 
@@ -154,7 +154,7 @@ class SuperIOSTextField extends StatefulWidget {
   /// keyboard.
   ///
   /// This property is ignored when an [imeConfiguration] is provided.
-  @Deprecated('This will be removed in a future release. Use imeConfiguration instead')
+  @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
   final TextInputAction? textInputAction;
 
   /// Preferences for how the platform IME should look and behave during editing.
@@ -442,7 +442,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
 
       if (_focusNode.hasFocus) {
         if (!_textEditingController.isAttachedToIme) {
-          _log.info('Attaching TextInputClient to TextInput');
+          _log.info("Attaching TextInputClient to TextInput");
           setState(() {
             if (!_textEditingController.selection.isValid) {
               _textEditingController.selection = TextSelection.collapsed(offset: _textEditingController.text.length);
@@ -463,7 +463,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
           });
         }
       } else {
-        _log.info('Lost focus. Detaching TextInputClient from TextInput.');
+        _log.info("Lost focus. Detaching TextInputClient from TextInput.");
         setState(() {
           _textEditingController.detachFromIme();
           _textEditingController.selection = const TextSelection.collapsed(offset: -1);
@@ -773,7 +773,7 @@ Widget defaultIosPopoverToolbarBuilder(BuildContext context, IOSEditingOverlayCo
       Clipboard.setData(ClipboardData(text: selectedText));
     },
     onPastePressed: () async {
-      final clipboardContent = await Clipboard.getData('text/plain');
+      final clipboardContent = await Clipboard.getData("text/plain");
       if (clipboardContent == null || clipboardContent.text == null) {
         return;
       }

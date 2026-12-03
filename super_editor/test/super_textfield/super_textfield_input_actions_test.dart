@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("SuperTextField input actions", () {
@@ -79,7 +79,7 @@ void main() {
       expect(focusNodeFirstField.hasFocus, true);
     });
 
-    group('with custom onPerformActionPressed callback', () {
+    group("with custom onPerformActionPressed callback", () {
       testWidgetsOnMobile("does nothing on DONE", (tester) async {
         FocusNode focusNode = FocusNode();
         bool callbackCalled = false;

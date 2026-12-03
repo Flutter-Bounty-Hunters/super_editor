@@ -1,12 +1,12 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_ai.dart';
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_ai.dart";
 
 /// A style phase, which controls the opacity of content, so that content
 /// fades in over time.

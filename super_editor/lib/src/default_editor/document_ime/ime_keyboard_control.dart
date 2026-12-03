@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Widget that opens and closes the software keyboard, when requested.
 ///

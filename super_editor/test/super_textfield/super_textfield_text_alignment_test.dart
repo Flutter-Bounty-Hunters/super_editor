@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
-  group('SuperTextField', () {
-    group('multi line', () {
-      const multilineText = 'First Line\nSecond Line\nThird Line\nFourth Line';
+  group("SuperTextField", () {
+    group("multi line", () {
+      const multilineText = "First Line\nSecond Line\nThird Line\nFourth Line";
 
-      testWidgetsOnAllPlatforms('makes scrollview fill all the field width', (tester) async {
+      testWidgetsOnAllPlatforms("makes scrollview fill all the field width", (tester) async {
         await _pumpScaffold(
           tester,
           children: [

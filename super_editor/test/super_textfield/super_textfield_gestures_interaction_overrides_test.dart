@@ -1,18 +1,18 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/super_text_field.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/super_text_field.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperTextField gesture interaction overrides > ', () {
-    group('single tap >', () {
-      group('single handler >', () {
-        testWidgetsOnAllPlatforms('can be customized', (tester) async {
+  group("SuperTextField gesture interaction overrides > ", () {
+    group("single tap >", () {
+      group("single handler >", () {
+        testWidgetsOnAllPlatforms("can be customized", (tester) async {
           final handler = _SuperTextFieldTestTapHandler();
 
           await _pumpSingleFieldTestApp(tester, tapHandlers: [handler]);
@@ -34,8 +34,8 @@ void main() {
         });
       });
 
-      group('multiple handlers >', () {
-        testWidgetsOnAllPlatforms('run seach handler until the gesture is handled', (tester) async {
+      group("multiple handlers >", () {
+        testWidgetsOnAllPlatforms("run seach handler until the gesture is handled", (tester) async {
           final noOpHandler = _NoOpTextFieldTapHandler();
           final handler = _SuperTextFieldTestTapHandler();
 
@@ -57,7 +57,7 @@ void main() {
           );
         });
 
-        testWidgetsOnAllPlatforms('stops when a handler handles the gesture', (tester) async {
+        testWidgetsOnAllPlatforms("stops when a handler handles the gesture", (tester) async {
           final handler1 = _SuperTextFieldTestTapHandler();
           final handler2 = _SuperTextFieldTestTapHandler();
 
@@ -87,9 +87,9 @@ void main() {
       });
     });
 
-    group('double tap >', () {
-      group('single handler >', () {
-        testWidgetsOnAllPlatforms('can be customized', (tester) async {
+    group("double tap >", () {
+      group("single handler >", () {
+        testWidgetsOnAllPlatforms("can be customized", (tester) async {
           final handler = _SuperTextFieldTestTapHandler();
 
           await _pumpSingleFieldTestApp(tester, tapHandlers: [handler]);
@@ -109,8 +109,8 @@ void main() {
         });
       });
 
-      group('multiple handlers > ', () {
-        testWidgetsOnAllPlatforms('run each handler until the gesture is handled', (tester) async {
+      group("multiple handlers > ", () {
+        testWidgetsOnAllPlatforms("run each handler until the gesture is handled", (tester) async {
           final noOpHandler = _NoOpTextFieldTapHandler();
           final handler = _SuperTextFieldTestTapHandler();
 
@@ -131,7 +131,7 @@ void main() {
           );
         });
 
-        testWidgetsOnAllPlatforms('stops when a handler handles the gesture', (tester) async {
+        testWidgetsOnAllPlatforms("stops when a handler handles the gesture", (tester) async {
           final handler1 = _SuperTextFieldTestTapHandler();
           final handler2 = _SuperTextFieldTestTapHandler();
 
@@ -159,9 +159,9 @@ void main() {
       });
     });
 
-    group('triple tap', () {
-      group('single handler > ', () {
-        testWidgetsOnAllPlatforms('can be customized', (tester) async {
+    group("triple tap", () {
+      group("single handler > ", () {
+        testWidgetsOnAllPlatforms("can be customized", (tester) async {
           final handler = _SuperTextFieldTestTapHandler();
 
           await _pumpSingleFieldTestApp(tester, tapHandlers: [handler]);
@@ -182,8 +182,8 @@ void main() {
         });
       });
 
-      group('multiple handlers > ', () {
-        testWidgetsOnAllPlatforms('run each handler until the gesture is handled', (tester) async {
+      group("multiple handlers > ", () {
+        testWidgetsOnAllPlatforms("run each handler until the gesture is handled", (tester) async {
           final noOpHandler = _NoOpTextFieldTapHandler();
           final handler = _SuperTextFieldTestTapHandler();
 
@@ -203,7 +203,7 @@ void main() {
           );
         });
 
-        testWidgetsOnAllPlatforms('stops when a handler handles the gesture', (tester) async {
+        testWidgetsOnAllPlatforms("stops when a handler handles the gesture", (tester) async {
           final handler1 = _SuperTextFieldTestTapHandler();
           final handler2 = _SuperTextFieldTestTapHandler();
 
@@ -229,9 +229,9 @@ void main() {
       });
     });
 
-    group('secondary tap >', () {
-      group('single handler >', () {
-        testWidgetsOnDesktop('can be customized', (tester) async {
+    group("secondary tap >", () {
+      group("single handler >", () {
+        testWidgetsOnDesktop("can be customized", (tester) async {
           final handler = _SuperTextFieldTestTapHandler();
 
           await _pumpSingleFieldTestApp(tester, tapHandlers: [handler]);
@@ -248,8 +248,8 @@ void main() {
         });
       });
 
-      group('multiple handlers >', () {
-        testWidgetsOnDesktop('run seach handler until the gesture is handled', (tester) async {
+      group("multiple handlers >", () {
+        testWidgetsOnDesktop("run seach handler until the gesture is handled", (tester) async {
           final noOpHandler = _NoOpTextFieldTapHandler();
           final handler = _SuperTextFieldTestTapHandler();
 
@@ -266,7 +266,7 @@ void main() {
           expect(handler.wasTripleTapDownHandled, isFalse);
         });
 
-        testWidgetsOnDesktop('stops when a handler handles the gesture', (tester) async {
+        testWidgetsOnDesktop("stops when a handler handles the gesture", (tester) async {
           final handler1 = _SuperTextFieldTestTapHandler();
           final handler2 = _SuperTextFieldTestTapHandler();
 
@@ -292,7 +292,7 @@ void main() {
       });
     });
 
-    testWidgetsOnDesktop('allows customizing mouse cursor', (tester) async {
+    testWidgetsOnDesktop("allows customizing mouse cursor", (tester) async {
       final handler = _SuperTextFieldTestTapHandler();
 
       await _pumpSingleFieldTestApp(tester, tapHandlers: [handler]);
@@ -322,7 +322,7 @@ Future<void> _pumpSingleFieldTestApp(
   required List<SuperTextFieldTapHandler> tapHandlers,
 }) async {
   final textController = AttributedTextEditingController(
-    text: AttributedText('This is a text field'),
+    text: AttributedText("This is a text field"),
   );
 
   await tester.pumpWidget(

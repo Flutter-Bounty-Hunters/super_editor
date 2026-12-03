@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
-import 'package:example/demos/interaction_spot_checks/spot_check_scaffold.dart';
+import "package:example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 
 class UrlLauncherSpotChecks extends StatefulWidget {
   const UrlLauncherSpotChecks({super.key});
@@ -19,7 +19,7 @@ class _UrlLauncherSpotChecksState extends State<UrlLauncherSpotChecks> {
     super.initState();
 
     _editor = createDefaultDocumentEditor(
-      document: deserializeMarkdownToDocument('''
+      document: deserializeMarkdownToDocument("""
 # Linkification Spot Check
 In this spot check, we create a variety of linkification scenarios. We expect each link to be linkified, and to take the expect action when tapped.
 
@@ -34,7 +34,7 @@ In this spot check, we create a variety of linkification scenarios. We expect ea
 
 ## Pasted Links
 The first set of pasted links are all pasted together within a single block of text. Then the same links are pasted with one link per line.
-'''),
+"""),
       composer: MutableDocumentComposer(),
     );
 
@@ -42,7 +42,7 @@ The first set of pasted links are all pasted together within a single block of t
   }
 
   Future<void> _pasteLinks() async {
-    final links = '''
+    final links = """
 
 google.com https://google.com somebody@gmail.com mailto:somebody@gmail.com obsidian://open?vault=my-vault
 
@@ -51,7 +51,7 @@ https://google.com
 somebody@gmail.com
 mailto:somebody@gmail.com
 obsidian://open?vault=my-vault
-''';
+""";
 
     // Put the text on the clipboard.
     await Clipboard.setData(ClipboardData(text: links));

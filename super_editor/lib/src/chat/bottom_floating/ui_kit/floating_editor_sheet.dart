@@ -1,9 +1,9 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A superellipse sheet which has a [banner] at the top and an [editorSheet] below that.
 ///

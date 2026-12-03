@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:slack/styles.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:slack/styles.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An input field where users can compose rich text messages.
 class MobileMessageEditor extends StatefulWidget {
@@ -81,7 +81,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
       nodes: [
         ParagraphNode(
           id: Editor.createNodeId(),
-          text: AttributedText(''),
+          text: AttributedText(""),
         ),
       ],
     );

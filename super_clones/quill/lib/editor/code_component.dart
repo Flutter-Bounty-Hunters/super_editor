@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 class FeatherCodeComponentBuilder implements ComponentBuilder {
   const FeatherCodeComponentBuilder();
@@ -9,25 +9,25 @@ class FeatherCodeComponentBuilder implements ComponentBuilder {
     if (node is! ParagraphNode) {
       return null;
     }
-    if (node.getMetadataValue('blockType') != codeAttribution) {
+    if (node.getMetadataValue("blockType") != codeAttribution) {
       return null;
     }
 
     final textDirection = getParagraphDirection(node.text.text);
 
     TextAlign textAlign = (textDirection == TextDirection.ltr) ? TextAlign.left : TextAlign.right;
-    final textAlignName = node.getMetadataValue('textAlign');
+    final textAlignName = node.getMetadataValue("textAlign");
     switch (textAlignName) {
-      case 'left':
+      case "left":
         textAlign = TextAlign.left;
         break;
-      case 'center':
+      case "center":
         textAlign = TextAlign.center;
         break;
-      case 'right':
+      case "right":
         textAlign = TextAlign.right;
         break;
-      case 'justify':
+      case "justify":
         textAlign = TextAlign.justify;
         break;
     }

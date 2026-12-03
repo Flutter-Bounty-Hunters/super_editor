@@ -1,9 +1,9 @@
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/editor.dart';
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/core/editor.dart";
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
 
 /// Obtains a [DocumentLayout].
 ///
@@ -541,7 +541,7 @@ class MovementModifier {
   ///
   ///  * [line], which moves text selection line-by-line.
   ///  * [paragraph], which moves text selection paragraph-by-paragraph.
-  static const word = MovementModifier('word');
+  static const word = MovementModifier("word");
 
   /// Move text selection line-by-line.
   ///
@@ -549,7 +549,7 @@ class MovementModifier {
   ///
   ///  * [word], which moves text selection word-by-word.
   ///  * [paragraph], which moves text selection paragraph-by-paragraph.
-  static const line = MovementModifier('line');
+  static const line = MovementModifier("line");
 
   /// Move text selection paragraph-by-paragraph.
   ///
@@ -557,7 +557,7 @@ class MovementModifier {
   ///
   ///  * [word], which moves text selection word-by-word.
   ///  * [line], which moves text selection line-by-line.
-  static const paragraph = MovementModifier('paragraph');
+  static const paragraph = MovementModifier("paragraph");
 
   /// Creates a movement modifier that is globally uniquely identified by the
   /// provided [id].

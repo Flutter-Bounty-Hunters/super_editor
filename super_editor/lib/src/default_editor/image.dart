@@ -1,13 +1,13 @@
-import 'dart:typed_data' show Uint8List;
+import "dart:typed_data" show Uint8List;
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
 
 /// [DocumentNode] that represents an image at a URL.
 @immutable
@@ -16,7 +16,7 @@ class ImageNode extends BlockNode {
     required this.id,
     required this.imageUrl,
     this.expectedBitmapSize,
-    this.altText = '',
+    this.altText = "",
     super.metadata,
   }) {
     initAddToMetadata({NodeMetadata.blockType: const NamedAttribution("image")});
@@ -46,7 +46,7 @@ class ImageNode extends BlockNode {
   @override
   String? copyContent(dynamic selection) {
     if (selection is! UpstreamDownstreamNodeSelection) {
-      throw Exception('ImageNode can only copy content from a UpstreamDownstreamNodeSelection.');
+      throw Exception("ImageNode can only copy content from a UpstreamDownstreamNodeSelection.");
     }
 
     return !selection.isCollapsed ? imageUrl : null;
@@ -469,7 +469,7 @@ class BitmapImageNode extends BlockNode {
     required this.id,
     required this.imageData,
     this.expectedBitmapSize,
-    this.altText = '',
+    this.altText = "",
     super.metadata,
   }) {
     initAddToMetadata({NodeMetadata.blockType: const NamedAttribution("image")});

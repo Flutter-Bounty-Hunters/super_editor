@@ -1,14 +1,14 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperDesktopTextField', () {
-    testWidgetsOnDesktop('has text cursor style while hovering over text', (tester) async {
+  group("SuperDesktopTextField", () {
+    testWidgetsOnDesktop("has text cursor style while hovering over text", (tester) async {
       await _pumpGestureTestApp(tester);
 
       // Start a gesture outside SuperDesktopTextField bounds
@@ -35,7 +35,7 @@ void main() {
       expect(RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.basic);
     });
 
-    testWidgetsOnDesktop('has text cursor style while hovering over empty space', (tester) async {
+    testWidgetsOnDesktop("has text cursor style while hovering over empty space", (tester) async {
       await _pumpGestureTestApp(tester);
 
       // Start a gesture outside SuperDesktopTextField bounds
@@ -61,7 +61,7 @@ void main() {
       expect(RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1), SystemMouseCursors.basic);
     });
 
-    testWidgetsOnDesktop('has text cursor style while hovering over padding region', (tester) async {
+    testWidgetsOnDesktop("has text cursor style while hovering over padding region", (tester) async {
       await _pumpGestureTestApp(tester, padding: 20.0);
 
       // Start a gesture outside SuperDesktopTextField bounds

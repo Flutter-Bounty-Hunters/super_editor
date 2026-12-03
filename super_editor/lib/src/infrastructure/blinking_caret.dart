@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class BlinkingCaret extends StatefulWidget {
   const BlinkingCaret({

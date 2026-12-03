@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
 class AppShortcutsDemo extends StatefulWidget {
   @override
@@ -12,7 +12,7 @@ class _AppShortcutsDemoState extends State<AppShortcutsDemo> {
   late MutableDocumentComposer _composer;
   late Editor _editor;
 
-  String _message = '';
+  String _message = "";
 
   @override
   void initState() {
@@ -22,7 +22,7 @@ class _AppShortcutsDemoState extends State<AppShortcutsDemo> {
       nodes: [
         ParagraphNode(
           id: Editor.createNodeId(),
-          text: AttributedText('Random paragraph....'),
+          text: AttributedText("Random paragraph...."),
         ),
       ],
     );
@@ -44,7 +44,7 @@ class _AppShortcutsDemoState extends State<AppShortcutsDemo> {
           actions: {
             MetaAndDigitIntent: CallbackAction<MetaAndDigitIntent>(
               onInvoke: (intent) => setState(
-                () => _message = 'Meta + ${intent.value}',
+                () => _message = "Meta + ${intent.value}",
               ),
             ),
           },

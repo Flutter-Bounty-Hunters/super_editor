@@ -1,14 +1,14 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("SuperEditor mobile selection >", () {
@@ -439,10 +439,10 @@ void main() {
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    ImageNode(id: '1', imageUrl: ''),
+                    ImageNode(id: "1", imageUrl: ""),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('Lorem ipsum dolor'),
+                      id: "2",
+                      text: AttributedText("Lorem ipsum dolor"),
                     )
                   ],
                 ),
@@ -464,8 +464,8 @@ void main() {
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
-              base: DocumentPosition(nodeId: '1', nodePosition: UpstreamDownstreamNodePosition.upstream()),
-              extent: DocumentPosition(nodeId: '1', nodePosition: UpstreamDownstreamNodePosition.downstream()),
+              base: DocumentPosition(nodeId: "1", nodePosition: UpstreamDownstreamNodePosition.upstream()),
+              extent: DocumentPosition(nodeId: "1", nodePosition: UpstreamDownstreamNodePosition.downstream()),
             ),
           );
 
@@ -482,7 +482,7 @@ void main() {
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
-              base: DocumentPosition(nodeId: '1', nodePosition: UpstreamDownstreamNodePosition.upstream()),
+              base: DocumentPosition(nodeId: "1", nodePosition: UpstreamDownstreamNodePosition.upstream()),
               extent: DocumentPosition(
                 nodeId: "2",
                 nodePosition: TextNodePosition(offset: 5),
@@ -502,10 +502,10 @@ void main() {
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('Lorem ipsum dolor'),
+                      id: "1",
+                      text: AttributedText("Lorem ipsum dolor"),
                     ),
-                    ImageNode(id: '2', imageUrl: ''),
+                    ImageNode(id: "2", imageUrl: ""),
                   ],
                 ),
               )
@@ -526,8 +526,8 @@ void main() {
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
-              base: DocumentPosition(nodeId: '2', nodePosition: UpstreamDownstreamNodePosition.upstream()),
-              extent: DocumentPosition(nodeId: '2', nodePosition: UpstreamDownstreamNodePosition.downstream()),
+              base: DocumentPosition(nodeId: "2", nodePosition: UpstreamDownstreamNodePosition.upstream()),
+              extent: DocumentPosition(nodeId: "2", nodePosition: UpstreamDownstreamNodePosition.downstream()),
             ),
           );
 
@@ -544,7 +544,7 @@ void main() {
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
-              base: DocumentPosition(nodeId: '2', nodePosition: UpstreamDownstreamNodePosition.downstream()),
+              base: DocumentPosition(nodeId: "2", nodePosition: UpstreamDownstreamNodePosition.downstream()),
               extent: DocumentPosition(
                 nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),

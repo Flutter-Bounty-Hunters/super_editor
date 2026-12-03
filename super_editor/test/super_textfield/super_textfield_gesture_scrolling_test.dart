@@ -1,14 +1,14 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperTextField', () {
-    testWidgetsOnAllPlatforms('single-line jumps scroll position horizontally as the user types', (tester) async {
+  group("SuperTextField", () {
+    testWidgetsOnAllPlatforms("single-line jumps scroll position horizontally as the user types", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText("ABCDEFG"),
       );
@@ -38,7 +38,7 @@ void main() {
       expect(textRight, lessThanOrEqualTo(viewportRight));
     });
 
-    testWidgetsOnAllPlatforms('multi-line jumps scroll position vertically as the user types', (tester) async {
+    testWidgetsOnAllPlatforms("multi-line jumps scroll position vertically as the user types", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText("A\nB\nC\nD"),
       );
@@ -160,7 +160,7 @@ void main() {
                 textStyleBuilder: (_) => const TextStyle(
                   fontSize: 14,
                   height: 1,
-                  fontFamily: 'Roboto',
+                  fontFamily: "Roboto",
                 ),
               ),
             ),
@@ -192,11 +192,11 @@ void main() {
       // Generate a long text to have enough scrollable content.
       final text = [
         for (int i = 1; i <= 1000; i++) //
-          'Line $i',
+          "Line $i",
       ];
 
       final controller = AttributedTextEditingController(
-        text: AttributedText(text.join('\n')),
+        text: AttributedText(text.join("\n")),
       );
 
       // Pump the widget tree with a SuperTextField with a maxHeight smaller

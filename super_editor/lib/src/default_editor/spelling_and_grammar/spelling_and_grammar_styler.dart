@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A [SingleColumnLayoutStylePhase] that applies spelling and grammar error
 /// underlines to [TextNode]s in the document that have reported errors.

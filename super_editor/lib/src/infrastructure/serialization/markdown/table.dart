@@ -1,9 +1,9 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/tables/table_block.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/markdown_inline_parser.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/tables/table_block.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/markdown_inline_parser.dart";
 
 extension ElementTableExtension on md.Element {
   /// Converts this element to a [TableBlockNode].
@@ -15,33 +15,33 @@ extension ElementTableExtension on md.Element {
     Iterable<md.InlineSyntax>? inlineMarkdownSyntaxes,
     Iterable<InlineHtmlSyntax>? inlineHtmlSyntaxes,
   }) {
-    if (tag != 'table') {
+    if (tag != "table") {
       throw Exception('Cannot parse a table from an element with tag "$tag"');
     }
 
     if (children == null || children!.isEmpty) {
-      throw Exception('A table must have at least one child element');
+      throw Exception("A table must have at least one child element");
     }
 
     final cells = <List<TextNode>>[];
 
     final headerElement = children![0];
-    if (headerElement is! md.Element || headerElement.tag != 'thead') {
-      throw Exception('Table header must be a <thead> element');
+    if (headerElement is! md.Element || headerElement.tag != "thead") {
+      throw Exception("Table header must be a <thead> element");
     }
     if (headerElement.children == null || headerElement.children!.isEmpty) {
-      throw Exception('Table header must have a row');
+      throw Exception("Table header must have a row");
     }
 
     final headerRow = headerElement.children![0];
-    if (headerRow is! md.Element || headerRow.tag != 'tr') {
-      throw Exception('Table header row must be a <tr> element');
+    if (headerRow is! md.Element || headerRow.tag != "tr") {
+      throw Exception("Table header row must be a <tr> element");
     }
 
     final headerNodes = <TextNode>[];
     for (final headerCell in headerRow.children!) {
-      if (headerCell is! md.Element || headerCell.tag != 'th') {
-        throw Exception('Table header cells must be <th> elements');
+      if (headerCell is! md.Element || headerCell.tag != "th") {
+        throw Exception("Table header cells must be <th> elements");
       }
       headerNodes.add(
         TextNode(
@@ -53,7 +53,7 @@ extension ElementTableExtension on md.Element {
           ),
           metadata: const {
             NodeMetadata.blockType: tableHeaderAttribution,
-            TextNodeMetadata.textAlign: 'center',
+            TextNodeMetadata.textAlign: "center",
           },
         ),
       );
@@ -63,33 +63,33 @@ extension ElementTableExtension on md.Element {
     if (children!.length >= 2) {
       // The table contains the table body element.
       final bodyElement = children![1];
-      if (bodyElement is! md.Element || bodyElement.tag != 'tbody') {
-        throw Exception('Table body must be a <tbody> element');
+      if (bodyElement is! md.Element || bodyElement.tag != "tbody") {
+        throw Exception("Table body must be a <tbody> element");
       }
 
       for (final rowElement in bodyElement.children!) {
-        if (rowElement is! md.Element || rowElement.tag != 'tr') {
-          throw Exception('Table body rows must be <tr> elements');
+        if (rowElement is! md.Element || rowElement.tag != "tr") {
+          throw Exception("Table body rows must be <tr> elements");
         }
 
         final row = <TextNode>[];
         for (int i = 0; i < rowElement.children!.length; i++) {
           final cellElement = rowElement.children![i];
-          if (cellElement is! md.Element || cellElement.tag != 'td') {
-            throw Exception('Table body cells must be <td> elements');
+          if (cellElement is! md.Element || cellElement.tag != "td") {
+            throw Exception("Table body cells must be <td> elements");
           }
-          final textAlign = switch ((headerRow.children![i] as md.Element).attributes['align']) {
-            'left' => 'left',
-            'center' => 'center',
-            'right' => 'right',
-            _ => 'left',
+          final textAlign = switch ((headerRow.children![i] as md.Element).attributes["align"]) {
+            "left" => "left",
+            "center" => "center",
+            "right" => "right",
+            _ => "left",
           };
 
           row.add(TextNode(
             id: Editor.createNodeId(),
             text: parseInlineMarkdown(cellElement.textContent),
             metadata: {
-              if (textAlign != 'left') TextNodeMetadata.textAlign: textAlign,
+              if (textAlign != "left") TextNodeMetadata.textAlign: textAlign,
             },
           ));
         }

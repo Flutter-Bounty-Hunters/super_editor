@@ -1,8 +1,8 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/image_syntax.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/image_syntax.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart";
 
 /// Parses inline markdown content.
 ///
@@ -116,7 +116,7 @@ const defaultInlineHtmlSyntaxes = [
 typedef InlineHtmlSyntax = AttributedText? Function(md.Element element, AttributedText text);
 
 AttributedText? boldHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'strong') {
+  if (element.tag != "strong") {
     return null;
   }
 
@@ -128,7 +128,7 @@ AttributedText? boldHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? italicHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'em') {
+  if (element.tag != "em") {
     return null;
   }
 
@@ -140,7 +140,7 @@ AttributedText? italicHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? underlineHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'u') {
+  if (element.tag != "u") {
     return null;
   }
 
@@ -152,7 +152,7 @@ AttributedText? underlineHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? strikethroughHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'del') {
+  if (element.tag != "del") {
     return null;
   }
 
@@ -164,19 +164,19 @@ AttributedText? strikethroughHtmlSyntax(md.Element element, AttributedText text)
 }
 
 AttributedText? anchorHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'a') {
+  if (element.tag != "a") {
     return null;
   }
 
   return text
     ..addAttribution(
-      LinkAttribution.fromUri(Uri.parse(element.attributes['href']!)),
+      LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
       SpanRange(0, text.length - 1),
     );
 }
 
 AttributedText? codeInlineHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'code') {
+  if (element.tag != "code") {
     return null;
   }
 

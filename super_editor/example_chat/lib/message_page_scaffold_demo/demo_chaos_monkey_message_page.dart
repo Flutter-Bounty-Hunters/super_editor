@@ -1,9 +1,9 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor.

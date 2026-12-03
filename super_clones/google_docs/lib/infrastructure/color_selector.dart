@@ -1,8 +1,8 @@
-import 'package:example_docs/infrastructure/selectable_grid.dart';
-import 'package:example_docs/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/infrastructure/selectable_grid.dart";
+import "package:example_docs/theme.dart";
+import "package:flutter/material.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected color, and upon tap, displays a
 /// color picker with the available colors, from which the user can select a different color.
@@ -158,7 +158,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         label: const SizedBox(
           width: double.infinity,
           child: Text(
-            'None',
+            "None",
             textAlign: TextAlign.left,
           ),
         ),
@@ -235,7 +235,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         child: const SizedBox(
           width: double.infinity,
           child: Text(
-            'Custom Colors',
+            "Custom Colors",
             textAlign: TextAlign.left,
           ),
         ),

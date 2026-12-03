@@ -1,9 +1,9 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:collection/collection.dart';
-import 'package:flutter/widgets.dart';
+import "package:collection/collection.dart";
+import "package:flutter/widgets.dart";
 
-import 'text_layout.dart';
+import "text_layout.dart";
 
 /// A [SuperText] layer that displays an underline beneath the text within a given
 /// selection.

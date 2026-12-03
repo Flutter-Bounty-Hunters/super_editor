@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
   group("SuperEditor > iOS > overlay controls >", () {
@@ -34,7 +34,7 @@ void main() {
         await tester.pump();
       }
 
-      await screenMatchesGolden(tester, 'supereditor_ios_magnifier_screen_edges');
+      await screenMatchesGolden(tester, "supereditor_ios_magnifier_screen_edges");
 
       // Resolve the gesture so that we don't have pending gesture timers.
       await gesture.up();
@@ -46,7 +46,7 @@ void main() {
 TextStyle _textStyleBuilder(Set<Attribution> attributions) {
   return const TextStyle(
     color: Colors.black,
-    fontFamily: 'Roboto',
+    fontFamily: "Roboto",
     fontSize: 16,
     height: 1.4,
   );

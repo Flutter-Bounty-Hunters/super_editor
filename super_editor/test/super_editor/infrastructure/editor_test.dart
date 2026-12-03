@@ -1,16 +1,16 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../super_editor/test_documents.dart';
+import "../../super_editor/test_documents.dart";
 
 void main() {
-  group('DocumentEditor', () {
-    group('editing', () {
+  group("DocumentEditor", () {
+    group("editing", () {
       // TODO: test that Document gets notified of changes before Composer, because selection
       //       is based on document structure, not the other way around
 
-      test('throws exception when there is no command for a given request', () {
+      test("throws exception when there is no command for a given request", () {
         final editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty(),
@@ -23,7 +23,7 @@ void main() {
         }, throwsException);
       });
 
-      test('executes a single command', () {
+      test("executes a single command", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -46,7 +46,7 @@ void main() {
         expect(changeLog!.last, isA<SelectionChangeEvent>());
       });
 
-      test('executes a series of commands', () {
+      test("executes a series of commands", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -74,7 +74,7 @@ void main() {
         expect((editorPieces.document.getNodeAt(0) as ParagraphNode).text.toPlainText(), "Hello");
       });
 
-      test('executes multiple expanding commands', () {
+      test("executes multiple expanding commands", () {
         // This test ensures that if one command expands into multiple commands,
         // and those commands expand to additional commands, the overall command
         // order is what we expect.
@@ -124,7 +124,7 @@ void main() {
         final paragraph = document.getNodeAt(0) as ParagraphNode;
         expect(
           paragraph.text.toPlainText(),
-          '''(0.0)
+          """(0.0)
   (1.0)
     (2.0)
     (2.1)
@@ -136,14 +136,14 @@ void main() {
   (1.2)
     (2.0)
     (2.1)
-    (2.2)''',
+    (2.2)""",
         );
 
         expect(changeList, isNotNull);
         expect(changeList!.length, 13 * 2); // 13 commands * 2 events per command
       });
 
-      test('editables (and their listeners) can request changes after transaction ends', () {
+      test("editables (and their listeners) can request changes after transaction ends", () {
         final editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty("1"),
@@ -179,7 +179,7 @@ void main() {
         expect((editor.document.first as TextNode).text.toPlainText(), "He");
       });
 
-      test('runs reactions after a command', () {
+      test("runs reactions after a command", () {
         int reactionCount = 0;
 
         final document = MutableDocument.empty("1");
@@ -222,7 +222,7 @@ void main() {
         expect(reactionCount, 1);
       });
 
-      test('interrupts back-to-back commands to run a reaction', () {
+      test("interrupts back-to-back commands to run a reaction", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -310,7 +310,7 @@ void main() {
         expect((document.first as TextNode).text.toPlainText(), "Hello");
       });
 
-      test('reactions receive a change list with events from earlier reactions', () {
+      test("reactions receive a change list with events from earlier reactions", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -394,7 +394,7 @@ void main() {
         // If execution makes it here then the test is successful.
       });
 
-      test('reactions do not run in response to reactions', () {
+      test("reactions do not run in response to reactions", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -460,7 +460,7 @@ void main() {
         expect(reactionRunCount, 1);
       });
 
-      test('listener can request changes after transaction ends', () {
+      test("listener can request changes after transaction ends", () {
         late final Editor editor;
         final editorChangeListener = FunctionalEditListener((changes) {
           editor.execute([
@@ -507,7 +507,7 @@ void main() {
         expect((editor.document.first as TextNode).text.toPlainText(), "He");
       });
 
-      test('inserts character at caret', () {
+      test("inserts character at caret", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -524,7 +524,7 @@ void main() {
                 nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
-              textToInsert: 'H',
+              textToInsert: "H",
               attributions: const {},
             ),
           ])
@@ -555,7 +555,7 @@ void main() {
         );
       });
 
-      test('inserts new paragraph node at caret', () {
+      test("inserts new paragraph node at caret", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -598,7 +598,7 @@ void main() {
         expect(changeEventCount, 6);
       });
 
-      test('moves a document node to a higher index', () {
+      test("moves a document node to a higher index", () {
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),
           initialSelection: const DocumentSelection.collapsed(
@@ -644,7 +644,7 @@ void main() {
         );
       });
 
-      test('moves a document node to a lower index', () {
+      test("moves a document node to a lower index", () {
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),
           initialSelection: const DocumentSelection.collapsed(
@@ -689,7 +689,7 @@ void main() {
         );
       });
 
-      test('reports the node that was removed', () {
+      test("reports the node that was removed", () {
         DocumentNode? removedNode;
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),

@@ -1,16 +1,16 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/material_scrollbar.dart';
-import 'package:super_editor/src/infrastructure/scrolling_diagnostics/_scrolling_minimap.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/scheduler.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/documents/document_scroller.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/material_scrollbar.dart";
+import "package:super_editor/src/infrastructure/scrolling_diagnostics/_scrolling_minimap.dart";
 
-import 'package:super_editor/src/infrastructure/document_gestures.dart';
+import "package:super_editor/src/infrastructure/document_gestures.dart";
 
 /// Scroller for a document.
 ///
@@ -483,12 +483,12 @@ class AutoScrollController with ChangeNotifier {
 
     final beyondBottomExtent = max(selectionExtentRectInViewport.bottom - viewportBox.size.height, 0);
 
-    editorScrollingLog.finest('Ensuring extent is visible.');
-    editorScrollingLog.finest(' - viewport size: ${viewportBox.size}');
-    editorScrollingLog.finest(' - scroll controller offset: ${scrollPosition.pixels}');
-    editorScrollingLog.finest(' - selection extent rect in viewport: $selectionExtentRectInViewport');
-    editorScrollingLog.finest(' - beyond top: $beyondTopExtent');
-    editorScrollingLog.finest(' - beyond bottom: $beyondBottomExtent');
+    editorScrollingLog.finest("Ensuring extent is visible.");
+    editorScrollingLog.finest(" - viewport size: ${viewportBox.size}");
+    editorScrollingLog.finest(" - scroll controller offset: ${scrollPosition.pixels}");
+    editorScrollingLog.finest(" - selection extent rect in viewport: $selectionExtentRectInViewport");
+    editorScrollingLog.finest(" - beyond top: $beyondTopExtent");
+    editorScrollingLog.finest(" - beyond bottom: $beyondBottomExtent");
 
     late double newScrollPosition;
     if (beyondTopExtent > 0) {
@@ -499,7 +499,7 @@ class AutoScrollController with ChangeNotifier {
       return;
     }
 
-    editorScrollingLog.finest('Animating scroll offset to: $newScrollPosition');
+    editorScrollingLog.finest("Animating scroll offset to: $newScrollPosition");
     scrollPosition.animateTo(
       newScrollPosition,
       duration: const Duration(milliseconds: 100),

@@ -1,7 +1,7 @@
-import 'package:bear/infrastructure/editor/components.dart';
-import 'package:bear/infrastructure/editor/stylesheet.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:bear/infrastructure/editor/components.dart";
+import "package:bear/infrastructure/editor/stylesheet.dart";
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 class TextEditor extends StatefulWidget {
   const TextEditor({super.key});
@@ -221,7 +221,7 @@ class _TextEditorState extends State<TextEditor> {
   }
 }
 
-const _testDocumentContent = '''# Editor Decorations
+const _testDocumentContent = """# Editor Decorations
 ## Padding
 * There's about 150px of padding on top.
 * ~600px padding on the bottom
@@ -233,4 +233,4 @@ const _testDocumentContent = '''# Editor Decorations
 * Bottom border has nuanced appearance rules
   * If the top bar is currently visible, but the bottom border isn't
     * Any scrolling will cause the bottom bar to fade in
-''';
+""";

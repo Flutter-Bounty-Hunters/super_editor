@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:website/breakpoints.dart';
-import 'package:website/homepage/call_to_action.dart';
-import 'package:website/homepage/editor_video_showcase.dart';
-import 'package:website/homepage/featured_editor.dart';
-import 'package:website/homepage/features.dart';
-import 'package:website/homepage/footer.dart';
-import 'package:website/homepage/header.dart';
-import 'package:website/homepage/inside_the_toolbox.dart';
+import "package:flutter/material.dart";
+import "package:website/breakpoints.dart";
+import "package:website/homepage/call_to_action.dart";
+import "package:website/homepage/editor_video_showcase.dart";
+import "package:website/homepage/featured_editor.dart";
+import "package:website/homepage/features.dart";
+import "package:website/homepage/footer.dart";
+import "package:website/homepage/header.dart";
+import "package:website/homepage/inside_the_toolbox.dart";
 
 class HomePage extends StatelessWidget {
   const HomePage();
@@ -42,7 +42,7 @@ class HomePage extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/images/background.png',
+                "assets/images/background.png",
                 fit: BoxFit.cover,
               ),
             ),
@@ -64,7 +64,7 @@ class HomePage extends StatelessWidget {
                     children: [
                       const Features(),
                       EditorVideoShowcase(
-                        url: 'https://www.youtube.com/embed/nZ9pWg_QOwM',
+                        url: "https://www.youtube.com/embed/nZ9pWg_QOwM",
                         isCompact: isSingleColumnLayout,
                       ),
                       const InsideTheToolbox(),

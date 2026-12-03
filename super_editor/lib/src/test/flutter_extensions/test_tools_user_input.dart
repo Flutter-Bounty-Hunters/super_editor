@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/super_editor.dart";
 
 final inputSourceVariant = ValueVariant({
   TextInputSource.keyboard,
@@ -30,7 +30,7 @@ class InputAndGestureTuple {
 
   @override
   String toString() {
-    return '${inputSource.name} Input Source & ${gestureMode.name} Gesture Mode';
+    return "${inputSource.name} Input Source & ${gestureMode.name} Gesture Mode";
   }
 }
 

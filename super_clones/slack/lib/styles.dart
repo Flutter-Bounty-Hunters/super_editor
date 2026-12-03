@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 const backgroundColor = Color(0xFF191E22);
 const dividerColor = Color(0xFF292D32);

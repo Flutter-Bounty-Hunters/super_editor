@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
-  group('SuperEditor', () {
-    group('autofocus', () {
-      testWidgets('does not claim focus when autofocus is false', (tester) async {
+  group("SuperEditor", () {
+    group("autofocus", () {
+      testWidgets("does not claim focus when autofocus is false", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -21,7 +21,7 @@ void main() {
         expect(SuperEditorInspector.hasFocus(), false);
       }, variant: inputAndGestureVariants);
 
-      testWidgets('claims focus when autofocus is true', (tester) async {
+      testWidgets("claims focus when autofocus is true", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -34,7 +34,7 @@ void main() {
         expect(SuperEditorInspector.hasFocus(), true);
       }, variant: inputAndGestureVariants);
 
-      testWidgets('claims focus by gesture when autofocus is false', (tester) async {
+      testWidgets("claims focus by gesture when autofocus is false", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -56,12 +56,12 @@ void main() {
         await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: focusNode);
 
         // Place caret in the middle of a word.
-        await tester.placeCaretInParagraph('1', 8);
+        await tester.placeCaretInParagraph("1", 8);
         expect(
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 8),
             ),
           ),
@@ -83,7 +83,7 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 8),
             ),
           ),
@@ -95,18 +95,18 @@ void main() {
         final testContext = await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: editorFocusNode);
 
         // Tap on editor to give it focus.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Select some text.
         testContext.editor.execute([
           const ChangeSelectionRequest(
             DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -118,11 +118,11 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 8),
             ),
           ),
@@ -144,11 +144,11 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 8),
             ),
           ),
@@ -163,12 +163,12 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: focusNode);
 
           // Place caret in the middle of a word.
-          await tester.placeCaretInParagraph('1', 8);
+          await tester.placeCaretInParagraph("1", 8);
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -184,8 +184,8 @@ void main() {
           // Replace the paragraph with a horizontal rule.
           testContext.editor.execute([
             ReplaceNodeRequest(
-              existingNodeId: '1',
-              newNode: HorizontalRuleNode(id: '1'),
+              existingNodeId: "1",
+              newNode: HorizontalRuleNode(id: "1"),
             ),
           ]);
 
@@ -202,12 +202,12 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: focusNode);
 
           // Place caret in the middle of a word.
-          await tester.placeCaretInParagraph('1', 8);
+          await tester.placeCaretInParagraph("1", 8);
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -246,18 +246,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: editorFocusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -269,11 +269,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -310,18 +310,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithSingleParagraph(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -333,11 +333,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -353,8 +353,8 @@ void main() {
           // Replace the paragraph with a horizontal rule.
           testContext.editor.execute([
             ReplaceNodeRequest(
-              existingNodeId: '1',
-              newNode: HorizontalRuleNode(id: '1'),
+              existingNodeId: "1",
+              newNode: HorizontalRuleNode(id: "1"),
             ),
           ]);
 
@@ -373,18 +373,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithTwoParagraphs(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -396,11 +396,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -416,12 +416,12 @@ void main() {
           // Replace the paragraphs with horizontal rules.
           testContext.editor.execute([
             ReplaceNodeRequest(
-              existingNodeId: '1',
-              newNode: HorizontalRuleNode(id: '1'),
+              existingNodeId: "1",
+              newNode: HorizontalRuleNode(id: "1"),
             ),
             ReplaceNodeRequest(
-              existingNodeId: '2',
-              newNode: HorizontalRuleNode(id: '2'),
+              existingNodeId: "2",
+              newNode: HorizontalRuleNode(id: "2"),
             ),
           ]);
 
@@ -438,18 +438,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithTwoParagraphs(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -461,11 +461,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -481,8 +481,8 @@ void main() {
           // Replace the base paragraph with a horizontal rule.
           testContext.editor.execute([
             ReplaceNodeRequest(
-              existingNodeId: '1',
-              newNode: HorizontalRuleNode(id: '1'),
+              existingNodeId: "1",
+              newNode: HorizontalRuleNode(id: "1"),
             ),
           ]);
 
@@ -499,18 +499,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithTwoParagraphs(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -522,11 +522,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -542,8 +542,8 @@ void main() {
           // Replace the extent paragraph with a horizontal rule.
           testContext.editor.execute([
             ReplaceNodeRequest(
-              existingNodeId: '2',
-              newNode: HorizontalRuleNode(id: '2'),
+              existingNodeId: "2",
+              newNode: HorizontalRuleNode(id: "2"),
             ),
           ]);
 
@@ -560,18 +560,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithTwoParagraphs(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 1),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -583,11 +583,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 1),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),
@@ -624,18 +624,18 @@ void main() {
           final testContext = await _pumpFocusChangeLayoutWithTwoParagraphs(tester, editorFocusNode: focusNode);
 
           // Tap on editor to give it focus.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Select some text.
           testContext.editor.execute([
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: TextNodePosition(offset: 8),
                 ),
               ),
@@ -647,11 +647,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 8),
               ),
             ),

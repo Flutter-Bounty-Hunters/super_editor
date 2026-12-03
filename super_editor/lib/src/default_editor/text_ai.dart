@@ -1,4 +1,4 @@
-import 'package:attributed_text/attributed_text.dart';
+import "package:attributed_text/attributed_text.dart";
 
 /// An [Attribution] that logs the timestamp when a piece of content was created,
 /// such as typing text, or inserting an image.
@@ -10,7 +10,7 @@ class CreatedAtAttribution implements Attribution {
   final DateTime start;
 
   @override
-  String get id => 'created-at';
+  String get id => "created-at";
 
   @override
   bool canMergeWith(Attribution other) {

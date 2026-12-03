@@ -1,15 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperTextField gestures', () {
-    group('tapping in empty space places the caret at the end of the text', () {
+  group("SuperTextField gestures", () {
+    group("tapping in empty space places the caret at the end of the text", () {
       testWidgetsOnMobile("when the field does not have focus", (tester) async {
         await _pumpTestApp(tester);
 
@@ -44,8 +44,8 @@ void main() {
       });
     });
 
-    group('tapping on padding places caret', () {
-      testWidgetsOnAllPlatforms('on the left side', (tester) async {
+    group("tapping on padding places caret", () {
+      testWidgetsOnAllPlatforms("on the left side", (tester) async {
         await _pumpTestApp(
           tester,
           padding: const EdgeInsets.only(left: 20),
@@ -63,7 +63,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the top', (tester) async {
+      testWidgetsOnAllPlatforms("on the top", (tester) async {
         /// Pump a center-aligned text field so we can tap at the middle of the text.
         await _pumpTestApp(
           tester,
@@ -84,7 +84,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the bottom', (tester) async {
+      testWidgetsOnAllPlatforms("on the bottom", (tester) async {
         /// Pump a center-aligned text field so we can tap at the middle of the text.
         await _pumpTestApp(
           tester,
@@ -105,7 +105,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the right side', (tester) async {
+      testWidgetsOnAllPlatforms("on the right side", (tester) async {
         await _pumpTestApp(
           tester,
           padding: const EdgeInsets.only(right: 20),
@@ -124,7 +124,7 @@ void main() {
       });
     });
 
-    group('tapping in an area containing text places the caret at tap position', () {
+    group("tapping in an area containing text places the caret at tap position", () {
       testWidgetsOnMobile("when the field does not have focus", (tester) async {
         await _pumpTestApp(tester);
 
@@ -215,14 +215,14 @@ void main() {
 
       testWidgetsOnDesktop("scrolls the content when dragging with trackpad down", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a trackpad
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -283,14 +283,14 @@ a trackpad
 
       testWidgetsOnDesktop("scrolls the content when dragging with trackpad up", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with
 a trackpad
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -352,14 +352,14 @@ a trackpad
 
       testWidgetsOnDesktop("scrolls the content when dragging the scrollbar down", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a scrollbar
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -424,14 +424,14 @@ a scrollbar
 
       testWidgetsOnDesktop("scrolls the content when dragging the scrollbar up", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a scrollbar
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -577,7 +577,7 @@ a scrollbar
       testWidgetsOnMobile("MediaQuery gesture settings are respected", (tester) async {
         bool horizontalDragStartCalled = false;
         final controller = AttributedTextEditingController(
-          text: AttributedText('a b c'),
+          text: AttributedText("a b c"),
         );
 
         await tester.pumpWidget(
@@ -863,7 +863,7 @@ Future<void> _pumpTestApp(
                     textAlign: textAlign ?? TextAlign.left,
                     textController: controller ??
                         AttributedTextEditingController(
-                          text: AttributedText('abc'),
+                          text: AttributedText("abc"),
                         ),
                   ),
                 ),

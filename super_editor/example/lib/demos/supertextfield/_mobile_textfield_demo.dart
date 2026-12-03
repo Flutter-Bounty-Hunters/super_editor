@@ -1,7 +1,7 @@
-import 'package:example/demos/supertextfield/_mobile_style_bar.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/supertextfield/_mobile_style_bar.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Demo of mobile text field.
 class MobileSuperTextFieldDemo extends StatefulWidget {
@@ -138,19 +138,19 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
                 items: const [
                   BottomNavigationBarItem(
                     icon: Icon(Icons.short_text),
-                    label: 'Single Line',
+                    label: "Single Line",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.wrap_text_rounded),
-                    label: 'Short',
+                    label: "Short",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.wrap_text_rounded),
-                    label: 'Tall',
+                    label: "Tall",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.short_text),
-                    label: 'Empty',
+                    label: "Empty",
                   ),
                 ],
                 onTap: (int newIndex) {

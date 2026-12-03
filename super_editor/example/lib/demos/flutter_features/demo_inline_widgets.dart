@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
 
 class TextInlineWidgetDemo extends StatefulWidget {
   @override
@@ -190,7 +190,7 @@ class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
-                  fontFamily: 'UbuntuMono',
+                  fontFamily: "UbuntuMono",
                 ),
               ),
             ),

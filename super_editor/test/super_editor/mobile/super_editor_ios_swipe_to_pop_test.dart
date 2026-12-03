@@ -1,13 +1,13 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor', () {
-    testWidgetsOnIos('keeps current selection and does not show mobile controls when swipping to pop', (tester) async {
+  group("SuperEditor", () {
+    testWidgetsOnIos("keeps current selection and does not show mobile controls when swipping to pop", (tester) async {
       // Run the test with a fixed size so we know how much we need to swipe
       // to pop the page.
       tester.view

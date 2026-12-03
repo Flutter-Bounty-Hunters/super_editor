@@ -1,43 +1,43 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_android.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/blinking_caret.dart';
-import 'package:super_editor/src/infrastructure/document_gestures.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/overlay_with_groups.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/android_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/long_press_selection.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-import 'package:super_editor/src/infrastructure/signal_notifier.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
-import 'package:super_editor/src/infrastructure/toolbar_position_delegate.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_editor/src/super_textfield/metrics.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_android.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/blinking_caret.dart";
+import "package:super_editor/src/infrastructure/document_gestures.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/overlay_with_groups.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/android/android_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/android/long_press_selection.dart";
+import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
+import "package:super_editor/src/infrastructure/signal_notifier.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/default_editor/text_tools.dart';
+import "package:super_editor/src/default_editor/text_tools.dart";
 
 /// Read-only document gesture interactor that's designed for Android touch input, e.g.,
 /// drag to scroll, and handles to control selection.
@@ -1231,7 +1231,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   }
 
   void _onCollapsedPanStart(DragStartDetails details) {
-    editorGesturesLog.fine('_onCollapsedPanStart');
+    editorGesturesLog.fine("_onCollapsedPanStart");
 
     setState(() {
       _isDraggingExpandedHandle = false;
@@ -1265,7 +1265,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    editorGesturesLog.fine('_onPanUpdate');
+    editorGesturesLog.fine("_onPanUpdate");
 
     widget.onHandleDragUpdate?.call(details.globalPosition);
 
@@ -1275,17 +1275,17 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   }
 
   void _onPanEnd(DragEndDetails details) {
-    editorGesturesLog.fine('_onPanEnd');
+    editorGesturesLog.fine("_onPanEnd");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    editorGesturesLog.fine('_onPanCancel');
+    editorGesturesLog.fine("_onPanCancel");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    editorGesturesLog.fine('_onHandleDragEnd()');
+    editorGesturesLog.fine("_onHandleDragEnd()");
 
     // TODO: ensure that extent is visible
 
@@ -1383,7 +1383,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   List<Widget> _buildHandles() {
     if (!widget.editingController.shouldDisplayCollapsedHandle &&
         !widget.editingController.shouldDisplayExpandedHandles) {
-      editorGesturesLog.finer('Not building overlay handles because there is no selection');
+      editorGesturesLog.finer("Not building overlay handles because there is no selection");
       // There is no selection. Draw nothing.
       return [];
     }

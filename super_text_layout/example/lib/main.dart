@@ -1,11 +1,11 @@
-import 'package:example/typing_robot.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_text_layout/super_text_layout.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "package:example/typing_robot.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
-import 'rainbow_builder.dart';
-import 'rainbow_character_supertext.dart';
-import 'user_label_layer.dart';
+import "rainbow_builder.dart";
+import "rainbow_character_supertext.dart";
+import "user_label_layer.dart";
 
 void main() {
   initLoggers(
@@ -25,7 +25,7 @@ class SuperTextExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Super Text Example',
+      title: "Super Text Example",
       home: SuperTextExampleScreen(),
       debugShowCheckedModeBanner: false,
     );
@@ -464,7 +464,7 @@ const _textMessage =
 
 const _textStyle = TextStyle(
   color: Color(0xFF444444),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
   height: 1.4,
 );

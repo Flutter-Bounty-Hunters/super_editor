@@ -1,6 +1,6 @@
-import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_text_field.dart';
+import "package:example/demos/supertextfield/demo_text_styles.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_text_field.dart";
 
 /// Demo of [SuperDesktopTextField] inside [SingleChildScrollView] with scrollable content.
 class TextFieldInsideSingleChildScrollViewDemo extends StatefulWidget {

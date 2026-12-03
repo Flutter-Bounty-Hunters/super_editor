@@ -1,17 +1,17 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/tables/table_block.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/scrolling/desktop_mouse_wheel_and_trackpad_scrolling.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/tables/table_block.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/scrolling/desktop_mouse_wheel_and_trackpad_scrolling.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Builds [MarkdownTableViewModel]s and [MarkdownTableComponent]s for every [TableBlockNode]
 /// in a document.
@@ -64,10 +64,10 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
 
   TextAlign? _maybeParseTextAlign(String? textAlign) {
     return switch (textAlign) {
-      'left' => TextAlign.left,
-      'center' => TextAlign.center,
-      'right' => TextAlign.right,
-      'justify' => TextAlign.justify,
+      "left" => TextAlign.left,
+      "center" => TextAlign.center,
+      "right" => TextAlign.right,
+      "justify" => TextAlign.justify,
       _ => null,
     };
   }
@@ -563,18 +563,18 @@ final markdownTableStyles = StyleRule(
 /// The keys to the style metadata used to style a table.
 class TableStyles {
   /// Applies a [TextStyle] to the cells of the header row.
-  static const String headerTextStyle = 'tableHeaderTextStyle';
+  static const String headerTextStyle = "tableHeaderTextStyle";
 
   /// Applies a [TableBorder] to the table.
-  static const String border = 'tableBorder';
+  static const String border = "tableBorder";
 
   /// Applies a [TableCellDecorator] to each cell in the table.
   ///
   /// A [TableCellDecorator] is applied after the [TableStyles.rowDecorator],
   /// which means that the cell decorator can paint the cell with a different
   /// background color than its parent row.
-  static const String cellDecorator = 'tableCellDecorator';
+  static const String cellDecorator = "tableCellDecorator";
 
   /// Applies padding to each cell in the table.
-  static const String cellPadding = 'tableCellPadding';
+  static const String cellPadding = "tableCellPadding";
 }

@@ -1,6 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// A globally shared holder of an IME connection, so that the IME connection
 /// can be seamlessly transferred between the same `SuperEditor` or `SuperTextField`

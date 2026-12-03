@@ -1,15 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_reader_test.dart";
 
-import '../test_runners.dart';
+import "../test_runners.dart";
 
 void main() {
-  group('SuperReader keyboard >', () {
+  group("SuperReader keyboard >", () {
     testWidgetsOnDesktop("copies text regardless of key order", (tester) async {
       final testContext = await tester //
           .createDocument()
@@ -70,7 +70,7 @@ void main() {
       expect(tester.getSimulatedClipboardContent(), "testing");
     });
 
-    group('moves selection >', () {
+    group("moves selection >", () {
       testAllInputsOnDesktop("left by one character and expands when SHIFT + LEFT_ARROW is pressed", (
         tester, {
         required TextInputSource inputSource,

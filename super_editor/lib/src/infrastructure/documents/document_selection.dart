@@ -1,10 +1,10 @@
-import 'dart:ui' show Offset;
+import "dart:ui" show Offset;
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
 
 /// Given a [DocumentSelection], which might span text and non-text content, extracts
 /// all text from that selection as an un-styled `String`.

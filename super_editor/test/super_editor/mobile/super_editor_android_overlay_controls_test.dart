@@ -1,15 +1,15 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_keyboard/test/keyboard_simulator.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_keyboard/test/keyboard_simulator.dart";
 
-import '../../test_runners.dart';
-import '../../test_tools.dart';
+import "../../test_runners.dart";
+import "../../test_tools.dart";
 
 void main() {
   group("SuperEditor > Android > overlay controls >", () {
@@ -308,14 +308,14 @@ void main() {
 
       // The decision about showing the toolbar depends on the keyboard visibility.
       // Simulate the keyboard being visible immediately after the IME is connected.
-      TestSuperKeyboard.install(id: '1', vsync: tester, keyboardAnimationTime: Duration.zero);
-      addTearDown(() => TestSuperKeyboard.uninstall('1'));
+      TestSuperKeyboard.install(id: "1", vsync: tester, keyboardAnimationTime: Duration.zero);
+      addTearDown(() => TestSuperKeyboard.uninstall("1"));
 
       // Ensure the toolbar is not visible.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);
 
       // Long press to show the toolbar.
-      final gesture = await tester.longPressDownInParagraph('1', 0);
+      final gesture = await tester.longPressDownInParagraph("1", 0);
 
       // Ensure the toolbar is visible.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isTrue);
@@ -328,7 +328,7 @@ void main() {
       expect(SuperEditorInspector.isMobileToolbarVisible(), isTrue);
 
       // Type a character to hide the toolbar.
-      await tester.typeImeText('a');
+      await tester.typeImeText("a");
 
       // Ensure the toolbar is not visible.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);
@@ -360,11 +360,11 @@ void main() {
       await _pumpSingleParagraphApp(tester);
 
       // Select the word "Lorem".
-      await tester.doubleTapInParagraph('1', 1);
+      await tester.doubleTapInParagraph("1", 1);
 
       // Press the upstream drag handle and drag it downstream until "Lorem|" to collapse the selection.
       final gesture = await tester.pressDownOnUpstreamMobileHandle();
-      await gesture.moveBy(SuperEditorInspector.findDeltaBetweenCharactersInTextNode('1', 0, 5));
+      await gesture.moveBy(SuperEditorInspector.findDeltaBetweenCharactersInTextNode("1", 0, 5));
       await tester.pump();
 
       // Ensure that the selection collapsed.
@@ -372,7 +372,7 @@ void main() {
         SuperEditorInspector.findDocumentSelection(),
         selectionEquivalentTo(
           const DocumentSelection.collapsed(
-            position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+            position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
           ),
         ),
       );
@@ -380,7 +380,7 @@ void main() {
       // Find the rectangle for the selected character.
       final documentLayout = SuperEditorInspector.findDocumentLayout();
       final selectedPositionRect = documentLayout.getRectForPosition(
-        const DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+        const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
       )!;
 
       // Ensure that the drag handles are visible and in the correct location.
@@ -499,7 +499,7 @@ void main() {
       ).pump();
 
       // Place the caret at the beginning of the document to show the collapsed handle.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Ensure the custom handle is used.
       expect(find.byKey(collapsedFinderKey), findsOneWidget);
@@ -549,15 +549,15 @@ void main() {
       ).pump();
 
       // Double tap to select the first word and show the expanded handles.
-      await tester.doubleTapInParagraph('1', 0);
+      await tester.doubleTapInParagraph("1", 0);
 
       // Ensure the custom handles are used.
       expect(find.byKey(upstreamFinderKey), findsOneWidget);
       expect(find.byKey(downstreamFinderKey), findsOneWidget);
     });
 
-    group('shows magnifier above the caret when dragging the collapsed handle', () {
-      testWidgetsOnAndroid('with an ancestor scrollable', (tester) async {
+    group("shows magnifier above the caret when dragging the collapsed handle", () {
+      testWidgetsOnAndroid("with an ancestor scrollable", (tester) async {
         final scrollController = ScrollController();
 
         // Pump the editor inside a CustomScrollView with a number of widgets
@@ -577,7 +577,7 @@ void main() {
                       slivers: [
                         SliverList(
                           delegate: SliverChildBuilderDelegate(
-                            (BuildContext context, int index) => Text('$index'),
+                            (BuildContext context, int index) => Text("$index"),
                             childCount: 50,
                           ),
                         ),
@@ -626,7 +626,7 @@ void main() {
         await tester.pump(kTapMinTime);
       });
 
-      testWidgetsOnAndroid('without an ancestor scrollable', (tester) async {
+      testWidgetsOnAndroid("without an ancestor scrollable", (tester) async {
         final scrollController = ScrollController();
 
         await tester //
@@ -673,7 +673,7 @@ void main() {
         await tester.pump(kTapMinTime);
       });
 
-      testWidgetsOnAndroid('without an ancestor scrollable having widgets above the editor', (tester) async {
+      testWidgetsOnAndroid("without an ancestor scrollable having widgets above the editor", (tester) async {
         final scrollController = ScrollController();
 
         // Pump a tree with another widget above the editor,

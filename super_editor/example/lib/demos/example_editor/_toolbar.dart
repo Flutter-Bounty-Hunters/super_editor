@@ -1,12 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:example/demos/infrastructure/super_editor_item_selector.dart';
-import 'package:example/l10n/app_localizations.dart';
-import 'package:example/logging.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/infrastructure/super_editor_item_selector.dart";
+import "package:example/l10n/app_localizations.dart";
+import "package:example/logging.dart";
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Small toolbar that is intended to display near some selected
 /// text and offer a few text formatting controls.
@@ -124,7 +124,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   _TextType _getCurrentTextType() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final type = selectedNode.getMetadataValue('blockType');
+      final type = selectedNode.getMetadataValue("blockType");
 
       if (type == header1Attribution) {
         return _TextType.header1;
@@ -140,7 +140,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     } else if (selectedNode is ListItemNode) {
       return selectedNode.type == ListItemType.ordered ? _TextType.orderedListItem : _TextType.unorderedListItem;
     } else {
-      throw Exception('Alignment does not apply to node of type: $selectedNode');
+      throw Exception("Alignment does not apply to node of type: $selectedNode");
     }
   }
 
@@ -150,21 +150,21 @@ class _EditorToolbarState extends State<EditorToolbar> {
   TextAlign _getCurrentTextAlignment() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final align = selectedNode.getMetadataValue('textAlign');
+      final align = selectedNode.getMetadataValue("textAlign");
       switch (align) {
-        case 'left':
+        case "left":
           return TextAlign.left;
-        case 'center':
+        case "center":
           return TextAlign.center;
-        case 'right':
+        case "right":
           return TextAlign.right;
-        case 'justify':
+        case "justify":
           return TextAlign.justify;
         default:
           return TextAlign.left;
       }
     } else {
-      throw Exception('Invalid node type: $selectedNode');
+      throw Exception("Invalid node type: $selectedNode");
     }
   }
 
@@ -205,7 +205,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
         ConvertListItemToParagraphRequest(
           nodeId: widget.composer.selection!.extent.nodeId,
           paragraphMetadata: {
-            'blockType': _getBlockTypeAttribution(newType),
+            "blockType": _getBlockTypeAttribution(newType),
           },
         ),
       ]);
@@ -438,10 +438,10 @@ class _EditorToolbarState extends State<EditorToolbar> {
     int endOffset = range.end;
 
     final plainText = text.toPlainText();
-    while (startOffset < range.end && plainText[startOffset] == ' ') {
+    while (startOffset < range.end && plainText[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && plainText[endOffset] == ' ') {
+    while (endOffset > startOffset && plainText[endOffset] == " ") {
       endOffset -= 1;
     }
 

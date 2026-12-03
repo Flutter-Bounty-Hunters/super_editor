@@ -1,5 +1,5 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
 
 /// [NodePosition] that either sits at the upstream edge, or the downstream edge of
 /// the given content, like sitting before or after an image.

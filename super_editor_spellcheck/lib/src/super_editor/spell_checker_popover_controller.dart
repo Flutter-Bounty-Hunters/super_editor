@@ -1,5 +1,5 @@
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 /// Shows/hides a popover with spelling suggestions.
 ///

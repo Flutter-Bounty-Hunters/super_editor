@@ -1,6 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Example of various paragraph configurations in an editor.
 class ParagraphsDemo extends StatefulWidget {
@@ -42,33 +42,33 @@ MutableDocument _createInitialDocument() {
     nodes: [
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Various paragraph formations'),
+        text: AttributedText("Various paragraph formations"),
         metadata: const {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('This is a short\nparagraph of text\nthat is left aligned'),
+        text: AttributedText("This is a short\nparagraph of text\nthat is left aligned"),
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('This is a short\nparagraph of text\nthat is center aligned'),
+        text: AttributedText("This is a short\nparagraph of text\nthat is center aligned"),
         metadata: const {
-          'textAlign': 'center',
+          "textAlign": "center",
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('This is a short\nparagraph of text\nthat is right aligned'),
+        text: AttributedText("This is a short\nparagraph of text\nthat is right aligned"),
         metadata: const {
-          'textAlign': 'right',
+          "textAlign": "right",
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'orem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.',
+          "orem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.",
         ),
       ),
     ],

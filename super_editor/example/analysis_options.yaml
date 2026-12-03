@@ -1,3 +1,6 @@
+# Lint rules are shared across the whole repo, see the root analysis_options.yaml.
+include: ../../analysis_options.yaml
+
 analyzer:
   exclude:
     - build/**
@@ -6,8 +9,3 @@ analyzer:
     - web/**
     - windows/**
     - macos/**
-linter:
-  rules:
-    avoid_print: false
-    omit_local_variable_types: false
-    use_key_in_widget_constructors: false

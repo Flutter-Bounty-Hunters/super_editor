@@ -1,9 +1,9 @@
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 void main() {
   group("Delta document serializing >", () {
@@ -467,7 +467,7 @@ void main() {
                 "This is a banner (a custom block style).",
               ),
               metadata: const {
-                'blockType': _BannerAttribution('red'),
+                "blockType": _BannerAttribution("red"),
               },
             ),
           ],
@@ -596,13 +596,13 @@ class _BannerDeltaSerializer extends TextBlockDeltaSerializer {
 
   @override
   Map<String, dynamic> getBlockFormats(TextNode textBlock) {
-    final bannerAttribution = textBlock.metadata['blockType'];
+    final bannerAttribution = textBlock.metadata["blockType"];
     if (bannerAttribution is! _BannerAttribution) {
       return super.getBlockFormats(textBlock);
     }
 
     final formats = super.getBlockFormats(textBlock);
-    formats['banner-color'] = bannerAttribution.color;
+    formats["banner-color"] = bannerAttribution.color;
 
     return formats;
   }

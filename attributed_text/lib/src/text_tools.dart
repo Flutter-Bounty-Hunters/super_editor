@@ -1,4 +1,4 @@
-import 'package:characters/characters.dart';
+import "package:characters/characters.dart";
 
 /// Returns the code point index for the code point that ends the visual
 /// character that begins at [startingCodePointIndex].

@@ -42,7 +42,7 @@ class NamedAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[NamedAttribution]: $name';
+    return "[NamedAttribution]: $name";
   }
 
   @override

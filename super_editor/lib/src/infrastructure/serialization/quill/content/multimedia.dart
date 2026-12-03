@@ -1,9 +1,9 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
 
 /// [DocumentNode] that represents a video at a URL.
 @immutable
@@ -13,7 +13,7 @@ class VideoNode extends UrlMediaNode {
   VideoNode({
     required super.id,
     required super.url,
-    super.altText = '',
+    super.altText = "",
     super.blockAttribution = videoAttribution,
   });
 
@@ -31,7 +31,7 @@ class AudioNode extends UrlMediaNode {
   AudioNode({
     required super.id,
     required super.url,
-    super.altText = '',
+    super.altText = "",
     super.blockAttribution = audioAttribution,
   });
 
@@ -49,7 +49,7 @@ class FileNode extends UrlMediaNode {
   FileNode({
     required super.id,
     required super.url,
-    super.altText = '',
+    super.altText = "",
     super.blockAttribution = fileAttribution,
   });
 
@@ -65,7 +65,7 @@ class UrlMediaNode extends BlockNode {
   UrlMediaNode({
     required this.id,
     required this.url,
-    this.altText = '',
+    this.altText = "",
     required Attribution blockAttribution,
     super.metadata,
   }) {
@@ -84,7 +84,7 @@ class UrlMediaNode extends BlockNode {
   @override
   String? copyContent(dynamic selection) {
     if (selection is! UpstreamDownstreamNodeSelection) {
-      throw Exception('ImageNode can only copy content from a UpstreamDownstreamNodeSelection.');
+      throw Exception("ImageNode can only copy content from a UpstreamDownstreamNodeSelection.");
     }
 
     return !selection.isCollapsed ? url : null;

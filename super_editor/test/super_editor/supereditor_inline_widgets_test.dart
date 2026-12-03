@@ -1,22 +1,22 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperEditor > inline widgets >', () {
-    testWidgetsOnAllPlatforms('does not invalidate layout when selection changes', (tester) async {
+  group("SuperEditor > inline widgets >", () {
+    testWidgetsOnAllPlatforms("does not invalidate layout when selection changes", (tester) async {
       await tester
           .createDocument()
           .withCustomContent(
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
-                  text: AttributedText('Hello, world!', null, {
-                    7: const _NamedPlaceHolder('world'),
+                  id: "1",
+                  text: AttributedText("Hello, world!", null, {
+                    7: const _NamedPlaceHolder("world"),
                   }),
                 ),
               ],
@@ -30,7 +30,7 @@ void main() {
           .pump();
 
       // Place the caret at the beginning of the paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Keep track of whether of not the layout was invalidated.
       bool wasLayoutInvalidated = false;
@@ -45,7 +45,7 @@ void main() {
       };
 
       // Place the selection somewhere else.
-      await tester.placeCaretInParagraph('1', 2);
+      await tester.placeCaretInParagraph("1", 2);
 
       // Ensure the layout was not invalidated.
       expect(wasLayoutInvalidated, isFalse);
@@ -60,7 +60,7 @@ Widget? _boxPlaceHolderBuilder(BuildContext context, TextStyle textStyle, Object
   }
 
   return KeyedSubtree(
-    key: ValueKey('placeholder-${placeholder.name}'),
+    key: ValueKey("placeholder-${placeholder.name}"),
     child: LineHeight(
       style: textStyle,
       child: const SizedBox(

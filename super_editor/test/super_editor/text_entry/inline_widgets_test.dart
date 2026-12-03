@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Super Editor > inline widgets >", () {
@@ -139,7 +139,7 @@ void main() {
       editor.execute([
         InsertStyledTextAtCaretRequest(
           AttributedText(
-              '',
+              "",
               AttributedSpans(
                 attributions: [
                   const SpanMarker(
@@ -162,14 +162,14 @@ void main() {
       await tester.pump();
 
       // Ensure we can type after the inline placeholder was added.
-      await tester.typeImeText('hello');
+      await tester.typeImeText("hello");
 
       // Ensure the inline widget was kept, the text was inserted, and the attribution
       // was not applied to the inserted characters.
       expect(
-        SuperEditorInspector.findTextInComponent('1'),
+        SuperEditorInspector.findTextInComponent("1"),
         AttributedText(
-          'hello',
+          "hello",
           AttributedSpans(
             attributions: const [
               SpanMarker(attribution: _emojiAttribution, offset: 0, markerType: SpanMarkerType.start),
@@ -215,4 +215,4 @@ class _TestPlaceholder {
   const _TestPlaceholder();
 }
 
-const _emojiAttribution = NamedAttribution('emoji');
+const _emojiAttribution = NamedAttribution("emoji");

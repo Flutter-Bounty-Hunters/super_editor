@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
-import 'package:super_editor/super_editor.dart';
+import "package:super_editor/super_editor.dart";
 
 /// Example of a task component whose height is animated.
 class RebuildCountDemo extends StatefulWidget {
@@ -133,7 +133,7 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Rebuild count $_counter'),
+            Text("Rebuild count $_counter"),
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 4),
               child: Checkbox(

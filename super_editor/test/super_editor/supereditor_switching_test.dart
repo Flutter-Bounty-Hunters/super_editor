@@ -1,20 +1,20 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/super_reader/super_reader.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/src/test/super_reader_test/super_reader_robot.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/super_reader/super_reader.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/src/test/super_reader_test/super_reader_robot.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 void main() {
-  group('SuperEditor', () {
-    testWidgetsOnAllPlatforms('can be switched with a SuperReader', (tester) async {
+  group("SuperEditor", () {
+    testWidgetsOnAllPlatforms("can be switched with a SuperReader", (tester) async {
       final isEditable = ValueNotifier<bool>(true);
       final document = longDoc();
       final scrollController = ScrollController();
@@ -30,7 +30,7 @@ void main() {
       );
 
       // Select the first word and scroll the viewport an arbitrary amount of pixels.
-      await SuperEditorRobot(tester).doubleTapInParagraph('1', 0);
+      await SuperEditorRobot(tester).doubleTapInParagraph("1", 0);
       scrollController.jumpTo(100.0);
       await tester.pump();
 
@@ -39,7 +39,7 @@ void main() {
       await tester.pump();
 
       // Select the first word and scroll the viewport an arbitrary amount of pixels.
-      await SuperReaderRobot(tester).doubleTapInParagraph('1', 0);
+      await SuperReaderRobot(tester).doubleTapInParagraph("1", 0);
       scrollController.jumpTo(150.0);
       await tester.pump();
 
@@ -48,7 +48,7 @@ void main() {
       await tester.pump();
 
       // Select the first word and scroll the viewport an arbitrary amount of pixels.
-      await SuperEditorRobot(tester).doubleTapInParagraph('1', 0);
+      await SuperEditorRobot(tester).doubleTapInParagraph("1", 0);
       scrollController.jumpTo(200.0);
       await tester.pump();
 

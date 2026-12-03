@@ -1,13 +1,13 @@
-import 'dart:async';
-import 'dart:convert';
+import "dart:async";
+import "dart:convert";
 
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_clipboard/super_clipboard.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/editor_paste.dart';
-import 'package:super_editor_clipboard/src/logging.dart';
-import 'package:super_editor_clipboard/src/plugin/ios/super_editor_clipboard_ios_plugin.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_clipboard/super_clipboard.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/editor_paste.dart";
+import "package:super_editor_clipboard/src/logging.dart";
+import "package:super_editor_clipboard/src/plugin/ios/super_editor_clipboard_ios_plugin.dart";
 
 /// Pastes rich text from the system clipboard when the user presses CMD+V on
 /// Mac, or CTRL+V on Windows/Linux.

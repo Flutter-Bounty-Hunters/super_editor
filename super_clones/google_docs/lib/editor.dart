@@ -1,8 +1,8 @@
-import 'package:flutter/widgets.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/widgets.dart";
+import "package:google_fonts/google_fonts.dart";
+import "package:super_editor/super_editor.dart";
 
-import 'theme.dart';
+import "theme.dart";
 
 /// An editable document within a Docs app.
 ///

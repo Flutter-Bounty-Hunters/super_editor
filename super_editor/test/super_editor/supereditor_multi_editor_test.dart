@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("SuperEditor > multiple editors >", () {
@@ -318,7 +318,7 @@ class _SwitchEditorsDemoState extends State<_SwitchEditorsDemo> {
               _activeDocumentEditor = _docEditor1;
             });
           },
-          child: const Text('Document 1'),
+          child: const Text("Document 1"),
         ),
         const SizedBox(width: 24),
         TextButton(
@@ -328,7 +328,7 @@ class _SwitchEditorsDemoState extends State<_SwitchEditorsDemo> {
               _activeDocumentEditor = _docEditor2;
             });
           },
-          child: const Text('Document 2'),
+          child: const Text("Document 2"),
         ),
       ],
     );
@@ -340,15 +340,15 @@ MutableDocument _createDocument1() {
     nodes: [
       ParagraphNode(
         id: "Editor1_Header",
-        text: AttributedText('Document #1'),
+        text: AttributedText("Document #1"),
         metadata: const {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       ),
       ParagraphNode(
         id: "Editor1_Para",
         text: AttributedText(
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.',
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.",
         ),
       ),
     ],
@@ -360,15 +360,15 @@ MutableDocument _createDocument2() {
     nodes: [
       ParagraphNode(
         id: "Editor2_Header",
-        text: AttributedText('Document #2'),
+        text: AttributedText("Document #2"),
         metadata: const {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       ),
       ParagraphNode(
         id: "Editor2_Para",
         text: AttributedText(
-          'Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.',
+          "Cras vitae sodales nisi. Vivamus dignissim vel purus vel aliquet. Sed viverra diam vel nisi rhoncus pharetra. Donec gravida ut ligula euismod pharetra. Etiam sed urna scelerisque, efficitur mauris vel, semper arcu. Nullam sed vehicula sapien. Donec id tellus volutpat, eleifend nulla eget, rutrum mauris.",
         ),
       ),
     ],

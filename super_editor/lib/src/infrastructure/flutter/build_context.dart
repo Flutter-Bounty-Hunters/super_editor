@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/rendering.dart";
 
 extension ScrollableFinder on BuildContext {
   /// Finds the nearest ancestor [Scrollable] with a vertical scroll in the
@@ -33,6 +33,6 @@ extension ScrollableFinder on BuildContext {
       renderObject = renderObject.parent;
     }
 
-    throw StateError('No RenderAbstractViewport ancestor found');
+    throw StateError("No RenderAbstractViewport ancestor found");
   }
 }

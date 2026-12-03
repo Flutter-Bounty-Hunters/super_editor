@@ -1,15 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor link editing >', () {
-    group('recognizes a URL with https and www and converts it to a link', () {
-      testWidgetsOnAllPlatforms('when typing', (tester) async {
+  group("SuperEditor link editing >", () {
+    group("recognizes a URL with https and www and converts it to a link", () {
+      testWidgetsOnAllPlatforms("when typing", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -53,7 +53,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the end of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the end of a paragraph", (tester) async {
         final textContext = await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -102,10 +102,10 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the middle of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the middle of a paragraph", (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('Before link after link')
+            .fromMarkdown("Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -153,7 +153,7 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the end of a paragraph',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the end of a paragraph",
           (tester) async {
         final textContext = await tester //
             .createDocument()
@@ -181,7 +181,7 @@ void main() {
 
         // Press enter to linkify the URL and insert a new paragraph.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = SuperEditorInspector.findTextInComponent("1");
@@ -204,11 +204,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the middle of a paragraph',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the middle of a paragraph",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('Before link after link')
+            .fromMarkdown("Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -234,7 +234,7 @@ void main() {
 
         // Press enter to linkify the URL and split the paragraph.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = SuperEditorInspector.findTextInComponent(nodeId);
@@ -257,7 +257,7 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the end of a paragraph',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the end of a paragraph",
           (tester) async {
         final textContext = await tester //
             .createDocument()
@@ -309,11 +309,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the middle of a paragraph',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the middle of a paragraph",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('Before link after link')
+            .fromMarkdown("Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -363,10 +363,10 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the end of a list item', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the end of a list item", (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Item')
+            .fromMarkdown("* Item")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -414,10 +414,10 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the middle of a list item', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the middle of a list item", (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Before link after link')
+            .fromMarkdown("* Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -465,11 +465,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the end of a list item',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the end of a list item",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Item')
+            .fromMarkdown("* Item")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -495,7 +495,7 @@ void main() {
 
         // Press enter to linkify the URL and insert a new list item.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = SuperEditorInspector.findTextInComponent(nodeId);
@@ -518,11 +518,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the middle of a list item',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the middle of a list item",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Before link after link')
+            .fromMarkdown("* Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -548,7 +548,7 @@ void main() {
 
         // Press enter to linkify the URL and split the list item.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = SuperEditorInspector.findTextInComponent(nodeId);
@@ -571,11 +571,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the end of a list item',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the end of a list item",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Item')
+            .fromMarkdown("* Item")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -625,11 +625,11 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the middle of a list item',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the middle of a list item",
           (tester) async {
         final textContext = await tester //
             .createDocument()
-            .fromMarkdown('* Before link after link')
+            .fromMarkdown("* Before link after link")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -679,7 +679,7 @@ void main() {
         expect((textContext.document.getNodeAt(1)! as ListItemNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the end of a task', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the end of a task", (tester) async {
         final document = MutableDocument(
           nodes: [
             TaskNode(id: "1", text: AttributedText("This is a task "), isComplete: false),
@@ -743,7 +743,7 @@ void main() {
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAllPlatforms('when pressing ENTER at the middle of a task', (tester) async {
+      testWidgetsOnAllPlatforms("when pressing ENTER at the middle of a task", (tester) async {
         final document = MutableDocument(
           nodes: [
             TaskNode(id: "1", text: AttributedText("Before link after link"), isComplete: false),
@@ -807,7 +807,7 @@ void main() {
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the end of a task',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the end of a task",
           (tester) async {
         final document = MutableDocument(
           nodes: [
@@ -850,7 +850,7 @@ void main() {
 
         // Press enter to linkify the URL and insert a new task.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = document.first.asTask.text;
@@ -873,7 +873,7 @@ void main() {
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnAndroid('when pressing the newline button on the software keyboard at the middle of a task',
+      testWidgetsOnAndroid("when pressing the newline button on the software keyboard at the middle of a task",
           (tester) async {
         final document = MutableDocument(
           nodes: [
@@ -916,7 +916,7 @@ void main() {
 
         // Press enter to linkify the URL and insert a new task.
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure it's linkified.
         text = document.first.asTask.text;
@@ -939,7 +939,7 @@ void main() {
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "after link");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the end of a task',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the end of a task",
           (tester) async {
         final document = MutableDocument(
           nodes: [
@@ -1006,7 +1006,7 @@ void main() {
         expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "");
       });
 
-      testWidgetsOnIos('when pressing the newline button on the software keyboard at the middle of a task',
+      testWidgetsOnIos("when pressing the newline button on the software keyboard at the middle of a task",
           (tester) async {
         final document = MutableDocument(
           nodes: [
@@ -1074,8 +1074,8 @@ void main() {
       });
     });
 
-    group('URL protocol >', () {
-      testWidgetsOnAllPlatforms('inserts https scheme if it is missing', (tester) async {
+    group("URL protocol >", () {
+      testWidgetsOnAllPlatforms("inserts https scheme if it is missing", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1107,7 +1107,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('recognizes an app URL', (tester) async {
+      testWidgetsOnAllPlatforms("recognizes an app URL", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1139,7 +1139,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('recognizes a URL without https and www and converts it to a link', (tester) async {
+      testWidgetsOnAllPlatforms("recognizes a URL without https and www and converts it to a link", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1183,7 +1183,7 @@ void main() {
         );
       });
 
-      testWidgetsOnDesktop('recognizes a pasted URL with www and converts it to a link', (tester) async {
+      testWidgetsOnDesktop("recognizes a pasted URL with www and converts it to a link", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1218,7 +1218,7 @@ void main() {
         );
       });
 
-      testWidgetsOnDesktop('recognizes a pasted URL and inserts https scheme if it is missing', (tester) async {
+      testWidgetsOnDesktop("recognizes a pasted URL and inserts https scheme if it is missing", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1254,7 +1254,7 @@ void main() {
         );
       });
 
-      testWidgetsOnDesktop('recognizes a pasted URL without https or www and converts it to a link', (tester) async {
+      testWidgetsOnDesktop("recognizes a pasted URL without https or www and converts it to a link", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1289,7 +1289,7 @@ void main() {
         );
       });
 
-      testWidgetsOnDesktop('recognizes multiple pasted URLs', (tester) async {
+      testWidgetsOnDesktop("recognizes multiple pasted URLs", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1351,8 +1351,8 @@ void main() {
       });
     });
 
-    group('URI protocol >', () {
-      testWidgetsOnAllPlatforms('recognizes an email URI', (tester) async {
+    group("URI protocol >", () {
+      testWidgetsOnAllPlatforms("recognizes an email URI", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -1385,7 +1385,7 @@ void main() {
       });
     });
 
-    testWidgetsOnAllPlatforms('recognizes a second URL when typing and converts it to a link', (tester) async {
+    testWidgetsOnAllPlatforms("recognizes a second URL when typing and converts it to a link", (tester) async {
       await tester //
           .createDocument()
           .withSingleEmptyParagraph()
@@ -1419,8 +1419,8 @@ void main() {
       );
     });
 
-    group('does not expand the link when inserting before the link', () {
-      testWidgetsOnAllPlatforms('when configured to preserve links on change', (tester) async {
+    group("does not expand the link when inserting before the link", () {
+      testWidgetsOnAllPlatforms("when configured to preserve links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1433,7 +1433,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 0);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText('Go to ');
+        await tester.typeKeyboardText("Go to ");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1442,7 +1442,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('when configured to update links on change', (tester) async {
+      testWidgetsOnAllPlatforms("when configured to update links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1456,7 +1456,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 0);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText('Go to ');
+        await tester.typeKeyboardText("Go to ");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1465,7 +1465,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('when configured to remove links on change', (tester) async {
+      testWidgetsOnAllPlatforms("when configured to remove links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1479,7 +1479,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 0);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText('Go to ');
+        await tester.typeKeyboardText("Go to ");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1489,8 +1489,8 @@ void main() {
       });
     });
 
-    group('does not expand the link when inserting after the link', () {
-      testWidgets('when configured to preserve links on change', (tester) async {
+    group("does not expand the link when inserting after the link", () {
+      testWidgets("when configured to preserve links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1503,7 +1503,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 14);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText(' to learn anything');
+        await tester.typeKeyboardText(" to learn anything");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1512,7 +1512,7 @@ void main() {
         );
       });
 
-      testWidgets('when configured to update links on change', (tester) async {
+      testWidgets("when configured to update links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1526,7 +1526,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 14);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText(' to learn anything');
+        await tester.typeKeyboardText(" to learn anything");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1535,7 +1535,7 @@ void main() {
         );
       });
 
-      testWidgets('when configured to remove links on change', (tester) async {
+      testWidgets("when configured to remove links on change", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -1549,7 +1549,7 @@ void main() {
         await tester.placeCaretInParagraph(doc.first.id, 14);
 
         // Type some text by simulating hardware keyboard key presses.
-        await tester.typeKeyboardText(' to learn anything');
+        await tester.typeKeyboardText(" to learn anything");
 
         // Ensure that the link is unchanged.
         expect(
@@ -1559,8 +1559,8 @@ void main() {
       });
     });
 
-    group('can insert characters in the middle of a link', () {
-      testWidgetsOnAllPlatforms('without updating the attribution', (tester) async {
+    group("can insert characters in the middle of a link", () {
+      testWidgetsOnAllPlatforms("without updating the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -1592,7 +1592,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('updating the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1624,7 +1624,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('removing the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("removing the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -1647,8 +1647,8 @@ void main() {
       });
     });
 
-    group('can delete characters at the beginning of a link', () {
-      testWidgetsOnAllPlatforms('without updating the attribution', (tester) async {
+    group("can delete characters at the beginning of a link", () {
+      testWidgetsOnAllPlatforms("without updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1684,7 +1684,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('updating the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1747,7 +1747,7 @@ void main() {
         expect(SuperEditorInspector.findTextInComponent(doc.first.id).toPlainText(), isEmpty);
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('removing the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("removing the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -1773,8 +1773,8 @@ void main() {
       });
     });
 
-    group('can delete characters in the middle of a link', () {
-      testWidgetsOnAllPlatforms('without updating the attribution', (tester) async {
+    group("can delete characters in the middle of a link", () {
+      testWidgetsOnAllPlatforms("without updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1809,7 +1809,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('updating the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1832,7 +1832,7 @@ void main() {
         await tester.pressBackspace();
 
         // Type another text.
-        await tester.typeImeText('duckduckgo');
+        await tester.typeImeText("duckduckgo");
 
         // Ensure the text and the link were updated.
         var text = SuperEditorInspector.findTextInComponent(doc.first.id);
@@ -1849,7 +1849,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('removing the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("removing the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -1872,8 +1872,8 @@ void main() {
       });
     });
 
-    group('can delete characters at the end of a link', () {
-      testWidgetsOnAllPlatforms('without updating the attribution', (tester) async {
+    group("can delete characters at the end of a link", () {
+      testWidgetsOnAllPlatforms("without updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1909,7 +1909,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('updating the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1942,7 +1942,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('removing the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("removing the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -1965,8 +1965,8 @@ void main() {
       });
     });
 
-    group('can replace characters in the middle of a link', () {
-      testWidgetsOnAllPlatforms('without updating the attribution', (tester) async {
+    group("can replace characters in the middle of a link", () {
+      testWidgetsOnAllPlatforms("without updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -1980,7 +1980,7 @@ void main() {
         await tester.doubleTapInParagraph(doc.first.id, 5);
 
         // Replace "google" with "duckduckgo".
-        await tester.typeImeText('duckduckgo');
+        await tester.typeImeText("duckduckgo");
 
         // Ensure the text and the link were updated.
         final text = SuperEditorInspector.findTextInComponent(doc.first.id);
@@ -1997,7 +1997,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('updating the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("updating the attribution", (tester) async {
         final scheme = _urlSchemeVariant.currentValue;
         await tester //
             .createDocument()
@@ -2012,7 +2012,7 @@ void main() {
         await tester.doubleTapInParagraph(doc.first.id, 5);
 
         // Replace "google" with "duckduckgo".
-        await tester.typeImeText('duckduckgo');
+        await tester.typeImeText("duckduckgo");
 
         // Ensure the text and the link were updated.
         final text = SuperEditorInspector.findTextInComponent(doc.first.id);
@@ -2029,7 +2029,7 @@ void main() {
         );
       }, variant: _urlSchemeVariant);
 
-      testWidgetsOnAllPlatforms('removing the attribution', (tester) async {
+      testWidgetsOnAllPlatforms("removing the attribution", (tester) async {
         await tester //
             .createDocument()
             .fromMarkdown("[www.google.com](www.google.com)")
@@ -2043,7 +2043,7 @@ void main() {
         await tester.doubleTapInParagraph(doc.first.id, 5);
 
         // Replace "google" with "duckduckgo".
-        await tester.typeImeText('duckduckgo');
+        await tester.typeImeText("duckduckgo");
 
         // Ensure the text and the link were updated.
         final text = SuperEditorInspector.findTextInComponent(doc.first.id);
@@ -2052,7 +2052,7 @@ void main() {
       });
     });
 
-    testWidgetsOnAllPlatforms('user can delete characters at the end of a link and then keep typing', (tester) async {
+    testWidgetsOnAllPlatforms("user can delete characters at the end of a link and then keep typing", (tester) async {
       final scheme = _urlSchemeVariant.currentValue;
       await tester //
           .createDocument()
@@ -2097,7 +2097,7 @@ void main() {
       );
     }, variant: _urlSchemeVariant);
 
-    testWidgetsOnAllPlatforms('does not extend link to new paragraph', (tester) async {
+    testWidgetsOnAllPlatforms("does not extend link to new paragraph", (tester) async {
       await tester //
           .createDocument()
           .fromMarkdown("[www.google.com](www.google.com)")
@@ -2135,7 +2135,7 @@ void main() {
       );
     });
 
-    testWidgetsOnAllPlatforms('does not extend link to new list item', (tester) async {
+    testWidgetsOnAllPlatforms("does not extend link to new list item", (tester) async {
       await tester //
           .createDocument()
           .fromMarkdown(" * [www.google.com](www.google.com)")
@@ -2177,7 +2177,7 @@ void main() {
       );
     });
 
-    testWidgetsOnAllPlatforms('plays nice with Markdown link when Markdown parsing is disabled', (tester) async {
+    testWidgetsOnAllPlatforms("plays nice with Markdown link when Markdown parsing is disabled", (tester) async {
       // Based on bug #2074 - https://github.com/superlistapp/super_editor/issues/2074
       await tester //
           .createDocument()
@@ -2195,7 +2195,7 @@ void main() {
       expect(text.getAttributionSpansByFilter((a) => true), isEmpty);
     });
 
-    testWidgetsOnMac('plays nice with Markdown link when pasting a Markdown link', (tester) async {
+    testWidgetsOnMac("plays nice with Markdown link when pasting a Markdown link", (tester) async {
       // Based on bug #2074 - https://github.com/superlistapp/super_editor/issues/2074
       await tester //
           .createDocument()

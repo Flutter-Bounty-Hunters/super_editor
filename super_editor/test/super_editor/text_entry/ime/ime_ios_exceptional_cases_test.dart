@@ -1,23 +1,23 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../../test_tools.dart';
+import "../../../test_tools.dart";
 
 void main() {
-  group('IME input >', () {
-    group('iPhone >', () {
-      testWidgetsOnIos('can backspace an empty paragraph with deletion delta', (tester) async {
+  group("IME input >", () {
+    group("iPhone >", () {
+      testWidgetsOnIos("can backspace an empty paragraph with deletion delta", (tester) async {
         await tester //
             .createDocument()
             .withSingleEmptyParagraph()
             .pump();
 
         // Place the caret in the first paragraph.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Create a second empty paragraph.
         await tester.pressEnterWithIme(getter: imeClientGetter);
@@ -29,12 +29,12 @@ void main() {
         // space removal.
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. ',
+            oldText: ". ",
             selection: TextSelection(baseOffset: 1, extentOffset: 2),
             composing: TextRange(start: -1, end: -1),
           ),
           TextEditingDeltaDeletion(
-            oldText: '. ',
+            oldText: ". ",
             deletedRange: TextRange(start: 1, end: 2),
             selection: TextSelection.collapsed(
               offset: 1,
@@ -56,8 +56,8 @@ void main() {
         );
       });
 
-      group('on iPhone 11 (iOS 13.7) with chinese keyboard', () {
-        testWidgetsOnIos('applies keyboard suggestions', (tester) async {
+      group("on iPhone 11 (iOS 13.7) with chinese keyboard", () {
+        testWidgetsOnIos("applies keyboard suggestions", (tester) async {
           // Holds the composing region that we sent to the IME.
           TextRange? composingRegion;
 
@@ -68,18 +68,18 @@ void main() {
               .pump();
 
           // Place the caret at the start of the paragraph.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Simulate the user typing "a a a".
           await tester.ime.sendDeltas(const [
             TextEditingDeltaNonTextUpdate(
-              oldText: '. ',
+              oldText: ". ",
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange(start: -1, end: -1),
             ),
             TextEditingDeltaInsertion(
-              oldText: '. ',
-              textInserted: 'a',
+              oldText: ". ",
+              textInserted: "a",
               insertionOffset: 2,
               selection: TextSelection.collapsed(
                 offset: 3,
@@ -90,8 +90,8 @@ void main() {
           ], getter: imeClientGetter);
           await tester.ime.sendDeltas(const [
             TextEditingDeltaInsertion(
-              oldText: '. a',
-              textInserted: ' a',
+              oldText: ". a",
+              textInserted: " a",
               insertionOffset: 3,
               selection: TextSelection.collapsed(
                 offset: 5,
@@ -102,8 +102,8 @@ void main() {
           ], getter: imeClientGetter);
           await tester.ime.sendDeltas(const [
             TextEditingDeltaInsertion(
-              oldText: '. a a',
-              textInserted: ' a',
+              oldText: ". a a",
+              textInserted: " a",
               insertionOffset: 5,
               selection: TextSelection.collapsed(
                 offset: 7,
@@ -120,8 +120,8 @@ void main() {
           final imeClient = imeClientGetter();
           imeClient.updateEditingValueWithDeltas(const [
             TextEditingDeltaReplacement(
-              oldText: '. a a a',
-              replacementText: '呵呵呵',
+              oldText: ". a a a",
+              replacementText: "呵呵呵",
               replacedRange: TextRange(start: 2, end: 7),
               selection: TextSelection.collapsed(
                 offset: 5,
@@ -136,12 +136,12 @@ void main() {
           tester
               .interceptChannel(SystemChannels.textInput.name) //
               .interceptMethod(
-            'TextInput.setEditingState',
+            "TextInput.setEditingState",
                 (methodCall) {
               final params = methodCall.arguments as Map;
               composingRegion = TextRange(
-                start: params['composingBase'],
-                end: params['composingExtent'],
+                start: params["composingBase"],
+                end: params["composingExtent"],
               );
               return null;
             },
@@ -149,7 +149,7 @@ void main() {
 
           imeClient.updateEditingValueWithDeltas(const [
             TextEditingDeltaNonTextUpdate(
-              oldText: '. 呵呵呵',
+              oldText: ". 呵呵呵",
               selection: TextSelection.collapsed(
                 offset: 5,
                 affinity: TextAffinity.upstream,
@@ -168,11 +168,11 @@ void main() {
           expect(composingRegion, TextRange.empty);
         });
 
-        testWidgetsOnIos('applies keyboard suggestions and keeps styles', (tester) async {
+        testWidgetsOnIos("applies keyboard suggestions and keeps styles", (tester) async {
           // Pump an editor with a bold text.
           final testContext = await tester //
               .createDocument()
-              .fromMarkdown('**Fix**')
+              .fromMarkdown("**Fix**")
               .withInputSource(TextInputSource.ime)
               .pump();
 
@@ -180,14 +180,14 @@ void main() {
           await tester.placeCaretInParagraph(testContext.document.first.id, 3);
 
           // Type a letter simulating a typo. The current text results in "Fixs".
-          await tester.typeImeText('s');
+          await tester.typeImeText("s");
 
           // Simulate the user accepting a suggestion.
           // The IME replaces the word and inserts a space after it.
           await tester.ime.sendDeltas([
             const TextEditingDeltaReplacement(
-              oldText: '. Fixs',
-              replacementText: 'Fixed',
+              oldText: ". Fixs",
+              replacementText: "Fixed",
               replacedRange: TextRange(start: 2, end: 6),
               selection: TextSelection.collapsed(offset: 7),
               composing: TextRange(start: -1, end: -1),
@@ -195,8 +195,8 @@ void main() {
           ], getter: imeClientGetter);
           await tester.ime.sendDeltas([
             const TextEditingDeltaInsertion(
-              oldText: '. Fixed',
-              textInserted: ' ',
+              oldText: ". Fixed",
+              textInserted: " ",
               insertionOffset: 7,
               selection: TextSelection.collapsed(offset: 8),
               composing: TextRange(start: -1, end: -1),
@@ -204,12 +204,12 @@ void main() {
           ], getter: imeClientGetter);
 
           // Ensure the text was replaced and the style was preserved.
-          expect(testContext.document, equalsMarkdown('**Fixed **'));
+          expect(testContext.document, equalsMarkdown("**Fixed **"));
         });
       });
 
-      group('on iPhone 13 (iOS 17.2) with korean keyboard', () {
-        testWidgetsOnIos('applies keyboard suggestions', (tester) async {
+      group("on iPhone 13 (iOS 17.2) with korean keyboard", () {
+        testWidgetsOnIos("applies keyboard suggestions", (tester) async {
           await tester //
               .createDocument()
               .withSingleEmptyParagraph()
@@ -217,18 +217,18 @@ void main() {
               .pump();
 
           // Place the caret at the start of the paragraph.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Simulate the user typing "ㅅ".
           await tester.ime.sendDeltas(const [
             TextEditingDeltaNonTextUpdate(
-              oldText: '. ',
+              oldText: ". ",
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange(start: -1, end: -1),
             ),
             TextEditingDeltaInsertion(
-              oldText: '. ',
-              textInserted: 'ㅅ',
+              oldText: ". ",
+              textInserted: "ㅅ",
               insertionOffset: 2,
               selection: TextSelection.collapsed(offset: 3, affinity: TextAffinity.downstream),
               composing: TextRange(start: -1, end: -1),
@@ -238,12 +238,12 @@ void main() {
           // Simulate the user typing "ㅛ" and the IME converting the "ㅅㅛ" to "쇼".
           await tester.ime.sendDeltas(const [
             TextEditingDeltaNonTextUpdate(
-              oldText: '. ㅅ',
+              oldText: ". ㅅ",
               selection: TextSelection(baseOffset: 1, extentOffset: 3, isDirectional: false),
               composing: TextRange(start: -1, end: -1),
             ),
             TextEditingDeltaDeletion(
-              oldText: '. ㅅ',
+              oldText: ". ㅅ",
               deletedRange: TextRange(start: 1, end: 3),
               selection: TextSelection.collapsed(
                 offset: 1,
@@ -252,8 +252,8 @@ void main() {
               composing: TextRange(start: -1, end: -1),
             ),
             TextEditingDeltaInsertion(
-              oldText: '.',
-              textInserted: ' ',
+              oldText: ".",
+              textInserted: " ",
               insertionOffset: 1,
               selection: TextSelection.collapsed(
                 offset: 2,
@@ -262,8 +262,8 @@ void main() {
               composing: TextRange(start: -1, end: -1),
             ),
             TextEditingDeltaInsertion(
-              oldText: '. ',
-              textInserted: '쇼',
+              oldText: ". ",
+              textInserted: "쇼",
               insertionOffset: 2,
               selection: TextSelection.collapsed(
                 offset: 3,
@@ -274,13 +274,13 @@ void main() {
           ], getter: imeClientGetter);
 
           // Ensure text and selection were updated.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), '쇼');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "쇼");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 1),
                 ),
               ),
@@ -289,8 +289,8 @@ void main() {
         });
       });
 
-      group('on iPhone 15 (iOS 17.5)', () {
-        testWidgetsOnIos('ignores keyboard suggestions when pressing the newline button', (tester) async {
+      group("on iPhone 15 (iOS 17.5)", () {
+        testWidgetsOnIos("ignores keyboard suggestions when pressing the newline button", (tester) async {
           final testContext = await tester //
               .createDocument()
               .withSingleEmptyParagraph()
@@ -298,10 +298,10 @@ void main() {
               .pump();
 
           // Place the caret at the start of the paragraph.
-          await tester.placeCaretInParagraph('1', 0);
+          await tester.placeCaretInParagraph("1", 0);
 
           // Type some text.
-          await tester.typeImeText('run tom');
+          await tester.typeImeText("run tom");
 
           // Press the new line button.
           await tester.testTextInput.receiveAction(TextInputAction.newline);
@@ -311,8 +311,8 @@ void main() {
           // so these text ranges are invalid for us.
           await tester.ime.sendDeltas([
             const TextEditingDeltaReplacement(
-              oldText: '. Run tom',
-              replacementText: 'Tom',
+              oldText: ". Run tom",
+              replacementText: "Tom",
               replacedRange: TextRange(start: 6, end: 9),
               selection: TextSelection.collapsed(offset: 9),
               composing: TextRange(start: -1, end: -1),
@@ -321,8 +321,8 @@ void main() {
 
           await tester.ime.sendDeltas([
             const TextEditingDeltaInsertion(
-              oldText: '. Run Tom',
-              textInserted: '\n',
+              oldText: ". Run Tom",
+              textInserted: "\n",
               insertionOffset: 9,
               selection: TextSelection.collapsed(
                 offset: 10,
@@ -337,8 +337,8 @@ void main() {
 
           // Ensure the replacement was ignored and a new empty node was added.
           expect(document.nodeCount, 2);
-          expect((document.getNodeAt(0)! as TextNode).text.toPlainText(), 'run tom');
-          expect((document.getNodeAt(1)! as TextNode).text.toPlainText(), '');
+          expect((document.getNodeAt(0)! as TextNode).text.toPlainText(), "run tom");
+          expect((document.getNodeAt(1)! as TextNode).text.toPlainText(), "");
         });
       });
     });

@@ -1,15 +1,15 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 final _log = imeTextFieldLog;
 
@@ -151,7 +151,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     _sendEditingValueToPlatform();
 
     _osCurrentTextEditingValue = _latestTextEditingValueSentToPlatform!;
-    _log.fine('Is attached to input client? ${inputConnection.attached}');
+    _log.fine("Is attached to input client? ${inputConnection.attached}");
   }
 
   void updateTextInputConfiguration({
@@ -196,7 +196,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   }
 
   void detachFromIme() {
-    _log.fine('Closing input connection');
+    _log.fine("Closing input connection");
     _inputConnectionNotifier.value?.close();
 
     _osCurrentTextEditingValue = const TextEditingValue();
@@ -270,7 +270,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
       return;
     }
 
-    _log.fine('Sending TextEditingValue to platform: $currentTextEditingValue');
+    _log.fine("Sending TextEditingValue to platform: $currentTextEditingValue");
     _latestTextEditingValueSentToPlatform = currentTextEditingValue;
     _inputConnectionNotifier.value!.setEditingState(currentTextEditingValue!);
   }
@@ -288,7 +288,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void updateEditingValue(TextEditingValue value) {
-    _log.fine('New platform TextEditingValue: $value');
+    _log.fine("New platform TextEditingValue: $value");
 
     _osCurrentTextEditingValue = value;
     _onReceivedTextEditingValueFromPlatform(value);
@@ -304,7 +304,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void updateEditingValueWithDeltas(List<TextEditingDelta> deltas) {
-    _log.fine('Received text editing deltas from platform...');
+    _log.fine("Received text editing deltas from platform...");
     if (deltas.isEmpty) {
       return;
     }
@@ -330,7 +330,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
     for (final delta in deltas) {
       if (delta is TextEditingDeltaInsertion) {
-        _log.fine('Processing insertion: $delta');
+        _log.fine("Processing insertion: $delta");
         if (selection.isCollapsed && delta.insertionOffset == selection.extentOffset) {
           // This action appears to be user input at the caret.
           insertAtCaret(
@@ -352,7 +352,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           );
         }
       } else if (delta is TextEditingDeltaDeletion) {
-        _log.fine('Processing deletion: $delta');
+        _log.fine("Processing deletion: $delta");
         delete(
           from: delta.deletedRange.start,
           to: delta.deletedRange.end,
@@ -360,7 +360,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           newComposingRegion: delta.composing,
         );
       } else if (delta is TextEditingDeltaReplacement) {
-        _log.fine('Processing replacement: $delta');
+        _log.fine("Processing replacement: $delta");
         replace(
           newText: AttributedText(delta.replacementText),
           from: delta.replacedRange.start,
@@ -369,7 +369,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           newComposingRegion: delta.composing,
         );
       } else if (delta is TextEditingDeltaNonTextUpdate) {
-        _log.fine('Processing selection/composing change: $delta');
+        _log.fine("Processing selection/composing change: $delta");
         update(
           selection: delta.selection,
           composingRegion: delta.composing,
@@ -426,7 +426,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void connectionClosed() {
-    _log.info('TextInputClient: connectionClosed()');
+    _log.info("TextInputClient: connectionClosed()");
     _inputConnectionNotifier.value = null;
     _latestTextEditingValueSentToPlatform = null;
   }
@@ -646,7 +646,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   }
 
   @override
-  @Deprecated('This will be removed in a future release. Use clearText or clearTextAndSelection instead')
+  @Deprecated("This will be removed in a future release. Use clearText or clearTextAndSelection instead")
   void clear() {
     // ignore: deprecated_member_use_from_same_package
     _realController.clear();

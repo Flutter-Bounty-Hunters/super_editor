@@ -1,4 +1,4 @@
-import 'package:characters/characters.dart';
+import "package:characters/characters.dart";
 
 // Match any characters we want skip over while moving by word. This will match
 // Unicode graphemes with a General_Category value in:
@@ -6,7 +6,7 @@ import 'package:characters/characters.dart';
 // - Separator (Z), such as " " (space), and "　" (ideographic space)
 // See http://www.unicode.org/reports/tr44/#GC_Values_Table for details on
 // on the Unicode General_Category property.
-final _separatorRegex = RegExp(r'^[\p{Z}\p{P}]$', unicode: true);
+final _separatorRegex = RegExp(r"^[\p{Z}\p{P}]$", unicode: true);
 
 extension CharacterMovement on String {
   /// Returns the code point index of the character that sits
@@ -145,7 +145,7 @@ extension CharacterMovement on String {
 
 /// Characters that are difficult to represent literally, and therefore are provided as constants.
 class SpecialCharacters {
-  static const emDash = '—';
+  static const emDash = "—";
 
   const SpecialCharacters._();
 }

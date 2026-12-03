@@ -1,8 +1,8 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:super_editor/src/default_editor/text.dart";
 
-import 'package:super_editor/src/core/document.dart';
+import "package:super_editor/src/core/document.dart";
 
 /// A selection within a [Document].
 ///
@@ -131,7 +131,7 @@ class DocumentSelection extends DocumentRange {
       return "[Selection] - ${base.nodeId}: [${base.nodePosition}, ${extent.nodePosition}]";
     }
 
-    return '[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)';
+    return "[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)";
   }
 
   /// Returns a version of this that is collapsed at the [extent] position.
@@ -320,7 +320,7 @@ class DocumentRange {
       return "[Range] - ${start.nodeId}: [${start.nodePosition}, ${end.nodePosition}]";
     }
 
-    return '[Range] - \n  start: ($start),\n  end: ($end)';
+    return "[Range] - \n  start: ($start),\n  end: ($end)";
   }
 }
 
@@ -356,12 +356,12 @@ extension InspectDocumentAffinity on Document {
   }) {
     final baseNode = getNode(base);
     if (baseNode == null) {
-      throw Exception('No such position in document: $base');
+      throw Exception("No such position in document: $base");
     }
 
     final extentNode = getNode(extent);
     if (extentNode == null) {
-      throw Exception('No such position in document: $extent');
+      throw Exception("No such position in document: $extent");
     }
 
     late TextAffinity affinity;

@@ -1,27 +1,27 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart"
     show Theme, TextButton, ColorScheme, Colors, ThemeData, kMinInteractiveDimension, NoSplash, MaterialTapTargetSize;
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/src/chat/super_message.dart' show SuperMessageDocumentLayerBuilder;
-import 'package:super_editor/src/chat/super_message_ios_touch_interactor.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/colors.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/src/chat/super_message.dart" show SuperMessageDocumentLayerBuilder;
+import "package:super_editor/src/chat/super_message_ios_touch_interactor.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/colors.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
 
 /// Adds and removes an iOS-style editor toolbar, as dictated by an ancestor
 /// [SuperMessageIosControlsScope].
@@ -282,11 +282,11 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
         children: [
           _buildButton(
             onPressed: _copy,
-            title: 'Copy',
+            title: "Copy",
           ),
           _buildButton(
             onPressed: _selectAll,
-            title: 'Select All',
+            title: "Select All",
           ),
         ],
       ),

@@ -1,8 +1,2 @@
-analyzer:
-  exclude:
-    - build/**
-    - macos/**
-include: package:flutter_lints/flutter.yaml
-
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+# Lint rules are shared across the whole repo, see the root analysis_options.yaml.
+include: ../analysis_options.yaml

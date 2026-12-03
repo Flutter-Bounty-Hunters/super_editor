@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:clock/clock.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/scheduler.dart';
+import "package:clock/clock.dart";
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/scheduler.dart";
 
 /// A clock, which is used by the Super Editor spellcheck system to schedule spellchecks,
 /// such as shortly after a use has stopped typing.

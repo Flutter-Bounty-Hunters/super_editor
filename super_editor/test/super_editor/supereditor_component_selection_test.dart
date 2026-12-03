@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 /// This test suite illustrates the difference between interacting with
 /// selectable non-text nodes and un-selectable non-text nodes.
@@ -168,9 +168,9 @@ void main() {
           .createDocument()
           .withCustomContent(
             MutableDocument(nodes: [
-              ParagraphNode(id: '1', text: AttributedText('Paragraph 1')),
-              _ButtonNode(id: '2'),
-              ParagraphNode(id: '3', text: AttributedText('Paragraph 3')),
+              ParagraphNode(id: "1", text: AttributedText("Paragraph 1")),
+              _ButtonNode(id: "2"),
+              ParagraphNode(id: "3", text: AttributedText("Paragraph 3")),
             ]),
           )
           .withAddedComponents(
@@ -183,7 +183,7 @@ void main() {
 
       // Drag to select all content.
       await tester.dragSelectDocumentFromPositionByOffset(
-        from: const DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+        from: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
         delta: const Offset(0, 100),
       );
 
@@ -649,7 +649,7 @@ class _ButtonNode extends BlockNode {
   final String id;
 
   @override
-  String? copyContent(dynamic selection) => '';
+  String? copyContent(dynamic selection) => "";
 
   @override
   _ButtonNode copyWithAddedMetadata(Map<String, dynamic> newProperties) {
@@ -742,7 +742,7 @@ class _ButtonComponent extends StatelessWidget {
         Center(
           child: ElevatedButton(
             onPressed: () {},
-            child: const Text('My Button'),
+            child: const Text("My Button"),
           ),
         ),
       ],

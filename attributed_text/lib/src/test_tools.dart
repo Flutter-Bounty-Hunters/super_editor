@@ -1,14 +1,14 @@
-import 'package:test/expect.dart';
+import "package:test/expect.dart";
 
-import 'attributed_spans.dart';
-import 'attribution.dart';
+import "attributed_spans.dart";
+import "attribution.dart";
 
 class ExpectedSpans {
-  static const bold = NamedAttribution('bold');
-  static const italics = NamedAttribution('italics');
-  static const underline = NamedAttribution('underline');
-  static const strikethrough = NamedAttribution('strikethrough');
-  static const hashTag = NamedAttribution('hashTag');
+  static const bold = NamedAttribution("bold");
+  static const italics = NamedAttribution("italics");
+  static const underline = NamedAttribution("underline");
+  static const strikethrough = NamedAttribution("strikethrough");
+  static const hashTag = NamedAttribution("hashTag");
 
   ExpectedSpans(
     List<String> spanTemplates,
@@ -21,14 +21,14 @@ class ExpectedSpans {
     // Collapse spanTemplates down into a single
     // list of character collections representing the
     // set of attributions at a given index.
-    _combinedSpans = List.filled(templateLength, '');
+    _combinedSpans = List.filled(templateLength, "");
     for (int i = 0; i < templateLength; ++i) {
       for (final template in spanTemplates) {
         if (_combinedSpans[i].isEmpty) {
           _combinedSpans[i] = template[i];
-        } else if (_combinedSpans[i] == '_' && template[i] != '_') {
+        } else if (_combinedSpans[i] == "_" && template[i] != "_") {
           _combinedSpans[i] = template[i];
-        } else if (_combinedSpans[i] != '_' && template[i] != '_') {
+        } else if (_combinedSpans[i] != "_" && template[i] != "_") {
           _combinedSpans[i] += template[i];
         }
       }
@@ -42,23 +42,23 @@ class ExpectedSpans {
       for (int attributionIndex = 0; attributionIndex < _combinedSpans[characterIndex].length; ++attributionIndex) {
         // The attribution name is just a letter, like 'b', 'i', or 's'.
         final attributionName = _combinedSpans[characterIndex][attributionIndex];
-        if (attributionName == '_') {
+        if (attributionName == "_") {
           continue;
         }
 
         Attribution namedAttribution;
         switch (attributionName) {
-          case 'b':
+          case "b":
             namedAttribution = bold;
             break;
-          case 'i':
+          case "i":
             namedAttribution = italics;
             break;
-          case 's':
+          case "s":
             namedAttribution = strikethrough;
             break;
           default:
-            throw Exception('Unknown span template character: $attributionName');
+            throw Exception("Unknown span template character: $attributionName");
         }
 
         if (!spans.hasAttributionAt(characterIndex, attribution: namedAttribution)) {

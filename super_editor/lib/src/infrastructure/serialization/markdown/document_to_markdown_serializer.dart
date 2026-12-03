@@ -1,19 +1,19 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/horizontal_rule.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/tables/table_block.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/super_editor_syntax.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/horizontal_rule.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/tables/table_block.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/super_editor_syntax.dart";
 
 /// Serializes the given [doc] to Markdown text.
 ///
@@ -165,35 +165,35 @@ class ImageNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<ImageN
     if (selection != null) {
       if (selection is! UpstreamDownstreamNodeSelection) {
         // We don't know how to handle this selection type.
-        return '';
+        return "";
       }
       if (selection.isCollapsed) {
         // This selection doesn't include the image - it's a collapsed selection
         // either on the upstream or downstream edge.
-        return '';
+        return "";
       }
     }
 
     if (!useSizeNotation || (node.expectedBitmapSize?.width == null && node.expectedBitmapSize?.height == null)) {
       // We don't want to use size notation or the image doesn't have
       // size information. Use the regular syntax.
-      return '![${node.altText}](${node.imageUrl})';
+      return "![${node.altText}](${node.imageUrl})";
     }
 
     StringBuffer sizeNotation = StringBuffer();
-    sizeNotation.write(' =');
+    sizeNotation.write(" =");
 
     if (node.expectedBitmapSize?.width != null) {
       sizeNotation.write(node.expectedBitmapSize!.width!.toInt());
     }
 
-    sizeNotation.write('x');
+    sizeNotation.write("x");
 
     if (node.expectedBitmapSize?.height != null) {
       sizeNotation.write(node.expectedBitmapSize!.height!.toInt());
     }
 
-    return '![${node.altText}](${node.imageUrl}${sizeNotation.toString()})';
+    return "![${node.altText}](${node.imageUrl}${sizeNotation.toString()})";
   }
 }
 
@@ -211,16 +211,16 @@ class HorizontalRuleNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializ
     if (selection != null) {
       if (selection is! UpstreamDownstreamNodeSelection) {
         // We don't know how to handle this selection type.
-        return '';
+        return "";
       }
       if (selection.isCollapsed) {
         // This selection doesn't include the horizontal rule - it's a collapsed selection
         // either on the upstream or downstream edge.
-        return '';
+        return "";
       }
     }
 
-    return '---';
+    return "---";
   }
 }
 
@@ -239,12 +239,12 @@ class ListItemNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Lis
   }) {
     if (selection != null && selection is! TextNodeSelection) {
       // We don't know how to handle this selection type.
-      return '';
+      return "";
     }
     final textSelection = selection as TextNodeSelection?;
     if (textSelection != null && textSelection.isCollapsed) {
       // Selection is collapsed. Nothing is selected for copy.
-      return '';
+      return "";
     }
     final textToConvert = textSelection != null //
         ? node.text.copyText(textSelection.start, textSelection.end)
@@ -252,17 +252,17 @@ class ListItemNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Lis
 
     final buffer = StringBuffer();
 
-    final indent = List.generate(node.indent + 1, (index) => '  ').join('');
-    final symbol = node.type == ListItemType.unordered ? '*' : '1.';
+    final indent = List.generate(node.indent + 1, (index) => "  ").join("");
+    final symbol = node.type == ListItemType.unordered ? "*" : "1.";
 
-    buffer.write('$indent$symbol ${textToConvert.toMarkdown()}');
+    buffer.write("$indent$symbol ${textToConvert.toMarkdown()}");
 
     final nodeIndex = document.getNodeIndexById(node.id);
     final nodeBelow = nodeIndex < document.nodeCount - 1 ? document.getNodeAt(nodeIndex + 1) : null;
     if (nodeBelow != null && (nodeBelow is! ListItemNode || nodeBelow.type != node.type)) {
       // This list item is the last item in the list. Add an extra
       // blank line after it.
-      buffer.writeln('');
+      buffer.writeln("");
     }
 
     return buffer.toString();
@@ -286,17 +286,17 @@ class ParagraphNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Pa
   }) {
     if (selection != null && selection is! TextNodeSelection) {
       // We don't know how to handle this selection type.
-      return '';
+      return "";
     }
     final textSelection = selection as TextNodeSelection?;
     if (textSelection != null && textSelection.isCollapsed) {
       // Selection is collapsed. Nothing is selected for copy.
-      return '';
+      return "";
     }
 
     final buffer = StringBuffer();
 
-    final Attribution? blockType = node.getMetadataValue('blockType');
+    final Attribution? blockType = node.getMetadataValue("blockType");
 
     final inlineMarkdown = (textSelection != null //
             ? node.text.copyText(textSelection.start, textSelection.end)
@@ -304,29 +304,29 @@ class ParagraphNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Pa
         .toMarkdown();
 
     if (blockType == header1Attribution) {
-      buffer.write('# $inlineMarkdown');
+      buffer.write("# $inlineMarkdown");
     } else if (blockType == header2Attribution) {
-      buffer.write('## $inlineMarkdown');
+      buffer.write("## $inlineMarkdown");
     } else if (blockType == header3Attribution) {
-      buffer.write('### $inlineMarkdown');
+      buffer.write("### $inlineMarkdown");
     } else if (blockType == header4Attribution) {
-      buffer.write('#### $inlineMarkdown');
+      buffer.write("#### $inlineMarkdown");
     } else if (blockType == header5Attribution) {
-      buffer.write('##### $inlineMarkdown');
+      buffer.write("##### $inlineMarkdown");
     } else if (blockType == header6Attribution) {
-      buffer.write('###### $inlineMarkdown');
+      buffer.write("###### $inlineMarkdown");
     } else if (blockType == blockquoteAttribution) {
       // TODO: handle multiline
-      buffer.write('> $inlineMarkdown');
+      buffer.write("> $inlineMarkdown");
     } else if (blockType == codeAttribution) {
       buffer //
-        ..writeln('```') //
+        ..writeln("```") //
         ..writeln(inlineMarkdown) //
-        ..write('```');
+        ..write("```");
     } else {
-      final String? textAlign = node.getMetadataValue('textAlign');
+      final String? textAlign = node.getMetadataValue("textAlign");
       // Left alignment is the default, so there is no need to add the alignment token.
-      if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != 'left') {
+      if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != "left") {
         final alignmentToken = _convertAlignmentToMarkdown(textAlign);
         if (alignmentToken != null) {
           buffer.writeln(alignmentToken);
@@ -362,12 +362,12 @@ class TaskNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<TaskNod
   }) {
     if (selection != null && selection is! TextNodeSelection) {
       // We don't know how to handle this selection type.
-      return '';
+      return "";
     }
     final textSelection = selection as TextNodeSelection?;
     if (textSelection != null && textSelection.isCollapsed) {
       // Selection is collapsed. Nothing is selected for copy.
-      return '';
+      return "";
     }
     final textToConvert = textSelection != null //
         ? node.text.copyText(textSelection.start, textSelection.end)
@@ -379,14 +379,14 @@ class TaskNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<TaskNod
 
 String? _convertAlignmentToMarkdown(String alignment) {
   switch (alignment) {
-    case 'left':
-      return ':---';
-    case 'center':
-      return ':---:';
-    case 'right':
-      return '---:';
-    case 'justify':
-      return '-::-';
+    case "left":
+      return ":---";
+    case "center":
+      return ":---:";
+    case "right":
+      return "---:";
+    case "justify":
+      return "-::-";
     default:
       return null;
   }
@@ -472,15 +472,15 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
   /// A line ending with two or more spaces represents a hard line break,
   /// as defined in the Markdown spec.
   void _writeTextToBuffer(String text) {
-    final lines = text.split('\n');
+    final lines = text.split("\n");
     for (int i = 0; i < lines.length; i++) {
       if (i > 0) {
         // Adds two spaces before line breaks.
         // The Markdown spec defines that a line ending with two or more spaces
         // represents a hard line break, which causes the next line to be part of
         // the previous paragraph during deserialization.
-        _buffer.write('  ');
-        _buffer.write('\n');
+        _buffer.write("  ");
+        _buffer.write("\n");
       }
 
       _buffer.write(lines[i]);
@@ -513,17 +513,17 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
 
   static String _encodeMarkdownStyle(Attribution attribution) {
     if (attribution == codeAttribution) {
-      return '`';
+      return "`";
     } else if (attribution == boldAttribution) {
-      return '**';
+      return "**";
     } else if (attribution == italicsAttribution) {
-      return '*';
+      return "*";
     } else if (attribution == strikethroughAttribution) {
-      return '~';
+      return "~";
     } else if (attribution == underlineAttribution) {
-      return '¬';
+      return "¬";
     } else {
-      return '';
+      return "";
     }
   }
 
@@ -535,9 +535,9 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
       final linkAttribution = linkAttributions.first as LinkAttribution;
 
       if (event == AttributionVisitEvent.start) {
-        return '[';
+        return "[";
       } else {
-        return '](${linkAttribution.plainTextUri})';
+        return "](${linkAttribution.plainTextUri})";
       }
     }
     return "";
@@ -567,7 +567,7 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
     }
 
     // Only serialize this node when this is a header node.
-    final Attribution? blockType = node.getMetadataValue('blockType');
+    final Attribution? blockType = node.getMetadataValue("blockType");
     final isHeaderNode = blockType == header1Attribution ||
         blockType == header2Attribution ||
         blockType == header3Attribution ||
@@ -590,12 +590,12 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
   }) {
     if (selection != null && selection is! TextNodeSelection) {
       // We don't know how to handle this selection type.
-      return '';
+      return "";
     }
     final textSelection = selection as TextNodeSelection?;
     if (textSelection != null && textSelection.isCollapsed) {
       // Selection is collapsed. Nothing is selected for copy.
-      return '';
+      return "";
     }
     final textToConvert = textSelection != null //
         ? node.text.copyText(textSelection.start, textSelection.end)
@@ -603,11 +603,11 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
 
     final buffer = StringBuffer();
 
-    final Attribution? blockType = node.getMetadataValue('blockType');
-    final String? textAlign = node.getMetadataValue('textAlign');
+    final Attribution? blockType = node.getMetadataValue("blockType");
+    final String? textAlign = node.getMetadataValue("textAlign");
 
     // Add the alignment token, we exclude the left alignment because it's the default.
-    if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != 'left') {
+    if (markdownSyntax == MarkdownSyntax.superEditor && textAlign != null && textAlign != "left") {
       final alignmentToken = _convertAlignmentToMarkdown(textAlign);
       if (alignmentToken != null) {
         buffer.writeln(alignmentToken);
@@ -615,17 +615,17 @@ class HeaderNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<Parag
     }
 
     if (blockType == header1Attribution) {
-      buffer.write('# ${textToConvert.toMarkdown()}');
+      buffer.write("# ${textToConvert.toMarkdown()}");
     } else if (blockType == header2Attribution) {
-      buffer.write('## ${textToConvert.toMarkdown()}');
+      buffer.write("## ${textToConvert.toMarkdown()}");
     } else if (blockType == header3Attribution) {
-      buffer.write('### ${textToConvert.toMarkdown()}');
+      buffer.write("### ${textToConvert.toMarkdown()}");
     } else if (blockType == header4Attribution) {
-      buffer.write('#### ${textToConvert.toMarkdown()}');
+      buffer.write("#### ${textToConvert.toMarkdown()}");
     } else if (blockType == header5Attribution) {
-      buffer.write('##### ${textToConvert.toMarkdown()}');
+      buffer.write("##### ${textToConvert.toMarkdown()}");
     } else if (blockType == header6Attribution) {
-      buffer.write('###### ${textToConvert.toMarkdown()}');
+      buffer.write("###### ${textToConvert.toMarkdown()}");
     }
 
     // We're not at the end of the document yet. Add a blank line after the
@@ -656,18 +656,18 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
     if (selection != null) {
       if (selection is! UpstreamDownstreamNodeSelection) {
         // We don't know how to handle this selection type.
-        return '';
+        return "";
       }
       if (selection.isCollapsed) {
         // This selection doesn't include the table - it's a collapsed selection
         // either on the upstream or downstream edge.
-        return '';
+        return "";
       }
     }
 
     if (node.rowCount == 0) {
       // The table must have at least one row (the header row) to be serialized.
-      return '';
+      return "";
     }
 
     final buffer = StringBuffer();
@@ -675,25 +675,25 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
     final headerRow = node.getRow(0);
 
     // Serialize the header values.
-    buffer.write('|');
+    buffer.write("|");
     for (final cell in headerRow) {
-      buffer.write(' ');
+      buffer.write(" ");
       buffer.write(cell.text.toMarkdown());
-      buffer.write(' |');
+      buffer.write(" |");
     }
 
     // Serialize the header separator row.
     buffer.writeln();
-    buffer.write('|');
+    buffer.write("|");
     for (int i = 0; i < headerRow.length; i++) {
-      buffer.write(' ');
+      buffer.write(" ");
 
       final firstDataCell = node.rowCount > 1 //
           ? node.getCell(rowIndex: 1, columnIndex: i)
           : null;
 
       buffer.write(_getHeaderSeparatorColumnContent(firstDataCell));
-      buffer.write(' |');
+      buffer.write(" |");
     }
 
     // Serialize the data rows.
@@ -702,11 +702,11 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
         buffer.writeln();
         final row = node.getRow(i);
 
-        buffer.write('|');
+        buffer.write("|");
         for (final cell in row) {
-          buffer.write(' ');
+          buffer.write(" ");
           buffer.write(cell.text.toMarkdown());
-          buffer.write(' |');
+          buffer.write(" |");
         }
       }
     }
@@ -716,14 +716,14 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
 
   String _getHeaderSeparatorColumnContent(TextNode? firstDataCell) {
     if (firstDataCell == null) {
-      return '---';
+      return "---";
     }
 
-    final textAlign = firstDataCell.getMetadataValue('textAlign');
+    final textAlign = firstDataCell.getMetadataValue("textAlign");
     return switch (textAlign) {
-      TextAlign.center => ':--:',
-      TextAlign.right => '--:',
-      _ => '---',
+      TextAlign.center => ":--:",
+      TextAlign.right => "--:",
+      _ => "---",
     };
   }
 }

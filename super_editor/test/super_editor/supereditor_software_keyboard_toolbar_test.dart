@@ -1,15 +1,15 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 // TODO: Make the software keyboard toolbar testable
 //       Until then, this suite contains pieces of functionality that mirror the
 //       software keyboard toolbar behavior.
 
 void main() {
-  group('SuperEditor software keyboard toolbar >', () {
-    testWidgetsOnAllPlatforms('converts empty paragraph a horizontal rule', (tester) async {
+  group("SuperEditor software keyboard toolbar >", () {
+    testWidgetsOnAllPlatforms("converts empty paragraph a horizontal rule", (tester) async {
       final context = await tester //
           .createDocument()
           .withSingleEmptyParagraph()

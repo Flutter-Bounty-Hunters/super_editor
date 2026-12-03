@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field.dart";
 
 /// An app that demos [SuperTextField].
 void main() {

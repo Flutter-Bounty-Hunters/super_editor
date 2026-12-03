@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 
 /// Widget that opens and closes an [imeConnection] based on the [focusNode] gaining
 /// and losing primary focus.
@@ -146,7 +146,7 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
           widget.imeConfiguration,
           showKeyboard: true,
         );
-      }, debugLabel: 'Open IME Connection on Primary Focus Change');
+      }, debugLabel: "Open IME Connection on Primary Focus Change");
     }
 
     bool shouldCloseIme = false;
@@ -387,7 +387,7 @@ class _DocumentSelectionOpenAndCloseImePolicyState extends State<DocumentSelecti
             widget.imeConfiguration,
             showKeyboard: true,
           );
-        }, debugLabel: 'Open IME Connection on Selection Change');
+        }, debugLabel: "Open IME Connection on Selection Change");
       } else {
         SuperIme.instance.getImeConnectionForOwner(widget.inputId)!.show();
       }

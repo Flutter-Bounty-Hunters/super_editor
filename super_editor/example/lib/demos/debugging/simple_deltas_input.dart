@@ -1,8 +1,8 @@
-import 'package:example/logging.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:example/logging.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo of the simplest possible delta-based input system, for use when
 /// debugging issues and concerns with delta-based input without bringing
@@ -63,7 +63,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       ..show()
       ..setEditingState(currentTextEditingValue!);
 
-    appLog.fine('Is attached to input client? ${_inputConnection!.attached}');
+    appLog.fine("Is attached to input client? ${_inputConnection!.attached}");
   }
 
   TextInputConfiguration _createInputConfiguration() {
@@ -84,7 +84,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       return;
     }
 
-    appLog.info('Detaching TextInputClient from TextInput.');
+    appLog.info("Detaching TextInputClient from TextInput.");
 
     _inputConnection!.close();
     _currentTextEditingValue = null;

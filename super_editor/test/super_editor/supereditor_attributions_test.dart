@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 void main() {
   group("SuperEditor >", () {
@@ -43,9 +43,9 @@ void main() {
                   MutableDocument(
                     nodes: [
                       ParagraphNode(
-                        id: '1',
+                        id: "1",
                         text: AttributedText(
-                          'Color text',
+                          "Color text",
                           AttributedSpans(
                             attributions: [
                               const SpanMarker(
@@ -134,9 +134,9 @@ void main() {
                   MutableDocument(
                     nodes: [
                       ParagraphNode(
-                        id: '1',
+                        id: "1",
                         text: AttributedText(
-                          'Color text',
+                          "Color text",
                           AttributedSpans(
                             attributions: [
                               const SpanMarker(
@@ -1505,7 +1505,7 @@ void main() {
       });
     });
 
-    testWidgetsOnArbitraryDesktop('overwrites spans with different colors', (tester) async {
+    testWidgetsOnArbitraryDesktop("overwrites spans with different colors", (tester) async {
       // Pump an editor with a single paragraph with blue color across the entire paragraph.
       final testContext = await tester //
           .createDocument()
@@ -1513,9 +1513,9 @@ void main() {
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'blue orange pink',
+                    "blue orange pink",
                     _createAttributedSpansForAttribution(
                       attribution: const ColorAttribution(Colors.blue),
                       startOffset: 0,
@@ -1531,7 +1531,7 @@ void main() {
       // Apply orange color to the word "orange".
       testContext.editor.execute([
         AddTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 5, 11),
+          documentRange: _creatSingleNodeTextRange("1", 5, 11),
           attributions: {const ColorAttribution(Colors.orange)},
         ),
       ]);
@@ -1540,7 +1540,7 @@ void main() {
       // Apply pink color to the word "pink" by toggling the attribution.
       testContext.editor.execute([
         ToggleTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 11, 16),
+          documentRange: _creatSingleNodeTextRange("1", 11, 16),
           attributions: {const ColorAttribution(Colors.pink)},
         ),
       ]);
@@ -1548,7 +1548,7 @@ void main() {
 
       // Ensure the spans were overwritten.
       expect(
-        SuperEditorInspector.findTextInComponent('1').spans,
+        SuperEditorInspector.findTextInComponent("1").spans,
         AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
@@ -1571,7 +1571,7 @@ void main() {
       );
     });
 
-    testWidgetsOnArbitraryDesktop('overwrites spans with different background colors', (tester) async {
+    testWidgetsOnArbitraryDesktop("overwrites spans with different background colors", (tester) async {
       // Pump an editor with a single paragraph with blue background color across the entire paragraph.
       final testContext = await tester //
           .createDocument()
@@ -1579,9 +1579,9 @@ void main() {
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'blue orange pink',
+                    "blue orange pink",
                     _createAttributedSpansForAttribution(
                       attribution: const BackgroundColorAttribution(Colors.blue),
                       startOffset: 0,
@@ -1597,7 +1597,7 @@ void main() {
       // Apply orange color to the word "orange".
       testContext.editor.execute([
         AddTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 5, 11),
+          documentRange: _creatSingleNodeTextRange("1", 5, 11),
           attributions: {const BackgroundColorAttribution(Colors.orange)},
         ),
       ]);
@@ -1606,7 +1606,7 @@ void main() {
       // Apply pink color to the word "pink" by toggling the attribution.
       testContext.editor.execute([
         ToggleTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 11, 16),
+          documentRange: _creatSingleNodeTextRange("1", 11, 16),
           attributions: {const BackgroundColorAttribution(Colors.pink)},
         ),
       ]);
@@ -1614,7 +1614,7 @@ void main() {
 
       // Ensure the spans were overwritten.
       expect(
-        SuperEditorInspector.findTextInComponent('1').spans,
+        SuperEditorInspector.findTextInComponent("1").spans,
         AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
@@ -1637,7 +1637,7 @@ void main() {
       );
     });
 
-    testWidgetsOnArbitraryDesktop('overwrites spans with different font sizes', (tester) async {
+    testWidgetsOnArbitraryDesktop("overwrites spans with different font sizes", (tester) async {
       // Pump an editor with a single paragraph with 16px font size across the entire paragraph.
       final testContext = await tester //
           .createDocument()
@@ -1645,9 +1645,9 @@ void main() {
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    '16px 18px 14px',
+                    "16px 18px 14px",
                     _createAttributedSpansForAttribution(
                       attribution: const FontSizeAttribution(16),
                       startOffset: 0,
@@ -1663,7 +1663,7 @@ void main() {
       // Apply 18px font size to the text "18px".
       testContext.editor.execute([
         AddTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 5, 9),
+          documentRange: _creatSingleNodeTextRange("1", 5, 9),
           attributions: {const FontSizeAttribution(18)},
         ),
       ]);
@@ -1672,7 +1672,7 @@ void main() {
       // Apply 14px color to the text "14px" by toggling the attribution.
       testContext.editor.execute([
         ToggleTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 9, 14),
+          documentRange: _creatSingleNodeTextRange("1", 9, 14),
           attributions: {const FontSizeAttribution(14)},
         ),
       ]);
@@ -1680,7 +1680,7 @@ void main() {
 
       // Ensure the spans were overwritten.
       expect(
-        SuperEditorInspector.findTextInComponent('1').spans,
+        SuperEditorInspector.findTextInComponent("1").spans,
         AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
@@ -1703,7 +1703,7 @@ void main() {
       );
     });
 
-    testWidgetsOnArbitraryDesktop('adds and removes attributions with placeholders', (tester) async {
+    testWidgetsOnArbitraryDesktop("adds and removes attributions with placeholders", (tester) async {
       // A test that locks down a fix for bug: https://github.com/superlistapp/super_editor/issues/2776
       // The problem was a behavior in the command that was incorrectly copying the `AttributedText`
       // when the `AttributedText` has placeholders.
@@ -1713,13 +1713,13 @@ void main() {
             MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'this [] orange [] that',
+                    "this [] orange [] that",
                     null,
                     {
-                      6: 'first',
-                      17: 'second',
+                      6: "first",
+                      17: "second",
                     },
                   ),
                 )
@@ -1731,7 +1731,7 @@ void main() {
       // Apply orange color to the word "orange".
       testContext.editor.execute([
         AddTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 5, 11),
+          documentRange: _creatSingleNodeTextRange("1", 5, 11),
           attributions: {const ColorAttribution(Colors.orange)},
         ),
       ]);
@@ -1739,12 +1739,12 @@ void main() {
 
       // Ensure the plain text value didn't change, the attribution was applied, and the placeholders remain.
       expect(
-        SuperEditorInspector.findTextInComponent('1').toPlainText(includePlaceholders: false),
-        'this [] orange [] that',
+        SuperEditorInspector.findTextInComponent("1").toPlainText(includePlaceholders: false),
+        "this [] orange [] that",
       );
 
       expect(
-        SuperEditorInspector.findTextInComponent('1').spans,
+        SuperEditorInspector.findTextInComponent("1").spans,
         AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
@@ -1757,17 +1757,17 @@ void main() {
       );
 
       expect(
-        SuperEditorInspector.findTextInComponent('1').placeholders,
+        SuperEditorInspector.findTextInComponent("1").placeholders,
         {
-          6: 'first',
-          17: 'second',
+          6: "first",
+          17: "second",
         },
       );
 
       // Now test the removal command by removing the attribution.
       testContext.editor.execute([
         RemoveTextAttributionsRequest(
-          documentRange: _creatSingleNodeTextRange('1', 5, 11),
+          documentRange: _creatSingleNodeTextRange("1", 5, 11),
           attributions: {const ColorAttribution(Colors.orange)},
         ),
       ]);
@@ -1775,20 +1775,20 @@ void main() {
 
       // Ensure the plain text value didn't change, the attribution was removed, and the placeholders remain.
       expect(
-        SuperEditorInspector.findTextInComponent('1').toPlainText(includePlaceholders: false),
-        'this [] orange [] that',
+        SuperEditorInspector.findTextInComponent("1").toPlainText(includePlaceholders: false),
+        "this [] orange [] that",
       );
 
       expect(
-        SuperEditorInspector.findTextInComponent('1').spans,
+        SuperEditorInspector.findTextInComponent("1").spans,
         AttributedSpans(),
       );
 
       expect(
-        SuperEditorInspector.findTextInComponent('1').placeholders,
+        SuperEditorInspector.findTextInComponent("1").placeholders,
         {
-          6: 'first',
-          17: 'second',
+          6: "first",
+          17: "second",
         },
       );
     });

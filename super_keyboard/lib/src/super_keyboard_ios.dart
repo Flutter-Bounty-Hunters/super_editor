@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/src/keyboard.dart';
-import 'package:super_keyboard/src/logging.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/src/keyboard.dart";
+import "package:super_keyboard/src/logging.dart";
 
 class SuperKeyboardIOSBuilder extends StatefulWidget {
   const SuperKeyboardIOSBuilder({
@@ -74,7 +74,7 @@ class SuperKeyboardIOS {
     _methodChannel.setMethodCallHandler(_onPlatformMessage);
   }
 
-  final _methodChannel = const MethodChannel('super_keyboard_ios');
+  final _methodChannel = const MethodChannel("super_keyboard_ios");
 
   /// Enable platform-side logging, e.g., iOS logs.
   ///

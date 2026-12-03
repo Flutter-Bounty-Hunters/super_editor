@@ -1,4 +1,4 @@
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:super_editor/src/default_editor/text.dart";
 
 /// Contract for widgets that include editable text.
 ///

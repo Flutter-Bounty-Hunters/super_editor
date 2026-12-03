@@ -21,7 +21,7 @@ class AxisOffset {
   final num trailing;
 
   @override
-  String toString() => '[AxisOffset] - leading: $leading, trailing: $trailing';
+  String toString() => "[AxisOffset] - leading: $leading, trailing: $trailing";
 
   @override
   bool operator ==(Object other) =>

@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
-import 'text_layout.dart';
+import "text_layout.dart";
 
 /// Displays text with a visual layer above the text, and a visual layer
 /// beneath the text, which can be used to add text decorations, like

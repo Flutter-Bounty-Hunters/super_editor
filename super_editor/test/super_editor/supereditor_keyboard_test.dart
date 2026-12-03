@@ -1,19 +1,19 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../test_runners.dart';
-import '../test_tools.dart';
-import 'test_documents.dart';
+import "../test_runners.dart";
+import "../test_tools.dart";
+import "test_documents.dart";
 
 void main() {
-  group('SuperEditor keyboard', () {
-    group('on any desktop', () {
-      group('moves caret', () {
+  group("SuperEditor keyboard", () {
+    group("on any desktop", () {
+      group("moves caret", () {
         testAllInputsOnDesktop("left by one character when LEFT_ARROW is pressed", (
           tester, {
           required TextInputSource inputSource,
@@ -290,12 +290,12 @@ void main() {
       // the selection to the beginning of the line.
       await tester.ime.sendDeltas([
         const TextEditingDeltaNonTextUpdate(
-          oldText: '. This is some testing text.',
+          oldText: ". This is some testing text.",
           selection: TextSelection.collapsed(offset: 12),
           composing: TextRange.empty,
         ),
         const TextEditingDeltaNonTextUpdate(
-          oldText: '. This is some testing text.',
+          oldText: ". This is some testing text.",
           selection: TextSelection.collapsed(offset: 0),
           composing: TextRange.collapsed(0),
         ),
@@ -315,7 +315,7 @@ void main() {
       );
     });
 
-    testAllInputsOnAllPlatforms('does nothing without primary focus', (
+    testAllInputsOnAllPlatforms("does nothing without primary focus", (
       tester, {
       required TextInputSource inputSource,
     }) async {
@@ -360,7 +360,7 @@ void main() {
           .pump();
 
       // Double tap to select the word "Lorem".
-      await tester.doubleTapInParagraph('1', 0);
+      await tester.doubleTapInParagraph("1", 0);
 
       // Show the popover and request focus to the textfield.
       overlayController.show();
@@ -392,7 +392,7 @@ void main() {
 
       // Ensure the document doesn't change.
       expect(
-        SuperEditorInspector.findTextInComponent('1').toPlainText(),
+        SuperEditorInspector.findTextInComponent("1").toPlainText(),
         (singleParagraphDoc().first as TextNode).text.toPlainText(),
       );
       expect(
@@ -400,11 +400,11 @@ void main() {
         selectionEquivalentTo(
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 5),
             ),
           ),
@@ -413,9 +413,9 @@ void main() {
     });
   });
 
-  group('SuperEditor software keyboard', () {
-    group('in automatic control mode', () {
-      testWidgetsOnAndroid('clears selection when it closes', (tester) async {
+  group("SuperEditor software keyboard", () {
+    group("in automatic control mode", () {
+      testWidgetsOnAndroid("clears selection when it closes", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final testContext = await tester //
             .createDocument()
@@ -466,7 +466,7 @@ void main() {
         expect(SuperEditorInspector.findDocumentSelection(), null);
       });
 
-      testWidgetsOnAndroid('re-opens when selection changes', (tester) async {
+      testWidgetsOnAndroid("re-opens when selection changes", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final testContext = await tester //
             .createDocument()
@@ -539,8 +539,8 @@ void main() {
       });
     });
 
-    group('in manual control mode', () {
-      testWidgetsOnAndroid('leaves selection active when it closes', (tester) async {
+    group("in manual control mode", () {
+      testWidgetsOnAndroid("leaves selection active when it closes", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final testContext = await tester //
             .createDocument()
@@ -595,7 +595,7 @@ void main() {
         expect(SuperEditorInspector.findDocumentSelection(), selectionBefore);
       });
 
-      testWidgetsOnAndroid('stays closed when changing selection', (tester) async {
+      testWidgetsOnAndroid("stays closed when changing selection", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final testContext = await tester //
             .createDocument()
@@ -670,7 +670,7 @@ void main() {
         expect(keyboardController.isConnectedToIme, isFalse);
       });
 
-      testWidgetsOnAndroid('opens when requested after previously closing', (tester) async {
+      testWidgetsOnAndroid("opens when requested after previously closing", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final testContext = await tester //
             .createDocument()
@@ -732,7 +732,7 @@ void main() {
         expect(SuperEditorInspector.findDocumentSelection(), selectionBefore);
       });
 
-      testWidgetsOnAndroid('closes when requested before navigation', (tester) async {
+      testWidgetsOnAndroid("closes when requested before navigation", (tester) async {
         final keyboardController = SoftwareKeyboardController();
         final navigationKey = GlobalKey<NavigatorState>();
         final firstPageKey = GlobalKey();
@@ -815,7 +815,7 @@ void main() {
       });
     });
 
-    testWidgetsOnIos('tab indents list item', (tester) async {
+    testWidgetsOnIos("tab indents list item", (tester) async {
       final context = await _pumpUnorderedList(tester);
       final document = context.document;
 
@@ -842,12 +842,12 @@ void main() {
       );
 
       // Ensure the content of the list item didn't change.
-      expect(document.first.asListItem.text.toPlainText(), 'list item 1');
+      expect(document.first.asListItem.text.toPlainText(), "list item 1");
     });
   });
 
-  group('SuperEditor inputSource', () {
-    testWidgetsOnAllPlatforms('configures for IME input by default', (tester) async {
+  group("SuperEditor inputSource", () {
+    testWidgetsOnAllPlatforms("configures for IME input by default", (tester) async {
       await tester //
           .createDocument()
           .withSingleEmptyParagraph()
@@ -913,11 +913,11 @@ Future<String> _pumpDoubleLineWithCaret(WidgetTester tester,
 ///
 /// Both items have one level of indentation.
 Future<TestDocumentContext> _pumpUnorderedList(WidgetTester tester) async {
-  const markdown = '''
+  const markdown = """
  * list item 1
  * list item 2
 
-''';
+""";
 
   final testContext = await tester //
       .createDocument()

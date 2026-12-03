@@ -1,9 +1,9 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/outer_box_shadow.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/super_textfield/infrastructure/outer_box_shadow.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An iOS magnifying glass that follows a [LayerLink].
 class IOSFollowingMagnifier extends StatefulWidget {

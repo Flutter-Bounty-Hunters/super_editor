@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_test.dart';
+import "package:material_ui/material_ui.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_editor/super_test.dart";
 
 void testComponentGolden(String description, Widget componentBuilder, String fileName) {
   testGoldensOnAndroid(description, (tester) async {

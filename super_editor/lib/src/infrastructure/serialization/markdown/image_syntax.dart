@@ -1,5 +1,5 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/src/default_editor/image.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/src/default_editor/image.dart";
 
 /// Matches all images.
 ///
@@ -14,12 +14,12 @@ import 'package:super_editor/src/default_editor/image.dart';
 ///
 /// This class was modified from a copy of [md.LinkSyntax].
 class SuperEditorImageSyntax extends md.LinkSyntax {
-  static final _entirelyWhitespacePattern = RegExp(r'^\s*$.');
+  static final _entirelyWhitespacePattern = RegExp(r"^\s*$.");
 
   SuperEditorImageSyntax({md.Resolver? linkResolver})
       : super(
           linkResolver: linkResolver,
-          pattern: r'!\[',
+          pattern: r"!\[",
           startCharacter: AsciiTable.exclamation,
         );
 
@@ -101,7 +101,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     final width = _tryParseNumber(parser);
 
     final downstreamCharacter = parser.source.substring(parser.pos, parser.pos + 1);
-    if (downstreamCharacter.toLowerCase() != 'x') {
+    if (downstreamCharacter.toLowerCase() != "x") {
       // The image size must have a "x" between the width and height, but the input doesn't.  Fizzle.
       return null;
     }
@@ -260,7 +260,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       // Normally, label text does not get parsed as inline Markdown. However,
       // for the benefit of the link resolver, we need to at least escape
       // brackets, so that, e.g. a link resolver can receive `[\[\]]` as `[]`.
-      final resolved = linkResolver(label.replaceAll(r'\\', r'\').replaceAll(r'\[', '[').replaceAll(r'\]', ']'));
+      final resolved = linkResolver(label.replaceAll(r"\\", r"\").replaceAll(r"\[", "[").replaceAll(r"\]", "]"));
       if (resolved != null) {
         getChildren();
       }
@@ -333,7 +333,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         // Not a link (no line breaks allowed within `<...>`).
         return null;
       } else if (char == AsciiTable.space) {
-        buffer.write('%20');
+        buffer.write("%20");
       } else if (char == AsciiTable.greaterThan) {
         break;
       } else {
@@ -489,22 +489,22 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     ExpectedSize? size,
     required List<md.Node> Function() getChildren,
   }) {
-    final element = md.Element.empty('img');
+    final element = md.Element.empty("img");
     final children = getChildren();
-    element.attributes['src'] = destination;
-    element.attributes['alt'] = children.map((node) => node.textContent).join();
+    element.attributes["src"] = destination;
+    element.attributes["alt"] = children.map((node) => node.textContent).join();
 
     if (size?.width != null) {
-      element.attributes['width'] = size!.width!.toString();
+      element.attributes["width"] = size!.width!.toString();
     }
 
     if (size?.height != null) {
-      element.attributes['height'] = size!.height!.toString();
+      element.attributes["height"] = size!.height!.toString();
     }
 
     if (title != null && title.isNotEmpty) {
-      title.replaceAll('&', '&amp;');
-      element.attributes['title'] = _escapeAttribute(title.replaceAll('&', '&amp;'));
+      title.replaceAll("&", "&amp;");
+      element.attributes["title"] = _escapeAttribute(title.replaceAll("&", "&amp;"));
     }
     return element;
   }
@@ -527,12 +527,12 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 }
 
 /// One or more whitespace, for compressing.
-final _oneOrMoreWhitespacePattern = RegExp('[ \n\r\t]+');
+final _oneOrMoreWhitespacePattern = RegExp("[ \n\r\t]+");
 
 /// "Normalizes" a link label, according to the [CommonMark spec].
 ///
 /// Extracted from the markdown package.
-String _normalizeLinkLabel(String label) => label.trim().replaceAll(_oneOrMoreWhitespacePattern, ' ').toLowerCase();
+String _normalizeLinkLabel(String label) => label.trim().replaceAll(_oneOrMoreWhitespacePattern, " ").toLowerCase();
 
 /// Escapes the contents of [value], so that it may be used as an HTML
 /// attribute.
@@ -552,7 +552,7 @@ String _escapeAttribute(String value) {
       ch = value.codeUnitAt(i);
       switch (ch) {
         case AsciiTable.quote:
-          result.write('&quot;');
+          result.write("&quot;");
           break;
         case AsciiTable.exclamation:
         case AsciiTable.hashSign:
@@ -588,11 +588,11 @@ String _escapeAttribute(String value) {
           result.writeCharCode(ch);
           break;
         default:
-          result.write('%5C');
+          result.write("%5C");
           result.writeCharCode(ch);
       }
     } else if (ch == AsciiTable.quote) {
-      result.write('%22');
+      result.write("%22");
     } else {
       result.writeCharCode(ch);
     }

@@ -1,45 +1,45 @@
-import 'package:example/demos/components/demo_text_with_hint.dart';
-import 'package:example/demos/components/demo_unselectable_hr.dart';
-import 'package:example/demos/debugging/simple_deltas_input.dart';
-import 'package:example/demos/demo_animated_task_height.dart';
-import 'package:example/demos/demo_app_shortcuts.dart';
-import 'package:example/demos/demo_attributed_text.dart';
-import 'package:example/demos/demo_document_loses_focus.dart';
-import 'package:example/demos/demo_empty_document.dart';
-import 'package:example/demos/demo_markdown_serialization.dart';
-import 'package:example/demos/demo_paragraphs.dart';
-import 'package:example/demos/demo_rtl.dart';
-import 'package:example/demos/demo_selectable_text.dart';
-import 'package:example/demos/demo_switch_document_content.dart';
-import 'package:example/demos/editor_configs/demo_mobile_editing_android.dart';
-import 'package:example/demos/editor_configs/demo_mobile_editing_ios.dart';
-import 'package:example/demos/example_editor/example_editor.dart';
-import 'package:example/demos/flutter_features/demo_inline_widgets.dart';
-import 'package:example/demos/flutter_features/textinputclient/basic_text_input_client.dart';
-import 'package:example/demos/flutter_features/textinputclient/textfield.dart';
-import 'package:example/demos/in_the_lab/feature_action_tags.dart';
-import 'package:example/demos/in_the_lab/feature_ai_fade_in.dart';
-import 'package:example/demos/in_the_lab/feature_custom_underlines.dart';
-import 'package:example/demos/in_the_lab/feature_ios_native_context_menu.dart';
-import 'package:example/demos/in_the_lab/feature_pattern_tags.dart';
-import 'package:example/demos/in_the_lab/feature_stable_tags.dart';
-import 'package:example/demos/in_the_lab/selected_text_colors_demo.dart';
-import 'package:example/demos/in_the_lab/spelling_error_decorations.dart';
-import 'package:example/demos/interaction_spot_checks/toolbar_following_content_in_layer.dart';
-import 'package:example/demos/interaction_spot_checks/url_launching_spot_checks.dart';
-import 'package:example/demos/mobile_chat/demo_mobile_chat.dart';
-import 'package:example/demos/scrolling/demo_task_and_chat_with_customscrollview.dart';
-import 'package:example/demos/sliver_example_editor.dart';
-import 'package:example/demos/styles/demo_doc_styles.dart';
-import 'package:example/demos/super_reader/demo_super_reader.dart';
-import 'package:example/demos/super_reader/demo_super_reader_custom_scrollview.dart';
-import 'package:example/demos/super_reader/demo_super_reader_listview.dart';
-import 'package:example/demos/supertextfield/android/demo_superandroidtextfield.dart';
-import 'package:example/demos/supertextfield/demo_textfield.dart';
-import 'package:example/demos/supertextfield/ios/demo_superiostextfield.dart';
-import 'package:example/l10n/localizations.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/components/demo_text_with_hint.dart";
+import "package:example/demos/components/demo_unselectable_hr.dart";
+import "package:example/demos/debugging/simple_deltas_input.dart";
+import "package:example/demos/demo_animated_task_height.dart";
+import "package:example/demos/demo_app_shortcuts.dart";
+import "package:example/demos/demo_attributed_text.dart";
+import "package:example/demos/demo_document_loses_focus.dart";
+import "package:example/demos/demo_empty_document.dart";
+import "package:example/demos/demo_markdown_serialization.dart";
+import "package:example/demos/demo_paragraphs.dart";
+import "package:example/demos/demo_rtl.dart";
+import "package:example/demos/demo_selectable_text.dart";
+import "package:example/demos/demo_switch_document_content.dart";
+import "package:example/demos/editor_configs/demo_mobile_editing_android.dart";
+import "package:example/demos/editor_configs/demo_mobile_editing_ios.dart";
+import "package:example/demos/example_editor/example_editor.dart";
+import "package:example/demos/flutter_features/demo_inline_widgets.dart";
+import "package:example/demos/flutter_features/textinputclient/basic_text_input_client.dart";
+import "package:example/demos/flutter_features/textinputclient/textfield.dart";
+import "package:example/demos/in_the_lab/feature_action_tags.dart";
+import "package:example/demos/in_the_lab/feature_ai_fade_in.dart";
+import "package:example/demos/in_the_lab/feature_custom_underlines.dart";
+import "package:example/demos/in_the_lab/feature_ios_native_context_menu.dart";
+import "package:example/demos/in_the_lab/feature_pattern_tags.dart";
+import "package:example/demos/in_the_lab/feature_stable_tags.dart";
+import "package:example/demos/in_the_lab/selected_text_colors_demo.dart";
+import "package:example/demos/in_the_lab/spelling_error_decorations.dart";
+import "package:example/demos/interaction_spot_checks/toolbar_following_content_in_layer.dart";
+import "package:example/demos/interaction_spot_checks/url_launching_spot_checks.dart";
+import "package:example/demos/mobile_chat/demo_mobile_chat.dart";
+import "package:example/demos/scrolling/demo_task_and_chat_with_customscrollview.dart";
+import "package:example/demos/sliver_example_editor.dart";
+import "package:example/demos/styles/demo_doc_styles.dart";
+import "package:example/demos/super_reader/demo_super_reader.dart";
+import "package:example/demos/super_reader/demo_super_reader_custom_scrollview.dart";
+import "package:example/demos/super_reader/demo_super_reader_listview.dart";
+import "package:example/demos/supertextfield/android/demo_superandroidtextfield.dart";
+import "package:example/demos/supertextfield/demo_textfield.dart";
+import "package:example/demos/supertextfield/ios/demo_superiostextfield.dart";
+import "package:example/l10n/localizations.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Demo of a basic text editor, as well as various widgets that
 /// are available in this package.
@@ -68,14 +68,14 @@ class SuperEditorDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Super Editor Demo App',
+      title: "Super Editor Demo App",
       theme: ThemeData(
         primarySwatch: Colors.red,
       ),
       home: HomeScreen(),
       supportedLocales: const [
-        Locale('en', ''),
-        Locale('es', ''),
+        Locale("en", ""),
+        Locale("es", ""),
       ],
       localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
@@ -206,74 +206,74 @@ class _HomeScreenState extends State<HomeScreen> {
 // Demo options that are shown in the `HomeScreen` drawer.
 final _menu = <_MenuGroup>[
   _MenuGroup(
-    title: 'Super Editor',
+    title: "Super Editor",
     items: [
       _MenuItem(
         icon: Icons.description,
-        title: 'Editor Demo',
+        title: "Editor Demo",
         pageBuilder: (context) {
           return ExampleEditor();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Sliver Editor Demo',
+        title: "Sliver Editor Demo",
         pageBuilder: (context) {
           return SliverExampleEditor();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Chat Demo',
+        title: "Chat Demo",
         pageBuilder: (context) {
           return const MobileChatDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Switch Docs Demo',
+        title: "Switch Docs Demo",
         pageBuilder: (context) {
           return SwitchDocumentDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Lose Focus Demo',
+        title: "Lose Focus Demo",
         pageBuilder: (context) {
           return LoseFocusDemo();
         },
       ),
       _MenuItem(
         icon: Icons.shortcut,
-        title: 'App Shortcuts',
+        title: "App Shortcuts",
         pageBuilder: (context) {
           return AppShortcutsDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Markdown Serialization Demo',
+        title: "Markdown Serialization Demo",
         pageBuilder: (context) {
           return MarkdownSerializationDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'RTL Demo',
+        title: "RTL Demo",
         pageBuilder: (context) {
           return RTLDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Empty Document',
+        title: "Empty Document",
         pageBuilder: (context) {
           return EmptyDocumentDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
-        title: 'Animated task height demo',
+        title: "Animated task height demo",
         pageBuilder: (context) {
           return AnimatedTaskHeightDemo();
         },
@@ -281,64 +281,64 @@ final _menu = <_MenuGroup>[
     ],
   ),
   const _MenuGroup(
-    title: 'FEATURES',
+    title: "FEATURES",
     items: [],
   ),
   _MenuGroup(
-    title: 'IN THE LAB',
+    title: "IN THE LAB",
     items: [
       _MenuItem(
         icon: Icons.color_lens,
-        title: 'Selected Text Colors',
+        title: "Selected Text Colors",
         pageBuilder: (context) {
           return const SelectedTextColorsDemo();
         },
       ),
       _MenuItem(
         icon: Icons.spellcheck,
-        title: 'Spelling Error Decorations',
+        title: "Spelling Error Decorations",
         pageBuilder: (context) {
           return const SpellingErrorDecorationsDemo();
         },
       ),
       _MenuItem(
         icon: Icons.tag,
-        title: 'Hash Tags',
+        title: "Hash Tags",
         pageBuilder: (context) {
           return const HashTagsFeatureDemo();
         },
       ),
       _MenuItem(
         icon: Icons.account_circle,
-        title: 'User Tags',
+        title: "User Tags",
         pageBuilder: (context) {
           return const UserTagsFeatureDemo();
         },
       ),
       _MenuItem(
         icon: Icons.task,
-        title: 'Action Tags',
+        title: "Action Tags",
         pageBuilder: (context) {
           return const ActionTagsFeatureDemo();
         },
       ),
       _MenuItem(
         icon: Icons.apple,
-        title: 'Native iOS Toolbar',
+        title: "Native iOS Toolbar",
         pageBuilder: (context) {
           return const NativeIosContextMenuFeatureDemo();
         },
       ),
       _MenuItem(
         icon: Icons.line_style,
-        title: 'Custom Underlines',
+        title: "Custom Underlines",
         pageBuilder: (context) {
           return const CustomUnderlinesDemo();
         },
       ),
       _MenuItem(
         icon: Icons.task,
-        title: 'AI Text Fade-In',
+        title: "AI Text Fade-In",
         pageBuilder: (context) {
           return const AiFadeInFeatureDemo();
         },
@@ -346,11 +346,11 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'STYLES',
+    title: "STYLES",
     items: [
       _MenuItem(
         icon: Icons.style,
-        title: 'Document Styles',
+        title: "Document Styles",
         pageBuilder: (context) {
           return const DocumentStylesDemo();
         },
@@ -358,18 +358,18 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'EDITOR CONFIGS',
+    title: "EDITOR CONFIGS",
     items: [
       _MenuItem(
         icon: Icons.phone_android,
-        title: 'Mobile Editing - Android',
+        title: "Mobile Editing - Android",
         pageBuilder: (context) {
           return MobileEditingAndroidDemo();
         },
       ),
       _MenuItem(
         icon: Icons.phone_android,
-        title: 'Mobile Editing - iOS',
+        title: "Mobile Editing - iOS",
         pageBuilder: (context) {
           return MobileEditingIOSDemo();
         },
@@ -377,25 +377,25 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'READ-ONLY DOCS',
+    title: "READ-ONLY DOCS",
     items: [
       _MenuItem(
         icon: Icons.text_snippet,
-        title: 'SuperReader',
+        title: "SuperReader",
         pageBuilder: (context) {
           return const SuperReaderDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_snippet,
-        title: 'In CustomScrollView',
+        title: "In CustomScrollView",
         pageBuilder: (context) {
           return SuperReaderCustomScrollViewDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_snippet,
-        title: 'In ListView',
+        title: "In ListView",
         pageBuilder: (context) {
           return SuperReaderListViewDemo();
         },
@@ -403,18 +403,18 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'Spot Checks',
+    title: "Spot Checks",
     items: [
       _MenuItem(
         icon: Icons.link,
-        title: 'URL Parsing & Launching',
+        title: "URL Parsing & Launching",
         pageBuilder: (context) {
           return const UrlLauncherSpotChecks();
         },
       ),
       _MenuItem(
         icon: Icons.layers,
-        title: 'Toolbar Following Content Layer',
+        title: "Toolbar Following Content Layer",
         pageBuilder: (context) {
           return const ToolbarFollowingContentInLayer();
         },
@@ -422,11 +422,11 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'SCROLLING',
+    title: "SCROLLING",
     items: [
       _MenuItem(
         icon: Icons.task,
-        title: 'Task and Chat Demo - Slivers',
+        title: "Task and Chat Demo - Slivers",
         pageBuilder: (context) {
           return TaskAndChatWithCustomScrollViewDemo();
         },
@@ -434,11 +434,11 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'PIECES',
+    title: "PIECES",
     items: [
       _MenuItem(
         icon: Icons.text_snippet,
-        title: 'Paragraphs',
+        title: "Paragraphs",
         pageBuilder: (context) {
           return ParagraphsDemo();
         },
@@ -446,18 +446,18 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'DOC COMPONENTS',
+    title: "DOC COMPONENTS",
     items: [
       _MenuItem(
         icon: Icons.short_text,
-        title: 'Text with hint',
+        title: "Text with hint",
         pageBuilder: (context) {
           return TextWithHintDemo();
         },
       ),
       _MenuItem(
         icon: Icons.short_text,
-        title: 'Unselectable HR',
+        title: "Unselectable HR",
         pageBuilder: (context) {
           return UnselectableHrDemo();
         },
@@ -465,25 +465,25 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'SUPER TEXT FIELD',
+    title: "SUPER TEXT FIELD",
     items: [
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'SuperTextField',
+        title: "SuperTextField",
         pageBuilder: (context) {
           return TextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Super iOS Textfield',
+        title: "Super iOS Textfield",
         pageBuilder: (context) {
           return SuperIOSTextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Super Android Textfield',
+        title: "Super Android Textfield",
         pageBuilder: (context) {
           return SuperAndroidTextFieldDemo();
         },
@@ -491,18 +491,18 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'INFRASTRUCTURE',
+    title: "INFRASTRUCTURE",
     items: [
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'SuperTextWithSelection',
+        title: "SuperTextWithSelection",
         pageBuilder: (context) {
           return SelectableTextDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Attributed Text',
+        title: "Attributed Text",
         pageBuilder: (context) {
           return AttributedTextDemo();
         },
@@ -510,11 +510,11 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'DEBUGGING',
+    title: "DEBUGGING",
     items: [
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Text Deltas',
+        title: "Text Deltas",
         pageBuilder: (context) {
           return SimpleDeltasInputDemo();
         },
@@ -522,25 +522,25 @@ final _menu = <_MenuGroup>[
     ],
   ),
   _MenuGroup(
-    title: 'FLUTTER BEHAVIOR',
+    title: "FLUTTER BEHAVIOR",
     items: [
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Regular TextField',
+        title: "Regular TextField",
         pageBuilder: (context) {
           return FlutterTextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
-        title: 'Basic TextInputClient',
+        title: "Basic TextInputClient",
         pageBuilder: (context) {
           return BasicTextInputClientDemo();
         },
       ),
       _MenuItem(
         icon: Icons.image,
-        title: 'Text Inline Widgets',
+        title: "Text Inline Widgets",
         pageBuilder: (context) {
           return TextInlineWidgetDemo();
         },

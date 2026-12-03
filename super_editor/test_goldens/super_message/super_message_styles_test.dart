@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_goldens/flutter_test_goldens.dart';
-import 'package:flutter_test_goldens/golden_bricks.dart';
-import 'package:super_editor/src/chat/super_message.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
-import 'package:super_editor/src/test/super_reader_test/super_reader_robot.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_goldens/flutter_test_goldens.dart";
+import "package:flutter_test_goldens/golden_bricks.dart";
+import "package:super_editor/src/chat/super_message.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/test/flutter_extensions/test_documents.dart";
+import "package:super_editor/src/test/super_reader_test/super_reader_robot.dart";
 
 void main() {
   group("Super Message > styles >", () {
@@ -24,7 +24,7 @@ void main() {
 
       final timeline = Timeline(
         "Re-Render on Style Change",
-        fileName: 'supermessage_re-render-on-style-change',
+        fileName: "supermessage_re-render-on-style-change",
         windowSize: const Size(1179, 2556) / 3.0,
         layout: const ColumnSceneLayout(),
         // TODO: Document how to create an item scaffold, including the need for GoldenImageBounds

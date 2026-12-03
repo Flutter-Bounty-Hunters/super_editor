@@ -1,6 +1,6 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:logging/logging.dart';
+import "package:logging/logging.dart";
 
 /// Loggers for Super Keyboard, which can be activated by log level and by focal
 /// area, and can also print to a given [LogPrinter].
@@ -35,7 +35,7 @@ abstract class SKLog {
 
 void defaultLogPrinter(LogRecord record) {
   // ignore: avoid_print
-  print('${record.level.name}: ${record.time.toLogTime()}: ${record.message}');
+  print("${record.level.name}: ${record.time.toLogTime()}: ${record.message}");
 }
 
 typedef LogPrinter = void Function(LogRecord);

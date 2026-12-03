@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A [ComponentBuilder] that builds a blockquote component for the Feather app.
 ///

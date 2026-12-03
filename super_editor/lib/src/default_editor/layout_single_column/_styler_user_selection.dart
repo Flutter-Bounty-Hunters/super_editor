@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/painting.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
 
 /// [SingleColumnLayoutStylePhase] that applies visual selections to each component,
 /// e.g., text selections, image selections, caret positioning.
@@ -112,21 +112,21 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
           : nodeSelection.nodeSelection as TextSelection;
       if (nodeSelection != null && nodeSelection.nodeSelection is! TextSelection) {
         editorStyleLog.shout(
-            'ERROR: Building a paragraph component but the selection is not a TextSelection. Node: ${node.id}, Selection: ${nodeSelection.nodeSelection}');
+            "ERROR: Building a paragraph component but the selection is not a TextSelection. Node: ${node.id}, Selection: ${nodeSelection.nodeSelection}");
       }
       final showCaret = _shouldDocumentShowCaret && nodeSelection != null ? nodeSelection.isExtent : false;
       editorStyleLog.fine("Showing caret? $showCaret");
       final highlightWhenEmpty =
           nodeSelection == null ? false : nodeSelection.highlightWhenEmpty && _selectionStyles.highlightEmptyTextBlocks;
 
-      editorStyleLog.finer(' - ${node.id}: $nodeSelection');
+      editorStyleLog.finer(" - ${node.id}: $nodeSelection");
       if (showCaret) {
-        editorStyleLog.finer('   - ^ showing caret');
+        editorStyleLog.finer("   - ^ showing caret");
       }
 
-      editorStyleLog.finer(' - building a paragraph with selection:');
-      editorStyleLog.finer('   - base: ${textSelection?.base}');
-      editorStyleLog.finer('   - extent: ${textSelection?.extent}');
+      editorStyleLog.finer(" - building a paragraph with selection:");
+      editorStyleLog.finer("   - base: ${textSelection?.base}");
+      editorStyleLog.finer("   - extent: ${textSelection?.extent}");
 
       if (viewModel is TextComponentViewModel) {
         final componentTextColor = viewModel.textStyleBuilder({}).color;
@@ -175,19 +175,19 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
       return null;
     }
 
-    editorStyleLog.finer('_computeNodeSelection(): ${node.id}');
-    editorStyleLog.finer(' - base: ${documentSelection.base.nodeId}');
-    editorStyleLog.finer(' - extent: ${documentSelection.extent.nodeId}');
+    editorStyleLog.finer("_computeNodeSelection(): ${node.id}");
+    editorStyleLog.finer(" - base: ${documentSelection.base.nodeId}");
+    editorStyleLog.finer(" - extent: ${documentSelection.extent.nodeId}");
 
     if (documentSelection.base.nodeId == documentSelection.extent.nodeId) {
-      editorStyleLog.finer(' - selection is within 1 node.');
+      editorStyleLog.finer(" - selection is within 1 node.");
       if (documentSelection.base.nodeId != node.id) {
         // Only 1 node is selected and its not the node we're interested in. Return.
-        editorStyleLog.finer(' - this node is not selected. Returning null.');
+        editorStyleLog.finer(" - this node is not selected. Returning null.");
         return null;
       }
 
-      editorStyleLog.finer(' - this node has the selection');
+      editorStyleLog.finer(" - this node has the selection");
       final baseNodePosition = documentSelection.base.nodePosition;
       final extentNodePosition = documentSelection.extent.nodePosition;
       late NodeSelection? nodeSelection;
@@ -204,7 +204,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
         //       into atomic transactions (#423)
         return null;
       }
-      editorStyleLog.finer(' - node selection: $nodeSelection');
+      editorStyleLog.finer(" - node selection: $nodeSelection");
 
       return DocumentNodeSelection(
         nodeId: node.id,
@@ -214,19 +214,19 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
       );
     } else {
       // Log all the selected nodes.
-      editorStyleLog.finer(' - selection contains multiple nodes:');
+      editorStyleLog.finer(" - selection contains multiple nodes:");
       for (final node in selectedNodes) {
-        editorStyleLog.finer('   - ${node.id}');
+        editorStyleLog.finer("   - ${node.id}");
       }
 
       if (selectedNodes.firstWhereOrNull((selectedNode) => selectedNode.id == node.id) == null) {
         // The document selection does not contain the node we're interested in. Return.
-        editorStyleLog.finer(' - this node is not in the selection');
+        editorStyleLog.finer(" - this node is not in the selection");
         return null;
       }
 
       if (selectedNodes.first.id == node.id) {
-        editorStyleLog.finer(' - this is the first node in the selection');
+        editorStyleLog.finer(" - this is the first node in the selection");
         // Multiple nodes are selected and the node that we're interested in
         // is the top node in that selection. Therefore, this node is
         // selected from a position down to its bottom.
@@ -242,7 +242,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
           highlightWhenEmpty: isBase,
         );
       } else if (selectedNodes.last.id == node.id) {
-        editorStyleLog.finer(' - this is the last node in the selection');
+        editorStyleLog.finer(" - this is the last node in the selection");
         // Multiple nodes are selected and the node that we're interested in
         // is the bottom node in that selection. Therefore, this node is
         // selected from the beginning down to some position.
@@ -258,7 +258,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
           highlightWhenEmpty: isBase,
         );
       } else {
-        editorStyleLog.finer(' - this node is fully selected within the selection');
+        editorStyleLog.finer(" - this node is fully selected within the selection");
         // Multiple nodes are selected and this node is neither the top
         // or the bottom node, therefore this entire node is selected.
         return DocumentNodeSelection(

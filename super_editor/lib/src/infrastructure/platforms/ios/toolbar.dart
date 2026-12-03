@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/colors.dart';
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/colors.dart";
 
 class IOSTextEditingFloatingToolbar extends StatelessWidget {
   const IOSTextEditingFloatingToolbar({
@@ -50,17 +50,17 @@ class IOSTextEditingFloatingToolbar extends StatelessWidget {
           if (onCutPressed != null)
             _buildButton(
               onPressed: onCutPressed!,
-              title: 'Cut',
+              title: "Cut",
             ),
           if (onCopyPressed != null)
             _buildButton(
               onPressed: onCopyPressed!,
-              title: 'Copy',
+              title: "Copy",
             ),
           if (onPastePressed != null)
             _buildButton(
               onPressed: onPastePressed!,
-              title: 'Paste',
+              title: "Paste",
             ),
         ],
       ),

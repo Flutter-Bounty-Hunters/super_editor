@@ -1,5 +1,5 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/services.dart';
+import "package:collection/collection.dart";
+import "package:flutter/services.dart";
 
 extension TextInputConfigurationEquivalency on TextInputConfiguration {
   /// Whether this [TextInputConfiguration] is equivalent to [other].

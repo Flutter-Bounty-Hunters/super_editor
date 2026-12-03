@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
 
 /// A [ContentLayerStatelessWidget] that expects a content layer [Element] that
 /// implements [DocumentLayout].

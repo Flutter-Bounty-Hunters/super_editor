@@ -1,7 +1,7 @@
-import 'package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart';
-import 'package:example_chat/floating_chat_editor_demo/floating_editor_toolbar.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart' hide AttachmentButton;
+import "package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart";
+import "package:example_chat/floating_chat_editor_demo/floating_editor_toolbar.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart" hide AttachmentButton;
 
 /// A floating chat page demo, which uses custom a custom editor sheet material, a custom
 /// visual editor, and a custom editor toolbar.

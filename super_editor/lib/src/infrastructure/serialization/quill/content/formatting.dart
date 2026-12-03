@@ -1,4 +1,4 @@
-import 'package:attributed_text/attributed_text.dart';
+import "package:attributed_text/attributed_text.dart";
 
 /// An [Attribution] that sets the font size of text based on a given size
 /// name, e.g., "huge", "large", "normal", "small".

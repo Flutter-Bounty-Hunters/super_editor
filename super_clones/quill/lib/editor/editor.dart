@@ -1,13 +1,13 @@
-import 'dart:collection';
-import 'dart:math';
+import "dart:collection";
+import "dart:math";
 
-import 'package:feather/editor/blockquote_component.dart';
-import 'package:feather/editor/code_component.dart';
-import 'package:feather/editor/toolbar.dart';
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/editor/blockquote_component.dart";
+import "package:feather/editor/code_component.dart";
+import "package:feather/editor/toolbar.dart";
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
 class FeatherEditor extends StatefulWidget {
   const FeatherEditor({

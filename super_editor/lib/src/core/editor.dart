@@ -1,15 +1,15 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:clock/clock.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:uuid/uuid.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:clock/clock.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:uuid/uuid.dart";
 
 /// Editor for a document editing experience.
 ///
@@ -1211,13 +1211,13 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
     final node1 = getNode(position1);
     if (node1 == null) {
-      throw Exception('No such position in document: $position1');
+      throw Exception("No such position in document: $position1");
     }
     final index1 = getNodeIndexById(node1.id);
 
     final node2 = getNode(position2);
     if (node2 == null) {
-      throw Exception('No such position in document: $position2');
+      throw Exception("No such position in document: $position2");
     }
     final index2 = getNodeIndexById(node2.id);
 
@@ -1271,7 +1271,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
       _nodes.removeAt(index);
       _refreshNodeIdCaches();
     } else {
-      editorDocLog.warning('Could not delete node. Index out of range: $index');
+      editorDocLog.warning("Could not delete node. Index out of range: $index");
     }
   }
 
@@ -1303,7 +1303,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   void moveNode({required String nodeId, required int targetIndex}) {
     final node = getNodeById(nodeId);
     if (node == null) {
-      throw Exception('Could not find node with nodeId: $nodeId');
+      throw Exception("Could not find node with nodeId: $nodeId");
     }
 
     if (_nodes.remove(node)) {
@@ -1325,7 +1325,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
       _nodes.insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
-      throw Exception('Could not find oldNode: ${oldNode.id}');
+      throw Exception("Could not find oldNode: ${oldNode.id}");
     }
   }
 
@@ -1343,7 +1343,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
       _nodes.insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
-      throw Exception('Could not find node with ID: $nodeId');
+      throw Exception("Could not find node with ID: $nodeId");
     }
   }
 

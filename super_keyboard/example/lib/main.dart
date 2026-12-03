@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 void main() {
   runApp(const SuperKeyboardDemoApp());
@@ -171,7 +171,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Close keyboard on outside tap'),
+          child: Text("Close keyboard on outside tap"),
         ),
         Switch(
           value: _closeOnOutsideTap,
@@ -190,7 +190,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Enable flutter logs'),
+          child: Text("Enable flutter logs"),
         ),
         Switch(
           value: _isFlutterLoggingEnabled,
@@ -215,7 +215,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Enable platform logs'),
+          child: Text("Enable platform logs"),
         ),
         Switch(
           value: _isPlatformLoggingEnabled,

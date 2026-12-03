@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor, which uses `SuperEditor` for writing messages.

@@ -1,7 +1,7 @@
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/serializing/serializers.dart';
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/serializing/serializers.dart";
 
 /// Extensions on [MutableDocument] for serializing a [MutableDocument]
 /// to a Quill Delta document.

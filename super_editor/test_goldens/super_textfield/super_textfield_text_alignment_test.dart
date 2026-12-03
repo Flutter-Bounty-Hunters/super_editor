@@ -1,18 +1,18 @@
-import 'dart:io';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
+import "dart:io";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
   // These golden tests are being skipped on macOS because the text seems to be
   // a bit bigger in this platform, causing the tests to fail.
-  group('SuperTextField', () {
-    group('single line', () {
-      group('displays different alignments', () {
-        testGoldensOnAndroid('(on Android)', (tester) async {
+  group("SuperTextField", () {
+    group("single line", () {
+      group("displays different alignments", () {
+        testGoldensOnAndroid("(on Android)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -37,10 +37,10 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_singleline_android');
+          await screenMatchesGolden(tester, "super_textfield_alignments_singleline_android");
         }, skip: Platform.isMacOS);
 
-        testGoldensOnAndroid('(on iOS)', (tester) async {
+        testGoldensOnAndroid("(on iOS)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -65,10 +65,10 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_singleline_ios');
+          await screenMatchesGolden(tester, "super_textfield_alignments_singleline_ios");
         }, skip: Platform.isMacOS);
 
-        testGoldensOnAndroid('(on Desktop)', (tester) async {
+        testGoldensOnAndroid("(on Desktop)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -93,15 +93,15 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_singleline_desktop');
+          await screenMatchesGolden(tester, "super_textfield_alignments_singleline_desktop");
         }, skip: Platform.isMacOS);
       });
     });
 
-    group('multi line', () {
-      const multilineText = 'First Line\nSecond Line\nThird Line\nFourth Line';
-      group('displays different alignments', () {
-        testGoldensOnAndroid('(on Android)', (tester) async {
+    group("multi line", () {
+      const multilineText = "First Line\nSecond Line\nThird Line\nFourth Line";
+      group("displays different alignments", () {
+        testGoldensOnAndroid("(on Android)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -126,10 +126,10 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_multiline_android');
+          await screenMatchesGolden(tester, "super_textfield_alignments_multiline_android");
         }, skip: Platform.isMacOS);
 
-        testGoldensOnAndroid('(on iOS)', (tester) async {
+        testGoldensOnAndroid("(on iOS)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -154,10 +154,10 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_multiline_ios');
+          await screenMatchesGolden(tester, "super_textfield_alignments_multiline_ios");
         }, skip: Platform.isMacOS);
 
-        testGoldensOnAndroid('(on Desktop)', (tester) async {
+        testGoldensOnAndroid("(on Desktop)", (tester) async {
           await _pumpScaffold(
             tester,
             children: [
@@ -182,11 +182,11 @@ void main() {
             ],
           );
 
-          await screenMatchesGolden(tester, 'super_textfield_alignments_multiline_desktop');
+          await screenMatchesGolden(tester, "super_textfield_alignments_multiline_desktop");
         });
       }, skip: Platform.isMacOS);
 
-      testWidgetsOnAllPlatforms('makes scrollview fill all the field width', (tester) async {
+      testWidgetsOnAllPlatforms("makes scrollview fill all the field width", (tester) async {
         await _pumpScaffold(
           tester,
           children: [

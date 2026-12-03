@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
 /// [Listenable] that allows clients to [sendSignal()] to notify observers
 /// of a change.

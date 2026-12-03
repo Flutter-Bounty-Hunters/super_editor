@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_inspector.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
-import '../infrastructure/keyboard_panel_scaffold_test.dart';
+import "../infrastructure/keyboard_panel_scaffold_test.dart";
 
 void main() {
   group("Chat > preview mode >", () {
@@ -79,7 +79,7 @@ Future<Editor> _pumpScaffold(WidgetTester tester, MutableDocument document) asyn
           bottomSheetBuilder: (context) {
             return _ChatEditor(
               editor: editor,
-              inputRole: 'chat-preview-test-editor',
+              inputRole: "chat-preview-test-editor",
               messagePageController: messagePageController,
               scrollController: scrollController,
             );

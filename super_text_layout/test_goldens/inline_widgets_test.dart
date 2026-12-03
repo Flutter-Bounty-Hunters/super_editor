@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'test_tools_goldens.dart';
+import "test_tools_goldens.dart";
 
 void main() {
   group("SuperText inline widgets >", () {
@@ -56,7 +56,7 @@ void main() {
       // the surrounding text uses the same text style).
       final textPainter12 = TextPainter(
         text: TextSpan(
-          text: 'a',
+          text: "a",
           style: _testTextStyle.copyWith(fontSize: 12),
         ),
         textDirection: TextDirection.ltr,
@@ -64,7 +64,7 @@ void main() {
 
       final textPainter18 = TextPainter(
         text: TextSpan(
-          text: 'a',
+          text: "a",
           style: _testTextStyle.copyWith(fontSize: 18),
         ),
         textDirection: TextDirection.ltr,
@@ -72,7 +72,7 @@ void main() {
 
       final textPainter32 = TextPainter(
         text: TextSpan(
-          text: 'a',
+          text: "a",
           style: _testTextStyle.copyWith(fontSize: 32),
         ),
         textDirection: TextDirection.ltr,
@@ -80,7 +80,7 @@ void main() {
 
       final textPainter64 = TextPainter(
         text: TextSpan(
-          text: 'a',
+          text: "a",
           style: _testTextStyle.copyWith(fontSize: 64),
         ),
         textDirection: TextDirection.ltr,
@@ -95,14 +95,14 @@ void main() {
             children: [
               SuperTextWithSelection.single(
                 richText: TextSpan(
-                  text: '',
+                  text: "",
                   children: [
-                    const TextSpan(text: 'Hello '),
+                    const TextSpan(text: "Hello "),
                     WidgetSpan(
                         child: _inlineSquare(textPainter12.height),
                         alignment: PlaceholderAlignment.middle,
                         baseline: TextBaseline.alphabetic),
-                    const TextSpan(text: 'World!'),
+                    const TextSpan(text: "World!"),
                   ],
                   style: _testTextStyle.copyWith(
                     fontSize: 12,
@@ -115,14 +115,14 @@ void main() {
               const SizedBox(height: 24),
               SuperTextWithSelection.single(
                 richText: TextSpan(
-                  text: '',
+                  text: "",
                   children: [
-                    const TextSpan(text: 'Hello '),
+                    const TextSpan(text: "Hello "),
                     WidgetSpan(
                         child: _inlineSquare(textPainter18.height),
                         alignment: PlaceholderAlignment.middle,
                         baseline: TextBaseline.alphabetic),
-                    const TextSpan(text: 'World!'),
+                    const TextSpan(text: "World!"),
                   ],
                   style: _testTextStyle.copyWith(
                     fontSize: 18,
@@ -135,14 +135,14 @@ void main() {
               const SizedBox(height: 24),
               SuperTextWithSelection.single(
                 richText: TextSpan(
-                  text: '',
+                  text: "",
                   children: [
-                    const TextSpan(text: 'Hello '),
+                    const TextSpan(text: "Hello "),
                     WidgetSpan(
                         child: _inlineSquare(textPainter32.height),
                         alignment: PlaceholderAlignment.middle,
                         baseline: TextBaseline.alphabetic),
-                    const TextSpan(text: 'World!'),
+                    const TextSpan(text: "World!"),
                   ],
                   style: _testTextStyle.copyWith(
                     fontSize: 32,
@@ -155,14 +155,14 @@ void main() {
               const SizedBox(height: 24),
               SuperTextWithSelection.single(
                 richText: TextSpan(
-                  text: '',
+                  text: "",
                   children: [
-                    const TextSpan(text: 'Hello '),
+                    const TextSpan(text: "Hello "),
                     WidgetSpan(
                         child: _inlineSquare(textPainter64.height),
                         alignment: PlaceholderAlignment.middle,
                         baseline: TextBaseline.alphabetic),
-                    const TextSpan(text: 'World!'),
+                    const TextSpan(text: "World!"),
                   ],
                   style: _testTextStyle.copyWith(
                     fontSize: 64,
@@ -321,7 +321,7 @@ Widget _inlineSquare([double height = 4]) => Container(
 
 const _testTextStyle = TextStyle(
   color: Color(0xFF000000),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
 );
 

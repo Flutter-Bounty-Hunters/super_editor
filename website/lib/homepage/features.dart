@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import "package:flutter/material.dart";
 
 class Features extends StatelessWidget {
   const Features();
@@ -23,40 +23,40 @@ class Features extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 400),
                       child: _Feature(
                         image: Image.asset(
-                          'assets/images/ic_ready_to_go.png',
+                          "assets/images/ic_ready_to_go.png",
                           fit: BoxFit.cover,
                           width: 48,
                           height: 48,
                         ),
-                        title: 'Ready to go!',
-                        description: 'Want a typical editor experience? Drop in the default editor and go!',
+                        title: "Ready to go!",
+                        description: "Want a typical editor experience? Drop in the default editor and go!",
                       ),
                     ),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 400),
                       child: _Feature(
                         image: Image.asset(
-                          'assets/images/ic_customize.png',
+                          "assets/images/ic_customize.png",
                           fit: BoxFit.cover,
                           width: 48,
                           height: 48,
                         ),
-                        title: 'Customizable',
-                        description: 'Your styles. Your interactions. Your editor. Compose it your way.',
+                        title: "Customizable",
+                        description: "Your styles. Your interactions. Your editor. Compose it your way.",
                       ),
                     ),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 400),
                       child: _Feature(
                         image: Image.asset(
-                          'assets/images/dart_logo.png',
+                          "assets/images/dart_logo.png",
                           fit: BoxFit.cover,
                           width: 64,
                           height: 64,
                         ),
-                        title: 'Pure Dart',
+                        title: "Pure Dart",
                         description:
-                            'No plugins. No platform code. Anywhere you can take Flutter and Dart, you can take Super Editor',
+                            "No plugins. No platform code. Anywhere you can take Flutter and Dart, you can take Super Editor",
                       ),
                     ),
                   ],

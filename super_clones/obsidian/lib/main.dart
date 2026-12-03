@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:macos_window_utils/macos_window_utils.dart';
-import 'package:super_editor_obsidian/sidebar.dart';
-import 'package:super_editor_obsidian/tabbed_editor.dart';
-import 'package:tab_kit/tab_kit.dart';
+import "package:flutter/material.dart";
+import "package:macos_window_utils/macos_window_utils.dart";
+import "package:super_editor_obsidian/sidebar.dart";
+import "package:super_editor_obsidian/tabbed_editor.dart";
+import "package:tab_kit/tab_kit.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: "Flutter Demo",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           brightness: Brightness.dark,
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const MyHomePage(title: "Flutter Demo Home Page"),
     );
   }
 }

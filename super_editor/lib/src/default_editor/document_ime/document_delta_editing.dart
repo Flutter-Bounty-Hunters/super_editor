@@ -1,18 +1,18 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/common_editor_operations.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_serialization.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/common_editor_operations.dart";
+import "package:super_editor/src/default_editor/document_ime/document_serialization.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
 
 /// Applies software keyboard text deltas to a document.
 class TextDeltasDocumentEditor {
@@ -307,7 +307,7 @@ class TextDeltasDocumentEditor {
       affinity: delta.selection.affinity,
     );
 
-    if (delta.textInserted == ' ' && _serializedDoc.isPositionInsidePlaceholder(insertionPosition)) {
+    if (delta.textInserted == " " && _serializedDoc.isPositionInsidePlaceholder(insertionPosition)) {
       // The IME is trying to insert a space inside the invisible range. This is a situation that happens
       // on iOS when the user is composing a character at the beginning of a node using a korean keyboard.
       // The IME deletes the first visible character and the space from the invisible characters,
@@ -507,7 +507,7 @@ class TextDeltasDocumentEditor {
 
     DocumentNode? insertionNode = document.getNodeById(insertionPosition.nodeId);
     if (insertionNode == null) {
-      editorOpsLog.warning('Attempted to insert text using a non-existing node');
+      editorOpsLog.warning("Attempted to insert text using a non-existing node");
       return false;
     }
 

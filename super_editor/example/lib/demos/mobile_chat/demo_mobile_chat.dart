@@ -1,7 +1,7 @@
-import 'package:example/demos/mobile_chat/giphy_keyboard_panel.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:example/demos/mobile_chat/giphy_keyboard_panel.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A UI with a chat message editor at the bottom, and a fake chat conversation
 /// behind it.

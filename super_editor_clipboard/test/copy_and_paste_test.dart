@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/src/foundation/basic_types.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_clipboard/super_clipboard.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor_clipboard/super_editor_clipboard.dart';
-import 'package:super_native_extensions/raw_clipboard.dart' show DataReaderItem;
+import "package:flutter/foundation.dart";
+import "package:flutter/src/foundation/basic_types.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_clipboard/super_clipboard.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor_clipboard/super_editor_clipboard.dart";
+import "package:super_native_extensions/raw_clipboard.dart" show DataReaderItem;
 
 void main() {
   group("Max > Super Editor > copy and paste >", () {
@@ -293,7 +293,7 @@ void main() {
         ]);
 
         // Paste the HTML.
-        editor.pasteHtml(editor, '<meta charset=\'utf-8\'>$_tableHtml');
+        editor.pasteHtml(editor, "<meta charset='utf-8'>$_tableHtml");
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -347,7 +347,7 @@ void main() {
         ]);
 
         // Paste the HTML.
-        editor.pasteHtml(editor, '<meta charset=\'utf-8\'>$_tableHtml');
+        editor.pasteHtml(editor, "<meta charset='utf-8'>$_tableHtml");
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -551,21 +551,21 @@ void main() {
   });
 }
 
-const _mixedContent = '<meta charset=\'utf-8\'>'
-    '<p>Before<p>$_tableHtml<p>After</p>';
+const _mixedContent = "<meta charset='utf-8'>"
+    "<p>Before<p>$_tableHtml<p>After</p>";
 
-const _tableHtml = '<table><thead><tr>'
+const _tableHtml = "<table><thead><tr>"
     '<th style="text-align:center">BMI Category</th>'
     '<th style="text-align:center">BMI Range (kg/m²)</th>'
-    '</tr></thead>'
-    '<tbody>'
-    '<tr><td>Underweight</td><td>< 18.5</td></tr>'
-    '<tr><td>Normal weight</td><td>18.5 - 24.9</td></tr>'
-    '<tr><td>Overweight</td><td>25.0 - 29.9</td></tr>'
-    '<tr><td>Obesity (Class I)</td><td>30.0 - 34.9</td></tr>'
-    '<tr><td>Obesity (Class II)</td><td>35.0 - 39.9</td></tr>'
-    '<tr><td>Obesity (Class III)</td><td>≥ 40.0</td></tr>'
-    '</tbody></table>';
+    "</tr></thead>"
+    "<tbody>"
+    "<tr><td>Underweight</td><td>< 18.5</td></tr>"
+    "<tr><td>Normal weight</td><td>18.5 - 24.9</td></tr>"
+    "<tr><td>Overweight</td><td>25.0 - 29.9</td></tr>"
+    "<tr><td>Obesity (Class I)</td><td>30.0 - 34.9</td></tr>"
+    "<tr><td>Obesity (Class II)</td><td>35.0 - 39.9</td></tr>"
+    "<tr><td>Obesity (Class III)</td><td>≥ 40.0</td></tr>"
+    "</tbody></table>";
 
 final _tableCells = [
   [
@@ -574,7 +574,7 @@ final _tableCells = [
       text: AttributedText("BMI Category"),
       metadata: const {
         NodeMetadata.blockType: tableHeaderAttribution,
-        'textAlign': "center",
+        "textAlign": "center",
       },
     ),
     TextNode(
@@ -582,7 +582,7 @@ final _tableCells = [
       text: AttributedText("BMI Range (kg/m²)"),
       metadata: const {
         NodeMetadata.blockType: tableHeaderAttribution,
-        'textAlign': "center",
+        "textAlign": "center",
       },
     ),
   ],

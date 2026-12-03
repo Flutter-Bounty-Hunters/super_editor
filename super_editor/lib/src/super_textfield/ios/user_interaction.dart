@@ -1,14 +1,14 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/text_selection.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/text_selection.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 
 final _log = iosTextFieldLog;
@@ -203,7 +203,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onTapUp(TapUpDetails details) {
-    _log.fine('User released a tap');
+    _log.fine("User released a tap");
 
     final textOffset = _globalOffsetToTextOffset(details.globalPosition);
 
@@ -318,7 +318,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onDoubleTapDown(TapDownDetails details) {
-    _log.fine('Double tap');
+    _log.fine("Double tap");
 
     final textOffset = _globalOffsetToTextOffset(details.globalPosition);
 
@@ -446,7 +446,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onPanStart(DragStartDetails details) {
-    _log.fine('_onPanStart()');
+    _log.fine("_onPanStart()");
 
     final globalCaretRect = widget.getGlobalCaretRect();
     if (globalCaretRect == null) {
@@ -475,7 +475,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    _log.fine('_onPanUpdate handle mode');
+    _log.fine("_onPanUpdate handle mode");
     if (!_isDraggingCaret) {
       return;
     }
@@ -497,17 +497,17 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _log.fine('_onPanEnd()');
+    _log.fine("_onPanEnd()");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel()');
+    _log.fine("_onPanCancel()");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
 
     if (_isDraggingCaret) {
@@ -586,7 +586,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       link: _textViewportOffsetLink,
       child: GestureDetector(
         onTap: () {
-          _log.fine('Intercepting single tap');
+          _log.fine("Intercepting single tap");
           // This GestureDetector is here to prevent taps from going further
           // up the tree. There must be an issue with the custom gesture detector
           // used below that's allowing taps to bubble up even if handled.
@@ -597,7 +597,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
           // TODO: fix the custom gesture detector in the RawGestureDetector.
         },
         onDoubleTap: () {
-          _log.fine('Intercepting double tap');
+          _log.fine("Intercepting double tap");
           // no-op
         },
         child: DecoratedBox(

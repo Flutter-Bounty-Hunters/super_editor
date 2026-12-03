@@ -1,28 +1,28 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/blocks/indentation.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/composable_text.dart';
-import 'package:super_editor/src/infrastructure/key_event_extensions.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/blocks/indentation.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/composable_text.dart";
+import "package:super_editor/src/infrastructure/key_event_extensions.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
 
 @immutable
 class ParagraphNode extends TextNode {
@@ -132,18 +132,18 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     final textDirection = getParagraphDirection(node.text.toPlainText());
 
     TextAlign textAlign = (textDirection == TextDirection.ltr) ? TextAlign.left : TextAlign.right;
-    final textAlignName = node.getMetadataValue('textAlign');
+    final textAlignName = node.getMetadataValue("textAlign");
     switch (textAlignName) {
-      case 'left':
+      case "left":
         textAlign = TextAlign.left;
         break;
-      case 'center':
+      case "center":
         textAlign = TextAlign.center;
         break;
-      case 'right':
+      case "right":
         textAlign = TextAlign.right;
         break;
-      case 'justify':
+      case "justify":
         textAlign = TextAlign.justify;
         break;
     }
@@ -172,11 +172,11 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     editorLayoutLog.fine("Building paragraph component for node: ${componentViewModel.nodeId}");
 
     if (componentViewModel.selection != null) {
-      editorLayoutLog.finer(' - painting a text selection:');
-      editorLayoutLog.finer('   base: ${componentViewModel.selection!.base}');
-      editorLayoutLog.finer('   extent: ${componentViewModel.selection!.extent}');
+      editorLayoutLog.finer(" - painting a text selection:");
+      editorLayoutLog.finer("   base: ${componentViewModel.selection!.base}");
+      editorLayoutLog.finer("   extent: ${componentViewModel.selection!.extent}");
     } else {
-      editorLayoutLog.finer(' - not painting any text selection');
+      editorLayoutLog.finer(" - not painting any text selection");
     }
 
     return ParagraphComponent(
@@ -371,7 +371,7 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       underlines: componentViewModel.createUnderlines(),
       metadata: {
         if (componentViewModel.blockType != null) //
-          'blockType': componentViewModel.blockType,
+          "blockType": componentViewModel.blockType,
       },
     );
   }
@@ -556,7 +556,7 @@ class _ParagraphComponentState extends State<ParagraphComponent>
               inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
               metadata: widget.viewModel.blockType != null
                   ? {
-                      'blockType': widget.viewModel.blockType,
+                      "blockType": widget.viewModel.blockType,
                     }
                   : {},
               textSelection: widget.viewModel.selection,
@@ -615,17 +615,17 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
     switch (alignment) {
       case TextAlign.left:
       case TextAlign.start:
-        alignmentName = 'left';
+        alignmentName = "left";
         break;
       case TextAlign.center:
-        alignmentName = 'center';
+        alignmentName = "center";
         break;
       case TextAlign.right:
       case TextAlign.end:
-        alignmentName = 'right';
+        alignmentName = "right";
         break;
       case TextAlign.justify:
-        alignmentName = 'justify';
+        alignmentName = "justify";
         break;
     }
 
@@ -736,18 +736,18 @@ class CombineParagraphsCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing CombineParagraphsCommand');
+    editorDocLog.info("Executing CombineParagraphsCommand");
     editorDocLog.info(' - merging "$firstNodeId" <- "$secondNodeId"');
     final document = context.document;
     final secondNode = document.getNodeById(secondNodeId);
     if (secondNode is! TextNode) {
-      editorDocLog.info('WARNING: Cannot merge node of type: $secondNode into node above.');
+      editorDocLog.info("WARNING: Cannot merge node of type: $secondNode into node above.");
       return;
     }
 
     DocumentNode? nodeAbove = document.getNodeBefore(secondNode);
     if (nodeAbove == null) {
-      editorDocLog.info('At top of document. Cannot merge with node above.');
+      editorDocLog.info("At top of document. Cannot merge with node above.");
       return;
     }
 
@@ -768,11 +768,11 @@ class CombineParagraphsCommand extends EditCommand {
     }
 
     if (nodeAbove == null) {
-      editorDocLog.info('The specified `firstNodeId` is not the node before `secondNodeId`.');
+      editorDocLog.info("The specified `firstNodeId` is not the node before `secondNodeId`.");
       return;
     }
     if (nodeAbove is! TextNode) {
-      editorDocLog.info('Cannot merge ParagraphNode into node of type: $nodeAbove');
+      editorDocLog.info("Cannot merge ParagraphNode into node of type: $nodeAbove");
       return;
     }
 
@@ -805,7 +805,7 @@ class CombineParagraphsCommand extends EditCommand {
 
     bool didRemove = document.deleteNode(secondNode.id);
     if (!didRemove) {
-      editorDocLog.info('ERROR: Failed to delete the currently selected node from the document.');
+      editorDocLog.info("ERROR: Failed to delete the currently selected node from the document.");
     }
 
     executor.logChanges([
@@ -879,19 +879,19 @@ class SplitParagraphCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing SplitParagraphCommand');
+    editorDocLog.info("Executing SplitParagraphCommand");
 
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! ParagraphNode) {
-      editorDocLog.info('WARNING: Cannot split paragraph for node of type: $node.');
+      editorDocLog.info("WARNING: Cannot split paragraph for node of type: $node.");
       return;
     }
 
     final text = node.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = text.copyText(splitPosition.offset);
-    editorDocLog.info('Splitting paragraph:');
+    editorDocLog.info("Splitting paragraph:");
     editorDocLog.info(' - start text: "${startText.toPlainText()}"');
     editorDocLog.info(' - end text: "${endText.toPlainText()}"');
 
@@ -919,7 +919,7 @@ class SplitParagraphCommand extends EditCommand {
     }
 
     // Change the current nodes content to just the text before the caret.
-    editorDocLog.info(' - changing the original paragraph text due to split');
+    editorDocLog.info(" - changing the original paragraph text due to split");
     final updatedNode = node.copyParagraphWith(text: startText);
     document.replaceNodeById(
       node.id,
@@ -937,13 +937,13 @@ class SplitParagraphCommand extends EditCommand {
     );
 
     // Insert the new node after the current node.
-    editorDocLog.info(' - inserting new node in document');
+    editorDocLog.info(" - inserting new node in document");
     document.insertNodeAfter(
       existingNodeId: updatedNode.id,
       newNode: newNode,
     );
 
-    editorDocLog.info(' - inserted new node: ${newNode.id} after old one: ${node.id}');
+    editorDocLog.info(" - inserted new node: ${newNode.id} after old one: ${node.id}");
 
     // Move the caret to the new node.
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
@@ -1190,7 +1190,7 @@ ExecutionInstruction anyCharacterToInsertInParagraph({
   }
 
   var character = keyEvent.character;
-  if (character == null || character == '') {
+  if (character == null || character == "") {
     return ExecutionInstruction.continueExecution;
   }
 
@@ -1201,13 +1201,13 @@ ExecutionInstruction anyCharacterToInsertInParagraph({
   // On web, keys like shift and alt are sending their full name
   // as a character, e.g., "Shift" and "Alt". This check prevents
   // those keys from inserting their name into content.
-  if (isKeyEventCharacterBlacklisted(character) && character != 'Tab') {
+  if (isKeyEventCharacterBlacklisted(character) && character != "Tab") {
     return ExecutionInstruction.continueExecution;
   }
 
   // The web reports a tab as "Tab". Intercept it and translate it to a space.
-  if (character == 'Tab') {
-    character = ' ';
+  if (character == "Tab") {
+    character = " ";
   }
 
   final didInsertCharacter = editContext.commonOps.insertCharacter(character);
@@ -1227,12 +1227,12 @@ class DeleteParagraphCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing DeleteParagraphCommand');
+    editorDocLog.info("Executing DeleteParagraphCommand");
     editorDocLog.info(' - deleting "$nodeId"');
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! TextNode) {
-      editorDocLog.shout('WARNING: Cannot delete node of type: $node.');
+      editorDocLog.shout("WARNING: Cannot delete node of type: $node.");
       return;
     }
 

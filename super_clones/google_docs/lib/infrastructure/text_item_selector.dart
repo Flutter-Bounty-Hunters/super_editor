@@ -1,7 +1,7 @@
-import 'package:example_docs/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/theme.dart";
+import "package:flutter/material.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected text, and upon tap, displays a
 /// popover list of available texts, from which the user can select a different text.
@@ -141,7 +141,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
           child: SizedBox(
             width: (widget.buttonSize?.width ?? 97) - 30,
             child: Text(
-              widget.selectedText?.label ?? '',
+              widget.selectedText?.label ?? "",
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.left,
               style: TextStyle(

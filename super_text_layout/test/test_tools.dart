@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 // Everything in this file is duplicated between /test and /test_goldens because
 // imports can't cross those directories. When we get goldens working cross-platform,
@@ -53,7 +53,7 @@ const threeLineTextSpan = TextSpan(
 
 const _testTextStyle = TextStyle(
   color: Color(0xFF000000),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
   height: 1.4,
 );

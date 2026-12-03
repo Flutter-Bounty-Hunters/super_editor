@@ -1,12 +1,12 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/toolbar.dart';
-import 'package:super_editor/super_text_field.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/gestures.dart";
+import "package:material_ui/material_ui.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/android/toolbar.dart";
+import "package:super_editor/super_text_field.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField Android selection >", () {
@@ -436,7 +436,7 @@ Future<void> _pumpTestApp(
                     textAlign: textAlign ?? TextAlign.left,
                     textController: controller ??
                         AttributedTextEditingController(
-                          text: AttributedText('abc'),
+                          text: AttributedText("abc"),
                         ),
                   ),
                 ),

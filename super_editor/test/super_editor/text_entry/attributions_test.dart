@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
 
 void main() {
-  group('Default editor attributions', () {
-    group('links', () {
-      test('different link attributions cannot overlap', () {
-        final text = AttributedText('one two three');
+  group("Default editor attributions", () {
+    group("links", () {
+      test("different link attributions cannot overlap", () {
+        final text = AttributedText("one two three");
 
         // Add link across "one two"
         text.addAttribution(
-          const LinkAttribution('https://flutter.dev'),
+          const LinkAttribution("https://flutter.dev"),
           const SpanRange(0, 6),
         );
 
@@ -18,16 +18,16 @@ void main() {
         // an exception
         expect(() {
           text.addAttribution(
-            const LinkAttribution('https://pub.dev'),
+            const LinkAttribution("https://pub.dev"),
             const SpanRange(4, 12),
           );
         }, throwsA(isA<IncompatibleOverlappingAttributionsException>()));
       });
 
-      test('identical link attributions can overlap', () {
-        final text = AttributedText('one two three');
+      test("identical link attributions can overlap", () {
+        final text = AttributedText("one two three");
 
-        const linkAttribution = LinkAttribution('https://flutter.dev');
+        const linkAttribution = LinkAttribution("https://flutter.dev");
 
         // Add link across "one two"
         text.addAttribution(
@@ -36,7 +36,7 @@ void main() {
         );
 
         text.addAttribution(
-          const LinkAttribution('https://flutter.dev'),
+          const LinkAttribution("https://flutter.dev"),
           const SpanRange(4, 12),
         );
 

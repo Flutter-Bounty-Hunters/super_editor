@@ -1,8 +1,8 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
 
-import 'custom_parsers/callout_block.dart';
-import 'custom_parsers/upsell_block.dart';
+import "custom_parsers/callout_block.dart";
+import "custom_parsers/upsell_block.dart";
 
 void main() {
   group("Markdown serialization", () {
@@ -20,11 +20,11 @@ void main() {
 
       expect(
         markdown,
-        '''Paragraph 1
+        """Paragraph 1
 
 @@@ upsell
 
-Paragraph 2''',
+Paragraph 2""",
       );
     });
 
@@ -51,13 +51,13 @@ Paragraph 2''',
 
       expect(
         markdown,
-        '''Paragraph 1
+        """Paragraph 1
 
 @@@ callout
 This is a **callout!**
 @@@
 
-Paragraph 2''',
+Paragraph 2""",
       );
     });
   });
