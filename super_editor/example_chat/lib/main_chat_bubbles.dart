@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 void main() {
@@ -6,7 +6,7 @@ void main() {
     // contentLayersLog,
   });
 
-  runApp(_ChatBubbleApp());
+  runApp(const _ChatBubbleApp());
 }
 
 class _ChatBubbleApp extends StatelessWidget {
@@ -14,7 +14,7 @@ class _ChatBubbleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       home: Scaffold(
         body: _ChatBubblePage(),
       ),
@@ -34,19 +34,26 @@ class _ChatBubblePageState extends State<_ChatBubblePage> {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 56),
+      // Each bubble creates its editor during build. Keep fresh widgets here
+      // so parent rebuilds continue to rebuild the bubbles and their editors.
+      // ignore: prefer_const_literals_to_create_immutables
       children: [
+        // ignore: prefer_const_constructors
         _ChatBubble(
           conversationRole: _ConversationRole.me,
           message: "Does Super Editor support chat use-cases?",
         ),
+        // ignore: prefer_const_constructors
         _ChatBubble(
           conversationRole: _ConversationRole.other,
           message: "Yep",
         ),
+        // ignore: prefer_const_constructors
         _ChatBubble(
           conversationRole: _ConversationRole.me,
           message: "How so?",
         ),
+        // ignore: prefer_const_constructors
         _ChatBubble(
           conversationRole: _ConversationRole.other,
           message:

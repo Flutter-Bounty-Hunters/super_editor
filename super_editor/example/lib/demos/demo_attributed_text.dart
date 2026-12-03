@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide SelectableText;
+import 'package:material_ui/material_ui.dart' hide SelectableText;
 import 'package:super_editor/super_editor.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 
@@ -11,7 +11,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
   final List<SpanRange> _boldRanges = [];
   final List<SpanRange> _italicsRanges = [];
   final List<SpanRange> _strikethroughRanges = [];
-  TextSpan? _richText;
+  InlineSpan? _richText;
   late String _plainText;
 
   @override
@@ -36,28 +36,32 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
     }
 
     setState(() {
-      _richText = text.computeTextSpan((Set<Attribution> attributions) {
-        TextStyle newStyle = const TextStyle(
-          color: Colors.black,
-          fontSize: 30,
-        );
-        for (final attribution in attributions) {
-          if (attribution == boldAttribution) {
-            newStyle = newStyle.copyWith(
-              fontWeight: FontWeight.bold,
-            );
-          } else if (attribution == italicsAttribution) {
-            newStyle = newStyle.copyWith(
-              fontStyle: FontStyle.italic,
-            );
-          } else if (attribution == strikethroughAttribution) {
-            newStyle = newStyle.copyWith(
-              decoration: TextDecoration.lineThrough,
-            );
+      _richText = text.computeInlineSpan(
+        context,
+        (Set<Attribution> attributions) {
+          TextStyle newStyle = const TextStyle(
+            color: Colors.black,
+            fontSize: 30,
+          );
+          for (final attribution in attributions) {
+            if (attribution == boldAttribution) {
+              newStyle = newStyle.copyWith(
+                fontWeight: FontWeight.bold,
+              );
+            } else if (attribution == italicsAttribution) {
+              newStyle = newStyle.copyWith(
+                fontStyle: FontStyle.italic,
+              );
+            } else if (attribution == strikethroughAttribution) {
+              newStyle = newStyle.copyWith(
+                decoration: TextDecoration.lineThrough,
+              );
+            }
           }
-        }
-        return newStyle;
-      });
+          return newStyle;
+        },
+        const [],
+      );
       _plainText = _richText!.toPlainText();
     });
   }

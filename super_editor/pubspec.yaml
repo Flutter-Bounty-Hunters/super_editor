@@ -22,10 +22,12 @@ screenshots:
     path: doc/marketing/screenshot_mac_desktop_bold-selection.png
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=1.17.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.6"
 
 dependencies:
+  material_ui: ^1.0.0
+  cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
 

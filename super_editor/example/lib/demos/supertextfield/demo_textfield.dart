@@ -6,7 +6,7 @@ import 'package:example/demos/supertextfield/textfield_inside_slivers_demo.dart'
 import 'package:example/demos/supertextfield/_single_line_demo.dart';
 import 'package:example/demos/supertextfield/_static_multi_line_demo.dart';
 import 'package:example/demos/supertextfield/_textfield_demo_screen.dart';
-import 'package:flutter/material.dart' hide SelectableText;
+import 'package:material_ui/material_ui.dart' hide SelectableText;
 import 'package:super_editor/super_editor.dart';
 
 // TODO: demos:

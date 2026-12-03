@@ -15,6 +15,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get
@@ -36,6 +37,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get
@@ -57,6 +59,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get
@@ -78,6 +81,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get
@@ -99,6 +103,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get
@@ -120,6 +125,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.6"
 
       # Download all the packages that the app uses
       - run: flutter pub get

@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart' hide Placeholder;
+import 'package:material_ui/material_ui.dart' hide Placeholder;
 import 'package:super_editor/super_editor.dart';
 
 /// A Super Editor [DocumentNode], which represents a list of attachments.
@@ -486,7 +486,9 @@ class AttachmentListNodeSelection extends NodeSelection {
     required this.extent,
   });
 
+  @override
   final AttachmentListNodePosition base;
+  @override
   final AttachmentListNodePosition extent;
 
   AttachmentListNodePosition get start => base < extent ? base : extent;

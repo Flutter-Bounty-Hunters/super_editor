@@ -27,12 +27,10 @@ import 'package:super_editor/src/infrastructure/touch_controls.dart';
 ///   at the drag handle focal point.
 class AndroidTextFieldDragHandleSelectionStrategy {
   AndroidTextFieldDragHandleSelectionStrategy({
-    required Document document,
+    required this._document,
     required DocumentLayout documentLayout,
-    required void Function(DocumentSelection) select,
-  })  : _document = document,
-        _docLayout = documentLayout,
-        _select = select;
+    required this._select,
+  })  : _docLayout = documentLayout;
 
   final Document _document;
   final DocumentLayout _docLayout;

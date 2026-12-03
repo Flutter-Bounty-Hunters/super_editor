@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 import 'package:super_editor/super_text_field.dart';
 
 /// An app that demos [SuperTextField].
 void main() {
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: _SuperTextFieldDemo(),
     ),
   );
@@ -24,13 +24,13 @@ class _SuperTextFieldDemoState extends State<_SuperTextFieldDemo> {
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 500),
-          child: Column(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: const Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _SingleLineTextField(),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _MultiLineTextField(),
             ],
           ),
@@ -150,7 +150,7 @@ WidgetBuilder _createHintBuilder(String hintText) {
   return (BuildContext context) {
     return Text(
       hintText,
-      style: TextStyle(color: Colors.grey),
+      style: const TextStyle(color: Colors.grey),
     );
   };
 }

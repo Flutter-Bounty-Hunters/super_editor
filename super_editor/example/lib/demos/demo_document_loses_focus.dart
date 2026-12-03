@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Demo of an [SuperEditor] widget that can lose focus to a nearby
@@ -71,7 +71,7 @@ MutableDocument _createDocument1() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Document #1'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

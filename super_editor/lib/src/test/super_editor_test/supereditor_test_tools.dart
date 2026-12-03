@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
@@ -654,14 +654,14 @@ class _TestSuperEditorState extends State<_TestSuperEditor> {
 
     if (_iOsControlsController != null) {
       testSuperEditor = SuperEditorIosControlsScope(
-        controller: _iOsControlsController!,
+        controller: _iOsControlsController,
         child: testSuperEditor,
       );
     }
 
     if (_androidControlsController != null) {
       testSuperEditor = SuperEditorAndroidControlsScope(
-        controller: _androidControlsController!,
+        controller: _androidControlsController,
         child: testSuperEditor,
       );
     }

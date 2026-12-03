@@ -1,5 +1,5 @@
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 class CustomUnderlinesDemo extends StatefulWidget {
@@ -33,7 +33,7 @@ class _CustomUnderlinesDemoState extends State<CustomUnderlinesDemo> {
               BlockSelector.all,
               (doc, docNode) {
                 return {
-                  Styles.customUnderlineStyles: CustomUnderlineStyles({
+                  Styles.customUnderlineStyles: const CustomUnderlineStyles({
                     _brandUnderline: StraightUnderlineStyle(
                       color: Colors.red,
                       thickness: 3,
@@ -62,7 +62,7 @@ class _CustomUnderlinesDemoState extends State<CustomUnderlinesDemo> {
         ),
         documentOverlayBuilders: [
           DefaultCaretOverlayBuilder(
-            caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+            caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
           ),
         ],
       ),
@@ -76,7 +76,7 @@ MutableDocument _createDocument() {
       ParagraphNode(
         id: "1",
         text: AttributedText("Custom Underlines"),
-        metadata: {
+        metadata: const {
           NodeMetadata.blockType: header1Attribution,
         },
       ),
@@ -86,32 +86,32 @@ MutableDocument _createDocument() {
           "Super Editor supports custom painted underlines across text spans.",
           AttributedSpans(
             attributions: [
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_brandUnderline),
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_brandUnderline),
                 offset: 11,
                 markerType: SpanMarkerType.end,
               ),
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_dottedUnderline),
                 offset: 22,
                 markerType: SpanMarkerType.start,
               ),
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_dottedUnderline),
                 offset: 35,
                 markerType: SpanMarkerType.end,
               ),
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_squiggleUnderline),
                 offset: 48,
                 markerType: SpanMarkerType.start,
               ),
-              SpanMarker(
+              const SpanMarker(
                 attribution: CustomUnderlineAttribution(_squiggleUnderline),
                 offset: 64,
                 markerType: SpanMarkerType.end,

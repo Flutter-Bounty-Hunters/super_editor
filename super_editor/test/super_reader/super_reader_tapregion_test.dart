@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_test_runners/flutter_test_runners.dart';
 import 'package:super_editor/src/core/document.dart';
@@ -9,7 +9,7 @@ import 'package:super_editor/src/test/super_reader_test/super_reader_inspector.d
 import 'package:super_editor/src/test/super_reader_test/super_reader_robot.dart';
 
 import '../test_tools.dart';
-import '../../lib/src/test/super_reader_test/reader_test_tools.dart';
+import 'package:super_editor/src/test/super_reader_test/reader_test_tools.dart';
 
 void main() {
   group('SuperReader inside a TapRegion', () {

@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:overlord/follow_the_leader.dart';
 import 'package:overlord/overlord.dart';
 import 'package:super_editor/super_editor.dart';
 
-import 'spot_check_scaffold.dart';
+import 'package:example/demos/interaction_spot_checks/spot_check_scaffold.dart';
 
 class ToolbarFollowingContentInLayer extends StatefulWidget {
   const ToolbarFollowingContentInLayer({super.key});
@@ -82,7 +82,7 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
                         onPressed: () {
                           _expansionExtent.value = Random().nextDouble() * 200;
                         },
-                        child: Text("Change Size"),
+                        child: const Text("Change Size"),
                       ),
                     ],
                   ),
@@ -176,7 +176,7 @@ class LeaderLayoutLayerState extends ContentLayerState<LeaderLayoutLayer, Rect> 
               link: widget.leaderLink,
               child: SizedBox.fromSize(
                 size: layoutData.size,
-                child: ColoredBox(
+                child: const ColoredBox(
                   color: Colors.red,
                 ),
               ),

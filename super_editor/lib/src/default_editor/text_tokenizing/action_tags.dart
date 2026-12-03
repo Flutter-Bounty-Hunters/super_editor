@@ -45,7 +45,7 @@ class ActionTagsPlugin extends SuperEditorPlugin {
   ActionTagsPlugin({
     TagRule? tagRule,
     this.actionTagId = defaultActionTagId,
-  }) : this.tagRule = tagRule ?? defaultActionTagRule {
+  }) : tagRule = tagRule ?? defaultActionTagRule {
     _requestHandlers = <EditRequestHandler>[
       (editor, request) => request is SubmitComposingActionTagRequest //
           ? SubmitComposingActionTagCommand()
@@ -286,10 +286,9 @@ class CancelComposingActionTagCommand extends EditCommand {
 
 class ActionTagComposingReaction extends EditReaction {
   ActionTagComposingReaction({
-    required TagRule tagRule,
-    required OnUpdateComposingActionTag onUpdateComposingActionTag,
-  })  : _tagRule = tagRule,
-        _onUpdateComposingActionTag = onUpdateComposingActionTag;
+    required this._tagRule,
+    required this._onUpdateComposingActionTag,
+  });
 
   final TagRule _tagRule;
   final OnUpdateComposingActionTag _onUpdateComposingActionTag;
