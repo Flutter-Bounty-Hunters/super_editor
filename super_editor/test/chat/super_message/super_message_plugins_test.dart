@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_test_runners/flutter_test_runners.dart';
 import 'package:super_editor/super_editor.dart';
@@ -204,7 +204,7 @@ class _FakeParagraphComponentBuilder implements ComponentBuilder {
     if (componentViewModel is! _FakeParagraphViewModel) {
       return null;
     }
-    return SizedBox(key: componentKey, height: 20);
+    return const SizedBox(key: componentKey, height: 20);
   }
 }
 

@@ -1,5 +1,5 @@
 import 'package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// A demo of the floating chat page in its simplest possible form, with minimal
@@ -39,7 +39,7 @@ class _FloatingChatEditorSimpleDemoState extends State<FloatingChatEditorSimpleD
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: Text("Floating Editor"),
+      title: const Text("Floating Editor"),
       backgroundColor: Colors.white,
       elevation: 16,
       actions: [
@@ -49,19 +49,19 @@ class _FloatingChatEditorSimpleDemoState extends State<FloatingChatEditorSimpleD
               _showShadowSheetBanner = !_showShadowSheetBanner;
             });
           },
-          icon: Icon(Icons.warning),
+          icon: const Icon(Icons.warning),
         ),
       ],
     );
   }
 
   Widget _buildBanner() {
-    return Text.rich(
+    return const Text.rich(
       TextSpan(
         children: [
           WidgetSpan(
             child: Padding(
-              padding: const EdgeInsets.only(right: 4, bottom: 1),
+              padding: EdgeInsets.only(right: 4, bottom: 1),
               child: Icon(Icons.supervised_user_circle_rounded, size: 13),
             ),
           ),
@@ -91,7 +91,7 @@ class _ChatPage extends StatelessWidget {
     return Scaffold(
       appBar: appBar ??
           AppBar(
-            title: Text("Floating Editor"),
+            title: const Text("Floating Editor"),
             backgroundColor: Colors.white,
             elevation: 16,
           ),

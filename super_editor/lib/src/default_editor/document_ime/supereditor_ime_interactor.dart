@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:super_editor/src/core/document_layout.dart';
@@ -18,12 +18,12 @@ import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_contr
 import 'package:super_editor/src/infrastructure/platforms/platform.dart';
 import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
 
-import '../document_hardware_keyboard/document_input_keyboard.dart';
-import 'document_delta_editing.dart';
-import 'document_ime_communication.dart';
-import 'document_ime_interaction_policies.dart';
-import 'ime_decoration.dart';
-import 'ime_keyboard_control.dart';
+import 'package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_delta_editing.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_ime_communication.dart';
+import 'package:super_editor/src/default_editor/document_ime/document_ime_interaction_policies.dart';
+import 'package:super_editor/src/default_editor/document_ime/ime_decoration.dart';
+import 'package:super_editor/src/default_editor/document_ime/ime_keyboard_control.dart';
 
 /// [SuperEditor] interactor that edits a document based on IME input
 /// from the operating system.
@@ -574,9 +574,8 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
     DocumentComponent? selectedComponent = docLayout.getComponentByNodeId(selection.extent.nodeId);
     if (selectedComponent is ProxyDocumentComponent) {
-      // The selected component is a proxy.
-      // If this component displays text, the text component is bounded to childDocumentComponentKey.
-      selectedComponent = selectedComponent.childDocumentComponentKey.currentState as DocumentComponent?;
+      // Query the wrapped component directly for its text style.
+      selectedComponent = selectedComponent.childDocumentComponent;
     }
 
     if (selectedComponent == null) {
@@ -590,12 +589,14 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     }
 
     final style = selectedComponent.getTextStyleAt(nodePosition.offset);
-    SuperIme.instance.getImeConnectionForOwner(_myImeId)!.setStyle(
-          fontFamily: style.fontFamily,
-          fontSize: style.fontSize,
-          fontWeight: style.fontWeight,
-          textDirection: selectedComponent.textDirection ?? TextDirection.ltr,
-          textAlign: selectedComponent.textAlign ?? TextAlign.left,
+    SuperIme.instance.getImeConnectionForOwner(_myImeId)!.updateStyle(
+          TextInputStyle(
+            fontFamily: style.fontFamily,
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+            textDirection: selectedComponent.textDirection ?? TextDirection.ltr,
+            textAlign: selectedComponent.textAlign ?? TextAlign.left,
+          ),
         );
   }
 
@@ -643,9 +644,8 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
     DocumentComponent? selectedComponent = documentLayout.getComponentByNodeId(selection.extent.nodeId);
     if (selectedComponent is ProxyDocumentComponent) {
-      // The selected componente is a proxy.
-      // If this component displays text, the text component is bounded to childDocumentComponentKey.
-      selectedComponent = selectedComponent.childDocumentComponentKey.currentState as DocumentComponent;
+      // Use the wrapped component to compute its size and transform.
+      selectedComponent = selectedComponent.childDocumentComponent!;
     }
 
     if (selectedComponent == null) {

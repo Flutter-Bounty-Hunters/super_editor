@@ -1,3 +1,6 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
+# The SDK generator still emits legacy design-library delegates. App entry
+# points use AppLocalizations.delegate with the standalone UI delegates instead.
+header: '// ignore_for_file: deprecated_member_use'

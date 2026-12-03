@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
 import 'package:super_editor/super_editor_test.dart';
@@ -765,9 +765,8 @@ class _DragLinePaint extends StatelessWidget {
 
 class _DragLinePainter extends CustomPainter {
   _DragLinePainter({
-    required _Line line,
-  })  : _line = line,
-        _paint = Paint();
+    required this._line,
+  })  : _paint = Paint();
 
   final _Line _line;
   final Paint _paint;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// A chat experience, which includes a simulated list of comments, as well as
@@ -44,7 +44,7 @@ class _TextFieldMessagePageDemoState extends State<TextFieldMessagePageDemo> {
                 right: 0,
                 top: 0,
                 bottom: bottomSpacing,
-                child: _ChatThread(),
+                child: const _ChatThread(),
               ),
             ],
           ),
@@ -156,7 +156,7 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
       key: _editorSheetKey,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.5),
-        border: Border(top: BorderSide(color: Colors.grey)),
+        border: const Border(top: BorderSide(color: Colors.grey)),
       ),
       child: KeyboardScaffoldSafeArea(
         child: Column(
@@ -344,19 +344,19 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Spacer(),
+              const Spacer(),
               GestureDetector(
                 onTap: () {
                   _softwareKeyboardController.close();
                 },
-                child: Icon(Icons.keyboard_hide_outlined),
+                child: const Icon(Icons.keyboard_hide_outlined),
               ),
             ],
           ),
         );
       },
       keyboardPanelBuilder: (BuildContext context, _Panel? openPanel) {
-        return SizedBox();
+        return const SizedBox();
       },
       contentBuilder: (BuildContext context, _Panel? openPanel) {
         return Padding(
@@ -366,7 +366,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
               key: _editorKey,
               focusNode: _textFieldFocusNode,
               scrollController: _scrollController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: "Write message...",
               ),
               maxLines: null,
@@ -381,5 +381,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
 }
 
 enum _Panel {
+  // Placeholder: this demo doesn't open custom keyboard panels.
+  // ignore: unused_field
   thePanel;
 }

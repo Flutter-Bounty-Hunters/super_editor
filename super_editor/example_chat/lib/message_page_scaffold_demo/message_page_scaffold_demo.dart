@@ -1,7 +1,7 @@
 import 'package:example_chat/message_page_scaffold_demo/demo_chaos_monkey_message_page.dart';
 import 'package:example_chat/message_page_scaffold_demo/demo_super_editor_message_page.dart';
 import 'package:example_chat/message_page_scaffold_demo/demo_textfield_message_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MessagePageScaffoldDemo extends StatefulWidget {
   const MessagePageScaffoldDemo({super.key});
@@ -38,9 +38,9 @@ class _MessagePageScaffoldDemoState extends State<MessagePageScaffoldDemo> {
         backgroundColor: Colors.red,
         elevation: 0,
         actions: [
-          IconButton(onPressed: _showChaosMonkeyDemo, icon: Icon(Icons.pets)),
-          IconButton(onPressed: _showTextFieldDemo, icon: Icon(Icons.format_line_spacing)),
-          IconButton(onPressed: _showSuperEditorDemo, icon: Icon(Icons.edit)),
+          IconButton(onPressed: _showChaosMonkeyDemo, icon: const Icon(Icons.pets)),
+          IconButton(onPressed: _showTextFieldDemo, icon: const Icon(Icons.format_line_spacing)),
+          IconButton(onPressed: _showSuperEditorDemo, icon: const Icon(Icons.edit)),
         ],
       ),
       extendBodyBehindAppBar: true,
@@ -63,7 +63,7 @@ class _MessagePageScaffoldDemoState extends State<MessagePageScaffoldDemo> {
                 width: 1,
                 color: Colors.black.withValues(alpha: 0.1),
               ),
-              Spacer(),
+              const Spacer(),
               Container(
                 width: 1,
                 color: Colors.black.withValues(alpha: 0.1),

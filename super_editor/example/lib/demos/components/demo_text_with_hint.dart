@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Example of various [TextWithHintComponent] visual configurations.
@@ -45,17 +45,17 @@ class _TextWithHintDemoState extends State<TextWithHintDemo> {
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: {'blockType': header1Attribution},
+          metadata: const {'blockType': header1Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: {'blockType': header2Attribution},
+          metadata: const {'blockType': header2Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
           text: AttributedText(),
-          metadata: {'blockType': header3Attribution},
+          metadata: const {'blockType': header3Attribution},
         ),
         ParagraphNode(
           id: Editor.createNodeId(),
@@ -82,8 +82,8 @@ class _TextWithHintDemoState extends State<TextWithHintDemo> {
 
       /// Add a new component builder to the front of the list
       /// that knows how to render header widgets with hint text.
-      componentBuilders: [
-        const HeaderWithHintComponentBuilder(),
+      componentBuilders: const [
+        HeaderWithHintComponentBuilder(),
         ...defaultComponentBuilders,
       ],
     );

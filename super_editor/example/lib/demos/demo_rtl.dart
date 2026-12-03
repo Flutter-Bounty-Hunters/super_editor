@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Example of a rich text editor.
@@ -46,7 +46,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Example Document'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -59,7 +59,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('مثال'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

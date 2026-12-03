@@ -1,5 +1,5 @@
 import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:overlord/follow_the_leader.dart';
 import 'package:overlord/overlord.dart';
@@ -91,7 +91,7 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
       selectionStyle: SelectionStyles(selectionColor: _selectionHighlightColor),
       documentOverlayBuilders: [
         DefaultCaretOverlayBuilder(
-          caretStyle: CaretStyle().copyWith(color: Colors.redAccent),
+          caretStyle: const CaretStyle().copyWith(color: Colors.redAccent),
         ),
       ],
     );
@@ -160,7 +160,7 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
         const SizedBox(height: 12),
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 10,
             fontWeight: FontWeight.bold,
@@ -181,7 +181,7 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
           border: Border.all(color: Colors.white, width: 4),
           color: color,
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 5, offset: Offset(0, 5)),
+            BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 5, offset: const Offset(0, 5)),
           ],
         ),
       ),
@@ -224,7 +224,7 @@ class ColorPickerPopoverModal extends StatelessWidget {
         ),
         Follower.withAligner(
           link: leaderLink,
-          aligner: StaticOffsetAligner(
+          aligner: const StaticOffsetAligner(
             leaderAnchor: Alignment.centerLeft,
             followerAnchor: Alignment.centerRight,
             offset: Offset(-24, 0),
@@ -297,7 +297,7 @@ class ColorPickerPopoverModal extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 2),
             color: color,
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 3, offset: Offset(0, 3)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 3, offset: const Offset(0, 3)),
             ],
           ),
         ),

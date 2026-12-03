@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/infrastructure/flutter/cupertino_scrollbar.dart';
 import 'package:super_editor/src/infrastructure/flutter/scrollbar.dart';
 

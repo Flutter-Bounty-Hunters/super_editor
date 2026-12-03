@@ -1,5 +1,5 @@
 import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_text_field.dart';
 
 /// Demo of [SuperDesktopTextField] inside [SingleChildScrollView] with scrollable content.
@@ -21,7 +21,7 @@ class _TextFieldInsideSingleChildScrollViewDemoState extends State<TextFieldInsi
             // and to provide a visual clue on text field's position within demo.
             height: MediaQuery.of(context).size.height * 0.8,
             width: double.infinity,
-            child: Placeholder(
+            child: const Placeholder(
               child: Center(
                 child: Text("Content"),
               ),
@@ -53,7 +53,7 @@ class _TextFieldInsideSingleChildScrollViewDemoState extends State<TextFieldInsi
           SizedBox(
             height: MediaQuery.of(context).size.height * 2,
             width: double.infinity,
-            child: Placeholder(
+            child: const Placeholder(
               child: Center(
                 child: Text("Content"),
               ),

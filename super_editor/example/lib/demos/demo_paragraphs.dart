@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Example of various paragraph configurations in an editor.
@@ -43,7 +43,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Various paragraph formations'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -54,14 +54,14 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a short\nparagraph of text\nthat is center aligned'),
-        metadata: {
+        metadata: const {
           'textAlign': 'center',
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('This is a short\nparagraph of text\nthat is right aligned'),
-        metadata: {
+        metadata: const {
           'textAlign': 'right',
         },
       ),

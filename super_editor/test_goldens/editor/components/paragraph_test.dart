@@ -22,7 +22,7 @@ MutableDocument _createParagraphTestDoc() {
         text: AttributedText(
           'Various paragraph formations',
         ),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -37,7 +37,7 @@ MutableDocument _createParagraphTestDoc() {
         text: AttributedText(
           'This is a short\nparagraph of text\nthat is center aligned',
         ),
-        metadata: {
+        metadata: const {
           'textAlign': 'center',
         },
       ),
@@ -46,7 +46,7 @@ MutableDocument _createParagraphTestDoc() {
         text: AttributedText(
           'This is a short\nparagraph of text\nthat is right aligned',
         ),
-        metadata: {
+        metadata: const {
           'textAlign': 'right',
         },
       ),

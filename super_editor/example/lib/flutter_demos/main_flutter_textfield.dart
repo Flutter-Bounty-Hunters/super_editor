@@ -1,8 +1,7 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(_FlutterTextFieldDemoApp());
+  runApp(const _FlutterTextFieldDemoApp());
 }
 
 class _FlutterTextFieldDemoApp extends StatelessWidget {
@@ -10,10 +9,10 @@ class _FlutterTextFieldDemoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       home: Scaffold(
         body: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Center(
             child: _DemoTextField(),
           ),
@@ -43,7 +42,7 @@ class _DemoTextFieldState extends State<_DemoTextField> {
   Widget build(BuildContext context) {
     return TextField(
         controller: _textController,
-        decoration: InputDecoration(
+        decoration: const InputDecoration(
           hintText: "Enter text...",
         ),
         contextMenuBuilder: (BuildContext context, EditableTextState editableTextState) {

@@ -3,17 +3,16 @@ import 'dart:ui';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '_logging.dart';
+import 'package:super_editor/src/infrastructure/_logging.dart';
 
 /// Animates the scroll offset of a given [scrollPosition] based on a
 /// given speed percent.
 class AutoScroller {
   AutoScroller({
     required TickerProvider vsync,
-    double maxScrollSpeed = 5,
-    ScrollPosition? scrollPosition,
-  })  : _maxScrollSpeed = maxScrollSpeed,
-        _scrollPosition = scrollPosition {
+    this._maxScrollSpeed = 5,
+    this._scrollPosition,
+  }) {
     _ticker = vsync.createTicker(_onTick);
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_test_robots/flutter_test_robots.dart';
 import 'package:flutter_test_runners/flutter_test_runners.dart';
@@ -341,7 +341,7 @@ MutableDocument _createDocument1() {
       ParagraphNode(
         id: "Editor1_Header",
         text: AttributedText('Document #1'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),
@@ -361,7 +361,7 @@ MutableDocument _createDocument2() {
       ParagraphNode(
         id: "Editor2_Header",
         text: AttributedText('Document #2'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

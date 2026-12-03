@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 import 'package:overlord/follow_the_leader.dart';
@@ -336,12 +336,10 @@ class FloatingCursorController {
 
 class FloatingCursorListener {
   FloatingCursorListener({
-    VoidCallback? onStart,
-    void Function(Offset?)? onMove,
-    VoidCallback? onStop,
-  })  : _onStart = onStart,
-        _onMove = onMove,
-        _onStop = onStop;
+    this._onStart,
+    this._onMove,
+    this._onStop,
+  });
 
   final VoidCallback? _onStart;
   final void Function(Offset?)? _onMove;
@@ -705,6 +703,7 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
     NodePosition? extentNodePosition = component.movePositionRight(position.nodePosition);
     bool isExtentDownstream = extentNodePosition != null;
 
+    // ignore: prefer_conditional_assignment
     if (extentNodePosition == null) {
       // Couldn't find a valid position to the right. Look for a position to the left
       // of the current position within the same node.

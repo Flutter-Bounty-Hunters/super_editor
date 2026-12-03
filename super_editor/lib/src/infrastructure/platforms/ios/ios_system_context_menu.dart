@@ -97,6 +97,8 @@ class _IOSSystemContextMenuState extends State<IOSSystemContextMenu> {
   }
 
   void _positionSystemMenu() {
+    // Preserve system-selected actions until explicit menu items are supported.
+    // ignore: deprecated_member_use
     _systemContextMenuController.show(widget.leaderLink.offset! & widget.leaderLink.leaderSize!);
   }
 
