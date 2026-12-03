@@ -41,7 +41,7 @@ class SuperEditorDryLayout extends CustomScrollView {
     super.shrinkWrap,
     super.center,
     super.anchor,
-    super.cacheExtent,
+    super.scrollCacheExtent,
     super.semanticChildCount,
     super.dragStartBehavior,
     super.keyboardDismissBehavior,

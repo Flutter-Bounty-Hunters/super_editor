@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:super_editor/src/default_editor/common_editor_operations.dart';
 import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
 
-import 'document.dart';
-import 'document_composer.dart';
-import 'document_layout.dart';
-import 'editor.dart';
+import 'package:super_editor/src/core/document.dart';
+import 'package:super_editor/src/core/document_composer.dart';
+import 'package:super_editor/src/core/document_layout.dart';
+import 'package:super_editor/src/core/editor.dart';
 
 /// Collection of core artifacts used to edit a document.
 ///
@@ -17,17 +17,17 @@ class SuperEditorContext {
   /// Creates an edit context that makes up a collection of core artifacts for
   /// editing a document.
   ///
-  /// The [documentLayout] is passed as a [getDocumentLayout] callback that
+  /// The [documentLayout] is passed as a `getDocumentLayout` callback that
   /// should return the current layout as it might change.
   SuperEditorContext({
     required this.editorFocusNode,
     required this.editor,
     required this.document,
-    required DocumentLayout Function() getDocumentLayout,
+    required this._getDocumentLayout,
     required this.composer,
     required this.scroller,
     required this.commonOps,
-  }) : _getDocumentLayout = getDocumentLayout;
+  });
 
   final FocusNode editorFocusNode;
 

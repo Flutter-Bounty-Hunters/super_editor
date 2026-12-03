@@ -1,10 +1,10 @@
 import 'package:example/logging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '_example_document.dart';
-import '_toolbar.dart';
+import 'package:example/demos/example_editor/_example_document.dart';
+import 'package:example/demos/example_editor/_toolbar.dart';
 
 /// Example of a rich text editor.
 ///
@@ -381,12 +381,12 @@ class _ExampleEditorState extends State<ExampleEditor> {
                     caretStyle: const CaretStyle().copyWith(color: isLight ? Colors.black : Colors.redAccent),
                   ),
                   if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    SuperEditorIosHandlesDocumentLayerBuilder(),
-                    SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+                    const SuperEditorIosHandlesDocumentLayerBuilder(),
+                    const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
                   ],
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
-                    SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
-                    SuperEditorAndroidHandlesDocumentLayerBuilder(),
+                    const SuperEditorAndroidToolbarFocalPointDocumentLayerBuilder(),
+                    const SuperEditorAndroidHandlesDocumentLayerBuilder(),
                   ],
                 ],
                 selectionLayerLinks: _selectionLayerLinks,

@@ -1,7 +1,6 @@
 import 'package:example_perf/demos/long_doc_demo.dart';
 import 'package:example_perf/demos/rebuild_demo.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const SuperEditorPerfDemoApp());
@@ -22,11 +21,7 @@ class SuperEditorPerfDemoApp extends StatelessWidget {
         Locale('en', ''),
         Locale('es', ''),
       ],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
     );
   }

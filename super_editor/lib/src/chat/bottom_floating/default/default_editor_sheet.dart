@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart';
 import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart';
 import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart';
@@ -283,70 +283,9 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
       onAttachPressed: () {},
       onSendPressed: () {},
     );
-
-    // return Padding(
-    //   padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
-    //   child: FloatingEditorToolbar(
-    //     softwareKeyboardController: _softwareKeyboardController,
-    //   ),
-    // );
   }
 }
 
-// // TODO: Delete the following fake toolbar in favor of a configurable real one
-// class FloatingEditorToolbar extends StatelessWidget {
-//   const FloatingEditorToolbar({
-//     super.key,
-//     required this.softwareKeyboardController,
-//   });
-//
-//   final SoftwareKeyboardController softwareKeyboardController;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Row(
-//       children: [
-//         const Expanded(
-//           child: SingleChildScrollView(
-//             scrollDirection: Axis.horizontal,
-//             child: Row(
-//               spacing: 4,
-//               children: [
-//                 AttachmentButton(),
-//                 _IconButton(icon: Icons.format_bold),
-//                 _IconButton(icon: Icons.format_italic),
-//                 _IconButton(icon: Icons.format_underline),
-//                 _IconButton(icon: Icons.format_strikethrough),
-//                 _IconButton(icon: Icons.format_color_fill),
-//                 _IconButton(icon: Icons.format_quote),
-//                 _IconButton(icon: Icons.format_align_left),
-//                 _IconButton(icon: Icons.format_align_center),
-//                 _IconButton(icon: Icons.format_align_right),
-//                 _IconButton(icon: Icons.format_align_justify),
-//               ],
-//             ),
-//           ),
-//         ),
-//         _buildDivider(),
-//         _CloseKeyboardButton(
-//           softwareKeyboardController: softwareKeyboardController,
-//         ),
-//         _buildDivider(),
-//         const _SendButton(),
-//       ],
-//     );
-//   }
-//
-//   Widget _buildDivider() {
-//     return Container(
-//       width: 1,
-//       height: 16,
-//       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-//       color: Colors.grey.shade300,
-//     );
-//   }
-// }
-//
 class AttachmentButton extends StatelessWidget {
   const AttachmentButton({super.key});
 
@@ -370,38 +309,10 @@ class DictationButton extends StatelessWidget {
   }
 }
 
-class _CloseKeyboardButton extends StatelessWidget {
-  const _CloseKeyboardButton({
-    required this.softwareKeyboardController,
-  });
-
-  final SoftwareKeyboardController softwareKeyboardController;
-
-  @override
-  Widget build(BuildContext context) {
-    return _IconButton(
-      icon: Icons.keyboard_hide,
-      onPressed: _closeKeyboard,
-    );
-  }
-
-  void _closeKeyboard() {
-    softwareKeyboardController.close();
-  }
-}
-
-class _SendButton extends StatelessWidget {
-  const _SendButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const _IconButton(icon: Icons.send);
-  }
-}
-
 class _IconButton extends StatelessWidget {
   const _IconButton({
     required this.icon,
+    // ignore: unused_element_parameter
     this.onPressed,
   });
 

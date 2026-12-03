@@ -5,19 +5,17 @@ import 'package:super_editor/src/core/document_selection.dart';
 import 'package:super_editor/src/default_editor/text.dart';
 import 'package:super_editor/src/infrastructure/_logging.dart';
 
-import '../../core/document.dart';
-import '_presenter.dart';
+import 'package:super_editor/src/core/document.dart';
+import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
 
 /// [SingleColumnLayoutStylePhase] that draws an underline beneath the text in the IME's
 /// composing region.
 class SingleColumnLayoutComposingRegionStyler extends SingleColumnLayoutStylePhase {
   SingleColumnLayoutComposingRegionStyler({
-    required Document document,
-    required ValueListenable<DocumentRange?> composingRegion,
+    required this._document,
+    required this._composingRegion,
     required bool showComposingUnderline,
-  })  : _document = document,
-        _composingRegion = composingRegion,
-        _showComposingRegionUnderline = showComposingUnderline {
+  })  : _showComposingRegionUnderline = showComposingUnderline {
     // Our styles need to be re-applied whenever the composing region changes.
     _composingRegion.addListener(markDirty);
   }

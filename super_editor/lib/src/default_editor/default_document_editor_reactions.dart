@@ -20,7 +20,7 @@ import 'package:super_editor/src/default_editor/text.dart';
 import 'package:super_editor/src/infrastructure/_logging.dart';
 import 'package:super_editor/src/infrastructure/strings.dart';
 
-import 'multi_node_editing.dart';
+import 'package:super_editor/src/default_editor/multi_node_editing.dart';
 
 /// Converts a [ParagraphNode] from a regular paragraph to a header when the
 /// user types "# " (or similar) at the start of the paragraph.
@@ -343,7 +343,7 @@ class BlockquoteConversionReaction extends ParagraphPrefixConversionReaction {
         newNode: ParagraphNode(
           id: paragraph.id,
           text: AttributedText(),
-          metadata: {
+          metadata: const {
             "blockType": blockquoteAttribution,
           },
         ),
@@ -443,8 +443,8 @@ class HorizontalRuleConversionReaction extends EditReaction {
 /// the beginning of a paragraph, which matches a given [RegExp].
 abstract class ParagraphPrefixConversionReaction extends EditReaction {
   const ParagraphPrefixConversionReaction({
-    bool requireSpaceInsertion = true,
-  }) : _requireSpaceInsertion = requireSpaceInsertion;
+    this._requireSpaceInsertion = true,
+  });
 
   /// Whether the [_prefixPattern] requires a trailing space.
   ///

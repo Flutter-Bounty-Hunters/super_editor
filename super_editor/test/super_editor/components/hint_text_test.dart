@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Colors;
+import 'package:material_ui/material_ui.dart' show Colors;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_test_runners/flutter_test_runners.dart';
@@ -45,7 +45,7 @@ void main() {
   });
 }
 
-TextStyle _hintStyler(BuildContext _) => TextStyle();
+TextStyle _hintStyler(BuildContext _) => const TextStyle();
 
 const _inlineWidgetBuilders = [
   _buildFakeInlineWidget,

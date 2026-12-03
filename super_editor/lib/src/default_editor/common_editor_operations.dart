@@ -2442,10 +2442,9 @@ class PasteEditorRequest implements EditRequest {
 
 class PasteEditorCommand extends EditCommand {
   PasteEditorCommand({
-    required String content,
-    required DocumentPosition pastePosition,
-  })  : _content = content,
-        _pastePosition = pastePosition;
+    required this._content,
+    required this._pastePosition,
+  });
 
   final String _content;
   final DocumentPosition _pastePosition;

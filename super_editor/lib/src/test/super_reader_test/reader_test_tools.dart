@@ -2,7 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/src/test/super_reader_test/super_reader_inspector.dart';
 import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
@@ -257,14 +257,16 @@ class TestDocumentConfigurator {
     final documentContext = SuperReaderContext(
       editor: createDefaultDocumentEditor(
         document: _document!,
-        composer: MutableDocumentComposer(),
+        composer: MutableDocumentComposer(
+          initialSelection: _selection,
+        ),
       ),
       getDocumentLayout: () => layoutKey.currentState as DocumentLayout,
       scroller: DocumentScroller(),
     );
     final testContext = TestDocumentContext._(
       focusNode: _focusNode ?? FocusNode(),
-      document: _document!,
+      document: _document,
       layoutKey: layoutKey,
       documentContext: documentContext,
     );

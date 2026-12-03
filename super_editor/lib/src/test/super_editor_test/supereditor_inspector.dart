@@ -197,7 +197,7 @@ class SuperEditorInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponentKey.currentState as TextComponentState).widget.text;
+      return (component.childDocumentComponent as TextComponentState).widget.text;
     }
 
     throw Exception('The component for node id $nodeId is not a TextComponent.');
@@ -312,15 +312,10 @@ class SuperEditorInspector {
   static int findOffsetOfLineBreak(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = findDocumentLayout(superEditorFinder);
 
-    final componentState = documentLayout.getComponentByNodeId(nodeId) as State;
-    late final GlobalKey textComponentKey;
-    if (componentState is ProxyDocumentComponent) {
-      textComponentKey = componentState.childDocumentComponentKey;
-    } else {
-      textComponentKey = componentState.widget.key as GlobalKey;
-    }
-
-    final textLayout = (textComponentKey.currentState as TextComponentState).textLayout;
+    final component = documentLayout.getComponentByNodeId(nodeId);
+    final textComponent =
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+    final textLayout = textComponent.textLayout;
     if (textLayout.getLineCount() < 2) {
       throw Exception('Specified node does not contain a line break');
     }

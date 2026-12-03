@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:super_editor/super_editor.dart';
 
 /// Markdown serialization demo.
@@ -108,7 +108,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText('Example Document'),
-        metadata: {
+        metadata: const {
           'blockType': header1Attribution,
         },
       ),

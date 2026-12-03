@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:super_editor/src/infrastructure/_logging.dart';
 import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
@@ -10,7 +10,7 @@ import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
 import 'package:super_editor/src/infrastructure/flutter/material_scrollbar.dart';
 import 'package:super_editor/src/infrastructure/scrolling_diagnostics/_scrolling_minimap.dart';
 
-import '../infrastructure/document_gestures.dart';
+import 'package:super_editor/src/infrastructure/document_gestures.dart';
 
 /// Scroller for a document.
 ///
@@ -291,11 +291,10 @@ class _DocumentScrollableState extends State<DocumentScrollable> with SingleTick
 /// based on client requests.
 class AutoScrollController with ChangeNotifier {
   AutoScrollController({
-    double maxScrollSpeed = 20.0,
+    this._maxScrollSpeed = 20.0,
     this.selectionExtentAutoScrollBoundary = AxisOffset.zero,
-    AxisOffset gutter = const AxisOffset(leading: 100, trailing: 100),
-  })  : _maxScrollSpeed = maxScrollSpeed,
-        _gutter = gutter;
+    this._gutter = const AxisOffset(leading: 100, trailing: 100),
+  });
 
   @override
   void dispose() {
