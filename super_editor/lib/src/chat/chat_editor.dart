@@ -56,6 +56,7 @@ class SuperChatEditor<PanelType> extends StatefulWidget {
     this.contentTapDelegateFactories = const [superEditorLaunchLinkTapHandlerFactory],
     this.documentUnderlayBuilders = const [],
     this.documentOverlayBuilders = defaultSuperEditorDocumentOverlayBuilders,
+    this.customStylePhases = const [],
     List<ComponentBuilder>? componentBuilders,
     this.previewModeComponentAdjusters = ChatPreviewModePlugin.defaultPreviewAdjusters,
     this.plugins = const {},
@@ -169,6 +170,19 @@ class SuperChatEditor<PanelType> extends StatefulWidget {
   /// Layers that are displayed on top of the document layout, aligned
   /// with the location and size of the document layout.
   final List<SuperEditorLayerBuilder> documentOverlayBuilders;
+
+  /// Custom style phases that are added to the standard style phases.
+  ///
+  /// Documents are styled in a series of phases. A number of such
+  /// phases are applied, automatically, e.g., text styles, per-component
+  /// styles, and content selection styles.
+  ///
+  /// [customStylePhases] are added after the standard style phases. You can
+  /// use custom style phases to apply styles that aren't supported with
+  /// [stylesheet]s.
+  ///
+  /// See [SuperEditor.customStylePhases].
+  final List<SingleColumnLayoutStylePhase> customStylePhases;
 
   /// Priority list of widget factories that create instances of
   /// each visual component displayed in the document layout, e.g.,
@@ -373,6 +387,7 @@ class _SuperChatEditorState<PanelType> extends State<SuperChatEditor<PanelType>>
           selectionStyle: widget.selectionStyles,
           documentUnderlayBuilders: widget.documentUnderlayBuilders,
           documentOverlayBuilders: widget.documentOverlayBuilders,
+          customStylePhases: widget.customStylePhases,
           componentBuilders: widget.componentBuilders,
           plugins: {
             _previewModePlugin,

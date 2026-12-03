@@ -74,10 +74,37 @@ class ViewportWithDryLayout extends Viewport {
     super.anchor = 0.0,
     required super.offset,
     super.center,
+    // ignore: deprecated_member_use
+    super.cacheExtent,
+    // ignore: deprecated_member_use
+    super.cacheExtentStyle,
     super.scrollCacheExtent,
     super.clipBehavior = Clip.hardEdge,
     super.slivers = const <Widget>[],
   });
+
+  /// The cache extent handed to the render object, as [Viewport] works it out:
+  /// [scrollCacheExtent], else the deprecated [cacheExtent] in the units of
+  /// [cacheExtentStyle], else `null`, which is the render object's default.
+  ///
+  /// Only a single [ScrollCacheExtent] is handed to the render object, as
+  /// [Viewport] does. A render object that's given a [cacheExtentStyle]
+  /// without a [cacheExtent] fails an assertion.
+  ScrollCacheExtent? get _effectiveScrollCacheExtent {
+    if (scrollCacheExtent case final scrollCacheExtent?) {
+      return scrollCacheExtent;
+    }
+    // ignore: deprecated_member_use
+    final cacheExtent = this.cacheExtent;
+    if (cacheExtent == null) {
+      return null;
+    }
+    // ignore: deprecated_member_use
+    return switch (cacheExtentStyle) {
+      CacheExtentStyle.pixel => ScrollCacheExtent.pixels(cacheExtent),
+      CacheExtentStyle.viewport => ScrollCacheExtent.viewport(cacheExtent),
+    };
+  }
 
   @override
   RenderViewportWithDryLayout createRenderObject(BuildContext context) {
@@ -86,7 +113,7 @@ class ViewportWithDryLayout extends Viewport {
       crossAxisDirection: crossAxisDirection ?? Viewport.getDefaultCrossAxisDirection(context, axisDirection),
       anchor: anchor,
       offset: offset,
-      scrollCacheExtent: scrollCacheExtent,
+      scrollCacheExtent: _effectiveScrollCacheExtent,
       clipBehavior: clipBehavior,
     );
   }
@@ -98,7 +125,7 @@ class ViewportWithDryLayout extends Viewport {
       ..crossAxisDirection = crossAxisDirection ?? Viewport.getDefaultCrossAxisDirection(context, axisDirection)
       ..anchor = anchor
       ..offset = offset
-      ..scrollCacheExtent = scrollCacheExtent
+      ..scrollCacheExtent = _effectiveScrollCacheExtent
       ..clipBehavior = clipBehavior;
   }
 }
