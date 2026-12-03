@@ -14,9 +14,7 @@ void main() {
         legacyExtent: null,
         legacyStyle: CacheExtentStyle.pixel,
         modernExtent: null,
-        expected: const ScrollCacheExtent.pixels(
-          RenderAbstractViewport.defaultCacheExtent,
-        ),
+        expected: null,
       ),
       (
         name: 'preserves legacy pixel cache extents',
@@ -43,6 +41,15 @@ void main() {
 
     for (final configuration in cases) {
       testWidgets(configuration.name, (tester) async {
+        // Follow the active SDK's default; stable and master can use different
+        // cache distances and units.
+        final defaultViewport = RenderViewport(
+          crossAxisDirection: AxisDirection.right,
+          offset: ViewportOffset.zero(),
+        );
+        final defaultCacheExtent = defaultViewport.scrollCacheExtent;
+        defaultViewport.dispose();
+
         Widget buildViewport({bool reset = false}) => Directionality(
           textDirection: TextDirection.ltr,
           child: ViewportWithDryLayout(
@@ -60,7 +67,10 @@ void main() {
         final viewport = tester.renderObject<RenderViewportWithDryLayout>(
           find.byType(ViewportWithDryLayout),
         );
-        expect(viewport.scrollCacheExtent, configuration.expected);
+        expect(
+          viewport.scrollCacheExtent,
+          configuration.expected ?? defaultCacheExtent,
+        );
 
         // Exercise updates on the same render object as well as initial creation.
         await tester.pumpWidget(buildViewport(reset: true));
@@ -68,15 +78,13 @@ void main() {
           tester.renderObject(find.byType(ViewportWithDryLayout)),
           same(viewport),
         );
-        expect(
-          viewport.scrollCacheExtent,
-          const ScrollCacheExtent.pixels(
-            RenderAbstractViewport.defaultCacheExtent,
-          ),
-        );
+        expect(viewport.scrollCacheExtent, defaultCacheExtent);
 
         await tester.pumpWidget(buildViewport());
-        expect(viewport.scrollCacheExtent, configuration.expected);
+        expect(
+          viewport.scrollCacheExtent,
+          configuration.expected ?? defaultCacheExtent,
+        );
       });
     }
   });
