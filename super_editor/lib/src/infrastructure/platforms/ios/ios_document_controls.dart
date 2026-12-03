@@ -23,13 +23,13 @@ import "package:super_text_layout/super_text_layout.dart";
 /// An application overlay that displays an iOS-style toolbar.
 class IosFloatingToolbarOverlay extends StatefulWidget {
   const IosFloatingToolbarOverlay({
-    Key? key,
+    super.key,
     required this.shouldShowToolbar,
     required this.toolbarFocalPoint,
     required this.floatingToolbarBuilder,
     this.createOverlayControlsClipper,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final ValueListenable<bool> shouldShowToolbar;
 
@@ -359,12 +359,12 @@ class FloatingCursorListener {
 /// [SuperEditorIosControlsScope].
 class IosToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulWidget {
   const IosToolbarFocalPointDocumentLayer({
-    Key? key,
+    super.key,
     required this.document,
     required this.selection,
     required this.toolbarFocalPointLink,
     this.showDebugLeaderBounds = false,
-  }) : super(key: key);
+  });
 
   /// The editor's [Document], which is used to find the start and end of
   /// the user's expanded selection.

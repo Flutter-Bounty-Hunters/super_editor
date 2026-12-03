@@ -29,7 +29,7 @@ final logging.Logger _log = androidTextFieldLog;
 
 class SuperAndroidTextField extends StatefulWidget {
   const SuperAndroidTextField({
-    Key? key,
+    super.key,
     this.focusNode,
     this.tapRegionGroupId,
     this.textController,
@@ -52,7 +52,7 @@ class SuperAndroidTextField extends StatefulWidget {
     this.popoverToolbarBuilder = _defaultAndroidToolbarBuilder,
     this.showDebugPaint = false,
     this.padding,
-  }) : super(key: key);
+  });
 
   /// [FocusNode] attached to this text field.
   final FocusNode? focusNode;

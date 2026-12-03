@@ -98,12 +98,9 @@ abstract class DocumentComposer with ChangeNotifier {
 
 class MutableDocumentComposer extends DocumentComposer implements Editable {
   MutableDocumentComposer({
-    DocumentSelection? initialSelection,
-    SuperEditorImeConfiguration? imeConfiguration,
-  }) : super(
-          initialSelection: initialSelection,
-          imeConfiguration: imeConfiguration,
-        );
+    super.initialSelection,
+    super.imeConfiguration,
+  });
 
   var _isInTransaction = false;
   var _didChangeSelectionDuringTransaction = false;

@@ -43,7 +43,7 @@ import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 /// [DocumentMouseInteractor] auto-scrolls the editor to make the selection region visible.
 class DocumentMouseInteractor extends StatefulWidget {
   const DocumentMouseInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.editor,
     required this.document,
@@ -55,7 +55,7 @@ class DocumentMouseInteractor extends StatefulWidget {
     required this.fillViewport,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 
@@ -871,8 +871,8 @@ Updating drag selection:
 class DragRectanglePainter extends CustomPainter {
   DragRectanglePainter({
     this.selectionRect,
-    Listenable? repaint,
-  }) : super(repaint: repaint);
+    super.repaint,
+  });
 
   final Rect? selectionRect;
   final _selectionPaint = Paint()

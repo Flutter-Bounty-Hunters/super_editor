@@ -24,14 +24,14 @@ import "package:super_editor/src/infrastructure/flutter/overlay_with_groups.dart
 /// and list items, and inserting horizontal rules.
 class KeyboardEditingToolbar extends StatefulWidget {
   const KeyboardEditingToolbar({
-    Key? key,
+    super.key,
     required this.editor,
     required this.document,
     required this.composer,
     required this.commonOps,
     this.brightness,
     this.takeUpSameSpaceAsToolbar = false,
-  }) : super(key: key);
+  });
 
   final Editor editor;
   final Document document;

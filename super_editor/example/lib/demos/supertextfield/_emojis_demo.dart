@@ -5,9 +5,9 @@ import "package:super_editor/super_editor.dart";
 
 class EmojisTextFieldDemo extends StatefulWidget {
   const EmojisTextFieldDemo({
-    Key? key,
+    super.key,
     required this.direction,
-  }) : super(key: key);
+  });
 
   final TextAffinity direction;
 

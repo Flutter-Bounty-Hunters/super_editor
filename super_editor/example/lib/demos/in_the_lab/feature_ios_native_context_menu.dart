@@ -146,7 +146,7 @@ class _NativeIosContextMenuFeatureDemoState extends State<NativeIosContextMenuFe
 }
 
 class _SuperTextFieldWithNativeContextMenu extends StatefulWidget {
-  const _SuperTextFieldWithNativeContextMenu({Key? key}) : super(key: key);
+  const _SuperTextFieldWithNativeContextMenu();
 
   @override
   State<_SuperTextFieldWithNativeContextMenu> createState() => _SuperTextFieldWithNativeContextMenuState();

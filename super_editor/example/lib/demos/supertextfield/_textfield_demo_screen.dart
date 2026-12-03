@@ -2,10 +2,10 @@ import "package:material_ui/material_ui.dart";
 
 class TextFieldDemoScreen extends StatelessWidget {
   const TextFieldDemoScreen({
-    Key? key,
+    super.key,
     this.menuItems = const [],
     this.child,
-  }) : super(key: key);
+  });
 
   final List<DemoMenuItem> menuItems;
   final Widget? child;

@@ -53,7 +53,7 @@ export "super_textfield_context.dart";
 ///  - [SuperIOSTextField], configured for a typical iOS experience.
 class SuperTextField extends StatefulWidget {
   const SuperTextField({
-    Key? key,
+    super.key,
     this.focusNode,
     this.tapRegionGroupId,
     this.configuration,
@@ -78,7 +78,7 @@ class SuperTextField extends StatefulWidget {
     this.textInputAction,
     this.imeConfiguration,
     this.showComposingUnderline,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 

@@ -48,7 +48,7 @@ import "package:super_text_layout/super_text_layout.dart";
 /// selection, or double/triple tap to select content.
 class ReadOnlyAndroidDocumentTouchInteractor extends StatefulWidget {
   const ReadOnlyAndroidDocumentTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     this.tapRegionGroupId,
     required this.readerContext,
@@ -65,7 +65,7 @@ class ReadOnlyAndroidDocumentTouchInteractor extends StatefulWidget {
     this.showDebugPaint = false,
     this.overlayController,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 
@@ -1110,7 +1110,7 @@ typedef SelectionChanger = void Function(DocumentSelection? newSelection);
 // TODO: This was moved here from the SuperEditor side. We've removed the need for this from SuperEditor, remove it from SuperReader, too.
 class AndroidDocumentTouchEditingControls extends StatefulWidget {
   const AndroidDocumentTouchEditingControls({
-    Key? key,
+    super.key,
     required this.editingController,
     required this.documentKey,
     required this.documentLayout,
@@ -1122,7 +1122,7 @@ class AndroidDocumentTouchEditingControls extends StatefulWidget {
     this.createOverlayControlsClipper,
     required this.longPressMagnifierGlobalOffset,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final AndroidDocumentGestureEditingController editingController;
 

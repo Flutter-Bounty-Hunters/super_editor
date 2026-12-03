@@ -506,10 +506,10 @@ double defaultParagraphIndentCalculator(TextStyle textStyle, int indent) {
 /// A document component that displays a paragraph.
 class ParagraphComponent extends StatefulWidget {
   const ParagraphComponent({
-    Key? key,
+    super.key,
     required this.viewModel,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final ParagraphComponentViewModel viewModel;
   final bool showDebugPaint;

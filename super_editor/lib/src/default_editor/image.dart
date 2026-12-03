@@ -201,7 +201,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
 /// Displays an image in a document.
 class ImageComponent extends StatelessWidget {
   const ImageComponent({
-    Key? key,
+    super.key,
     required this.componentKey,
     required this.imageUrl,
     this.expectedSize,
@@ -209,7 +209,7 @@ class ImageComponent extends StatelessWidget {
     this.selection,
     this.opacity = 1.0,
     this.imageBuilder,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final String imageUrl;

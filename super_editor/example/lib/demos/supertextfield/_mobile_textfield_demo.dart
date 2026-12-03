@@ -6,12 +6,12 @@ import "package:super_editor/super_editor.dart";
 /// Demo of mobile text field.
 class MobileSuperTextFieldDemo extends StatefulWidget {
   const MobileSuperTextFieldDemo({
-    Key? key,
+    super.key,
     required this.initialText,
     required this.textFieldFocusNode,
     required this.textFieldTapRegionGroupId,
     required this.createTextField,
-  }) : super(key: key);
+  });
 
   final AttributedText initialText;
   final FocusNode textFieldFocusNode;

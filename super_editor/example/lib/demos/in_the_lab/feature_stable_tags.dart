@@ -178,11 +178,11 @@ final _composingLink = LeaderLink();
 
 class UserSelectionPopover extends StatefulWidget {
   const UserSelectionPopover({
-    Key? key,
+    super.key,
     required this.editor,
     required this.userTagPlugin,
     required this.editorFocusNode,
-  }) : super(key: key);
+  });
 
   final Editor editor;
   final StableTagPlugin userTagPlugin;

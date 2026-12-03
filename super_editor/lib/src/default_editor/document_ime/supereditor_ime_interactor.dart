@@ -35,7 +35,7 @@ import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
 //       proxyInputClient.addClient(myFocusedClient).
 class SuperEditorImeInteractor extends StatefulWidget {
   const SuperEditorImeInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     this.autofocus = false,
     required this.editContext,
@@ -52,7 +52,7 @@ class SuperEditorImeInteractor extends StatefulWidget {
     this.floatingCursorController,
     this.log,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 

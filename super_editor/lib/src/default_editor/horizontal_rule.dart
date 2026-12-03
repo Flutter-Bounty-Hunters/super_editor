@@ -160,7 +160,7 @@ class HorizontalRuleComponentViewModel extends SingleColumnLayoutComponentViewMo
 /// Displays a horizontal rule in a document.
 class HorizontalRuleComponent extends StatelessWidget {
   const HorizontalRuleComponent({
-    Key? key,
+    super.key,
     required this.componentKey,
     this.color = Colors.grey,
     this.thickness = 1,
@@ -169,7 +169,7 @@ class HorizontalRuleComponent extends StatelessWidget {
     required this.caretColor,
     this.showCaret = false,
     this.opacity = 1.0,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final Color color;

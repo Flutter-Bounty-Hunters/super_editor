@@ -238,9 +238,9 @@ class SliverStickToBottom extends SingleChildRenderObjectWidget {
   /// Creates a sliver that positions its child at the bottom of the screen or
   /// scrolls it off screen if there's not enough space
   const SliverStickToBottom({
-    required Widget child,
-    Key? key,
-  }) : super(key: key, child: child);
+    required Widget super.child,
+    super.key,
+  });
 
   @override
   RenderSliverStickToBottom createRenderObject(BuildContext context) => RenderSliverStickToBottom();
@@ -250,8 +250,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
   /// Creates a [RenderSliver] that wraps a [RenderBox] will be aligned at the
   /// bottom or scrolled off screen
   RenderSliverStickToBottom({
-    RenderBox? child,
-  }) : super(child: child);
+    super.child,
+  });
 
   @override
   void performLayout() {

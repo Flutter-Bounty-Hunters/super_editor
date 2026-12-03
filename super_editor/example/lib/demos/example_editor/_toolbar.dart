@@ -17,7 +17,7 @@ import "package:super_editor/super_editor.dart";
 /// application [Overlay]. Any other [Stack] should work, too.
 class EditorToolbar extends StatefulWidget {
   const EditorToolbar({
-    Key? key,
+    super.key,
     required this.editorViewportKey,
     required this.editorFocusNode,
     required this.editor,
@@ -25,7 +25,7 @@ class EditorToolbar extends StatefulWidget {
     required this.composer,
     required this.anchor,
     required this.closeToolbar,
-  }) : super(key: key);
+  });
 
   /// [GlobalKey] that should be attached to a widget that wraps the viewport
   /// area, which keeps the toolbar from appearing outside of the editor area.
@@ -785,12 +785,12 @@ enum _TextType {
 /// application [Overlay]. Any other [Stack] should work, too.
 class ImageFormatToolbar extends StatefulWidget {
   const ImageFormatToolbar({
-    Key? key,
+    super.key,
     required this.anchor,
     required this.composer,
     required this.setWidth,
     required this.closeToolbar,
-  }) : super(key: key);
+  });
 
   /// [ImageFormatToolbar] displays itself horizontally centered and
   /// slightly above the given [anchor] value.
@@ -888,11 +888,10 @@ class _ImageFormatToolbarState extends State<ImageFormatToolbar> {
 
 class _PositionedToolbar extends StatelessWidget {
   const _PositionedToolbar({
-    Key? key,
     required this.anchor,
     required this.composer,
     required this.child,
-  }) : super(key: key);
+  });
 
   final ValueNotifier<Offset?> anchor;
   final DocumentComposer composer;

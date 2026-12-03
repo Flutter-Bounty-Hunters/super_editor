@@ -258,7 +258,7 @@ class SuperEditorIosControlsController {
 /// other widgets.
 class IosDocumentTouchInteractor extends StatefulWidget {
   const IosDocumentTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.editor,
     required this.document,
@@ -275,7 +275,7 @@ class IosDocumentTouchInteractor extends StatefulWidget {
     this.dragAutoScrollBoundary = const AxisOffset.symmetric(54),
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 

@@ -330,10 +330,10 @@ double defaultTaskIndentCalculator(TextStyle textStyle, int indent) {
 /// [viewModel].
 class TaskComponent extends StatefulWidget {
   const TaskComponent({
-    Key? key,
+    super.key,
     required this.viewModel,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final TaskComponentViewModel viewModel;
   final bool showDebugPaint;

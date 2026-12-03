@@ -204,7 +204,7 @@ class BlockquoteComponentViewModel extends SingleColumnLayoutComponentViewModel 
 /// Displays a blockquote in a document.
 class BlockquoteComponent extends StatelessWidget {
   const BlockquoteComponent({
-    Key? key,
+    super.key,
     required this.textKey,
     required this.text,
     this.maxLines,
@@ -220,7 +220,7 @@ class BlockquoteComponent extends StatelessWidget {
     this.highlightWhenEmpty = false,
     this.underlines = const [],
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final GlobalKey textKey;
   final AttributedText text;

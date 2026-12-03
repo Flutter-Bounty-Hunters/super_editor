@@ -175,12 +175,12 @@ Try it yourself by adding and removing attributions to characters in a string...
 
 class TextRangeSelector extends StatefulWidget {
   const TextRangeSelector({
-    Key? key,
+    super.key,
     required this.cellCount,
     this.cellWidth = 10,
     this.cellHeight = 10,
     this.onRangesChange,
-  }) : super(key: key);
+  });
 
   final int cellCount;
   final double cellWidth;

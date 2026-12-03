@@ -3,9 +3,9 @@ import "package:super_editor/super_editor.dart";
 
 class MobileStyleBar extends StatelessWidget {
   const MobileStyleBar({
-    Key? key,
+    super.key,
     required this.textController,
-  }) : super(key: key);
+  });
 
   final AttributedTextEditingController textController;
 

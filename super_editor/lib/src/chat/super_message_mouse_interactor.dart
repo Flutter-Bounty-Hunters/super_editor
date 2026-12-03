@@ -36,13 +36,13 @@ import "package:super_editor/src/super_reader/read_only_document_mouse_interacto
 /// selection, or double/triple tap to select content.
 class SuperMessageMouseInteractor extends StatefulWidget {
   const SuperMessageMouseInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.messageContext,
     this.contentTapHandlers = const [],
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 

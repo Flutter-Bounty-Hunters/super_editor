@@ -293,12 +293,12 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
 
 class TextRangeSelector extends StatefulWidget {
   const TextRangeSelector({
-    Key? key,
+    super.key,
     required this.cellCount,
     this.cellWidth = 10,
     this.cellHeight = 10,
     this.onRangesChange,
-  }) : super(key: key);
+  });
 
   final int cellCount;
   final double cellWidth;

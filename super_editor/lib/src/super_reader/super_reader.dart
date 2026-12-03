@@ -47,7 +47,7 @@ import "package:super_editor/src/super_reader/tasks.dart";
 
 class SuperReader extends StatefulWidget {
   SuperReader({
-    Key? key,
+    super.key,
     this.focusNode,
     this.autofocus = false,
     this.tapRegionGroupId,
@@ -77,8 +77,7 @@ class SuperReader extends StatefulWidget {
         keyboardActions = keyboardActions ?? superReaderDefaultKeyboardActions,
         componentBuilders = componentBuilders != null
             ? [...componentBuilders, const UnknownComponentBuilder()]
-            : [...readOnlyDefaultComponentBuilders, const UnknownComponentBuilder()],
-        super(key: key);
+            : [...readOnlyDefaultComponentBuilders, const UnknownComponentBuilder()];
 
   final FocusNode? focusNode;
 

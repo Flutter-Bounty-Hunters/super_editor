@@ -4,7 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class SuperReaderDemo extends StatefulWidget {
-  const SuperReaderDemo({Key? key}) : super(key: key);
+  const SuperReaderDemo({super.key});
 
   @override
   State<SuperReaderDemo> createState() => _SuperReaderDemoState();

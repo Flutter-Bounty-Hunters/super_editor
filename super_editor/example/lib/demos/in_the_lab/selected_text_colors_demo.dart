@@ -198,11 +198,11 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
 
 class ColorPickerPopoverModal extends StatelessWidget {
   const ColorPickerPopoverModal({
-    Key? key,
+    super.key,
     required this.leaderLink,
     required this.onTapOutside,
     required this.onColorSelected,
-  }) : super(key: key);
+  });
 
   final LeaderLink leaderLink;
 

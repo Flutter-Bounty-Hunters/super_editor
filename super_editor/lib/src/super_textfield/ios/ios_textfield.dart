@@ -35,7 +35,7 @@ final logging.Logger _log = iosTextFieldLog;
 
 class SuperIOSTextField extends StatefulWidget {
   const SuperIOSTextField({
-    Key? key,
+    super.key,
     this.focusNode,
     this.tapRegionGroupId,
     this.tapHandlers = const [],
@@ -58,7 +58,7 @@ class SuperIOSTextField extends StatefulWidget {
     this.showComposingUnderline = true,
     this.popoverToolbarBuilder = defaultIosPopoverToolbarBuilder,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// [FocusNode] attached to this text field.
   final FocusNode? focusNode;

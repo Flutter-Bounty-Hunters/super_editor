@@ -573,9 +573,8 @@ class _MenuItem {
 
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader({
-    Key? key,
     required this.title,
-  }) : super(key: key);
+  });
 
   final String? title;
 
@@ -597,12 +596,11 @@ class _DrawerHeader extends StatelessWidget {
 
 class _DrawerButton extends StatelessWidget {
   const _DrawerButton({
-    Key? key,
     required this.icon,
     required this.title,
     this.isSelected = false,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final IconData icon;
   final String title;

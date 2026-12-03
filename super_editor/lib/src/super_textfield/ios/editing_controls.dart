@@ -29,7 +29,7 @@ final logging.Logger _log = iosTextFieldLog;
 /// iOS-style toolbar, magnifier, and expanded selection handles.
 class IOSEditingControls extends StatefulWidget {
   const IOSEditingControls({
-    Key? key,
+    super.key,
     required this.editingController,
     required this.textScrollController,
     required this.textFieldKey,
@@ -40,7 +40,7 @@ class IOSEditingControls extends StatefulWidget {
     required this.handleColor,
     required this.popoverToolbarBuilder,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// Controller that determines whether the toolbar,
   /// magnifier, and/or selection handles are visible in

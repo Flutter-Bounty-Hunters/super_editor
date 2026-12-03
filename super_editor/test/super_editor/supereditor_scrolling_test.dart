@@ -1572,9 +1572,8 @@ void main() {
 /// By including content on top of [Scrollable], it doesn't have the origin at [Offset.zero].
 class _SliverTestEditor extends StatefulWidget {
   const _SliverTestEditor({
-    Key? key,
     required this.gestureMode,
-  }) : super(key: key);
+  });
 
   final DocumentGestureMode gestureMode;
 

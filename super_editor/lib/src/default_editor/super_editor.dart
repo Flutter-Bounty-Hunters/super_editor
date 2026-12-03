@@ -100,7 +100,7 @@ class SuperEditor extends StatefulWidget {
   /// Creates a `Super Editor` with common (but configurable) defaults for
   /// visual components, text styles, and user interaction.
   SuperEditor({
-    Key? key,
+    super.key,
     this.focusNode,
     this.autofocus = false,
     this.tapRegionGroupId,
@@ -150,8 +150,7 @@ class SuperEditor extends StatefulWidget {
             ...componentBuilders
           else ...[...defaultComponentBuilders, TaskComponentBuilder(editor)],
           const UnknownComponentBuilder(),
-        ],
-        super(key: key);
+        ];
 
   /// [FocusNode] for the entire `SuperEditor`.
   final FocusNode? focusNode;

@@ -423,7 +423,7 @@ class SuperEditorAndroidHandlesDocumentLayerBuilder implements SuperEditorLayerB
 /// drag to scroll, and handles to control selection.
 class AndroidDocumentTouchInteractor extends StatefulWidget {
   const AndroidDocumentTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.editor,
     required this.document,
@@ -440,7 +440,7 @@ class AndroidDocumentTouchInteractor extends StatefulWidget {
     required this.dragHandleAutoScroller,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 

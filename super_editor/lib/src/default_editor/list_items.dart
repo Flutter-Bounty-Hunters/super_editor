@@ -518,7 +518,7 @@ class ListItemDotStyle {
 /// Supports various indentation levels, e.g., 1, 2, 3, ...
 class UnorderedListItemComponent extends StatefulWidget {
   const UnorderedListItemComponent({
-    Key? key,
+    super.key,
     required this.componentKey,
     required this.text,
     this.textDirection = TextDirection.ltr,
@@ -538,7 +538,7 @@ class UnorderedListItemComponent extends StatefulWidget {
     this.highlightWhenEmpty = false,
     this.underlines = const [],
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final AttributedText text;
@@ -698,7 +698,7 @@ Widget _defaultUnorderedListItemDotBuilder(BuildContext context, UnorderedListIt
 /// Supports various indentation levels, e.g., 1, 2, 3, ...
 class OrderedListItemComponent extends StatefulWidget {
   const OrderedListItemComponent({
-    Key? key,
+    super.key,
     required this.componentKey,
     required this.listIndex,
     required this.text,
@@ -719,7 +719,7 @@ class OrderedListItemComponent extends StatefulWidget {
     this.highlightWhenEmpty = false,
     this.underlines = const [],
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final int listIndex;

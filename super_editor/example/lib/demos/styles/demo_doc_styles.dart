@@ -2,7 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class DocumentStylesDemo extends StatefulWidget {
-  const DocumentStylesDemo({Key? key}) : super(key: key);
+  const DocumentStylesDemo({super.key});
 
   @override
   State<DocumentStylesDemo> createState() => _DocumentStylesDemoState();

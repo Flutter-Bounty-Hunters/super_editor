@@ -12,9 +12,9 @@ import "package:website/homepage/editor_toolbar.dart";
 /// popup toolbar.
 class FeaturedEditor extends StatefulWidget {
   const FeaturedEditor({
-    Key? key,
+    super.key,
     this.displayMode,
-  }) : super(key: key);
+  });
 
   final DisplayMode? displayMode;
 

@@ -30,13 +30,13 @@ import "package:super_editor/src/super_reader/reader_context.dart";
 /// the keyboard handlers, because read-only documents don't support edits.
 class ReadOnlyDocumentKeyboardInteractor extends StatelessWidget {
   const ReadOnlyDocumentKeyboardInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.readerContext,
     required this.keyboardActions,
     required this.child,
     this.autofocus = false,
-  }) : super(key: key);
+  });
 
   /// The source of all key events.
   final FocusNode focusNode;

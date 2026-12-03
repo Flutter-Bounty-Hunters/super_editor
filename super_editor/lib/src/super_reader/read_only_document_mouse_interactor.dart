@@ -37,7 +37,7 @@ import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 /// selection, or double/triple tap to select content.
 class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
   const ReadOnlyDocumentMouseInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.readerContext,
     this.contentTapHandler,
@@ -45,7 +45,7 @@ class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
     required this.fillViewport,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 
