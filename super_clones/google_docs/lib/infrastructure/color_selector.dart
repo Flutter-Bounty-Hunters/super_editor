@@ -92,7 +92,8 @@ class _ColorSelectorState extends State<ColorSelector> {
   /// Returns [Colors.white] if [background] is a dark color and [Colors.black] otherwise.
   Color _getColorForCheckIcon(Color background) {
     // Adapted from https://stackoverflow.com/questions/3942878/how-to-decide-font-color-in-white-or-black-depending-on-background-color/3943023#3943023.
-    final intensity = (0.299 * background.red) + (0.587 * background.green) + (0.114 * background.blue);
+    // Channels are 0.0 to 1.0, so scale to 0 to 255 to compare against the threshold.
+    final intensity = 255 * ((0.299 * background.r) + (0.587 * background.g) + (0.114 * background.b));
     return intensity > 130 ? Colors.black : Colors.white;
   }
 

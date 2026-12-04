@@ -150,7 +150,7 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
   /// Applies the link entered on the URL textfield to the current
   /// selected range.
   void _applyLink() {
-    final url = _urlController!.text.text;
+    final url = _urlController!.text.toPlainText(includePlaceholders: false);
 
     final selection = widget.editor.composer.selection!;
     final baseOffset = (selection.base.nodePosition as TextPosition).offset;
@@ -201,7 +201,7 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
   }
 
   void _applyImageUrl() {
-    final url = _imageController!.text.text;
+    final url = _imageController!.text.toPlainText(includePlaceholders: false);
 
     final selection = widget.editor.composer.selection;
     if (selection != null) {
@@ -231,10 +231,10 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
     int startOffset = range.start;
     int endOffset = range.end;
 
-    while (startOffset < range.end && text.text[startOffset] == " ") {
+    while (startOffset < range.end && text.toPlainText(includePlaceholders: false)[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && text.text[endOffset] == " ") {
+    while (endOffset > startOffset && text.toPlainText(includePlaceholders: false)[endOffset] == " ") {
       endOffset -= 1;
     }
 

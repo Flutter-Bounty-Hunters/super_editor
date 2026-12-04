@@ -102,8 +102,6 @@ class _TextEditorState extends State<TextEditor> {
             Positioned.fill(
               child: SuperEditor(
                 editor: _editor,
-                document: _document,
-                composer: _composer,
                 componentBuilders: dashComponentBuilders,
                 stylesheet: dashStylesheet,
               ),

@@ -125,7 +125,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
         child: Container(
           height: widget.height,
           decoration: BoxDecoration(
-            color: _isHighlighted ? Colors.white.withOpacity(0.07) : Colors.transparent,
+            color: _isHighlighted ? Colors.white.withValues(alpha: 0.07) : Colors.transparent,
             borderRadius: BorderRadius.circular(4),
           ),
           child: Row(
@@ -143,7 +143,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -178,7 +178,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
       width: widget.indentPixelsPerLevel,
       child: Icon(
         widget.isOpen ? Icons.keyboard_arrow_down : Icons.chevron_right,
-        color: Colors.white.withOpacity(0.3),
+        color: Colors.white.withValues(alpha: 0.3),
         size: 16,
       ),
     );
@@ -212,7 +212,7 @@ class _IndentPainter extends CustomPainter {
       }
     }
 
-    canvas.drawPath(linesPath, Paint()..color = Colors.white.withOpacity(0.1));
+    canvas.drawPath(linesPath, Paint()..color = Colors.white.withValues(alpha: 0.1));
   }
 
   @override

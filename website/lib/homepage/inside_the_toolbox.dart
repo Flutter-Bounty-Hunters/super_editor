@@ -185,7 +185,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
   final List<SpanRange> _strikethroughRanges = [];
 
   late String _plainText;
-  late TextSpan _richText;
+  late InlineSpan _richText;
 
   @override
   void initState() {
@@ -209,7 +209,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
     }
 
     setState(() {
-      _richText = text.computeTextSpan((Set<Attribution> attributions) {
+      _richText = text.computeInlineSpan(context, (Set<Attribution> attributions) {
         var newStyle = const TextStyle(
           color: Colors.white,
           fontSize: 30,
@@ -230,7 +230,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
           }
         }
         return newStyle;
-      });
+      }, const []);
       _plainText = _richText.toPlainText();
     });
   }

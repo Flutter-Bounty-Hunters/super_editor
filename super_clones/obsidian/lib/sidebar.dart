@@ -91,7 +91,7 @@ class _SidebarState extends State<Sidebar> {
         partialAppBar: appBar,
         content: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(right: BorderSide(width: 1, color: Colors.white.withOpacity(0.1))),
+            border: Border(right: BorderSide(width: 1, color: Colors.white.withValues(alpha: 0.1))),
           ),
           position: DecorationPosition.foreground,
           child: content,

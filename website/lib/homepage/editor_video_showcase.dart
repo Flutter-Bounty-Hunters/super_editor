@@ -1,7 +1,5 @@
-// ignore: avoid_web_libraries_in_flutter
-import "dart:html";
-
 import "package:material_ui/material_ui.dart";
+import "package:web/web.dart" as web;
 import "package:website/shims/dart_ui.dart" as ui;
 
 class EditorVideoShowcase extends StatefulWidget {
@@ -18,7 +16,7 @@ class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {
   void initState() {
     super.initState();
     ui.platformViewRegistry.registerViewFactory("youtube-video", (viewId) {
-      return IFrameElement()
+      return web.HTMLIFrameElement()
         ..width = "560"
         ..height = "315"
         ..src = widget.url

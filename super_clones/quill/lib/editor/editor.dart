@@ -226,22 +226,26 @@ class ClearTextAttributionsCommand extends EditCommand {
         range: range,
         resizeSpansToFitInRange: true,
       );
-      for (final span in spans) {
-        document.replaceNode(
-          oldNode: node,
-          newNode: node.copyTextNodeWith(
-            text: AttributedText(
-              node.text.text,
-              node.text.spans.copy()
-                ..removeAttribution(
-                  attributionToRemove: span.attribution,
-                  start: span.start,
-                  end: span.end,
-                ),
-            ),
-          ),
-        );
+      if (spans.isEmpty) {
+        continue;
+      }
 
+      final remainingSpans = node.text.spans.copy();
+      for (final span in spans) {
+        remainingSpans.removeAttribution(
+          attributionToRemove: span.attribution,
+          start: span.start,
+          end: span.end,
+        );
+      }
+      document.replaceNodeById(
+        node.id,
+        node.copyTextNodeWith(
+          text: AttributedText(node.text.toPlainText(includePlaceholders: false), remainingSpans),
+        ),
+      );
+
+      for (final span in spans) {
         executor.logChanges([
           DocumentEdit(
             AttributionChangeEvent(

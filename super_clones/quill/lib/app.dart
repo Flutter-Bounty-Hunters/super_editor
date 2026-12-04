@@ -138,7 +138,7 @@ class _AlwaysTrailingParagraphReaction extends EditReaction {
         lastNode is ParagraphNode &&
         (lastNode.getMetadataValue("blockType") == paragraphAttribution ||
             lastNode.getMetadataValue("blockType") == null) &&
-        lastNode.text.text.isEmpty) {
+        lastNode.text.toPlainText(includePlaceholders: false).isEmpty) {
       // Already have a trailing empty paragraph. Fizzle.
       return;
     }

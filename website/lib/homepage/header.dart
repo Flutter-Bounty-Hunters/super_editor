@@ -169,9 +169,9 @@ class _Link extends StatelessWidget {
     return TextButton(
       onPressed: () => launchUrl(Uri.parse(url)),
       style: ButtonStyle(
-        foregroundColor: MaterialStateProperty.all(Colors.white),
-        minimumSize: MaterialStateProperty.all(const Size(72, 48)),
-        textStyle: MaterialStateProperty.all(
+        foregroundColor: WidgetStateProperty.all(Colors.white),
+        minimumSize: WidgetStateProperty.all(const Size(72, 48)),
+        textStyle: WidgetStateProperty.all(
           const TextStyle(
             fontFamily: "Aeonik",
             fontSize: 16,

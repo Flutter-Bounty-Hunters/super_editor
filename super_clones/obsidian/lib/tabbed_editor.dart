@@ -25,7 +25,7 @@ class _TabbedEditorState extends State<TabbedEditor> {
           barBackground: Colors.transparent,
           tabBackground: const Color(0xFF222222),
           tabWidth: 200,
-          dividerColor: Colors.white.withOpacity(0.1),
+          dividerColor: Colors.white.withValues(alpha: 0.1),
         ),
         onAddTabPressed: () {},
       ),
