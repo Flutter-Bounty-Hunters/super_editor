@@ -677,6 +677,9 @@ class SuperEditorFocusOnTap extends StatelessWidget {
   }
 }
 
+// The keyboard panel scaffold needs a panel type, but this screen never opens a panel. Dart
+// doesn't allow an empty enum, so the enum has one unused value.
+// ignore: unused_field
 enum _Panel { thePanel }
 
 List<_Message> _createConversation() {
