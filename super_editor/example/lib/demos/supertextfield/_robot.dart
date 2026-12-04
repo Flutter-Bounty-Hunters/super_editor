@@ -132,7 +132,7 @@ class TypeTextCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print("Can't type text because the text field doesn't have a valid selection.");
+      debugPrint("Can't type text because the text field doesn't have a valid selection.");
       return;
     }
 
@@ -216,7 +216,7 @@ class DeleteCharactersCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print("Can't delete characters because the text field doesn't have a valid selection.");
+      debugPrint("Can't delete characters because the text field doesn't have a valid selection.");
       return;
     }
 

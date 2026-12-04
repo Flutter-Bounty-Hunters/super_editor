@@ -51,7 +51,7 @@ class _AnimatedTaskHeightDemoState extends State<AnimatedTaskHeightDemo> {
 
   @override
   Widget build(BuildContext context) {
-    print("Building the entire demo");
+    debugPrint("Building the entire demo");
     return SuperEditor(
       editor: _docEditor,
       stylesheet: defaultStylesheet.copyWith(

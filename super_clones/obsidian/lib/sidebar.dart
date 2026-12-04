@@ -32,7 +32,7 @@ class _SidebarState extends State<Sidebar> {
               .split(Platform.pathSeparator)
               .fold(0, (previousValue, element) => element.isNotEmpty ? previousValue + 1 : previousValue) -
           1;
-      print("Relative path: '${entity.path.replaceFirst(vaultDirectory.path, "").split(Platform.pathSeparator)}'");
+      debugPrint("Relative path: '${entity.path.replaceFirst(vaultDirectory.path, "").split(Platform.pathSeparator)}'");
 
       if (entity is Directory) {
         lineItems.add(

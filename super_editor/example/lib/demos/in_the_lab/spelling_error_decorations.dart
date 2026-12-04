@@ -188,7 +188,7 @@ class SpellingErrorParagraphComponentBuilder implements ComponentBuilder {
       return null;
     }
 
-    print("Creating paragraph view model with style: $underlineStyle");
+    debugPrint("Creating paragraph view model with style: $underlineStyle");
     return viewModel
       ..spellingErrorUnderlineStyle = underlineStyle
       ..spellingErrors = (node as TextNode)

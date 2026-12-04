@@ -109,19 +109,19 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
             CupertinoPopoverToolbarMenuItem(
               label: "Cut",
               onPressed: () {
-                print("Pressed 'Cut'");
+                debugPrint("Pressed 'Cut'");
               },
             ),
             CupertinoPopoverToolbarMenuItem(
               label: "Copy",
               onPressed: () {
-                print("Pressed 'Copy'");
+                debugPrint("Pressed 'Copy'");
               },
             ),
             CupertinoPopoverToolbarMenuItem(
               label: "Paste",
               onPressed: () {
-                print("Pressed 'Paste'");
+                debugPrint("Pressed 'Paste'");
               },
             ),
           ],

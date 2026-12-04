@@ -462,7 +462,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
       anchor: _imageSelectionAnchor,
       composer: _composer,
       setWidth: (nodeId, width) {
-        print("Applying width $width to node $nodeId");
+        debugPrint("Applying width $width to node $nodeId");
         final node = _doc.getNodeById(nodeId)!;
         final currentStyles = SingleColumnLayoutComponentStyles.fromMetadata(node);
 

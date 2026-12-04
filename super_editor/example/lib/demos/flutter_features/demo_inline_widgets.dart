@@ -15,10 +15,10 @@ class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
   final _inlineCodePrefix = "Use the ";
   final _inlineCodePostfix = " widget to get started with Super Editor";
   void _onTextTapUp(TapUpDetails details) {
-    print("Tap offset: ${details.localPosition}");
+    debugPrint("Tap offset: ${details.localPosition}");
     final renderParagraph = _paragraphKey.currentContext!.findRenderObject()! as RenderParagraph;
     final tapTextPosition = renderParagraph.getPositionForOffset(details.localPosition);
-    print("Tap text position: $tapTextPosition");
+    debugPrint("Tap text position: $tapTextPosition");
 
     const inlineCodeTextOffset = 8; // Reminder: this means "8, downstream" and "9, upstream"
     final didTapInlineCodeSpan =
@@ -36,15 +36,15 @@ class _TextInlineWidgetDemoState extends State<TextInlineWidgetDemo> {
             ? _inlineCodePostfix[tapTextPosition.offset - _inlineCodePrefix.length - 1]
             : _inlineCodePostfix[tapTextPosition.offset - _inlineCodePrefix.length - 2];
       }
-      print("You tapped '$letter'");
+      debugPrint("You tapped '$letter'");
       return;
     }
 
-    print("You tapped the inline code");
+    debugPrint("You tapped the inline code");
     final inlineCodeRenderParagraph = _inlineCodeKey.currentContext!.findRenderObject()! as RenderParagraph;
     final inlineCodeOffset = inlineCodeRenderParagraph.globalToLocal(details.globalPosition);
     final inlineCodeTextPosition = inlineCodeRenderParagraph.getPositionForOffset(inlineCodeOffset);
-    print("Inline code text position: $inlineCodeTextPosition");
+    debugPrint("Inline code text position: $inlineCodeTextPosition");
   }
 
   @override
