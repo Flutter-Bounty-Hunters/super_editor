@@ -603,6 +603,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   void _onTapDown(TapDownDetails details) {
     _globalTapDownOffset = details.globalPosition;
     _tapDownLongPressTimer?.cancel();
+    // Honor the deprecated Superlist flag until it's removed.
+    // ignore: deprecated_member_use_from_same_package
     if (!disableLongPressSelectionForSuperlist) {
       _tapDownLongPressTimer = Timer(kLongPressTimeout, _onLongPressDown);
     }

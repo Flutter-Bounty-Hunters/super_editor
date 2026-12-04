@@ -131,7 +131,9 @@ void main() {
         });
 
         testWidgetsOnIos("does nothing with hack global property", (tester) async {
+          // ignore: deprecated_member_use_from_same_package
           disableLongPressSelectionForSuperlist = true;
+          // ignore: deprecated_member_use_from_same_package
           addTearDown(() => disableLongPressSelectionForSuperlist = false);
 
           await _pumpAppWithLongText(tester);

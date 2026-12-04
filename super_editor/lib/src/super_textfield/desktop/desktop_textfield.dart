@@ -448,6 +448,8 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
             textKey: _textKey,
             textScrollKey: _textScrollKey,
             isMultiline: isMultiline,
+            // Forward the deprecated onRightClick callback until it's removed.
+            // ignore: deprecated_member_use_from_same_package
             onRightClick: widget.onRightClick,
             tapHandlers: widget.tapHandlers,
             child: MultiListenableBuilder(
@@ -510,6 +512,8 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
                 textFieldContext: _textFieldContext,
                 isMultiline: isMultiline,
                 selectorHandlers: widget.selectorHandlers ?? defaultTextFieldSelectorHandlers,
+                // Forward the deprecated textInputAction until it's removed.
+                // ignore: deprecated_member_use_from_same_package
                 textInputAction: widget.textInputAction,
                 imeConfiguration: widget.imeConfiguration,
                 textStyleBuilder: widget.textStyleBuilder,
@@ -943,6 +947,8 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
         return;
       }
     }
+    // Honor the deprecated onRightClick callback until it's removed.
+    // ignore: deprecated_member_use_from_same_package
     widget.onRightClick?.call(context, widget.textController, details.localPosition);
   }
 

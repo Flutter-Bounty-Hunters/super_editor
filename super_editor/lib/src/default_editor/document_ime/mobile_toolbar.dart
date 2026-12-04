@@ -149,6 +149,8 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
   Widget _buildTheming({
     required Widget child,
   }) {
+    // Honor the deprecated brightness property until it's removed.
+    // ignore: deprecated_member_use_from_same_package
     final brightness = widget.brightness ?? MediaQuery.of(context).platformBrightness;
 
     return Theme(

@@ -632,6 +632,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   TextSpan buildTextSpan(AttributionStyleBuilder styleBuilder) {
+    // Implements the deprecated method by delegating to the real controller.
+    // ignore: deprecated_member_use_from_same_package
     return _realController.buildTextSpan(styleBuilder);
   }
 

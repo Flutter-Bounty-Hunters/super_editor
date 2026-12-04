@@ -266,12 +266,16 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
       _focusNode = (widget.focusNode ?? FocusNode())..addListener(_updateSelectionAndImeConnectionOnFocusChange);
     }
 
-    if (widget.textInputAction != oldWidget.textInputAction &&
-        widget.textInputAction != null &&
+    // Honor the deprecated textInputAction until it's removed.
+    // ignore: deprecated_member_use_from_same_package
+    final textInputAction = widget.textInputAction;
+    // ignore: deprecated_member_use_from_same_package
+    if (textInputAction != oldWidget.textInputAction &&
+        textInputAction != null &&
         _textEditingController.isAttachedToIme) {
       _textEditingController.updateTextInputConfiguration(
         viewId: View.of(context).viewId,
-        textInputAction: widget.textInputAction!,
+        textInputAction: textInputAction,
         textInputType: _isMultiline ? TextInputType.multiline : TextInputType.text,
       );
     }
@@ -436,6 +440,8 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
             } else {
               _textEditingController.attachToIme(
                 viewId: View.of(context).viewId,
+                // Honor the deprecated textInputAction until it's removed.
+                // ignore: deprecated_member_use_from_same_package
                 textInputAction: widget.textInputAction ?? TextInputAction.done,
                 textInputType: _isMultiline ? TextInputType.multiline : TextInputType.text,
               );

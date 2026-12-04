@@ -26,6 +26,8 @@ class SpellCheckerPopoverController {
     detach();
 
     _delegate = delegate;
+    // setOrientation() is temporary, with no replacement yet.
+    // ignore: deprecated_member_use_from_same_package
     _delegate!.setOrientation(_orientation);
   }
 

@@ -248,7 +248,7 @@ class OrderedListItemConversionReaction extends ParagraphPrefixConversionReactio
     // Check if the user typed a number that continues the sequence of an upstream
     // ordered list item. For example, the list has the items 1, 2, 3 and 4,
     // and the user types " 5. ".
-    final upstreamNode = document.getNodeBefore(paragraph);
+    final upstreamNode = document.getNodeBeforeById(paragraph.id);
     if (upstreamNode == null || upstreamNode is! ListItemNode || upstreamNode.type != ListItemType.ordered) {
       // There isn't an ordered list item immediately before this paragraph. Fizzle.
       return null;

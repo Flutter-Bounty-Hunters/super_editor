@@ -126,6 +126,8 @@ void main() {
       );
 
       final newNode = ParagraphNode(id: "new", text: AttributedText());
+      // Tests the deprecated replaceNode() while it still exists.
+      // ignore: deprecated_member_use_from_same_package
       document.replaceNode(oldNode: oldNode, newNode: newNode);
 
       // oldNode does not exist
