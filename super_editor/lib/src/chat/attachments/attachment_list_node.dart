@@ -10,8 +10,7 @@ class AttachmentListNode extends EditableDocumentNode {
     Map<String, dynamic>? metadata,
   }) {
     initAddToMetadata({
-      if (metadata != null) //
-        ...metadata,
+      ...?metadata,
       "blockType": attachmentListBlockAttribution,
     });
   }

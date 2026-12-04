@@ -802,8 +802,7 @@ class _ChatPage extends StatelessWidget {
           ),
           // Arbitrary widget below the page and editor content. Simulates, e.g.,
           // persistent bottom tabs, chat status, etc.
-          if (widgetBelowEditor != null) //
-            widgetBelowEditor!,
+          ?widgetBelowEditor,
         ],
       ),
     );

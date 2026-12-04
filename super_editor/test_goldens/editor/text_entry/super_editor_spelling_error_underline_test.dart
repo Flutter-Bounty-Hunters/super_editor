@@ -278,8 +278,8 @@ Future<(Editor, Document)> _pumpScaffold(
 
   final spellingAndGrammarStyler = SpellingAndGrammarStyler()
     ..addErrors(document.first.id, {
-      if (spellingError != null) spellingError,
-      if (grammarError != null) grammarError,
+      ?spellingError,
+      ?grammarError,
     });
 
   await tester.pumpWidget(MaterialApp(
