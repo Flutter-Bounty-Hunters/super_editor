@@ -44,11 +44,11 @@ class UpstreamDownstreamNodeSelection implements NodeSelection {
       : base = const UpstreamDownstreamNodePosition.downstream(),
         extent = const UpstreamDownstreamNodePosition.downstream();
 
-  UpstreamDownstreamNodeSelection.collapsed(UpstreamDownstreamNodePosition position)
+  const UpstreamDownstreamNodeSelection.collapsed(UpstreamDownstreamNodePosition position)
       : base = position,
         extent = position;
 
-  UpstreamDownstreamNodeSelection({
+  const UpstreamDownstreamNodeSelection({
     required this.base,
     required this.extent,
   });

@@ -843,13 +843,13 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
               ),
             ),
             ItemSelectionList<_ActionMenu>(
-              value: _ActionMenu(
+              value: const _ActionMenu(
                 icon: Icons.format_bold,
                 label: "Bold",
               ),
               focusNode: _searchFocusNode,
               onCancel: _searchPopoverController.close,
-              items: [
+              items: const [
                 _ActionMenu(
                   icon: Icons.format_bold,
                   label: "Bold",
@@ -1480,7 +1480,7 @@ class _ToolbarImageButtonState extends State<ToolbarImageButton> {
 /// An option displayed on the "Search" button popover.
 @immutable
 class _ActionMenu {
-  _ActionMenu({
+  const _ActionMenu({
     required this.icon,
     required this.label,
   });

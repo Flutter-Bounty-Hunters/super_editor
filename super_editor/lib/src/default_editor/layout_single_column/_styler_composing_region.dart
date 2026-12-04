@@ -214,7 +214,7 @@ class SingleColumnLayoutComposingRegionStyler extends SingleColumnLayoutStylePha
 /// selected within the text node.
 @immutable
 class _DocumentNodeSelection<SelectionType extends NodeSelection> {
-  _DocumentNodeSelection({
+  const _DocumentNodeSelection({
     required this.nodeId,
     required this.nodeSelection,
   });

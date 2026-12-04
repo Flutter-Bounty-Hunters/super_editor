@@ -896,7 +896,7 @@ class _ParagraphOrImage {
 
 @immutable
 class _MarkdownImage {
-  _MarkdownImage({
+  const _MarkdownImage({
     required this.url,
     this.altText,
     this.width,

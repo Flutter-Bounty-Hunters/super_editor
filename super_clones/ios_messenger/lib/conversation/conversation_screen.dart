@@ -563,8 +563,8 @@ class _ChatEditorState extends State<_ChatEditor> {
               selectionPolicies: const SuperEditorSelectionPolicies(),
               shrinkWrap: false,
               stylesheet: _chatStylesheet,
-              componentBuilders: [
-                const HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
+              componentBuilders: const [
+                HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
                 ...defaultComponentBuilders,
               ],
             ),

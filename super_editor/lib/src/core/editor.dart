@@ -954,7 +954,7 @@ abstract class EditEvent {
 /// The specific [Document] change is available in [change].
 @immutable
 class DocumentEdit extends EditEvent {
-  DocumentEdit(this.change);
+  const DocumentEdit(this.change);
 
   final DocumentChange change;
 

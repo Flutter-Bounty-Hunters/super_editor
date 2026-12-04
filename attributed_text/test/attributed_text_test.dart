@@ -478,8 +478,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(0, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(10, {}, {ExpectedSpans.bold}),
+          _AttributionVisit(0, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(10, const {}, {ExpectedSpans.bold}),
         ];
 
         attributedText.visitAttributions(
@@ -511,8 +511,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(2, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(8, {}, {ExpectedSpans.bold}),
+          _AttributionVisit(2, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(8, const {}, {ExpectedSpans.bold}),
         ];
 
         attributedText.visitAttributions(
@@ -546,10 +546,10 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(0, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(4, {ExpectedSpans.italics}, {}),
-          _AttributionVisit(6, {}, {ExpectedSpans.bold}),
-          _AttributionVisit(10, {}, {ExpectedSpans.italics}),
+          _AttributionVisit(0, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(4, {ExpectedSpans.italics}, const {}),
+          _AttributionVisit(6, const {}, {ExpectedSpans.bold}),
+          _AttributionVisit(10, const {}, {ExpectedSpans.italics}),
         ];
 
         attributedText.visitAttributions(
@@ -583,8 +583,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(2, {ExpectedSpans.bold, ExpectedSpans.italics}, {}),
-          _AttributionVisit(8, {}, {ExpectedSpans.bold, ExpectedSpans.italics}),
+          _AttributionVisit(2, {ExpectedSpans.bold, ExpectedSpans.italics}, const {}),
+          _AttributionVisit(8, const {}, {ExpectedSpans.bold, ExpectedSpans.italics}),
         ];
 
         attributedText.visitAttributions(
@@ -903,7 +903,7 @@ void main() {
 
 @immutable
 class _AttributionVisit {
-  _AttributionVisit(
+  const _AttributionVisit(
     this.index,
     this.startingAttributions,
     this.endingAttributions,

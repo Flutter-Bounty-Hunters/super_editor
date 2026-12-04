@@ -1993,7 +1993,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
 /// A [NodeChangeEvent] for the addition or removal of a set of attributions.
 @immutable
 class AttributionChangeEvent extends NodeChangeEvent {
-  AttributionChangeEvent({
+  const AttributionChangeEvent({
     required String nodeId,
     required this.change,
     required this.range,
@@ -2255,7 +2255,7 @@ class InsertTextCommand extends EditCommand {
 
 @immutable
 class TextInsertionEvent extends NodeChangeEvent {
-  TextInsertionEvent({
+  const TextInsertionEvent({
     required String nodeId,
     required this.offset,
     required this.text,

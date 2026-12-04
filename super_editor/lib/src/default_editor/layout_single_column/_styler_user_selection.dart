@@ -288,7 +288,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
 /// selected within the text node.
 @immutable
 class DocumentNodeSelection<SelectionType extends NodeSelection> {
-  DocumentNodeSelection({
+  const DocumentNodeSelection({
     required this.nodeId,
     required this.nodeSelection,
     this.isBase = false,

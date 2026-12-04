@@ -341,7 +341,7 @@ void main() {
       });
 
       test("applies exotic span", () {
-        final linkAttribution = _LinkAttribution(
+        const linkAttribution = _LinkAttribution(
           url: "https://youtube.com/c/superdeclarative",
         );
         final spans = AttributedSpans()..addAttribution(newAttribution: linkAttribution, start: 2, end: 7);
@@ -589,7 +589,7 @@ void main() {
         final spans = AttributedSpans()
           // Add link at beginning
           ..addAttribution(
-            newAttribution: _LinkAttribution(url: "https://flutter.dev"),
+            newAttribution: const _LinkAttribution(url: "https://flutter.dev"),
             start: 0,
             end: 6,
           );
@@ -598,7 +598,7 @@ void main() {
         // the first link. Expect an exception.
         expect(() {
           spans.addAttribution(
-            newAttribution: _LinkAttribution(url: "https://pub.dev"),
+            newAttribution: const _LinkAttribution(url: "https://pub.dev"),
             start: 4,
             end: 12,
             overwriteConflictingSpans: false,
@@ -616,14 +616,14 @@ void main() {
 
         final spans = AttributedSpans(
           attributions: _createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: "https://flutter.dev"),
+            attribution: const _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
         )
           // Add an overlapping link at the beginning.
           ..addAttribution(
-            newAttribution: _LinkAttribution(url: "https://pub.dev"),
+            newAttribution: const _LinkAttribution(url: "https://pub.dev"),
             start: 0,
             end: 4,
           );
@@ -633,12 +633,12 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://pub.dev"),
+                attribution: const _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 0,
                 endOffset: 4,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://flutter.dev"),
+                attribution: const _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 5,
                 endOffset: 6,
               ),
@@ -659,19 +659,19 @@ void main() {
 
         final spans = AttributedSpans(attributions: [
           ..._createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: "https://flutter.dev"),
+            attribution: const _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
           ..._createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: "https://pub.dev"),
+            attribution: const _LinkAttribution(url: "https://pub.dev"),
             startOffset: 10,
             endOffset: 16,
           ),
         ])
           // Add an overlapping at the middle.
           ..addAttribution(
-            newAttribution: _LinkAttribution(url: "https://google.com"),
+            newAttribution: const _LinkAttribution(url: "https://google.com"),
             start: 4,
             end: 12,
           );
@@ -681,17 +681,17 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://flutter.dev"),
+                attribution: const _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://google.com"),
+                attribution: const _LinkAttribution(url: "https://google.com"),
                 startOffset: 4,
                 endOffset: 12,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://pub.dev"),
+                attribution: const _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 13,
                 endOffset: 16,
               ),
@@ -710,14 +710,14 @@ void main() {
 
         final spans = AttributedSpans(
           attributions: _createSpanMarkersForAttribution(
-            attribution: _LinkAttribution(url: "https://flutter.dev"),
+            attribution: const _LinkAttribution(url: "https://flutter.dev"),
             startOffset: 0,
             endOffset: 6,
           ),
         )
           // Add an overlapping link at the end.
           ..addAttribution(
-            newAttribution: _LinkAttribution(url: "https://pub.dev"),
+            newAttribution: const _LinkAttribution(url: "https://pub.dev"),
             start: 4,
             end: 12,
           );
@@ -727,12 +727,12 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://flutter.dev"),
+                attribution: const _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://pub.dev"),
+                attribution: const _LinkAttribution(url: "https://pub.dev"),
                 startOffset: 4,
                 endOffset: 12,
               ),
@@ -755,17 +755,17 @@ void main() {
         final spans = AttributedSpans(
           attributions: [
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: "https://flutter.dev"),
+              attribution: const _LinkAttribution(url: "https://flutter.dev"),
               startOffset: 0,
               endOffset: 5,
             ),
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: "https://pub.dev"),
+              attribution: const _LinkAttribution(url: "https://pub.dev"),
               startOffset: 10,
               endOffset: 15,
             ),
             ..._createSpanMarkersForAttribution(
-              attribution: _LinkAttribution(url: "https://google.com"),
+              attribution: const _LinkAttribution(url: "https://google.com"),
               startOffset: 20,
               endOffset: 25,
             ),
@@ -773,7 +773,7 @@ void main() {
         )
           // Add a link overlapping with all existing spans.
           ..addAttribution(
-            newAttribution: _LinkAttribution(url: "https://youtube.com"),
+            newAttribution: const _LinkAttribution(url: "https://youtube.com"),
             start: 4,
             end: 22,
           );
@@ -783,17 +783,17 @@ void main() {
           AttributedSpans(
             attributions: [
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://flutter.dev"),
+                attribution: const _LinkAttribution(url: "https://flutter.dev"),
                 startOffset: 0,
                 endOffset: 3,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://youtube.com"),
+                attribution: const _LinkAttribution(url: "https://youtube.com"),
                 startOffset: 4,
                 endOffset: 22,
               ),
               ..._createSpanMarkersForAttribution(
-                attribution: _LinkAttribution(url: "https://google.com"),
+                attribution: const _LinkAttribution(url: "https://google.com"),
                 startOffset: 23,
                 endOffset: 25,
               )
@@ -988,7 +988,7 @@ void main() {
 
 @immutable
 class _LinkAttribution implements Attribution {
-  _LinkAttribution({
+  const _LinkAttribution({
     required this.url,
   });
 

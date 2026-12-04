@@ -4,7 +4,7 @@ import "package:flutter/services.dart";
 
 class SuperEditorClipboardIosPlugin {
   @visibleForTesting
-  static final methodChannel = const MethodChannel("super_editor_clipboard.ios");
+  static const methodChannel = MethodChannel("super_editor_clipboard.ios");
 
   @visibleForTesting
   static const messageToPlatformEnableCustomPaste = "enableCustomPaste";

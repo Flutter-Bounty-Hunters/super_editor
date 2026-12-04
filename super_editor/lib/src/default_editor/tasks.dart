@@ -685,7 +685,7 @@ class InsertNewlineInTaskAtCaretCommand extends BaseInsertNewlineAtCaretCommand 
 
 @immutable
 class ChangeTaskCompletionRequest implements EditRequest {
-  ChangeTaskCompletionRequest({required this.nodeId, required this.isComplete});
+  const ChangeTaskCompletionRequest({required this.nodeId, required this.isComplete});
 
   final String nodeId;
   final bool isComplete;

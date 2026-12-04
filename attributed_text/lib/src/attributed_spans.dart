@@ -1044,10 +1044,14 @@ class AttributedSpans {
 
     if (_markers.isEmpty || _markers.first.offset > contentLength - 1) {
       // There is content but no attributions that apply to it.
+      // A mutable set, like the spans built below, so callers can treat every returned span alike.
+      // ignore: prefer_const_literals_to_create_immutables
       return [MultiAttributionSpan(attributions: {}, start: 0, end: contentLength - 1)];
     }
 
     final collapsedSpans = <MultiAttributionSpan>[];
+    // The set must be mutable, because the loop below adds and removes attributions as it walks the markers.
+    // ignore: prefer_const_literals_to_create_immutables
     var currentSpan = MultiAttributionSpan(attributions: {}, start: 0, end: contentLength - 1);
 
     _log.fine("walking list of markers to determine collapsed spans.");
@@ -1339,7 +1343,7 @@ class IncompatibleOverlappingAttributionsException implements Exception {
 /// This means [newAttribution] and [existingAttribution] have the same id, but they can't be merged.
 @immutable
 class _AttributionConflict {
-  _AttributionConflict({
+  const _AttributionConflict({
     required this.newAttribution,
     required this.existingAttribution,
     required this.conflictStart,

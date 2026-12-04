@@ -446,7 +446,7 @@ class ComposingRegionChangeEvent extends EditEvent {
 /// a selection change caused by the user interacting with the editor.
 @immutable
 class DocumentSelectionChange {
-  DocumentSelectionChange({
+  const DocumentSelectionChange({
     this.selection,
     required this.reason,
   });
@@ -511,7 +511,7 @@ enum SelectionChangeType {
 
 @immutable
 class ChangeComposingRegionRequest implements EditRequest {
-  ChangeComposingRegionRequest(this.composingRegion);
+  const ChangeComposingRegionRequest(this.composingRegion);
 
   final DocumentRange? composingRegion;
 

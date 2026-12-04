@@ -744,7 +744,7 @@ const defaultSuperMessageDocumentOverlayBuilders = <SuperMessageDocumentLayerBui
 /// and selection styles, for both light and dark modes.
 @immutable
 class SuperMessageStyles {
-  SuperMessageStyles({
+  const SuperMessageStyles({
     required Stylesheet stylesheet,
     required SelectionStyles selectionStyles,
   })  : lightStylesheet = stylesheet,
@@ -762,11 +762,11 @@ class SuperMessageStyles {
         darkStylesheet = darkStylesheet ?? defaultDarkChatStylesheet,
         darkSelectionStyles = darkSelectionStyles ?? defaultDarkChatSelectionStyles;
 
-  late final Stylesheet lightStylesheet;
-  late final SelectionStyles lightSelectionStyles;
+  final Stylesheet lightStylesheet;
+  final SelectionStyles lightSelectionStyles;
 
-  late final Stylesheet darkStylesheet;
-  late final SelectionStyles darkSelectionStyles;
+  final Stylesheet darkStylesheet;
+  final SelectionStyles darkSelectionStyles;
 
   @override
   bool operator ==(Object other) =>

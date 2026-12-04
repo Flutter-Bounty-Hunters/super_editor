@@ -266,7 +266,7 @@ void main() {
 
           // Convert paragraph to blockquote.
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: blockquoteAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: blockquoteAttribution),
           ]);
           await tester.pump();
 
@@ -280,7 +280,7 @@ void main() {
 
           // Convert back to a paragraph.
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: paragraphAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: paragraphAttribution),
           ]);
           await tester.pump();
 
@@ -299,7 +299,7 @@ void main() {
 
           // Convert paragraph to a code block
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: codeAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: codeAttribution),
           ]);
           await tester.pump();
 

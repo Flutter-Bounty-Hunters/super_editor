@@ -208,7 +208,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText("Welcome to a Super Editor version of Docs!"),
-        metadata: {
+        metadata: const {
           "blockType": header1Attribution,
         },
       ),

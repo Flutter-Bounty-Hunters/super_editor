@@ -209,7 +209,7 @@ MutableDocument _createInitialDocument() {
         text: AttributedText(
           "A supercharged rich text editor for Flutter",
         ),
-        metadata: {
+        metadata: const {
           "blockType": header1Attribution,
           "textAlign": "center",
         },

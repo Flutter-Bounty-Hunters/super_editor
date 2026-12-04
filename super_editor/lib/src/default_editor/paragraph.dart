@@ -570,7 +570,7 @@ class _ParagraphComponentState extends State<ParagraphComponent>
 
 @immutable
 class ChangeParagraphAlignmentRequest implements EditRequest {
-  ChangeParagraphAlignmentRequest({
+  const ChangeParagraphAlignmentRequest({
     required this.nodeId,
     required this.alignment,
   });
@@ -642,7 +642,7 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
 
 @immutable
 class ChangeParagraphBlockTypeRequest implements EditRequest {
-  ChangeParagraphBlockTypeRequest({
+  const ChangeParagraphBlockTypeRequest({
     required this.nodeId,
     required this.blockType,
   });

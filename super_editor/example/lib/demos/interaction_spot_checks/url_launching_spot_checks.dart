@@ -42,7 +42,7 @@ The first set of pasted links are all pasted together within a single block of t
   }
 
   Future<void> _pasteLinks() async {
-    final links = """
+    const links = """
 
 google.com https://google.com somebody@gmail.com mailto:somebody@gmail.com obsidian://open?vault=my-vault
 
@@ -54,7 +54,7 @@ obsidian://open?vault=my-vault
 """;
 
     // Put the text on the clipboard.
-    await Clipboard.setData(ClipboardData(text: links));
+    await Clipboard.setData(const ClipboardData(text: links));
 
     // Place the caret at the end of the document.
     // TODO: Add a startPosition and endPosition to `Document`.

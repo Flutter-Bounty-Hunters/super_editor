@@ -28,7 +28,7 @@ void main() {
 
       // Change the paragraph to right-alignment.
       editorContext.editor.execute([
-        ChangeParagraphAlignmentRequest(nodeId: "1", alignment: TextAlign.right),
+        const ChangeParagraphAlignmentRequest(nodeId: "1", alignment: TextAlign.right),
       ]);
       await tester.pump();
 

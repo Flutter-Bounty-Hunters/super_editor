@@ -129,7 +129,7 @@ class ClearSelectedStylesCommand extends EditCommand {
           newNode: ParagraphNode(
             id: selectedNode.id,
             text: selectedNode.text,
-            metadata: {}, // <-- empty metadata clears all block styles.
+            metadata: const {}, // <-- empty metadata clears all block styles.
           ),
         ),
       );

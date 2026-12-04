@@ -797,7 +797,7 @@ class _DragLinePainter extends CustomPainter {
 
 @immutable
 class _Line {
-  _Line(this.from, this.to);
+  const _Line(this.from, this.to);
 
   final Offset from;
   final Offset to;

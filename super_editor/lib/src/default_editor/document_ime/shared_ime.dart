@@ -212,7 +212,7 @@ class SuperIme with ChangeNotifier {
 /// meaning.
 @immutable
 class SuperImeInputId {
-  SuperImeInputId({
+  const SuperImeInputId({
     required this.role,
     required this.instance,
   });
