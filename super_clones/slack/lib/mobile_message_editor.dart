@@ -413,18 +413,19 @@ class _SlackMobileEditorToolbarState extends State<_SlackMobileEditorToolbar> {
               IconButton(onPressed: () {}, icon: const Icon(Icons.emoji_emotions_outlined)),
               IconButton(onPressed: () {}, icon: const Icon(Icons.alternate_email)),
               const Spacer(),
-              widget.onSendMessage != null
-                  ? CircleAvatar(
-                      backgroundColor: Colors.green,
-                      child: IconButton(
-                        onPressed: widget.onSendMessage,
-                        icon: const Icon(Icons.send),
-                      ),
-                    )
-                  : const IconButton(
-                      onPressed: null,
-                      icon: Icon(Icons.send),
-                    ),
+              if (widget.onSendMessage != null)
+                CircleAvatar(
+                  backgroundColor: Colors.green,
+                  child: IconButton(
+                    onPressed: widget.onSendMessage,
+                    icon: const Icon(Icons.send),
+                  ),
+                )
+              else
+                const IconButton(
+                  onPressed: null,
+                  icon: Icon(Icons.send),
+                ),
               const SizedBox(width: 10),
             ],
           ),

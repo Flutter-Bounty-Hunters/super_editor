@@ -200,12 +200,13 @@ class _MyAppState extends State<MyApp> {
               if (_firstMispelledWordSuggestions.isNotEmpty)
                 Text('Suggestions for first misspelled word: ${_firstMispelledWordSuggestions.join(', ')}'),
               const SizedBox(height: 10),
-              _suggestions.isEmpty
-                  ? const Text("No spelling errors found.")
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: _suggestions.map(_buildSuggestions).toList(),
-                    ),
+              if (_suggestions.isEmpty)
+                const Text("No spelling errors found.")
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _suggestions.map(_buildSuggestions).toList(),
+                ),
               if (_grammarAnalysis != null)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

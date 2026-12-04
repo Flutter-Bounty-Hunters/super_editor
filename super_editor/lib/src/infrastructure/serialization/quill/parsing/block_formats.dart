@@ -340,15 +340,16 @@ abstract class StandardEmbedBlockDeltaFormat implements BlockDeltaFormat {
 
     final newParagraphId = Editor.createNodeId();
     return [
-      shouldReplaceSelectedNode
-          ? ReplaceNodeRequest(
-              existingNodeId: selectedNodeId,
-              newNode: newNode,
-            )
-          : InsertNodeAfterNodeRequest(
-              existingNodeId: editor.context.composer.selection!.extent.nodeId,
-              newNode: newNode,
-            ),
+      if (shouldReplaceSelectedNode)
+        ReplaceNodeRequest(
+          existingNodeId: selectedNodeId,
+          newNode: newNode,
+        )
+      else
+        InsertNodeAfterNodeRequest(
+          existingNodeId: editor.context.composer.selection!.extent.nodeId,
+          newNode: newNode,
+        ),
       // Always insert an empty paragraph after the embed block so that the user
       // is able to enter text below it.
       InsertNodeAfterNodeRequest(

@@ -244,12 +244,13 @@ class _MessageTileState extends State<_MessageTile> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            shouldDisplayAvatar
-                ? _buildUserAvatar(user.avatarUrl)
-                : const SizedBox(
-                    width: 46,
-                    height: 0,
-                  ),
+            if (shouldDisplayAvatar)
+              _buildUserAvatar(user.avatarUrl)
+            else
+              const SizedBox(
+                width: 46,
+                height: 0,
+              ),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
