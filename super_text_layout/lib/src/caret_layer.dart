@@ -1,7 +1,7 @@
 import "package:flutter/widgets.dart";
 
-import "infrastructure/blink_controller.dart";
-import "text_layout.dart";
+import "package:super_text_layout/src/infrastructure/blink_controller.dart";
+import "package:super_text_layout/src/text_layout.dart";
 
 class TextLayoutCaret extends StatefulWidget {
   const TextLayoutCaret({

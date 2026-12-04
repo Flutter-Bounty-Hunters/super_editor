@@ -1,7 +1,6 @@
+import "package:attributed_text/src/attributed_spans.dart";
+import "package:attributed_text/src/attribution.dart";
 import "package:test/expect.dart";
-
-import "attributed_spans.dart";
-import "attribution.dart";
 
 class ExpectedSpans {
   static const bold = NamedAttribution("bold");

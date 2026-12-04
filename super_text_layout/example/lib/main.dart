@@ -1,13 +1,12 @@
 import "dart:async";
 
+import "package:example/rainbow_builder.dart";
+import "package:example/rainbow_character_supertext.dart";
 import "package:example/typing_robot.dart";
+import "package:example/user_label_layer.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
 import "package:super_text_layout/super_text_layout_logging.dart";
-
-import "rainbow_builder.dart";
-import "rainbow_character_supertext.dart";
-import "user_label_layer.dart";
 
 void main() {
   initLoggers(

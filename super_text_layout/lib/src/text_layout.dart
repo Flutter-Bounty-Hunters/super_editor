@@ -1,7 +1,7 @@
 import "dart:ui";
 import "package:flutter/widgets.dart";
 
-import "super_text.dart";
+import "package:super_text_layout/src/super_text.dart";
 
 /// Contract to interrogate the layout of a blob of text.
 abstract class TextLayout {

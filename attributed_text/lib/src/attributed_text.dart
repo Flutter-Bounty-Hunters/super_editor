@@ -1,10 +1,9 @@
+import "package:attributed_text/src/attributed_spans.dart";
+import "package:attributed_text/src/attribution.dart";
+import "package:attributed_text/src/logging.dart";
+import "package:attributed_text/src/span_range.dart";
 import "package:collection/collection.dart";
 import "package:logging/logging.dart" as logging;
-
-import "attributed_spans.dart";
-import "attribution.dart";
-import "logging.dart";
-import "span_range.dart";
 
 final logging.Logger _log = attributionsLog;
 
