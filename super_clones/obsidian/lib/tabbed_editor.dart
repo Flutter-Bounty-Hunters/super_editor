@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor_obsidian/window.dart";
 import "package:tab_kit/tab_kit.dart";
 

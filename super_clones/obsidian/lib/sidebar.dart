@@ -1,7 +1,7 @@
 import "dart:async";
 import "dart:io";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:path/path.dart";
 import "package:super_editor_obsidian/vault_menu.dart";
 import "package:super_editor_obsidian/window.dart";

@@ -1,5 +1,5 @@
 import "package:bear/infrastructure/editor/editor.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

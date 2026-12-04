@@ -1,4 +1,3 @@
-import "dart:async";
 import "dart:math";
 
 import "package:example_docs/infrastructure/color_selector.dart";
@@ -6,9 +5,9 @@ import "package:example_docs/infrastructure/icon_selector.dart";
 import "package:example_docs/infrastructure/increment_decrement_field.dart";
 import "package:example_docs/infrastructure/text_item_selector.dart";
 import "package:example_docs/theme.dart";
-import "package:flutter/material.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:material_ui/material_ui.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -380,7 +379,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// Shows a dialog with an alert that the selected feature
   /// isn't implemented yet.
   void _showNotImplementedAlert() {
-    unawaited(showDialog<void>(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -396,7 +395,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
           ],
         );
       },
-    ));
+    );
   }
 
   /// Toggles the given [attribution] on the selected range.

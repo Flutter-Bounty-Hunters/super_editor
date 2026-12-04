@@ -19,6 +19,7 @@ dependencies:
   material_symbols_icons: ^4.2928.1
   dart_quill_delta: ^9.4.6
   follow_the_leader: ^0.5.1
+  material_ui: ^1.12.0
 
 dependency_overrides:
   super_editor:

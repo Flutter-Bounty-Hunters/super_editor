@@ -1,7 +1,7 @@
 // ignore: avoid_web_libraries_in_flutter
 import "dart:html";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:website/shims/dart_ui.dart" as ui;
 
 class EditorVideoShowcase extends StatefulWidget {

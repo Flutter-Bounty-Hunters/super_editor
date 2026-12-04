@@ -1,5 +1,5 @@
 import "package:bear/features/home_screen.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 
 class DashApp extends StatelessWidget {
   const DashApp({super.key});

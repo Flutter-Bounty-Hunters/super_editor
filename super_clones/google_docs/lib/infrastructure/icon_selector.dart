@@ -1,5 +1,5 @@
 import "package:example_docs/theme.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/super_editor.dart";
 

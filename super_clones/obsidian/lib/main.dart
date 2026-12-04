@@ -1,5 +1,5 @@
-import "package:flutter/material.dart";
 import "package:macos_window_utils/macos_window_utils.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor_obsidian/sidebar.dart";
 import "package:super_editor_obsidian/tabbed_editor.dart";
 import "package:tab_kit/tab_kit.dart";

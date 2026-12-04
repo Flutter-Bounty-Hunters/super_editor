@@ -5,9 +5,9 @@ import "package:feather/infrastructure/popovers/color_selector.dart";
 import "package:feather/infrastructure/popovers/icon_selector.dart";
 import "package:feather/infrastructure/popovers/text_item_selector.dart";
 import "package:feather/theme.dart";
-import "package:flutter/material.dart";
 import "package:material_symbols_icons/material_symbols_icons.dart";
 import "package:material_symbols_icons/symbols.dart";
+import "package:material_ui/material_ui.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/super_editor.dart";
 

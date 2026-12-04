@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
 
   macos_window_utils: ^1.1.3
+  material_ui: ^1.12.0
   path: ^1.8.3
   tab_kit: ^0.0.1-dev.2
 

@@ -1,5 +1,5 @@
-import "package:flutter/material.dart";
 import "package:intl/intl.dart";
+import "package:material_ui/material_ui.dart";
 import "package:slack/domain/message.dart";
 import "package:slack/domain/user.dart";
 import "package:slack/fake_data/fake_users.dart";

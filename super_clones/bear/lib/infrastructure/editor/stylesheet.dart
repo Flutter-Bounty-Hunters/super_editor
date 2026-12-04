@@ -1,5 +1,5 @@
-import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 final dashStylesheet = Stylesheet(
