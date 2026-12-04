@@ -1736,7 +1736,7 @@ void main() {
         final textAfter = SuperEditorInspector.findTextInComponent(doc.first.id);
         expect(textAfter.toPlainText(), "m");
         expect(
-          (textAfter.getAllAttributionsAt(0).first as LinkAttribution).plainTextUri.toString(),
+          (textAfter.getAllAttributionsAt(0).first as LinkAttribution).plainTextUri,
           "${scheme}m",
         );
 

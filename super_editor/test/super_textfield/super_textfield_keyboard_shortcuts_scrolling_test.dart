@@ -1565,7 +1565,7 @@ class _SuperTextFieldScrollSetup {
 
   @override
   String toString() {
-    return "SuperTextFieldScrollSetup: aligned at ${verticalAlignment.name},  ${textInputSource.toString()}";
+    return "SuperTextFieldScrollSetup: aligned at ${verticalAlignment.name},  $textInputSource";
   }
 }
 

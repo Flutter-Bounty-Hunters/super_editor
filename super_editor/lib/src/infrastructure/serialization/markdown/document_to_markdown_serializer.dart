@@ -184,16 +184,16 @@ class ImageNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<ImageN
       ..write(" =");
 
     if (node.expectedBitmapSize?.width != null) {
-      sizeNotation.write(node.expectedBitmapSize!.width!.toInt());
+      sizeNotation.write(node.expectedBitmapSize!.width);
     }
 
     sizeNotation.write("x");
 
     if (node.expectedBitmapSize?.height != null) {
-      sizeNotation.write(node.expectedBitmapSize!.height!.toInt());
+      sizeNotation.write(node.expectedBitmapSize!.height);
     }
 
-    return "![${node.altText}](${node.imageUrl}${sizeNotation.toString()})";
+    return "![${node.altText}](${node.imageUrl}$sizeNotation)";
   }
 }
 

@@ -178,7 +178,7 @@ class Logger {
 
     print("[$_scope] - $tag: $message");
     if (exception != null) {
-      print(" - ${exception.toString()}");
+      print(" - $exception");
     }
   }
 }

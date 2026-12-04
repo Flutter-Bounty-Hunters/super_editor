@@ -598,12 +598,12 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   AttributedText calculateFinalText(AttributedText existingText) {
     if (!_isComplete) {
       throw Exception(
-        "Can't calculate inline Markdown text for a parser whose content is incomplete: '${_allParsedText.toString()}'.",
+        "Can't calculate inline Markdown text for a parser whose content is incomplete: '$_allParsedText'.",
       );
     }
     if (!_isValid) {
       throw Exception(
-          "Can't calculate inline Markdown text for a parser whose content is invalid: '${_allParsedText.toString()}'.");
+          "Can't calculate inline Markdown text for a parser whose content is invalid: '$_allParsedText'.");
     }
 
     final newStyles = <Attribution>{};

@@ -2772,7 +2772,7 @@ class _PageScrollSetup {
 
   @override
   String toString() {
-    return "PageScrollSetup: $description, ${textInputSource.toString()}";
+    return "PageScrollSetup: $description, $textInputSource";
   }
 }
 
