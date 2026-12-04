@@ -290,8 +290,8 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
-  TaskComponentViewModel internalCopy(TaskComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as TaskComponentViewModel
+  TaskComponentViewModel internalCopy(TaskComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as TaskComponentViewModel
       ..indent = indent
         ..isComplete = isComplete
         ..setComplete = setComplete;

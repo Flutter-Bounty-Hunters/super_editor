@@ -388,28 +388,28 @@ class TagUserReaction extends EditReaction {
   final OnUpdateComposingStableTag? onUpdateComposingStableTag;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     editorStableTagsLog
       ..info("Reacting to possible stable tagging")
       ..info("Incoming change list:");
     editorStableTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorStableTagsLog.info(
-        "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
-    final document = editContext.document;
+    final document = editorContext.document;
     _healCancelledTags(requestDispatcher, document, changeList);
 
-    _adjustTagAttributionsAroundAlteredTags(editContext, requestDispatcher, changeList);
+    _adjustTagAttributionsAroundAlteredTags(editorContext, requestDispatcher, changeList);
 
-    _removeInvalidTags(editContext, requestDispatcher, changeList);
+    _removeInvalidTags(editorContext, requestDispatcher, changeList);
 
-    _createNewComposingTag(editContext, requestDispatcher, changeList);
+    _createNewComposingTag(editorContext, requestDispatcher, changeList);
 
     // Run tag commits after updating tags, above, so that we don't commit an in-progress
     // tag when a new character is added to the end of the tag.
-    _commitCompletedComposingTag(editContext, requestDispatcher, changeList);
+    _commitCompletedComposingTag(editorContext, requestDispatcher, changeList);
 
-    _updateTagIndex(editContext, changeList);
+    _updateTagIndex(editorContext, changeList);
   }
 
   /// Finds all cancelled stable tags across all changed text nodes in [changeList] and corrects
@@ -1137,7 +1137,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
   final TagRule _tagRule;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     editorStableTagsLog.info("KeepCaretOutOfTagReaction - react()");
 
     SelectionChangeEvent? selectionChangeEvent;
@@ -1162,7 +1162,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
 
     editorStableTagsLog.info(" - we received just one selection change event. Checking for user tag.");
 
-    final document = editContext.document;
+    final document = editorContext.document;
 
     final newCaret = selectionChangeEvent.newSelection?.extent;
     if (newCaret == null) {
@@ -1179,7 +1179,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       }
 
       _adjustCaretPosition(
-        editContext: editContext,
+        editContext: editorContext,
         requestDispatcher: requestDispatcher,
         textNode: textNode,
         selectionChangeEvent: selectionChangeEvent,
@@ -1187,7 +1187,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       );
     } else {
       _adjustExpandedSelection(
-        editContext: editContext,
+        editContext: editorContext,
         requestDispatcher: requestDispatcher,
         selectionChangeEvent: selectionChangeEvent,
         newCaret: newCaret,

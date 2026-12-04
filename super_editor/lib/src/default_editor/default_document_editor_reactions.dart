@@ -458,8 +458,8 @@ abstract class ParagraphPrefixConversionReaction extends EditReaction {
   RegExp get pattern;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
-    final document = editContext.document;
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    final document = editorContext.document;
     final typedText = EditInspector.findLastTextUserTyped(document, changeList);
     if (typedText == null) {
       return;
@@ -480,7 +480,7 @@ abstract class ParagraphPrefixConversionReaction extends EditReaction {
 
     // The user started a paragraph with the desired pattern. Delegate to the subclass
     // to do whatever it wants.
-    onPrefixMatched(editContext, requestDispatcher, changeList, paragraph, match);
+    onPrefixMatched(editorContext, requestDispatcher, changeList, paragraph, match);
   }
 
   /// Hook, called by the superclass, when the user starts the given [paragraph] with
@@ -501,7 +501,7 @@ class ImageUrlConversionReaction extends EditReaction {
   const ImageUrlConversionReaction();
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (changeList.isEmpty) {
       return;
     }
@@ -522,7 +522,7 @@ class ImageUrlConversionReaction extends EditReaction {
       return;
     }
 
-    final document = editContext.document;
+    final document = editorContext.document;
     final previousNode = document.getNodeById(selectionChange.oldSelection!.extent.nodeId);
     if (previousNode is! ParagraphNode) {
       // The intention indicated that the user pressed "enter" from a paragraph
@@ -649,16 +649,16 @@ class LinkifyReaction extends EditReaction {
   final LinkUpdatePolicy updatePolicy;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> edits) {
-    final document = editContext.document;
-    final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    final document = editorContext.document;
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
     final selection = composer.selection;
 
     var didInsertSpace = false;
 
     TextInsertionEvent? linkifyCandidate;
-    for (var i = 0; i < edits.length; i++) {
-      final edit = edits[i];
+    for (var i = 0; i < changeList.length; i++) {
+      final edit = changeList[i];
       if (edit is DocumentEdit) {
         final change = edit.change;
         if (change is TextInsertionEvent && change.text.toPlainText() == " ") {
@@ -711,13 +711,13 @@ class LinkifyReaction extends EditReaction {
         // The user is splitting a node or submit a paragraph. For example, by pressing ENTER.
         // Get the nodeId on the next change to try to linkify the text.
 
-        if (i >= edits.length - 1) {
+        if (i >= changeList.length - 1) {
           // The current edit is the last on the list.
           // We can't get the node id.
           continue;
         }
 
-        final nextEdit = edits[i + 1];
+        final nextEdit = changeList[i + 1];
         if (nextEdit is DocumentEdit && nextEdit.change is NodeChangeEvent) {
           final editedNode = document.getNodeById((nextEdit.change as NodeChangeEvent).nodeId);
           if (editedNode is TextNode) {
@@ -729,7 +729,7 @@ class LinkifyReaction extends EditReaction {
 
     if (!didInsertSpace) {
       // We didn't linkify any text. Check if we need to update an URL.
-      _tryUpdateLinkAttribution(requestDispatcher, document, composer, edits);
+      _tryUpdateLinkAttribution(requestDispatcher, document, composer, changeList);
     }
   }
 

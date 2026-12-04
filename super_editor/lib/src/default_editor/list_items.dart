@@ -298,8 +298,8 @@ abstract class ListItemComponentViewModel extends SingleColumnLayoutComponentVie
   bool highlightWhenEmpty;
 
   @override
-  ListItemComponentViewModel internalCopy(ListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as ListItemComponentViewModel
+  ListItemComponentViewModel internalCopy(ListItemComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as ListItemComponentViewModel
       ..indent = indent;
 
     return copy;
@@ -375,8 +375,8 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
   }
 
   @override
-  UnorderedListItemComponentViewModel internalCopy(UnorderedListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as UnorderedListItemComponentViewModel
+  UnorderedListItemComponentViewModel internalCopy(UnorderedListItemComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as UnorderedListItemComponentViewModel
       ..indent = indent
         ..dotStyle = dotStyle.copyWith();
 
@@ -450,8 +450,8 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
   }
 
   @override
-  OrderedListItemComponentViewModel internalCopy(OrderedListItemComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as OrderedListItemComponentViewModel
+  OrderedListItemComponentViewModel internalCopy(OrderedListItemComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as OrderedListItemComponentViewModel
       ..indent = indent
         ..ordinalValue = ordinalValue
         ..numeralStyle = numeralStyle;

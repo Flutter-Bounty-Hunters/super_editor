@@ -211,7 +211,7 @@ class PatternTagReaction extends EditReaction {
   late final TagRule _tagRule;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (changeList.whereType<DocumentEdit>().isEmpty) {
       // If there are no document edits then there can't possibly be a change to
       // hash tags. This is a quick escape to avoid unnecessary logging and inspections.
@@ -223,19 +223,19 @@ class PatternTagReaction extends EditReaction {
       ..info("Incoming change list:");
     editorPatternTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorPatternTagsLog.info(
-        "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
-    _adjustTagAttributionsAroundAlteredTags(editContext, requestDispatcher, changeList);
+    _adjustTagAttributionsAroundAlteredTags(editorContext, requestDispatcher, changeList);
 
-    _findAndCreateNewTags(editContext, requestDispatcher, changeList);
+    _findAndCreateNewTags(editorContext, requestDispatcher, changeList);
 
-    _splitBackToBackTags(editContext, requestDispatcher, changeList);
+    _splitBackToBackTags(editorContext, requestDispatcher, changeList);
 
-    _removeInvalidTags(editContext, requestDispatcher, changeList);
+    _removeInvalidTags(editorContext, requestDispatcher, changeList);
 
-    _updateTagIndex(editContext, changeList);
+    _updateTagIndex(editorContext, changeList);
 
-    final tags = editContext.patternTagIndex.getAllTags();
+    final tags = editorContext.patternTagIndex.getAllTags();
     editorPatternTagsLog.finer("At end of reaction, all pattern tags:");
     for (final tag in tags) {
       editorPatternTagsLog.finer(" - '${tag.tag.trigger}' -> '${tag.tag.token}'");

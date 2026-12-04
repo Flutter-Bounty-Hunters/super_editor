@@ -273,8 +273,8 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
   }
 
   @override
-  ParagraphComponentViewModel internalCopy(ParagraphComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as ParagraphComponentViewModel
+  ParagraphComponentViewModel internalCopy(ParagraphComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as ParagraphComponentViewModel
       ..blockType = blockType
         ..indent = indent
         ..indentCalculator = indentCalculator
@@ -468,8 +468,8 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
-  HintComponentViewModel internalCopy(HintComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as HintComponentViewModel
+  HintComponentViewModel internalCopy(HintComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as HintComponentViewModel
       ..blockType = blockType
         ..indent = indent
         ..hintText = hintText;

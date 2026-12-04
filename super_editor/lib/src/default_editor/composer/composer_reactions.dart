@@ -58,7 +58,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
   DocumentSelection? _previousSelection;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     final lastSelectionChange =
         changeList.lastWhereOrNull((element) => element is SelectionChangeEvent) as SelectionChangeEvent?;
     if (lastSelectionChange == null) {
@@ -71,13 +71,13 @@ class UpdateComposerTextStylesReaction extends EditReaction {
       case SelectionChangeType.pushCaret:
       case SelectionChangeType.collapseSelection:
       case SelectionChangeType.deleteContent:
-        _updateComposerStylesAtCaret(editContext);
+        _updateComposerStylesAtCaret(editorContext);
       default:
       // We don't want change the composer styles for the other types of selection changes.
     }
 
     // Update our internal accounting.
-    final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
     _previousSelection = composer.selection;
   }
 

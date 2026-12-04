@@ -80,7 +80,7 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
   final List<UpstreamMarkdownInlineSyntax> _parsers;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (changeList.whereType<DocumentEdit>().isEmpty) {
       // No edits means no Markdown insertions. Nothing for this plugin to do.
       return;
@@ -90,8 +90,8 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
       return;
     }
 
-    final document = editContext.find<MutableDocument>(Editor.documentKey);
-    final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final document = editorContext.find<MutableDocument>(Editor.documentKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
     final selection = composer.selection;
     if (selection == null) {
       // No selection, so no caret for us to search upstream.
