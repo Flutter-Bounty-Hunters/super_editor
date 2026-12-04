@@ -489,7 +489,7 @@ void main() {
           TextEditingDeltaNonTextUpdate(
             oldText: ". First paragraph",
             selection: TextSelection(baseOffset: 0, extentOffset: 17),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
 
@@ -545,7 +545,7 @@ void main() {
           TextEditingDeltaNonTextUpdate(
             oldText: ". ",
             selection: TextSelection.collapsed(offset: 2),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
 

@@ -190,13 +190,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -1968,13 +1968,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2014,13 +2014,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2059,13 +2059,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3",
               selection: TextSelection(baseOffset: 6, extentOffset: 42),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3",
               deletedRange: TextSelection(baseOffset: 6, extentOffset: 42),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2124,13 +2124,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". ~\nParagraph 1",
               selection: TextSelection(baseOffset: 2, extentOffset: 8),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". ~\nParagraph 1",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 8),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2185,13 +2185,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". Paragraph 1\n~",
               selection: TextSelection(baseOffset: 15, extentOffset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". Paragraph 1\n~",
               deletedRange: TextSelection(baseOffset: 15, extentOffset: 6),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2246,13 +2246,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". Paragraph 1\n~",
               selection: TextSelection(baseOffset: 6, extentOffset: 15),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". Paragraph 1\n~",
               deletedRange: TextSelection(baseOffset: 6, extentOffset: 15),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2304,13 +2304,13 @@ void main() {
             const TextEditingDeltaNonTextUpdate(
               oldText: ". ~\nParagraph 1",
               selection: TextSelection(baseOffset: 8, extentOffset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
               oldText: ". ~\nParagraph 1",
               deletedRange: TextSelection(baseOffset: 8, extentOffset: 2),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 

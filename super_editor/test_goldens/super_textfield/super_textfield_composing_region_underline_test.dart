@@ -38,7 +38,7 @@ Future<void> _composingRegionIsUnderlined(WidgetTester tester) async {
       matchesGoldenFileWithPixelAllowance(
           "goldens/super-text-field_composing-region-shows-underline_${defaultTargetPlatform.name}_1.png", 1));
 
-  textController.composingRegion = const TextRange.collapsed(-1);
+  textController.composingRegion = TextRange.empty;
   await tester.pump();
 
   // Ensure the underline disappeared now that the composing region is null.

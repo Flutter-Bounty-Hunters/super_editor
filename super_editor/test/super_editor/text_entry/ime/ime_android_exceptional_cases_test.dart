@@ -58,12 +58,12 @@ void main() {
                 textInserted: "\n",
                 insertionOffset: 22,
                 selection: TextSelection.collapsed(offset: 23),
-                composing: TextRange(start: -1, end: -1),
+                composing: TextRange.empty,
               ),
               TextEditingDeltaNonTextUpdate(
                 oldText: "Before the line break \nnew line",
                 selection: TextSelection.collapsed(offset: 23),
-                composing: TextRange(start: -1, end: -1),
+                composing: TextRange.empty,
               ),
               TextEditingDeltaNonTextUpdate(
                 oldText: "Before the line break \nnew line",
@@ -124,7 +124,7 @@ Paragraph two
               TextEditingDeltaNonTextUpdate(
                 oldText: ". Paragraph two",
                 selection: TextSelection.collapsed(offset: 2),
-                composing: TextRange(start: -1, end: -1),
+                composing: TextRange.empty,
               ),
               TextEditingDeltaNonTextUpdate(
                 oldText: "Paragraph two",
@@ -135,7 +135,7 @@ Paragraph two
                 oldText: ". Paragraph two",
                 deletedRange: TextRange(start: 1, end: 2),
                 selection: TextSelection.collapsed(offset: 1),
-                composing: TextRange(start: -1, end: -1),
+                composing: TextRange.empty,
               ),
             ],
             getter: imeClientGetter,
@@ -190,7 +190,7 @@ Paragraph two
               replacementText: "Anonymous",
               replacedRange: TextRange(start: 2, end: 10),
               selection: TextSelection.collapsed(offset: 11, affinity: TextAffinity.downstream),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ". Anonymous",
@@ -200,7 +200,7 @@ Paragraph two
                 offset: 12,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             )
           ], getter: imeClientGetter);
 
@@ -235,7 +235,7 @@ Paragraph two
                 offset: 4,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ". Anon",
@@ -245,7 +245,7 @@ Paragraph two
                 offset: 12,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -297,7 +297,7 @@ Paragraph two
               replacementText: "Anonymous",
               replacedRange: TextRange(start: 2, end: 10),
               selection: TextSelection.collapsed(offset: 11, affinity: TextAffinity.downstream),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -361,7 +361,7 @@ Paragraph two
                 offset: 1,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 

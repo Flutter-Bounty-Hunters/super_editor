@@ -1363,7 +1363,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
       child: IgnorePointer(
         child: BlinkingCaret(
           controller: _caretBlinkController,
-          caretOffset: const Offset(0, 0),
+          caretOffset: Offset.zero,
           caretHeight: widget.editingController.caretHeight,
           width: 2,
           color: widget.showDebugPaint ? Colors.green : widget.handleColor,

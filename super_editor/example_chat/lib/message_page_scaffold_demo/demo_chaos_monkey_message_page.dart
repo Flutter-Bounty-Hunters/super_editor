@@ -449,7 +449,7 @@ class _InvisibleTextInputClient implements TextInputClient {
   AutofillScope? get currentAutofillScope => throw UnimplementedError();
 
   @override
-  TextEditingValue? get currentTextEditingValue => const TextEditingValue();
+  TextEditingValue? get currentTextEditingValue => TextEditingValue.empty;
 
   @override
   void didChangeInputControl(TextInputControl? oldControl, TextInputControl? newControl) {

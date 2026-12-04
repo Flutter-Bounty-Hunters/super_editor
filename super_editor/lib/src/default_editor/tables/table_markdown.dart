@@ -181,7 +181,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     final headerTextStyles = styles[TableStyles.headerTextStyle] as TextStyle?;
     final cellDecorator = styles[TableStyles.cellDecorator] as TableCellDecorator?;
 
-    var cellPadding = const EdgeInsets.all(0);
+    var cellPadding = EdgeInsets.zero;
     final cascadingPadding = styles[TableStyles.cellPadding] as CascadingPadding?;
     if (cascadingPadding != null) {
       cellPadding = cascadingPadding.toEdgeInsets();

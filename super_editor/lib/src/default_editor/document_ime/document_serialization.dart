@@ -395,7 +395,7 @@ class DocumentImeSerializer {
     editorImeLog.fine("Converting doc range to ime range: $documentRange");
     if (documentRange == null) {
       editorImeLog.fine("The document range is null. Returning an empty IME range.");
-      return const TextRange(start: -1, end: -1);
+      return TextRange.empty;
     }
 
     final startImePosition = _documentToImePosition(documentRange.start);

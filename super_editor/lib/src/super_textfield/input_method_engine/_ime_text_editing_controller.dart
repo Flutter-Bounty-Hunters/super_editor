@@ -106,7 +106,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   /// Holds the current editing value in the IME.
   ///
   /// Used to determine whether or not we need to send our editing value to the IME.
-  var _osCurrentTextEditingValue = const TextEditingValue();
+  TextEditingValue _osCurrentTextEditingValue = TextEditingValue.empty;
 
   /// Whether or not a `TextInputAction` differente from `TextInputAction.newLine` was performed on the current frame.
   var _hasPerformedNonNewLineTextInputActionThisFrame = false;
@@ -199,7 +199,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     _log.fine("Closing input connection");
     _inputConnectionNotifier.value?.close();
 
-    _osCurrentTextEditingValue = const TextEditingValue();
+    _osCurrentTextEditingValue = TextEditingValue.empty;
     _inputConnectionNotifier.value = null;
   }
 

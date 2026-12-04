@@ -124,7 +124,7 @@ void main() {
               textInserted: " ",
               insertionOffset: 20,
               selection: TextSelection.collapsed(offset: 21),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
               oldText: ". This is a sentence",
             ),
           ])
@@ -134,14 +134,14 @@ void main() {
               replacementText: ".",
               replacedRange: TextRange(start: 20, end: 21),
               selection: TextSelection.collapsed(offset: 21),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ])).applyDeltas([
           const TextEditingDeltaInsertion(
             textInserted: " ",
             insertionOffset: 21,
             selection: TextSelection.collapsed(offset: 22),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
             oldText: ". This is a sentence.",
           ),
         ]);
@@ -173,7 +173,7 @@ void main() {
         // characters.
         expect(deltaClient.currentTextEditingValue!.text, ". ");
         expect(deltaClient.currentTextEditingValue!.selection, const TextSelection.collapsed(offset: 2));
-        expect(deltaClient.currentTextEditingValue!.composing, const TextRange(start: -1, end: -1));
+        expect(deltaClient.currentTextEditingValue!.composing, TextRange.empty);
 
         // Insert the "opt+u" character.
         deltaClient.updateEditingValueWithDeltas([
@@ -201,7 +201,7 @@ void main() {
             replacementText: "ü",
             replacedRange: TextRange(start: 2, end: 3),
             selection: TextSelection.collapsed(offset: 3),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ]);
 
@@ -241,13 +241,13 @@ Paragraph two
             TextEditingDeltaNonTextUpdate(
               oldText: ". Paragraph two",
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaDeletion(
               oldText: ". Paragraph two",
               deletedRange: TextRange(start: 1, end: 2),
               selection: TextSelection.collapsed(offset: 1),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ],
           getter: imeClientGetter,

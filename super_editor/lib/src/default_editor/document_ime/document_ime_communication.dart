@@ -107,8 +107,8 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     if (attached) {
       // This is a new IME connection for us. As far as we're concerned, there is no current
       // IME value.
-      _currentTextEditingValue = const TextEditingValue();
-      _platformTextEditingValue = const TextEditingValue();
+      _currentTextEditingValue = TextEditingValue.empty;
+      _platformTextEditingValue = TextEditingValue.empty;
 
       _sendDocumentToIme();
     }
@@ -185,10 +185,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
   @override
   TextEditingValue get currentTextEditingValue => _currentTextEditingValue;
 
-  var _currentTextEditingValue = const TextEditingValue();
+  TextEditingValue _currentTextEditingValue = TextEditingValue.empty;
 
   // What the platform IME *thinks* the current value is.
-  var _platformTextEditingValue = const TextEditingValue();
+  TextEditingValue _platformTextEditingValue = TextEditingValue.empty;
 
   void _updatePlatformImeValueWithDeltas(List<TextEditingDelta> textEditingDeltas) {
     // Apply the deltas to the previous platform-side IME value, to find out

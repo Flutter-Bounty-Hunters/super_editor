@@ -688,7 +688,7 @@ Widget _defaultUnorderedListItemDotBuilder(BuildContext context, UnorderedListIt
         ],
       ),
       // Don't scale the dot.
-      textScaler: const TextScaler.linear(1.0),
+      textScaler: TextScaler.noScaling,
     ),
   );
 }

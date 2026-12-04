@@ -671,7 +671,7 @@ void main() {
             replacementText: "Tom",
             replacedRange: TextRange(start: 6, end: 9),
             selection: TextSelection.collapsed(offset: 9),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
         await tester.pump();

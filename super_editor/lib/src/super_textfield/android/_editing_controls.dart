@@ -471,7 +471,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     final extentHandleOffsetInText = _textPositionToTextOffset(extentTextPosition);
     _log.finer("Collapsed handle text offset: $extentHandleOffsetInText");
 
-    if (extentHandleOffsetInText == const Offset(0, 0) && extentTextPosition.offset != 0) {
+    if (extentHandleOffsetInText == Offset.zero && extentTextPosition.offset != 0) {
       // The caret offset is (0, 0), but the caret text position isn't at the
       // beginning of the text. This means that there's a layout timing
       // issue and we should reschedule this calculation for the next frame.

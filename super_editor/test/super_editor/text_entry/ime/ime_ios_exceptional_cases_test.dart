@@ -31,7 +31,7 @@ void main() {
           TextEditingDeltaNonTextUpdate(
             oldText: ". ",
             selection: TextSelection(baseOffset: 1, extentOffset: 2),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
           TextEditingDeltaDeletion(
             oldText: ". ",
@@ -40,7 +40,7 @@ void main() {
               offset: 1,
               affinity: TextAffinity.downstream,
             ),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
 
@@ -75,7 +75,7 @@ void main() {
             TextEditingDeltaNonTextUpdate(
               oldText: ". ",
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ". ",
@@ -190,7 +190,7 @@ void main() {
               replacementText: "Fixed",
               replacedRange: TextRange(start: 2, end: 6),
               selection: TextSelection.collapsed(offset: 7),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
           await tester.ime.sendDeltas([
@@ -199,7 +199,7 @@ void main() {
               textInserted: " ",
               insertionOffset: 7,
               selection: TextSelection.collapsed(offset: 8),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             )
           ], getter: imeClientGetter);
 
@@ -224,14 +224,14 @@ void main() {
             TextEditingDeltaNonTextUpdate(
               oldText: ". ",
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ". ",
               textInserted: "ㅅ",
               insertionOffset: 2,
               selection: TextSelection.collapsed(offset: 3, affinity: TextAffinity.downstream),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -240,7 +240,7 @@ void main() {
             TextEditingDeltaNonTextUpdate(
               oldText: ". ㅅ",
               selection: TextSelection(baseOffset: 1, extentOffset: 3, isDirectional: false),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaDeletion(
               oldText: ". ㅅ",
@@ -249,7 +249,7 @@ void main() {
                 offset: 1,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ".",
@@ -259,7 +259,7 @@ void main() {
                 offset: 2,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaInsertion(
               oldText: ". ",
@@ -269,7 +269,7 @@ void main() {
                 offset: 3,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             )
           ], getter: imeClientGetter);
 
@@ -315,7 +315,7 @@ void main() {
               replacementText: "Tom",
               replacedRange: TextRange(start: 6, end: 9),
               selection: TextSelection.collapsed(offset: 9),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -328,7 +328,7 @@ void main() {
                 offset: 10,
                 affinity: TextAffinity.downstream,
               ),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
           await tester.pump();
