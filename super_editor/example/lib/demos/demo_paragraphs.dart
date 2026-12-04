@@ -4,6 +4,8 @@ import "package:super_editor/super_editor.dart";
 
 /// Example of various paragraph configurations in an editor.
 class ParagraphsDemo extends StatefulWidget {
+  const ParagraphsDemo({super.key});
+
   @override
   State<ParagraphsDemo> createState() => _ParagraphsDemoState();
 }

@@ -1,6 +1,8 @@
 import "package:material_ui/material_ui.dart";
 
 class FlutterTextFieldDemo extends StatefulWidget {
+  const FlutterTextFieldDemo({super.key});
+
   @override
   State<FlutterTextFieldDemo> createState() => _FlutterTextFieldDemoState();
 }

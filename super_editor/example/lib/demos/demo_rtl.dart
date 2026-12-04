@@ -7,6 +7,8 @@ import "package:super_editor/super_editor.dart";
 /// This editor will expand in functionality as the rich text
 /// package expands.
 class RTLDemo extends StatefulWidget {
+  const RTLDemo({super.key});
+
   @override
   State<RTLDemo> createState() => _RTLDemoState();
 }

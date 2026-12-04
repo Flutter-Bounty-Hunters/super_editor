@@ -61,10 +61,12 @@ Future<void> main() async {
     // appLog,
   });
 
-  runApp(SuperEditorDemoApp());
+  runApp(const SuperEditorDemoApp());
 }
 
 class SuperEditorDemoApp extends StatelessWidget {
+  const SuperEditorDemoApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -72,7 +74,7 @@ class SuperEditorDemoApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.red,
       ),
-      home: HomeScreen(),
+      home: const HomeScreen(),
       supportedLocales: const [
         Locale("en", ""),
         Locale("es", ""),
@@ -86,6 +88,8 @@ class SuperEditorDemoApp extends StatelessWidget {
 /// Displays various demos that are selected from a list of
 /// options in a drawer.
 class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -212,14 +216,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.description,
         title: "Editor Demo",
         pageBuilder: (context) {
-          return ExampleEditor();
+          return const ExampleEditor();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "Sliver Editor Demo",
         pageBuilder: (context) {
-          return SliverExampleEditor();
+          return const SliverExampleEditor();
         },
       ),
       _MenuItem(
@@ -233,49 +237,49 @@ final _menu = <_MenuGroup>[
         icon: Icons.description,
         title: "Switch Docs Demo",
         pageBuilder: (context) {
-          return SwitchDocumentDemo();
+          return const SwitchDocumentDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "Lose Focus Demo",
         pageBuilder: (context) {
-          return LoseFocusDemo();
+          return const LoseFocusDemo();
         },
       ),
       _MenuItem(
         icon: Icons.shortcut,
         title: "App Shortcuts",
         pageBuilder: (context) {
-          return AppShortcutsDemo();
+          return const AppShortcutsDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "Markdown Serialization Demo",
         pageBuilder: (context) {
-          return MarkdownSerializationDemo();
+          return const MarkdownSerializationDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "RTL Demo",
         pageBuilder: (context) {
-          return RTLDemo();
+          return const RTLDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "Empty Document",
         pageBuilder: (context) {
-          return EmptyDocumentDemo();
+          return const EmptyDocumentDemo();
         },
       ),
       _MenuItem(
         icon: Icons.description,
         title: "Animated task height demo",
         pageBuilder: (context) {
-          return AnimatedTaskHeightDemo();
+          return const AnimatedTaskHeightDemo();
         },
       ),
     ],
@@ -364,14 +368,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.phone_android,
         title: "Mobile Editing - Android",
         pageBuilder: (context) {
-          return MobileEditingAndroidDemo();
+          return const MobileEditingAndroidDemo();
         },
       ),
       _MenuItem(
         icon: Icons.phone_android,
         title: "Mobile Editing - iOS",
         pageBuilder: (context) {
-          return MobileEditingIOSDemo();
+          return const MobileEditingIOSDemo();
         },
       ),
     ],
@@ -390,14 +394,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_snippet,
         title: "In CustomScrollView",
         pageBuilder: (context) {
-          return SuperReaderCustomScrollViewDemo();
+          return const SuperReaderCustomScrollViewDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_snippet,
         title: "In ListView",
         pageBuilder: (context) {
-          return SuperReaderListViewDemo();
+          return const SuperReaderListViewDemo();
         },
       ),
     ],
@@ -428,7 +432,7 @@ final _menu = <_MenuGroup>[
         icon: Icons.task,
         title: "Task and Chat Demo - Slivers",
         pageBuilder: (context) {
-          return TaskAndChatWithCustomScrollViewDemo();
+          return const TaskAndChatWithCustomScrollViewDemo();
         },
       ),
     ],
@@ -440,7 +444,7 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_snippet,
         title: "Paragraphs",
         pageBuilder: (context) {
-          return ParagraphsDemo();
+          return const ParagraphsDemo();
         },
       ),
     ],
@@ -452,14 +456,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.short_text,
         title: "Text with hint",
         pageBuilder: (context) {
-          return TextWithHintDemo();
+          return const TextWithHintDemo();
         },
       ),
       _MenuItem(
         icon: Icons.short_text,
         title: "Unselectable HR",
         pageBuilder: (context) {
-          return UnselectableHrDemo();
+          return const UnselectableHrDemo();
         },
       ),
     ],
@@ -471,21 +475,21 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_fields,
         title: "SuperTextField",
         pageBuilder: (context) {
-          return TextFieldDemo();
+          return const TextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
         title: "Super iOS Textfield",
         pageBuilder: (context) {
-          return SuperIOSTextFieldDemo();
+          return const SuperIOSTextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
         title: "Super Android Textfield",
         pageBuilder: (context) {
-          return SuperAndroidTextFieldDemo();
+          return const SuperAndroidTextFieldDemo();
         },
       ),
     ],
@@ -497,14 +501,14 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_fields,
         title: "SuperTextWithSelection",
         pageBuilder: (context) {
-          return SelectableTextDemo();
+          return const SelectableTextDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
         title: "Attributed Text",
         pageBuilder: (context) {
-          return AttributedTextDemo();
+          return const AttributedTextDemo();
         },
       ),
     ],
@@ -516,7 +520,7 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_fields,
         title: "Text Deltas",
         pageBuilder: (context) {
-          return SimpleDeltasInputDemo();
+          return const SimpleDeltasInputDemo();
         },
       ),
     ],
@@ -528,21 +532,21 @@ final _menu = <_MenuGroup>[
         icon: Icons.text_fields,
         title: "Regular TextField",
         pageBuilder: (context) {
-          return FlutterTextFieldDemo();
+          return const FlutterTextFieldDemo();
         },
       ),
       _MenuItem(
         icon: Icons.text_fields,
         title: "Basic TextInputClient",
         pageBuilder: (context) {
-          return BasicTextInputClientDemo();
+          return const BasicTextInputClientDemo();
         },
       ),
       _MenuItem(
         icon: Icons.image,
         title: "Text Inline Widgets",
         pageBuilder: (context) {
-          return TextInlineWidgetDemo();
+          return const TextInlineWidgetDemo();
         },
       ),
     ],

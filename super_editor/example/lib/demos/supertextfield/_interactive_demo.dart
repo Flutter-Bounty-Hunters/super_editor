@@ -5,6 +5,8 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class InteractiveTextFieldDemo extends StatefulWidget {
+  const InteractiveTextFieldDemo({super.key});
+
   @override
   State<InteractiveTextFieldDemo> createState() => _InteractiveTextFieldDemoState();
 }

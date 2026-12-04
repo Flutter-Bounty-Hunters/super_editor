@@ -19,6 +19,7 @@ import "package:material_ui/material_ui.dart";
 /// a horizontal scrollable.
 class FillWidthIfConstrained extends SingleChildRenderObjectWidget {
   const FillWidthIfConstrained({
+    super.key,
     required Widget child,
   }) : super(child: child);
 

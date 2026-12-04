@@ -6,6 +6,8 @@ import "package:super_editor/super_editor.dart";
 /// This demo ensures that [SuperEditor] state resets where appropriate
 /// when its content is replaced.
 class SwitchDocumentDemo extends StatefulWidget {
+  const SwitchDocumentDemo({super.key});
+
   @override
   State<SwitchDocumentDemo> createState() => _SwitchDocumentDemoState();
 }

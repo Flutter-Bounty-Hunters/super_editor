@@ -4,6 +4,8 @@ import "package:super_editor/super_editor.dart";
 
 /// Demo of [SuperIOSTextField].
 class SuperIOSTextFieldDemo extends StatefulWidget {
+  const SuperIOSTextFieldDemo({super.key});
+
   @override
   State<SuperIOSTextFieldDemo> createState() => _SuperIOSTextFieldDemoState();
 }

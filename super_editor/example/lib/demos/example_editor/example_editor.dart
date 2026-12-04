@@ -10,6 +10,8 @@ import "package:super_editor/super_editor.dart";
 /// This editor will expand in functionality as package
 /// capabilities expand.
 class ExampleEditor extends StatefulWidget {
+  const ExampleEditor({super.key});
+
   @override
   State<ExampleEditor> createState() => _ExampleEditorState();
 }

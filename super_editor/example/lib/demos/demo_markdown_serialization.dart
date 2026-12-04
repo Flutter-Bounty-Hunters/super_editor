@@ -9,6 +9,8 @@ import "package:super_editor/super_editor.dart";
 /// markdown text is updated in near-real-time to reflect the
 /// current structure of the document in the editor.
 class MarkdownSerializationDemo extends StatefulWidget {
+  const MarkdownSerializationDemo({super.key});
+
   @override
   State<MarkdownSerializationDemo> createState() => _MarkdownSerializationDemoState();
 }

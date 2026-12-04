@@ -3,7 +3,7 @@ import "package:url_launcher/url_launcher.dart";
 import "package:website/breakpoints.dart";
 
 class CallToAction extends StatelessWidget {
-  const CallToAction();
+  const CallToAction({super.key});
 
   @override
   Widget build(BuildContext context) {

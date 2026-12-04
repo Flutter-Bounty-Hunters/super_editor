@@ -6,6 +6,8 @@ import "package:super_text_layout/super_text_layout.dart";
 /// the ground up, and using [TextInput] for user interaction instead
 /// of a [KeyboardListener] or similar.
 class BasicTextInputClientDemo extends StatefulWidget {
+  const BasicTextInputClientDemo({super.key});
+
   @override
   State<BasicTextInputClientDemo> createState() => _BasicTextInputClientDemoState();
 }

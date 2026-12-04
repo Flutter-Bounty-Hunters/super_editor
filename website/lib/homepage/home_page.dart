@@ -9,7 +9,7 @@ import "package:website/homepage/header.dart";
 import "package:website/homepage/inside_the_toolbox.dart";
 
 class HomePage extends StatelessWidget {
-  const HomePage();
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {

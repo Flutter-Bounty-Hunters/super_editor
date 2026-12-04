@@ -3,7 +3,7 @@ import "package:url_launcher/url_launcher.dart";
 import "package:website/breakpoints.dart";
 
 class Footer extends StatelessWidget {
-  const Footer();
+  const Footer({super.key});
 
   @override
   Widget build(BuildContext context) {

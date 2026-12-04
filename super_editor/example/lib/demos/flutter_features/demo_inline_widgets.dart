@@ -2,6 +2,8 @@ import "package:flutter/rendering.dart";
 import "package:material_ui/material_ui.dart";
 
 class TextInlineWidgetDemo extends StatefulWidget {
+  const TextInlineWidgetDemo({super.key});
+
   @override
   State<TextInlineWidgetDemo> createState() => _TextInlineWidgetDemoState();
 }

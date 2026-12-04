@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 class Features extends StatelessWidget {
-  const Features();
+  const Features({super.key});
 
   @override
   Widget build(BuildContext context) {

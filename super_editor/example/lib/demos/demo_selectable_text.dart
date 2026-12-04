@@ -3,6 +3,8 @@ import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo of a variety of `SelectableText` configurations.
 class SelectableTextDemo extends StatefulWidget {
+  const SelectableTextDemo({super.key});
+
   @override
   State<SelectableTextDemo> createState() => _SelectableTextDemoState();
 }

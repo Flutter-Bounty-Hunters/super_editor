@@ -5,6 +5,8 @@ import "package:super_editor/super_editor.dart";
 /// [TextField] to ensure that the [SuperEditor] correctly removes
 /// its caret.
 class LoseFocusDemo extends StatefulWidget {
+  const LoseFocusDemo({super.key});
+
   @override
   State<LoseFocusDemo> createState() => _LoseFocusDemoState();
 }

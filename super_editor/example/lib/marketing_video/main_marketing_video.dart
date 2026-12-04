@@ -6,13 +6,15 @@ import "package:super_editor/super_editor.dart";
 
 void main() {
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: MarketingVideo(),
     ),
   );
 }
 
 class MarketingVideo extends StatefulWidget {
+  const MarketingVideo({super.key});
+
   @override
   State<MarketingVideo> createState() => _MarketingVideoState();
 }

@@ -21,6 +21,8 @@ import "package:super_editor/super_editor.dart";
 ///
 /// The layout is implemented with a [CustomScrollView] and relevant `Sliver`s.
 class TaskAndChatWithCustomScrollViewDemo extends StatefulWidget {
+  const TaskAndChatWithCustomScrollViewDemo({super.key});
+
   @override
   State<TaskAndChatWithCustomScrollViewDemo> createState() => _TaskAndChatWithCustomScrollViewDemoState();
 }

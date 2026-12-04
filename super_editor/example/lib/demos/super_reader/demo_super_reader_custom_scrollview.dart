@@ -10,6 +10,8 @@ import "package:super_editor/super_editor.dart";
 /// The demo begins with a collapsing tool bar at the top, followed by
 /// the read-only document, and then an infinite number of list items.
 class SuperReaderCustomScrollViewDemo extends StatefulWidget {
+  const SuperReaderCustomScrollViewDemo({super.key});
+
   @override
   State<SuperReaderCustomScrollViewDemo> createState() => _SuperReaderCustomScrollViewDemoState();
 }

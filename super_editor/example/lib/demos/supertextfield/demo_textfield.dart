@@ -21,6 +21,8 @@ import "package:super_editor/super_editor.dart";
 
 /// Demo of a variety of [SuperTextField]
 class TextFieldDemo extends StatefulWidget {
+  const TextFieldDemo({super.key});
+
   @override
   State<TextFieldDemo> createState() => _TextFieldDemoState();
 }
@@ -32,7 +34,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
   void initState() {
     super.initState();
 
-    _demoBuilder = (_) => InteractiveTextFieldDemo();
+    _demoBuilder = (_) => const InteractiveTextFieldDemo();
   }
 
   @override
@@ -43,7 +45,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
           label: "Interactive demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => InteractiveTextFieldDemo();
+              _demoBuilder = (_) => const InteractiveTextFieldDemo();
             });
           },
         ),
@@ -51,7 +53,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
           label: "Single-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => SingleLineTextFieldDemo();
+              _demoBuilder = (_) => const SingleLineTextFieldDemo();
             });
           },
         ),
@@ -59,7 +61,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
           label: "Static multi-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => StaticMultiLineTextFieldDemo();
+              _demoBuilder = (_) => const StaticMultiLineTextFieldDemo();
             });
           },
         ),
@@ -67,7 +69,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
           label: "Expanding multi-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => ExpandingMultiLineTextFieldDemo();
+              _demoBuilder = (_) => const ExpandingMultiLineTextFieldDemo();
             });
           },
         ),

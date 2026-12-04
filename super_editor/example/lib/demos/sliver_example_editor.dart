@@ -7,6 +7,8 @@ import "package:super_editor/super_editor.dart";
 /// you need to give them a finite height or space to fill itself. That is why
 /// the [SuperEditor] has a [SizedBox] wrapped around it to give a height.
 class SliverExampleEditor extends StatefulWidget {
+  const SliverExampleEditor({super.key});
+
   @override
   State<SliverExampleEditor> createState() => _SliverExampleEditorState();
 }

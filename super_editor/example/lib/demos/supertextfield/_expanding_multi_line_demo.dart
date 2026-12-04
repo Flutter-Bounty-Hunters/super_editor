@@ -4,6 +4,8 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class ExpandingMultiLineTextFieldDemo extends StatefulWidget {
+  const ExpandingMultiLineTextFieldDemo({super.key});
+
   @override
   State<ExpandingMultiLineTextFieldDemo> createState() => _ExpandingMultiLineTextFieldDemoState();
 }

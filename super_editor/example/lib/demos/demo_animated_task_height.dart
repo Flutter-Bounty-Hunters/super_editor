@@ -3,6 +3,8 @@ import "package:super_editor/super_editor.dart";
 
 /// Example of a task component whose height is animated.
 class AnimatedTaskHeightDemo extends StatefulWidget {
+  const AnimatedTaskHeightDemo({super.key});
+
   @override
   State<AnimatedTaskHeightDemo> createState() => _AnimatedTaskHeightDemoState();
 }

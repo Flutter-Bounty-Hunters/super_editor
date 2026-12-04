@@ -8,7 +8,7 @@ import "package:super_editor/super_editor.dart";
 /// An iOS magnifying glass that follows a [LayerLink].
 class IOSFollowingMagnifier extends StatefulWidget {
   const IOSFollowingMagnifier.roundedRectangle({
-    Key? key,
+    super.key,
     this.magnifierKey,
     required this.leaderLink,
     this.show = true,
@@ -17,7 +17,7 @@ class IOSFollowingMagnifier extends StatefulWidget {
   }) : magnifierBuilder = _roundedRectangleMagnifierBuilder;
 
   const IOSFollowingMagnifier.circle({
-    Key? key,
+    super.key,
     this.magnifierKey,
     required this.leaderLink,
     this.show = true,

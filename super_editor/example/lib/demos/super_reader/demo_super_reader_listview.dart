@@ -3,6 +3,8 @@ import "package:super_editor/super_editor.dart";
 
 /// A [SuperReader] can be displayed in a `ListView` using its intrinsic height.
 class SuperReaderListViewDemo extends StatefulWidget {
+  const SuperReaderListViewDemo({super.key});
+
   @override
   State<SuperReaderListViewDemo> createState() => _SuperReaderListViewDemoState();
 }

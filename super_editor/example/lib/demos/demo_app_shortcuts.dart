@@ -3,6 +3,8 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class AppShortcutsDemo extends StatefulWidget {
+  const AppShortcutsDemo({super.key});
+
   @override
   State<AppShortcutsDemo> createState() => _AppShortcutsDemoState();
 }

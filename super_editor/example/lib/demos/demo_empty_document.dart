@@ -10,6 +10,8 @@ import "package:super_editor/super_editor.dart";
 ///
 /// This demo can also be used to quickly hack experiments and tests.
 class EmptyDocumentDemo extends StatefulWidget {
+  const EmptyDocumentDemo({super.key});
+
   @override
   State<EmptyDocumentDemo> createState() => _EmptyDocumentDemoState();
 }

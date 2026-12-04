@@ -6,6 +6,8 @@ import "package:super_text_layout/super_text_layout.dart";
 /// the ground up, using [TextInput] for user interaction instead
 /// of a [KeyboardListener] or similar.
 class BarebonesIosTextInputClientDemo extends StatefulWidget {
+  const BarebonesIosTextInputClientDemo({super.key});
+
   @override
   State<BarebonesIosTextInputClientDemo> createState() => _BarebonesIosTextInputClientDemoState();
 }

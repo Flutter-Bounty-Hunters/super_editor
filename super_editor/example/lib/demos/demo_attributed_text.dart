@@ -3,6 +3,8 @@ import "package:super_editor/super_editor.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 class AttributedTextDemo extends StatefulWidget {
+  const AttributedTextDemo({super.key});
+
   @override
   State<AttributedTextDemo> createState() => _AttributedTextDemoState();
 }

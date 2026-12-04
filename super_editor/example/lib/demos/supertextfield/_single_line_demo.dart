@@ -4,6 +4,8 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 class SingleLineTextFieldDemo extends StatefulWidget {
+  const SingleLineTextFieldDemo({super.key});
+
   @override
   State<SingleLineTextFieldDemo> createState() => _SingleLineTextFieldDemoState();
 }

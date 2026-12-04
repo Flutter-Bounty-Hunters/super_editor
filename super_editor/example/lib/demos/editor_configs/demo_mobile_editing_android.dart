@@ -9,6 +9,8 @@ import "package:super_editor/super_editor.dart";
 /// This demo forces the editor into a mobile configuration,
 /// no matter which platform or form factor you use.
 class MobileEditingAndroidDemo extends StatefulWidget {
+  const MobileEditingAndroidDemo({super.key});
+
   @override
   State<MobileEditingAndroidDemo> createState() => _MobileEditingAndroidDemoState();
 }

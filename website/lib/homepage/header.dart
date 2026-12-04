@@ -2,7 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:url_launcher/url_launcher.dart";
 
 class Header extends StatelessWidget {
-  const Header({required this.displayCollapsedNavigation});
+  const Header({super.key, required this.displayCollapsedNavigation});
   final bool displayCollapsedNavigation;
 
   @override
@@ -50,6 +50,7 @@ class Header extends StatelessWidget {
 
 class DrawerLayout extends StatefulWidget {
   const DrawerLayout({
+    super.key,
     required this.isNavigationCollapsed,
     required this.child,
   });

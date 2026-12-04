@@ -14,6 +14,7 @@ const _kToolbarHeight = 54.0;
 /// from flutter/packages/flutter/lib/src/material/text_selection_toolbar.dart
 class AndroidPopoverToolbar extends StatefulWidget {
   const AndroidPopoverToolbar({
+    super.key,
     required this.isAbove,
     required this.toolbarBuilder,
     required this.children,
@@ -632,7 +633,7 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
 // The Material-styled toolbar outline. Fill it with any widgets you want. No
 // overflow ability.
 class AndroidPopoverToolbarContainer extends StatelessWidget {
-  const AndroidPopoverToolbarContainer({required this.child});
+  const AndroidPopoverToolbarContainer({super.key, required this.child});
 
   final Widget child;
 

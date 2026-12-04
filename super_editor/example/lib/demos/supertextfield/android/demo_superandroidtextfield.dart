@@ -4,6 +4,8 @@ import "package:super_editor/super_editor.dart";
 
 /// Demo of [SuperAndroidTextField].
 class SuperAndroidTextFieldDemo extends StatefulWidget {
+  const SuperAndroidTextFieldDemo({super.key});
+
   @override
   State<SuperAndroidTextFieldDemo> createState() => _SuperAndroidTextFieldDemoState();
 }

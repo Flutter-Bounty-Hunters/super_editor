@@ -8,6 +8,8 @@ import "package:super_text_layout/super_text_layout.dart";
 /// debugging issues and concerns with delta-based input without bringing
 /// all the rest of Super Editor into the picture.
 class SimpleDeltasInputDemo extends StatefulWidget {
+  const SimpleDeltasInputDemo({super.key});
+
   @override
   State<SimpleDeltasInputDemo> createState() => _SimpleDeltasInputState();
 }

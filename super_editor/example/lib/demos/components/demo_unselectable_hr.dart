@@ -5,6 +5,8 @@ import "package:super_editor/super_editor.dart";
 ///
 /// The user can select around the horizontal rule, but cannot select it, specifically.
 class UnselectableHrDemo extends StatefulWidget {
+  const UnselectableHrDemo({super.key});
+
   @override
   State<UnselectableHrDemo> createState() => _UnselectableHrDemoState();
 }

@@ -13,6 +13,7 @@ class SuperEditorDebugVisuals extends InheritedWidget {
   }
 
   const SuperEditorDebugVisuals({
+    super.key,
     this.config = const SuperEditorDebugVisualsConfig(),
     required super.child,
   });

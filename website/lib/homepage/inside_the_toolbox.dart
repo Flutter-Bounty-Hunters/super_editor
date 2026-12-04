@@ -3,7 +3,7 @@ import "package:super_editor/super_editor.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 class InsideTheToolbox extends StatelessWidget {
-  const InsideTheToolbox();
+  const InsideTheToolbox({super.key});
 
   @override
   Widget build(BuildContext context) {
