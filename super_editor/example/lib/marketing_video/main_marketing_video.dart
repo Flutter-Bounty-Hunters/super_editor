@@ -354,21 +354,21 @@ class DocumentEditingRobot {
     }
   }
 
-  void moveCaretUp({expand = false}) {
+  void moveCaretUp({bool expand = false}) {
     _actionQueue.add(
       _randomPauseBefore(
         () {
-          _editorOps.moveCaretUp(expand: expand as bool);
+          _editorOps.moveCaretUp(expand: expand);
         },
       ),
     );
   }
 
-  void moveCaretDown({expand = false}) {
+  void moveCaretDown({bool expand = false}) {
     _actionQueue.add(
       _randomPauseBefore(
         () {
-          _editorOps.moveCaretDown(expand: expand as bool);
+          _editorOps.moveCaretDown(expand: expand);
         },
       ),
     );

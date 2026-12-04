@@ -45,8 +45,8 @@ class ParagraphNode extends TextNode {
     return position is TextNodePosition && position.offset > 0 && position.offset <= text.length;
   }
 
-  (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId}) {
-    if (!canSplitAt(nodePosition as NodePosition)) {
+  (DocumentNode firstPart, DocumentNode secondPart) splitAt(NodePosition nodePosition, {required String newId}) {
+    if (!canSplitAt(nodePosition)) {
       throw Exception("Can't split paragraph ($id) at $nodePosition");
     }
 

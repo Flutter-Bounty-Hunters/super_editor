@@ -159,10 +159,10 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
     );
   }
 
-  Widget _buildToolbar(context, mobileToolbarKey, focalPoint) {
+  Widget _buildToolbar(BuildContext context, Key mobileToolbarKey, LeaderLink focalPoint) {
     return IOSTextEditingFloatingToolbar(
       key: mobileToolbarKey as Key?,
-      focalPoint: focalPoint as LeaderLink,
+      focalPoint: focalPoint,
       onCopyPressed: _copy,
     );
   }

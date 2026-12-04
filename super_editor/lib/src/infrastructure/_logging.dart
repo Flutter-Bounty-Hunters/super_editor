@@ -166,8 +166,8 @@ class Logger {
   }
 
   Logger({
-    required scope,
-  }) : _scope = scope;
+    required this._scope,
+  });
 
   final String _scope;
 

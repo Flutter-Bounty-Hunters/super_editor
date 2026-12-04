@@ -238,7 +238,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       color: Colors.grey,
     );
 

@@ -170,7 +170,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
   /// At the end of the frame, if 2+ inputs registered with the same [SuperImeInputId.role],
   /// an exception is thrown, which includes the stack traces for each of those registrations,
   /// so that developers can debug why it happened.
-  static _registerInput(SuperImeInputId inputId) {
+  static void _registerInput(SuperImeInputId inputId) {
     if (!kDebugMode) {
       return;
     }

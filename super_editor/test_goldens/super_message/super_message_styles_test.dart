@@ -69,7 +69,7 @@ void main() {
   });
 }
 
-Widget _chatItemScaffold(tester, content) {
+Widget _chatItemScaffold(WidgetTester tester, Widget content) {
   return GoldenSceneBounds(
     child: MaterialApp(
       theme: ThemeData(
@@ -80,7 +80,7 @@ Widget _chatItemScaffold(tester, content) {
           child: GoldenImageBounds(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-              child: content as Widget?,
+              child: content,
             ),
           ),
         ),

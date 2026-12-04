@@ -608,7 +608,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(color: Colors.grey);
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(color: Colors.grey);
 
 // FIXME: This widget is required because of the current shrink wrap behavior
 //        of Super Editor. If we set `shrinkWrap` to `false` then the bottom

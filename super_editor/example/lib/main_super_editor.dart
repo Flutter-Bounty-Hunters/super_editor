@@ -139,7 +139,7 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
     super.dispose();
   }
 
-  void _onEditorChange(changes) {
+  void _onEditorChange(List<EditEvent> changes) {
     setState(() {
       // Build the latest list of changes.
     });

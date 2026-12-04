@@ -103,7 +103,7 @@ class _FeaturedEditorState extends State<FeaturedEditor> {
     }
   }
 
-  void _onDocumentChange(_) {
+  void _onDocumentChange(DocumentChangeLog _) {
     _updateToolbarDisplay();
   }
 

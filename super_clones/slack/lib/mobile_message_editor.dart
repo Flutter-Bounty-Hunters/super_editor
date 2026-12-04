@@ -375,7 +375,7 @@ class _ChatEditorState extends State<_ChatEditor> {
   }
 }
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       fontSize: 14,
       color: Colors.grey,
     );

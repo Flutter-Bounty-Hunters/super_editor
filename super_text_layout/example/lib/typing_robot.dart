@@ -102,7 +102,7 @@ class TypingRobot {
     }
   }
 
-  void moveCaretUp({expand = false}) {
+  void moveCaretUp({bool expand = false}) {
     _ensureNotDisposed();
 
     _actionQueue.add(
@@ -114,7 +114,7 @@ class TypingRobot {
     );
   }
 
-  void moveCaretDown({expand = false}) {
+  void moveCaretDown({bool expand = false}) {
     _ensureNotDisposed();
 
     _actionQueue.add(

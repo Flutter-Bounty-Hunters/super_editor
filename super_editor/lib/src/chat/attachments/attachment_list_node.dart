@@ -163,7 +163,7 @@ class AttachmentListNode extends EditableDocumentNode {
   }
 
   @override
-  (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId}) {
+  (DocumentNode firstPart, DocumentNode secondPart) splitAt(NodePosition nodePosition, {required String newId}) {
     if (nodePosition is! AttachmentListNodePosition) {
       throw Exception("Expected a AttachmentListNodePosition node position but received a ${nodePosition.runtimeType}");
     }

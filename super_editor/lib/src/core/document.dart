@@ -548,7 +548,7 @@ abstract class EditableDocumentNode extends DocumentNode {
   ///
   /// The [firstPart] retains the existing node's ID and the [secondPart] is given the [newId].
   // TODO: Change DocumentNode to EditableDocumentNode when TextNode implements this.
-  (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId});
+  (DocumentNode firstPart, DocumentNode secondPart) splitAt(NodePosition nodePosition, {required String newId});
 
   /// Returns `true` if this node can be combined with the [nodeBefore], by inserting
   /// this node's content at the end of [nodeBefore].

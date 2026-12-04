@@ -1,3 +1,4 @@
+import "package:flutter/gestures.dart";
 import "package:material_ui/material_ui.dart";
 
 class VaultMenu extends StatefulWidget {
@@ -102,13 +103,13 @@ class _VaultLineItemState extends State<VaultLineItem> {
     _isHighlighted = widget.isActive;
   }
 
-  void _onHoverEnter(_) {
+  void _onHoverEnter(PointerEnterEvent _) {
     setState(() {
       _isHighlighted = true;
     });
   }
 
-  void _onHoverExit(_) {
+  void _onHoverExit(PointerExitEvent _) {
     setState(() {
       _isHighlighted = widget.isActive;
     });
