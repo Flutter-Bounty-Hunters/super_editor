@@ -25,9 +25,8 @@ void main() {
       await tester.typeImeText("Pasted text: ");
 
       // Paste text into the paragraph.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("This was pasted here");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("This was pasted here");
       await tester.pressCmdV();
 
       // Ensure that the text was pasted into the paragraph.
@@ -49,9 +48,8 @@ void main() {
       await tester.typeImeText(" "); // <- manually add a space because Markdown strips it
 
       // Paste text into the paragraph.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("This was pasted here");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("This was pasted here");
       await tester.pressCmdV();
 
       // Ensure that the text was pasted into the paragraph.
@@ -73,9 +71,8 @@ void main() {
       await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("""
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
 This is a paragraph
 This is a second paragraph
 This is the third paragraph""");
@@ -107,9 +104,8 @@ This is the third paragraph""");
       await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("""
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
 This is a paragraph
 This is a second paragraph
 This is the third paragraph""");
@@ -153,9 +149,8 @@ This is the third paragraph""");
       await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("""
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
 This is a paragraph
 This is a second paragraph
 This is the third paragraph""");

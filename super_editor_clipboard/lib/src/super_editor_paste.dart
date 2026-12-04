@@ -128,7 +128,7 @@ class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosCont
   @override
   Future<void> onUserRequestedPaste() async {
     SECLog.pasteIOS.fine("User requested to paste - pasting from super_clipboard");
-    pasteIntoEditorFromNativeClipboard(
+    await pasteIntoEditorFromNativeClipboard(
       editor,
       customInserter: _customPasteDataInserter,
       customFileInserters: _customFileInserters,

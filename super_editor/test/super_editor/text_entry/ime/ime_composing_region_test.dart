@@ -124,7 +124,7 @@ void main() {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
@@ -185,7 +185,7 @@ void main() {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
@@ -246,7 +246,7 @@ void main() {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
@@ -307,7 +307,7 @@ void main() {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //

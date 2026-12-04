@@ -687,7 +687,7 @@ void main() {
 
       group("paste text", () {
         testWidgetsOnMac("CMD + V pastes clipboard text", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -703,7 +703,7 @@ void main() {
         });
 
         testWidgetsOnMac("CTL + V does NOT paste clipboard text", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -719,7 +719,7 @@ void main() {
         });
 
         testWidgetsOnMac("V does NOT paste text without CMD", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -735,7 +735,7 @@ void main() {
         });
 
         testWidgetsOnMac("V does NOT paste text without CMD", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -1406,7 +1406,7 @@ void main() {
 
       group("paste text", () {
         testWidgetsOnWindowsAndLinux("control+v pastes clipboard text", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -1422,7 +1422,7 @@ void main() {
         });
 
         testWidgetsOnWindowsAndLinux("cmd+v does NOT paste clipboard text", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -1438,7 +1438,7 @@ void main() {
         });
 
         testWidgetsOnWindowsAndLinux("it ignores v-key without control", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,
@@ -1454,7 +1454,7 @@ void main() {
         });
 
         testWidgetsOnWindowsAndLinux("it ignores control without v-key", (tester) async {
-          tester.setSimulatedClipboardContent("this is clipboard text");
+          await tester.setSimulatedClipboardContent("this is clipboard text");
 
           await _pumpSuperTextField(
             tester,

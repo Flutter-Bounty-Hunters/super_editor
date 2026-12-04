@@ -16,13 +16,13 @@ Future<void> _configureMacWindow() async {
   await WindowManipulator.initialize();
 
   // Let us display our tabs at the top of the window.
-  WindowManipulator.makeTitlebarTransparent();
-  WindowManipulator.hideTitle();
-  WindowManipulator.enableFullSizeContentView();
+  await WindowManipulator.makeTitlebarTransparent();
+  await WindowManipulator.hideTitle();
+  await WindowManipulator.enableFullSizeContentView();
 
   // Make the toolbar taller, to match our tab height.
-  WindowManipulator.addToolbar();
-  WindowManipulator.setToolbarStyle(toolbarStyle: NSWindowToolbarStyle.unifiedCompact);
+  await WindowManipulator.addToolbar();
+  await WindowManipulator.setToolbarStyle(toolbarStyle: NSWindowToolbarStyle.unifiedCompact);
 }
 
 class MyApp extends StatelessWidget {

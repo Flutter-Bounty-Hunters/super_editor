@@ -52,9 +52,8 @@ void main() {
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a full markdown document
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_fullDocumentMarkdown);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_fullDocumentMarkdown);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -84,9 +83,8 @@ This is the document that exists before Markdown is pasted.
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_markdownHeaderSnippet);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_markdownHeaderSnippet);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -129,9 +127,8 @@ This is the document that exists before Markdown is pasted.
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_markdownPlainTextSnippet);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_markdownPlainTextSnippet);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -170,9 +167,8 @@ This is the document that exists before Markdown is pasted.""",
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_markdownPlainTextSnippet);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_markdownPlainTextSnippet);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -206,9 +202,8 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("this is a snippet of plain text");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("this is a snippet of plain text");
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -239,9 +234,8 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("![A Fake Test Image](https://flutter.dev/logo.png)");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("![A Fake Test Image](https://flutter.dev/logo.png)");
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -278,9 +272,8 @@ This is the document that exists before Markdown is pasted.
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_markdownHeaderSnippet);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_markdownHeaderSnippet);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -324,9 +317,8 @@ This is the document that exists before Markdown is pasted.
       expect(composer.selection, isNotNull);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent(_markdownPlainTextSnippet);
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent(_markdownPlainTextSnippet);
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();
@@ -362,9 +354,8 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.""",
       await tester.placeCaretInParagraph(paragraph.id, 0);
 
       // Simulate the user copying a markdown snippet.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("Hello [link](www.google.com)");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("Hello [link](www.google.com)");
 
       // Paste the markdown content into the empty document.
       await tester.pressCmdV();

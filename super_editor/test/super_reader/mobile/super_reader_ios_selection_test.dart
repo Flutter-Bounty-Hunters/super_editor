@@ -168,7 +168,7 @@ void main() {
           expect(SuperReaderInspector.findDocumentSelection(), wordSelection);
 
           // Release the gesture so the test system doesn't complain.
-          gesture.up();
+          await gesture.up();
         });
 
         testWidgetsOnIos("selects by word when dragging downstream and then back upstream", (tester) async {
@@ -244,7 +244,7 @@ void main() {
           expect(SuperReaderInspector.findDocumentSelection(), wordSelection);
 
           // Release the gesture so the test system doesn't complain.
-          gesture.up();
+          await gesture.up();
         });
       });
 
