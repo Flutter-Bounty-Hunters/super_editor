@@ -410,6 +410,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
                 inputSource: _inputSource,
                 keyboardActions:
                     _inputSource == TextInputSource.ime ? defaultImeKeyboardActions : defaultKeyboardActions,
+                // ignore: deprecated_member_use
                 overlayController: _overlayController,
                 plugins: {
                   MarkdownInlineUpstreamSyntaxPlugin(),

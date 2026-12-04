@@ -132,11 +132,19 @@ class SuperEditor extends StatefulWidget {
     this.selectionLayerLinks,
     this.documentUnderlayBuilders = const [],
     this.documentOverlayBuilders = defaultSuperEditorDocumentOverlayBuilders,
+    @Deprecated(
+      "To configure overlay controls, surround SuperEditor with a SuperEditorIosControlsScope and/or SuperEditorAndroidControlsScope")
     this.overlayController,
+    @Deprecated("To configure handle color, surround SuperEditor with a SuperEditorAndroidControlsScope, instead")
     this.androidHandleColor,
+    @Deprecated("To configure a toolbar builder, surround SuperEditor with a SuperEditorAndroidControlsScope, instead")
     this.androidToolbarBuilder,
+    @Deprecated("To configure handle color, surround SuperEditor with a SuperEditorIosControlsScope, instead")
     this.iOSHandleColor,
+    @Deprecated("To configure a toolbar builder, surround SuperEditor with a SuperEditorIosControlsScope, instead")
     this.iOSToolbarBuilder,
+    @Deprecated(
+      "To configure an overlay clipper, surround SuperEditor with a SuperEditorIosControlsScope and/or a SuperEditorAndroidControlsScope")
     this.createOverlayControlsClipper,
     this.plugins = const {},
     this.debugPaint = const DebugPaintConfig(),

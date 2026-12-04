@@ -54,6 +54,7 @@ class SuperIOSTextField extends StatefulWidget {
     this.blinkTimingMode = BlinkTimingMode.ticker,
     required this.selectionColor,
     required this.handlesColor,
+    @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
     this.textInputAction,
     this.imeConfiguration,
     this.showComposingUnderline = true,

@@ -69,8 +69,10 @@ class SuperDesktopTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.decorationBuilder,
+    @Deprecated("Use tapHandlers instead")
     this.onRightClick,
     this.inputSource = TextInputSource.keyboard,
+    @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
     this.textInputAction,
     this.imeConfiguration,
     this.showComposingUnderline,
@@ -612,6 +614,7 @@ class SuperTextFieldGestureInteractor extends StatefulWidget {
     required this.textKey,
     required this.textScrollKey,
     required this.isMultiline,
+    @Deprecated("Use tapHandlers instead")
     this.onRightClick,
     this.tapHandlers = const [],
     required this.child,

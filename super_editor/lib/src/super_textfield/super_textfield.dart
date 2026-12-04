@@ -75,6 +75,7 @@ class SuperTextField extends StatefulWidget {
     this.selectorHandlers,
     this.tapHandlers = const [],
     this.padding,
+    @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
     this.textInputAction,
     this.imeConfiguration,
     this.showComposingUnderline,
@@ -392,6 +393,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
           tapHandlers: widget.tapHandlers,
           padding: widget.padding ?? EdgeInsets.zero,
           inputSource: _inputSource,
+          // ignore: deprecated_member_use_from_same_package
           textInputAction: _textInputAction,
           imeConfiguration: widget.imeConfiguration,
           showComposingUnderline: widget.showComposingUnderline ?? defaultTargetPlatform == TargetPlatform.macOS,
@@ -420,6 +422,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             minLines: widget.minLines,
             maxLines: widget.maxLines,
             lineHeight: widget.lineHeight,
+            // ignore: deprecated_member_use_from_same_package
             textInputAction: _textInputAction,
             imeConfiguration: widget.imeConfiguration,
             showComposingUnderline: widget.showComposingUnderline ?? true,
@@ -451,6 +454,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             minLines: widget.minLines,
             maxLines: widget.maxLines,
             lineHeight: widget.lineHeight,
+            // ignore: deprecated_member_use_from_same_package
             textInputAction: _textInputAction,
             imeConfiguration: widget.imeConfiguration,
             showComposingUnderline: widget.showComposingUnderline ?? true,

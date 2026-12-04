@@ -106,10 +106,12 @@ class _MobileEditingAndroidDemoState extends State<MobileEditingAndroidDemo> {
               focusNode: _editorFocusNode,
               documentLayoutKey: _docLayoutKey,
               editor: _docEditor,
+              // ignore: deprecated_member_use
               overlayController: _overlayController,
               gestureMode: DocumentGestureMode.android,
               inputSource: TextInputSource.ime,
               imeConfiguration: _imeConfiguration,
+              // ignore: deprecated_member_use
               androidToolbarBuilder: (_) => AndroidTextEditingFloatingToolbar(
                 onCutPressed: _cut,
                 onCopyPressed: _copy,
@@ -119,6 +121,7 @@ class _MobileEditingAndroidDemoState extends State<MobileEditingAndroidDemo> {
               stylesheet: defaultStylesheet.copyWith(
                 documentPadding: const EdgeInsets.all(16),
               ),
+              // ignore: deprecated_member_use
               createOverlayControlsClipper: (_) => const KeyboardToolbarClipper(),
             ),
           ),

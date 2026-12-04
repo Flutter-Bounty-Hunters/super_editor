@@ -113,6 +113,7 @@ class _IncrementDecrementFieldState extends State<IncrementDecrementField> {
             focusNode: _focusNode,
             textAlign: TextAlign.center,
             inputSource: TextInputSource.ime,
+            // ignore: deprecated_member_use
             textInputAction: TextInputAction.done,
             textController: _controller,
             minLines: 1,

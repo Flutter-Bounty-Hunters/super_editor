@@ -68,7 +68,9 @@ class SuperReader extends StatefulWidget {
     this.overlayController,
     this.androidHandleColor,
     this.androidToolbarBuilder,
+    @Deprecated("To configure handle color, surround SuperEditor with an IosEditorControlsScope, instead")
     this.iOSHandleColor,
+    @Deprecated("To configure a toolbar builder, surround SuperEditor with an IosEditorControlsScope, instead")
     this.iOSToolbarBuilder,
     this.createOverlayControlsClipper,
     this.debugPaint = const DebugPaintConfig(),

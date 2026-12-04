@@ -528,6 +528,7 @@ void main() {
       await tester.pumpWidget(
         _buildScaffold(
           child: const SuperTextField(
+            // ignore: deprecated_member_use_from_same_package
             textInputAction: TextInputAction.next,
           ),
         ),

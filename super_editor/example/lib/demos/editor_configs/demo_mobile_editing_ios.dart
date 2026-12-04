@@ -106,7 +106,9 @@ class _MobileEditingIOSDemoState extends State<MobileEditingIOSDemo> with Single
                 stylesheet: defaultStylesheet.copyWith(
                   documentPadding: const EdgeInsets.all(16),
                 ),
+                // ignore: deprecated_member_use
                 overlayController: _overlayController,
+                // ignore: deprecated_member_use
                 createOverlayControlsClipper: (_) => const KeyboardToolbarClipper(),
               ),
             ),

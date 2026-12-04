@@ -74,6 +74,7 @@ class _SuperIOSTextFieldDemoState extends State<SuperIOSTextFieldDemo> {
         minLines: config.minLines,
         maxLines: config.maxLines,
         lineHeight: lineHeight,
+        // ignore: deprecated_member_use
         textInputAction: TextInputAction.done,
         popoverToolbarBuilder: iOSSystemPopoverTextFieldToolbarWithFallback,
         showDebugPaint: config.showDebugPaint,

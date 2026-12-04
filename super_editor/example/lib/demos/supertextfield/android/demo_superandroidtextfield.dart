@@ -69,6 +69,7 @@ class _SuperAndroidTextFieldDemoState extends State<SuperAndroidTextFieldDemo> {
       minLines: config.minLines,
       maxLines: config.maxLines,
       lineHeight: lineHeight,
+      // ignore: deprecated_member_use
       textInputAction: TextInputAction.done,
       showDebugPaint: config.showDebugPaint,
     );

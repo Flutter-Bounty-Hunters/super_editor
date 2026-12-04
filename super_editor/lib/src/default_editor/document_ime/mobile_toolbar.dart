@@ -29,6 +29,7 @@ class KeyboardEditingToolbar extends StatefulWidget {
     required this.document,
     required this.composer,
     required this.commonOps,
+    @Deprecated("To change the brightness, wrap KeyboardEditingToolbar with a Theme, instead")
     this.brightness,
     this.takeUpSameSpaceAsToolbar = false,
   });
