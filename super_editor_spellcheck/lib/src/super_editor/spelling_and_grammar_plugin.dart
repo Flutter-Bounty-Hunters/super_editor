@@ -65,15 +65,13 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     SpellCheckService? spellCheckService,
     GrammarCheckService? grammarCheckService,
     SpellcheckClock? clock,
-  })  : _isSpellCheckEnabled = isSpellingCheckEnabled,
+  })  : assert(defaultTargetPlatform != TargetPlatform.android || androidControlsController != null,
+            "The androidControlsController must be provided when running on Android."),
+        assert(defaultTargetPlatform != TargetPlatform.iOS || iosControlsController != null,
+            "The iosControlsController must be provided when running on iOS."),
+        _isSpellCheckEnabled = isSpellingCheckEnabled,
         _isGrammarCheckEnabled = isGrammarCheckEnabled,
         _spellCheckDelayAfterEdit = spellCheckDelayAfterEdit {
-    assert(defaultTargetPlatform != TargetPlatform.android || androidControlsController != null,
-        "The androidControlsController must be provided when running on Android.");
-
-    assert(defaultTargetPlatform != TargetPlatform.iOS || iosControlsController != null,
-        "The iosControlsController must be provided when running on iOS.");
-
     _clock = clock ?? SpellcheckClock.forProduction();
 
     _spellCheckService = spellCheckService ??

@@ -62,11 +62,11 @@ class SuperKeyboardAndroid {
   // Static fields are initialized lazily, on first access.
   static final instance = SuperKeyboardAndroid._();
 
-  SuperKeyboardAndroid._() {
-    assert(
-      defaultTargetPlatform == TargetPlatform.android,
-      "You shouldn't initialize SuperKeyboardAndroid when not on an Android platform. Current: $defaultTargetPlatform",
-    );
+  SuperKeyboardAndroid._()
+      : assert(
+          defaultTargetPlatform == TargetPlatform.android,
+          "You shouldn't initialize SuperKeyboardAndroid when not on an Android platform. Current: $defaultTargetPlatform",
+        ) {
     _methodChannel.setMethodCallHandler(_onPlatformMessage);
   }
 
