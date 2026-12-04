@@ -127,9 +127,7 @@ class PatternTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllTags() {
     final tags = <IndexedTag>{};
-    for (final value in _tags.values) {
-      tags.addAll(value);
-    }
+    _tags.values.forEach(tags.addAll);
     return tags;
   }
 

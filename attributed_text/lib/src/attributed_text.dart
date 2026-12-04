@@ -695,10 +695,7 @@ class AttributedText {
   ///   * [computeAttributionSpans], to work with a list of [MultiAttributionSpan]s instead
   ///     of visiting each span with a callback.
   void visitAttributionSpans(AttributionSpanVisitor visitor) {
-    final collapsedSpans = computeAttributionSpans();
-    for (final span in collapsedSpans) {
-      visitor(span);
-    }
+    computeAttributionSpans().forEach(visitor);
   }
 
   /// Collapses all attribution markers down into a series of attribution groups,

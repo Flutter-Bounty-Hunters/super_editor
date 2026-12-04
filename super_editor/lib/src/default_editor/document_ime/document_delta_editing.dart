@@ -59,9 +59,7 @@ class TextDeltasDocumentEditor {
 
     editorImeLog.info("Applying ${textEditingDeltas.length} IME deltas to document");
     editorImeDeltasLog.fine("Incoming deltas:");
-    for (final delta in textEditingDeltas) {
-      editorImeDeltasLog.fine(delta);
-    }
+    textEditingDeltas.forEach(editorImeDeltasLog.fine);
 
     // Apply deltas to the document.
     editorImeLog.fine("Serializing document to perform IME operations");

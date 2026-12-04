@@ -177,14 +177,10 @@ class ContentLayersElement extends RenderObjectElement {
     contentLayersLog.fine("ContentLayersElement - deactivating");
     // We have to deactivate the underlays and overlays ourselves, because we
     // intentionally don't visit them in visitChildren().
-    for (final underlay in _underlays) {
-      deactivateChild(underlay);
-    }
+    _underlays.forEach(deactivateChild);
     _underlays = const [];
 
-    for (final overlay in _overlays) {
-      deactivateChild(overlay);
-    }
+    _overlays.forEach(deactivateChild);
     _overlays = const [];
 
     super.deactivate();
@@ -331,19 +327,15 @@ class ContentLayersElement extends RenderObjectElement {
   /// a `StatefulWidget`.
   void _temporarilyForgetLayers() {
     contentLayersLog.finer("ContentLayersElement - temporarily forgetting layers");
-    for (final underlay in _underlays) {
-      // Calling super.forgetChild directly to avoid adding it to _forgottenChildren.
-      // We're doing this to prevent the children from building, but not from
-      // being enumerated in visitChildren, which would happen with this.forgetChild.
-      super.forgetChild(underlay);
-    }
+    // Calling super.forgetChild directly to avoid adding it to _forgottenChildren.
+    // We're doing this to prevent the children from building, but not from
+    // being enumerated in visitChildren, which would happen with this.forgetChild.
+    _underlays.forEach(super.forgetChild);
 
-    for (final overlay in _overlays) {
-      // Calling super.forgetChild directly to avoid adding it to _forgottenChildren.
-      // We're doing this to prevent the children from building, but not from
-      // being enumerated in visitChildren, which would happen with this.forgetChild.
-      super.forgetChild(overlay);
-    }
+    // Calling super.forgetChild directly to avoid adding it to _forgottenChildren.
+    // We're doing this to prevent the children from building, but not from
+    // being enumerated in visitChildren, which would happen with this.forgetChild.
+    _overlays.forEach(super.forgetChild);
   }
 
   @override

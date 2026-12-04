@@ -1010,9 +1010,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllCommittedTags() {
     final tags = <IndexedTag>{};
-    for (final value in _committedTags.values) {
-      tags.addAll(value);
-    }
+    _committedTags.values.forEach(tags.addAll);
     return tags;
   }
 
@@ -1044,9 +1042,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllCancelledTags() {
     final tags = <IndexedTag>{};
-    for (final value in _cancelledTags.values) {
-      tags.addAll(value);
-    }
+    _cancelledTags.values.forEach(tags.addAll);
     return tags;
   }
 

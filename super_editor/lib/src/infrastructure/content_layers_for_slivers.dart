@@ -156,13 +156,9 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
       visitor(_content!);
     }
 
-    for (final RenderBox child in _underlays) {
-      visitor(child);
-    }
+    _underlays.forEach(visitor);
 
-    for (final RenderBox child in _overlays) {
-      visitor(child);
-    }
+    _overlays.forEach(visitor);
   }
 
   @override
@@ -298,17 +294,13 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     }
 
     // First, paint the underlays.
-    for (final underlay in _underlays) {
-      paintChild(underlay);
-    }
+    _underlays.forEach(paintChild);
 
     // Second, paint the content.
     paintChild(_content!);
 
     // Third, paint the overlays.
-    for (final overlay in _overlays) {
-      paintChild(overlay);
-    }
+    _overlays.forEach(paintChild);
   }
 
   @override

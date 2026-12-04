@@ -155,13 +155,9 @@ class RenderBoxContentLayers extends RenderBox implements RenderContentLayers {
       visitor(_content!);
     }
 
-    for (final RenderBox child in _underlays) {
-      visitor(child);
-    }
+    _underlays.forEach(visitor);
 
-    for (final RenderBox child in _overlays) {
-      visitor(child);
-    }
+    _overlays.forEach(visitor);
   }
 
   @override

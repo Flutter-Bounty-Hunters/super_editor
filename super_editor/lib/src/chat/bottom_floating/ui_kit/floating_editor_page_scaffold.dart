@@ -161,9 +161,7 @@ class FloatingEditorPageController<PanelType> extends MessagePageController {
     // TODO: Do we really need listener proxying? We have clients that want to listen to this
     //       controller, but we're notifying listeners from the delegate (render object). We should
     //       probably rework this to become simpler and more clear.
-    for (final listener in _controllerListeners) {
-      _delegate?.addListener(listener);
-    }
+    _controllerListeners.forEach(delegate.addListener);
   }
 
   /// Detaches this controller from its delegate.
@@ -172,8 +170,9 @@ class FloatingEditorPageController<PanelType> extends MessagePageController {
   /// detached from a delegate that knows how to make that happen.
   void detach() {
     editorImeLog.finer("[KeyboardPanelController] - Detaching from delegate: $_delegate");
-    for (final listener in _controllerListeners) {
-      _delegate?.removeListener(listener);
+    final delegate = _delegate;
+    if (delegate != null) {
+      _controllerListeners.forEach(delegate.removeListener);
     }
 
     _delegate = null;
