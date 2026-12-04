@@ -354,7 +354,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
             child: RawGestureDetector(
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {
@@ -400,7 +400,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
             child: RawGestureDetector(
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {

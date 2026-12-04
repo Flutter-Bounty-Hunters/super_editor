@@ -192,9 +192,7 @@ class SuperEditorAndroidControlsController {
   void startCollapsedHandleAutoHideCountdown() {
     _collapsedHandleAutoHideCountdown?.cancel();
 
-    _collapsedHandleAutoHideCountdown = Timer(const Duration(seconds: 5), () {
-      hideCollapsedHandle();
-    });
+    _collapsedHandleAutoHideCountdown = Timer(const Duration(seconds: 5), hideCollapsedHandle);
   }
 
   /// Cancels any on-going timer started by [startCollapsedHandleAutoHideCountdown].
@@ -1324,7 +1322,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-              () => TapSequenceGestureRecognizer(),
+              TapSequenceGestureRecognizer.new,
               (TapSequenceGestureRecognizer recognizer) {
                 recognizer
                   ..onTapDown = _onTapDown
@@ -1344,7 +1342,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-              () => EagerPanGestureRecognizer(),
+              EagerPanGestureRecognizer.new,
               (EagerPanGestureRecognizer instance) {
                 instance
                   ..shouldAccept = () {
@@ -1863,7 +1861,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
                   behavior: HitTestBehavior.translucent,
                   gestures: <Type, GestureRecognizerFactory>{
                     EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                      () => EagerPanGestureRecognizer(),
+                      EagerPanGestureRecognizer.new,
                       (EagerPanGestureRecognizer instance) {
                         instance
                           ..shouldAccept = () {
@@ -1933,7 +1931,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
               behavior: HitTestBehavior.translucent,
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {
@@ -1976,7 +1974,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
               behavior: HitTestBehavior.translucent,
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {

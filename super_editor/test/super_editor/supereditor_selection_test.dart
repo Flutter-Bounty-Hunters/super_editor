@@ -421,7 +421,7 @@ void main() {
           nodePosition: TextNodePosition(offset: 3),
         ),
       );
-      addTearDown(() => gesture.removePointer());
+      addTearDown(gesture.removePointer);
 
       // Gradually move up until the beginning of the document.
       for (var i = 0; i <= 10; i++) {

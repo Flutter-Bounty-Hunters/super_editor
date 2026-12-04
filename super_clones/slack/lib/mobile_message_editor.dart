@@ -256,7 +256,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
   /// This panel contains a hint text, an add button and the microphone button.
   Widget _buildNonFocusedBottomPanel() {
     return GestureDetector(
-      onTap: () => _panelFocusNode.requestFocus(),
+      onTap: _panelFocusNode.requestFocus,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5.0),
         child: Row(

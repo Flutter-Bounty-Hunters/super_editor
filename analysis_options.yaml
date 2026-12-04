@@ -17,6 +17,13 @@ analyzer:
     # it's regenerated, so it can't be held to our lint rules.
     - "**/*.g.dart"
 
+# Custom lint rules for this repo, see super_editor_lints/README.md.
+plugins:
+  super_editor_lints:
+    path: super_editor_lints
+    diagnostics:
+      sort_statics_and_constructors_first: true
+
 linter:
   rules:
     - always_declare_return_types
@@ -157,7 +164,6 @@ linter:
     - sized_box_shrink_expand
     - slash_for_doc_comments
     - sort_child_properties_last
-    - sort_constructors_first
     - sort_pub_dependencies
     - specify_nonobvious_property_types
     - strict_top_level_inference
@@ -259,6 +265,7 @@ linter:
 #   - public_member_api_docs
 #   - require_trailing_commas
 #   - simplify_variable_pattern
+#   - sort_constructors_first (replaced by super_editor_lints/sort_statics_and_constructors_first)
 #   - sort_unnamed_constructors_first
 #   - specify_nonobvious_local_variable_types
 #   - type_annotate_public_apis

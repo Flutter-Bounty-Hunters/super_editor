@@ -19,7 +19,7 @@ class TableBlockNode extends BlockNode {
     required this.id,
     required List<List<TextNode>> cells,
     super.metadata,
-  }) : _cells = List.from(cells.map((row) => List<TextNode>.from(row))) {
+  }) : _cells = List.from(cells.map(List<TextNode>.from)) {
     initAddToMetadata({NodeMetadata.blockType: tableBlockAttribution});
   }
 

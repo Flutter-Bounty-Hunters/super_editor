@@ -38,7 +38,7 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
@@ -74,7 +74,7 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
@@ -110,7 +110,7 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);
@@ -141,7 +141,7 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         ).deleteSelection(TextAffinity.downstream);
 
         expect(document.nodeCount, 1);

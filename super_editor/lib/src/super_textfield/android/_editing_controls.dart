@@ -189,9 +189,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // We request a rebuild at the end of this frame so that the editing
     // controls update their position to reflect changes to text styling,
     // e.g., text that gets wider because it was bolded.
-    scheduleBuildAfterBuild(() {
-      _updateOffsetForCollapsedHandle();
-    });
+    scheduleBuildAfterBuild(_updateOffsetForCollapsedHandle);
   }
 
   void _onCollapsedPanStart(DragStartDetails details) {

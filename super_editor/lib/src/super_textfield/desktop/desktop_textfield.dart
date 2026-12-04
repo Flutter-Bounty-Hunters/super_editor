@@ -421,9 +421,7 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
       // The text hasn't been laid out yet, which means our calculations
       // for text height is probably wrong. Schedule a post frame callback
       // to re-calculate the height after initial layout.
-      scheduleBuildAfterBuild(() {
-        _updateViewportHeight();
-      });
+      scheduleBuildAfterBuild(_updateViewportHeight);
     }
 
     final isMultiline = widget.minLines != 1 || widget.maxLines != 1;
@@ -1237,7 +1235,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-              () => TapSequenceGestureRecognizer(),
+              TapSequenceGestureRecognizer.new,
               (TapSequenceGestureRecognizer recognizer) {
                 recognizer
                   ..onTapDown = _onTapDown
@@ -1255,7 +1253,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
               },
             ),
             PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-              () => PanGestureRecognizer(),
+              PanGestureRecognizer.new,
               (PanGestureRecognizer recognizer) {
                 recognizer
                   ..onStart = _onPanStart

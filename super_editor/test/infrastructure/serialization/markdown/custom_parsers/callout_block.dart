@@ -52,7 +52,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
       parser.advance();
     }
 
-    return childLines.map((l) => md.Line(l)).toList();
+    return childLines.map(md.Line.new).toList();
   }
 
   // This method was adapted from the standard Blockquote parser, and

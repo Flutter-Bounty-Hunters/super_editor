@@ -111,7 +111,7 @@ class _DocsAppMenuState extends State<DocsAppMenu> {
           items: widget.items,
           itemBuilder: _buildPopoverListItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );
@@ -120,7 +120,7 @@ class _DocsAppMenuState extends State<DocsAppMenu> {
   Widget _buildButton(BuildContext context) {
     return DocsMenuButton(
       label: widget.label,
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
     );
   }
 

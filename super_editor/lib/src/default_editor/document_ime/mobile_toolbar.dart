@@ -75,9 +75,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
       commonOps: widget.commonOps,
     );
 
-    WidgetsBinding.instance.runAsSoonAsPossible(() {
-      _portalController.show();
-    });
+    WidgetsBinding.instance.runAsSoonAsPossible(_portalController.show);
   }
 
   @override
@@ -140,9 +138,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
           child: _buildTheming(
             child: Builder(
               // Add a Builder so that _buildToolbar() uses theming from _buildTheming().
-              builder: (themedContext) {
-                return _buildToolbar(themedContext);
-              },
+              builder: _buildToolbar,
             ),
           ),
         ),

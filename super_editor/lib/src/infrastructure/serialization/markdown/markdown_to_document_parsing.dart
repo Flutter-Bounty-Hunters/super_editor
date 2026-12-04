@@ -750,7 +750,7 @@ class _EmptyLinePreservingParagraphSyntax extends md.BlockSyntax {
 
     // Remove trailing whitespace from each line of the parsed paragraph
     // and join them into a single string, separated by a line breaks.
-    final contents = md.UnparsedContent(childLines.map((e) => _removeTrailingSpaces(e)).join("\n"));
+    final contents = md.UnparsedContent(childLines.map(_removeTrailingSpaces).join("\n"));
     return _LineBreakSeparatedElement("p", [contents]);
   }
 

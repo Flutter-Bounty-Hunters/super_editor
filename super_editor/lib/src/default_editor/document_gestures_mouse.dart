@@ -836,7 +836,7 @@ Updating drag selection:
       behavior: HitTestBehavior.translucent,
       gestures: <Type, GestureRecognizerFactory>{
         TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-          () => TapSequenceGestureRecognizer(),
+          TapSequenceGestureRecognizer.new,
           (TapSequenceGestureRecognizer recognizer) {
             recognizer
               ..onTapUp = _onTapUp

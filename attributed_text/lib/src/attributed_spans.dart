@@ -504,7 +504,7 @@ class AttributedSpans {
         .where((attribution) => attribution.offset <= end)
         .toList();
     _log.fine("Removing ${markersToDelete.length} markers between $start and $end");
-    _markers.removeWhere((element) => markersToDelete.contains(element));
+    _markers.removeWhere(markersToDelete.contains);
 
     final lastDeletedMarker = markersToDelete.isNotEmpty ? markersToDelete.last : null;
 
@@ -618,7 +618,7 @@ class AttributedSpans {
         .where((attribution) => attribution.offset <= end)
         .toList();
     _log.finer("removing ${markersToDelete.length} markers between $start and $end");
-    _markers.removeWhere((element) => markersToDelete.contains(element));
+    _markers.removeWhere(markersToDelete.contains);
 
     _log.finer("all attributions after:");
     _markers.where((element) => element.attribution == attributionToRemove).forEach((element) {

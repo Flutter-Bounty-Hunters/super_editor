@@ -117,7 +117,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
           items: widget.items,
           itemBuilder: _buildPopoverListItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );
@@ -126,7 +126,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
   Widget _buildButton(BuildContext context) {
     return SuperEditorPopoverButton(
       padding: const EdgeInsets.only(left: 16.0, right: 24),
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
       child: widget.id == null //
           ? const SizedBox()
           : Text(
@@ -294,7 +294,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
           items: widget.items,
           itemBuilder: _buildItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
           focusNode: _popoverFocusNode,
         ),
       ),
@@ -320,7 +320,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
 
   Widget _buildButton(BuildContext context) {
     return SuperEditorPopoverButton(
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
       padding: const EdgeInsets.only(left: 8.0, right: 24),
       child: widget.value == null //
           ? const SizedBox()

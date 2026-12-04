@@ -153,7 +153,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
     // Add desired expandable styles.
     final newStyles = {
       // Extend any attributions whose value matches a desired value.
-      ...allAttributions.where((attribution) => _styleValuesToExtend.contains(attribution)).toSet(),
+      ...allAttributions.where(_styleValuesToExtend.contains).toSet(),
       // Extend any attribution whose class type matches a desired attribution type.
       if (_styleTypesToExtend.isNotEmpty) //
         ...allAttributions.where((attribution) => _styleTypesToExtend.contains(attribution.runtimeType)).toSet(),

@@ -966,7 +966,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
           behavior: HitTestBehavior.opaque,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-              () => TapSequenceGestureRecognizer(),
+              TapSequenceGestureRecognizer.new,
               (TapSequenceGestureRecognizer recognizer) {
                 recognizer
                   ..onTapDown = _onTapDown
@@ -986,7 +986,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-              () => EagerPanGestureRecognizer(),
+              EagerPanGestureRecognizer.new,
               (EagerPanGestureRecognizer instance) {
                 instance
                   ..shouldAccept = () {

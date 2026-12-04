@@ -18,9 +18,7 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GestureDetector(
-        onTap: () {
-          _screenFocusNode.requestFocus();
-        },
+        onTap: _screenFocusNode.requestFocus,
         behavior: HitTestBehavior.translucent,
         child: Focus(
           focusNode: _screenFocusNode,

@@ -630,7 +630,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
         behavior: HitTestBehavior.translucent,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-            () => TapSequenceGestureRecognizer(),
+            TapSequenceGestureRecognizer.new,
             (TapSequenceGestureRecognizer recognizer) {
               recognizer
                 ..onTapDown = _onTapDown
@@ -646,7 +646,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
             },
           ),
           PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-            () => PanGestureRecognizer(),
+            PanGestureRecognizer.new,
             (PanGestureRecognizer recognizer) {
               recognizer
                 ..onStart = widget.focusNode.hasFocus ? _onPanStart : null

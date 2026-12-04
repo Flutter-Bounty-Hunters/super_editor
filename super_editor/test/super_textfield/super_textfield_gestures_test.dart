@@ -502,7 +502,7 @@ a scrollbar
 
         // Tap down, but don't release.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
 
         // Ensure the field has no selection
@@ -514,7 +514,7 @@ a scrollbar
 
         // Tap down, start a pan, then drag up.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
         await gesture.moveBy(const Offset(2, 2));
         await tester.pumpAndSettle();
@@ -547,7 +547,7 @@ a scrollbar
 
         // Tap DOWN at beginning of text to move the caret.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
 
         // Ensure the caret didn't move.
@@ -619,7 +619,7 @@ a scrollbar
         // The following gesture should trigger the selection PanGestureRecognizer instead
         // of the HorizontalDragGestureRecognizer, thereby moving the caret.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         // This first move is just enough to surpass the touch slop, which then
         // triggers _onPanStart, but doesn't impact the text selection.
         await gesture.moveBy(const Offset(19, 0));
@@ -666,7 +666,7 @@ a scrollbar
         // The following gesture, which moves as much as the previous gesture, should
         // have no effect on the selection because the pan slop was increased.
         final gesture2 = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture2.removePointer());
+        addTearDown(gesture2.removePointer);
         await gesture2.moveBy(const Offset(19, 0));
         await gesture2.up();
         await tester.pumpAndSettle();

@@ -227,9 +227,7 @@ FutureOr<List<FlutterErrorDetails>> _captureFlutterErrors(FutureOr<void> Functio
   final errors = <FlutterErrorDetails>[];
 
   final originalOnError = FlutterError.onError;
-  FlutterError.onError = (FlutterErrorDetails details) {
-    errors.add(details);
-  };
+  FlutterError.onError = errors.add;
 
   await test();
 

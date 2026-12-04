@@ -100,7 +100,7 @@ extension CharacterMovement on String {
     final moveWhile = upstream ? range.dropBackWhile : range.expandWhile;
     // Adjust the range in the requested direction as long it does not end in a word. This accounts for cases where the
     // text offset starts in between words. After this we know the range ends on a word character
-    moveWhile((char) => _separatorRegex.hasMatch(char));
+    moveWhile(_separatorRegex.hasMatch);
     // Adjust the range in the requested direction until it reaches a non-word character. After this we know that the
     // range ends at the start of the next word upstream or end of the next word downstream from the initial text offset
     moveWhile((char) => !_separatorRegex.hasMatch(char));

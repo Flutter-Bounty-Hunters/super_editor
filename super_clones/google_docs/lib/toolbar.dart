@@ -781,7 +781,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   Widget _buildSearchButton({required bool expanded}) {
     if (!expanded) {
       return ToolbarImageButton(
-        onPressed: () => _searchPopoverController.open(),
+        onPressed: _searchPopoverController.open,
         hint: "Search menus",
         size: const Size(44, 30),
         child: const Icon(Icons.search),
@@ -848,7 +848,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                 label: "Bold",
               ),
               focusNode: _searchFocusNode,
-              onCancel: () => _searchPopoverController.close(),
+              onCancel: _searchPopoverController.close,
               items: [
                 _ActionMenu(
                   icon: Icons.format_bold,
@@ -1286,7 +1286,7 @@ class _GroupedToolbarItemsState extends State<_GroupedToolbarItems> {
             controller: _popoverController,
             popoverGeometry: PopoverGeometry(aligner: FunctionalPopoverAligner(_aditionalItensAligner)),
             buttonBuilder: (context) => TextButton(
-              onPressed: () => _popoverController.open(),
+              onPressed: _popoverController.open,
               style: defaultToolbarButtonStyle,
               child: const Icon(Icons.more_vert),
             ),

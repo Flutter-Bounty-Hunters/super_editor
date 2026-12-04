@@ -844,9 +844,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       vsync: vsync,
       duration: const Duration(milliseconds: 250),
     )
-      ..addListener(() {
-        markNeedsLayout();
-      })
+      ..addListener(markNeedsLayout)
       ..addStatusListener((status) {
         if (status == AnimationStatus.dismissed && onPanelClosedListener != null) {
           onPanelClosedListener!();

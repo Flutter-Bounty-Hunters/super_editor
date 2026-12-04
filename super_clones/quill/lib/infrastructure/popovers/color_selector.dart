@@ -132,7 +132,7 @@ class _ColorSelectorState extends State<ColorSelector> {
 
   Widget _buildButton(BuildContext context) {
     return TextButton(
-      onPressed: () => _popoverController.open(),
+      onPressed: _popoverController.open,
       style: defaultToolbarButtonStyle,
       child: widget.colorButtonBuilder(context, widget.selectedColor),
     );
@@ -178,7 +178,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         items: widget.colors,
         itemBuilder: _buildPopoverGridItem,
         onItemSelected: _onItemSelected,
-        onCancel: () => _popoverController.close(),
+        onCancel: _popoverController.close,
         columnCount: widget.columnCount,
         mainAxisExtent: 18,
       ),

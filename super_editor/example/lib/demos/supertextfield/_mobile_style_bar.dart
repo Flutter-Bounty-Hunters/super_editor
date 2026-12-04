@@ -82,9 +82,7 @@ class MobileStyleBar extends StatelessWidget {
                         ),
                         IconButton(
                           color: Colors.black,
-                          onPressed: () {
-                            _clearAttributions();
-                          },
+                          onPressed: _clearAttributions,
                           icon: const Icon(Icons.format_clear),
                         ),
                       ],

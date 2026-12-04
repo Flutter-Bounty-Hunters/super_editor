@@ -92,7 +92,7 @@ class _IconSelectorState extends State<IconSelector> {
             items: widget.icons,
             itemBuilder: _buildItem,
             onItemSelected: _onItemSelected,
-            onCancel: () => _popoverController.close(),
+            onCancel: _popoverController.close,
           ),
         ),
       ),
@@ -120,7 +120,7 @@ class _IconSelectorState extends State<IconSelector> {
 
   Widget _buildButton(BuildContext context) {
     return TextButton(
-      onPressed: () => _popoverController.open(),
+      onPressed: _popoverController.open,
       style: defaultToolbarButtonStyle,
       child: widget.selectedIcon == null //
           ? const SizedBox()

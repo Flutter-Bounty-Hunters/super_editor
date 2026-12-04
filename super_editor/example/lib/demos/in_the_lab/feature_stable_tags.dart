@@ -237,9 +237,7 @@ class _UserSelectionPopoverState extends State<UserSelectionPopover> {
     if (composingTag == null) {
       // The user isn't composing a tag. Therefore, this popover shouldn't
       // have focus.
-      setState(() {
-        _matchingUsers.clear();
-      });
+      setState(_matchingUsers.clear);
       return;
     }
 

@@ -46,9 +46,7 @@ class _MarkdownSerializationDemoState extends State<MarkdownSerializationDemo> {
   }
 
   void _updateMarkdownAndRebuild() {
-    setState(() {
-      _updateMarkdown();
-    });
+    setState(_updateMarkdown);
   }
 
   void _updateMarkdown() {

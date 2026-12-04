@@ -134,7 +134,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
         children: [
           TextButton(
             statesController: _buttonStatesController,
-            onPressed: () => _popoverController.toggle(),
+            onPressed: _popoverController.toggle,
             style: defaultToolbarButtonStyle.copyWith(
               fixedSize: size,
               minimumSize: size,
@@ -178,7 +178,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
           itemBuilder: widget.itemBuilder,
           separatorBuilder: widget.separatorBuilder,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );

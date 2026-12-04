@@ -384,7 +384,7 @@ void main() {
             child: RawGestureDetector(
               gestures: {
                 HorizontalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<HorizontalDragGestureRecognizer>(
-                  () => HorizontalDragGestureRecognizer(),
+                  HorizontalDragGestureRecognizer.new,
                   (HorizontalDragGestureRecognizer recognizer) {
                     recognizer.onUpdate = (_) {
                       dragUpdateCount += 1;
@@ -392,7 +392,7 @@ void main() {
                   },
                 ),
                 TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-                  () => TapSequenceGestureRecognizer(),
+                  TapSequenceGestureRecognizer.new,
                   (TapSequenceGestureRecognizer recognizer) {
                     recognizer
                       ..onTapDown = (_) {

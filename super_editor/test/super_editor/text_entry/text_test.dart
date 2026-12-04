@@ -65,7 +65,7 @@ Future<void> main() async {
         // Activate the fake binding.
         fakeServicesBinding.activate();
         // Ensure we deactivate the fake binding when we're done.
-        addTearDown(() => fakeServicesBinding.deactivate());
+        addTearDown(fakeServicesBinding.deactivate);
 
         final editContext = _createEditContext();
 

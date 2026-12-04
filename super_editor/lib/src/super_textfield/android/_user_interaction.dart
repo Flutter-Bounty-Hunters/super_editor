@@ -628,7 +628,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
         behavior: HitTestBehavior.translucent,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-            () => TapSequenceGestureRecognizer(),
+            TapSequenceGestureRecognizer.new,
             (TapSequenceGestureRecognizer recognizer) {
               recognizer
                 ..onTapDown = _onTapDown
@@ -644,7 +644,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
             },
           ),
           LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-            () => LongPressGestureRecognizer(),
+            LongPressGestureRecognizer.new,
             (LongPressGestureRecognizer recognizer) {
               recognizer
                 ..onLongPress = _onLongPress
@@ -652,7 +652,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
             },
           ),
           PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-            () => PanGestureRecognizer(),
+            PanGestureRecognizer.new,
             (PanGestureRecognizer recognizer) {
               recognizer
                 ..onStart = widget.focusNode.hasFocus ? _onPanStart : null

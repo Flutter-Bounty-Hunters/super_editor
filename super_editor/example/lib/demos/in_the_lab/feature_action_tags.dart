@@ -233,9 +233,7 @@ class _ActionTagsListPopoverState extends State<_ActionTagsListPopover> {
     final composingTag = widget.actionTagPlugin.composingActionTag.value?.tag.token;
     if (composingTag == null) {
       // The user isn't composing a tag.
-      setState(() {
-        _matchingActions.clear();
-      });
+      setState(_matchingActions.clear);
       return;
     }
 

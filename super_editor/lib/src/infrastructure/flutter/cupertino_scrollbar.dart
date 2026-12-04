@@ -109,9 +109,7 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
       vsync: this,
       duration: _kScrollbarResizeDuration,
     );
-    _thicknessAnimationController.addListener(() {
-      updateScrollbarPainter();
-    });
+    _thicknessAnimationController.addListener(updateScrollbarPainter);
   }
 
   @override

@@ -1029,7 +1029,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-              () => TapSequenceGestureRecognizer(),
+              TapSequenceGestureRecognizer.new,
               (TapSequenceGestureRecognizer recognizer) {
                 recognizer
                   ..onTapDown = _onTapDown
@@ -1052,7 +1052,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
             behavior: HitTestBehavior.translucent,
             gestures: <Type, GestureRecognizerFactory>{
               EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                () => EagerPanGestureRecognizer(),
+                EagerPanGestureRecognizer.new,
                 (EagerPanGestureRecognizer recognizer) {
                   recognizer
                     ..shouldAccept = () {

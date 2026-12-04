@@ -107,12 +107,12 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         );
         (TextDeltasDocumentEditor(
           editor: editor,
           document: document,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
           selection: composer.selectionNotifier,
           composerPreferences: composer.preferences,
           composingRegion: composer.composingRegion,

@@ -424,9 +424,7 @@ class DocumentEditingRobot {
   void backspace() {
     _actionQueue.add(
       _randomPauseBefore(
-        () {
-          _editorOps.deleteUpstream();
-        },
+        _editorOps.deleteUpstream,
       ),
     );
   }
@@ -434,9 +432,7 @@ class DocumentEditingRobot {
   void delete() {
     _actionQueue.add(
       _randomPauseBefore(
-        () {
-          _editorOps.deleteDownstream();
-        },
+        _editorOps.deleteDownstream,
       ),
     );
   }
