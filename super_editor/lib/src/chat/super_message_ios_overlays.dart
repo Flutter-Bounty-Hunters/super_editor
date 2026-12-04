@@ -4,7 +4,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart"
-    show Theme, TextButton, ColorScheme, Colors, ThemeData, kMinInteractiveDimension, NoSplash, MaterialTapTargetSize;
+    show ColorScheme, Colors, MaterialTapTargetSize, NoSplash, TextButton, Theme, ThemeData, kMinInteractiveDimension;
 import "package:overlord/follow_the_leader.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/src/chat/super_message.dart" show SuperMessageDocumentLayerBuilder;

@@ -4,13 +4,13 @@ export "package:super_text_layout/src/caret_layer.dart";
 // have to add this package to get access to these classes.
 export "package:super_text_layout/super_text_layout.dart"
     show
-        UnderlineStyle,
-        SquiggleUnderlineStyle,
-        SquiggleUnderlinePainter,
-        DottedUnderlineStyle,
         DottedUnderlinePainter,
+        DottedUnderlineStyle,
+        SquiggleUnderlinePainter,
+        SquiggleUnderlineStyle,
+        StraightUnderlinePainter,
         StraightUnderlineStyle,
-        StraightUnderlinePainter;
+        UnderlineStyle;
 export "package:super_text_layout/super_text_layout.dart" show BlinkController, BlinkTimingMode;
 
 export "src/chat/attachments/attachment_list_component.dart";

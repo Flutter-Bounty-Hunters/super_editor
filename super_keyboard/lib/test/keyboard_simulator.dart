@@ -3,7 +3,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
-import "package:material_ui/material_ui.dart" show Icons, Colors;
+import "package:material_ui/material_ui.dart" show Colors, Icons;
 import "package:super_keyboard/src/keyboard.dart";
 import "package:super_keyboard/src/super_keyboard_unified.dart";
 
