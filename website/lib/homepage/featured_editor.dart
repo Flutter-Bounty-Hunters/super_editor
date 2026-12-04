@@ -19,7 +19,7 @@ class FeaturedEditor extends StatefulWidget {
   final DisplayMode? displayMode;
 
   @override
-  _FeaturedEditorState createState() => _FeaturedEditorState();
+  State<FeaturedEditor> createState() => _FeaturedEditorState();
 }
 
 class _FeaturedEditorState extends State<FeaturedEditor> {

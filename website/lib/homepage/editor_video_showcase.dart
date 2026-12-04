@@ -8,7 +8,7 @@ class EditorVideoShowcase extends StatefulWidget {
   final bool isCompact;
 
   @override
-  _EditorVideoShowcaseState createState() => _EditorVideoShowcaseState();
+  State<EditorVideoShowcase> createState() => _EditorVideoShowcaseState();
 }
 
 class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {

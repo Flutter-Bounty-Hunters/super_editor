@@ -176,7 +176,7 @@ TextStyle _textfieldStyleBuilder(Set<Attribution> attributions) {
 
 class _AttributedTextDemo extends StatefulWidget {
   @override
-  _AttributedTextDemoState createState() => _AttributedTextDemoState();
+  State<_AttributedTextDemo> createState() => _AttributedTextDemoState();
 }
 
 class _AttributedTextDemoState extends State<_AttributedTextDemo> {
@@ -306,7 +306,7 @@ class TextRangeSelector extends StatefulWidget {
   final void Function(List<SpanRange>)? onRangesChange;
 
   @override
-  _TextRangeSelectorState createState() => _TextRangeSelectorState();
+  State<TextRangeSelector> createState() => _TextRangeSelectorState();
 }
 
 class _TextRangeSelectorState extends State<TextRangeSelector> {

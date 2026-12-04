@@ -59,7 +59,7 @@ class DrawerLayout extends StatefulWidget {
   final Widget child;
 
   @override
-  _DrawerLayoutState createState() => _DrawerLayoutState();
+  State<DrawerLayout> createState() => _DrawerLayoutState();
 }
 
 class _DrawerLayoutState extends State<DrawerLayout> {
