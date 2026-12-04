@@ -647,7 +647,7 @@ class SuperTextFieldGestureInteractor extends StatefulWidget {
 
 class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureInteractor> {
   _SelectionType _selectionType = _SelectionType.position;
-  Offset? _dragStartInViewport;
+  late Offset _dragStartInViewport;
   Offset? _dragStartInText;
   Offset? _dragEndInViewport;
   Offset? _dragEndInText;
@@ -967,9 +967,9 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
 
     _log.fine("User started pan");
     _dragStartInViewport = details.localPosition;
-    _dragStartInText = _getTextOffset(_dragStartInViewport!);
+    _dragStartInText = _getTextOffset(_dragStartInViewport);
 
-    _dragRectInViewport = Rect.fromLTWH(_dragStartInViewport!.dx, _dragStartInViewport!.dy, 1, 1);
+    _dragRectInViewport = Rect.fromLTWH(_dragStartInViewport.dx, _dragStartInViewport.dy, 1, 1);
 
     widget.focusNode.requestFocus();
   }
@@ -990,7 +990,7 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
     setState(() {
       _dragEndInViewport = details.localPosition;
       _dragEndInText = _getTextOffset(_dragEndInViewport!);
-      _dragRectInViewport = Rect.fromPoints(_dragStartInViewport!, _dragEndInViewport!);
+      _dragRectInViewport = Rect.fromPoints(_dragStartInViewport, _dragEndInViewport!);
       _log.finer("_onPanUpdate - drag rect: $_dragRectInViewport");
       _updateDragSelection();
 

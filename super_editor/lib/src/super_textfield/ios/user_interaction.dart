@@ -119,7 +119,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
-  Offset? _globalDragOffset;
+  late Offset _globalDragOffset;
   Offset? _dragOffset;
 
   TextSelection? _selectionBeforeTap;
@@ -486,14 +486,14 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
         offset: _globalOffsetToTextPosition(details.globalPosition).offset,
       );
 
-      _globalDragOffset = _globalDragOffset! + details.delta;
+      _globalDragOffset = _globalDragOffset + details.delta;
       _dragOffset = _dragOffset! + details.delta;
 
       widget.textScrollController.updateAutoScrollingForTouchOffset(
         userInteractionOffsetInViewport: _dragOffset!,
       );
 
-      widget.editingOverlayController.showMagnifier(_globalDragOffset!);
+      widget.editingOverlayController.showMagnifier(_globalDragOffset);
     });
   }
 
@@ -538,7 +538,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       // after the current layout pass.
       onNextFrame((_) {
         widget.textController.selection = TextSelection.collapsed(
-          offset: _globalOffsetToTextPosition(_globalDragOffset!).offset,
+          offset: _globalOffsetToTextPosition(_globalDragOffset).offset,
         );
       });
     }

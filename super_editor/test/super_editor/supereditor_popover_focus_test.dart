@@ -99,7 +99,7 @@ void main() {
   });
 }
 
-OverlayEntry? _overlayEntry;
+late OverlayEntry _overlayEntry;
 
 Future<void> _showPopover(
   WidgetTester tester,
@@ -113,13 +113,13 @@ Future<void> _showPopover(
     );
   });
 
-  Overlay.of(context).insert(_overlayEntry!);
+  Overlay.of(context).insert(_overlayEntry);
 
   await tester.pump();
 }
 
 Future<void> _hidePopover(WidgetTester tester) async {
-  _overlayEntry!.remove();
+  _overlayEntry.remove();
 
   await tester.pump();
 }

@@ -48,10 +48,10 @@ class SuperMessageIosToolbarOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperMessageIosToolbarOverlayManagerState extends State<SuperMessageIosToolbarOverlayManager> {
   final _overlayPortalController = OverlayPortalController();
-  SuperMessageIosControlsController? _controlsController;
+  late SuperMessageIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @override
   void didChangeDependencies() {
@@ -85,11 +85,11 @@ class SuperMessageIosToolbarOverlayManagerState extends State<SuperMessageIosToo
     return TapRegion(
       groupId: widget.tapRegionGroupId,
       child: IosFloatingToolbarOverlay(
-        shouldShowToolbar: _controlsController!.shouldShowToolbar,
-        toolbarFocalPoint: _controlsController!.toolbarFocalPoint,
+        shouldShowToolbar: _controlsController.shouldShowToolbar,
+        toolbarFocalPoint: _controlsController.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsController!.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
-        createOverlayControlsClipper: _controlsController!.createOverlayControlsClipper,
+            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
+        createOverlayControlsClipper: _controlsController.createOverlayControlsClipper,
         showDebugPaint: false,
       ),
     );
@@ -114,10 +114,10 @@ class SuperMessageIosMagnifierOverlayManager extends StatefulWidget {
 class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
   final _overlayPortalController = OverlayPortalController();
-  SuperMessageIosControlsController? _controlsController;
+  late SuperMessageIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   @override
   void didChangeDependencies() {
@@ -154,19 +154,19 @@ class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosM
     // position a Leader with a LeaderLink. This magnifier follows that Leader
     // via the LeaderLink.
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowMagnifier,
+      valueListenable: _controlsController.shouldShowMagnifier,
       builder: (context, shouldShowMagnifier, child) {
-        return _controlsController!.magnifierBuilder != null //
-            ? _controlsController!.magnifierBuilder!(
+        return _controlsController.magnifierBuilder != null //
+            ? _controlsController.magnifierBuilder!(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShowMagnifier,
               )
             : _buildDefaultMagnifier(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShowMagnifier,
               );
       },
@@ -187,7 +187,7 @@ class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosM
       // above the focal point and leave a few pixels between the bottom of the magnifier
       // and the focal point. This value was chosen empirically.
       offsetFromFocalPoint: Offset(0, (-defaultIosMagnifierSize.height / 2) - 20),
-      handleColor: _controlsController!.handleColor,
+      handleColor: _controlsController.handleColor,
     );
   }
 }

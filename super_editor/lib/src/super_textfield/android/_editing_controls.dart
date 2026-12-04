@@ -112,15 +112,15 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   var _isDraggingBase = false;
   var _isDraggingExtent = false;
   Offset? _globalDragOffset;
-  Offset? _localDragOffset;
-  AndroidDocumentDragHandleSelectionStrategy? _dragHandleSelectionStrategy;
+  late Offset _localDragOffset;
+  late AndroidDocumentDragHandleSelectionStrategy _dragHandleSelectionStrategy;
 
   // The offset between where the user touched the drag handle and
   // the vertical middle of the line of text that contains the
   // text position. We need this small offset because on Android the
   // handle appears below the selected line of text, not within the
   // line of text.
-  Offset? _touchHandleOffsetFromLineOfText;
+  late Offset _touchHandleOffsetFromLineOfText;
   // Whether the scroll offset has changed this frame, while dragging
   // a handle. If it has, then we need to compute a new selection based
   // on the handle location and the new scroll offset. However, we only
@@ -245,7 +245,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
 
@@ -282,7 +282,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
 
@@ -326,13 +326,13 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
     _log.fine(" - updated auto scrolling for touch offset");
 
     setState(() {
-      _localDragOffset = _localDragOffset! + details.delta;
-      widget.editingController.showMagnifier(_localDragOffset!);
+      _localDragOffset = _localDragOffset + details.delta;
+      widget.editingController.showMagnifier(_localDragOffset);
 
       _log.fine(" - done updating all local state for drag update");
     });
@@ -369,9 +369,9 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
   void _updateSelectionForCurrentDragHandleOffset() {
     final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
-    final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText!);
+    final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText);
 
-    _dragHandleSelectionStrategy!.onHandlePanUpdate(textOffset);
+    _dragHandleSelectionStrategy.onHandlePanUpdate(textOffset);
   }
 
   void _onPanEnd(DragEndDetails details) {
@@ -799,7 +799,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     );
 
     return Positioned(
-      left: _localDragOffset!.dx,
+      left: _localDragOffset.dx,
       top: focalPointOffsetInMiddleOfLine.dy,
       child: Leader(
         link: widget.editingController.magnifierFocalPoint,

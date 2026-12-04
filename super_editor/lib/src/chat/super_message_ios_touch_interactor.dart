@@ -214,9 +214,9 @@ class SuperMessageIosTouchInteractor extends StatefulWidget {
 
 class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInteractor>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  SuperMessageIosControlsController? _controlsController;
+  late SuperMessageIosControlsController _controlsController;
 
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
   Offset? _globalDragOffset;
@@ -288,7 +288,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _onDocumentChange(_) {
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     onNextFrame((_) {
       // The user may have changed the type of node, e.g., paragraph to
@@ -309,7 +309,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     final newSelection = widget.messageContext.composer.selection;
 
     if (newSelection == null) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     }
   }
 
@@ -374,7 +374,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     }
 
     _placeFocalPointNearTouchOffset();
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
 
@@ -385,7 +385,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     // Stop waiting for a long-press to start.
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
 
     readerGesturesLog.info("Tap down on document");
     final docOffset = _globalOffsetToDocumentOffset(details.globalPosition);
@@ -395,7 +395,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     if (selection != null &&
         !selection.isCollapsed &&
         (_isOverBaseHandle(docOffset) || _isOverExtentHandle(docOffset))) {
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
@@ -421,12 +421,12 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
         !selection.isCollapsed &&
         widget.messageContext.document.doesSelectionContainPosition(selection, docPosition)) {
       // The user tapped on an expanded selection. Toggle the toolbar.
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
     _clearSelection();
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     widget.focusNode.requestFocus();
   }
@@ -488,9 +488,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
 
     final newSelection = widget.messageContext.composer.selection;
     if (newSelection == null || newSelection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -534,9 +534,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
 
     final selection = widget.messageContext.composer.selection;
     if (selection == null || selection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -576,7 +576,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       _dragHandleType = HandleType.downstream;
     }
 
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     _updateDragStartLocation(details.globalPosition);
   }
@@ -617,7 +617,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     _globalDragOffset = details.globalPosition;
 
     if (_isLongPressInProgress) {
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
       final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
         _startDragPositionOffset! + fingerDragDelta,
@@ -627,13 +627,13 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       _updateSelectionForNewDragHandleLocation();
     }
 
-    _controlsController!.showMagnifier();
+    _controlsController.showMagnifier();
 
     _placeFocalPointNearTouchOffset();
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
     final docDragPosition = _docLayout.getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta);
 
     if (docDragPosition == null) {
@@ -686,9 +686,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.messageContext.composer.selection!.isCollapsed) {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     } else {
       // Read-only documents don't support collapsed selections.
       _clearSelection();
@@ -708,7 +708,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       final documentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(_globalTapDownOffset!);
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(documentOffset);
     } else {
-      final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+      final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta);
     }
 
@@ -842,7 +842,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
           left: magnifierOffset.dx,
           top: magnifierOffset.dy,
           child: Leader(
-            link: _controlsController!.magnifierFocalPoint,
+            link: _controlsController.magnifierFocalPoint,
             child: const SizedBox(width: 1, height: 1),
           ),
         );

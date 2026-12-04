@@ -339,15 +339,15 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   SuperEditorIosControlsController? _controlsController;
   late FloatingCursorListener _floatingCursorListener;
 
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  double? _dragStartScrollOffset;
+  late double _dragStartScrollOffset;
   Offset? _globalDragOffset;
 
   /// The [Offset] of the magnifier's focal point in the [DocumentLayout] coordinate space.
   final _magnifierFocalPointInDocumentSpace = ValueNotifier<Offset?>(null);
-  Offset? _dragEndInInteractor;
+  late Offset _dragEndInInteractor;
   DragMode? _dragMode;
 
   // TODO: HandleType is the wrong type here, we need collapsed/base/extent,
@@ -1151,12 +1151,12 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
     _globalDragOffset = details.globalPosition;
 
     _dragEndInInteractor = interactorBox.globalToLocal(details.globalPosition);
-    final dragEndInViewport = _interactorOffsetToViewportOffset(_dragEndInInteractor!);
+    final dragEndInViewport = _interactorOffsetToViewportOffset(_dragEndInInteractor);
 
     if (_isLongPressInProgress) {
       // Move the caret with the finger.
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
         _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
       );
@@ -1176,8 +1176,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-    final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+    final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final docDragPosition = _docLayout
         .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
     if (docDragPosition == null) {
@@ -1323,7 +1323,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       return;
     }
 
-    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor!);
+    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor);
     final dragPosition = _docLayout.getDocumentPositionNearestToOffset(dragEndInDoc);
     editorGesturesLog.info("Selecting new position during drag: $dragPosition");
 
@@ -1456,8 +1456,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       final tapDownDocumentOffset = _interactorOffsetToDocumentOffset(interactorOffset);
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(tapDownDocumentOffset);
     } else {
-      final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       docPositionToMagnify = _docLayout
           .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
     }
@@ -1643,7 +1643,7 @@ class SuperEditorIosToolbarOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolbarOverlayManager> {
   final _overlayPortalController = OverlayPortalController();
-  SuperEditorIosControlsController? _controlsController;
+  late SuperEditorIosControlsController _controlsController;
 
   @override
   void didChangeDependencies() {
@@ -1660,7 +1660,7 @@ class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolb
   }
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @override
   Widget build(BuildContext context) {
@@ -1680,11 +1680,11 @@ class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolb
     return TapRegion(
       groupId: widget.tapRegionGroupId,
       child: IosFloatingToolbarOverlay(
-        shouldShowToolbar: _controlsController!.shouldShowToolbar,
-        toolbarFocalPoint: _controlsController!.toolbarFocalPoint,
+        shouldShowToolbar: _controlsController.shouldShowToolbar,
+        toolbarFocalPoint: _controlsController.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsController!.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
-        createOverlayControlsClipper: _controlsController!.createOverlayControlsClipper,
+            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
+        createOverlayControlsClipper: _controlsController.createOverlayControlsClipper,
         showDebugPaint: false,
       ),
     );
@@ -1709,10 +1709,10 @@ class SuperEditorIosMagnifierOverlayManager extends StatefulWidget {
 class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
   final _overlayPortalController = OverlayPortalController();
-  SuperEditorIosControlsController? _controlsController;
+  late SuperEditorIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   @override
   void didChangeDependencies() {
@@ -1749,19 +1749,19 @@ class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMag
     // via the LeaderLink.
     return IgnorePointer(
       child: ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowMagnifier,
+        valueListenable: _controlsController.shouldShowMagnifier,
         builder: (context, shouldShowMagnifier, child) {
-          return _controlsController!.magnifierBuilder != null //
-              ? _controlsController!.magnifierBuilder!(
+          return _controlsController.magnifierBuilder != null //
+              ? _controlsController.magnifierBuilder!(
                   context,
                   DocumentKeys.magnifier,
-                  _controlsController!.magnifierFocalPoint,
+                  _controlsController.magnifierFocalPoint,
                   shouldShowMagnifier,
                 )
               : _buildDefaultMagnifier(
                   context,
                   DocumentKeys.magnifier,
-                  _controlsController!.magnifierFocalPoint,
+                  _controlsController.magnifierFocalPoint,
                   shouldShowMagnifier,
                 );
         },
@@ -1784,7 +1784,7 @@ class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMag
       // above the focal point and leave a few pixels between the bottom of the magnifier
       // and the focal point. This value was chosen empirically.
       offsetFromFocalPoint: Offset(0, (-defaultIosMagnifierSize.height / 2) - 20),
-      handleColor: _controlsController!.handleColor,
+      handleColor: _controlsController.handleColor,
     );
   }
 }

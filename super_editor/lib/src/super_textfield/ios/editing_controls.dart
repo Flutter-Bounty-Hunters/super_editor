@@ -107,8 +107,8 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
   var _isDraggingBase = false;
   var _isDraggingExtent = false;
-  Offset? _globalDragOffset;
-  Offset? _localDragOffset;
+  late Offset _globalDragOffset;
+  late Offset _localDragOffset;
   @override
   void initState() {
     super.initState();
@@ -209,14 +209,14 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     );
 
     setState(() {
-      _localDragOffset = _localDragOffset! + details.delta;
-      widget.editingController.showMagnifier(_localDragOffset!);
+      _localDragOffset = _localDragOffset + details.delta;
+      widget.editingController.showMagnifier(_localDragOffset);
     });
   }
 
   void _updateSelectionForNewDragHandleLocation() {
     final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
-    final textOffset = textBox.globalToLocal(_globalDragOffset!);
+    final textOffset = textBox.globalToLocal(_globalDragOffset);
     final textLayout = _textLayout;
     if (_isDraggingBase) {
       widget.editingController.textController.selection = widget.editingController.textController.selection.copyWith(

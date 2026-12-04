@@ -496,18 +496,18 @@ class AndroidDocumentTouchInteractor extends StatefulWidget {
 
 class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInteractor>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  SuperEditorAndroidControlsController? _controlsController;
+  late SuperEditorAndroidControlsController _controlsController;
 
   // The ScrollPosition attached to the _ancestorScrollable, if there's an ancestor
   // Scrollable.
   ScrollPosition? _ancestorScrollPosition;
 
   Offset? _globalTapDownOffset;
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  double? _dragStartScrollOffset;
-  Offset? _globalDragOffset;
+  late double _dragStartScrollOffset;
+  late Offset _globalDragOffset;
 
   final _magnifierGlobalOffset = ValueNotifier<Offset?>(null);
 
@@ -700,7 +700,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
   void _onDocumentChange(_) {
     // The user might start typing when the toolbar is visible. Hide it.
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     onNextFrame((_) {
       _ensureSelectionExtentIsVisible();
@@ -709,7 +709,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
   void _onSelectionChange() {
     if (widget.selection.value == null) {
-      _controlsController!
+      _controlsController
         ..hideCollapsedHandle()
         ..hideExpandedHandles()
         ..hideMagnifier()
@@ -765,7 +765,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
     }
 
     // A long-press selection is in progress. Initially show the toolbar, but nothing else.
-    _controlsController!
+    _controlsController
       ..hideCollapsedHandle()
       ..hideExpandedHandles()
       ..hideMagnifier()
@@ -1003,7 +1003,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   }) {
     if (widget.selection.value == null) {
       // There's no selection. Hide all controls.
-      _controlsController!
+      _controlsController
         ..hideCollapsedHandle()
         ..hideExpandedHandles()
         ..hideMagnifier()
@@ -1011,7 +1011,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
         ..doNotBlinkCaret();
     } else if (!widget.selection.value!.isCollapsed) {
       // The selection is expanded.
-      _controlsController!
+      _controlsController
         ..hideCollapsedHandle()
         ..showExpandedHandles()
         ..showToolbar()
@@ -1019,7 +1019,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
         ..doNotBlinkCaret();
     } else {
       // The selection is collapsed.
-      _controlsController!
+      _controlsController
         ..showCollapsedHandle()
         // The collapsed handle should disappear after some inactivity. Start the
         // countdown (or restart an in-progress countdown).
@@ -1035,10 +1035,10 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
         // But we only do this when the keyboard is already open. This is because
         // we don't want to show the toolbar when the user taps simply to open
         // the keyboard. That would feel unintentional, like a bug.
-        _controlsController!.toggleToolbar();
+        _controlsController.toggleToolbar();
       } else {
         // The user tapped somewhere else in the document. Hide the toolbar.
-        _controlsController!.hideToolbar();
+        _controlsController.hideToolbar();
       }
     }
   }
@@ -1098,7 +1098,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
     widget.dragHandleAutoScroller.value!.startAutoScrollHandleMonitoring();
 
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
   }
@@ -1111,7 +1111,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
     widget.dragHandleAutoScroller.value!.startAutoScrollHandleMonitoring();
 
-    _controlsController!
+    _controlsController
       ..doNotBlinkCaret()
       ..hideToolbar()
       ..showMagnifier();
@@ -1132,8 +1132,8 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   }
 
   void _onLongPressPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-    final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
+    final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
@@ -1142,8 +1142,8 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   }
 
   void _onCaretDragPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-    final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
+    final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
     )!;
@@ -1209,9 +1209,9 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
     widget.dragHandleAutoScroller.value!.stopAutoScrollHandleMonitoring();
 
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.selection.value!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }
@@ -1224,11 +1224,11 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
 
     widget.dragHandleAutoScroller.value!.stopAutoScrollHandleMonitoring();
 
-    _controlsController!
+    _controlsController
       ..blinkCaret()
       ..hideMagnifier();
     if (!widget.selection.value!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }
@@ -1421,13 +1421,13 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
   final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
   final _overlayController = OverlayPortalController();
 
-  SuperEditorAndroidControlsController? _controlsController;
+  late SuperEditorAndroidControlsController _controlsController;
   late FollowerAligner _toolbarAligner;
 
   // The selection bound that the user is dragging, e.g., base or extent.
   //
   // The drag selection bound varies independently from the drag handle type.
-  SelectionBound? _dragHandleSelectionBound;
+  late SelectionBound _dragHandleSelectionBound;
 
   // The type of handle that the user started dragging, e.g., upstream or downstream.
   //
@@ -1524,10 +1524,10 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
   }
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   /// Returns the `RenderBox` for the scrolling viewport.
   ///
@@ -1548,13 +1548,13 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
     }
 
     if (selection.isCollapsed &&
-        _controlsController!.shouldShowExpandedHandles.value == true &&
+        _controlsController.shouldShowExpandedHandles.value == true &&
         _dragHandleType == null) {
       // The selection is collapsed, but the expanded handles are visible and the user isn't dragging a handle.
       // This can happen when the selection is expanded, and the user deletes the selected text. The only situation
       // where the expanded handles should be visible when the selection is collapsed is when the selection
       // collapses while the user is dragging an expanded handle, which isn't the case here. Hide the handles.
-      _controlsController!
+      _controlsController
         ..hideCollapsedHandle()
         ..hideExpandedHandles()
         ..hideMagnifier()
@@ -1562,12 +1562,12 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
         ..blinkCaret();
     }
 
-    if (!selection.isCollapsed && _controlsController!.shouldShowCollapsedHandle.value == true) {
+    if (!selection.isCollapsed && _controlsController.shouldShowCollapsedHandle.value == true) {
       // The selection is expanded, but the collapsed handle is visible. This can happen when the
       // selection is collapsed and the user taps the "Select All" button. There isn't any situation
       // where the collapsed handle should be visible when the selection is expanded. Hide the collapsed
       // handle and show the expanded handles.
-      _controlsController!
+      _controlsController
         ..hideCollapsedHandle()
         ..showExpandedHandles()
         ..hideMagnifier();
@@ -1582,7 +1582,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
       return;
     }
 
-    _controlsController!.toggleToolbar();
+    _controlsController.toggleToolbar();
   }
 
   void _updateDragHandleSelection(DocumentSelection newSelection) {
@@ -1625,7 +1625,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
     )..onHandlePanStart(details, selection, handleType);
 
     // Update the controls for handle dragging.
-    _controlsController!
+    _controlsController
       ..cancelCollapsedHandleAutoHideCountdown()
       ..doNotBlinkCaret()
       ..showMagnifier()
@@ -1671,7 +1671,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
     _magnifierFocalPoint.value = null;
 
     // Start blinking the caret again, and hide the magnifier.
-    _controlsController!
+    _controlsController
       ..blinkCaret()
       ..hideMagnifier();
 
@@ -1680,7 +1680,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
       // The user dragged an expanded handle until the selection collapsed and then released the handle.
       // While the user was dragging, the expanded handles were displayed.
       // Show the collapsed.
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..showCollapsedHandle();
     }
@@ -1691,10 +1691,10 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
     if (widget.selection.value?.isCollapsed == false) {
       // The selection is expanded, show the toolbar.
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     } else {
       // The selection is collapsed, start the auto-hide countdown for the handle.
-      _controlsController!.startCollapsedHandleAutoHideCountdown();
+      _controlsController.startCollapsedHandleAutoHideCountdown();
     }
   }
 
@@ -1757,7 +1757,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
         ));
       case HandleType.upstream:
       case HandleType.downstream:
-        switch (_dragHandleSelectionBound!) {
+        switch (_dragHandleSelectionBound) {
           case SelectionBound.base:
             widget.setSelection(DocumentSelection(
               base: nearestPosition,
@@ -1814,7 +1814,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
   Widget _buildCollapsedHandle() {
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowCollapsedHandle,
+      valueListenable: _controlsController.shouldShowCollapsedHandle,
       builder: (context, shouldShow, child) {
         final selection = widget.selection.value;
         if (selection == null || !selection.isCollapsed) {
@@ -1824,11 +1824,11 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
           return const SizedBox();
         }
 
-        if (_controlsController!.collapsedHandleBuilder != null) {
-          return _controlsController!.collapsedHandleBuilder!(
+        if (_controlsController.collapsedHandleBuilder != null) {
+          return _controlsController.collapsedHandleBuilder!(
             context,
             handleKey: DocumentKeys.androidCaretHandle,
-            focalPoint: _controlsController!.collapsedHandleFocalPoint,
+            focalPoint: _controlsController.collapsedHandleFocalPoint,
             shouldShow: shouldShow,
             gestureDelegate: _collapsedHandleGestureDelegate,
           );
@@ -1837,7 +1837,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
         // Note: If we pass this widget as the `child` property, it causes repeated starts and stops
         // of the pan gesture. By building it here, pan events work as expected.
         return Follower.withOffset(
-          link: _controlsController!.collapsedHandleFocalPoint,
+          link: _controlsController.collapsedHandleFocalPoint,
           leaderAnchor: Alignment.bottomCenter,
           followerAnchor: Alignment.topCenter,
           showWhenUnlinked: false,
@@ -1879,7 +1879,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
                   child: AndroidSelectionHandle(
                     key: DocumentKeys.androidCaretHandle,
                     handleType: HandleType.collapsed,
-                    color: _controlsController!.controlsColor ?? Theme.of(context).primaryColor,
+                    color: _controlsController.controlsColor ?? Theme.of(context).primaryColor,
                   ),
                 ),
               ),
@@ -1891,18 +1891,18 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
   }
 
   List<Widget> _buildExpandedHandles() {
-    if (_controlsController!.expandedHandlesBuilder != null) {
+    if (_controlsController.expandedHandlesBuilder != null) {
       return [
         ValueListenableBuilder(
-          valueListenable: _controlsController!.shouldShowExpandedHandles,
+          valueListenable: _controlsController.shouldShowExpandedHandles,
           builder: (context, shouldShow, child) {
-            return _controlsController!.expandedHandlesBuilder!(
+            return _controlsController.expandedHandlesBuilder!(
               context,
               upstreamHandleKey: DocumentKeys.upstreamHandle,
-              upstreamFocalPoint: _controlsController!.upstreamHandleFocalPoint,
+              upstreamFocalPoint: _controlsController.upstreamHandleFocalPoint,
               upstreamGestureDelegate: _upstreamHandleGesturesDelegate,
               downstreamHandleKey: DocumentKeys.downstreamHandle,
-              downstreamFocalPoint: _controlsController!.downstreamHandleFocalPoint,
+              downstreamFocalPoint: _controlsController.downstreamHandleFocalPoint,
               downstreamGestureDelegate: _downstreamHandleGesturesDelegate,
               shouldShow: shouldShow,
             );
@@ -1913,14 +1913,14 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
     return [
       ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowExpandedHandles,
+        valueListenable: _controlsController.shouldShowExpandedHandles,
         builder: (context, shouldShow, child) {
           if (!shouldShow) {
             return const SizedBox();
           }
 
           return Follower.withOffset(
-            link: _controlsController!.upstreamHandleFocalPoint,
+            link: _controlsController.upstreamHandleFocalPoint,
             leaderAnchor: Alignment.bottomLeft,
             followerAnchor: Alignment.topRight,
             showWhenUnlinked: false,
@@ -1949,21 +1949,21 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
               child: AndroidSelectionHandle(
                 key: DocumentKeys.upstreamHandle,
                 handleType: HandleType.upstream,
-                color: _controlsController!.controlsColor ?? Theme.of(context).primaryColor,
+                color: _controlsController.controlsColor ?? Theme.of(context).primaryColor,
               ),
             ),
           );
         },
       ),
       ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowExpandedHandles,
+        valueListenable: _controlsController.shouldShowExpandedHandles,
         builder: (context, shouldShow, child) {
           if (!shouldShow) {
             return const SizedBox();
           }
 
           return Follower.withOffset(
-            link: _controlsController!.downstreamHandleFocalPoint,
+            link: _controlsController.downstreamHandleFocalPoint,
             leaderAnchor: Alignment.bottomRight,
             followerAnchor: Alignment.topLeft,
             showWhenUnlinked: false,
@@ -1992,7 +1992,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
               child: AndroidSelectionHandle(
                 key: DocumentKeys.downstreamHandle,
                 handleType: HandleType.downstream,
-                color: _controlsController!.controlsColor ?? Theme.of(context).primaryColor,
+                color: _controlsController.controlsColor ?? Theme.of(context).primaryColor,
               ),
             ),
           );
@@ -2003,21 +2003,21 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
   Widget _buildToolbar() {
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowToolbar,
+      valueListenable: _controlsController.shouldShowToolbar,
       builder: (context, shouldShow, child) {
         return shouldShow ? child! : const SizedBox();
       },
       child: Follower.withAligner(
-        link: _controlsController!.toolbarFocalPoint,
+        link: _controlsController.toolbarFocalPoint,
         aligner: _toolbarAligner,
         boundary: const ScreenFollowerBoundary(),
-        child: _toolbarBuilder(context, DocumentKeys.mobileToolbar, _controlsController!.toolbarFocalPoint),
+        child: _toolbarBuilder(context, DocumentKeys.mobileToolbar, _controlsController.toolbarFocalPoint),
       ),
     );
   }
 
   DocumentFloatingToolbarBuilder get _toolbarBuilder {
-    return _controlsController!.toolbarBuilder ?? //
+    return _controlsController.toolbarBuilder ?? //
         widget.defaultToolbarBuilder ??
         (_, __, ___) => const SizedBox();
   }
@@ -2036,7 +2036,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
           width: 1,
           height: 1,
           child: Leader(
-            link: _controlsController!.magnifierFocalPoint,
+            link: _controlsController.magnifierFocalPoint,
           ),
         );
       },
@@ -2045,19 +2045,19 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
   Widget _buildMagnifier() {
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowMagnifier,
+      valueListenable: _controlsController.shouldShowMagnifier,
       builder: (context, shouldShow, child) {
-        return _controlsController!.magnifierBuilder != null //
-            ? _controlsController!.magnifierBuilder!(
+        return _controlsController.magnifierBuilder != null //
+            ? _controlsController.magnifierBuilder!(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShow,
               )
             : _buildDefaultMagnifier(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShow,
               );
       },
@@ -2071,7 +2071,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
 
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     return Follower.withOffset(
-      link: _controlsController!.magnifierFocalPoint,
+      link: _controlsController.magnifierFocalPoint,
       offset: Offset(0, -54 * devicePixelRatio),
       leaderAnchor: Alignment.center,
       followerAnchor: Alignment.center,

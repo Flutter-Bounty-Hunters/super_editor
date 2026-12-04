@@ -264,13 +264,13 @@ class SuperMessageAndroidTouchInteractor extends StatefulWidget {
 
 class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroidTouchInteractor>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  SuperMessageAndroidControlsController? _controlsController;
+  late SuperMessageAndroidControlsController _controlsController;
 
   Offset? _globalTapDownOffset;
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  Offset? _globalDragOffset;
+  late Offset _globalDragOffset;
 
   final _magnifierGlobalOffset = ValueNotifier<Offset?>(null);
 
@@ -371,12 +371,12 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
 
   void _onDocumentChange(_) {
     // The user might start typing when the toolbar is visible. Hide it.
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
   }
 
   void _onSelectionChange() {
     if (widget.editor.composer.selection == null) {
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..hideMagnifier()
         ..hideToolbar();
@@ -412,7 +412,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     }
 
     // A long-press selection is in progress. Initially show the toolbar, but nothing else.
-    _controlsController!
+    _controlsController
       ..hideExpandedHandles()
       ..hideMagnifier()
       ..showToolbar();
@@ -602,13 +602,13 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   void _showAndHideEditingControlsAfterTapSelection() {
     if (widget.editor.composer.selection == null) {
       // There's no selection. Hide all controls.
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..hideMagnifier()
         ..hideToolbar();
     } else if (!widget.editor.composer.selection!.isCollapsed) {
       // The selection is expanded.
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar()
         ..hideMagnifier();
@@ -660,7 +660,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     // Tell the overlay where to put the magnifier.
     _magnifierGlobalOffset.value = details.globalPosition;
 
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
   }
@@ -671,7 +671,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     // Tell the overlay where to put the magnifier.
     _magnifierGlobalOffset.value = details.globalPosition;
 
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
   }
@@ -691,7 +691,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   }
 
   void _onLongPressPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
     final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta,
@@ -700,7 +700,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   }
 
   void _onCaretDragPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta,
     )!;
@@ -761,9 +761,9 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     _longPressStrategy = null;
     _magnifierGlobalOffset.value = null;
 
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.editor.composer.selection!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }
@@ -774,9 +774,9 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
 
     _magnifierGlobalOffset.value = null;
 
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.editor.composer.selection!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }

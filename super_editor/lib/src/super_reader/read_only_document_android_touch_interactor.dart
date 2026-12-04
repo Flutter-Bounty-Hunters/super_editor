@@ -139,11 +139,11 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
   final _magnifierFocalPointLink = LeaderLink();
 
   late DragHandleAutoScroller _handleAutoScrolling;
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
   double? _dragStartScrollOffset;
-  Offset? _globalDragOffset;
+  late Offset _globalDragOffset;
   Offset? _dragEndInInteractor;
   SelectionHandleType? _handleType;
 
@@ -704,7 +704,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
     if (_isLongPressInProgress) {
       _globalDragOffset = details.globalPosition;
 
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+      final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
       final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
       final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
@@ -840,7 +840,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final docDragDelta = _globalDragOffset - _globalStartDragOffset;
     final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
     final docDragPosition = _docLayout
         .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));

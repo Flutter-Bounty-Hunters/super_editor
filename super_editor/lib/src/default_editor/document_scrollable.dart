@@ -346,7 +346,7 @@ class AutoScrollController with ChangeNotifier {
   ScrollPositionResolver? _getScrollPosition;
 
   var _isAutoScrollingEnabled = false;
-  double? _autoScrollingStartOffset;
+  late double _autoScrollingStartOffset;
   Rect? _autoScrollGlobalRegion;
 
   /// Returns `true` if this controller is attached a [Scrollable].
@@ -594,7 +594,7 @@ class AutoScrollController with ChangeNotifier {
     // We have to re-calculate the drag end in the doc (instead of
     // caching the value during the pan update) because the position
     // in the document is impacted by auto-scrolling behavior.
-    _deltaWhileAutoScrolling = _autoScrollingStartOffset! - _getScrollPosition!().pixels;
+    _deltaWhileAutoScrolling = _autoScrollingStartOffset - _getScrollPosition!().pixels;
   }
 
   void _scrollUp(double distanceInGutter) {

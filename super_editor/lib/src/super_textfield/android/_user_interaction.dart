@@ -122,8 +122,8 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
-  Offset? _globalDragOffset;
-  Offset? _dragOffset;
+  late Offset _globalDragOffset;
+  late Offset _dragOffset;
 
   @override
   void initState() {
@@ -480,14 +480,14 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
     }
 
     setState(() {
-      _globalDragOffset = _globalDragOffset! + details.delta;
-      _dragOffset = _dragOffset! + details.delta;
+      _globalDragOffset = _globalDragOffset + details.delta;
+      _dragOffset = _dragOffset + details.delta;
 
       widget.textScrollController.updateAutoScrollingForTouchOffset(
-        userInteractionOffsetInViewport: _dragOffset!,
+        userInteractionOffsetInViewport: _dragOffset,
       );
 
-      widget.editingOverlayController.showMagnifier(_globalDragOffset!);
+      widget.editingOverlayController.showMagnifier(_globalDragOffset);
     });
   }
 
@@ -539,7 +539,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
       // after the current layout pass.
       onNextFrame((_) {
         widget.textController.selection = TextSelection.collapsed(
-          offset: _globalOffsetToTextPosition(_globalDragOffset!).offset,
+          offset: _globalOffsetToTextPosition(_globalDragOffset).offset,
         );
       });
     }

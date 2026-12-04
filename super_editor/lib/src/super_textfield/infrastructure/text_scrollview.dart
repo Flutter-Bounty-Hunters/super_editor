@@ -543,7 +543,7 @@ class TextScrollController with ChangeNotifier {
 
   _AutoScrollDirection? _autoScrollDirection;
 
-  Offset? _userInteractionOffsetInViewport;
+  late Offset _userInteractionOffsetInViewport;
   Duration _timeOfPreviousAutoScroll = Duration.zero;
   Duration _timeOfNextAutoScroll = Duration.zero;
 
@@ -693,12 +693,12 @@ class TextScrollController with ChangeNotifier {
       if (_autoScrollDirection == _AutoScrollDirection.start) {
         _autoScrollToTheLeft(
           dt,
-          _delegate!.calculateDistanceBeyondStartingAutoScrollBoundary(_userInteractionOffsetInViewport!),
+          _delegate!.calculateDistanceBeyondStartingAutoScrollBoundary(_userInteractionOffsetInViewport),
         );
       } else {
         _autoScrollToTheRight(
           dt,
-          _delegate!.calculateDistanceBeyondEndingAutoScrollBoundary(_userInteractionOffsetInViewport!),
+          _delegate!.calculateDistanceBeyondEndingAutoScrollBoundary(_userInteractionOffsetInViewport),
         );
       }
     }

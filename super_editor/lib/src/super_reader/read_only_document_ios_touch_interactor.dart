@@ -239,15 +239,15 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   // The ScrollPosition attached to the _ancestorScrollable.
   ScrollPosition? _ancestorScrollPosition;
 
-  SuperReaderIosControlsController? _controlsController;
+  late SuperReaderIosControlsController _controlsController;
 
   late DragHandleAutoScroller _handleAutoScrolling;
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  double? _dragStartScrollOffset;
+  late double _dragStartScrollOffset;
   Offset? _globalDragOffset;
-  Offset? _dragEndInInteractor;
+  late Offset _dragEndInInteractor;
   DragMode? _dragMode;
 
   // TODO: HandleType is the wrong type here, we need collapsed/base/extent,
@@ -352,7 +352,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _onDocumentChange(_) {
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     onNextFrame((_) {
       // The user may have changed the type of node, e.g., paragraph to
@@ -375,7 +375,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     final newSelection = widget.readerContext.composer.selection;
 
     if (newSelection == null) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     }
   }
 
@@ -479,7 +479,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     }
 
     _placeFocalPointNearTouchOffset();
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
 
@@ -490,13 +490,13 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     // Stop waiting for a long-press to start.
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
 
     final selection = widget.readerContext.composer.selection;
     if (selection != null &&
         !selection.isCollapsed &&
         (_isOverBaseHandle(details.localPosition) || _isOverExtentHandle(details.localPosition))) {
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
@@ -526,12 +526,12 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
         !selection.isCollapsed &&
         widget.readerContext.document.doesSelectionContainPosition(selection, docPosition)) {
       // The user tapped on an expanded selection. Toggle the toolbar.
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
     _clearSelection();
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     widget.focusNode.requestFocus();
   }
@@ -593,9 +593,9 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
     final newSelection = widget.readerContext.composer.selection;
     if (newSelection == null || newSelection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -640,9 +640,9 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
     final selection = widget.readerContext.composer.selection;
     if (selection == null || selection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -680,7 +680,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       return;
     }
 
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     _updateDragStartLocation(details.globalPosition);
 
@@ -724,11 +724,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     // auto-scroll, if needed.
     _globalDragOffset = details.globalPosition;
     _dragEndInInteractor = interactorBox.globalToLocal(details.globalPosition);
-    final dragEndInViewport = _interactorOffsetInViewport(_dragEndInInteractor!);
+    final dragEndInViewport = _interactorOffsetInViewport(_dragEndInInteractor);
 
     if (_isLongPressInProgress) {
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
         _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
@@ -742,14 +742,14 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       dragEndInViewport: dragEndInViewport,
     );
 
-    _controlsController!.showMagnifier();
+    _controlsController.showMagnifier();
 
     _placeFocalPointNearTouchOffset();
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-    final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+    final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final docDragPosition = _docLayout
         .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
 
@@ -807,9 +807,9 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.readerContext.composer.selection!.isCollapsed) {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     } else {
       // Read-only documents don't support collapsed selections.
       _clearSelection();
@@ -830,7 +830,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       return;
     }
 
-    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor!);
+    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor);
     final dragPosition = _docLayout.getDocumentPositionNearestToOffset(dragEndInDoc);
     readerGesturesLog.info("Selecting new position during drag: $dragPosition");
 
@@ -879,8 +879,8 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       docPositionToMagnify =
           _docLayout.getDocumentPositionNearestToOffset(_globalTapDownOffset! + Offset(0, scrollPosition.pixels));
     } else {
-      final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       docPositionToMagnify = _docLayout
           .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
     }
@@ -1032,7 +1032,7 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
           left: magnifierOffset.dx,
           top: magnifierOffset.dy,
           child: Leader(
-            link: _controlsController!.magnifierFocalPoint,
+            link: _controlsController.magnifierFocalPoint,
             child: const SizedBox(width: 1, height: 1),
           ),
         );
@@ -1065,10 +1065,10 @@ class SuperReaderIosToolbarOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperReaderIosToolbarOverlayManagerState extends State<SuperReaderIosToolbarOverlayManager> {
   final _overlayPortalController = OverlayPortalController();
-  SuperReaderIosControlsController? _controlsContext;
+  late SuperReaderIosControlsController _controlsContext;
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsContext!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsContext.shouldShowToolbar.value;
 
   @override
   void didChangeDependencies() {
@@ -1102,11 +1102,11 @@ class SuperReaderIosToolbarOverlayManagerState extends State<SuperReaderIosToolb
     return TapRegion(
       groupId: widget.tapRegionGroupId,
       child: IosFloatingToolbarOverlay(
-        shouldShowToolbar: _controlsContext!.shouldShowToolbar,
-        toolbarFocalPoint: _controlsContext!.toolbarFocalPoint,
+        shouldShowToolbar: _controlsContext.shouldShowToolbar,
+        toolbarFocalPoint: _controlsContext.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsContext!.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
-        createOverlayControlsClipper: _controlsContext!.createOverlayControlsClipper,
+            _controlsContext.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
+        createOverlayControlsClipper: _controlsContext.createOverlayControlsClipper,
         showDebugPaint: false,
       ),
     );
@@ -1131,10 +1131,10 @@ class SuperReaderIosMagnifierOverlayManager extends StatefulWidget {
 class SuperReaderIosMagnifierOverlayManagerState extends State<SuperReaderIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
   final _overlayPortalController = OverlayPortalController();
-  SuperReaderIosControlsController? _controlsContext;
+  late SuperReaderIosControlsController _controlsContext;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsContext!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsContext.shouldShowMagnifier.value;
 
   @override
   void didChangeDependencies() {
@@ -1171,19 +1171,19 @@ class SuperReaderIosMagnifierOverlayManagerState extends State<SuperReaderIosMag
     // position a Leader with a LeaderLink. This magnifier follows that Leader
     // via the LeaderLink.
     return ValueListenableBuilder(
-      valueListenable: _controlsContext!.shouldShowMagnifier,
+      valueListenable: _controlsContext.shouldShowMagnifier,
       builder: (context, shouldShowMagnifier, child) {
-        return _controlsContext!.magnifierBuilder != null //
-            ? _controlsContext!.magnifierBuilder!(
+        return _controlsContext.magnifierBuilder != null //
+            ? _controlsContext.magnifierBuilder!(
                 context,
                 DocumentKeys.magnifier,
-                _controlsContext!.magnifierFocalPoint,
+                _controlsContext.magnifierFocalPoint,
                 shouldShowMagnifier,
               )
             : _buildDefaultMagnifier(
                 context,
                 DocumentKeys.magnifier,
-                _controlsContext!.magnifierFocalPoint,
+                _controlsContext.magnifierFocalPoint,
                 shouldShowMagnifier,
               );
       },
@@ -1204,7 +1204,7 @@ class SuperReaderIosMagnifierOverlayManagerState extends State<SuperReaderIosMag
       // above the focal point and leave a few pixels between the bottom of the magnifier
       // and the focal point. This value was chosen empirically.
       offsetFromFocalPoint: Offset(0, (-defaultIosMagnifierSize.height / 2) - 20),
-      handleColor: _controlsContext!.handleColor,
+      handleColor: _controlsContext.handleColor,
     );
   }
 }

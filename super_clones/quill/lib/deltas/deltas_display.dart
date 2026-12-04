@@ -21,7 +21,7 @@ class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   final _scrollController = ScrollController();
   var _autoScrollToBottom = true;
 
-  Delta? _delta;
+  late Delta _delta;
 
   @override
   void initState() {
@@ -111,9 +111,9 @@ class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   Widget _buildDeltaList() {
     return ListView.builder(
       controller: _scrollController,
-      itemCount: _delta!.operations.length,
+      itemCount: _delta.operations.length,
       itemBuilder: (context, index) {
-        final op = _delta!.operations[index];
+        final op = _delta.operations[index];
         final data = op.data;
 
         final buffer = StringBuffer();

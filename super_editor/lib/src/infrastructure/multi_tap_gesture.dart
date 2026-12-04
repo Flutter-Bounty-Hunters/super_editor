@@ -69,10 +69,10 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   Timer? _tapTimer;
   _TapTracker? _firstTap;
   TapDownDetails? _firstTapDownDetails;
-  TapUpDetails? _firstTapUpDetails;
+  late TapUpDetails _firstTapUpDetails;
   _TapTracker? _secondTap;
-  TapDownDetails? _secondTapDownDetails;
-  TapUpDetails? _secondTapUpDetails;
+  late TapDownDetails _secondTapDownDetails;
+  late TapUpDetails _secondTapUpDetails;
   final _trackers = <int, _TapTracker>{};
 
   @override
@@ -120,7 +120,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
           kind: getKindForPointer(event.pointer),
         );
         if (reportPrecedingGestures) {
-          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails!));
+          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails));
         }
       }
     } else if (onTapDown != null) {
@@ -247,10 +247,10 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
     if (!reportPrecedingGestures) {
       if (_secondTap != null) {
         if (onDoubleTapDown != null) {
-          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails!));
+          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails));
         }
         if (onDoubleTapUp != null) {
-          invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails!));
+          invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails));
         }
         if (onDoubleTap != null) {
           invokeCallback<void>("onDoubleTap", onDoubleTap!);
@@ -260,7 +260,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
           invokeCallback<void>("onTapDown", () => onTapDown!(_firstTapDownDetails!));
         }
         if (onTapUp != null) {
-          invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails!));
+          invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails));
         }
         if (onTap != null) {
           invokeCallback<void>("onTap", onTap!);
@@ -366,7 +366,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         kind: getKindForPointer(event.pointer),
       );
       if (onTapUp != null && reportPrecedingGestures) {
-        invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails!));
+        invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails));
       }
       if (onTap != null && reportPrecedingGestures) {
         invokeCallback<void>("onTap", onTap!);
@@ -378,7 +378,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         kind: getKindForPointer(event.pointer),
       );
       if (onDoubleTapUp != null && reportPrecedingGestures) {
-        invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails!));
+        invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails));
       }
       if (onDoubleTap != null && reportPrecedingGestures) {
         invokeCallback<void>("onDoubleTap", onDoubleTap!);
