@@ -10,7 +10,7 @@ void main() {
       double? mostRecentTextSize;
 
       final messagePageScaffold = MessagePageScaffold(
-        contentBuilder: (context, __) {
+        contentBuilder: (context, _) {
           mostRecentTextSize = DefaultTextStyle.of(context).style.fontSize;
           return const SizedBox();
         },
@@ -63,7 +63,7 @@ void main() {
             body: _TextDirectionChanger(
               textDirection: textDirection,
               child: MessagePageScaffold(
-                contentBuilder: (context, __) {
+                contentBuilder: (context, _) {
                   mostRecentContentTextDirection = Directionality.of(context);
                   return const SizedBox();
                 },
@@ -101,7 +101,7 @@ void main() {
             body: _TextDirectionChanger(
               textDirection: textDirection,
               child: MessagePageScaffold(
-                contentBuilder: (context, __) {
+                contentBuilder: (context, _) {
                   return _StatefulWidgetThatUsesInheritedWidget(
                     onBuildWithTextDirection: (newDirection) => mostRecentContentTextDirection = newDirection,
                     child: const SizedBox(),
@@ -148,7 +148,7 @@ void main() {
             "message-scaffold": (context) {
               return Scaffold(
                 body: MessagePageScaffold(
-                  contentBuilder: (_, __) => const SizedBox(),
+                  contentBuilder: (_, _) => const SizedBox(),
                   bottomSheetBuilder: (_) => const SizedBox(),
                 ),
               );

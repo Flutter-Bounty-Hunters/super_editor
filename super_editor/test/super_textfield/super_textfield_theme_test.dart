@@ -111,7 +111,7 @@ Future<void> _pumpTestAppScaffold(
       home: Scaffold(
         body: ValueListenableBuilder(
           valueListenable: theme,
-          builder: (context, _, __) {
+          builder: (context, _, _) {
             // The theme must be placed below the MaterialApp
             // so it isn't applied to the app's Overlay.
             return Theme(

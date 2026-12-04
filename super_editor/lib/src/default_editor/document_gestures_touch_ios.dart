@@ -1685,7 +1685,7 @@ class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolb
         shouldShowToolbar: _controlsController.shouldShowToolbar,
         toolbarFocalPoint: _controlsController.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
+            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, _, _) => const SizedBox(),
         createOverlayControlsClipper: _controlsController.createOverlayControlsClipper,
         showDebugPaint: false,
       ),

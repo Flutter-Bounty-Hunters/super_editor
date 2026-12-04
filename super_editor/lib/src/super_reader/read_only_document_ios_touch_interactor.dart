@@ -1105,7 +1105,7 @@ class SuperReaderIosToolbarOverlayManagerState extends State<SuperReaderIosToolb
         shouldShowToolbar: _controlsContext.shouldShowToolbar,
         toolbarFocalPoint: _controlsContext.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsContext.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
+            _controlsContext.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, _, _) => const SizedBox(),
         createOverlayControlsClipper: _controlsContext.createOverlayControlsClipper,
         showDebugPaint: false,
       ),

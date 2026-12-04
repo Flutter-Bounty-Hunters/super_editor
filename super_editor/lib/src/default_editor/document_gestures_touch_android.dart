@@ -2017,7 +2017,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
   DocumentFloatingToolbarBuilder get _toolbarBuilder {
     return _controlsController.toolbarBuilder ?? //
         widget.defaultToolbarBuilder ??
-        (_, __, ___) => const SizedBox();
+        (_, _, _) => const SizedBox();
   }
 
   Widget _buildMagnifierFocalPoint() {
