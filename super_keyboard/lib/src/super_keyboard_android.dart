@@ -59,11 +59,8 @@ class _SuperKeyboardAndroidBuilderState extends State<SuperKeyboardAndroidBuilde
 }
 
 class SuperKeyboardAndroid {
-  static SuperKeyboardAndroid? _instance;
-  static SuperKeyboardAndroid get instance {
-    _instance ??= SuperKeyboardAndroid._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperKeyboardAndroid._();
 
   SuperKeyboardAndroid._() {
     assert(

@@ -50,6 +50,8 @@ class _SuperKeyboardBuilderState extends State<SuperKeyboardBuilder> {
 /// A unified API for tracking the software keyboard status, regardless of platform.
 class SuperKeyboard {
   static SuperKeyboard? _instance;
+  // A getter over a nullable field, rather than a constructor, so that tests can swap the instance.
+  // ignore: prefer_constructors_over_static_methods
   static SuperKeyboard get instance {
     _instance ??= SuperKeyboard._();
     return _instance!;

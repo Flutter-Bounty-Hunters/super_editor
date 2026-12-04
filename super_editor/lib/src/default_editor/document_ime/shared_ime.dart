@@ -6,11 +6,8 @@ import "package:super_editor/src/infrastructure/_logging.dart";
 /// can be seamlessly transferred between the same `SuperEditor` or `SuperTextField`
 /// when their tree is rebuilt.
 class SuperIme with ChangeNotifier {
-  static SuperIme? _instance;
-  static SuperIme get instance {
-    _instance ??= SuperIme._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperIme._();
 
   SuperIme._();
 

@@ -59,11 +59,8 @@ class _SuperKeyboardIOSBuilderState extends State<SuperKeyboardIOSBuilder> imple
 }
 
 class SuperKeyboardIOS {
-  static SuperKeyboardIOS? _instance;
-  static SuperKeyboardIOS get instance {
-    _instance ??= SuperKeyboardIOS._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperKeyboardIOS._();
 
   SuperKeyboardIOS._() {
     SKLog.ios.info("Initializing iOS plugin for super_keyboard");
