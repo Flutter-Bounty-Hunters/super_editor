@@ -184,9 +184,9 @@ class _FakeLayerBuilder implements SuperMessageDocumentLayerBuilder {
 /// Builds every paragraph as a keyed box, so a test can tell the plugin's
 /// builder ran ahead of the default paragraph builder.
 class _FakeParagraphComponentBuilder implements ComponentBuilder {
-  const _FakeParagraphComponentBuilder();
-
   static const ValueKey<String> componentKey = ValueKey("fake-paragraph");
+
+  const _FakeParagraphComponentBuilder();
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {

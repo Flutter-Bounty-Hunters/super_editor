@@ -174,6 +174,8 @@ class _SoftwareKeyboardHeightSimulatorState extends State<SoftwareKeyboardHeight
 }
 
 class TestSuperKeyboard implements SuperKeyboard {
+  static TestSuperKeyboard? _instance;
+
   static void install({
     required String id,
     required TickerProvider vsync,
@@ -216,8 +218,6 @@ class TestSuperKeyboard implements SuperKeyboard {
 
     uninstall(_instance!.id);
   }
-
-  static TestSuperKeyboard? _instance;
 
   TestSuperKeyboard({
     required this.id,

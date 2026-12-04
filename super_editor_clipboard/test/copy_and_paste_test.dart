@@ -870,9 +870,9 @@ class _FakePlainTextReaderItem implements ClipboardDataReader {
 }
 
 class _SimpleProvider extends PlatformDataProvider {
-  final Object data;
-
   _SimpleProvider(this.data);
+
+  final Object data;
 
   @override
   List<PlatformFormat> getAllFormats() => [];

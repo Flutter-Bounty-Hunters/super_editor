@@ -157,7 +157,6 @@ linter:
     - prefer_void_to_null
     - provide_deprecation_message
     - recursive_getters
-    - remove_deprecations_in_breaking_versions
     - secure_pubspec_urls
     - simple_directive_paths
     - sized_box_for_whitespace
@@ -263,6 +262,7 @@ linter:
 #   - prefer_relative_imports
 #   - prefer_single_quotes
 #   - public_member_api_docs
+#   - remove_deprecations_in_breaking_versions (removing deprecated APIs is a release-time decision)
 #   - require_trailing_commas
 #   - simplify_variable_pattern
 #   - sort_constructors_first (replaced by super_editor_lints/sort_statics_and_constructors_first)

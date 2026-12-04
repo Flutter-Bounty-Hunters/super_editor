@@ -402,6 +402,62 @@ extension Markdown on AttributedText {
 
 /// Serializes an [AttributedText] into markdown format
 class AttributedTextMarkdownSerializer extends AttributionVisitor {
+  /// Serializes style attributions into markdown syntax in a repeatable
+  /// order such that opening and closing styles match each other on
+  /// the opening and closing ends of a span.
+  static String _sortAndSerializeAttributions(Set<Attribution> attributions, AttributionVisitEvent event) {
+    const startOrder = [
+      codeAttribution,
+      boldAttribution,
+      italicsAttribution,
+      strikethroughAttribution,
+      underlineAttribution,
+    ];
+
+    final buffer = StringBuffer();
+    final encodingOrder = event == AttributionVisitEvent.start ? startOrder : startOrder.reversed;
+
+    for (final markdownStyleAttribution in encodingOrder) {
+      if (attributions.contains(markdownStyleAttribution)) {
+        buffer.write(_encodeMarkdownStyle(markdownStyleAttribution));
+      }
+    }
+
+    return buffer.toString();
+  }
+
+  static String _encodeMarkdownStyle(Attribution attribution) {
+    if (attribution == codeAttribution) {
+      return "`";
+    } else if (attribution == boldAttribution) {
+      return "**";
+    } else if (attribution == italicsAttribution) {
+      return "*";
+    } else if (attribution == strikethroughAttribution) {
+      return "~";
+    } else if (attribution == underlineAttribution) {
+      return "¬";
+    } else {
+      return "";
+    }
+  }
+
+  /// Checks for the presence of a link in the attributions and returns the characters necessary to represent it
+  /// at the open or closing boundary of the attribution, depending on the event.
+  static String _encodeLinkMarker(Set<Attribution> attributions, AttributionVisitEvent event) {
+    final linkAttributions = attributions.whereType<LinkAttribution?>();
+    if (linkAttributions.isNotEmpty) {
+      final linkAttribution = linkAttributions.first!;
+
+      if (event == AttributionVisitEvent.start) {
+        return "[";
+      } else {
+        return "](${linkAttribution.plainTextUri})";
+      }
+    }
+    return "";
+  }
+
   late String _fullText;
   late StringBuffer _buffer;
   late int _bufferCursor;
@@ -486,62 +542,6 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
 
       _buffer.write(lines[i]);
     }
-  }
-
-  /// Serializes style attributions into markdown syntax in a repeatable
-  /// order such that opening and closing styles match each other on
-  /// the opening and closing ends of a span.
-  static String _sortAndSerializeAttributions(Set<Attribution> attributions, AttributionVisitEvent event) {
-    const startOrder = [
-      codeAttribution,
-      boldAttribution,
-      italicsAttribution,
-      strikethroughAttribution,
-      underlineAttribution,
-    ];
-
-    final buffer = StringBuffer();
-    final encodingOrder = event == AttributionVisitEvent.start ? startOrder : startOrder.reversed;
-
-    for (final markdownStyleAttribution in encodingOrder) {
-      if (attributions.contains(markdownStyleAttribution)) {
-        buffer.write(_encodeMarkdownStyle(markdownStyleAttribution));
-      }
-    }
-
-    return buffer.toString();
-  }
-
-  static String _encodeMarkdownStyle(Attribution attribution) {
-    if (attribution == codeAttribution) {
-      return "`";
-    } else if (attribution == boldAttribution) {
-      return "**";
-    } else if (attribution == italicsAttribution) {
-      return "*";
-    } else if (attribution == strikethroughAttribution) {
-      return "~";
-    } else if (attribution == underlineAttribution) {
-      return "¬";
-    } else {
-      return "";
-    }
-  }
-
-  /// Checks for the presence of a link in the attributions and returns the characters necessary to represent it
-  /// at the open or closing boundary of the attribution, depending on the event.
-  static String _encodeLinkMarker(Set<Attribution> attributions, AttributionVisitEvent event) {
-    final linkAttributions = attributions.whereType<LinkAttribution?>();
-    if (linkAttributions.isNotEmpty) {
-      final linkAttribution = linkAttributions.first!;
-
-      if (event == AttributionVisitEvent.start) {
-        return "[";
-      } else {
-        return "](${linkAttribution.plainTextUri})";
-      }
-    }
-    return "";
   }
 }
 

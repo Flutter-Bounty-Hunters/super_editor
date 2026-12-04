@@ -13,10 +13,10 @@ import "package:super_editor/super_editor.dart";
 class CalloutBlockSyntax extends md.BlockSyntax {
   static final _endLinePattern = RegExp(r"^@@@\s*$");
 
+  const CalloutBlockSyntax();
+
   @override
   RegExp get pattern => RegExp(r"^@@@\s*callout\s*$");
-
-  const CalloutBlockSyntax();
 
   // This method was adapted from the standard Blockquote parser, and
   // the standard code fence block parser.

@@ -91,6 +91,8 @@ class ContentLayersElement extends RenderObjectElement {
   /// manage their layers to avoid invalid build timing.
   static final _onBuildListeners = <VoidCallback>{};
 
+  static var _isDirty = false;
+
   /// The Flutter framework has scheduled a build by calling `onBuildScheduled`
   /// on a [BuildOwner].
   ///
@@ -103,6 +105,31 @@ class ContentLayersElement extends RenderObjectElement {
     for (final listener in _onBuildListeners) {
       listener();
     }
+  }
+
+// This is intentionally static to prevent closure allocation during
+  // the traversal of the element tree.
+  static void _isSubtreeDirtyVisitor(Element element) {
+    // Can't use the () => message syntax because it allocates a closure.
+    // ignore: prefer_asserts_with_message
+    assert(() {
+      if (contentLayersLog.isLoggable(Level.FINEST)) {
+        contentLayersLog.finest("Finding dirty children for: $element");
+      }
+      return true;
+    }());
+    if (element.dirty) {
+      // ignore: prefer_asserts_with_message
+      assert(() {
+        if (contentLayersLog.isLoggable(Level.FINEST)) {
+          contentLayersLog.finest("Found a dirty child: $element");
+        }
+        return true;
+      }());
+      _isDirty = true;
+      return;
+    }
+    element.visitChildren(_isSubtreeDirtyVisitor);
   }
 
   ContentLayersElement(ContentLayers super.widget);
@@ -230,37 +257,10 @@ class ContentLayersElement extends RenderObjectElement {
     return hasDirtyElements;
   }
 
-  static var _isDirty = false;
-
   bool _isSubtreeDirty(Element element) {
     _isDirty = false;
     element.visitChildren(_isSubtreeDirtyVisitor);
     return _isDirty;
-  }
-
-// This is intentionally static to prevent closure allocation during
-  // the traversal of the element tree.
-  static void _isSubtreeDirtyVisitor(Element element) {
-    // Can't use the () => message syntax because it allocates a closure.
-    // ignore: prefer_asserts_with_message
-    assert(() {
-      if (contentLayersLog.isLoggable(Level.FINEST)) {
-        contentLayersLog.finest("Finding dirty children for: $element");
-      }
-      return true;
-    }());
-    if (element.dirty) {
-      // ignore: prefer_asserts_with_message
-      assert(() {
-        if (contentLayersLog.isLoggable(Level.FINEST)) {
-          contentLayersLog.finest("Found a dirty child: $element");
-        }
-        return true;
-      }());
-      _isDirty = true;
-      return;
-    }
-    element.visitChildren(_isSubtreeDirtyVisitor);
   }
 
   void _onContentBuildScheduled() {
@@ -522,9 +522,9 @@ class _IndexedSlot {
 ///
 /// Copied from the framework.
 class _NullElement extends Element {
-  _NullElement() : super(const _NullWidget());
-
   static var instance = _NullElement();
+
+  _NullElement() : super(const _NullWidget());
 
   @override
   bool get debugDoingBuild => throw UnimplementedError();

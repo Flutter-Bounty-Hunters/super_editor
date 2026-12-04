@@ -32,6 +32,20 @@ const _kScrollbarCrossAxisMargin = 3.0;
 /// By using this widget, an app can use [NeverScrollableScrollPhysics], for example,
 /// to prevent scrolling by drag, and still let users interact with the scrollbar.
 class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics {
+  /// Default value for [thickness] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
+  static const double defaultThickness = 3;
+
+  /// Default value for [thicknessWhileDragging] if it's not specified in
+  /// [CupertinoScrollbarWithCustomPhysics].
+  static const defaultThicknessWhileDragging = 8.0;
+
+  /// Default value for [radius] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
+  static const defaultRadius = Radius.circular(1.5);
+
+  /// Default value for [radiusWhileDragging] if it's not specified in
+  /// [CupertinoScrollbarWithCustomPhysics].
+  static const defaultRadiusWhileDragging = Radius.circular(4.0);
+
   /// Creates an iOS style scrollbar that wraps the given [child].
   ///
   /// The [child] should be a source of [ScrollNotification] notifications,
@@ -57,20 +71,6 @@ class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics 
           pressDuration: const Duration(milliseconds: 100),
           notificationPredicate: notificationPredicate ?? defaultScrollNotificationPredicate,
         );
-
-  /// Default value for [thickness] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
-  static const double defaultThickness = 3;
-
-  /// Default value for [thicknessWhileDragging] if it's not specified in
-  /// [CupertinoScrollbarWithCustomPhysics].
-  static const defaultThicknessWhileDragging = 8.0;
-
-  /// Default value for [radius] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
-  static const defaultRadius = Radius.circular(1.5);
-
-  /// Default value for [radiusWhileDragging] if it's not specified in
-  /// [CupertinoScrollbarWithCustomPhysics].
-  static const defaultRadiusWhileDragging = Radius.circular(4.0);
 
   /// The thickness of the scrollbar when it's being dragged by the user.
   ///

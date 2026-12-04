@@ -13,6 +13,11 @@ import "package:flutter/scheduler.dart";
 ///
 /// This class can be removed if https://github.com/flutter/flutter/issues/151446 is resolved.
 abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
+  static VelocityTracker _defaultBuilder(PointerEvent event) => VelocityTracker.withKind(event.kind);
+
+  // Accept the input if, and only if, [kPrimaryButton] is pressed.
+  static bool _defaultButtonAcceptBehavior(int buttons) => buttons == kPrimaryButton;
+
   /// Initialize the object.
   ///
   /// {@macro flutter.gestures.GestureRecognizer.supportedDevices}
@@ -26,36 +31,23 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     AllowedButtonsFilter? allowedButtonsFilter,
   }) : super(allowedButtonsFilter: allowedButtonsFilter ?? _defaultButtonAcceptBehavior);
 
-  static VelocityTracker _defaultBuilder(PointerEvent event) => VelocityTracker.withKind(event.kind);
-
-  // Accept the input if, and only if, [kPrimaryButton] is pressed.
-  static bool _defaultButtonAcceptBehavior(int buttons) => buttons == kPrimaryButton;
-
-  /// Configure the behavior of offsets passed to [onStart].
+  /// When asserts are enabled, returns the last tracked pending event timestamp
+  /// for this recognizer.
   ///
-  /// If set to [DragStartBehavior.start], the [onStart] callback will be called
-  /// with the position of the pointer at the time this gesture recognizer won
-  /// the arena. If [DragStartBehavior.down], [onStart] will be called with
-  /// the position of the first detected down event for the pointer. When there
-  /// are no other gestures competing with this gesture in the arena, there's
-  /// no difference in behavior between the two settings.
+  /// Otherwise, returns null.
   ///
-  /// For more information about the gesture arena:
-  /// https://flutter.dev/docs/development/ui/advanced/gestures#gesture-disambiguation
-  ///
-  /// By default, the drag start behavior is [DragStartBehavior.start].
-  ///
-  /// ## Example:
-  ///
-  /// A [HorizontalDragGestureRecognizer] and a [VerticalDragGestureRecognizer]
-  /// compete with each other. A finger presses down on the screen with
-  /// offset (500.0, 500.0), and then moves to position (510.0, 500.0) before
-  /// the [HorizontalDragGestureRecognizer] wins the arena. With
-  /// [dragStartBehavior] set to [DragStartBehavior.down], the [onStart]
-  /// callback will be called with position (500.0, 500.0). If it is
-  /// instead set to [DragStartBehavior.start], [onStart] will be called with
-  /// position (510.0, 500.0).
-  DragStartBehavior dragStartBehavior;
+  /// This getter is intended for use in framework unit tests. Applications must
+  /// not depend on its value.
+  @visibleForTesting
+  Duration? get debugLastPendingEventTimestamp {
+    Duration? lastPendingEventTimestamp;
+    // ignore: prefer_asserts_with_message
+    assert(() {
+      lastPendingEventTimestamp = _lastPendingEventTimestamp;
+      return true;
+    }());
+    return lastPendingEventTimestamp;
+  }
 
   /// {@template flutter.gestures.monodrag.DragGestureRecognizer.multitouchDragStrategy}
   /// Configure the multi-finger drag strategy on multi-touch devices.
@@ -228,23 +220,31 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   late OffsetPair _finalPosition;
   Duration? _lastPendingEventTimestamp;
 
-  /// When asserts are enabled, returns the last tracked pending event timestamp
-  /// for this recognizer.
+  /// Configure the behavior of offsets passed to [onStart].
   ///
-  /// Otherwise, returns null.
+  /// If set to [DragStartBehavior.start], the [onStart] callback will be called
+  /// with the position of the pointer at the time this gesture recognizer won
+  /// the arena. If [DragStartBehavior.down], [onStart] will be called with
+  /// the position of the first detected down event for the pointer. When there
+  /// are no other gestures competing with this gesture in the arena, there's
+  /// no difference in behavior between the two settings.
   ///
-  /// This getter is intended for use in framework unit tests. Applications must
-  /// not depend on its value.
-  @visibleForTesting
-  Duration? get debugLastPendingEventTimestamp {
-    Duration? lastPendingEventTimestamp;
-    // ignore: prefer_asserts_with_message
-    assert(() {
-      lastPendingEventTimestamp = _lastPendingEventTimestamp;
-      return true;
-    }());
-    return lastPendingEventTimestamp;
-  }
+  /// For more information about the gesture arena:
+  /// https://flutter.dev/docs/development/ui/advanced/gestures#gesture-disambiguation
+  ///
+  /// By default, the drag start behavior is [DragStartBehavior.start].
+  ///
+  /// ## Example:
+  ///
+  /// A [HorizontalDragGestureRecognizer] and a [VerticalDragGestureRecognizer]
+  /// compete with each other. A finger presses down on the screen with
+  /// offset (500.0, 500.0), and then moves to position (510.0, 500.0) before
+  /// the [HorizontalDragGestureRecognizer] wins the arena. With
+  /// [dragStartBehavior] set to [DragStartBehavior.down], the [onStart]
+  /// callback will be called with position (500.0, 500.0). If it is
+  /// instead set to [DragStartBehavior.start], [onStart] will be called with
+  /// position (510.0, 500.0).
+  DragStartBehavior dragStartBehavior;
 
   // The buttons sent by `PointerDownEvent`. If a `PointerMoveEvent` comes with a
   // different set of buttons, the gesture is canceled.
@@ -348,16 +348,10 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     _addPointer(event);
   }
 
-  bool _shouldTrackMoveEvent(int pointer) {
-    final bool result;
-    switch (multitouchDragStrategy) {
-      case MultitouchDragStrategy.sumAllPointers:
-      case MultitouchDragStrategy.averageBoundaryPointers:
-        result = true;
-      case MultitouchDragStrategy.latestPointer:
-        result = _activePointer == null || pointer == _activePointer;
-    }
-    return result;
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<DragStartBehavior>("start behavior", dragStartBehavior));
   }
 
   void _recordMoveDeltaForMultitouch(int pointer, Offset localDelta) {
@@ -788,10 +782,16 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     super.dispose();
   }
 
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(EnumProperty<DragStartBehavior>("start behavior", dragStartBehavior));
+  bool _shouldTrackMoveEvent(int pointer) {
+    final bool result;
+    switch (multitouchDragStrategy) {
+      case MultitouchDragStrategy.sumAllPointers:
+      case MultitouchDragStrategy.averageBoundaryPointers:
+        result = true;
+      case MultitouchDragStrategy.latestPointer:
+        result = _activePointer == null || pointer == _activePointer;
+    }
+    return result;
   }
 }
 

@@ -285,11 +285,11 @@ class _TextSelectionToolbarItemsLayout extends MultiChildRenderObjectWidget {
 }
 
 class _TextSelectionToolbarItemsLayoutElement extends MultiChildRenderObjectElement {
-  _TextSelectionToolbarItemsLayoutElement(super.widget);
-
   static bool _shouldPaint(Element child) {
     return (child.renderObject!.parentData! as ToolbarItemsParentData).shouldPaint;
   }
+
+  _TextSelectionToolbarItemsLayoutElement(super.widget);
 
   @override
   void debugVisitOnstageChildren(ElementVisitor visitor) {
@@ -633,10 +633,6 @@ class _RenderTextSelectionToolbarItemsLayout extends RenderBox
 // The Material-styled toolbar outline. Fill it with any widgets you want. No
 // overflow ability.
 class AndroidPopoverToolbarContainer extends StatelessWidget {
-  const AndroidPopoverToolbarContainer({super.key, required this.child});
-
-  final Widget child;
-
   // These colors were taken from a screenshot of a Pixel 6 emulator running
   // Android API level 35.
   static const _defaultColorLight = Color(0xFFE2E2EA);
@@ -648,6 +644,10 @@ class AndroidPopoverToolbarContainer extends StatelessWidget {
       Brightness.dark => _defaultColorDark,
     };
   }
+
+  const AndroidPopoverToolbarContainer({super.key, required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {

@@ -18,10 +18,6 @@ class SuperEditorClipboardIosPlugin {
   /// currently owns the native paste functionality.
   static bool get isPasteOwned => _pasteOwner != null;
 
-  /// Returns `true` if the given [owner] is currently the owner of the native paste functionality,
-  /// or `false` if it's not.
-  static bool isPasteOwner(Object owner) => _pasteOwner == owner;
-
   /// The object that owns control over this plugin.
   ///
   /// Only the owner can enable or disable this plugin. The concept of an owner exists to help
@@ -32,6 +28,12 @@ class SuperEditorClipboardIosPlugin {
   /// focus. Following this policy should minimize the possibility that paste happens in one field
   /// but ends up being handled by another.
   static Object? _pasteOwner;
+
+  static CustomPasteDelegate? _customPasteDelegate;
+
+  /// Returns `true` if the given [owner] is currently the owner of the native paste functionality,
+  /// or `false` if it's not.
+  static bool isPasteOwner(Object owner) => _pasteOwner == owner;
 
   /// Makes the [newOwner] the owner of native paste functionality, which can then
   /// call [enableCustomPaste] and [disableCustomPaste].
@@ -51,8 +53,6 @@ class SuperEditorClipboardIosPlugin {
 
     _pasteOwner = null;
   }
-
-  static CustomPasteDelegate? _customPasteDelegate;
 
   /// Overrides Flutter's built-in iOS paste behavior by instead calling a method
   /// on the [delegate] when the user presses "paste".

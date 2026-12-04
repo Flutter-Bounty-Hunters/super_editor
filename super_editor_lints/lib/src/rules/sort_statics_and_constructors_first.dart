@@ -51,14 +51,6 @@ enum _MemberGroup {
   constructor("constructors"),
   instanceMember("instance members");
 
-  const _MemberGroup(this.displayName);
-
-  /// The name of this group in diagnostic messages, e.g., "static methods".
-  final String displayName;
-
-  /// [displayName], capitalized to start a sentence.
-  String get capitalizedDisplayName => "${displayName[0].toUpperCase()}${displayName.substring(1)}";
-
   static _MemberGroup of(ClassMember member) {
     switch (member) {
       case FieldDeclaration(isStatic: true):
@@ -74,6 +66,14 @@ enum _MemberGroup {
         return instanceMember;
     }
   }
+
+  const _MemberGroup(this.displayName);
+
+  /// The name of this group in diagnostic messages, e.g., "static methods".
+  final String displayName;
+
+  /// [displayName], capitalized to start a sentence.
+  String get capitalizedDisplayName => "${displayName[0].toUpperCase()}${displayName.substring(1)}";
 }
 
 class _Visitor extends SimpleAstVisitor<void> {

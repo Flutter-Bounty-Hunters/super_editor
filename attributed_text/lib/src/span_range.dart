@@ -6,6 +6,9 @@ import "package:meta/meta.dart";
 /// as a Dart package, instead of a Flutter package.
 @immutable
 class SpanRange {
+  /// A span range that contains nothing and is not in the text.
+  static const empty = SpanRange(-1, -1);
+
   /// Creates a span range.
   ///
   /// The [start] and [end] arguments must not be null. Both the [start] and
@@ -29,9 +32,6 @@ class SpanRange {
       : assert(offset >= -1, "SpanRange offset must be >= -1, but it was $offset"),
         start = offset,
         end = offset;
-
-  /// A span range that contains nothing and is not in the text.
-  static const empty = SpanRange(-1, -1);
 
   /// The index of the first character in the range.
   ///

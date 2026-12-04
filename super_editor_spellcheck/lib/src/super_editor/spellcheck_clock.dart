@@ -11,16 +11,16 @@ import "package:flutter/scheduler.dart";
 /// widget tests. This clock defaults to using [Timer]s for production performance, however it can be
 /// configured to use a [Ticker] and post frame callbacks for testing purposes.
 abstract class SpellcheckClock {
-  /// Creates a [SpellcheckClock] that monitors time with [Timer]s, which is ideal for production,
-  /// so that frames aren't needlessly pumped by something like a [Ticker].
-  factory SpellcheckClock.forProduction() {
-    return _TimerSpellcheckClock();
-  }
-
   /// Creates a [SpellcheckClock] that simulates time passage with post frame callbacks, and forces frame pumping
   /// with a [Ticker], both of which are important behaviors within widget tests.
   static WidgetTestSpellcheckClock forTesting(TickerProvider tickerProvider, [DateTime? startTime]) {
     return WidgetTestSpellcheckClock(tickerProvider, startTime);
+  }
+
+  /// Creates a [SpellcheckClock] that monitors time with [Timer]s, which is ideal for production,
+  /// so that frames aren't needlessly pumped by something like a [Ticker].
+  factory SpellcheckClock.forProduction() {
+    return _TimerSpellcheckClock();
   }
 
   void dispose();

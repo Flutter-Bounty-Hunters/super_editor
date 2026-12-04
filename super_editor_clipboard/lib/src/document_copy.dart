@@ -57,10 +57,10 @@ extension RichTextCopy on Document {
 abstract class SuperEditorClipboardConfig {
   static NodeHtmlSerializerChain get nodeHtmlSerializers => _nodeHtmlSerializers;
   static NodeHtmlSerializerChain _nodeHtmlSerializers = defaultNodeHtmlSerializerChain;
-  static void setNodeHtmlSerializers(NodeHtmlSerializerChain nodeSerializers) => _nodeHtmlSerializers = nodeSerializers;
 
   static InlineHtmlSerializerChain get inlineHtmlSerializers => _inlineHtmlSerializers;
   static InlineHtmlSerializerChain _inlineHtmlSerializers = defaultInlineHtmlSerializers;
+  static void setNodeHtmlSerializers(NodeHtmlSerializerChain nodeSerializers) => _nodeHtmlSerializers = nodeSerializers;
   static void setInlineHtmlSerializers(InlineHtmlSerializerChain inlineSerializers) =>
       _inlineHtmlSerializers = inlineSerializers;
 }

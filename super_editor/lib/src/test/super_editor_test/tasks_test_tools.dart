@@ -5,12 +5,12 @@ import "package:super_editor/src/test/super_editor_test/supereditor_inspector.da
 
 /// Queries the state of [TaskComponent]s in a [SuperEditor].
 class TaskInspector {
-  TaskInspector._();
-
   static bool isChecked(String nodeId, [Finder? superEditorFinder]) {
     final checkbox = _findTaskCheckbox(nodeId, superEditorFinder);
     return checkbox.value == true;
   }
+
+  TaskInspector._();
 }
 
 /// Extension on [WidgetTester] that interacts with [TaskComponent]s in a [SuperEditor].
