@@ -2337,7 +2337,6 @@ class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    var moveLeft = false;
     if (!HardwareKeyboard.instance.isControlPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
@@ -2351,11 +2350,8 @@ class DefaultSuperTextFieldKeyboardHandlers {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
-    keyEvent.logicalKey == LogicalKeyboardKey.keyA
-        ? moveLeft = true
-        : keyEvent.logicalKey == LogicalKeyboardKey.keyE
-            ? moveLeft = false
-            : null;
+    // Ctrl+A moves to the start of the line. Ctrl+E moves to the end.
+    final moveLeft = keyEvent.logicalKey == LogicalKeyboardKey.keyA;
 
     textFieldContext.controller.moveCaretHorizontally(
       textLayout: textFieldContext.getTextLayout(),
