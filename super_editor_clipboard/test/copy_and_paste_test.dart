@@ -1,3 +1,7 @@
+// The HTML fixtures are split into adjacent strings at tag boundaries. Whitespace between
+// the pieces would change the HTML under test.
+// ignore_for_file: missing_whitespace_between_adjacent_strings
+
 import "package:flutter/foundation.dart";
 import "package:flutter/src/foundation/basic_types.dart";
 import "package:flutter_test/flutter_test.dart";
