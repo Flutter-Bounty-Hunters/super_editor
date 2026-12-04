@@ -486,7 +486,7 @@ class _MarkdownToDocument implements md.NodeVisitor {
   /// When images are present, consecutive non-image lines are grouped into a
   /// single paragraph segment. For example:
   ///
-  /// ```
+  /// ```markdown
   /// A caption:
   /// ![Image 1](url1)
   /// B caption:

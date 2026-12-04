@@ -924,7 +924,7 @@ enum KeyboardToolbarVisibility {
 /// A screen with bottom mounted navigation tabs, a conversation list, and a
 /// bottom mounted message editor.
 ///
-/// ```
+/// ```text
 /// App
 ///   |-- Column
 ///     |-- Stack
@@ -940,7 +940,7 @@ enum KeyboardToolbarVisibility {
 ///
 /// One might try to solve this problem as follows:
 ///
-/// ```
+/// ```text
 /// (DON'T DO THIS)
 /// App
 ///   |-- KeyboardScaffoldSafeArea
@@ -961,7 +961,7 @@ enum KeyboardToolbarVisibility {
 /// Instead, use a [KeyboardScaffoldSafeAreaScope] to share the inset information
 /// without applying it.
 ///
-/// ```
+/// ```text
 /// (CORRECT)
 /// App
 ///   |-- KeyboardScaffoldSafeAreaScope

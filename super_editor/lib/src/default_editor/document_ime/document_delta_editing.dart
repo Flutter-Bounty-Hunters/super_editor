@@ -200,7 +200,7 @@ class TextDeltasDocumentEditor {
   ///
   /// Example of deltas in a real interaction:
   ///
-  /// ```
+  /// ```text
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2

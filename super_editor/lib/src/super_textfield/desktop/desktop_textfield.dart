@@ -2188,7 +2188,7 @@ TextFieldKeyboardHandler ignoreTextFieldKeyCombos(List<ShortcutActivator> keys) 
 /// want to add more actions that take priority. To achieve that,
 /// add the new actions to the front of the list:
 ///
-/// ```
+/// ```dart
 /// SuperTextField(
 ///   keyboardActions: [
 ///     myNewAction1,
@@ -2232,7 +2232,7 @@ const defaultTextFieldKeyboardHandlers = <TextFieldKeyboardHandler>[
 /// want to add more actions that take priority. To achieve that,
 /// add the new actions to the front of the list:
 ///
-/// ```
+/// ```dart
 /// SuperTextField(
 ///   keyboardActions: [
 ///     myNewAction1,

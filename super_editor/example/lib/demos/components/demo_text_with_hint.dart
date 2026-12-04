@@ -134,7 +134,7 @@ TextStyle _textStyleBuilder(Set<Attribution> attributions) {
 /// and paragraph, you can make that decision at the beginning of your
 /// [ComponentBuilder]:
 ///
-/// ```
+/// ```dart
 /// final nodeIndex = componentContext.document.getNodeIndex(
 ///   componentContext.documentNode,
 /// );

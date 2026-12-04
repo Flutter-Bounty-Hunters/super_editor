@@ -92,7 +92,7 @@ class AndroidDocumentLongPressSelectionStrategy {
   ///  - "*--" is a finger moving upstream
   ///  - "--*" is a finger moving downstream
   ///
-  /// ```
+  /// ```text
   ///   one two three four five six seven
   ///                [ * ]
   ///
