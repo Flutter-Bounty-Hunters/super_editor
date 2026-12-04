@@ -73,7 +73,7 @@ class SuperEditorSpellCheckerPlugin {
 
       // Only append the suggestion span if we have suggestions.
       // It wouldn't help to return a misspelled word without suggestions.
-      if (guesses.isEmpty == false) {
+      if (guesses.isNotEmpty) {
         result.add(
           TextSuggestion(
             range: TextRange(start: misspelledRange.start, end: misspelledRange.end),

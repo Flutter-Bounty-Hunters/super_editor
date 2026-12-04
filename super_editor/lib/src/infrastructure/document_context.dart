@@ -65,7 +65,7 @@ DocumentKeyboardAction createDocumentShortcut(
   bool onKeyDown = true,
   Set<TargetPlatform>? platforms,
 }) {
-  if (onKeyUp == false && onKeyDown == false) {
+  if (!onKeyUp && !onKeyDown) {
     throw Exception(
         "Invalid shortcut definition. Both onKeyUp and onKeyDown are false. This shortcut will never be triggered.");
   }

@@ -665,7 +665,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              if (_textEditingController.selection.isValid == true)
+              if (_textEditingController.selection.isValid)
                 // Selection highlight beneath the text.
                 TextLayoutSelectionHighlight(
                   textLayout: textLayout,
@@ -675,7 +675,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
                   selection: _textEditingController.selection,
                 ),
               // Underline beneath the composing region.
-              if (_textEditingController.composingRegion.isValid == true && widget.showComposingUnderline)
+              if (_textEditingController.composingRegion.isValid && widget.showComposingUnderline)
                 TextUnderlineLayer(
                   textLayout: textLayout,
                   style: StraightUnderlineStyle(

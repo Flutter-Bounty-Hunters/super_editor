@@ -153,7 +153,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
     }
 
     if (selection.isCollapsed &&
-        _controlsController.shouldShowExpandedHandles.value == true &&
+        _controlsController.shouldShowExpandedHandles.value &&
         _dragHandleType == null) {
       // The selection is collapsed, but the expanded handles are visible and the user isn't dragging a handle.
       // This can happen when the selection is expanded, and the user deletes the selected text. The only situation

@@ -1546,7 +1546,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
     }
 
     if (selection.isCollapsed &&
-        _controlsController.shouldShowExpandedHandles.value == true &&
+        _controlsController.shouldShowExpandedHandles.value &&
         _dragHandleType == null) {
       // The selection is collapsed, but the expanded handles are visible and the user isn't dragging a handle.
       // This can happen when the selection is expanded, and the user deletes the selected text. The only situation
@@ -1560,7 +1560,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
         ..blinkCaret();
     }
 
-    if (!selection.isCollapsed && _controlsController.shouldShowCollapsedHandle.value == true) {
+    if (!selection.isCollapsed && _controlsController.shouldShowCollapsedHandle.value) {
       // The selection is expanded, but the collapsed handle is visible. This can happen when the
       // selection is collapsed and the user taps the "Select All" button. There isn't any situation
       // where the collapsed handle should be visible when the selection is expanded. Hide the collapsed

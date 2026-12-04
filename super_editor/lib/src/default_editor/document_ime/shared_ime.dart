@@ -95,7 +95,7 @@ class SuperIme with ChangeNotifier {
       return;
     }
 
-    if (_imeConnection != null && _imeConnection!.attached == false) {
+    if (_imeConnection != null && !_imeConnection!.attached) {
       // We have a connection, but its been detached, and we can't re-attach
       // without creating a new connection. Throw it away.
       //

@@ -42,7 +42,7 @@ class LineItem {
     this.name = "",
     this.value = "",
     this.isActive = false,
-  }) : assert(isContainer == true || isOpen == false, "Only containers can be marked as 'open'.");
+  }) : assert(isContainer || !isOpen, "Only containers can be marked as 'open'.");
 
   final int indentLevel;
 
