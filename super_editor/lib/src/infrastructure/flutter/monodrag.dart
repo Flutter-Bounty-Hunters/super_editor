@@ -463,7 +463,8 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       return localDelta;
     }
 
-    final double dx, dy;
+    final double dx;
+    final double dy;
     if (axis == _DragDirection.horizontal) {
       dx = _resolveDelta(pointer: pointer, axis: _DragDirection.horizontal, localDelta: localDelta);
       assert(dx.abs() <= localDelta.dx.abs(), "The resolved horizontal delta ($dx) must not exceed the pointer's delta (${localDelta.dx})");

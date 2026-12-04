@@ -1636,9 +1636,13 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
       "A TextDirection must be provided before a Scrollbar can be painted.",
     );
 
-    final double x, y;
-    final Size thumbSize, trackSize;
-    final Offset trackOffset, borderStart, borderEnd;
+    final double x;
+    final double y;
+    final Size thumbSize;
+    final Size trackSize;
+    final Offset trackOffset;
+    final Offset borderStart;
+    final Offset borderEnd;
     _debugAssertIsValidOrientation(_resolvedOrientation);
     switch (_resolvedOrientation) {
       case ScrollbarOrientation.left:
