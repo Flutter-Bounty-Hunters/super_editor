@@ -823,7 +823,7 @@ class TagUserReaction extends EditReaction {
       } else if (edit is DocumentEdit && edit.change is NodeRemovedEvent) {
         // Make sure we don't try to track a node where text was edited, if that
         // node was later removed.
-        final change = (edit).change as NodeRemovedEvent;
+        final change = edit.change as NodeRemovedEvent;
         composingTagNodeCandidates.remove(change.nodeId);
       }
     }

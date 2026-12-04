@@ -354,7 +354,7 @@ class _TextScrollViewState extends State<TextScrollView>
     // find a text position in the line below.
     final textPositionOneLineDown = _textLayout.getPositionNearestToOffset(Offset(0, bottomOfLastLine + 5));
     final bottomOfCharacter =
-        (_textLayout.getCharacterBox(textPositionOneLineDown)?.bottom ?? _textLayout.estimatedLineHeight);
+        _textLayout.getCharacterBox(textPositionOneLineDown)?.bottom ?? _textLayout.estimatedLineHeight;
     return bottomOfCharacter;
   }
 

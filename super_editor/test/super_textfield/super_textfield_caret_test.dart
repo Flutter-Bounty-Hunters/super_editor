@@ -51,7 +51,7 @@ void main() {
       addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
 
       // Interval between each key is pressed.
-      final typingInterval = (flashPeriod ~/ 2);
+      final typingInterval = flashPeriod ~/ 2;
 
       await tester.pumpWidget(
         _buildScaffold(

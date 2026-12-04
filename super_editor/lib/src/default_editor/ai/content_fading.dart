@@ -132,7 +132,7 @@ class FadeInStyler extends SingleColumnLayoutStylePhase {
   }
 
   bool _isTextFading(DateTime startTime) {
-    return (DateTime.now().difference(startTime) < textSnippetFadeInDuration);
+    return DateTime.now().difference(startTime) < textSnippetFadeInDuration;
   }
 
   void _scheduleAnotherFrame() {

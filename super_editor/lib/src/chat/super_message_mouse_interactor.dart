@@ -133,9 +133,9 @@ class _SuperMessageMouseInteractorState extends State<SuperMessageMouseInteracto
     return _docLayout.getDocumentOffsetFromAncestorOffset(globalOffset);
   }
 
-  bool get _isShiftPressed => (HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftLeft) ||
+  bool get _isShiftPressed => HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftLeft) ||
       HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftRight) ||
-      HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shift));
+      HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shift);
 
   void _onMouseMove(PointerHoverEvent event) {
     _updateMouseCursor(event.position);

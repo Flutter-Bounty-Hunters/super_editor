@@ -650,7 +650,7 @@ class SuperEditorInspector {
   static AndroidControlsDocumentLayerState _findAndroidControlsLayer([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(AndroidHandlesDocumentLayer),
         )
         .evaluate()
@@ -662,7 +662,7 @@ class SuperEditorInspector {
   static IosControlsDocumentLayerState _findIosControlsLayer([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(IosHandlesDocumentLayer),
         )
         .evaluate()
@@ -674,7 +674,7 @@ class SuperEditorInspector {
   static CaretDocumentOverlayState _findDesktopCaretOverlay([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(CaretDocumentOverlay),
         )
         .evaluate()

@@ -258,7 +258,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
   @override
   void initState() {
     super.initState();
-    _focusNode = (widget.focusNode ?? FocusNode());
+    _focusNode = widget.focusNode ?? FocusNode();
 
     _myImeId = SuperImeInputId(role: widget.inputRole, instance: this);
     _registerInput(_myImeId);

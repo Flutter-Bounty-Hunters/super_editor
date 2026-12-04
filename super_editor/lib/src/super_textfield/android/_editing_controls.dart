@@ -368,7 +368,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   }
 
   void _updateSelectionForCurrentDragHandleOffset() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
+    final textBox = widget.textContentKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText);
 
     _dragHandleSelectionStrategy.onHandlePanUpdate(textOffset);

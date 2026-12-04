@@ -61,7 +61,7 @@ class ToolbarPositionDelegate extends SingleChildLayoutDelegate {
 
     final desiredTopLeft = (desiredAnchor - Offset(childSize.width / 2, childSize.height)) + textFieldGlobalOffset;
 
-    double x = max(desiredTopLeft.dx, (screenPadding?.left ?? 0));
+    double x = max(desiredTopLeft.dx, screenPadding?.left ?? 0);
     x = min(x, size.width - childSize.width - (screenPadding?.right ?? 0));
 
     final constrainedOffset = Offset(x, desiredTopLeft.dy);

@@ -57,7 +57,7 @@ class _SuperEditorHardwareKeyHandlerState extends State<SuperEditorHardwareKeyHa
   @override
   void initState() {
     super.initState();
-    _focusNode = (widget.focusNode ?? FocusNode());
+    _focusNode = widget.focusNode ?? FocusNode();
   }
 
   @override

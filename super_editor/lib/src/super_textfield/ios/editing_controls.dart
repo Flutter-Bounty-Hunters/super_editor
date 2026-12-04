@@ -215,7 +215,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox);
+    final textBox = widget.textContentKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffset = textBox.globalToLocal(_globalDragOffset);
     final textLayout = _textLayout;
     if (_isDraggingBase) {
@@ -362,7 +362,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
       ),
     );
 
-    final textFieldRenderBox = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox);
+    final textFieldRenderBox = widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox;
 
     final textFieldGlobalOffset = textFieldRenderBox.localToGlobal(Offset.zero);
 

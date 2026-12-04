@@ -170,7 +170,7 @@ class _ColorSelectorState extends State<ColorSelector> {
   Widget _buildColorGrid() {
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: (widget.colors.length / widget.columnCount * 20),
+        maxHeight: widget.colors.length / widget.columnCount * 20,
         maxWidth: 243,
       ),
       child: SelectableGrid<Color>(
