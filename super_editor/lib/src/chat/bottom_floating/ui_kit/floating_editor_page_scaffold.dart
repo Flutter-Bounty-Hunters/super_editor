@@ -57,7 +57,7 @@ class FloatingEditorPageScaffold<PanelType> extends StatefulWidget {
   final double collapsedMaximumHeight;
 
   @override
-  State<FloatingEditorPageScaffold> createState() => _FloatingEditorPageScaffoldState<PanelType>();
+  State<FloatingEditorPageScaffold<PanelType>> createState() => _FloatingEditorPageScaffoldState<PanelType>();
 }
 
 class _FloatingEditorPageScaffoldState<PanelType> extends State<FloatingEditorPageScaffold<PanelType>>
@@ -349,7 +349,7 @@ class _AboveKeyboardMessagePageScaffold<PanelType> extends RenderObjectWidget {
   @override
   _RenderAboveKeyboardPageScaffold<PanelType> createRenderObject(BuildContext context) {
     return _RenderAboveKeyboardPageScaffold<PanelType>(
-      context as _AboveKeyboardMessagePageElement,
+      context as _AboveKeyboardMessagePageElement<PanelType>,
       pageController,
       vsync: vsync,
       viewId: View.of(context).viewId,
@@ -382,7 +382,7 @@ typedef KeyboardPanelBuilder<PanelType> = Widget Function(BuildContext, PanelTyp
 
 /// `Element` for a [FloatingEditorPageScaffold] widget.
 class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
-  _AboveKeyboardMessagePageElement(_AboveKeyboardMessagePageScaffold super.widget);
+  _AboveKeyboardMessagePageElement(_AboveKeyboardMessagePageScaffold<PanelType> super.widget);
 
   Element? _content;
   Element? _bottomSheet;
@@ -395,7 +395,8 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
       super.widget as _AboveKeyboardMessagePageScaffold<PanelType>;
 
   @override
-  _RenderAboveKeyboardPageScaffold get renderObject => super.renderObject as _RenderAboveKeyboardPageScaffold;
+  _RenderAboveKeyboardPageScaffold<PanelType> get renderObject =>
+      super.renderObject as _RenderAboveKeyboardPageScaffold<PanelType>;
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -526,7 +527,7 @@ class _AboveKeyboardMessagePageElement<PanelType> extends RenderObjectElement {
   }
 
   @override
-  void update(_AboveKeyboardMessagePageScaffold newWidget) {
+  void update(_AboveKeyboardMessagePageScaffold<PanelType> newWidget) {
     // Remove listener on previous widget.
     widget.pageController.removeListener(markNeedsBuild);
 
@@ -823,7 +824,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     implements FloatingEditorPageControllerDelegate<PanelType> {
   _RenderAboveKeyboardPageScaffold(
     this._element,
-    FloatingEditorPageController pageController, {
+    FloatingEditorPageController<PanelType> pageController, {
     required TickerProvider vsync,
     required this._viewId,
     required this._bottomSheetMinimumTopGap,
@@ -891,7 +892,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   MessagePageSheetMode? _simulationGoalMode;
   double? _simulationGoalHeight;
 
-  _AboveKeyboardMessagePageElement? _element;
+  _AboveKeyboardMessagePageElement<PanelType>? _element;
 
   BottomSheetMode? _overrideSheetMode;
   BottomSheetMode get bottomSheetMode {
@@ -919,7 +920,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   }
 
   // ignore: avoid_setters_without_getters
-  set pageController(FloatingEditorPageController controller) {
+  set pageController(FloatingEditorPageController<PanelType> controller) {
     if (controller == _pageController) {
       return;
     }
@@ -929,7 +930,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     _attachToPageController();
   }
 
-  late FloatingEditorPageController _pageController;
+  late FloatingEditorPageController<PanelType> _pageController;
   MessagePageDragMode _currentDragMode = MessagePageDragMode.idle;
   double? _currentDesiredGlobalTopY;
   double? _desiredDragHeight;

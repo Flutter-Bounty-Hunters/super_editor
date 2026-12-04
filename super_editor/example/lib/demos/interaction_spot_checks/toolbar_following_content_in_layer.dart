@@ -131,7 +131,7 @@ class _ToolbarFollowingContentInLayerState extends State<ToolbarFollowingContent
   }
 }
 
-class LeaderLayoutLayer extends ContentLayerStatefulWidget {
+class LeaderLayoutLayer extends ContentLayerStatefulWidget<Rect> {
   const LeaderLayoutLayer({
     super.key,
     required this.leaderLink,
@@ -142,7 +142,7 @@ class LeaderLayoutLayer extends ContentLayerStatefulWidget {
   final GlobalKey leaderBoundsKey;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Rect> createState() => LeaderLayoutLayerState();
+  ContentLayerState<LeaderLayoutLayer, Rect> createState() => LeaderLayoutLayerState();
 }
 
 class LeaderLayoutLayerState extends ContentLayerState<LeaderLayoutLayer, Rect> {

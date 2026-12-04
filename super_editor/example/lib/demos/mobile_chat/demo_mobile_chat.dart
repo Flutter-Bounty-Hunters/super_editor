@@ -404,7 +404,7 @@ class _TapToFocusEditor extends ContentTapDelegate {
   );
 
   final FocusNode editorFocusNode;
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
 
   @override
   TapHandlingInstruction onTap(DocumentTapDetails details) {

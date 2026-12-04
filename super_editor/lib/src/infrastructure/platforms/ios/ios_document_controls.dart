@@ -9,7 +9,6 @@ import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
-import "package:super_editor/src/infrastructure/content_layers.dart";
 import "package:super_editor/src/infrastructure/documents/document_layers.dart";
 import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
@@ -383,7 +382,8 @@ class IosToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulWidge
   final bool showDebugLeaderBounds;
 
   @override
-  DocumentLayoutLayerState<ContentLayerStatefulWidget, Rect> createState() => _IosToolbarFocalPointDocumentLayerState();
+  DocumentLayoutLayerState<IosToolbarFocalPointDocumentLayer, Rect> createState() =>
+      _IosToolbarFocalPointDocumentLayerState();
 }
 
 class _IosToolbarFocalPointDocumentLayerState extends DocumentLayoutLayerState<IosToolbarFocalPointDocumentLayer, Rect>

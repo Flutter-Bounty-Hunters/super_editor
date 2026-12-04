@@ -16,7 +16,7 @@ void main() {
 
       testWidgetsOnMobilePhone("shows toolbar at the bottom when there is no keyboard", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -37,7 +37,7 @@ void main() {
 
       testWidgetsOnMobilePhone("shows keyboard toolbar above the keyboard", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -61,7 +61,7 @@ void main() {
 
       testWidgetsOnMobilePhone("shows content above the toolbar and keyboard when at bottom of screen", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -86,7 +86,7 @@ void main() {
       testWidgetsOnMobilePhone("shows content above the toolbar and keyboard when above bottom of screen",
           (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -119,7 +119,7 @@ void main() {
         "shows keyboard toolbar above the keyboard when toggling panels and showing the keyboard",
         (tester) async {
           final softwareKeyboardController = SoftwareKeyboardController();
-          final controller = KeyboardPanelController(softwareKeyboardController);
+          final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
           await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
             tester,
@@ -165,7 +165,7 @@ void main() {
 
       testWidgetsOnMobilePhone("shows keyboard panel upon request", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -186,7 +186,7 @@ void main() {
 
       testWidgetsOnMobilePhone("displays panel with the same height as the keyboard", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -220,7 +220,7 @@ void main() {
 
       testWidgetsOnMobilePhone("hides the panel when showing the keyboard", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -258,7 +258,7 @@ void main() {
 
       testWidgetsOnMobilePhone("hides the panel upon request", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -295,7 +295,7 @@ void main() {
 
       testWidgetsOnMobilePhone("hides the panel when IME connection closes", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -327,7 +327,7 @@ void main() {
 
       testWidgetsOnMobilePhone("shows toolbar at the bottom after closing the panel and the keyboard", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -367,7 +367,7 @@ void main() {
     group("iPad >", () {
       testWidgetsOnIPad("shows panel when keyboard is docked", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -392,7 +392,7 @@ void main() {
 
       testWidgetsOnIPad("shows and closes panel when keyboard is floating or minimized", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -450,7 +450,7 @@ void main() {
     group("Android tablets >", () {
       testWidgetsOnAndroidTablet("shows panel when keyboard is docked", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -475,7 +475,7 @@ void main() {
 
       testWidgetsOnAndroidTablet("shows panel when keyboard is floating or minimized", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -533,7 +533,7 @@ void main() {
     group("safe area >", () {
       testWidgetsOnMobilePhone("makes room for keyboard panel (with single scope)", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final keyboardPanelController = KeyboardPanelController(softwareKeyboardController);
+        final keyboardPanelController = KeyboardPanelController<_Panel>(softwareKeyboardController);
         final imeConnectionNotifier = ValueNotifier<bool>(false);
 
         await _pumpTestAppWithSingleSafeAreaScope(
@@ -562,7 +562,7 @@ void main() {
 
       testWidgetsOnMobilePhone("makes room for keyboard panel (with multiple scopes)", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -587,7 +587,7 @@ void main() {
 
       testWidgetsOnMobilePhone("removes bottom insets when focus leaves editor", (tester) async {
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
           tester,
@@ -623,7 +623,7 @@ void main() {
       testWidgetsOnMobilePhone("does not retain bottom insets when closing keyboard during navigation", (tester) async {
         final navigatorKey = GlobalKey<NavigatorState>();
         final softwareKeyboardController = SoftwareKeyboardController();
-        final controller = KeyboardPanelController(softwareKeyboardController);
+        final controller = KeyboardPanelController<_Panel>(softwareKeyboardController);
 
         await _pumpTestAppWithNavigationScreens(
           tester,
@@ -682,7 +682,7 @@ void main() {
 /// the software keyboard.
 Future<void> _pumpTestAppWithTabsAndMultipleSafeAreaScopes(
   WidgetTester tester, {
-  KeyboardPanelController? controller,
+  KeyboardPanelController<_Panel>? controller,
   SoftwareKeyboardController? softwareKeyboardController,
   ValueNotifier<bool>? isImeConnected,
   double simulatedKeyboardHeight = _expandedPhoneKeyboardHeight,
@@ -730,7 +730,7 @@ class _TestAppWithTabsAndMultipleSafeAreaScopes extends StatelessWidget {
 
   final Widget superEditor;
 
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
   final ValueNotifier<bool> imeConnectionNotifier;
   final Widget? widgetBelowEditor;
 
@@ -782,7 +782,7 @@ class _ChatPage extends StatelessWidget {
   });
 
   final Widget superEditor;
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
   final ValueNotifier<bool> imeConnectionNotifier;
   final Widget? widgetBelowEditor;
 
@@ -887,7 +887,7 @@ class _AccountPage extends StatelessWidget {
 /// the software keyboard.
 Future<void> _pumpTestAppWithSingleSafeAreaScope(
   WidgetTester tester, {
-  KeyboardPanelController? keyboardPanelController,
+  KeyboardPanelController<_Panel>? keyboardPanelController,
   SoftwareKeyboardController? softwareKeyboardController,
   ValueNotifier<bool>? isImeConnected,
   double simulatedKeyboardHeight = _expandedPhoneKeyboardHeight,
@@ -929,7 +929,7 @@ class _TestAppWithSingleSafeAreaScope extends StatelessWidget {
 
   final Widget superEditor;
 
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
   final ValueNotifier<bool> imeConnectionNotifier;
   final Widget? widgetBelowEditor;
 
@@ -1011,7 +1011,7 @@ const ValueKey<String> _screen2BodyKey = ValueKey("screen_2_body");
 Future<void> _pumpTestAppWithNavigationScreens(
   WidgetTester tester, {
   required GlobalKey<NavigatorState> navigatorKey,
-  KeyboardPanelController? controller,
+  KeyboardPanelController<_Panel>? controller,
   SoftwareKeyboardController? softwareKeyboardController,
   ValueNotifier<bool>? isImeConnected,
   double simulatedKeyboardHeight = _expandedPhoneKeyboardHeight,
@@ -1061,7 +1061,7 @@ class _Screen1 extends StatelessWidget {
     this.widgetBelowEditor,
   });
 
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
   final ValueNotifier<bool> imeConnectionNotifier;
   final Widget superEditor;
   final Widget? widgetBelowEditor;

@@ -28,7 +28,7 @@ class EquivalentQuillDocumentMatcher extends Matcher {
   Description describeMismatch(
     covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
     final mismatchReason = _calculateMismatchReason(item, matchState);

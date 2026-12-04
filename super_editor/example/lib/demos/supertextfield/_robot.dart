@@ -121,7 +121,7 @@ class TypeTextCommand implements RobotCommand {
   final TickerProvider tickerProvider;
   final AttributedText textToType;
   var isCancelled = false;
-  Completer? _characterCompleter;
+  Completer<void>? _characterCompleter;
   late Duration _characterDelay;
   Ticker? _characterDelayTicker;
 
@@ -166,7 +166,7 @@ class TypeTextCommand implements RobotCommand {
   Future<void> _waitForCharacterDelay() async {
     final random = Random();
     _characterDelay = Duration(milliseconds: random.nextInt(250));
-    _characterCompleter = Completer();
+    _characterCompleter = Completer<void>();
     _characterDelayTicker = tickerProvider.createTicker(_onTick);
     _characterDelayTicker!.start(); // ignore: unawaited_futures
     await _characterCompleter!.future;
@@ -205,7 +205,7 @@ class DeleteCharactersCommand implements RobotCommand {
   final int characterCount;
   final TextAffinity direction;
   var isCancelled = false;
-  Completer? _deleteCompleter;
+  Completer<void>? _deleteCompleter;
   late Duration _deleteDelay;
   Ticker? _deleteDelayTicker;
 
@@ -271,7 +271,7 @@ class DeleteCharactersCommand implements RobotCommand {
   Future<void> _waitForDeleteDelay() async {
     final random = Random();
     _deleteDelay = Duration(milliseconds: random.nextInt(250));
-    _deleteCompleter = Completer();
+    _deleteCompleter = Completer<void>();
     _deleteDelayTicker = tickerProvider.createTicker(_onTick);
     _deleteDelayTicker!.start(); // ignore: unawaited_futures
     await _deleteCompleter!.future;
@@ -349,7 +349,7 @@ class PauseCommand implements RobotCommand {
 
   final TickerProvider tickerProvider;
   final Duration duration;
-  late Completer _completer;
+  late Completer<void> _completer;
   Ticker? _ticker;
 
   @override
@@ -358,7 +358,7 @@ class PauseCommand implements RobotCommand {
     AttributedTextEditingController textController,
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
-    _completer = Completer();
+    _completer = Completer<void>();
 
     _ticker = tickerProvider.createTicker(_onTick);
     _ticker!.start(); // ignore: unawaited_futures

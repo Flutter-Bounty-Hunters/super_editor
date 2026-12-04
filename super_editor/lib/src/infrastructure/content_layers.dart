@@ -627,7 +627,7 @@ abstract class ContentLayerStatefulWidget<LayoutDataType> extends StatefulWidget
   StatefulElement createElement() => ContentLayerStatefulElement(this);
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, LayoutDataType> createState();
+  ContentLayerState<ContentLayerStatefulWidget<LayoutDataType>, LayoutDataType> createState();
 }
 
 /// A [StatefulElement] that looks for an ancestor [ContentLayersElement] and marks
@@ -704,7 +704,7 @@ extension on Element {
 /// A [ContentLayerState] should NOT implement [build] - that implementation is
 /// handled on your behalf, and it coordinates between [computeLayoutData] and
 /// [doBuild].
-abstract class ContentLayerState<WidgetType extends ContentLayerStatefulWidget, LayoutDataType>
+abstract class ContentLayerState<WidgetType extends ContentLayerStatefulWidget<Object?>, LayoutDataType>
     extends State<WidgetType> {
   @protected
   LayoutDataType? get layoutData => _layoutData;

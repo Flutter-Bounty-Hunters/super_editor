@@ -15,7 +15,7 @@ import "package:super_editor/src/infrastructure/content_layers.dart";
 /// as wide and tall as the attributed text run. If text is laid out across
 /// multiple lines, the [builder] widget is made as wide and as tall as the
 /// bounding box which includes all lines of that text.
-class AttributionBounds extends ContentLayerStatefulWidget {
+class AttributionBounds extends ContentLayerStatefulWidget<List<AttributionBoundsLayout>> {
   const AttributionBounds({
     super.key,
     required this.document,
@@ -30,7 +30,7 @@ class AttributionBounds extends ContentLayerStatefulWidget {
   final AttributionBoundsBuilder builder;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, List<AttributionBoundsLayout>> createState() =>
+  ContentLayerState<AttributionBounds, List<AttributionBoundsLayout>> createState() =>
       _AttributionBoundsState();
 }
 

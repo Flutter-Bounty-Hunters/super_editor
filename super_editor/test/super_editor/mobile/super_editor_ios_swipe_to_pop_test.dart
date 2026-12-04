@@ -79,7 +79,7 @@ class _AutoPushRoute extends StatefulWidget {
     required this.route,
   });
 
-  final Route route;
+  final Route<void> route;
 
   @override
   State<_AutoPushRoute> createState() => _AutoPushRouteState();

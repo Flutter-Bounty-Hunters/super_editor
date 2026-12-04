@@ -53,7 +53,8 @@ class DefaultFloatingSuperChatPage extends StatefulWidget {
 
 class _DefaultFloatingSuperChatPageState extends State<DefaultFloatingSuperChatPage> {
   final _softwareKeyboardController = SoftwareKeyboardController();
-  late final FloatingEditorPageController _pageController;
+  // This page doesn't show any keyboard panels.
+  late final FloatingEditorPageController<void> _pageController;
 
   @override
   void initState() {

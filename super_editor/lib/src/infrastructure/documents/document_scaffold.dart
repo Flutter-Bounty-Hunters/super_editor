@@ -86,10 +86,10 @@ class DocumentScaffold<ContextType> extends StatefulWidget {
   final bool shrinkWrap;
 
   @override
-  State<DocumentScaffold> createState() => _DocumentScaffoldState();
+  State<DocumentScaffold<ContextType>> createState() => _DocumentScaffoldState<ContextType>();
 }
 
-class _DocumentScaffoldState extends State<DocumentScaffold> {
+class _DocumentScaffoldState<ContextType> extends State<DocumentScaffold<ContextType>> {
   @override
   Widget build(BuildContext context) {
     var child = _buildGestureSystem(

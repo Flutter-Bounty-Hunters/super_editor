@@ -897,11 +897,11 @@ ContentLayerWidgetBuilder _buildSizeValidatingLayer() {
   return (context) => const _SizeValidatingLayer();
 }
 
-class _SizeValidatingLayer extends ContentLayerStatefulWidget {
+class _SizeValidatingLayer extends ContentLayerStatefulWidget<Object> {
   const _SizeValidatingLayer();
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _SizeValidatingLayerState();
+  ContentLayerState<_SizeValidatingLayer, Object> createState() => _SizeValidatingLayerState();
 }
 
 class _SizeValidatingLayerState extends ContentLayerState<_SizeValidatingLayer, Object> {
@@ -1050,7 +1050,7 @@ class _RebuildableWidgetState extends State<_RebuildableWidget> {
 }
 
 /// Content layer that can be told to rebuild from the outside, and also tracks its build count.
-class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget {
+class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget<Object> {
   const _RebuildableContentLayerWidget({
     this.rebuildSignal,
     this.buildTracker,
@@ -1085,7 +1085,7 @@ class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget {
   final Widget? child;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _RebuildableContentLayerWidgetState();
+  ContentLayerState<_RebuildableContentLayerWidget, Object> createState() => _RebuildableContentLayerWidgetState();
 }
 
 class _RebuildableContentLayerWidgetState extends ContentLayerState<_RebuildableContentLayerWidget, Object> {
@@ -1204,7 +1204,7 @@ class _RenderSliverLayoutTrackingWidget extends RenderProxySliver {
 }
 
 /// A content layer that reports its [id] to [onDispose] when its state is disposed.
-class _DisposeTrackingLayer extends ContentLayerStatefulWidget {
+class _DisposeTrackingLayer extends ContentLayerStatefulWidget<Object> {
   const _DisposeTrackingLayer({
     required this.id,
     required this.onDispose,
@@ -1214,7 +1214,7 @@ class _DisposeTrackingLayer extends ContentLayerStatefulWidget {
   final void Function(String id) onDispose;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _DisposeTrackingLayerState();
+  ContentLayerState<_DisposeTrackingLayer, Object> createState() => _DisposeTrackingLayerState();
 }
 
 class _DisposeTrackingLayerState extends ContentLayerState<_DisposeTrackingLayer, Object> {

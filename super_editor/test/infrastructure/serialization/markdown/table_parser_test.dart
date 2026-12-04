@@ -766,7 +766,7 @@ class _TableBlockNodeMatcher extends Matcher {
   Description describeMismatch(
     covariant Object target,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
     final mismatchReason = _calculateMismatchReason(target, matchState);
