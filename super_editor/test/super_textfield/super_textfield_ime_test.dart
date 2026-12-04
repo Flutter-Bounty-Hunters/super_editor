@@ -89,8 +89,9 @@ void main() {
             (methodCall) {
               if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
-                composingBase = methodCall.arguments["composingBase"] as int?;
-                composingExtent = methodCall.arguments["composingExtent"] as int?;
+                final arguments = methodCall.arguments as Map<Object?, Object?>;
+                composingBase = arguments["composingBase"] as int?;
+                composingExtent = arguments["composingExtent"] as int?;
               }
               return null;
             },
@@ -460,8 +461,9 @@ void main() {
             .interceptMethod(
           "TextInput.setEditingState",
           (methodCall) {
-            composingBase = methodCall.arguments["composingBase"] as int?;
-            composingExtent = methodCall.arguments["composingExtent"] as int?;
+            final arguments = methodCall.arguments as Map<Object?, Object?>;
+            composingBase = arguments["composingBase"] as int?;
+            composingExtent = arguments["composingExtent"] as int?;
             return null;
           },
         );
@@ -538,7 +540,7 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
         final methodCall = const JSONMethodCodec().decodeMethodCall(message);
         if (methodCall.method == "TextInput.setClient") {
-          final params = methodCall.arguments[1] as Map;
+          final params = (methodCall.arguments as List<Object?>)[1]! as Map;
           inputAction = params["inputAction"] as String?;
         }
         return null;
@@ -601,7 +603,7 @@ void main() {
           .interceptMethod(
         "TextInput.setClient",
         (methodCall) {
-          final params = methodCall.arguments[1] as Map;
+          final params = (methodCall.arguments as List<Object?>)[1]! as Map;
           inputAction = params["inputAction"] as String?;
           autocorrect = params["autocorrect"] as bool?;
           enableSuggestions = params["enableSuggestions"] as bool?;
@@ -724,7 +726,7 @@ void main() {
         .interceptMethod(
       "TextInput.setClient",
       (methodCall) {
-        final params = methodCall.arguments[1] as Map;
+        final params = (methodCall.arguments as List<Object?>)[1]! as Map;
         inputAction = params["inputAction"] as String?;
         autocorrect = params["autocorrect"] as bool?;
         enableSuggestions = params["enableSuggestions"] as bool?;

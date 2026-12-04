@@ -129,9 +129,10 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
         final methodCall = const JSONMethodCodec().decodeMethodCall(message);
         if (methodCall.method == "TextInput.setEditingState") {
-          selectionBase = methodCall.arguments["selectionBase"] as int;
-          selectionExtent = methodCall.arguments["selectionExtent"] as int;
-          selectionAffinity = methodCall.arguments["selectionAffinity"] as String;
+          final arguments = methodCall.arguments as Map<Object?, Object?>;
+          selectionBase = arguments["selectionBase"]! as int;
+          selectionExtent = arguments["selectionExtent"]! as int;
+          selectionAffinity = arguments["selectionAffinity"]! as String;
         }
         return null;
       });

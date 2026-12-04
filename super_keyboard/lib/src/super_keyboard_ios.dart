@@ -110,8 +110,8 @@ class SuperKeyboardIOS {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.opening,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -122,8 +122,8 @@ class SuperKeyboardIOS {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.open,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -136,8 +136,8 @@ class SuperKeyboardIOS {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closing,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -148,8 +148,8 @@ class SuperKeyboardIOS {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closed,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -162,7 +162,8 @@ class SuperKeyboardIOS {
   }
 
   void _printIOSLog(MethodCall channelMessage) {
-    final logMessage = "SK iOS: ${channelMessage.arguments["message"] ?? "EMPTY MESSAGE"}";
+    final arguments = channelMessage.arguments as Map<Object?, Object?>;
+    final logMessage = "SK iOS: ${arguments["message"] ?? "EMPTY MESSAGE"}";
     SKLog.ios.info(logMessage);
   }
 }
@@ -173,3 +174,8 @@ abstract interface class SuperKeyboardIOSListener {
   void onKeyboardWillHide();
   void onKeyboardDidHide();
 }
+
+/// Returns the [key] argument of the platform [message] as a `double`, or `null` if
+/// the argument, or all arguments, are missing.
+double? _doubleArgument(MethodCall message, String key) =>
+    ((message.arguments as Map<Object?, Object?>?)?[key] as num?)?.toDouble();

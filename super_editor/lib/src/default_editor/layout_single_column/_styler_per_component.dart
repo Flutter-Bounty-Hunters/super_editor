@@ -53,9 +53,10 @@ class SingleColumnLayoutComponentStyles {
   static const _paddingKey = "padding";
 
   factory SingleColumnLayoutComponentStyles.fromMetadata(DocumentNode node) {
+    final layoutMetadata = node.metadata[_metadataKey] as Map<Object?, Object?>?;
     return SingleColumnLayoutComponentStyles(
-      width: node.metadata[_metadataKey]?[_widthKey] as double?,
-      padding: node.metadata[_metadataKey]?[_paddingKey] as EdgeInsetsGeometry?,
+      width: layoutMetadata?[_widthKey] as double?,
+      padding: layoutMetadata?[_paddingKey] as EdgeInsetsGeometry?,
     );
   }
 

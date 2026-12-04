@@ -1342,7 +1342,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   @override
   void notifyListeners() {
-    final listeners = Set.from(_listeners);
+    final listeners = Set<VoidCallback>.of(_listeners);
     for (final listener in listeners) {
       listener();
     }

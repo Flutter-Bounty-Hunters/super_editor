@@ -102,8 +102,8 @@ class SuperKeyboardAndroid {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.opening,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -114,8 +114,8 @@ class SuperKeyboardAndroid {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.open,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -126,8 +126,8 @@ class SuperKeyboardAndroid {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closing,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -141,7 +141,7 @@ class SuperKeyboardAndroid {
             // Just in case the height got out of sync, perhaps due to Activity
             // lifecycle changes, explicitly set the keyboard height to zero.
             keyboardHeight: 0,
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
@@ -151,15 +151,15 @@ class SuperKeyboardAndroid {
       case "onProgress":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
       case "metricsUpdate":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
       case "log":
@@ -170,8 +170,9 @@ class SuperKeyboardAndroid {
   }
 
   void _printAndroidLog(MethodCall channelMessage) {
-    final level = channelMessage.arguments["level"] as String?;
-    final logMessage = "SK Android: ${channelMessage.arguments["message"] ?? "EMPTY MESSAGE"}";
+    final arguments = channelMessage.arguments as Map<Object?, Object?>;
+    final level = arguments["level"] as String?;
+    final logMessage = "SK Android: ${arguments["message"] ?? "EMPTY MESSAGE"}";
     switch (level) {
       case "v":
         SKLog.android.finer(logMessage);
@@ -193,3 +194,8 @@ abstract interface class SuperKeyboardAndroidListener {
   void onKeyboardClosing();
   void onKeyboardClosed();
 }
+
+/// Returns the [key] argument of the platform [message] as a `double`, or `null` if
+/// the argument is missing.
+double? _doubleArgument(MethodCall message, String key) =>
+    ((message.arguments as Map<Object?, Object?>)[key] as num?)?.toDouble();

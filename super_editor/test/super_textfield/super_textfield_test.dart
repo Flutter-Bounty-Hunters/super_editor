@@ -184,7 +184,7 @@ void main() {
         tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
           final methodCall = const JSONMethodCodec().decodeMethodCall(message);
           if (methodCall.method == "TextInput.setClient") {
-            final params = methodCall.arguments[1] as Map;
+            final params = (methodCall.arguments as List<Object?>)[1]! as Map;
             keyboardAppearance = params["keyboardAppearance"] as String?;
           }
           return null;
@@ -220,7 +220,7 @@ void main() {
             .interceptMethod(
           "TextInput.setClient",
           (methodCall) {
-            final params = methodCall.arguments[1] as Map;
+            final params = (methodCall.arguments as List<Object?>)[1]! as Map;
             keyboardAppearance = params["keyboardAppearance"] as String?;
             return null;
           },
@@ -266,7 +266,7 @@ void main() {
             .interceptMethod(
           "TextInput.setClient",
           (methodCall) {
-            final params = methodCall.arguments[1] as Map;
+            final params = (methodCall.arguments as List<Object?>)[1]! as Map;
             keyboardAppearance = params["keyboardAppearance"] as String?;
             return null;
           },

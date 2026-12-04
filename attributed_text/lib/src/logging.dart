@@ -44,6 +44,6 @@ void deactivateLoggers(Set<logging.Logger> loggers) {
   }
 }
 
-void printLog(record) {
+void printLog(logging.LogRecord record) {
   print("${record.level.name}: ${record.time}: ${record.message}");
 }
