@@ -1,5 +1,3 @@
-library super_editor_test;
-
 export "src/infrastructure/platforms/platform.dart";
 export "src/infrastructure/serialization/quill/testing/quill_delta_comparison.dart";
 export "src/test/ime.dart";

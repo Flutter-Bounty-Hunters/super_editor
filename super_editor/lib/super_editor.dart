@@ -1,5 +1,3 @@
-library super_editor;
-
 export "package:attributed_text/attributed_text.dart";
 export "package:super_text_layout/src/caret_layer.dart";
 // Export from super_text_layout so that downstream clients don't
