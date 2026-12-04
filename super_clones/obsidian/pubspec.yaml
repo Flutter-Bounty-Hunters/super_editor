@@ -10,16 +10,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
   macos_window_utils: ^1.1.3
   material_ui: ^1.12.0
   path: ^1.8.3
   tab_kit: ^0.0.1-dev.2
 
 dev_dependencies:
+  flutter_lints: ^2.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
 
 flutter:
   # The following line ensures that the Material Icons font is
