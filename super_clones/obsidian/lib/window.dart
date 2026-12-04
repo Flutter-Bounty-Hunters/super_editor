@@ -26,7 +26,7 @@ class ScreenPartial extends StatelessWidget {
           child: partialAppBar,
         ),
         Expanded(
-          child: Container(
+          child: ColoredBox(
             color: const Color(0xFF222222),
             child: content,
           ),

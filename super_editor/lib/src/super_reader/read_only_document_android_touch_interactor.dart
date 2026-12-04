@@ -1467,7 +1467,7 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
           onPanUpdate: _onPanUpdate,
           onPanEnd: _onPanEnd,
           onPanCancel: _onPanCancel,
-          child: Container(
+          child: ColoredBox(
             color: widget.showDebugPaint ? Colors.green : Colors.transparent,
             child: AnimatedOpacity(
               opacity: handleType == HandleType.collapsed && widget.editingController.isCollapsedHandleAutoHidden

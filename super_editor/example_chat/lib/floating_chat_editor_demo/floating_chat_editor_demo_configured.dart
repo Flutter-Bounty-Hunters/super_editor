@@ -79,7 +79,7 @@ class _FloatingChatEditorBuilderDemoState extends State<FloatingChatEditorBuilde
   }
 
   Widget _buildEditorSheet() {
-    return Container(
+    return ColoredBox(
       color: Colors.white,
       child: Column(
         mainAxisSize: MainAxisSize.min,
