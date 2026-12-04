@@ -52,7 +52,8 @@ void main() {
       testWidgetsOnMac("when the document has multiple paragraphs", (tester) async {
         await tester //
             .createDocument() //
-            .fromMarkdown("""This is **paragraph 1**.
+            .fromMarkdown("""
+This is **paragraph 1**.
 
 This is *paragraph 2*.
 
@@ -62,7 +63,8 @@ This is [paragraph 3](https://flutter.dev).""") //
 
         expect(
           SuperReaderInspector.findDocument(),
-          equalsMarkdown("""This is **paragraph 1**.
+          equalsMarkdown("""
+This is **paragraph 1**.
 
 This is *paragraph 2*.
 

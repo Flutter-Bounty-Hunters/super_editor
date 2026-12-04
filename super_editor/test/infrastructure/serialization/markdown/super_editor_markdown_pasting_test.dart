@@ -100,7 +100,8 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        """# A Markdown snippet
+        """
+# A Markdown snippet
 
 ---
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.
@@ -144,7 +145,8 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        """Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        """
+Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
@@ -181,7 +183,8 @@ This is the document that exists before Markdown is pasted.""",
 
       expect(
         documentMarkdown,
-        """This is a paragraph that will split >Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        """
+This is a paragraph that will split >Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
 Phasellus sed sagittis urna.
 
@@ -249,7 +252,8 @@ Aenean mattis ante justo, quis sollicitudin metus interdum id.< here and continu
 
       expect(
         documentMarkdown,
-        """This is a paragraph that will split here >
+        """
+This is a paragraph that will split here >
 
 ![A Fake Test Image](https://flutter.dev/logo.png)
 < and show an image between paragraphs.""",
@@ -290,7 +294,8 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        """# Primary document
+        """
+# Primary document
 
 This is the document that exists before Markdown is pasted.
 
@@ -335,7 +340,8 @@ This is the document that exists before Markdown is pasted.
 
       expect(
         documentMarkdown,
-        """# Primary document
+        """
+# Primary document
 
 This is the document that exists before Markdown is pasted.Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 

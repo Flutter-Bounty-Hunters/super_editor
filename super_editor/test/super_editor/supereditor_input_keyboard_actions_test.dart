@@ -1339,7 +1339,8 @@ This is a paragraph""") //
         testWidgetsOnDesktop("from paragraph to paragraph", (tester) async {
           final context = await tester //
               .createDocument()
-              .fromMarkdown("""'
+              .fromMarkdown("""
+'
 First paragraph
 
 Second paragraph""") //

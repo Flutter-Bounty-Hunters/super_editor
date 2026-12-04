@@ -94,7 +94,8 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 MutableDocument createDocumentWithVaryingStyles() {
-  return deserializeMarkdownToDocument("""# Header 1
+  return deserializeMarkdownToDocument("""
+# Header 1
 This is regular text right below header 1.
 ## Header 2
 This is regular text right below header 2.

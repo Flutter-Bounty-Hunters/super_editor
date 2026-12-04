@@ -221,7 +221,8 @@ class _TextEditorState extends State<TextEditor> {
   }
 }
 
-const _testDocumentContent = """# Editor Decorations
+const _testDocumentContent = """
+# Editor Decorations
 ## Padding
 * There's about 150px of padding on top.
 * ~600px padding on the bottom

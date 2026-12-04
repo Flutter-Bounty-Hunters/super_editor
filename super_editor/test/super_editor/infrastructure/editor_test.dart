@@ -122,7 +122,8 @@ void main() {
         final paragraph = document.getNodeAt(0)! as ParagraphNode;
         expect(
           paragraph.text.toPlainText(),
-          """(0.0)
+          """
+(0.0)
   (1.0)
     (2.0)
     (2.1)

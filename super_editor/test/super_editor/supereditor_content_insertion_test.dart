@@ -140,7 +140,8 @@ void main() {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
-            .fromMarkdown("""First paragraph
+            .fromMarkdown("""
+First paragraph
             
 Second paragraph"""). //
             withAddedComponents(
@@ -348,7 +349,8 @@ Second paragraph"""). //
       testWidgetsOnAllPlatforms("when an upstream selection sits at the end of a paragraph", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown("""First paragraph
+            .fromMarkdown("""
+First paragraph
             
  Second paragraph""") //
             .pump();

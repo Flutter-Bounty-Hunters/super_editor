@@ -75,7 +75,8 @@ void main() {
       // Simulate pasting multiple lines.
       tester
         ..simulateClipboard()
-        ..setSimulatedClipboardContent("""This is a paragraph
+        ..setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
 This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {
@@ -108,7 +109,8 @@ This is the third paragraph""");
       // Simulate pasting multiple lines.
       tester
         ..simulateClipboard()
-        ..setSimulatedClipboardContent("""This is a paragraph
+        ..setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
 This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {
@@ -153,7 +155,8 @@ This is the third paragraph""");
       // Simulate pasting multiple lines.
       tester
         ..simulateClipboard()
-        ..setSimulatedClipboardContent("""This is a paragraph
+        ..setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
 This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {

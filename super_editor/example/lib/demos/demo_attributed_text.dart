@@ -87,7 +87,8 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
           const Padding(
             padding: EdgeInsets.only(left: 20.0),
             child: Text(
-              '''AttributedText is a data structure that supports an arbitrary number of 
+              '''
+AttributedText is a data structure that supports an arbitrary number of 
 "attribution spans". These attributions can be anything, and mean anything.
 
 AttributedText easily facilitates the creation of a TextSpan based on its attributions. 

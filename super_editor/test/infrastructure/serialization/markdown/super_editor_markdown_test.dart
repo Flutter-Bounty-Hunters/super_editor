@@ -445,7 +445,8 @@ This is some code
           ]),
         );
 
-        expect(serialized, """Paragraph1
+        expect(serialized, """
+Paragraph1
 
 
 
@@ -484,7 +485,8 @@ Paragraph3""");
         );
 
         // Ensure the attributions were ignored for the empty paragraphs.
-        expect(serialized, """Paragraph1
+        expect(serialized, """
+Paragraph1
 
 
 
@@ -500,7 +502,8 @@ Paragraph3""");
           ]),
         );
 
-        expect(serialized, """Paragraph1
+        expect(serialized, """
+Paragraph1
 
 Paragraph2
 
@@ -1302,7 +1305,8 @@ Paragraph after the captioned image.""",
       });
 
       test("unordered list followed by empty list item", () {
-        const markdown = """- list item 1
+        const markdown = """
+- list item 1
 - """;
 
         final document = deserializeMarkdownToDocument(markdown);
@@ -1745,7 +1749,8 @@ with multiple lines
       });
 
       test("multiple paragraphs", () {
-        const input = """Paragraph1
+        const input = """
+Paragraph1
 
 Paragraph2""";
         final doc = deserializeMarkdownToDocument(input);
@@ -1756,7 +1761,8 @@ Paragraph2""";
       });
 
       test("empty paragraph between paragraphs", () {
-        const input = """Paragraph1
+        const input = """
+Paragraph1
 
 
 
@@ -1791,7 +1797,8 @@ Paragraph3""";
       });
 
       test("multiple empty paragraph between paragraphs", () {
-        const input = """Paragraph1
+        const input = """
+Paragraph1
 
 
 

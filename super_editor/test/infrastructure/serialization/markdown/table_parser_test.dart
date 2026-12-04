@@ -8,7 +8,8 @@ void main() {
   group("Markdown > deserialization > tables >", () {
     test("table with single column", () {
       expect(
-        _parseMarkdownTable("""| header 1 |
+        _parseMarkdownTable("""
+| header 1 |
 |---|
 | data 1 |"""),
         _matchesTableContent(TableBlockNode(
@@ -33,7 +34,8 @@ void main() {
     test("table with two columns", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1 | data 2 |""",
         ),
@@ -70,7 +72,8 @@ void main() {
     test("table with multiple rows", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1 | data 2 |
 | data 3 | data 4 |
@@ -117,7 +120,8 @@ void main() {
     test("table with alignment", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 | header 3 |
+          """
+| header 1 | header 2 | header 3 |
 |:---|:---:|---:|
 | data 1 | data 2 | data 3 |""",
         ),
@@ -175,7 +179,8 @@ void main() {
     test("table with inline markdown", () {
       expect(
         _parseMarkdownTable(
-          """| **header 1** |
+          """
+| **header 1** |
 |---|
 | [link](https://example.org) |""",
         ),
@@ -236,7 +241,8 @@ void main() {
     test("table without body", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|""",
         ),
         _matchesTableContent(TableBlockNode(
@@ -268,7 +274,8 @@ void main() {
     test("table with text containing pipe", () {
       expect(
         _parseMarkdownTable(
-          """| header\\|1 |
+          """
+| header\\|1 |
 |---|
 | data\\|1 |""",
         ),
@@ -296,7 +303,8 @@ void main() {
     test("table with inline markdown containing pipe", () {
       expect(
         _parseMarkdownTable(
-          """| header **\\|1** |
+          """
+| header **\\|1** |
 |---|
 | data 1 |""",
         ),
@@ -338,7 +346,8 @@ void main() {
     test("table with delimiter with more than three hyphens", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|----------|
 | data 1 | data 2 |""",
         ),
@@ -375,7 +384,8 @@ void main() {
     test("table without leading pipe", () {
       expect(
         _parseMarkdownTable(
-          """header 1 | header 2 |
+          """
+header 1 | header 2 |
 ---|---|
  data 1 | data 2 |""",
         ),
@@ -412,7 +422,8 @@ void main() {
     test("table without trailing pipe", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 
+          """
+| header 1 | header 2 
 |---|---
 | data 1 | data 2 """,
         ),
@@ -449,7 +460,8 @@ void main() {
     test("table without leading and trailing pipe", () {
       expect(
         _parseMarkdownTable(
-          """header 1 | header 2 
+          """
+header 1 | header 2 
 ---|---
 data 1 | data 2 """,
         ),
@@ -486,7 +498,8 @@ data 1 | data 2 """,
     test("table with row with missing column", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1""",
         ),
@@ -523,7 +536,8 @@ data 1 | data 2 """,
     test("table with row with extra column", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1 | data 2 | extra data |""",
         ),
@@ -560,7 +574,8 @@ data 1 | data 2 """,
     test("table with tabs between columns", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 	| header 2 	| header 3 	|
+          """
+| header 1 	| header 2 	| header 3 	|
 |---	|---	|---	|
 | data 1 	| data 2 	| data 3 	|""",
         ),
@@ -606,7 +621,8 @@ data 1 | data 2 """,
     test("table broken by block level element", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1 | data 2 |
 > blockquote""",
@@ -644,7 +660,8 @@ data 1 | data 2 """,
     test("table broken by empty line", () {
       expect(
         _parseMarkdownTable(
-          """| header 1 | header 2 |
+          """
+| header 1 | header 2 |
 |---|---|
 | data 1 | data 2 |
 data 3
@@ -686,7 +703,8 @@ paragraph""",
     });
 
     test("does not parse table with delimiter with mismatch cell count", () {
-      final document = deserializeMarkdownToDocument("""| header 1 | header 2 |
+      final document = deserializeMarkdownToDocument("""
+| header 1 | header 2 |
 |---|
 | data 1 | data 2 |""");
 
@@ -694,7 +712,8 @@ paragraph""",
       expect(document.first, isA<ParagraphNode>());
       expect(
         (document.first as ParagraphNode).text.toPlainText(includePlaceholders: false),
-        """| header 1 | header 2 |
+        """
+| header 1 | header 2 |
 |---|
 | data 1 | data 2 |""",
       );

@@ -20,7 +20,8 @@ void main() {
 
       expect(
         markdown,
-        """Paragraph 1
+        """
+Paragraph 1
 
 @@@ upsell
 
@@ -51,7 +52,8 @@ Paragraph 2""",
 
       expect(
         markdown,
-        """Paragraph 1
+        """
+Paragraph 1
 
 @@@ callout
 This is a **callout!**

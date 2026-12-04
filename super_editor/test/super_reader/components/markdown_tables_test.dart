@@ -60,7 +60,8 @@ Future<void> _pumpScaffold(
 }) async {
   await tester //
       .createDocument()
-      .fromMarkdown("""# Markdown Table document
+      .fromMarkdown("""
+# Markdown Table document
 This document contains a Markdown table.
 
 | Version | Release date                                                            | Description / Major changes                                                                                                                                                                         | Release notes / URL / Supplemental info                                                                            |

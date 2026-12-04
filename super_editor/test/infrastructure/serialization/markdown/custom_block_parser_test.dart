@@ -8,7 +8,8 @@ void main() {
   group("Markdown deserialization", () {
     test("handles custom placeholder block syntax", () {
       final document = deserializeMarkdownToDocument(
-        """# Header 1
+        """
+# Header 1
 This is a normal paragraph.
 
 @@@ upsell
@@ -39,7 +40,8 @@ This is another normal paragraph.""",
 
     test("handles custom text block syntax", () {
       final document = deserializeMarkdownToDocument(
-        """# Header 1
+        """
+# Header 1
 This is a normal paragraph.
 
 @@@ callout
