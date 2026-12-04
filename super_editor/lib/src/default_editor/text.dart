@@ -1634,7 +1634,7 @@ class AddTextAttributionsCommand extends EditCommand {
 
     // Add attributions.
     for (final entry in nodesAndSelections.entries) {
-      for (Attribution attribution in attributions) {
+      for (final attribution in attributions) {
         final node = entry.key;
         final range = entry.value.toSpanRange();
         editorDocLog.info(" - adding attribution: $attribution. Range: $range");
@@ -1770,7 +1770,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
       var node = entry.key;
       final range = entry.value.toSpanRange();
 
-      for (Attribution attribution in attributions) {
+      for (final attribution in attributions) {
         editorDocLog.info(" - removing attribution: $attribution. Range: $range");
 
         // Create a new AttributedText with updated attribution spans, so that the presentation system can
@@ -1931,7 +1931,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
       var node = entry.key;
       final range = entry.value;
 
-      for (Attribution attribution in attributions) {
+      for (final attribution in attributions) {
         editorDocLog.info(" - toggling attribution: $attribution. Range: $range");
 
         if (alreadyHasAttributions) {

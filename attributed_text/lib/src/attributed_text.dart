@@ -562,8 +562,8 @@ class AttributedText {
       ..fine("creating new attributed text for insertion");
     final insertedText = AttributedText(textToInsert);
     final insertTextRange = SpanRange(0, textToInsert.length - 1);
-    for (dynamic attribution in applyAttributions) {
-      insertedText.addAttribution(attribution as Attribution, insertTextRange);
+    for (final attribution in applyAttributions) {
+      insertedText.addAttribution(attribution, insertTextRange);
     }
     _log
       ..fine("insertedText: $insertedText")
