@@ -95,13 +95,11 @@ class SuperTextFieldInspector {
     final fieldFinder = findInnerPlatformTextField(finder);
     final match = fieldFinder.evaluate().single.widget;
 
-    switch (match.runtimeType) {
-      case SuperDesktopTextField:
-        return (match as SuperDesktopTextField).maxLines == 1;
-      case SuperAndroidTextField:
-        return (match as SuperAndroidTextField).maxLines == 1;
-      case SuperIOSTextField:
-        return (match as SuperIOSTextField).maxLines == 1;
+    switch (match) {
+      case SuperDesktopTextField(:final maxLines):
+      case SuperAndroidTextField(:final maxLines):
+      case SuperIOSTextField(:final maxLines):
+        return maxLines == 1;
       default:
         throw Exception("Found unknown SuperTextField platform widget: $match");
     }
