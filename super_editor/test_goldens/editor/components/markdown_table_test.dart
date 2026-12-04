@@ -280,7 +280,7 @@ void main() {
                       required AttributedText cellText,
                       required Map<String, dynamic> cellMetadata,
                     }) {
-                      if (rowIndex > 0 && rowIndex % 2 == 0) {
+                      if (rowIndex > 0 && rowIndex.isEven) {
                         // Even data row.
                         return const BoxDecoration(
                           color: Colors.green,

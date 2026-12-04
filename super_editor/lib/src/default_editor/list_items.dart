@@ -909,7 +909,7 @@ String? _intToRoman(int number) {
     }
 
     // We still have some value to convert. Check if we can use subtractive notation.
-    if (i % 2 == 0 && i + 2 < values.length) {
+    if (i.isEven && i + 2 < values.length) {
       // Numbers in even positions (0, 2, 4) can be subtracted with other numbers
       // two positions to the right of them:
       //
