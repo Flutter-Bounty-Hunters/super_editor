@@ -131,6 +131,7 @@ class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> w
 /// handles.
 class IosDocumentGestureEditingController extends GestureEditingController {
   IosDocumentGestureEditingController({
+    @Deprecated("This parameter isn't used. It will be removed in a future release.")
     required LayerLink documentLayoutLink,
     required super.selectionLinks,
     required super.magnifierFocalPointLink,

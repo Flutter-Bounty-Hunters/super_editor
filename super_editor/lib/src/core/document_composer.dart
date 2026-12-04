@@ -19,6 +19,7 @@ abstract class DocumentComposer with ChangeNotifier {
   /// desired.
   DocumentComposer({
     DocumentSelection? initialSelection,
+    @Deprecated("The composer doesn't use imeConfiguration. Pass it to SuperEditor instead. This parameter will be removed in a future release.")
     SuperEditorImeConfiguration? imeConfiguration,
   }) : _preferences = ComposerPreferences() {
     _streamController = StreamController<DocumentSelectionChange>.broadcast();
@@ -99,6 +100,7 @@ abstract class DocumentComposer with ChangeNotifier {
 class MutableDocumentComposer extends DocumentComposer implements Editable {
   MutableDocumentComposer({
     super.initialSelection,
+    @Deprecated("The composer doesn't use imeConfiguration. Pass it to SuperEditor instead. This parameter will be removed in a future release.")
     super.imeConfiguration,
   });
 

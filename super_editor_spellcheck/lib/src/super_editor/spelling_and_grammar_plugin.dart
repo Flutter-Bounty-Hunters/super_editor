@@ -25,10 +25,12 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   ///
   /// - [isSpellingCheckEnabled]: determines whether spelling checks are initially enabled. This
   ///   can be toggled at runtime by setting the value of [isSpellCheckEnabled].
-  /// - [spellingErrorUnderlineStyle]: the style of underline to apply to misspelled words.
+  /// - [spellingErrorUnderlineStyle]: the style of underline to apply to misspelled words. When `null`,
+  ///   the underline style comes from the editor's stylesheet.
   /// - [isGrammarCheckEnabled]: determines whether grammar checks are initially enabled. This
   ///   can be toggled at runtime by setting the value of [isGrammarCheckEnabled].
-  /// - [grammarErrorUnderlineStyle]: the style of underline to apply to grammar errors.
+  /// - [grammarErrorUnderlineStyle]: the style of underline to apply to grammar errors. When `null`,
+  ///   the underline style comes from the editor's stylesheet.
   /// - [toolbarBuilder]: builds the toolbar for showing suggestions for misspelled words.
   /// - [toolbarBoundary]: the boundary within which the suggestions toolbar is kept. When the
   ///   toolbar doesn't fit on its preferred side of the misspelled word, it flips to the other
@@ -50,9 +52,9 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   ///   supports macOS only.
   SpellingAndGrammarPlugin({
     bool isSpellingCheckEnabled = true,
-    UnderlineStyle spellingErrorUnderlineStyle = defaultSpellingErrorUnderlineStyle,
+    UnderlineStyle? spellingErrorUnderlineStyle,
     bool isGrammarCheckEnabled = true,
-    UnderlineStyle grammarErrorUnderlineStyle = defaultGrammarErrorUnderlineStyle,
+    UnderlineStyle? grammarErrorUnderlineStyle,
     Duration spellCheckDelayAfterEdit = Duration.zero,
     SpellingErrorSuggestionToolbarBuilder toolbarBuilder = defaultSpellingSuggestionToolbarBuilder,
     FollowerBoundary toolbarBoundary = const ScreenFollowerBoundary(),
@@ -98,6 +100,8 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     ];
 
     _styler = SpellingAndGrammarStyler(
+      spellingErrorUnderlineStyle: spellingErrorUnderlineStyle,
+      grammarErrorUnderlineStyle: grammarErrorUnderlineStyle,
       selectionHighlightColor: selectedWordHighlightColor ??
           (defaultTargetPlatform == TargetPlatform.android //
               ? Colors.red.withValues(alpha: 0.3)
