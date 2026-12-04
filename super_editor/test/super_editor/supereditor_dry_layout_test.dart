@@ -1,6 +1,3 @@
-// Legacy cache parameters are exercised deliberately to verify compatibility.
-// ignore_for_file: deprecated_member_use
-
 import "package:flutter/rendering.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";

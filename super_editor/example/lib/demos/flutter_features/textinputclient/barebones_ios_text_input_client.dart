@@ -128,7 +128,6 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
   void _onFocusChange() {
     debugPrint("Textfield focus change - has focus: ${_focusNode.hasFocus}");
     if (_focusNode.hasFocus) {
-      // ignore: prefer_conditional_assignment
       if (_textInputConnection == null) {
         debugPrint("Attaching TextInputClient to TextInput");
         setState(() {

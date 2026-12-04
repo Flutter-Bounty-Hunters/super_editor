@@ -919,7 +919,6 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     return BottomSheetMode.intrinsic;
   }
 
-  // ignore: avoid_setters_without_getters
   set pageController(FloatingEditorPageController<PanelType> controller) {
     if (controller == _pageController) {
       return;
@@ -1360,7 +1359,6 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
   ///
   /// If the user drags higher than this point, the editor will remain at a
   /// height that preserves this gap.
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumTopGap(double newValue) {
     if (newValue == _bottomSheetMinimumTopGap) {
       return;
@@ -1374,7 +1372,6 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
 
   double _bottomSheetMinimumTopGap;
 
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumHeight(double newValue) {
     if (newValue == _bottomSheetMinimumHeight) {
       return;

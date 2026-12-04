@@ -10,7 +10,6 @@ void main() {
     testGoldensOnAndroid("vertical alignments", (tester) async {
       await tester.pumpWidget(
         _buildScaffold(
-          // ignore: prefer_const_constructors
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -88,7 +87,6 @@ void main() {
 
       await tester.pumpWidget(
         _buildScaffold(
-          // ignore: prefer_const_constructors
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,

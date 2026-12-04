@@ -953,16 +953,10 @@ class _RebuildableWidget extends StatefulWidget {
     super.key,
     this.rebuildSignal,
     this.buildTracker,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.elementTracker,
     this.onBuildScheduled,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.onBuild,
     this.builder,
     this.child,
@@ -1055,10 +1049,7 @@ class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget<Object> 
     this.rebuildSignal,
     this.buildTracker,
     this.elementTracker,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.onBuildScheduled,
     this.onBuild,
     this.builder,

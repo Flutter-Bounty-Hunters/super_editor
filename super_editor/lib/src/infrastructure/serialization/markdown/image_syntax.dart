@@ -622,7 +622,7 @@ class AsciiTable {
   static const quote = 0x22;
 
   /// Character `"`.
-  static const doubleQuote = 0x22; // ignore: constant_identifier_names
+  static const doubleQuote = 0x22;
 
   /// Character `#`.
   static const hashSign = 0x23;

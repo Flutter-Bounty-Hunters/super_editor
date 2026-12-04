@@ -168,7 +168,7 @@ class TypeTextCommand implements RobotCommand {
     _characterDelay = Duration(milliseconds: random.nextInt(250));
     _characterCompleter = Completer<void>();
     _characterDelayTicker = tickerProvider.createTicker(_onTick);
-    _characterDelayTicker!.start(); // ignore: unawaited_futures
+    _characterDelayTicker!.start();
     await _characterCompleter!.future;
   }
 
@@ -273,7 +273,7 @@ class DeleteCharactersCommand implements RobotCommand {
     _deleteDelay = Duration(milliseconds: random.nextInt(250));
     _deleteCompleter = Completer<void>();
     _deleteDelayTicker = tickerProvider.createTicker(_onTick);
-    _deleteDelayTicker!.start(); // ignore: unawaited_futures
+    _deleteDelayTicker!.start();
     await _deleteCompleter!.future;
   }
 
@@ -361,7 +361,7 @@ class PauseCommand implements RobotCommand {
     _completer = Completer<void>();
 
     _ticker = tickerProvider.createTicker(_onTick);
-    _ticker!.start(); // ignore: unawaited_futures
+    _ticker!.start();
 
     await _completer.future;
   }

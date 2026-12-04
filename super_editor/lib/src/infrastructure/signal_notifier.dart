@@ -7,7 +7,6 @@ import "package:flutter/foundation.dart";
 /// something has changed.
 class SignalNotifier extends ChangeNotifier {
   @override
-  // ignore: unnecessary_overrides
   void notifyListeners() {
     super.notifyListeners();
   }

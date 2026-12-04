@@ -353,7 +353,6 @@ class Editor implements RequestDispatcher {
     }
 
     // Second, start a new transaction and let reactions add separate changes.
-    // ignore: prefer_const_constructors
     _transaction = CommandTransaction([], clock.now());
     for (final reaction in reactionPipeline) {
       // Note: we pass the active change list because reactions will cause more

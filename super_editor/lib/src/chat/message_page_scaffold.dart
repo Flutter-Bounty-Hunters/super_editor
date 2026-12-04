@@ -644,7 +644,6 @@ class RenderMessagePageScaffold extends RenderBox {
     return BottomSheetMode.intrinsic;
   }
 
-  // ignore: avoid_setters_without_getters
   set controller(MessagePageController controller) {
     if (controller == _controller) {
       return;
@@ -853,7 +852,6 @@ class RenderMessagePageScaffold extends RenderBox {
   ///
   /// If the user drags higher than this point, the editor will remain at a
   /// height that preserves this gap.
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumTopGap(double newValue) {
     if (newValue == _bottomSheetMinimumTopGap) {
       return;
@@ -867,7 +865,6 @@ class RenderMessagePageScaffold extends RenderBox {
 
   double _bottomSheetMinimumTopGap;
 
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumHeight(double newValue) {
     if (newValue == _bottomSheetMinimumHeight) {
       return;
@@ -1335,7 +1332,6 @@ class RenderMessageEditorHeight extends RenderBox
   });
 
   double _previewHeight;
-  // ignore: avoid_setters_without_getters
   set previewHeight(double newValue) {
     if (newValue == _previewHeight) {
       return;
