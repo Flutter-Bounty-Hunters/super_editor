@@ -1148,7 +1148,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
       _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
     )!;
     if (fingerDocumentPosition != widget.selection.value!.extent) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
     _selectPosition(fingerDocumentPosition);
   }
@@ -1156,7 +1156,7 @@ class _AndroidDocumentTouchInteractorState extends State<AndroidDocumentTouchInt
   void _updateLongPressSelection(DocumentSelection newSelection) {
     if (newSelection != widget.selection.value) {
       _select(newSelection);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     // Note: this needs to happen even when the selection doesn't change, in case
@@ -1588,7 +1588,7 @@ class SuperEditorAndroidControlsOverlayManagerState extends State<SuperEditorAnd
   void _updateDragHandleSelection(DocumentSelection newSelection) {
     if (newSelection != widget.selection.value) {
       widget.setSelection(newSelection);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 

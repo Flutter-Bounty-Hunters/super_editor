@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/material.dart";
 import "package:slack/chat_thread.dart";
 import "package:slack/domain/message.dart";
@@ -62,12 +63,12 @@ class _SlackChatPageState extends State<SlackChatPage> {
         return;
       }
 
-      _messageListScrollController.animateTo(
+      unawaited(_messageListScrollController.animateTo(
         _messageListScrollController.position.minScrollExtent,
         // ^ minScrollExtent because the list is reversed.
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-      );
+      ));
     });
   }
 

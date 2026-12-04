@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:logging/logging.dart" as logging;
@@ -749,7 +750,7 @@ void _onToolbarCutPressed(AndroidEditingOverlayController controller) {
 
   textController.deleteSelectedText();
 
-  Clipboard.setData(ClipboardData(text: selectedText));
+  unawaited(Clipboard.setData(ClipboardData(text: selectedText)));
 }
 
 void _onToolbarCopyPressed(AndroidEditingOverlayController controller) {
@@ -757,7 +758,7 @@ void _onToolbarCopyPressed(AndroidEditingOverlayController controller) {
   final selection = textController.selection;
   final selectedText = selection.textInside(textController.text.toPlainText());
 
-  Clipboard.setData(ClipboardData(text: selectedText));
+  unawaited(Clipboard.setData(ClipboardData(text: selectedText)));
 }
 
 Future<void> _onToolbarPastePressed(AndroidEditingOverlayController controller) async {

@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/infrastructure/links.dart";
 import "package:super_editor/super_editor.dart";
@@ -22,9 +23,9 @@ class SuperTextFieldLaunchLinkTapHandler extends SuperTextFieldTapHandler {
       return TapHandlingInstruction.continueHandling;
     }
 
-    UrlLauncher.instance.launchUrl(
+    unawaited(UrlLauncher.instance.launchUrl(
       linkAttribution.launchableUri,
-    );
+    ));
 
     return TapHandlingInstruction.halt;
   }

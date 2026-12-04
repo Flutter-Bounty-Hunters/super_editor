@@ -38,7 +38,7 @@ class _MarketingVideoState extends State<MarketingVideo> {
     );
     _editor = createDefaultDocumentEditor(document: _document, composer: _composer);
 
-    _startRobot();
+    unawaited(_startRobot());
   }
 
   @override

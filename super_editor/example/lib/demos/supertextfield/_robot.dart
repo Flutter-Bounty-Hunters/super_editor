@@ -27,14 +27,14 @@ class TextFieldDemoRobot {
   var _isExecuting = false;
   RobotCommand? _activeCommand;
 
-  Future<void> typeText(AttributedText text) async {
+  void typeText(AttributedText text) {
     _commands.add(TypeTextCommand(
       tickerProvider: tickerProvider,
       textToType: text,
     ));
   }
 
-  Future<void> backspaceCharacters(int characterCount) async {
+  void backspaceCharacters(int characterCount) {
     _commands.add(DeleteCharactersCommand(
       tickerProvider: tickerProvider,
       characterCount: characterCount,
@@ -42,7 +42,7 @@ class TextFieldDemoRobot {
     ));
   }
 
-  Future<void> deleteCharacters(int characterCount) async {
+  void deleteCharacters(int characterCount) {
     _commands.add(DeleteCharactersCommand(
       tickerProvider: tickerProvider,
       characterCount: characterCount,
@@ -50,19 +50,19 @@ class TextFieldDemoRobot {
     ));
   }
 
-  Future<void> insertCaretAt(TextPosition position) async {
+  void insertCaretAt(TextPosition position) {
     _commands.add(InsertCaretCommand(caretPosition: position));
   }
 
-  Future<void> select(TextSelection selection) async {
+  void select(TextSelection selection) {
     _commands.add(SelectTextCommand(selection: selection));
   }
 
-  Future<void> deselect() async {
+  void deselect() {
     _commands.add(SelectTextCommand(selection: const TextSelection.collapsed(offset: -1)));
   }
 
-  Future<void> pause(Duration duration) async {
+  void pause(Duration duration) {
     _commands.add(PauseCommand(
       tickerProvider: tickerProvider,
       duration: duration,
@@ -72,7 +72,7 @@ class TextFieldDemoRobot {
   void start() {
     if (!_executionDesired) {
       _executionDesired = true;
-      _run();
+      unawaited(_run());
     }
   }
 

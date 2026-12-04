@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 import "dart:ui" as ui;
 
@@ -2290,7 +2291,7 @@ class DefaultSuperTextFieldKeyboardHandlers {
       textFieldContext.controller.deleteSelectedText();
     }
 
-    textFieldContext.controller.pasteClipboard();
+    unawaited(textFieldContext.controller.pasteClipboard());
 
     return TextFieldKeyboardHandlerResult.handled;
   }

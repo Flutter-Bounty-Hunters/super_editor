@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 import "dart:ui";
 
@@ -2288,7 +2289,7 @@ class CommonEditorOperations {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
   }
 
   /// Serializes the current selection to plain text, adds it to the
@@ -2300,7 +2301,7 @@ class CommonEditorOperations {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    _saveToClipboard(textToCut);
+    unawaited(_saveToClipboard(textToCut));
 
     deleteSelection(TextAffinity.downstream);
   }
@@ -2403,12 +2404,12 @@ class CommonEditorOperations {
 
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    _paste(
+    unawaited(_paste(
       document: document,
       editor: editor,
       composer: composer,
       pastePosition: pastePosition,
-    );
+    ));
 
     editor.endTransaction();
   }

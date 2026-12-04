@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/gestures.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -475,7 +476,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
 
     if (newSelection != widget.textController.selection) {
       widget.textController.selection = newSelection;
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     setState(() {

@@ -341,7 +341,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   void _updateDragHandleSelection(TextSelection selection) {
     if (selection != widget.editingController.textController.selection) {
       widget.editingController.textController.selection = selection;
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 

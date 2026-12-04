@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:dart_quill_delta/dart_quill_delta.dart";
 import "package:flutter/material.dart";
 import "package:material_symbols_icons/material_symbols_icons.dart";
@@ -60,11 +61,11 @@ class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   }
 
   void _scrollToBottom() {
-    _scrollController.position.animateTo(
+    unawaited(_scrollController.position.animateTo(
       _scrollController.position.maxScrollExtent,
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeInOutCubic,
-    );
+    ));
   }
 
   @override

@@ -32,7 +32,7 @@ abstract class DocumentComposer with ChangeNotifier {
   @override
   void dispose() {
     _preferences.dispose();
-    _streamController.close();
+    unawaited(_streamController.close());
     super.dispose();
   }
 

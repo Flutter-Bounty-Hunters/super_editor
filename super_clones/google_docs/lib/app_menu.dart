@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/material.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:overlord/overlord.dart";
@@ -224,7 +225,7 @@ class _DocsAppMenuPopoverAppearanceState extends State<DocsAppMenuPopoverAppeara
       curve: Curves.easeInOut,
     );
 
-    _animationController.forward();
+    unawaited(_animationController.forward());
   }
 
   @override

@@ -390,7 +390,7 @@ class SpellingAndGrammarReaction implements EditReaction {
         continue;
       }
 
-      _findSpellingAndGrammarErrors(node);
+      unawaited(_findSpellingAndGrammarErrors(node));
     }
   }
 
@@ -612,7 +612,7 @@ class SpellingAndGrammarReaction implements EditReaction {
   void _scheduleSpellingAndGrammarCheck(TextNode textNode) {
     if (_spellCheckDelayAfterEdit == Duration.zero) {
       // The user doesn't want any delay. Run spell and grammar check immediately.
-      _findSpellingAndGrammarErrors(textNode);
+      unawaited(_findSpellingAndGrammarErrors(textNode));
       return;
     }
 
@@ -638,7 +638,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     // Check each node that has exceeded the delay.
     for (final textNode in nodesToCheck) {
       _delayedChecks.remove(textNode.id);
-      _findSpellingAndGrammarErrors(textNode);
+      unawaited(_findSpellingAndGrammarErrors(textNode));
     }
 
     // Schedule the next timer if there are still nodes waiting to be checked.

@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 
 import "package:example_docs/infrastructure/color_selector.dart";
@@ -379,7 +380,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// Shows a dialog with an alert that the selected feature
   /// isn't implemented yet.
   void _showNotImplementedAlert() {
-    showDialog<void>(
+    unawaited(showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -395,7 +396,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
           ],
         );
       },
-    );
+    ));
   }
 
   /// Toggles the given [attribution] on the selected range.

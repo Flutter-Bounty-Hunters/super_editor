@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -99,7 +100,7 @@ class _IOSSystemContextMenuState extends State<IOSSystemContextMenu> {
   void _positionSystemMenu() {
     // Preserve system-selected actions until explicit menu items are supported.
     // ignore: deprecated_member_use
-    _systemContextMenuController.show(widget.leaderLink.offset! & widget.leaderLink.leaderSize!);
+    unawaited(_systemContextMenuController.show(widget.leaderLink.offset! & widget.leaderLink.leaderSize!));
   }
 
   @override

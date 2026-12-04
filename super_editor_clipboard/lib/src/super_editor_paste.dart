@@ -31,7 +31,7 @@ ExecutionInstruction pasteRichTextOnCmdCtrlV({
   }
 
   // Cmd/Ctrl+V detected - Paste content from native clipboard.
-  pasteIntoEditorFromNativeClipboard(editContext.editor);
+  unawaited(pasteIntoEditorFromNativeClipboard(editContext.editor));
 
   return ExecutionInstruction.haltExecution;
 }

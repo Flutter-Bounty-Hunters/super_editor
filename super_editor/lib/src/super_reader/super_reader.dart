@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:attributed_text/attributed_text.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
@@ -589,7 +590,7 @@ class DefaultIosReaderToolbar extends StatelessWidget {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    Clipboard.setData(ClipboardData(text: textToCopy));
+    unawaited(Clipboard.setData(ClipboardData(text: textToCopy)));
   }
 }
 
@@ -694,7 +695,7 @@ class SuperReaderLaunchLinkTapHandler extends ContentTapDelegate {
     final link = _getLinkAtPosition(tapPosition);
     if (link != null) {
       // The user tapped on a link. Launch it.
-      UrlLauncher.instance.launchUrl(link);
+      unawaited(UrlLauncher.instance.launchUrl(link));
       return TapHandlingInstruction.halt;
     } else {
       // The user didn't tap on a link.

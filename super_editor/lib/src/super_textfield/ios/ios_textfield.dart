@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:logging/logging.dart" as logging;
@@ -761,14 +762,14 @@ Widget defaultIosPopoverToolbarBuilder(BuildContext context, IOSEditingOverlayCo
 
       textController.deleteSelectedText();
 
-      Clipboard.setData(ClipboardData(text: selectedText));
+      unawaited(Clipboard.setData(ClipboardData(text: selectedText)));
     },
     onCopyPressed: () {
       final textController = controller.textController;
       final selection = textController.selection;
       final selectedText = selection.textInside(textController.text.toPlainText());
 
-      Clipboard.setData(ClipboardData(text: selectedText));
+      unawaited(Clipboard.setData(ClipboardData(text: selectedText)));
     },
     onPastePressed: () async {
       final clipboardContent = await Clipboard.getData("text/plain");
@@ -851,7 +852,7 @@ class _IOSSuperTextFieldSystemContextMenuState extends State<IOSSuperTextFieldSy
 
     // Preserve system-selected actions until explicit menu items are supported.
     // ignore: deprecated_member_use
-    _systemContextMenuController.show(Rect.fromLTRB(topAnchor.dx, topAnchor.dy, bottomAnchor.dx, bottomAnchor.dy));
+    unawaited(_systemContextMenuController.show(Rect.fromLTRB(topAnchor.dx, topAnchor.dy, bottomAnchor.dx, bottomAnchor.dy)));
   }
 
   @override

@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
@@ -26,11 +27,11 @@ ExecutionInstruction pasteMarkdownOnCmdAndCtrlV({
     return ExecutionInstruction.continueExecution;
   }
 
-  pasteMarkdown(
+  unawaited(pasteMarkdown(
     editor: editContext.editor,
     document: editContext.document,
     composer: editContext.composer,
-  );
+  ));
 
   return ExecutionInstruction.haltExecution;
 }

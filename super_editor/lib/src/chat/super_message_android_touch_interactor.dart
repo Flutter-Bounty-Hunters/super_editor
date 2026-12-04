@@ -705,7 +705,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
       _startDragPositionOffset! + fingerDragDelta,
     )!;
     if (fingerDocumentPosition != widget.editor.composer.selection!.extent) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
     _selectPosition(fingerDocumentPosition);
   }
@@ -713,7 +713,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   void _updateLongPressSelection(DocumentSelection newSelection) {
     if (newSelection != widget.editor.composer.selection) {
       _select(newSelection);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     // Note: this needs to happen even when the selection doesn't change, in case

@@ -18,7 +18,7 @@ void main() {
           requestHandlers: [],
         );
 
-        expectLater(() {
+        expect(() {
           editor.execute([InsertCharacterAtCaretRequest(character: "a")]);
         }, throwsException);
       });

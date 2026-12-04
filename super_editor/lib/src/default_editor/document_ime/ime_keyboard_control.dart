@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
@@ -100,7 +101,7 @@ class _SoftwareKeyboardOpenerState extends State<SoftwareKeyboardOpener> impleme
         return;
       }
 
-      SystemChannels.textInput.invokeListMethod("TextInput.hide");
+      unawaited(SystemChannels.textInput.invokeListMethod("TextInput.hide"));
     });
   }
 

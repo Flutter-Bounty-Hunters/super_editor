@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:example/demos/super_reader/example_document.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -51,7 +52,7 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
   }
 
   String _textInSelection({

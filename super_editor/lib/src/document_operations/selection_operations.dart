@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/core/document.dart";
@@ -538,7 +539,7 @@ void copy({
   );
   // TODO: figure out a general approach for asynchronous behaviors that
   //       need to be carried out in response to user input.
-  _saveToClipboard(textToCopy);
+  unawaited(_saveToClipboard(textToCopy));
 }
 
 String _textInSelection({

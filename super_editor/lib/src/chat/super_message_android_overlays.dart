@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter/rendering.dart";
@@ -170,7 +171,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
       widget.editor.execute([
         ChangeSelectionRequest(newSelection, changeType, SelectionReason.userInteraction),
       ]);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 
@@ -866,7 +867,7 @@ class DefaultAndroidSuperMessageToolbar extends StatelessWidget {
       document: editor.document,
       documentSelection: editor.composer.selection!,
     );
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
 
     messageControlsController.hideToolbar();
   }

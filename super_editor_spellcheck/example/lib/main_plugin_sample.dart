@@ -37,7 +37,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
 
     _textController.addListener(_onTextChanged);
-    _fetchSuggestions();
+    unawaited(_fetchSuggestions());
   }
 
   @override
@@ -45,7 +45,7 @@ class _MyAppState extends State<MyApp> {
     _textController.removeListener(_onTextChanged);
     _textController.dispose();
     if (_documentTag != null) {
-      _superEditorSpellcheckPlugin.macSpellChecker.closeSpellDocumentWithTag(_documentTag!);
+      unawaited(_superEditorSpellcheckPlugin.macSpellChecker.closeSpellDocumentWithTag(_documentTag!));
     }
     super.dispose();
   }

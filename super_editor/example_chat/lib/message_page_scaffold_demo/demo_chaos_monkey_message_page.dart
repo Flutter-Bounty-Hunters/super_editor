@@ -272,8 +272,8 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
       upperBound: 750,
       duration: const Duration(seconds: 3),
     )
-      ..addStatusListener(_onAnimationStatusChange)
-      ..forward();
+      ..addStatusListener(_onAnimationStatusChange);
+    unawaited(_chaosMonkeyAnimation.forward());
 
     _onImeConnectionChange();
     _isImeConnected.addListener(_onImeConnectionChange);
@@ -325,11 +325,11 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
   }
 
   void _startAfterPause() {
-    _chaosMonkeyAnimation.forward();
+    unawaited(_chaosMonkeyAnimation.forward());
   }
 
   void _reverseAfterPause() {
-    _chaosMonkeyAnimation.reverse();
+    unawaited(_chaosMonkeyAnimation.reverse());
   }
 
   void _onMessagePageControllerChange() {
@@ -428,7 +428,7 @@ class _DoNothingSoftwareKeyboardControllerDelegate implements SoftwareKeyboardCo
 
   @override
   void hide() {
-    SystemChannels.textInput.invokeListMethod("TextInput.hide");
+    unawaited(SystemChannels.textInput.invokeListMethod("TextInput.hide"));
   }
 
   @override

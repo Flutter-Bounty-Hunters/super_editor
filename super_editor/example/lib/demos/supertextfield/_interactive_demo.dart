@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:example/demos/supertextfield/demo_text_styles.dart";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
@@ -151,11 +152,11 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                   children: [
                     TextButton(
                       onPressed: () {
-                        Clipboard.setData(ClipboardData(
+                        unawaited(Clipboard.setData(ClipboardData(
                           text: _textFieldController.selection.textInside(
                             _textFieldController.text.toPlainText(includePlaceholders: false),
                           ),
-                        ));
+                        )));
                         _closePopup();
                       },
                       child: const Text("Copy"),

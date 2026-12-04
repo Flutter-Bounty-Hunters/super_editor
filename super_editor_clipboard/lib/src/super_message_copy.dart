@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_clipboard/src/document_copy.dart";
@@ -14,9 +15,9 @@ final DocumentKeyboardAction copyMessageAsRichTextWhenCmdCIsPressedOnMac = creat
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.document.copyAsRichTextWithPlainTextFallback(
+    unawaited(documentContext.document.copyAsRichTextWithPlainTextFallback(
       selection: documentContext.composer.selection,
-    );
+    ));
 
     return ExecutionInstruction.haltExecution;
   },
@@ -37,9 +38,9 @@ final DocumentKeyboardAction copyMessageAsRichTextWhenCtrlCIsPressedOnWindowsAnd
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.document.copyAsRichTextWithPlainTextFallback(
+    unawaited(documentContext.document.copyAsRichTextWithPlainTextFallback(
       selection: documentContext.composer.selection,
-    );
+    ));
 
     return ExecutionInstruction.haltExecution;
   },

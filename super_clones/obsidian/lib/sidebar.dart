@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:io";
 
 import "package:flutter/material.dart";
@@ -18,7 +19,7 @@ class _SidebarState extends State<Sidebar> {
   @override
   void initState() {
     super.initState();
-    _loadMenu();
+    unawaited(_loadMenu());
   }
 
   Future<void> _loadMenu() async {

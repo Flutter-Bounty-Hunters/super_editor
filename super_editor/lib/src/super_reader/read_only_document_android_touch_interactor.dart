@@ -718,7 +718,7 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
   void _updateLongPressSelection(DocumentSelection newSelection) {
     if (newSelection != widget.readerContext.composer.selection) {
       _setSelection(newSelection);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     // Note: this needs to happen even when the selection doesn't change, in case

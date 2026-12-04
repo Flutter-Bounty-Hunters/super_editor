@@ -145,7 +145,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
       _previousSelection = widget.selectionNotifier.value;
     }
     if (widget.selectionChanges != oldWidget.selectionChanges) {
-      _selectionSubscription.cancel();
+      unawaited(_selectionSubscription.cancel());
       _selectionSubscription = widget.selectionChanges.listen(_onSelectionChange);
     }
     if (widget.autoScroller != oldWidget.autoScroller) {
@@ -181,7 +181,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
-    _selectionSubscription.cancel();
+    unawaited(_selectionSubscription.cancel());
     widget.autoScroller
       ..removeListener(_updateDragSelection)
       ..removeListener(_updateMouseCursorAtLatestOffset);

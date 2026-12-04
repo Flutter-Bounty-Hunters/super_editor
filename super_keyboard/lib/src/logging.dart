@@ -14,7 +14,7 @@ abstract class SKLog {
 
   static void startLogging([Level level = Level.ALL, LogPrinter? printer]) {
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
 
@@ -27,7 +27,7 @@ abstract class SKLog {
     superKeyboard.level = Level.OFF;
 
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
   }

@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:cupertino_ui/cupertino_ui.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
@@ -153,9 +154,9 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
       return;
     }
     super.handleThumbPress();
-    _thicknessAnimationController.forward().then<void>(
+    unawaited(_thicknessAnimationController.forward().then<void>(
           (_) => HapticFeedback.mediumImpact(),
-        );
+        ));
   }
 
   @override
@@ -169,11 +170,11 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
     switch (direction) {
       case Axis.vertical:
         if (velocity.pixelsPerSecond.dy.abs() < 10 && (localPosition.dy - _pressStartAxisPosition).abs() > 0) {
-          HapticFeedback.mediumImpact();
+          unawaited(HapticFeedback.mediumImpact());
         }
       case Axis.horizontal:
         if (velocity.pixelsPerSecond.dx.abs() < 10 && (localPosition.dx - _pressStartAxisPosition).abs() > 0) {
-          HapticFeedback.mediumImpact();
+          unawaited(HapticFeedback.mediumImpact());
         }
     }
   }

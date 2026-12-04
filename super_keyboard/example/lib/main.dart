@@ -26,7 +26,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
   void initState() {
     super.initState();
 
-    initSuperKeyboard();
+    unawaited(initSuperKeyboard());
   }
 
   Future<void> initSuperKeyboard() async {
@@ -222,7 +222,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
           onChanged: (newValue) {
             setState(() {
               _isPlatformLoggingEnabled = newValue;
-              SuperKeyboard.instance.enablePlatformLogging(_isPlatformLoggingEnabled);
+              unawaited(SuperKeyboard.instance.enablePlatformLogging(_isPlatformLoggingEnabled));
             });
           },
         ),

@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
 import "package:example/demos/in_the_lab/popover_list.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -212,7 +213,7 @@ class _UserSelectionPopoverState extends State<UserSelectionPopover> {
 
     widget.userTagPlugin.tagIndex.composingStableTag.addListener(_onComposingTokenChange);
 
-    _onComposingTokenChange();
+    unawaited(_onComposingTokenChange());
   }
 
   @override

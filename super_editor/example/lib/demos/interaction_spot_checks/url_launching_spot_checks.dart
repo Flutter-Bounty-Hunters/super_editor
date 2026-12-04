@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
@@ -37,7 +38,7 @@ The first set of pasted links are all pasted together within a single block of t
       composer: MutableDocumentComposer(),
     );
 
-    _pasteLinks();
+    unawaited(_pasteLinks());
   }
 
   Future<void> _pasteLinks() async {

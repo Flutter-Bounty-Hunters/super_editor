@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
@@ -329,7 +330,7 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
       document: editor.document,
       documentSelection: editor.composer.selection!,
     );
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
 
     messageControlsController.hideToolbar();
   }

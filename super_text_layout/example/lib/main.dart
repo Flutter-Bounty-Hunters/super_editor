@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:example/typing_robot.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
@@ -416,8 +418,8 @@ class _TypingRobotExampleState extends State<_TypingRobotExample> {
       textEditingController: _controller,
     )
       ..placeCaret(const TextPosition(offset: 0))
-      ..typeText(_textMessage)
-      ..start();
+      ..typeText(_textMessage);
+    unawaited(_robot.start());
   }
 
   @override

@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 
 import "package:attributed_text/attributed_text.dart";
@@ -694,9 +695,9 @@ class AttributedTextEditingController with ChangeNotifier {
       return;
     }
 
-    Clipboard.setData(ClipboardData(
+    unawaited(Clipboard.setData(ClipboardData(
       text: selection.textInside(text.toPlainText()),
-    ));
+    )));
   }
 
   Future<void> pasteClipboard() async {

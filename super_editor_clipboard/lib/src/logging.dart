@@ -14,7 +14,7 @@ abstract class SECLog {
 
   static void startLogging([Level level = Level.ALL, SECLogPrinter? printer]) {
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
 
@@ -27,7 +27,7 @@ abstract class SECLog {
     superEditorClipboard.level = Level.OFF;
 
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
   }

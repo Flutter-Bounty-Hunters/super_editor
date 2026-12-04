@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_clipboard/src/document_copy.dart";
@@ -15,9 +16,9 @@ final SuperReaderKeyboardAction copyAsRichTextWhenCmdCIsPressedOnMac = createSho
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
+    unawaited(documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
       selection: documentContext.editor.composer.selection,
-    );
+    ));
 
     return ExecutionInstruction.haltExecution;
   },
@@ -39,9 +40,9 @@ final SuperReaderKeyboardAction copyAsRichTextWhenCtrlCIsPressedOnWindowsAndLinu
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
+    unawaited(documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
       selection: documentContext.editor.composer.selection,
-    );
+    ));
 
     return ExecutionInstruction.haltExecution;
   },

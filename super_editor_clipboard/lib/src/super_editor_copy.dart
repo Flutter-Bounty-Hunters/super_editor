@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/services.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_clipboard/src/document_copy.dart";
@@ -23,9 +24,9 @@ ExecutionInstruction copyAsRichTextWhenCmdCOrCtrlCIsPressed({
     return ExecutionInstruction.haltExecution;
   }
 
-  editContext.document.copyAsRichTextWithPlainTextFallback(
+  unawaited(editContext.document.copyAsRichTextWithPlainTextFallback(
     selection: editContext.composer.selection,
-  );
+  ));
 
   return ExecutionInstruction.haltExecution;
 }

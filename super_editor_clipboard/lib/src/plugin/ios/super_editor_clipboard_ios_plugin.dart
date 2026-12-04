@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 
@@ -71,7 +72,7 @@ class SuperEditorClipboardIosPlugin {
 
     _customPasteDelegate = delegate;
 
-    methodChannel.invokeMethod(messageToPlatformEnableCustomPaste);
+    unawaited(methodChannel.invokeMethod(messageToPlatformEnableCustomPaste));
     methodChannel.setMethodCallHandler(_onMessageFromPlatform);
   }
 
@@ -94,7 +95,7 @@ class SuperEditorClipboardIosPlugin {
     }
 
     _customPasteDelegate = null;
-    methodChannel.invokeMethod(messageToPlatformDisableCustomPaste);
+    unawaited(methodChannel.invokeMethod(messageToPlatformDisableCustomPaste));
   }
 }
 

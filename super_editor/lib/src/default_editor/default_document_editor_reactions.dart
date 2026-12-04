@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:io";
 
 import "package:attributed_text/attributed_text.dart";
@@ -559,7 +560,7 @@ class ImageUrlConversionReaction extends EditReaction {
     // an image.
     // TODO: move the URL lookup into a behavior within the node. We don't want async reaction behaviors.
     final originalText = previousNode.text.toPlainText();
-    _isImageUrl(url).then((isImage) {
+    unawaited(_isImageUrl(url).then((isImage) {
       if (!isImage) {
         editorOpsLog.finer("Checked URL, but it's not an image");
         return;
@@ -589,7 +590,7 @@ class ImageUrlConversionReaction extends EditReaction {
           newNode: imageNode,
         ),
       ]);
-    });
+    }));
   }
 
   Future<bool> _isImageUrl(String url) async {
