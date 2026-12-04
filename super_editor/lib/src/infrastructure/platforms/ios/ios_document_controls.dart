@@ -75,13 +75,11 @@ class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> w
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: ClipRect(
             clipper: widget.createOverlayControlsClipper?.call(context),
-            child: SizedBox(
+            child: SizedBox.expand(
               // ^ SizedBox tries to be as large as possible, because
               // a Stack will collapse into nothing unless something
               // expands it.
               key: _boundsKey,
-              width: double.infinity,
-              height: double.infinity,
               child: Stack(
                 children: [
                   // Build the editing toolbar

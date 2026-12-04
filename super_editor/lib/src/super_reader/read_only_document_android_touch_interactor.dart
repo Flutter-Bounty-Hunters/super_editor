@@ -1305,12 +1305,10 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: ClipRect(
             clipper: widget.createOverlayControlsClipper?.call(context),
-            child: SizedBox(
+            child: SizedBox.expand(
               // ^ SizedBox tries to be as large as possible, because
               // a Stack will collapse into nothing unless something
               // expands it.
-              width: double.infinity,
-              height: double.infinity,
               child: Stack(
                 children: [
                   // Build the caret
