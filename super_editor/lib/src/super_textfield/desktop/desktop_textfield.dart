@@ -1746,7 +1746,15 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
         widget.focusNode.nextFocus();
       case TextInputAction.previous:
         widget.focusNode.previousFocus();
-      default:
+      case TextInputAction.none:
+      case TextInputAction.unspecified:
+      case TextInputAction.go:
+      case TextInputAction.search:
+      case TextInputAction.send:
+      case TextInputAction.continueAction:
+      case TextInputAction.join:
+      case TextInputAction.route:
+      case TextInputAction.emergencyCall:
         _log.warning("User pressed unhandled action button: $action");
     }
   }

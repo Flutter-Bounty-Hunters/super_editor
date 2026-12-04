@@ -372,7 +372,10 @@ class SuperReaderState extends State<SuperReader> {
         return DocumentGestureMode.android;
       case TargetPlatform.iOS:
         return DocumentGestureMode.iOS;
-      default:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return DocumentGestureMode.mouse;
     }
   }
@@ -436,12 +439,11 @@ class SuperReaderState extends State<SuperReader> {
     required Widget child,
   }) {
     switch (_gestureMode) {
-      // case DocumentGestureMode.mouse:
       // TODO: create context for mouse mode (#1533)
-      // case DocumentGestureMode.android:
+      case DocumentGestureMode.mouse:
       // TODO: create context for Android (#1509)
+      case DocumentGestureMode.android:
       case DocumentGestureMode.iOS:
-      default:
         return SuperReaderIosControlsScope(
           key: _iosControlsContextKey,
           controller: _iosControlsController,

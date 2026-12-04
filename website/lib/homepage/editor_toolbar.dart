@@ -244,7 +244,9 @@ class _EditorToolbarState extends State<EditorToolbar> {
       case _TextType.blockquote:
         return blockquoteAttribution;
       case _TextType.paragraph:
-      default:
+      case _TextType.orderedListItem:
+      case _TextType.unorderedListItem:
+      case null:
         return null;
     }
   }

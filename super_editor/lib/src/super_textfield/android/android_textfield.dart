@@ -513,7 +513,16 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
         _focusNode.nextFocus();
       case TextInputAction.previous:
         _focusNode.previousFocus();
-      default:
+      case TextInputAction.none:
+      case TextInputAction.unspecified:
+      case TextInputAction.go:
+      case TextInputAction.search:
+      case TextInputAction.send:
+      case TextInputAction.continueAction:
+      case TextInputAction.join:
+      case TextInputAction.route:
+      case TextInputAction.emergencyCall:
+      case TextInputAction.newline:
         _log.warning("User pressed unhandled action button: $action");
     }
   }

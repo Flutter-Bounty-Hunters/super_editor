@@ -178,8 +178,7 @@ class TestDocumentConfigurator {
       case TargetPlatform.linux:
       case TargetPlatform.macOS:
       case TargetPlatform.windows:
-        return DocumentGestureMode.mouse;
-      default:
+      case null:
         return DocumentGestureMode.mouse;
     }
   }

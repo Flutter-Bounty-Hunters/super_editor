@@ -518,7 +518,10 @@ class _SpellingErrorSuggestionOverlayState
             ),
           ],
         );
-      default:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return Follower.withOffset(
           link: widget.selectedWordLink,
           leaderAnchor: Alignment.bottomLeft,
@@ -598,7 +601,10 @@ Widget defaultSpellingSuggestionToolbarBuilder(
         suggestions: suggestions,
         closeToolbar: closeToolbar,
       );
-    default:
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.linux:
+    case TargetPlatform.macOS:
+    case TargetPlatform.windows:
       return DesktopSpellingSuggestionToolbar(
         editorFocusNode: editorFocusNode,
         editor: editor,

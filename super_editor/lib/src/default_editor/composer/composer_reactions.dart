@@ -72,7 +72,12 @@ class UpdateComposerTextStylesReaction extends EditReaction {
       case SelectionChangeType.collapseSelection:
       case SelectionChangeType.deleteContent:
         _updateComposerStylesAtCaret(editorContext);
-      default:
+      case SelectionChangeType.placeExtent:
+      case SelectionChangeType.pushExtent:
+      case SelectionChangeType.expandSelection:
+      case SelectionChangeType.insertContent:
+      case SelectionChangeType.alteredContent:
+      case SelectionChangeType.clearSelection:
       // We don't want change the composer styles for the other types of selection changes.
     }
 

@@ -62,7 +62,7 @@ class IOSSelectionHandle extends StatelessWidget {
       case HandleType.upstream:
       case HandleType.downstream:
         return _buildExpandedHandle();
-      default:
+      case HandleType.collapsed:
         throw Exception("Bad handle type: $handleType");
     }
   }

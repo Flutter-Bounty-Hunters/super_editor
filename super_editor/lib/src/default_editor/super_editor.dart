@@ -707,7 +707,10 @@ class SuperEditorState extends State<SuperEditor> {
         return DocumentGestureMode.android;
       case TargetPlatform.iOS:
         return DocumentGestureMode.iOS;
-      default:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return DocumentGestureMode.mouse;
     }
   }

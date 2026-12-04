@@ -184,7 +184,7 @@ class _FeaturedEditorState extends State<FeaturedEditor> {
         return _wideStylesheet;
       case DisplayMode.compact:
         return _compactStylesheet;
-      default:
+      case null:
         throw Exception("Invalid displayMode: ${widget.displayMode}");
     }
   }

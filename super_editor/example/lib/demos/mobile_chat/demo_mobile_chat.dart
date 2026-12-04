@@ -232,7 +232,7 @@ class _MobileChatDemoState extends State<MobileChatDemo> {
               return GiphyKeyboardPanel(
                 editor: _editor,
               );
-            default:
+            case null:
               return const SizedBox();
           }
         },
