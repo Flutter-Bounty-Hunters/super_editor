@@ -2681,7 +2681,7 @@ Future<TestDocumentContext> _pumpPageScrollSliverTestSetup(
   WidgetTester tester,
   TextInputSource textInputSource,
 ) async {
-  return tester //
+  return await tester //
       .createDocument()
       .withLongDoc()
       .withInputSource(textInputSource)

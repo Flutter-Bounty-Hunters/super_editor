@@ -14,5 +14,5 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
   Testing.isInTest = true;
 
-  return testMain();
+  return await testMain();
 }

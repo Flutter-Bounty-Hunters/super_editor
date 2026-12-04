@@ -9,5 +9,5 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   BlinkController.indeterminateAnimationsEnabled = false;
 
   await loadAppFonts();
-  return testMain();
+  return await testMain();
 }

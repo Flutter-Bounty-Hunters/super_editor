@@ -746,7 +746,7 @@ class _FakeUrlTextReaderItem implements ClipboardDataReader {
 
   @override
   Future<T?> readValue<T extends Object>(ValueFormat<T> format) async {
-    return format.codec.decode(_SimpleProvider(_uri), "text/uri-list");
+    return await format.codec.decode(_SimpleProvider(_uri), "text/uri-list");
   }
 
   @override
@@ -816,7 +816,7 @@ class _FakePlainTextReaderItem implements ClipboardDataReader {
 
   @override
   Future<T?> readValue<T extends Object>(ValueFormat<T> format) async {
-    return format.codec.decode(_SimpleProvider(_plainText), "public.utf8-plain-text");
+    return await format.codec.decode(_SimpleProvider(_plainText), "public.utf8-plain-text");
   }
 
   @override

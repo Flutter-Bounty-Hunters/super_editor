@@ -135,11 +135,11 @@ extension SuperTextFieldRobot on WidgetTester {
     final match = fieldFinder.evaluate().single.widget;
 
     if (match is SuperAndroidTextField) {
-      return _dragAndroidUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragAndroidUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     if (match is SuperIOSTextField) {
-      return _dragIOSUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragIOSUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
@@ -158,11 +158,11 @@ extension SuperTextFieldRobot on WidgetTester {
     final match = fieldFinder.evaluate().single.widget;
 
     if (match is SuperAndroidTextField) {
-      return _dragAndroidDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragAndroidDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     if (match is SuperIOSTextField) {
-      return _dragIOSDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragIOSDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");

@@ -497,7 +497,7 @@ Stylesheet get _chatStylesheet => defaultStylesheet.copyWith(
     );
 
 Future<void> _showBottomSheetWithOptions(BuildContext context) async {
-  return showModalBottomSheet(
+  return await showModalBottomSheet(
     context: context,
     builder: (sheetContext) {
       return const _BottomSheetWithoutButtonOptions();

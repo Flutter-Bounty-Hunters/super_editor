@@ -358,7 +358,7 @@ Future<bool> _maybePasteMarkdown(Editor editor, ClipboardReader reader) async {
         continue;
       }
 
-      return completer.future;
+      return await completer.future;
     }
   }
 
