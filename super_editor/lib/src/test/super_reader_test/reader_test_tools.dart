@@ -16,6 +16,8 @@ extension DocumentTester on WidgetTester {
   ///
   /// Use the returned [TestDocumentSelector] to continue configuring the
   /// [SuperReader].
+  // `createDocument()` starts a builder, not a type conversion, so `to...()` would misname it.
+  // ignore: use_to_and_as_if_applicable
   TestDocumentSelector createDocument() {
     return TestDocumentSelector(this);
   }
