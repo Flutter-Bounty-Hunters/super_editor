@@ -258,10 +258,6 @@ final Stylesheet _stylesheet = defaultStylesheet.copyWith(
   ],
 );
 
-TextStyle inlineTextStyler(Set<Attribution> attributions, TextStyle base) {
-  return base;
-}
-
 /// Pumps a widget tree containing two editors side by side.
 ///
 /// The left editor has the default `textScaleFactor`.

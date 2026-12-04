@@ -1,3 +1,7 @@
+// DocumentEditingRobot is a toolkit of scripting verbs for marketing videos. The current
+// script doesn't use every verb, but they stay available for future scripts.
+// ignore_for_file: unreachable_from_main
+
 import "dart:async";
 import "dart:math";
 
