@@ -824,8 +824,8 @@ class AttributedSpans {
   /// If no [endOffset] is provided, a copy is made from [startOffset]
   /// to the [offset] of the last marker in this [AttributedSpans].
   AttributedSpans copyAttributionRegion(int startOffset, [int? endOffset]) {
-    endOffset = endOffset ?? _markers.lastOrNull?.offset ?? 0;
-    _log.fine("start: $startOffset, end: $endOffset");
+    final copyEndOffset = endOffset ?? _markers.lastOrNull?.offset ?? 0;
+    _log.fine("start: $startOffset, end: $copyEndOffset");
 
     final List<SpanMarker> cutAttributions = [];
 
@@ -874,7 +874,7 @@ class AttributedSpans {
     // Directly copy every marker that appears within the cut
     // region.
     _markers //
-        .where((marker) => startOffset <= marker.offset && marker.offset <= endOffset!) //
+        .where((marker) => startOffset <= marker.offset && marker.offset <= copyEndOffset) //
         .forEach((marker) {
       _log.fine('copying "${marker.attribution}" at ${marker.offset} from original AttributionSpans to copy region.');
       cutAttributions.add(marker.copyWith(
@@ -887,7 +887,7 @@ class AttributedSpans {
     // `end` markers at the end of the copy range.
     _markers //
         .reversed //
-        .where((marker) => marker.offset > endOffset!) //
+        .where((marker) => marker.offset > copyEndOffset) //
         .forEach((marker) {
       _log.fine("marker after the copy region: $marker");
       // Track any markers that end after the `endOffset`
@@ -912,11 +912,11 @@ class AttributedSpans {
         _log.fine('inserting "$markerAttribution" marker at end of copy region to maintain symmetry.');
         cutAttributions.add(SpanMarker(
           attribution: markerAttribution,
-          offset: endOffset! - startOffset,
+          offset: copyEndOffset - startOffset,
           markerType: SpanMarkerType.end,
         ));
       } else if (count < 0 || count > 1) {
-        throw Exception("Found an unbalanced number of `start` and `end` markers after offset: $endOffset - $_markers");
+        throw Exception("Found an unbalanced number of `start` and `end` markers after offset: $copyEndOffset - $_markers");
       }
     });
 

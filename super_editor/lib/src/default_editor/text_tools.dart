@@ -150,9 +150,9 @@ final _rtlRegExp = RegExp(r"[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]");
 ///
 /// The default value is [TextDirection.ltr] for any character that is not from an RTL language.
 TextDirection getParagraphDirection(String text) {
-  text = text.trim();
+  final trimmed = text.trim();
 
-  if (text.isNotEmpty && _rtlRegExp.hasMatch(String.fromCharCode(text.runes.first))) {
+  if (trimmed.isNotEmpty && _rtlRegExp.hasMatch(String.fromCharCode(trimmed.runes.first))) {
     return TextDirection.rtl;
   } else {
     return TextDirection.ltr;

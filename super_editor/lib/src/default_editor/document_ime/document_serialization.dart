@@ -148,8 +148,10 @@ class DocumentImeSerializer {
   bool get didPrependPlaceholder => _prependedPlaceholder.isNotEmpty;
 
   DocumentSelection? imeToDocumentSelection(TextSelection imeSelection) {
-    editorImeLog.fine("Creating doc selection from IME selection: $imeSelection");
-    if (!imeSelection.isValid) {
+    var selection = imeSelection;
+
+    editorImeLog.fine("Creating doc selection from IME selection: $selection");
+    if (!selection.isValid) {
       editorImeLog.fine("The IME selection is empty. Returning a null document selection.");
       return null;
     }
@@ -157,22 +159,22 @@ class DocumentImeSerializer {
     if (didPrependPlaceholder) {
       // The IME might be trying to select our invisible prepended characters.
       // If so, we need to adjust the IME selection bounds.
-      if ((imeSelection.isCollapsed && imeSelection.extentOffset < _prependedPlaceholder.length) ||
-          (imeSelection.start < _prependedPlaceholder.length && imeSelection.end == _prependedPlaceholder.length)) {
+      if ((selection.isCollapsed && selection.extentOffset < _prependedPlaceholder.length) ||
+          (selection.start < _prependedPlaceholder.length && selection.end == _prependedPlaceholder.length)) {
         // The IME is only trying to select our invisible characters. Return null
         // for an empty document selection.
         editorImeLog.fine("The IME only selected invisible characters. Returning a null document selection.");
         return null;
-      } else if (imeSelection.start < _prependedPlaceholder.length) {
+      } else if (selection.start < _prependedPlaceholder.length) {
         // The IME is trying to select some invisible characters and some real
         // characters. Remove the invisible characters from the IME selection before
         // converting it to a document selection.
         editorImeLog.fine("Removing invisible characters from IME selection.");
-        imeSelection = imeSelection.copyWith(
-          baseOffset: max(imeSelection.baseOffset, _prependedPlaceholder.length),
-          extentOffset: max(imeSelection.extentOffset, _prependedPlaceholder.length),
+        selection = selection.copyWith(
+          baseOffset: max(selection.baseOffset, _prependedPlaceholder.length),
+          extentOffset: max(selection.extentOffset, _prependedPlaceholder.length),
         );
-        editorImeLog.fine("Adjusted IME selection is: $imeSelection");
+        editorImeLog.fine("Adjusted IME selection is: $selection");
       } else {
         editorImeLog.fine("The IME only selected visible characters. No adjustment necessary.");
       }
@@ -182,17 +184,17 @@ class DocumentImeSerializer {
 
     editorImeLog.fine("Calculating the base DocumentPosition for the DocumentSelection");
     final base = _imeToDocumentPosition(
-      imeSelection.base,
+      selection.base,
       expandedSelectionEdge:
-          imeSelection.affinity == TextAffinity.downstream ? TextAffinity.upstream : TextAffinity.downstream,
+          selection.affinity == TextAffinity.downstream ? TextAffinity.upstream : TextAffinity.downstream,
     );
     editorImeLog
       ..fine("Selection base: $base")
       ..fine("Calculating the extent DocumentPosition for the DocumentSelection");
     final extent = _imeToDocumentPosition(
-      imeSelection.extent,
+      selection.extent,
       expandedSelectionEdge:
-          imeSelection.affinity == TextAffinity.downstream ? TextAffinity.downstream : TextAffinity.upstream,
+          selection.affinity == TextAffinity.downstream ? TextAffinity.downstream : TextAffinity.upstream,
     );
     editorImeLog.fine("Selection extent: $extent");
 
@@ -200,8 +202,10 @@ class DocumentImeSerializer {
   }
 
   DocumentRange? imeToDocumentRange(TextRange imeRange) {
-    editorImeLog.fine("Creating doc range from IME range: $imeRange");
-    if (!imeRange.isValid) {
+    var range = imeRange;
+
+    editorImeLog.fine("Creating doc range from IME range: $range");
+    if (!range.isValid) {
       editorImeLog.fine("The IME range is empty. Returning null document range.");
       // The range is empty. Return null.
       return null;
@@ -210,8 +214,8 @@ class DocumentImeSerializer {
     if (didPrependPlaceholder) {
       // The IME might be trying to select our invisible prepended characters.
       // If so, we need to adjust the IME selection bounds.
-      if ((imeRange.isCollapsed && imeRange.end < _prependedPlaceholder.length) ||
-          (imeRange.start < _prependedPlaceholder.length && imeRange.end == _prependedPlaceholder.length)) {
+      if ((range.isCollapsed && range.end < _prependedPlaceholder.length) ||
+          (range.start < _prependedPlaceholder.length && range.end == _prependedPlaceholder.length)) {
         // The IME is only trying to select our invisible characters. Return null
         // for an empty document range.
         editorImeLog
@@ -223,13 +227,13 @@ class DocumentImeSerializer {
         // converting it to a document range.
         editorImeLog
           ..fine("Removing arbitrary character from IME range.")
-          ..fine("Before adjustment, range: $imeRange")
+          ..fine("Before adjustment, range: $range")
           ..fine("Prepended characters length: ${_prependedPlaceholder.length}");
-        imeRange = TextRange(
-          start: max(imeRange.start, _prependedPlaceholder.length),
-          end: max(imeRange.end, _prependedPlaceholder.length),
+        range = TextRange(
+          start: max(range.start, _prependedPlaceholder.length),
+          end: max(range.end, _prependedPlaceholder.length),
         );
-        editorImeLog.fine("Adjusted IME range to: $imeRange");
+        editorImeLog.fine("Adjusted IME range to: $range");
       }
     } else {
       editorImeLog.fine("The IME is only composing visible characters. No adjustment necessary.");
@@ -237,11 +241,11 @@ class DocumentImeSerializer {
 
     return DocumentRange(
       start: _imeToDocumentPosition(
-        TextPosition(offset: imeRange.start),
+        TextPosition(offset: range.start),
         expandedSelectionEdge: TextAffinity.upstream,
       ),
       end: _imeToDocumentPosition(
-        TextPosition(offset: imeRange.end),
+        TextPosition(offset: range.end),
         expandedSelectionEdge: TextAffinity.downstream,
       ),
     );

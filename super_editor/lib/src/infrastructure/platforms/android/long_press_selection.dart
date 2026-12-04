@@ -347,11 +347,13 @@ class AndroidDocumentLongPressSelectionStrategy {
     required DocumentPosition fingerDocumentPosition,
     required DocumentPosition focalPointDocumentPosition,
   }) {
+    var focalPosition = focalPointDocumentPosition;
+
     longPressSelectionLog.finest("Dragging upstream from initial word.");
 
     _longPressSelectionDirection = TextAffinity.upstream;
 
-    final focalPointNodeId = focalPointDocumentPosition.nodeId;
+    final focalPointNodeId = focalPosition.nodeId;
 
     if (focalPointNodeId != _longPressMostRecentBoundaryNodeId) {
       // The user dragged into a different node. The word boundary from the previous
@@ -369,7 +371,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       _longPressMostRecentUpstreamWordBoundary = textNode.endPosition.offset;
     }
 
-    int focalPointTextOffset = (focalPointDocumentPosition.nodePosition as TextNodePosition).offset;
+    int focalPointTextOffset = (focalPosition.nodePosition as TextNodePosition).offset;
     final focalPointIsBeyondMostRecentUpstreamWordBoundary = focalPointNodeId == _longPressMostRecentBoundaryNodeId &&
         focalPointTextOffset < _longPressMostRecentUpstreamWordBoundary!;
     longPressSelectionLog.finest(
@@ -380,7 +382,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       longPressSelectionLog
         ..finest("Select by word because finger is beyond most recent boundary.")
         ..finest(" - most recent boundary position: $_longPressMostRecentUpstreamWordBoundary")
-        ..finest(" - focal point position: $focalPointDocumentPosition");
+        ..finest(" - focal point position: $focalPosition");
       selectByWord = true;
     } else {
       longPressSelectionLog.finest("Focal point is NOT beyond boundary. Considering per-character selection.");
@@ -454,8 +456,8 @@ class AndroidDocumentLongPressSelectionStrategy {
 
         // Calculate an updated focal point now that we've started selecting by character.
         final focalPointDocumentOffset = fingerDocumentOffset + Offset(_longPressCharacterSelectionXOffset, 0);
-        focalPointDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(focalPointDocumentOffset)!;
-        focalPointTextOffset = (focalPointDocumentPosition.nodePosition as TextNodePosition).offset;
+        focalPosition = _docLayout.getDocumentPositionNearestToOffset(focalPointDocumentOffset)!;
+        focalPointTextOffset = (focalPosition.nodePosition as TextNodePosition).offset;
         longPressSelectionLog
           ..finest("Updated the focal point because we just started selecting by character")
           ..finest(" - new focal point text offset: $focalPointTextOffset");
@@ -504,19 +506,19 @@ class AndroidDocumentLongPressSelectionStrategy {
       longPressSelectionLog
         ..finest("Selecting by character...")
         ..finest("Calculating the character drag position:")
-        ..finest(" - character drag position: $focalPointDocumentPosition")
+        ..finest(" - character drag position: $focalPosition")
         ..finest(" - long-press character x-offset: $_longPressCharacterSelectionXOffset");
       newSelection =
-          _document.getAffinityBetween(base: focalPointDocumentPosition, extent: _longPressInitialSelection!.end) ==
+          _document.getAffinityBetween(base: focalPosition, extent: _longPressInitialSelection!.end) ==
                   TextAffinity.downstream
-              ? DocumentSelection(base: _longPressInitialSelection!.end, extent: focalPointDocumentPosition)
-              : DocumentSelection(base: _longPressInitialSelection!.start, extent: focalPointDocumentPosition);
+              ? DocumentSelection(base: _longPressInitialSelection!.end, extent: focalPosition)
+              : DocumentSelection(base: _longPressInitialSelection!.start, extent: focalPosition);
 
       // When dragging by character, if the user drags backward far enough to move to
       // an earlier word, we want to re-activate drag-by-word for the word that we just
       // moved away from. To accomplish this, we update our word boundary as the user
       // drags by character.
-      final focalPointWord = getWordSelection(docPosition: focalPointDocumentPosition, docLayout: _docLayout);
+      final focalPointWord = getWordSelection(docPosition: focalPosition, docLayout: _docLayout);
       if (focalPointWord != null) {
         final upstreamWordBoundary = (focalPointWord.start.nodePosition as TextNodePosition).offset;
 
@@ -538,11 +540,13 @@ class AndroidDocumentLongPressSelectionStrategy {
     required DocumentPosition fingerDocumentPosition,
     required DocumentPosition focalPointDocumentPosition,
   }) {
+    var focalPosition = focalPointDocumentPosition;
+
     longPressSelectionLog.finest("Dragging downstream from initial word.");
 
     _longPressSelectionDirection = TextAffinity.downstream;
 
-    final focalPointNodeId = focalPointDocumentPosition.nodeId;
+    final focalPointNodeId = focalPosition.nodeId;
 
     if (focalPointNodeId != _longPressMostRecentBoundaryNodeId) {
       // The user dragged into a different node. The word boundary from the previous
@@ -560,7 +564,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       _longPressMostRecentDownstreamWordBoundary = textNode.beginningPosition.offset;
     }
 
-    int focalPointTextOffset = (focalPointDocumentPosition.nodePosition as TextNodePosition).offset;
+    int focalPointTextOffset = (focalPosition.nodePosition as TextNodePosition).offset;
     final focalPointIsBeyondMostRecentDownstreamWordBoundary = focalPointNodeId == _longPressMostRecentBoundaryNodeId &&
         focalPointTextOffset > _longPressMostRecentDownstreamWordBoundary!;
     longPressSelectionLog.finest(
@@ -571,7 +575,7 @@ class AndroidDocumentLongPressSelectionStrategy {
       longPressSelectionLog
         ..finest("Select by word because finger is beyond most recent boundary.")
         ..finest(" - most recent boundary position: $_longPressMostRecentDownstreamWordBoundary")
-        ..finest(" - focal point position: $focalPointDocumentPosition");
+        ..finest(" - focal point position: $focalPosition");
       selectByWord = true;
     } else {
       longPressSelectionLog.finest("Focal point is NOT beyond boundary. Considering per-character selection.");
@@ -645,8 +649,8 @@ class AndroidDocumentLongPressSelectionStrategy {
 
         // Calculate an updated focal point now that we've started selecting by character.
         final focalPointDocumentOffset = fingerDocumentOffset + Offset(_longPressCharacterSelectionXOffset, 0);
-        focalPointDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(focalPointDocumentOffset)!;
-        focalPointTextOffset = (focalPointDocumentPosition.nodePosition as TextNodePosition).offset;
+        focalPosition = _docLayout.getDocumentPositionNearestToOffset(focalPointDocumentOffset)!;
+        focalPointTextOffset = (focalPosition.nodePosition as TextNodePosition).offset;
         longPressSelectionLog
           ..finest("Updated the focal point because we just started selecting by character")
           ..finest(" - new focal point text offset: $focalPointTextOffset");
@@ -695,15 +699,15 @@ class AndroidDocumentLongPressSelectionStrategy {
       longPressSelectionLog
         ..finest("Selecting by character...")
         ..finest("Calculating the character drag position:")
-        ..finest(" - character drag position: $focalPointDocumentPosition")
+        ..finest(" - character drag position: $focalPosition")
         ..finest(" - long-press character x-offset: $_longPressCharacterSelectionXOffset");
-      newSelection = DocumentSelection(base: _longPressInitialSelection!.start, extent: focalPointDocumentPosition);
+      newSelection = DocumentSelection(base: _longPressInitialSelection!.start, extent: focalPosition);
 
       // When dragging by character, if the user drags backward far enough to move to
       // an earlier word, we want to re-activate drag-by-word for the word that we just
       // moved away from. To accomplish this, we update our word boundary as the user
       // drags by character.
-      final focalPointWord = getWordSelection(docPosition: focalPointDocumentPosition, docLayout: _docLayout);
+      final focalPointWord = getWordSelection(docPosition: focalPosition, docLayout: _docLayout);
       if (focalPointWord != null) {
         final downstreamWordBoundary = (focalPointWord.end.nodePosition as TextNodePosition).offset;
 

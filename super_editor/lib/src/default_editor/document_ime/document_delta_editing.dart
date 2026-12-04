@@ -505,27 +505,29 @@ class TextDeltasDocumentEditor {
     DocumentPosition insertionPosition,
     String text,
   ) {
-    editorOpsLog.fine('Attempting to insert "$text" at position: $insertionPosition');
+    var position = insertionPosition;
 
-    DocumentNode? insertionNode = document.getNodeById(insertionPosition.nodeId);
+    editorOpsLog.fine('Attempting to insert "$text" at position: $position');
+
+    DocumentNode? insertionNode = document.getNodeById(position.nodeId);
     if (insertionNode == null) {
       editorOpsLog.warning("Attempted to insert text using a non-existing node");
       return false;
     }
 
-    if (insertionPosition.nodePosition is UpstreamDownstreamNodePosition) {
+    if (position.nodePosition is UpstreamDownstreamNodePosition) {
       editorOpsLog.fine("The selected position is an UpstreamDownstreamPosition. Inserting new paragraph first.");
       editor.execute([InsertNewlineAtCaretRequest()]);
 
       // After inserting a block level new line, the selection changes to another node.
       // Therefore, we need to update the insertion position.
       insertionNode = document.getNodeById(selection.value!.extent.nodeId)!;
-      insertionPosition = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
+      position = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
     }
 
-    if (insertionNode is! TextNode || insertionPosition.nodePosition is! TextNodePosition) {
+    if (insertionNode is! TextNode || position.nodePosition is! TextNodePosition) {
       editorOpsLog.fine(
-          "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${insertionPosition.nodePosition}");
+          "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${position.nodePosition}");
       return false;
     }
 
@@ -533,14 +535,14 @@ class TextDeltasDocumentEditor {
       ..fine("Executing text insertion command.")
       ..finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
     editor.execute([
-      if (selection.value != DocumentSelection.collapsed(position: insertionPosition))
+      if (selection.value != DocumentSelection.collapsed(position: position))
         ChangeSelectionRequest(
-          DocumentSelection.collapsed(position: insertionPosition),
+          DocumentSelection.collapsed(position: position),
           SelectionChangeType.placeCaret,
           SelectionReason.userInteraction,
         ),
       InsertTextRequest(
-        documentPosition: insertionPosition,
+        documentPosition: position,
         textToInsert: text,
         attributions: composerPreferences.currentAttributions,
       ),

@@ -957,16 +957,17 @@ String _intToAlpha(int num) {
   const base = characters.length;
 
   var result = "";
+  var remaining = num;
 
-  while (num > 0) {
+  while (remaining > 0) {
     // Convert to 0-based index.
-    num -= 1;
+    remaining -= 1;
 
     // Find the next character to be added.
-    result = characters[num % base] + result;
+    result = characters[remaining % base] + result;
 
     // Move to the next digit.
-    num = num ~/ base;
+    remaining = remaining ~/ base;
   }
 
   return result;

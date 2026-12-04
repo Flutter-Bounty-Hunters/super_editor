@@ -11,12 +11,12 @@ extension ToPlainText on Document {
   String toPlainText({DocumentSelection? selection}) {
     final plainTextBuffer = StringBuffer();
 
-    selection = selection ??
+    final effectiveSelection = selection ??
         DocumentSelection(
           base: DocumentPosition(nodeId: first.id, nodePosition: first.beginningPosition),
           extent: DocumentPosition(nodeId: last.id, nodePosition: last.endPosition),
         );
-    final selectedRange = selection.normalize(this);
+    final selectedRange = effectiveSelection.normalize(this);
     final selectedNodes = getNodesInside(
       selectedRange.start,
       selectedRange.end,
