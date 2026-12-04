@@ -53,7 +53,9 @@ class RenderRowWrap extends RenderBox
   double get spacing => _spacing;
   double _spacing;
   set spacing(double value) {
-    if (_spacing == value) return;
+    if (_spacing == value) {
+      return;
+    }
     _spacing = value;
     markNeedsLayout();
   }
@@ -61,7 +63,9 @@ class RenderRowWrap extends RenderBox
   double get rowSpacing => _rowSpacing;
   double _rowSpacing;
   set rowSpacing(double value) {
-    if (_rowSpacing == value) return;
+    if (_rowSpacing == value) {
+      return;
+    }
     _rowSpacing = value;
     markNeedsLayout();
   }

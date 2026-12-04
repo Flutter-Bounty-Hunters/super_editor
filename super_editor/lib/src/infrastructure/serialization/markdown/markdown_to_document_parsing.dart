@@ -510,7 +510,9 @@ class _MarkdownToDocument implements md.NodeVisitor {
         }
         segments.add(_ParagraphOrImage.image(image));
       } else {
-        if (textBuffer.isNotEmpty) textBuffer.write("\n");
+        if (textBuffer.isNotEmpty) {
+          textBuffer.write("\n");
+        }
         textBuffer.write(line);
       }
     }

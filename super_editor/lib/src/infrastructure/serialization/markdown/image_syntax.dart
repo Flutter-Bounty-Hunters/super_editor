@@ -168,7 +168,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     parser.advanceBy(1);
 
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null; // EOF. Not a link.
+    if (parser.isDone) {
+      return null; // EOF. Not a link.
+    }
 
     if (parser.charAt(parser.pos) == AsciiTable.lessThan) {
       // Maybe a `<...>`-enclosed link destination.
@@ -185,7 +187,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   /// Returns the title if it was successfully parsed, `null` otherwise.
   String? _parseTitle(md.InlineParser parser) {
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
 
     // The whitespace should be followed by a title delimiter.
     final delimiter = parser.charAt(parser.pos);
@@ -213,16 +217,24 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
     }
     final title = buffer.toString();
 
     // Advance past the closing delimiter.
     parser.advanceBy(1);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null;
-    if (parser.charAt(parser.pos) != AsciiTable.rightParen) return null;
+    if (parser.isDone) {
+      return null;
+    }
+    if (parser.charAt(parser.pos) != AsciiTable.rightParen) {
+      return null;
+    }
     return title;
   }
 
@@ -277,7 +289,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   String? _parseReferenceLinkLabel(md.InlineParser parser) {
     // Walk past the opening `[`.
     parser.advanceBy(1);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
 
     final buffer = StringBuffer();
     while (true) {
@@ -295,14 +309,18 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
       // TODO(srawlins): only check 999 characters, for performance reasons?
     }
 
     final label = buffer.toString();
 
     // A link label must contain at least one non-whitespace character.
-    if (_entirelyWhitespacePattern.hasMatch(label)) return null;
+    if (_entirelyWhitespacePattern.hasMatch(label)) {
+      return null;
+    }
 
     return label;
   }
@@ -340,7 +358,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
     }
     final destination = buffer.toString();
 
@@ -409,7 +429,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       switch (char) {
         case AsciiTable.backslash:
           parser.advanceBy(1);
-          if (parser.isDone) return null; // EOF. Not a link.
+          if (parser.isDone) {
+            return null; // EOF. Not a link.
+          }
           final next = parser.charAt(parser.pos);
           // Parentheses may be escaped.
           //
@@ -474,7 +496,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
           buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null; // EOF. Not a link.
+      if (parser.isDone) {
+        return null; // EOF. Not a link.
+      }
     }
   }
 
