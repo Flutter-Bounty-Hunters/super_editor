@@ -171,7 +171,7 @@ class _ChatThreadState extends State<_ChatThread> {
             alignment: message.sender == _Actor.me ? Alignment.bottomRight : Alignment.bottomLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 300),
-              child: Container(
+              child: DecoratedBox(
                 decoration: ShapeDecoration(
                   shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(20)),
                   color: message.sender == _Actor.me ? Colors.blueAccent.shade200 : Colors.grey.shade900,

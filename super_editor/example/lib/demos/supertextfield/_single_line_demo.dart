@@ -83,6 +83,8 @@ class _SingleLineTextFieldDemoState extends State<SingleLineTextFieldDemo> with 
                     focusNode: _focusNode,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decorationBuilder: (context, child) {
+                      // A Container, not a DecoratedBox, so the child is inset by the border width.
+                      // ignore: use_decorated_box
                       return Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),

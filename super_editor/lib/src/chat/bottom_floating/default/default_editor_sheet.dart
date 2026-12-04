@@ -147,7 +147,7 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
         borderRadius: BorderRadius.all(widget.style.borderRadius),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4, tileMode: TileMode.decal),
-          child: Container(
+          child: DecoratedBox(
             decoration: ShapeDecoration(
               color: widget.style.background.withValues(alpha: _isUserPressingDown ? 1.0 : 0.8),
               shape: RoundedSuperellipseBorder(

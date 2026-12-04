@@ -93,6 +93,8 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                   _SuperTextFieldRightClickListener(rightClickHandler: _onRightClick),
                 ],
                 decorationBuilder: (context, child) {
+                  // A Container, not a DecoratedBox, so the child is inset by the border width.
+                  // ignore: use_decorated_box
                   return Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
@@ -138,7 +140,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
             Positioned(
               left: _popupOffset.dx,
               top: _popupOffset.dy,
-              child: Container(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4),

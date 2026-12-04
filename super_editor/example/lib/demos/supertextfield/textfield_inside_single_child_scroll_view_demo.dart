@@ -37,6 +37,8 @@ class _TextFieldInsideSingleChildScrollViewDemoState extends State<TextFieldInsi
               maxLines: 5,
               textStyleBuilder: demoTextStyleBuilder,
               decorationBuilder: (context, child) {
+                // A Container, not a DecoratedBox, so the child is inset by the border width.
+                // ignore: use_decorated_box
                 return Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),

@@ -704,6 +704,8 @@ class _DesktopSpellingSuggestionToolbarState extends State<DesktopSpellingSugges
       parentNode: widget.editorFocusNode,
       child: TapRegion(
         groupId: widget.tapRegionId,
+        // A Container, not a DecoratedBox, so the child is inset by the border width.
+        // ignore: use_decorated_box
         child: Container(
           decoration: BoxDecoration(
             color: _getBackgroundColor(brightness),

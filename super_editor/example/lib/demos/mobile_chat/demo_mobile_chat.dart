@@ -442,7 +442,7 @@ class _PanelButton extends StatelessWidget {
       onTap: onPressed,
       child: AspectRatio(
         aspectRatio: 1.0,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(4),
             color: isActive ? Colors.grey : Colors.transparent,

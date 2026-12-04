@@ -1016,6 +1016,8 @@ class _Component extends StatelessWidget {
   }
 
   Widget _wrapWithDebugWidget(Widget component) {
+    // A Container, not a DecoratedBox, so the child is inset by the border width.
+    // ignore: use_decorated_box
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0xFFFF0000), width: 1),

@@ -92,7 +92,7 @@ class HomePage extends StatelessWidget {
           horizontal: 32,
           vertical: displayMode == DisplayMode.compact ? 16 : 0,
         ),
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
