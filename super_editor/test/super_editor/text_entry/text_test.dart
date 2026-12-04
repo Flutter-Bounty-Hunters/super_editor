@@ -99,7 +99,7 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      test("it does nothing when nothing is selected", () async {
+      test("it does nothing when nothing is selected", () {
         final editContext = _createEditContext();
 
         // Try to type a character.
