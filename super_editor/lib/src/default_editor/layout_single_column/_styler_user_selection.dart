@@ -114,10 +114,10 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
         editorStyleLog.shout(
             "ERROR: Building a paragraph component but the selection is not a TextSelection. Node: ${node.id}, Selection: ${nodeSelection.nodeSelection}");
       }
-      final showCaret = _shouldDocumentShowCaret && nodeSelection != null ? nodeSelection.isExtent : false;
+      final showCaret = _shouldDocumentShowCaret && nodeSelection != null && nodeSelection.isExtent;
       editorStyleLog.fine("Showing caret? $showCaret");
       final highlightWhenEmpty =
-          nodeSelection == null ? false : nodeSelection.highlightWhenEmpty && _selectionStyles.highlightEmptyTextBlocks;
+          nodeSelection != null && nodeSelection.highlightWhenEmpty && _selectionStyles.highlightEmptyTextBlocks;
 
       editorStyleLog.finer(" - ${node.id}: $nodeSelection");
       if (showCaret) {

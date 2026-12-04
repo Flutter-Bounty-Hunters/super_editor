@@ -559,15 +559,14 @@ class AttachmentListNodePosition implements NodePosition {
           ? null
           : AttachmentListNodePosition(gapIndex + 1, newAffinity ?? TextAffinity.downstream);
 
-  bool operator <(Object other) => other is! AttachmentListNodePosition
-      ? false
-      : gapIndex < other.gapIndex
-          ? true
-          : gapIndex == other.gapIndex && affinity == TextAffinity.upstream && other.affinity == TextAffinity.downstream
-              ? true
-              : false;
+  bool operator <(Object other) =>
+      other is AttachmentListNodePosition &&
+      (gapIndex < other.gapIndex ||
+          (gapIndex == other.gapIndex &&
+              affinity == TextAffinity.upstream &&
+              other.affinity == TextAffinity.downstream));
 
-  bool operator >(Object other) => other is! AttachmentListNodePosition ? false : !(this < other);
+  bool operator >(Object other) => other is AttachmentListNodePosition && !(this < other);
 
   AttachmentListNodePosition copyWith({
     int? gapIndex,
