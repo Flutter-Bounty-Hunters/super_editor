@@ -551,6 +551,9 @@ typedef ContentLayerWidgetBuilder = ContentLayerWidget Function(BuildContext con
 /// [ContentLayerProxyWidget] with the desired subtree. This approach is a
 /// quicker and more convenient alternative to [ContentLayerStatelessWidget]
 /// for the simplest of layer trees.
+// A marker type. Concrete layers extend StatelessWidget or StatefulWidget, so they inherit
+// Widget's equality.
+// ignore: avoid_implementing_value_types
 abstract class ContentLayerWidget implements Widget {
   // Marker interface.
 }

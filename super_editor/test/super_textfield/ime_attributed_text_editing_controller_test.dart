@@ -138,8 +138,7 @@ void main() {
           // Decorate the TextInputConnection to track the number of IME updates.
           inputConnectionFactory: (client, config) {
             final realConnection = TextInput.attach(client, config);
-            imeConnection = ImeConnectionWithUpdateCount(realConnection);
-            return imeConnection;
+            return imeConnection = ImeConnectionWithUpdateCount(realConnection);
           })
         ..addListener(() {
           // Track the number of times the controller notifies listeners

@@ -358,7 +358,7 @@ class _MarkdownTableComponentState extends State<MarkdownTableComponent> {
   final _scrollController = ScrollController();
 
   @override
-  dispose() {
+  void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
