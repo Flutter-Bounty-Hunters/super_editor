@@ -41,6 +41,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// This method is called for each item in [items], to build its visual representation.
   ///
   /// The provided `onTap` must be called when the item is tapped.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final SelectableListItemBuilder<T> itemBuilder;
 
   /// Builds a separator for each item in the list.
@@ -53,6 +55,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// The activation can be performed by:
   ///    1. Opening the popover, when the selected item is activate.
   ///    2. Pressing UP ARROW or DOWN ARROW.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<T?>? onItemActivated;
 
   /// Called when the user selects an item on the popover list.
@@ -60,6 +64,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// The selection can be performed by:
   ///    1. Tapping on an item in the popover list.
   ///    2. Pressing ENTER when the popover list has an active item.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<T?> onItemSelected;
 
   /// Called when the user presses ESCAPE.

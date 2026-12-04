@@ -39,6 +39,8 @@ class FloatingEditorPageScaffold<PanelType> extends StatefulWidget {
 
   final Widget editorSheet;
 
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final KeyboardPanelBuilder<PanelType>? keyboardPanelBuilder;
 
   final EdgeInsets editorSheetMargin;
@@ -336,6 +338,8 @@ class _AboveKeyboardMessagePageScaffold<PanelType> extends RenderObjectWidget {
   /// layout height, minus [bottomSheetMinimumTopGap].
   final double bottomSheetCollapsedMaximumHeight;
 
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final KeyboardPanelBuilder<PanelType>? keyboardPanelBuilder;
 
   final double fallbackKeyboardHeight;

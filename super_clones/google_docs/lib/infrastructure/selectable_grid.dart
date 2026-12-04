@@ -38,6 +38,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// This method is called for each item in [items], to build its visual representation.
   ///
   /// The provided `onTap` must be called when the item is tapped.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final SelectableGridItemBuilder<GridItemType> itemBuilder;
 
   /// How many columns the grid must have.
@@ -51,6 +53,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// The activation can be performed by:
   ///    1. Pressing UP ARROW or DOWN ARROW.
   ///    2. Pressing LEFT ARROW or RIGHT ARROW.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<GridItemType?>? onItemActivated;
 
   /// Called when the user selects an item on the grid.
@@ -58,6 +62,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// The selection can be performed by:
   ///    1. Tapping on an item in the grid.
   ///    2. Pressing ENTER when the grid has an active item.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<GridItemType?> onItemSelected;
 
   /// Called when the user presses ESCAPE.

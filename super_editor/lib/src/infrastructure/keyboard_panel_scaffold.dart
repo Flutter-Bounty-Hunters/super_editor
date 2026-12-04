@@ -56,9 +56,13 @@ class KeyboardPanelScaffold<PanelType> extends StatefulWidget {
   final ValueListenable<bool> isImeConnected;
 
   /// Builds the toolbar that's docked to the top of the software keyboard area.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final Widget Function(BuildContext context, PanelType? openPanel) toolbarBuilder;
 
   /// Builds the keyboard panel that's displayed in place of the software keyboard.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final Widget Function(BuildContext context, PanelType? openPanel) keyboardPanelBuilder;
 
   /// The height of the keyboard panel in situations where no software keyboard is
@@ -71,6 +75,8 @@ class KeyboardPanelScaffold<PanelType> extends StatefulWidget {
   /// This is the content that this widget "wraps". Sometimes this content might be
   /// a whole screen of content, or other times this content might be a single widget
   /// like a text field or an editor.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final Widget Function(BuildContext context, PanelType? openPanel) contentBuilder;
 
   /// When determining the height of the keyboard, whether to bypass Flutter's `MediaQuery`
