@@ -144,8 +144,6 @@ extension CharacterMovement on String {
 }
 
 /// Characters that are difficult to represent literally, and therefore are provided as constants.
-class SpecialCharacters {
+abstract final class SpecialCharacters {
   static const emDash = "—";
-
-  const SpecialCharacters._();
 }

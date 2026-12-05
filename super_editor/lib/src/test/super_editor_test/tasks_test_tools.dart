@@ -4,13 +4,11 @@ import "package:super_editor/src/default_editor/tasks.dart";
 import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
 
 /// Queries the state of [TaskComponent]s in a [SuperEditor].
-class TaskInspector {
+abstract final class TaskInspector {
   static bool isChecked(String nodeId, [Finder? superEditorFinder]) {
     final checkbox = _findTaskCheckbox(nodeId, superEditorFinder);
     return checkbox.value == true;
   }
-
-  TaskInspector._();
 }
 
 /// Extension on [WidgetTester] that interacts with [TaskComponent]s in a [SuperEditor].

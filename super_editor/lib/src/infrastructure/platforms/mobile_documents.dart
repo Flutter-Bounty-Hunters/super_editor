@@ -5,7 +5,7 @@ import "package:super_editor/src/infrastructure/_scrolling.dart";
 import "package:super_editor/src/infrastructure/document_gestures.dart";
 import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 
-class DocumentKeys {
+abstract final class DocumentKeys {
   static const ValueKey<String> caret = ValueKey("document_caret");
   static const ValueKey<String> upstreamHandle = ValueKey("document_upstream_handle");
   static const ValueKey<String> downstreamHandle = ValueKey("document_downstream_handle");
@@ -13,8 +13,6 @@ class DocumentKeys {
   static const ValueKey<String> magnifier = ValueKey("document_magnifier");
 
   static const ValueKey<String> androidCaretHandle = ValueKey("document_android_caret_handle");
-
-  DocumentKeys._();
 }
 
 /// Builds a full-screen collapsed drag handle display, with the handle positioned near the [focalPoint],

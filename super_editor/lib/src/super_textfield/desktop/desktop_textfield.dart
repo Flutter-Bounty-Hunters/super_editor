@@ -2266,7 +2266,7 @@ const defaultTextFieldImeKeyboardHandlers = <TextFieldKeyboardHandler>[
   DefaultSuperTextFieldKeyboardHandlers.deleteTextWhenBackspaceOrDeleteIsPressed,
 ];
 
-class DefaultSuperTextFieldKeyboardHandlers {
+abstract final class DefaultSuperTextFieldKeyboardHandlers {
   /// [copyTextWhenCmdCIsPressed] copies text to clipboard when primary shortcut key
   /// (CMD on Mac, CTL on Windows) + C is pressed.
   static TextFieldKeyboardHandlerResult copyTextWhenCmdCIsPressed({
@@ -2879,8 +2879,6 @@ class DefaultSuperTextFieldKeyboardHandlers {
 
     return TextFieldKeyboardHandlerResult.notHandled;
   }
-
-  DefaultSuperTextFieldKeyboardHandlers._();
 }
 
 /// Computes the estimated line height of a [TextStyle].

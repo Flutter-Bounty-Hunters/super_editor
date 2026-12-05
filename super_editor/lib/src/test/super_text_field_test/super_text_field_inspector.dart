@@ -5,7 +5,7 @@ import "package:super_editor/super_editor.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects that state of a [SuperTextField] in a test.
-class SuperTextFieldInspector {
+abstract final class SuperTextFieldInspector {
   /// Finds and returns the [ProseTextLayout] within a [SuperTextField].
   ///
   /// {@macro supertextfield_finder}
@@ -377,6 +377,4 @@ class SuperTextFieldInspector {
     throw Exception(
         "Couldn't find the platform-specific super text field within the root SuperTextField. Root finder: $rootFieldFinder");
   }
-
-  SuperTextFieldInspector._();
 }

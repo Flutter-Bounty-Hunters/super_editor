@@ -8,7 +8,7 @@ import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/default_editor/text.dart";
 
 /// A set of tools for finding tags within document text.
-class TagFinder {
+abstract final class TagFinder {
   /// Finds a tag that touches the given [expansionPosition] and returns that tag,
   /// indexed within the document, along with the [expansionPosition].
   static TagAroundPosition? findTagAroundPosition({
@@ -146,8 +146,6 @@ class TagFinder {
 
     return tags;
   }
-
-  const TagFinder._();
 }
 
 /// An [IndexedTag], along with a text position about which the tag was found.

@@ -1163,7 +1163,7 @@ class DashConversionReaction extends EditReaction {
   }
 }
 
-class EditInspector {
+abstract final class EditInspector {
   /// Returns `true` if the given [edits] end with the user typing a space anywhere
   /// within a [TextNode], e.g., typing a " " between two words in a paragraph.
   static bool didTypeSpace(Document document, List<EditEvent> edits) {
@@ -1265,8 +1265,6 @@ class EditInspector {
       textInsertionEvent.text,
     );
   }
-
-  EditInspector._();
 }
 
 class UserTypedText {

@@ -1,5 +1,3 @@
-class Testing {
+abstract final class Testing {
   static var isInTest = false;
-
-  const Testing._();
 }

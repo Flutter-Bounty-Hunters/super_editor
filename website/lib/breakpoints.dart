@@ -1,6 +1,6 @@
 import "package:flutter/widgets.dart";
 
-class Breakpoints {
+abstract final class Breakpoints {
   /// Whether the navigation links in the header should be collapsed into a
   /// separate off-screen drawer or not.
   static bool collapsedNavigation(BuildContext context) {
@@ -11,6 +11,4 @@ class Breakpoints {
   static bool singleColumnLayout(BuildContext context) {
     return MediaQuery.of(context).size.width <= 768;
   }
-
-  Breakpoints._();
 }

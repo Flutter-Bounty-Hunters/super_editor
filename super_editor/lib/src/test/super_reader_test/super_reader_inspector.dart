@@ -6,7 +6,7 @@ import "package:super_editor/super_editor.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperReader] in the widget tree.
-class SuperReaderInspector {
+abstract final class SuperReaderInspector {
   /// Returns `true` if the given [SuperReader] widget currently has focus, or
   /// `false` otherwise.
   ///
@@ -361,6 +361,4 @@ class SuperReaderInspector {
         return FindsNothing();
     }
   }
-
-  SuperReaderInspector._();
 }

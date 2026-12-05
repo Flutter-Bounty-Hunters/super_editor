@@ -7,7 +7,7 @@ import "package:super_editor/super_editor.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperEditor] in the widget tree.
-class SuperEditorInspector {
+abstract final class SuperEditorInspector {
   /// Returns `true` if the given [SuperEditor] widget currently has focus, or
   /// `false` otherwise.
   ///
@@ -682,6 +682,4 @@ class SuperEditorInspector {
 
     return element.state as CaretDocumentOverlayState;
   }
-
-  SuperEditorInspector._();
 }
