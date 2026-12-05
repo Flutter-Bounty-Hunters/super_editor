@@ -63,26 +63,26 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
     }
 
-    if (char == AsciiTable.leftBracket) {
-      parser.advanceBy(1);
-      // At this point, we've matched `[...][`. Maybe a *full* reference link,
-      // like `[foo][bar]` or a *collapsed* reference link, like `[foo][]`.
-      if (parser.pos + 1 < parser.source.length && parser.charAt(parser.pos + 1) == AsciiTable.rightBracket) {
-        // That opening `[` is not actually part of the link. Maybe a
-        // *shortcut* reference link (followed by a `[`).
-        parser.advanceBy(1);
-        return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
-      }
-      final label = _parseReferenceLinkLabel(parser);
-      if (label != null) {
-        return _tryCreateReferenceLink(parser, label, getChildren: getChildren);
-      }
-      return null;
+    if (char != AsciiTable.leftBracket) {
+      // The link text (inside `[...]`) was not followed with a opening `(` nor
+      // an opening `[`. Perhaps just a simple shortcut reference link (`[...]`).
+      return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
     }
 
-    // The link text (inside `[...]`) was not followed with a opening `(` nor
-    // an opening `[`. Perhaps just a simple shortcut reference link (`[...]`).
-    return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
+    parser.advanceBy(1);
+    // At this point, we've matched `[...][`. Maybe a *full* reference link,
+    // like `[foo][bar]` or a *collapsed* reference link, like `[foo][]`.
+    if (parser.pos + 1 < parser.source.length && parser.charAt(parser.pos + 1) == AsciiTable.rightBracket) {
+      // That opening `[` is not actually part of the link. Maybe a
+      // *shortcut* reference link (followed by a `[`).
+      parser.advanceBy(1);
+      return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
+    }
+    final label = _parseReferenceLinkLabel(parser);
+    if (label != null) {
+      return _tryCreateReferenceLink(parser, label, getChildren: getChildren);
+    }
+    return null;
   }
 
   /// Parses a size using the notation `=widthxheight`.

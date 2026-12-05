@@ -88,15 +88,17 @@ String serializeDocumentToMarkdown(
 
     for (final serializer in nodeSerializers) {
       final serialization = serializer.serialize(doc, node, selection: nodeSelection);
-      if (serialization != null) {
-        if (i > 0) {
-          // Add a new line before every node, except the first node.
-          buffer.writeln("");
-        }
-
-        buffer.write(serialization);
-        break;
+      if (serialization == null) {
+        continue;
       }
+
+      if (i > 0) {
+        // Add a new line before every node, except the first node.
+        buffer.writeln("");
+      }
+
+      buffer.write(serialization);
+      break;
     }
   }
 

@@ -413,11 +413,12 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
       return;
     }
 
-    if (_firstTapDownDetails != null) {
-      if (onTapCancel != null) {
-        invokeCallback<void>("onTapCancel", onTapCancel!);
-      }
+    if (_firstTapDownDetails == null) {
       return;
+    }
+
+    if (onTapCancel != null) {
+      invokeCallback<void>("onTapCancel", onTapCancel!);
     }
   }
 

@@ -383,10 +383,11 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
         attributes["size"] = attribution.fontSize;
         continue;
       }
-      if (attribution is LinkAttribution) {
-        attributes["link"] = attribution.plainTextUri;
+      if (attribution is! LinkAttribution) {
         continue;
       }
+
+      attributes["link"] = attribution.plainTextUri;
     }
 
     return attributes;

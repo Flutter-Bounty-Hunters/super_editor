@@ -164,18 +164,20 @@ class _BlockIntentInsideGroupAction extends Action<PrioritizedIntents> {
     }
 
     for (final candidateIntent in intent.orderedIntents) {
-      if (_hasEnabledAction(candidateIntent, context)) {
-        // Flutter wants to run an Action for this intent.
-        if (intents.contains(candidateIntent.runtimeType)) {
-          // We want to prevent this intent from bubbling up. Return `true` to
-          // signal to Flutter that we want to handle it.
-          return true;
-        }
-
-        // We don't care about the intent that is going to have its corresponding
-        // Action executed. Let it bubble up so Flutter will execute it.
-        return false;
+      if (!_hasEnabledAction(candidateIntent, context)) {
+        continue;
       }
+
+      // Flutter wants to run an Action for this intent.
+      if (intents.contains(candidateIntent.runtimeType)) {
+        // We want to prevent this intent from bubbling up. Return `true` to
+        // signal to Flutter that we want to handle it.
+        return true;
+      }
+
+      // We don't care about the intent that is going to have its corresponding
+      // Action executed. Let it bubble up so Flutter will execute it.
+      return false;
     }
 
     // We didn't find any intents with a corresponding enabled Action. Let the

@@ -385,27 +385,25 @@ extension SuperTextFieldRobot on WidgetTester {
       return;
     }
 
-    if (match is SuperIOSTextField) {
-      for (var i = 1; i <= tapCount; i++) {
-        final bool didTap = await _tapAtTextPositionOnIOS(
-          state<SuperIOSTextFieldState>(fieldFinder),
-          offset,
-          affinity,
-          scrollOffset,
-          buttons,
-        );
-        if (!didTap) {
-          throw Exception("The desired text offset wasn't tappable in SuperTextField: $offset");
-        }
-        await pump(tapCount > 1 ? kDoubleTapMinTime : kDoubleTapTimeout);
-      }
-
-      await pumpAndSettle();
-
-      return;
+    if (match is! SuperIOSTextField) {
+      throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
     }
 
-    throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
+    for (var i = 1; i <= tapCount; i++) {
+      final bool didTap = await _tapAtTextPositionOnIOS(
+        state<SuperIOSTextFieldState>(fieldFinder),
+        offset,
+        affinity,
+        scrollOffset,
+        buttons,
+      );
+      if (!didTap) {
+        throw Exception("The desired text offset wasn't tappable in SuperTextField: $offset");
+      }
+      await pump(tapCount > 1 ? kDoubleTapMinTime : kDoubleTapTimeout);
+    }
+
+    await pumpAndSettle();
   }
 
   Future<bool> _tapAtTextPositionOnDesktop(

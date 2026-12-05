@@ -701,18 +701,19 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    if (_isLongPressInProgress) {
-      _globalDragOffset = details.globalPosition;
-
-      final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
-      final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
-      final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
-      final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
-        _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
-      );
-      _longPressStrategy!.onLongPressDragUpdate(fingerDocumentOffset, fingerDocumentPosition);
+    if (!_isLongPressInProgress) {
       return;
     }
+
+    _globalDragOffset = details.globalPosition;
+
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
+    final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
+    final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
+      _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
+    );
+    _longPressStrategy!.onLongPressDragUpdate(fingerDocumentOffset, fingerDocumentPosition);
   }
 
   void _updateLongPressSelection(DocumentSelection newSelection) {
@@ -1214,15 +1215,17 @@ class _AndroidDocumentTouchEditingControlsState extends State<AndroidDocumentTou
   }
 
   void _onEditingControllerChange() {
-    if (_prevCaretOffset != widget.editingController.caretTop) {
-      if (widget.editingController.caretTop == null) {
-        _caretBlinkController.stopBlinking();
-      } else {
-        _caretBlinkController.jumpToOpaque();
-      }
-
-      _prevCaretOffset = widget.editingController.caretTop;
+    if (_prevCaretOffset == widget.editingController.caretTop) {
+      return;
     }
+
+    if (widget.editingController.caretTop == null) {
+      _caretBlinkController.stopBlinking();
+    } else {
+      _caretBlinkController.jumpToOpaque();
+    }
+
+    _prevCaretOffset = widget.editingController.caretTop;
   }
 
   void _onCollapsedPanStart(DragStartDetails details) {

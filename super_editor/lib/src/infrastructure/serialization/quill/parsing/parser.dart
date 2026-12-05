@@ -271,11 +271,13 @@ extension OperationParser on Operation {
               shouldMerge = true;
               break;
             }
-            if (ruleShouldMerge == false) {
-              // The rule says we definitely don't want to merge.
-              shouldMerge = false;
-              break;
+            if (ruleShouldMerge != false) {
+              continue;
             }
+
+            // The rule says we definitely don't want to merge.
+            shouldMerge = false;
+            break;
           }
           if (!shouldMerge) {
             // Our merge rules don't want us to merge this node.
@@ -354,16 +356,18 @@ extension OperationParser on Operation {
     // block formats here *before* inserting any new text.
     for (final blockFormat in blockFormats) {
       final blockChanges = blockFormat.applyTo(this, editor);
-      if (blockChanges != null) {
-        changeRequests.addAll(blockChanges);
-
-        // We found a format that handled this delta. Ignore the remaining
-        // formats.
-        //
-        // If a situation is found where multiple formats need to act on the same
-        // delta, please file an issue with an explanation.
-        break;
+      if (blockChanges == null) {
+        continue;
       }
+
+      changeRequests.addAll(blockChanges);
+
+      // We found a format that handled this delta. Ignore the remaining
+      // formats.
+      //
+      // If a situation is found where multiple formats need to act on the same
+      // delta, please file an issue with an explanation.
+      break;
     }
 
     // Insert new delta text and apply inline attributes.

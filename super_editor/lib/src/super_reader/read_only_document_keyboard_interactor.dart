@@ -538,25 +538,27 @@ SuperReaderKeyboardAction createSuperReaderShortcut(
 
     if (triggers != null) {
       for (final key in triggers) {
-        if (!HardwareKeyboard.instance.isLogicalKeyPressed(key)) {
-          // Manually account for the fact that Flutter pretends that different
-          // shift keys mean different things.
-          if (key == LogicalKeyboardKey.shift ||
-              key == LogicalKeyboardKey.shiftLeft ||
-              key == LogicalKeyboardKey.shiftRight) {
-            if (keyEvent.logicalKey == LogicalKeyboardKey.shift ||
-                keyEvent.logicalKey == LogicalKeyboardKey.shiftLeft ||
-                keyEvent.logicalKey == LogicalKeyboardKey.shiftRight) {
-              // This is a false positive signal. We're looking for a shift key trigger, and
-              // one of the shifts is the trigger. We don't care which one.
-              continue;
-            }
-          }
-
-          // A required trigger key isn't currently pressed. We don't
-          // want to respond to this key event.
-          return ExecutionInstruction.continueExecution;
+        if (HardwareKeyboard.instance.isLogicalKeyPressed(key)) {
+          continue;
         }
+
+        // Manually account for the fact that Flutter pretends that different
+        // shift keys mean different things.
+        if (key == LogicalKeyboardKey.shift ||
+            key == LogicalKeyboardKey.shiftLeft ||
+            key == LogicalKeyboardKey.shiftRight) {
+          if (keyEvent.logicalKey == LogicalKeyboardKey.shift ||
+              keyEvent.logicalKey == LogicalKeyboardKey.shiftLeft ||
+              keyEvent.logicalKey == LogicalKeyboardKey.shiftRight) {
+            // This is a false positive signal. We're looking for a shift key trigger, and
+            // one of the shifts is the trigger. We don't care which one.
+            continue;
+          }
+        }
+
+        // A required trigger key isn't currently pressed. We don't
+        // want to respond to this key event.
+        return ExecutionInstruction.continueExecution;
       }
     }
 

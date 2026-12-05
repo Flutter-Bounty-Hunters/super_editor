@@ -46,12 +46,14 @@ class _IOSTextFieldCaretState extends State<IOSTextFieldCaret> with SingleTicker
   void didUpdateWidget(IOSTextFieldCaret oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selection != oldWidget.selection) {
-      if (widget.selection.extent.offset >= 0) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.selection == oldWidget.selection) {
+      return;
+    }
+
+    if (widget.selection.extent.offset >= 0) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 

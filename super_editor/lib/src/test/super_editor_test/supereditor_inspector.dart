@@ -94,13 +94,13 @@ class SuperEditorInspector {
   /// Returns the (x,y) offset for the caret that's currently visible in the document.
   static Offset findCaretOffsetInDocument([Finder? finder]) {
     final caret = find.byKey(DocumentKeys.caret).evaluate().singleOrNull?.renderObject as RenderBox?;
-    if (caret != null) {
-      final globalCaretOffset = caret.localToGlobal(Offset.zero);
-      final documentLayout = findDocumentLayout(finder);
-      return documentLayout.getDocumentOffsetFromAncestorOffset(globalCaretOffset);
+    if (caret == null) {
+      throw Exception("Could not locate caret in document");
     }
 
-    throw Exception("Could not locate caret in document");
+    final globalCaretOffset = caret.localToGlobal(Offset.zero);
+    final documentLayout = findDocumentLayout(finder);
+    return documentLayout.getDocumentOffsetFromAncestorOffset(globalCaretOffset);
   }
 
   /// Returns the (x,y) offset for the component which renders the node with the given [nodeId].

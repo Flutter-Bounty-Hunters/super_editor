@@ -62,12 +62,14 @@ class _AndroidTextFieldCaretState extends State<AndroidTextFieldCaret> with Sing
   void didUpdateWidget(AndroidTextFieldCaret oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selection != oldWidget.selection) {
-      if (widget.selection.extent.offset >= 0) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.selection == oldWidget.selection) {
+      return;
+    }
+
+    if (widget.selection.extent.offset >= 0) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 

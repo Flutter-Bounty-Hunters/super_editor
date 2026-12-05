@@ -77,14 +77,16 @@ class SuperEditorClipboardIosPlugin {
   }
 
   static Future<void> _onMessageFromPlatform(MethodCall call) async {
-    if (call.method == messageFromPlatformPaste) {
-      if (_customPasteDelegate == null) {
-        // TODO: Log a warning that we're missing a delegate
-        return;
-      }
-
-      _customPasteDelegate!.onUserRequestedPaste();
+    if (call.method != messageFromPlatformPaste) {
+      return;
     }
+
+    if (_customPasteDelegate == null) {
+      // TODO: Log a warning that we're missing a delegate
+      return;
+    }
+
+    _customPasteDelegate!.onUserRequestedPaste();
   }
 
   /// Disables our override of Flutter's iOS paste behavior, returning to Flutter's original

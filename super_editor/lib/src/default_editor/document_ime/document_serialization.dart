@@ -323,33 +323,35 @@ class DocumentImeSerializer {
     TextAffinity? expandedSelectionEdge,
   }) {
     for (final range in imeRangesToDocTextNodes.keys) {
-      if (range.start <= imePosition.offset && imePosition.offset <= range.end) {
-        final node = _doc.getNodeById(imeRangesToDocTextNodes[range]!)!;
+      if (imePosition.offset < range.start || imePosition.offset > range.end) {
+        continue;
+      }
 
-        if (node is EditableDocumentNode) {
+      final node = _doc.getNodeById(imeRangesToDocTextNodes[range]!)!;
+
+      if (node is EditableDocumentNode) {
+        return DocumentPosition(
+          nodeId: imeRangesToDocTextNodes[range]!,
+          nodePosition: node.imePositionToNodePosition(imePosition.offset - range.start, expandedSelectionEdge),
+        );
+      } else if (node is TextNode) {
+        return DocumentPosition(
+          nodeId: imeRangesToDocTextNodes[range]!,
+          nodePosition: TextNodePosition(offset: imePosition.offset - range.start),
+        );
+      } else {
+        if (imePosition.offset <= range.start) {
+          // Return a position at the start of the node.
           return DocumentPosition(
-            nodeId: imeRangesToDocTextNodes[range]!,
-            nodePosition: node.imePositionToNodePosition(imePosition.offset - range.start, expandedSelectionEdge),
-          );
-        } else if (node is TextNode) {
-          return DocumentPosition(
-            nodeId: imeRangesToDocTextNodes[range]!,
-            nodePosition: TextNodePosition(offset: imePosition.offset - range.start),
+            nodeId: node.id,
+            nodePosition: node.beginningPosition,
           );
         } else {
-          if (imePosition.offset <= range.start) {
-            // Return a position at the start of the node.
-            return DocumentPosition(
-              nodeId: node.id,
-              nodePosition: node.beginningPosition,
-            );
-          } else {
-            // Return a position at the end of the node.
-            return DocumentPosition(
-              nodeId: node.id,
-              nodePosition: node.endPosition,
-            );
-          }
+          // Return a position at the end of the node.
+          return DocumentPosition(
+            nodeId: node.id,
+            nodePosition: node.endPosition,
+          );
         }
       }
     }

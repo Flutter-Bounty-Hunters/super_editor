@@ -504,38 +504,38 @@ extension SuperEditorRobot on WidgetTester {
       throw Exception("No component found for node ID: ${position.nodeId}");
     }
 
-    if (component.getBeginningPosition() is UpstreamDownstreamNodePosition) {
-      // The component is a block component. Compute the rect manually, because
-      // `getRectForPosition` returns always the rect of the whole block.
-      // The returned rect will be half of the width of the component.
-      final componentBox = component.context.findRenderObject()! as RenderBox;
-      final edge = component.getEdgeForPosition(position.nodePosition);
-
-      final positionRect = position.nodePosition == const UpstreamDownstreamNodePosition.upstream()
-          // For upstream position, the edge is a zero width rect starting from the left.
-          ? Rect.fromLTWH(
-              edge.left,
-              edge.top,
-              componentBox.size.width / 2,
-              componentBox.size.height,
-            )
-          // For downstream position, the edge is a zero width rect starting at the right.
-          // Subtract half of the width to make it start from the center.
-          : Rect.fromLTWH(
-              edge.left - componentBox.size.width / 2,
-              edge.top,
-              componentBox.size.width / 2,
-              componentBox.size.height,
-            );
-
-      // Translate the rect to global coordinates.
-      final documentLayoutElement = _findDocumentLayoutElement(superEditorFinder);
-      final docOffset = componentBox.localToGlobal(Offset.zero, ancestor: documentLayoutElement.findRenderObject());
-      return positionRect.translate(docOffset.dx, docOffset.dy);
+    if (component.getBeginningPosition() is! UpstreamDownstreamNodePosition) {
+      // The component isn't a block node. Use the default implementation for getRectForPosition.
+      return documentLayout.getRectForPosition(position)!;
     }
 
-    // The component isn't a block node. Use the default implementation for getRectForPosition.
-    return documentLayout.getRectForPosition(position)!;
+    // The component is a block component. Compute the rect manually, because
+    // `getRectForPosition` returns always the rect of the whole block.
+    // The returned rect will be half of the width of the component.
+    final componentBox = component.context.findRenderObject()! as RenderBox;
+    final edge = component.getEdgeForPosition(position.nodePosition);
+
+    final positionRect = position.nodePosition == const UpstreamDownstreamNodePosition.upstream()
+        // For upstream position, the edge is a zero width rect starting from the left.
+        ? Rect.fromLTWH(
+            edge.left,
+            edge.top,
+            componentBox.size.width / 2,
+            componentBox.size.height,
+          )
+        // For downstream position, the edge is a zero width rect starting at the right.
+        // Subtract half of the width to make it start from the center.
+        : Rect.fromLTWH(
+            edge.left - componentBox.size.width / 2,
+            edge.top,
+            componentBox.size.width / 2,
+            componentBox.size.height,
+          );
+
+    // Translate the rect to global coordinates.
+    final documentLayoutElement = _findDocumentLayoutElement(superEditorFinder);
+    final docOffset = componentBox.localToGlobal(Offset.zero, ancestor: documentLayoutElement.findRenderObject());
+    return positionRect.translate(docOffset.dx, docOffset.dy);
   }
 
   /// Finds and returns the [DocumentLayout] within the only [SuperEditor] in the

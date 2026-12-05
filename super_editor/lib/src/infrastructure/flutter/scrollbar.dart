@@ -616,15 +616,17 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   @override
   void didUpdateWidget(T oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.thumbVisibility != oldWidget.thumbVisibility) {
-      if (widget.thumbVisibility ?? false) {
-        // ignore: prefer_asserts_with_message
-        assert(_debugScheduleCheckHasValidScrollPosition());
-        _fadeoutTimer?.cancel();
-        _fadeoutAnimationController.animateTo(1.0);
-      } else {
-        _fadeoutAnimationController.reverse();
-      }
+    if (widget.thumbVisibility == oldWidget.thumbVisibility) {
+      return;
+    }
+
+    if (widget.thumbVisibility ?? false) {
+      // ignore: prefer_asserts_with_message
+      assert(_debugScheduleCheckHasValidScrollPosition());
+      _fadeoutTimer?.cancel();
+      _fadeoutAnimationController.animateTo(1.0);
+    } else {
+      _fadeoutAnimationController.reverse();
     }
   }
 
@@ -662,27 +664,29 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       // the dragging direction due to scroll metrics shrink.
       scrollOffsetGlobal = position.pixels + scrollbarPainter.getTrackToScroll(primaryDeltaFromLastDragUpdate);
     }
-    if (scrollOffsetGlobal != position.pixels) {
-      // Ensure we don't drag into overscroll if the physics do not allow it.
-      final double physicsAdjustment = position.physics.applyBoundaryConditions(position, scrollOffsetGlobal);
-      double newPosition = scrollOffsetGlobal - physicsAdjustment;
-
-      // The physics may allow overscroll when actually *scrolling*, but
-      // dragging on the scrollbar does not always allow us to enter overscroll.
-      switch (ScrollConfiguration.of(context).getPlatform(context)) {
-        case TargetPlatform.fuchsia:
-        case TargetPlatform.linux:
-        case TargetPlatform.macOS:
-        case TargetPlatform.windows:
-          newPosition = clampDouble(newPosition, position.minScrollExtent, position.maxScrollExtent);
-        case TargetPlatform.iOS:
-        case TargetPlatform.android:
-          // We can only drag the scrollbar into overscroll on mobile
-          // platforms, and only then if the physics allow it.
-          break;
-      }
-      position.jumpTo(newPosition);
+    if (scrollOffsetGlobal == position.pixels) {
+      return;
     }
+
+    // Ensure we don't drag into overscroll if the physics do not allow it.
+    final double physicsAdjustment = position.physics.applyBoundaryConditions(position, scrollOffsetGlobal);
+    double newPosition = scrollOffsetGlobal - physicsAdjustment;
+
+    // The physics may allow overscroll when actually *scrolling*, but
+    // dragging on the scrollbar does not always allow us to enter overscroll.
+    switch (ScrollConfiguration.of(context).getPlatform(context)) {
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
+        newPosition = clampDouble(newPosition, position.minScrollExtent, position.maxScrollExtent);
+      case TargetPlatform.iOS:
+      case TargetPlatform.android:
+        // We can only drag the scrollbar into overscroll on mobile
+        // platforms, and only then if the physics allow it.
+        break;
+    }
+    position.jumpTo(newPosition);
   }
 
   void _maybeStartFadeoutTimer() {
@@ -1061,24 +1065,26 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
   void _receivedPointerSignal(PointerSignalEvent event) {
     _cachedController = _effectiveScrollController;
     // Only try to scroll if the bar absorb the hit test.
-    if ((scrollbarPainter.hitTest(event.localPosition) ?? false) &&
-        _cachedController != null &&
-        _cachedController!.hasClients &&
-        (!_thumbDragging || kIsWeb)) {
-      final ScrollPosition position = _cachedController!.position;
-      if (event is PointerScrollEvent) {
-        if (!position.physics.shouldAcceptUserOffset(position)) {
-          return;
-        }
-        final double delta = _pointerSignalEventDelta(event);
-        final double targetScrollOffset = _targetScrollOffsetForPointerScroll(delta);
-        if (delta != 0.0 && targetScrollOffset != position.pixels) {
-          GestureBinding.instance.pointerSignalResolver.register(event, _handlePointerScroll);
-        }
-      } else if (event is PointerScrollInertiaCancelEvent) {
-        position.jumpTo(position.pixels);
-        // Don't use the pointer signal resolver, all hit-tested scrollables should stop.
+    if (!(scrollbarPainter.hitTest(event.localPosition) ?? false) ||
+        _cachedController == null ||
+        !_cachedController!.hasClients ||
+        (_thumbDragging && !kIsWeb)) {
+      return;
+    }
+
+    final ScrollPosition position = _cachedController!.position;
+    if (event is PointerScrollEvent) {
+      if (!position.physics.shouldAcceptUserOffset(position)) {
+        return;
       }
+      final double delta = _pointerSignalEventDelta(event);
+      final double targetScrollOffset = _targetScrollOffsetForPointerScroll(delta);
+      if (delta != 0.0 && targetScrollOffset != position.pixels) {
+        GestureBinding.instance.pointerSignalResolver.register(event, _handlePointerScroll);
+      }
+    } else if (event is PointerScrollInertiaCancelEvent) {
+      position.jumpTo(position.pixels);
+      // Don't use the pointer signal resolver, all hit-tested scrollables should stop.
     }
   }
 
@@ -1559,13 +1565,14 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   }
 
   ScrollbarOrientation get _resolvedOrientation {
-    if (scrollbarOrientation == null) {
-      if (_isVertical) {
-        return textDirection == TextDirection.ltr ? ScrollbarOrientation.right : ScrollbarOrientation.left;
-      }
-      return ScrollbarOrientation.bottom;
+    if (scrollbarOrientation != null) {
+      return scrollbarOrientation!;
     }
-    return scrollbarOrientation!;
+
+    if (_isVertical) {
+      return textDirection == TextDirection.ltr ? ScrollbarOrientation.right : ScrollbarOrientation.left;
+    }
+    return ScrollbarOrientation.bottom;
   }
 
   void _debugAssertIsValidOrientation(ScrollbarOrientation orientation) {
@@ -1685,30 +1692,32 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
     _thumbRect = Offset(x, y) & thumbSize;
 
     // Paint if the opacity dictates visibility
-    if (fadeoutOpacityAnimation.value != 0.0) {
-      // Track
-      if (trackRadius == null) {
-        canvas.drawRect(_trackRect!, _paintTrack());
-      } else {
-        canvas.drawRRect(RRect.fromRectAndRadius(_trackRect!, trackRadius!), _paintTrack());
-      }
-      // Track Border
-      canvas.drawLine(borderStart, borderEnd, _paintTrack(isBorder: true));
-      if (radius != null) {
-        // Rounded rect thumb
-        canvas.drawRRect(RRect.fromRectAndRadius(_thumbRect!, radius!), _paintThumb);
-        return;
-      }
-      if (shape == null) {
-        // Square thumb
-        canvas.drawRect(_thumbRect!, _paintThumb);
-        return;
-      }
-      // Custom-shaped thumb
-      final Path outerPath = shape!.getOuterPath(_thumbRect!);
-      canvas.drawPath(outerPath, _paintThumb);
-      shape!.paint(canvas, _thumbRect!);
+    if (fadeoutOpacityAnimation.value == 0.0) {
+      return;
     }
+
+    // Track
+    if (trackRadius == null) {
+      canvas.drawRect(_trackRect!, _paintTrack());
+    } else {
+      canvas.drawRRect(RRect.fromRectAndRadius(_trackRect!, trackRadius!), _paintTrack());
+    }
+    // Track Border
+    canvas.drawLine(borderStart, borderEnd, _paintTrack(isBorder: true));
+    if (radius != null) {
+      // Rounded rect thumb
+      canvas.drawRRect(RRect.fromRectAndRadius(_thumbRect!, radius!), _paintThumb);
+      return;
+    }
+    if (shape == null) {
+      // Square thumb
+      canvas.drawRect(_thumbRect!, _paintThumb);
+      return;
+    }
+    // Custom-shaped thumb
+    final Path outerPath = shape!.getOuterPath(_thumbRect!);
+    canvas.drawPath(outerPath, _paintThumb);
+    shape!.paint(canvas, _thumbRect!);
   }
 
   @override

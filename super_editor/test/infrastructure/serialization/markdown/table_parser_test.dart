@@ -838,13 +838,15 @@ class _TableBlockNodeMatcher extends Matcher {
                 rowContentMismatch = true;
                 break;
               }
-              if (expectedMetadata[key] != targetMetadata[key]) {
-                rowComparisons[i][0] = expectedMetadata[key].toString();
-                rowComparisons[i][1] = targetMetadata[key].toString();
-                rowComparisons[i][2] = "Metadata value mismatch for key '$key' in row $i column $j";
-                rowContentMismatch = true;
-                break;
+              if (expectedMetadata[key] == targetMetadata[key]) {
+                continue;
               }
+
+              rowComparisons[i][0] = expectedMetadata[key].toString();
+              rowComparisons[i][1] = targetMetadata[key].toString();
+              rowComparisons[i][2] = "Metadata value mismatch for key '$key' in row $i column $j";
+              rowContentMismatch = true;
+              break;
             }
           }
         }
@@ -859,14 +861,14 @@ class _TableBlockNodeMatcher extends Matcher {
       }
     }
 
-    if (rowCountMismatch || rowContentMismatch) {
-      String messagesList = messages.join(", ");
-      messagesList += "\n";
-      messagesList += const TableRenderer().render(rowComparisons, columns: ["Expected", "Actual", "Difference"]);
-      return messagesList;
+    if (!rowCountMismatch && !rowContentMismatch) {
+      return null;
     }
 
-    return null;
+    String messagesList = messages.join(", ");
+    messagesList += "\n";
+    messagesList += const TableRenderer().render(rowComparisons, columns: ["Expected", "Actual", "Difference"]);
+    return messagesList;
   }
 
   String _tableRowToString(List<TextNode> row) {

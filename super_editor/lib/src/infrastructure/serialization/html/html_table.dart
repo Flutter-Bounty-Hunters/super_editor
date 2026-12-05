@@ -60,10 +60,12 @@ extension TableBlockNodeToHtml on TableBlockNode {
 
       var doesRowContainOnlyHeaders = true;
       for (final cell in row) {
-        if (cell.getMetadataValue(NodeMetadata.blockType) != tableHeaderAttribution) {
-          doesRowContainOnlyHeaders = false;
-          break;
+        if (cell.getMetadataValue(NodeMetadata.blockType) == tableHeaderAttribution) {
+          continue;
         }
+
+        doesRowContainOnlyHeaders = false;
+        break;
       }
 
       if (doesRowContainOnlyHeaders) {

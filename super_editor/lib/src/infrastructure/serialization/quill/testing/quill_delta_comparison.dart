@@ -93,14 +93,14 @@ class EquivalentQuillDocumentMatcher extends Matcher {
       }
     }
 
-    if (nodeCountMismatch || nodeTypeOrContentMismatch) {
-      String messagesList = messages.join(", ");
-      messagesList += "\n";
-      messagesList += const TableRenderer().render(opComparisons, columns: ["Expected", "Actual", "Difference"]);
-      return messagesList;
+    if (!nodeCountMismatch && !nodeTypeOrContentMismatch) {
+      return null;
     }
 
-    return null;
+    String messagesList = messages.join(", ");
+    messagesList += "\n";
+    messagesList += const TableRenderer().render(opComparisons, columns: ["Expected", "Actual", "Difference"]);
+    return messagesList;
   }
 }
 

@@ -60,12 +60,14 @@ class BlinkingCaretState extends State<BlinkingCaret> with SingleTickerProviderS
           );
     }
 
-    if (widget.caretOffset != oldWidget.caretOffset) {
-      if (widget.caretOffset != null) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.caretOffset == oldWidget.caretOffset) {
+      return;
+    }
+
+    if (widget.caretOffset != null) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 

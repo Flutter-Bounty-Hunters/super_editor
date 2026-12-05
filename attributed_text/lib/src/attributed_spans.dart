@@ -370,47 +370,49 @@ class AttributedSpans {
     if (matchingAttributions.isNotEmpty) {
       for (final matchingAttribution in matchingAttributions) {
         final bool areAttributionsMergeable = newAttribution.canMergeWith(matchingAttribution);
-        if (!areAttributionsMergeable || !autoMerge) {
-          int? conflictStart;
-          int? conflictEnd;
+        if (areAttributionsMergeable && autoMerge) {
+          continue;
+        }
 
-          for (var i = start; i <= end; ++i) {
-            if (hasAttributionAt(i, attribution: matchingAttribution)) {
-              conflictStart ??= i;
-              conflictEnd = i;
+        int? conflictStart;
+        int? conflictEnd;
 
-              if (areAttributionsMergeable) {
-                // Both attributions are mergeable, but the caller doesn't want to merge them.
-                throw IncompatibleOverlappingAttributionsException(
-                  existingAttribution: matchingAttribution,
-                  newAttribution: newAttribution,
-                  conflictStart: conflictStart,
-                );
-              }
-            } else if (conflictStart != null) {
-              // We found the end of the conflict.
-              conflicts.add(_AttributionConflict(
-                newAttribution: newAttribution,
+        for (var i = start; i <= end; ++i) {
+          if (hasAttributionAt(i, attribution: matchingAttribution)) {
+            conflictStart ??= i;
+            conflictEnd = i;
+
+            if (areAttributionsMergeable) {
+              // Both attributions are mergeable, but the caller doesn't want to merge them.
+              throw IncompatibleOverlappingAttributionsException(
                 existingAttribution: matchingAttribution,
+                newAttribution: newAttribution,
                 conflictStart: conflictStart,
-                conflictEnd: conflictEnd!,
-              ));
-
-              // Reset so we can find the next conflict.
-              conflictStart = null;
-              conflictEnd = null;
+              );
             }
-          }
-
-          if (conflictStart != null && conflictEnd != null) {
-            // We found a conflict that extends to the end of the range.
+          } else if (conflictStart != null) {
+            // We found the end of the conflict.
             conflicts.add(_AttributionConflict(
               newAttribution: newAttribution,
               existingAttribution: matchingAttribution,
               conflictStart: conflictStart,
-              conflictEnd: conflictEnd,
+              conflictEnd: conflictEnd!,
             ));
+
+            // Reset so we can find the next conflict.
+            conflictStart = null;
+            conflictEnd = null;
           }
+        }
+
+        if (conflictStart != null && conflictEnd != null) {
+          // We found a conflict that extends to the end of the range.
+          conflicts.add(_AttributionConflict(
+            newAttribution: newAttribution,
+            existingAttribution: matchingAttribution,
+            conflictStart: conflictStart,
+            conflictEnd: conflictEnd,
+          ));
         }
       }
 

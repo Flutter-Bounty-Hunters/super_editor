@@ -152,17 +152,17 @@ class AttributedText {
     bool includePlaceholders = true,
     String replacementCharacter = placeholderCharacter,
   }) {
-    if (includePlaceholders) {
-      if (replacementCharacter != placeholderCharacter) {
-        // The caller wants to use a non-standard character to represent
-        // placeholders. Do a replace-all and return the result.
-        return _textWithPlaceholders.replaceAll(placeholderCharacter, replacementCharacter);
-      }
-
-      return _textWithPlaceholders;
+    if (!includePlaceholders) {
+      return _text;
     }
 
-    return _text;
+    if (replacementCharacter != placeholderCharacter) {
+      // The caller wants to use a non-standard character to represent
+      // placeholders. Do a replace-all and return the result.
+      return _textWithPlaceholders.replaceAll(placeholderCharacter, replacementCharacter);
+    }
+
+    return _textWithPlaceholders;
   }
 
   /// Placeholders that represent non-text content, e.g., inline images, that

@@ -72,11 +72,13 @@ extension HtmlSerialization on Document {
       var didSerializeNode = false;
       for (final serializer in nodeSerializers) {
         final html = serializer(this, node, nodeSelection, inlineSerializers);
-        if (html != null) {
-          htmlBuffer.write(html);
-          didSerializeNode = true;
-          break;
+        if (html == null) {
+          continue;
         }
+
+        htmlBuffer.write(html);
+        didSerializeNode = true;
+        break;
       }
       if (!didSerializeNode && !skipUnknownNodes) {
         throw Exception("Tried to serialize node ($node) but couldn't find a compatible HTML serializer.");

@@ -57,13 +57,13 @@ class SuperTextFieldInspector {
       throw Exception("Found more than 1 super text field match with finder: $resolvedSuperTextFieldFinder");
     }
 
-    if (superTextWithSelectionElements.length == 1) {
-      final element = superTextWithSelectionFinder.evaluate().single as StatefulElement;
-      final state = element.state as SuperTextState;
-      return state.widget.richText;
+    if (superTextWithSelectionElements.length != 1) {
+      throw Exception("Couldn't find a super text field variant with the given finder: $resolvedSuperTextFieldFinder");
     }
 
-    throw Exception("Couldn't find a super text field variant with the given finder: $resolvedSuperTextFieldFinder");
+    final element = superTextWithSelectionFinder.evaluate().single as StatefulElement;
+    final state = element.state as SuperTextState;
+    return state.widget.richText;
   }
 
   /// Finds and returns the [TextSelection] within a [SuperTextField].

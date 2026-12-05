@@ -118,21 +118,21 @@ class DocumentSelection extends DocumentRange {
 
   @override
   String toString() {
-    if (base.nodeId == extent.nodeId) {
-      final basePosition = base.nodePosition;
-      final extentPosition = extent.nodePosition;
-      if (basePosition is TextNodePosition && extentPosition is TextNodePosition) {
-        if (basePosition.offset == extentPosition.offset) {
-          return "[Selection] - ${base.nodeId}: ${extentPosition.offset}";
-        }
+    if (base.nodeId != extent.nodeId) {
+      return "[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)";
+    }
 
-        return "[Selection] - ${base.nodeId}: [${basePosition.offset}, ${extentPosition.offset}]";
-      }
-
+    final basePosition = base.nodePosition;
+    final extentPosition = extent.nodePosition;
+    if (basePosition is! TextNodePosition || extentPosition is! TextNodePosition) {
       return "[Selection] - ${base.nodeId}: [${base.nodePosition}, ${extent.nodePosition}]";
     }
 
-    return "[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)";
+    if (basePosition.offset == extentPosition.offset) {
+      return "[Selection] - ${base.nodeId}: ${extentPosition.offset}";
+    }
+
+    return "[Selection] - ${base.nodeId}: [${basePosition.offset}, ${extentPosition.offset}]";
   }
 
   /// Returns a version of this that is collapsed at the [extent] position.
@@ -308,21 +308,21 @@ class DocumentRange {
 
   @override
   String toString() {
-    if (start.nodeId == end.nodeId) {
-      final startPosition = start.nodePosition;
-      final endPosition = end.nodePosition;
-      if (startPosition is TextNodePosition && endPosition is TextNodePosition) {
-        if (startPosition.offset == endPosition.offset) {
-          return "[Range] - ${start.nodeId}: ${endPosition.offset}";
-        }
+    if (start.nodeId != end.nodeId) {
+      return "[Range] - \n  start: ($start),\n  end: ($end)";
+    }
 
-        return "[Range] - ${start.nodeId}: [${startPosition.offset}, ${endPosition.offset}]";
-      }
-
+    final startPosition = start.nodePosition;
+    final endPosition = end.nodePosition;
+    if (startPosition is! TextNodePosition || endPosition is! TextNodePosition) {
       return "[Range] - ${start.nodeId}: [${start.nodePosition}, ${end.nodePosition}]";
     }
 
-    return "[Range] - \n  start: ($start),\n  end: ($end)";
+    if (startPosition.offset == endPosition.offset) {
+      return "[Range] - ${start.nodeId}: ${endPosition.offset}";
+    }
+
+    return "[Range] - ${start.nodeId}: [${startPosition.offset}, ${endPosition.offset}]";
   }
 }
 

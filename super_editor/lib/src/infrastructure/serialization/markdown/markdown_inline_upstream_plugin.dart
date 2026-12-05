@@ -347,32 +347,34 @@ class _UpstreamInlineMarkdownParser {
 
     // Found some links. See if any of them are immediately upstream.
     for (final match in matches) {
-      if (match.end - 1 == endOfTokenOffset) {
-        // We found a Markdown link immediately upstream. Return it.
-        final linkName = match.group(1)!;
-        final linkUrl = match.group(2)!;
-        final linkAttribution = LinkAttribution(linkUrl);
-
-        return _InlineMarkdownRun(
-          AttributedText(
-            "$linkName ", // Explicitly add the trailing space so the caret stays after the space.
-            AttributedSpans(attributions: [
-              SpanMarker(
-                attribution: linkAttribution,
-                offset: 0,
-                markerType: SpanMarkerType.start,
-              ),
-              SpanMarker(
-                attribution: linkAttribution,
-                offset: linkName.length - 1,
-                markerType: SpanMarkerType.end,
-              ),
-            ]),
-          ),
-          match.start,
-          match.end + 1, // +1 to include the space after the link so the caret stays in same place.
-        );
+      if (match.end - 1 != endOfTokenOffset) {
+        continue;
       }
+
+      // We found a Markdown link immediately upstream. Return it.
+      final linkName = match.group(1)!;
+      final linkUrl = match.group(2)!;
+      final linkAttribution = LinkAttribution(linkUrl);
+
+      return _InlineMarkdownRun(
+        AttributedText(
+          "$linkName ", // Explicitly add the trailing space so the caret stays after the space.
+          AttributedSpans(attributions: [
+            SpanMarker(
+              attribution: linkAttribution,
+              offset: 0,
+              markerType: SpanMarkerType.start,
+            ),
+            SpanMarker(
+              attribution: linkAttribution,
+              offset: linkName.length - 1,
+              markerType: SpanMarkerType.end,
+            ),
+          ]),
+        ),
+        match.start,
+        match.end + 1, // +1 to include the space after the link so the caret stays in same place.
+      );
     }
 
     // We found links, but none of them are immediately upstream.

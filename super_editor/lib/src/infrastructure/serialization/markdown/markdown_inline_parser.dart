@@ -89,10 +89,12 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
     for (final inlineHtmlSyntax in inlineHtmlSyntaxes) {
       final finalText = inlineHtmlSyntax(element, styledText);
-      if (finalText != null) {
-        styledText = finalText;
-        break;
+      if (finalText == null) {
+        continue;
       }
+
+      styledText = finalText;
+      break;
     }
 
     if (_textStack.isNotEmpty) {

@@ -22,6 +22,7 @@ plugins:
   super_editor_lints:
     path: super_editor_lints
     diagnostics:
+      prefer_guard_clauses: true
       sort_statics_and_constructors_first: true
 
 linter:

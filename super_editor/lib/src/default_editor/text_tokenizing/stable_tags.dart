@@ -500,29 +500,29 @@ class TagUserReaction extends EditReaction {
     final document = editContext.document;
 
     final composingToken = _findComposingTagAtCaret(editContext);
-    if (composingToken != null) {
-      final tagRange = SpanRange(composingToken.indexedTag.startOffset, composingToken.indexedTag.endOffset);
-      final hasComposingThroughout =
-          composingToken.indexedTag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution) ==
-              tagRange;
-
-      if (hasComposingThroughout) {
-        return;
-      }
-
-      // The token is only partially attributed. Expand the attribution around the token.
-      requestDispatcher.execute([
-        AddTextAttributionsRequest(
-          documentRange: DocumentSelection(
-            base: composingToken.indexedTag.start,
-            extent: composingToken.indexedTag.end,
-          ),
-          attributions: {stableTagComposingAttribution},
-        ),
-      ]);
-
+    if (composingToken == null) {
       return;
     }
+
+    final tagRange = SpanRange(composingToken.indexedTag.startOffset, composingToken.indexedTag.endOffset);
+    final hasComposingThroughout =
+        composingToken.indexedTag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution) ==
+            tagRange;
+
+    if (hasComposingThroughout) {
+      return;
+    }
+
+    // The token is only partially attributed. Expand the attribution around the token.
+    requestDispatcher.execute([
+      AddTextAttributionsRequest(
+        documentRange: DocumentSelection(
+          base: composingToken.indexedTag.start,
+          extent: composingToken.indexedTag.end,
+        ),
+        attributions: {stableTagComposingAttribution},
+      ),
+    ]);
   }
 
   /// Removes composing or cancelled stable tag attributions from any tag that no longer
@@ -628,42 +628,44 @@ class TagUserReaction extends EditReaction {
         final attribution = tag.attribution as CommittedStableTagAttribution;
         final containsTrigger = _tagRule.isTrigger(textNode.text.toPlainText()[tag.start]);
 
-        if (!containsTrigger || tagText.substring(1) != attribution.tagValue) {
-          // The tag was partially deleted. Delete the whole thing.
-          final deleteFrom = tag.start;
-          final deleteTo = tag.end + 1; // +1 because SpanRange is inclusive and text position is exclusive
-          editorStableTagsLog.info("Deleting partial tag '$tagText': $deleteFrom -> $deleteTo");
-
-          if (baseBeforeDeletions.nodeId == textNode.id) {
-            if (baseOffsetAfterDeletions >= deleteTo) {
-              // The base sits beyond the entire deletion region. Push the base up by the
-              // length of the deletion region.
-              baseOffsetAfterDeletions -= deleteTo - deleteFrom;
-            } else if (baseOffsetAfterDeletions > deleteFrom) {
-              // The base sits somewhere within the deletion region. Move it to the beginning
-              // of the deletion region.
-              baseOffsetAfterDeletions = deleteFrom;
-            }
-          }
-
-          if (extentBeforeDeletions.nodeId == textNode.id) {
-            if (extentOffsetAfterDeletions >= deleteTo) {
-              // The extent sits beyond the entire deletion region. Push the extent up by the
-              // length of the deletion region.
-              extentOffsetAfterDeletions -= deleteTo - deleteFrom;
-            } else if (extentOffsetAfterDeletions > deleteFrom) {
-              // The extent sits somewhere within the deletion region. Move it to the beginning
-              // of the deletion region.
-              extentOffsetAfterDeletions = deleteFrom;
-            }
-          }
-
-          deleteTagRequests.add(
-            DeleteContentRequest(
-              documentRange: textNode.selectionBetween(deleteFrom, deleteTo),
-            ),
-          );
+        if (containsTrigger && tagText.substring(1) == attribution.tagValue) {
+          continue;
         }
+
+        // The tag was partially deleted. Delete the whole thing.
+        final deleteFrom = tag.start;
+        final deleteTo = tag.end + 1; // +1 because SpanRange is inclusive and text position is exclusive
+        editorStableTagsLog.info("Deleting partial tag '$tagText': $deleteFrom -> $deleteTo");
+
+        if (baseBeforeDeletions.nodeId == textNode.id) {
+          if (baseOffsetAfterDeletions >= deleteTo) {
+            // The base sits beyond the entire deletion region. Push the base up by the
+            // length of the deletion region.
+            baseOffsetAfterDeletions -= deleteTo - deleteFrom;
+          } else if (baseOffsetAfterDeletions > deleteFrom) {
+            // The base sits somewhere within the deletion region. Move it to the beginning
+            // of the deletion region.
+            baseOffsetAfterDeletions = deleteFrom;
+          }
+        }
+
+        if (extentBeforeDeletions.nodeId == textNode.id) {
+          if (extentOffsetAfterDeletions >= deleteTo) {
+            // The extent sits beyond the entire deletion region. Push the extent up by the
+            // length of the deletion region.
+            extentOffsetAfterDeletions -= deleteTo - deleteFrom;
+          } else if (extentOffsetAfterDeletions > deleteFrom) {
+            // The extent sits somewhere within the deletion region. Move it to the beginning
+            // of the deletion region.
+            extentOffsetAfterDeletions = deleteFrom;
+          }
+        }
+
+        deleteTagRequests.add(
+          DeleteContentRequest(
+            documentRange: textNode.selectionBetween(deleteFrom, deleteTo),
+          ),
+        );
       }
 
       if (deleteTagRequests.isNotEmpty) {

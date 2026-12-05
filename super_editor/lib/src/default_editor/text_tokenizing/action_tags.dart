@@ -525,12 +525,14 @@ TagAroundPosition? _findTagUpstream({
       return null;
     }
 
-    if (tagRule.isTrigger(currentCharacter)) {
-      // The character we are reading is the trigger.
-      // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any further upstream
-      iteratorUpstream.moveBack();
-      break;
+    if (!tagRule.isTrigger(currentCharacter)) {
+      continue;
     }
+
+    // The character we are reading is the trigger.
+    // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any further upstream
+    iteratorUpstream.moveBack();
+    break;
   }
 
   final tokenStartOffset = splitIndex - iteratorUpstream.stringAfterLength;

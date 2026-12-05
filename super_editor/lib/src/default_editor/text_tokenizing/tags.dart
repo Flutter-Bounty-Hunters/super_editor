@@ -50,13 +50,15 @@ class TagFinder {
         return null;
       }
 
-      if (tagRule.isTrigger(currentCharacter)) {
-        // The character we are reading is a trigger.
-        // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any
-        // further upstream
-        iteratorUpstream.moveBack();
-        break;
+      if (!tagRule.isTrigger(currentCharacter)) {
+        continue;
       }
+
+      // The character we are reading is a trigger.
+      // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any
+      // further upstream
+      iteratorUpstream.moveBack();
+      break;
     }
 
     // Move downstream the caret position until we find excluded character or reach the end of the text.

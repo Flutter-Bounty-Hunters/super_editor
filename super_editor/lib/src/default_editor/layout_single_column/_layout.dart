@@ -668,16 +668,17 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       editorLayoutLog.info("WARNING: could not find component for node ID: $nodeId");
       return null;
     }
-    if (key.currentState is! DocumentComponent) {
-      editorLayoutLog.info(
-          "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
-      if (kDebugMode) {
-        throw Exception(
-            "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
-      }
-      return null;
+    if (key.currentState is DocumentComponent) {
+      return key.currentState! as DocumentComponent;
     }
-    return key.currentState! as DocumentComponent;
+
+    editorLayoutLog.info(
+        "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
+    if (kDebugMode) {
+      throw Exception(
+          "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
+    }
+    return null;
   }
 
   @override
@@ -704,11 +705,13 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       final componentKey = _topToBottomComponentKeys[i];
       final component = componentKey.currentState! as DocumentComponent;
 
-      if (component.isVisualSelectionSupported()) {
-        nodePosition = component.getEndPosition();
-        nodeId = _componentKeysToNodeIds[componentKey];
-        break;
+      if (!component.isVisualSelectionSupported()) {
+        continue;
       }
+
+      nodePosition = component.getEndPosition();
+      nodeId = _componentKeysToNodeIds[componentKey];
+      break;
     }
 
     if (nodePosition == null) {
