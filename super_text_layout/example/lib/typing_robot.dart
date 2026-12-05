@@ -1,8 +1,8 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
 class TypingRobot {
   TypingRobot({
@@ -19,7 +19,7 @@ class TypingRobot {
   final _actionQueue = <RobotAction>[];
   final TextEditingController _controller;
   final Random _random;
-  bool _isDisposed = false;
+  var _isDisposed = false;
 
   void placeCaret(TextPosition position) {
     _ensureNotDisposed();
@@ -66,7 +66,7 @@ class TypingRobot {
   }) {
     _ensureNotDisposed();
 
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -87,7 +87,7 @@ class TypingRobot {
   }) {
     _ensureNotDisposed();
 
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -102,7 +102,7 @@ class TypingRobot {
     }
   }
 
-  void moveCaretUp({expand = false}) {
+  void moveCaretUp({bool expand = false}) {
     _ensureNotDisposed();
 
     _actionQueue.add(
@@ -114,7 +114,7 @@ class TypingRobot {
     );
   }
 
-  void moveCaretDown({expand = false}) {
+  void moveCaretDown({bool expand = false}) {
     _ensureNotDisposed();
 
     _actionQueue.add(
@@ -157,8 +157,9 @@ class TypingRobot {
 
   void _typeCharacter(String character) {
     if (_controller.selection.extentOffset < 0 || _controller.selection.extentOffset > _controller.text.length) {
-      robotLog.warning("WARNING: Can't type character because the selection extent is invalid");
-      robotLog.warning(" - tried to type: '$character' at selection: ${_controller.selection}");
+      robotLog
+        ..warning("WARNING: Can't type character because the selection extent is invalid")
+        ..warning(" - tried to type: '$character' at selection: ${_controller.selection}");
       return;
     }
     if (!_controller.selection.isCollapsed) {

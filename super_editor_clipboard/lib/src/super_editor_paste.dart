@@ -1,13 +1,13 @@
-import 'dart:async';
-import 'dart:convert';
+import "dart:async";
+import "dart:convert";
 
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_clipboard/super_clipboard.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/editor_paste.dart';
-import 'package:super_editor_clipboard/src/logging.dart';
-import 'package:super_editor_clipboard/src/plugin/ios/super_editor_clipboard_ios_plugin.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_clipboard/super_clipboard.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/editor_paste.dart";
+import "package:super_editor_clipboard/src/logging.dart";
+import "package:super_editor_clipboard/src/plugin/ios/super_editor_clipboard_ios_plugin.dart";
 
 /// Pastes rich text from the system clipboard when the user presses CMD+V on
 /// Mac, or CTRL+V on Windows/Linux.
@@ -31,7 +31,7 @@ ExecutionInstruction pasteRichTextOnCmdCtrlV({
   }
 
   // Cmd/Ctrl+V detected - Paste content from native clipboard.
-  pasteIntoEditorFromNativeClipboard(editContext.editor);
+  unawaited(pasteIntoEditorFromNativeClipboard(editContext.editor));
 
   return ExecutionInstruction.haltExecution;
 }
@@ -128,7 +128,7 @@ class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosCont
   @override
   Future<void> onUserRequestedPaste() async {
     SECLog.pasteIOS.fine("User requested to paste - pasting from super_clipboard");
-    pasteIntoEditorFromNativeClipboard(
+    await pasteIntoEditorFromNativeClipboard(
       editor,
       customInserter: _customPasteDataInserter,
       customFileInserters: _customFileInserters,
@@ -304,7 +304,7 @@ Future<bool> _maybePasteImage(Editor editor, ClipboardReader reader) async {
   return false;
 }
 
-const _supportedBitmapImageFormats = [
+const List<SimpleFileFormat> _supportedBitmapImageFormats = [
   Formats.png,
   Formats.jpeg,
   Formats.heic,
@@ -319,12 +319,14 @@ Future<bool> _maybePasteHtml(
   Set<String> ignoredHtmlTags = RichTextPaste.defaultIgnoredHtmlTags,
 ]) async {
   for (final item in reader.items) {
-    if (item.canProvide(Formats.htmlText)) {
-      final html = await item.readValue(Formats.htmlText);
-      if (html != null) {
-        editor.pasteHtml(editor, html, ignoredTags: ignoredHtmlTags);
-        return true;
-      }
+    if (!item.canProvide(Formats.htmlText)) {
+      continue;
+    }
+
+    final html = await item.readValue(Formats.htmlText);
+    if (html != null) {
+      editor.pasteHtml(editor, html, ignoredTags: ignoredHtmlTags);
+      return true;
     }
   }
 
@@ -333,33 +335,35 @@ Future<bool> _maybePasteHtml(
 
 Future<bool> _maybePasteMarkdown(Editor editor, ClipboardReader reader) async {
   for (final item in reader.items) {
-    if (item.canProvide(Formats.md)) {
-      final completer = Completer<bool>();
-
-      final progress = item.getFile(
-        Formats.md,
-        (file) async {
-          final data = await file.readAll();
-          final markdown = utf8.decode(data);
-
-          if (markdown.isNotEmpty) {
-            editor.pasteMarkdown(editor, markdown);
-            completer.complete(true);
-          } else {
-            completer.complete(false);
-          }
-        },
-        onError: (_) {
-          completer.complete(false);
-        },
-      );
-      if (progress == null) {
-        // For some reason we couldn't get access to the file.
-        continue;
-      }
-
-      return completer.future;
+    if (!item.canProvide(Formats.md)) {
+      continue;
     }
+
+    final completer = Completer<bool>();
+
+    final progress = item.getFile(
+      Formats.md,
+      (file) async {
+        final data = await file.readAll();
+        final markdown = utf8.decode(data);
+
+        if (markdown.isNotEmpty) {
+          editor.pasteMarkdown(editor, markdown);
+          completer.complete(true);
+        } else {
+          completer.complete(false);
+        }
+      },
+      onError: (_) {
+        completer.complete(false);
+      },
+    );
+    if (progress == null) {
+      // For some reason we couldn't get access to the file.
+      continue;
+    }
+
+    return await completer.future;
   }
 
   return false;
@@ -372,20 +376,22 @@ Future<bool> _maybePasteUrl(Editor editor, ClipboardReader reader) async {
   }
 
   for (final item in reader.items) {
-    if (item.canProvide(Formats.uri)) {
-      final url = await item.readValue(Formats.uri);
-      if (url != null) {
-        editor.execute([
-          if (!selection.isCollapsed) //
-            const DeleteSelectionRequest(TextAffinity.downstream),
-          PasteEditorRequest(
-            content: url.uri.toString(),
-            pastePosition: selection.normalize(editor.document).start,
-          ),
-        ]);
+    if (!item.canProvide(Formats.uri)) {
+      continue;
+    }
 
-        return true;
-      }
+    final url = await item.readValue(Formats.uri);
+    if (url != null) {
+      editor.execute([
+        if (!selection.isCollapsed) //
+          const DeleteSelectionRequest(TextAffinity.downstream),
+        PasteEditorRequest(
+          content: url.uri.toString(),
+          pastePosition: selection.normalize(editor.document).start,
+        ),
+      ]);
+
+      return true;
     }
   }
 
@@ -399,46 +405,50 @@ Future<void> _pastePlainText(Editor editor, ClipboardReader reader) async {
   }
 
   for (final item in reader.items) {
-    if (item.canProvide(Formats.plainText)) {
-      final text = await item.readValue(Formats.plainText);
-      if (text != null) {
-        SECLog.paste.fine(" - found reader with plain text: '$text'");
+    if (!item.canProvide(Formats.plainText)) {
+      continue;
+    }
 
-        DocumentPosition? pastePosition = selection.extent;
+    final text = await item.readValue(Formats.plainText);
+    if (text == null) {
+      continue;
+    }
 
-        if (!selection.isCollapsed) {
-          pastePosition = CommonEditorOperations.getDocumentPositionAfterExpandedDeletion(
-            document: editor.document,
-            selection: editor.composer.selection!,
-          );
+    SECLog.paste.fine(" - found reader with plain text: '$text'");
 
-          if (pastePosition == null) {
-            // There are no deletable nodes in the selection. Do nothing.
-            return;
-          }
+    DocumentPosition? pastePosition = selection.extent;
 
-          // Delete the selected content.
-          editor.execute([
-            DeleteContentRequest(documentRange: editor.composer.selection!),
-            ChangeSelectionRequest(
-              DocumentSelection.collapsed(position: pastePosition),
-              SelectionChangeType.deleteContent,
-              SelectionReason.userInteraction,
-            ),
-          ]);
-        }
+    if (!selection.isCollapsed) {
+      pastePosition = CommonEditorOperations.getDocumentPositionAfterExpandedDeletion(
+        document: editor.document,
+        selection: editor.composer.selection!,
+      );
 
-        // Paste clipboard text.
-        editor.execute([
-          PasteEditorRequest(
-            content: text,
-            pastePosition: pastePosition,
-          ),
-        ]);
-
+      if (pastePosition == null) {
+        // There are no deletable nodes in the selection. Do nothing.
         return;
       }
+
+      // Delete the selected content.
+      editor.execute([
+        DeleteContentRequest(documentRange: editor.composer.selection!),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(position: pastePosition),
+          SelectionChangeType.deleteContent,
+          SelectionReason.userInteraction,
+        ),
+      ]);
     }
+
+    // Paste clipboard text.
+    editor.execute([
+      PasteEditorRequest(
+        content: text,
+        pastePosition: pastePosition,
+      ),
+    ]);
+
+    return;
   }
 
   SECLog.paste.fine(" - Tried to paste plain text but didn't find any");

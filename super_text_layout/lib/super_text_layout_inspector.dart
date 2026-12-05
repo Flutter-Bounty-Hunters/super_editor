@@ -1,1 +1,1 @@
-export 'src/super_text_inspector.dart';
+export "src/super_text_inspector.dart";

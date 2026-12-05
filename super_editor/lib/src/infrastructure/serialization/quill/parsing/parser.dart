@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/parsing/block_formats.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/parsing/inline_formats.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/parsing/block_formats.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/parsing/inline_formats.dart";
 
 /// Parses a fully formed Quill Delta document (as JSON) into a [MutableDocument].
 ///
@@ -75,7 +75,7 @@ MutableDocument parseQuillDeltaDocument(
   List<BlockDeltaFormat> embedBlockFormats = defaultEmbedBockFormats,
 }) {
   return parseQuillDeltaOps(
-    deltaDocument["ops"],
+    deltaDocument["ops"] as List<dynamic>,
     customEditor: customEditor,
     blockMergeRules: blockMergeRules,
     blockFormats: blockFormats,
@@ -175,7 +175,7 @@ MutableDocument parseQuillDeltaOps(
 
 /// The standard block-level text formats that are parsed from Quill Deltas,
 /// e.g., headers, blockquotes, list items.
-const defaultBlockFormats = [
+const List<FilterByNameBlockDeltaFormat> defaultBlockFormats = [
   HeaderDeltaFormat(),
   BlockquoteDeltaFormat(),
   CodeBlockDeltaFormat(),
@@ -186,7 +186,7 @@ const defaultBlockFormats = [
 
 /// The standard inline text formats that are parsed from Quill Deltas, e.g.,
 /// bold, italics, underline, links.
-const defaultInlineFormats = [
+const List<InlineDeltaFormat> defaultInlineFormats = [
   // Named inline attributes (no parsing).
   NamedInlineDeltaFormat("bold", boldAttribution),
   NamedInlineDeltaFormat("italic", italicsAttribution),
@@ -205,7 +205,7 @@ const defaultInlineFormats = [
 
 /// The standard block-level embed formats that are parsed from Quill Deltas,
 /// e.g., images, audio, video.
-const defaultEmbedBockFormats = [
+const List<StandardEmbedBlockDeltaFormat> defaultEmbedBockFormats = [
   ImageEmbedBlockDeltaFormat(),
   VideoEmbedBlockDeltaFormat(),
   AudioEmbedBlockDeltaFormat(),
@@ -265,17 +265,19 @@ extension OperationParser on Operation {
 
           var shouldMerge = false;
           for (final rule in blockMergeRules) {
-            final ruleShouldMerge = rule.shouldMerge(blockTypeToMerge, node.getMetadataValue(NodeMetadata.blockType));
+            final ruleShouldMerge = rule.shouldMerge(blockTypeToMerge as Attribution, node.getMetadataValue(NodeMetadata.blockType) as Attribution);
             if (ruleShouldMerge == true) {
               // The rule says we definitely want to merge.
               shouldMerge = true;
               break;
             }
-            if (ruleShouldMerge == false) {
-              // The rule says we definitely don't want to merge.
-              shouldMerge = false;
-              break;
+            if (ruleShouldMerge != false) {
+              continue;
             }
+
+            // The rule says we definitely don't want to merge.
+            shouldMerge = false;
+            break;
           }
           if (!shouldMerge) {
             // Our merge rules don't want us to merge this node.
@@ -292,7 +294,7 @@ extension OperationParser on Operation {
         blocksToMerge = blocksToMerge.reversed.toList();
         final mergeNode = blocksToMerge.first;
         var nodeContentToMove = blocksToMerge[1].text.insertString(textToInsert: "\n", startOffset: 0);
-        for (int i = 2; i < blocksToMerge.length; i += 1) {
+        for (var i = 2; i < blocksToMerge.length; i += 1) {
           nodeContentToMove =
               nodeContentToMove.copyAndAppend(blocksToMerge[i].text.insertString(textToInsert: "\n", startOffset: 0));
         }
@@ -307,7 +309,7 @@ extension OperationParser on Operation {
         ]);
 
       case DeltaOperationType.retain:
-        final count = data as int;
+        final count = data! as int;
         final newPosition = _findPositionDownstream(document, composer, count);
         editor.execute([
           ChangeSelectionRequest(
@@ -318,7 +320,7 @@ extension OperationParser on Operation {
         ]);
 
       case DeltaOperationType.delete:
-        final count = data as int;
+        final count = data! as int;
         final newPosition = _findPositionDownstream(document, composer, count);
         editor.execute([
           DeleteContentRequest(
@@ -354,16 +356,18 @@ extension OperationParser on Operation {
     // block formats here *before* inserting any new text.
     for (final blockFormat in blockFormats) {
       final blockChanges = blockFormat.applyTo(this, editor);
-      if (blockChanges != null) {
-        changeRequests.addAll(blockChanges);
-
-        // We found a format that handled this delta. Ignore the remaining
-        // formats.
-        //
-        // If a situation is found where multiple formats need to act on the same
-        // delta, please file an issue with an explanation.
-        break;
+      if (blockChanges == null) {
+        continue;
       }
+
+      changeRequests.addAll(blockChanges);
+
+      // We found a format that handled this delta. Ignore the remaining
+      // formats.
+      //
+      // If a situation is found where multiple formats need to act on the same
+      // delta, please file an issue with an explanation.
+      break;
     }
 
     // Insert new delta text and apply inline attributes.
@@ -371,7 +375,7 @@ extension OperationParser on Operation {
     // The process of inserting text also requires that we handle newline characters.
     // Each newline needs to add a new paragraph. Newlines can appear at the beginning,
     // the end, and in the middle of a single text insertion.
-    var text = data as String;
+    final text = data! as String;
     var currentNodeId = composer.selection!.extent.nodeId;
     var currentTextPosition = composer.selection!.extent.nodePosition as TextNodePosition;
 
@@ -386,7 +390,7 @@ extension OperationParser on Operation {
 
     // Break the insertion text at every newline so we can insert paragraphs.
     final textPerLine = text.split("\n");
-    for (int i = 0; i < textPerLine.length; i += 1) {
+    for (var i = 0; i < textPerLine.length; i += 1) {
       final line = textPerLine[i];
       final newNodeId = Editor.createNodeId();
 
@@ -510,7 +514,7 @@ extension OperationParser on Operation {
   DocumentPosition _findPositionDownstream(Document document, DocumentComposer composer, int count) {
     var caretPosition = composer.selection!.extent;
     var selectedNode = document.getNodeById(caretPosition.nodeId)!;
-    int unitsToMove = count;
+    var unitsToMove = count;
 
     while (unitsToMove > 0) {
       if (selectedNode is TextNode) {

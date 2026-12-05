@@ -1,13 +1,14 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:characters/characters.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:characters/characters.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A set of tools for finding tags within document text.
-class TagFinder {
+abstract final class TagFinder {
   /// Finds a tag that touches the given [expansionPosition] and returns that tag,
   /// indexed within the document, along with the [expansionPosition].
   static TagAroundPosition? findTagAroundPosition({
@@ -49,13 +50,15 @@ class TagFinder {
         return null;
       }
 
-      if (tagRule.isTrigger(currentCharacter)) {
-        // The character we are reading is a trigger.
-        // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any
-        // further upstream
-        iteratorUpstream.moveBack();
-        break;
+      if (!tagRule.isTrigger(currentCharacter)) {
+        continue;
       }
+
+      // The character we are reading is a trigger.
+      // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any
+      // further upstream
+      iteratorUpstream.moveBack();
+      break;
     }
 
     // Move downstream the caret position until we find excluded character or reach the end of the text.
@@ -94,7 +97,7 @@ class TagFinder {
     final plainText = textNode.text.toPlainText();
     final tags = <IndexedTag>{};
 
-    int characterIndex = 0;
+    var characterIndex = 0;
     int? tagStartIndex;
     late StringBuffer tagBuffer;
     for (final character in plainText.characters) {
@@ -143,13 +146,12 @@ class TagFinder {
 
     return tags;
   }
-
-  const TagFinder._();
 }
 
 /// An [IndexedTag], along with a text position about which the tag was found.
 ///
 /// This data structure is useful for inspecting active typing into a token.
+@immutable
 class TagAroundPosition {
   const TagAroundPosition({
     required this.indexedTag,
@@ -269,7 +271,7 @@ class TagRule {
 
   @Deprecated("Use 'triggers' and 'hasTrigger' instead - plugin now supports multiple triggers")
   String get trigger {
-    assert(triggers.length == 1);
+    assert(triggers.length == 1, "The deprecated 'trigger' getter only works with exactly one trigger, but there are ${triggers.length}");
 
     return triggers.first;
   }
@@ -343,6 +345,7 @@ class TagRule {
 /// that the attribution is currently out of sync with the tag text bounds. It's the client's
 /// responsibility to monitor the attribution bounds and keep them in sync with the content.
 /// The [IndexedTag] data structure is a tool that makes such management easier.
+@immutable
 class IndexedTag {
   const IndexedTag(this.tag, this.nodeId, this.startOffset);
 
@@ -373,14 +376,14 @@ class IndexedTag {
   /// Collects and returns all attributions in this tag's [TextNode], between the
   /// [start] of the tag and the [end] of the tag.
   AttributedSpans computeTagSpans(Document document) =>
-      (document.getNodeById(nodeId) as TextNode).text.copyText(startOffset, endOffset - 1).spans;
+      (document.getNodeById(nodeId)! as TextNode).text.copyText(startOffset, endOffset - 1).spans;
 
   /// Assuming that this tag begins with the given [attribution], this method returns
   /// the [SpanRange] for the given [attribution], beginning at the [start] of this tag.
   ///
   /// This is useful to determine whether a tag attribution fully spans the tag.
   SpanRange computeLeadingSpanForAttribution(Document document, Attribution attribution) {
-    final text = (document.getNodeById(nodeId) as TextNode).text;
+    final text = (document.getNodeById(nodeId)! as TextNode).text;
     if (!text.hasAttributionAt(startOffset, attribution: attribution)) {
       return SpanRange.empty;
     }
@@ -406,6 +409,7 @@ class IndexedTag {
 }
 
 /// A text tag, e.g., "@dash", "#flutter".
+@immutable
 class Tag {
   factory Tag.fromRaw(String tag) => Tag(tag[0], tag.substring(1));
 

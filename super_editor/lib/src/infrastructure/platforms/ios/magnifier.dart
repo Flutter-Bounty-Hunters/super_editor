@@ -1,14 +1,14 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/outer_box_shadow.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/super_textfield/infrastructure/outer_box_shadow.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An iOS magnifying glass that follows a [LayerLink].
 class IOSFollowingMagnifier extends StatefulWidget {
   const IOSFollowingMagnifier.roundedRectangle({
-    Key? key,
+    super.key,
     this.magnifierKey,
     required this.leaderLink,
     this.show = true,
@@ -17,7 +17,7 @@ class IOSFollowingMagnifier extends StatefulWidget {
   }) : magnifierBuilder = _roundedRectangleMagnifierBuilder;
 
   const IOSFollowingMagnifier.circle({
-    Key? key,
+    super.key,
     this.magnifierKey,
     required this.leaderLink,
     this.show = true,
@@ -26,14 +26,14 @@ class IOSFollowingMagnifier extends StatefulWidget {
   }) : magnifierBuilder = _circleMagnifierBuilder;
 
   const IOSFollowingMagnifier({
-    Key? key,
+    super.key,
     this.magnifierKey,
     required this.leaderLink,
     this.show = true,
     this.offsetFromFocalPoint = Offset.zero,
     this.handleColor,
     required this.magnifierBuilder,
-  }) : super(key: key);
+  });
 
   final Key? magnifierKey;
   final LeaderLink leaderLink;

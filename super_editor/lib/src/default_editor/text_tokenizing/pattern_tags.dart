@@ -1,14 +1,14 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tokenizing/tags.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tokenizing/tags.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// A [SuperEditorPlugin] that finds and attributes tags, based on patterns, in a document.
 ///
@@ -127,9 +127,7 @@ class PatternTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllTags() {
     final tags = <IndexedTag>{};
-    for (final value in _tags.values) {
-      tags.addAll(value);
-    }
+    _tags.values.forEach(tags.addAll);
     return tags;
   }
 
@@ -152,8 +150,8 @@ class PatternTagIndex with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {
@@ -211,30 +209,31 @@ class PatternTagReaction extends EditReaction {
   late final TagRule _tagRule;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (changeList.whereType<DocumentEdit>().isEmpty) {
       // If there are no document edits then there can't possibly be a change to
       // hash tags. This is a quick escape to avoid unnecessary logging and inspections.
       return;
     }
 
-    editorPatternTagsLog.info("Reacting to possible hash tagging");
-    editorPatternTagsLog.info("Incoming change list:");
+    editorPatternTagsLog
+      ..info("Reacting to possible hash tagging")
+      ..info("Incoming change list:");
     editorPatternTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorPatternTagsLog.info(
-        "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
-    _adjustTagAttributionsAroundAlteredTags(editContext, requestDispatcher, changeList);
+    _adjustTagAttributionsAroundAlteredTags(editorContext, requestDispatcher, changeList);
 
-    _findAndCreateNewTags(editContext, requestDispatcher, changeList);
+    _findAndCreateNewTags(editorContext, requestDispatcher, changeList);
 
-    _splitBackToBackTags(editContext, requestDispatcher, changeList);
+    _splitBackToBackTags(editorContext, requestDispatcher, changeList);
 
-    _removeInvalidTags(editContext, requestDispatcher, changeList);
+    _removeInvalidTags(editorContext, requestDispatcher, changeList);
 
-    _updateTagIndex(editContext, changeList);
+    _updateTagIndex(editorContext, changeList);
 
-    final tags = editContext.patternTagIndex.getAllTags();
+    final tags = editorContext.patternTagIndex.getAllTags();
     editorPatternTagsLog.finer("At end of reaction, all pattern tags:");
     for (final tag in tags) {
       editorPatternTagsLog.finer(" - '${tag.tag.trigger}' -> '${tag.tag.token}'");
@@ -422,7 +421,7 @@ class PatternTagReaction extends EditReaction {
 
     editorPatternTagsLog.info("Checking edited text nodes for back-to-back pattern tags that need to be split apart");
     for (final textEdit in textEdits) {
-      final node = document.getNodeById(textEdit.nodeId) as TextNode;
+      final node = document.getNodeById(textEdit.nodeId)! as TextNode;
       _splitBackToBackTagsInTextNode(requestDispatcher, node);
     }
   }
@@ -462,7 +461,7 @@ class PatternTagReaction extends EditReaction {
 
       // Add a new attribution for each individual pattern tag.
       final allTriggers = _tagRule.findAllTriggers(tagContent);
-      for (int i = 0; i < allTriggers.length; i += 1) {
+      for (var i = 0; i < allTriggers.length; i += 1) {
         final tagStart = allTriggers[i].$1;
         final tagEnd = i < allTriggers.length - 1 ? allTriggers[i + 1].$1 - 1 : tagContent.length - 1;
 
@@ -545,7 +544,7 @@ class PatternTagReaction extends EditReaction {
     final document = editContext.document;
     final removeTagRequests = <EditRequest>{};
     for (final nodeId in nodesToInspect) {
-      final textNode = document.getNodeById(nodeId) as TextNode;
+      final textNode = document.getNodeById(nodeId)! as TextNode;
       final allTags = textNode.text.getAttributionSpansInRange(
         attributionFilter: (attribution) => attribution is PatternTagAttribution,
         range: SpanRange(0, textNode.text.length - 1),
@@ -600,17 +599,18 @@ class PatternTagReaction extends EditReaction {
           _findAllTagsInNode(document, change.nodeId),
         );
       } else if (change is NodeChangeEvent) {
-        index._clearNode(change.nodeId);
-        index._setTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId),
-        );
+        index
+          .._clearNode(change.nodeId)
+          .._setTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId),
+          );
       }
     }
   }
 
   Set<IndexedTag> _findAllTagsInNode(Document document, String nodeId) {
-    final textNode = document.getNodeById(nodeId) as TextNode;
+    final textNode = document.getNodeById(nodeId)! as TextNode;
     final allTags = textNode.text
         .getAttributionSpansInRange(
           attributionFilter: (attribution) => attribution is PatternTagAttribution,
@@ -638,6 +638,6 @@ class PatternTagAttribution extends NamedAttribution {
 
   @override
   String toString() {
-    return '[PatternTagAttribution]';
+    return "[PatternTagAttribution]";
   }
 }

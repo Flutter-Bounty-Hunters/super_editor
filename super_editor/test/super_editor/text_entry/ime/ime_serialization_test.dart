@@ -1,15 +1,15 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('IME input > document serialization >', () {
-    test('partial paragraph selection', () {
+  group("IME input > document serialization >", () {
+    test("partial paragraph selection", () {
       const text = "This is a paragraph of text.";
 
       _expectTextEditingValue(
@@ -33,7 +33,7 @@ void main() {
       );
     });
 
-    test('partial selection across back-to-back paragraphs', () {
+    test("partial selection across back-to-back paragraphs", () {
       const text1 = "This is the first paragraph of text.";
       const text2 = "This is the second paragraph of text.";
 
@@ -59,7 +59,7 @@ void main() {
       );
     });
 
-    test('selection across two paragraphs with non-text node in between', () {
+    test("selection across two paragraphs with non-text node in between", () {
       const text = "This is a paragraph of text.";
 
       _expectTextEditingValue(
@@ -85,7 +85,7 @@ void main() {
       );
     });
 
-    test('selection across non-text nodes with a paragraph in between', () {
+    test("selection across non-text nodes with a paragraph in between", () {
       const text = "This is the first paragraph of text.";
 
       _expectTextEditingValue(
@@ -111,7 +111,7 @@ void main() {
       );
     });
 
-    testWidgetsOnArbitraryDesktop('sends selection to platform', (tester) async {
+    testWidgetsOnArbitraryDesktop("sends selection to platform", (tester) async {
       final context = await tester //
           .createDocument()
           .withSingleParagraph()
@@ -119,19 +119,20 @@ void main() {
           .pump();
 
       // Place caret at Lorem| ipsum.
-      await tester.placeCaretInParagraph('1', 5);
+      await tester.placeCaretInParagraph("1", 5);
 
-      int selectionBase = -1;
-      int selectionExtent = -1;
-      String selectionAffinity = "";
+      var selectionBase = -1;
+      var selectionExtent = -1;
+      var selectionAffinity = "";
 
       // Intercept messages sent to the platform.
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
         final methodCall = const JSONMethodCodec().decodeMethodCall(message);
-        if (methodCall.method == 'TextInput.setEditingState') {
-          selectionBase = methodCall.arguments['selectionBase'];
-          selectionExtent = methodCall.arguments['selectionExtent'];
-          selectionAffinity = methodCall.arguments['selectionAffinity'];
+        if (methodCall.method == "TextInput.setEditingState") {
+          final arguments = methodCall.arguments as Map<Object?, Object?>;
+          selectionBase = arguments["selectionBase"]! as int;
+          selectionExtent = arguments["selectionExtent"]! as int;
+          selectionAffinity = arguments["selectionAffinity"]! as String;
         }
         return null;
       });
@@ -151,16 +152,16 @@ void main() {
       expect(selectionAffinity, affinity.toString());
     });
 
-    group('editable non-text nodes >', () {
-      group('serialization >', () {
-        test('caret placement within an attachment list node', () {
+    group("editable non-text nodes >", () {
+      group("serialization >", () {
+        test("caret placement within an attachment list node", () {
           _expectTextEditingValue(
             actualTextEditingValue: DocumentImeSerializer(
               MutableDocument(nodes: [
                 AttachmentListNode(id: "1", attachments: const [
-                  'attachment1',
-                  'attachment2',
-                  'attachment3',
+                  "attachment1",
+                  "attachment2",
+                  "attachment3",
                 ]),
               ]),
               const DocumentSelection.collapsed(
@@ -175,14 +176,14 @@ void main() {
           );
         });
 
-        test('expanded selection within an attachment list node', () {
+        test("expanded selection within an attachment list node", () {
           _expectTextEditingValue(
             actualTextEditingValue: DocumentImeSerializer(
               MutableDocument(nodes: [
                 AttachmentListNode(id: "1", attachments: const [
-                  'attachment1',
-                  'attachment2',
-                  'attachment3',
+                  "attachment1",
+                  "attachment2",
+                  "attachment3",
                 ]),
               ]),
               const DocumentSelection(
@@ -201,7 +202,7 @@ void main() {
           );
         });
 
-        test('selection across paragraphs with attachment list node in between', () {
+        test("selection across paragraphs with attachment list node in between", () {
           const text = "This is a paragraph of text.";
 
           _expectTextEditingValue(
@@ -209,9 +210,9 @@ void main() {
               MutableDocument(nodes: [
                 ParagraphNode(id: "1", text: AttributedText(text)),
                 AttachmentListNode(id: "2", attachments: const [
-                  'attachment1',
-                  'attachment2',
-                  'attachment3',
+                  "attachment1",
+                  "attachment2",
+                  "attachment3",
                 ]),
                 ParagraphNode(id: "3", text: AttributedText(text)),
               ]),
@@ -231,20 +232,20 @@ void main() {
           );
         });
 
-        test('selection across attachment list nodes with text in between', () {
+        test("selection across attachment list nodes with text in between", () {
           _expectTextEditingValue(
             actualTextEditingValue: DocumentImeSerializer(
               MutableDocument(nodes: [
                 AttachmentListNode(id: "1", attachments: const [
-                  'attachment1',
-                  'attachment2',
-                  'attachment3',
+                  "attachment1",
+                  "attachment2",
+                  "attachment3",
                 ]),
                 ParagraphNode(id: "2", text: AttributedText("This is a paragraph of text.")),
                 AttachmentListNode(id: "3", attachments: const [
-                  'attachment4',
-                  'attachment5',
-                  'attachment6',
+                  "attachment4",
+                  "attachment5",
+                  "attachment6",
                 ]),
               ]),
               const DocumentSelection(
@@ -263,20 +264,20 @@ void main() {
           );
         });
 
-        test('selection across attachment list nodes with HR in between', () {
+        test("selection across attachment list nodes with HR in between", () {
           _expectTextEditingValue(
             actualTextEditingValue: DocumentImeSerializer(
               MutableDocument(nodes: [
                 AttachmentListNode(id: "1", attachments: const [
-                  'attachment1',
-                  'attachment2',
-                  'attachment3',
+                  "attachment1",
+                  "attachment2",
+                  "attachment3",
                 ]),
                 HorizontalRuleNode(id: "2"),
                 AttachmentListNode(id: "3", attachments: const [
-                  'attachment4',
-                  'attachment5',
-                  'attachment6',
+                  "attachment4",
+                  "attachment5",
+                  "attachment6",
                 ]),
               ]),
               const DocumentSelection(
@@ -296,7 +297,7 @@ void main() {
         });
       });
 
-      group('deserialization >', () {
+      group("deserialization >", () {
         // TODO:
       });
     });
@@ -370,7 +371,7 @@ class TextEditingValueMatcher extends Matcher {
     bool verbose,
   ) {
     if (item is! TextEditingValue) {
-      return mismatchDescription.add('is not a TextEditingValue');
+      return mismatchDescription.add("is not a TextEditingValue");
     }
 
     String expectedFormatted = _format(expected);
@@ -381,7 +382,7 @@ class TextEditingValueMatcher extends Matcher {
       actualFormatted = _format(item, includeDirectionInfo: true);
     }
 
-    return mismatchDescription.add('is $actualFormatted');
+    return mismatchDescription.add("is $actualFormatted");
   }
 
   String _format(TextEditingValue value, {bool includeDirectionInfo = false}) {
@@ -395,28 +396,30 @@ class TextEditingValueMatcher extends Matcher {
     final int baseOffset = max(0, min(selection.baseOffset, text.length));
     final int extentOffset = max(0, min(selection.extentOffset, text.length));
 
-    final StringBuffer buffer = StringBuffer();
-    buffer.write('"');
+    final buffer = StringBuffer()
+      ..write('"');
 
     if (selection.isCollapsed) {
-      buffer.write(text.substring(0, baseOffset));
-      buffer.write('|');
-      buffer.write(text.substring(baseOffset));
+      buffer
+        ..write(text.substring(0, baseOffset))
+        ..write("|")
+        ..write(text.substring(baseOffset));
     } else {
       final int startOffset = min(baseOffset, extentOffset);
       final int endOffset = max(baseOffset, extentOffset);
 
-      buffer.write(text.substring(0, startOffset));
-      buffer.write('|');
-      buffer.write(text.substring(startOffset, endOffset));
-      buffer.write('|');
-      buffer.write(text.substring(endOffset));
+      buffer
+        ..write(text.substring(0, startOffset))
+        ..write("|")
+        ..write(text.substring(startOffset, endOffset))
+        ..write("|")
+        ..write(text.substring(endOffset));
     }
 
     buffer.write('"');
 
     if (includeDirectionInfo && !selection.isCollapsed) {
-      buffer.write(' (base: ${selection.baseOffset}, extent: ${selection.extentOffset})');
+      buffer.write(" (base: ${selection.baseOffset}, extent: ${selection.extentOffset})");
     }
 
     return buffer.toString();

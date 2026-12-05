@@ -1,8 +1,8 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/infrastructure/attribution_layout_bounds.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/infrastructure/attribution_layout_bounds.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
 
 /// A [SuperEditorLayerBuilder] that makes [AttributionBounds] usable by a `SuperEditor`.
 ///
@@ -17,7 +17,7 @@ class AttributedTextBoundsOverlay implements SuperEditorLayerBuilder {
   final AttributionBoundsBuilder builder;
 
   @override
-  ContentLayerStatefulWidget build(BuildContext context, SuperEditorContext editContext) {
+  ContentLayerStatefulWidget<List<AttributionBoundsLayout>> build(BuildContext context, SuperEditorContext editContext) {
     return AttributionBounds(
       document: editContext.document,
       layout: editContext.documentLayout,

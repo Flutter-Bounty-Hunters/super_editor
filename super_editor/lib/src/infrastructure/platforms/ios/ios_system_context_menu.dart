@@ -1,7 +1,8 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 
 /// Displays the iOS system context menu on top of the Flutter view.
 ///
@@ -99,12 +100,12 @@ class _IOSSystemContextMenuState extends State<IOSSystemContextMenu> {
   void _positionSystemMenu() {
     // Preserve system-selected actions until explicit menu items are supported.
     // ignore: deprecated_member_use
-    _systemContextMenuController.show(widget.leaderLink.offset! & widget.leaderLink.leaderSize!);
+    unawaited(_systemContextMenuController.show(widget.leaderLink.offset! & widget.leaderLink.leaderSize!));
   }
 
   @override
   Widget build(BuildContext context) {
-    assert(IOSSystemContextMenu.isSupported(context));
+    assert(IOSSystemContextMenu.isSupported(context), "The iOS system context menu isn't supported on this platform");
     return const SizedBox.shrink();
   }
 }

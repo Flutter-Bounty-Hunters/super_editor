@@ -1,13 +1,13 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/flutter_extensions/finders.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/flutter_extensions/finders.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperEditor] in the widget tree.
-class SuperEditorInspector {
+abstract final class SuperEditorInspector {
   /// Returns `true` if the given [SuperEditor] widget currently has focus, or
   /// `false` otherwise.
   ///
@@ -94,13 +94,13 @@ class SuperEditorInspector {
   /// Returns the (x,y) offset for the caret that's currently visible in the document.
   static Offset findCaretOffsetInDocument([Finder? finder]) {
     final caret = find.byKey(DocumentKeys.caret).evaluate().singleOrNull?.renderObject as RenderBox?;
-    if (caret != null) {
-      final globalCaretOffset = caret.localToGlobal(Offset.zero);
-      final documentLayout = findDocumentLayout(finder);
-      return documentLayout.getDocumentOffsetFromAncestorOffset(globalCaretOffset);
+    if (caret == null) {
+      throw Exception("Could not locate caret in document");
     }
 
-    throw Exception('Could not locate caret in document');
+    final globalCaretOffset = caret.localToGlobal(Offset.zero);
+    final documentLayout = findDocumentLayout(finder);
+    return documentLayout.getDocumentOffsetFromAncestorOffset(globalCaretOffset);
   }
 
   /// Returns the (x,y) offset for the component which renders the node with the given [nodeId].
@@ -109,8 +109,8 @@ class SuperEditorInspector {
   static Offset findComponentOffset(String nodeId, Alignment alignment, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);
   }
@@ -121,8 +121,8 @@ class SuperEditorInspector {
   static Size findComponentSize(String nodeId, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     return componentBox.size;
   }
 
@@ -132,7 +132,7 @@ class SuperEditorInspector {
   static Offset calculateOffsetForCaret(DocumentPosition position, [Finder? finder]) {
     final documentLayout = findDocumentLayout(finder);
     final positionRect = documentLayout.getRectForPosition(position);
-    assert(positionRect != null);
+    assert(positionRect != null, "Couldn't find a rect for position $position");
     return positionRect!.topLeft;
   }
 
@@ -161,7 +161,7 @@ class SuperEditorInspector {
   /// {@macro supereditor_finder}
   static WidgetType findWidgetForComponent<WidgetType>(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = findDocumentLayout(superEditorFinder);
-    final widget = (documentLayout.getComponentByNodeId(nodeId) as State).widget;
+    final widget = (documentLayout.getComponentByNodeId(nodeId)! as State).widget;
     if (widget is! WidgetType) {
       throw Exception("Looking for a component's widget. Expected type $WidgetType, but found ${widget.runtimeType}");
     }
@@ -197,10 +197,10 @@ class SuperEditorInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponent as TextComponentState).widget.text;
+      return (component.childDocumentComponent! as TextComponentState).widget.text;
     }
 
-    throw Exception('The component for node id $nodeId is not a TextComponent.');
+    throw Exception("The component for node id $nodeId is not a TextComponent.");
   }
 
   /// Finds the paragraph with the given [nodeId] and returns the paragraph's content as a [TextSpan].
@@ -212,7 +212,7 @@ class SuperEditorInspector {
   static TextSpan findRichTextInParagraph(String nodeId, [Finder? superEditorFinder]) {
     final documentLayout = findDocumentLayout(superEditorFinder);
 
-    final component = documentLayout.getComponentByNodeId(nodeId) as DocumentComponent;
+    final component = documentLayout.getComponentByNodeId(nodeId)!;
     final superText = find
         .descendant(of: find.byWidget(component.widget), matching: find.byType(SuperText))
         .evaluate()
@@ -293,16 +293,16 @@ class SuperEditorInspector {
     final doc = findDocument(superEditorFinder);
 
     if (doc == null) {
-      throw Exception('SuperEditor not found');
+      throw Exception("SuperEditor not found");
     }
 
     if (index >= doc.nodeCount) {
-      throw Exception('Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}');
+      throw Exception("Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}");
     }
 
     final node = doc.getNodeAt(index);
     if (node is! NodeType) {
-      throw Exception('Tried to access a ${node.runtimeType} as $NodeType');
+      throw Exception("Tried to access a ${node.runtimeType} as $NodeType");
     }
 
     return node;
@@ -314,10 +314,10 @@ class SuperEditorInspector {
 
     final component = documentLayout.getComponentByNodeId(nodeId);
     final textComponent =
-        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component)! as TextComponentState;
     final textLayout = textComponent.textLayout;
     if (textLayout.getLineCount() < 2) {
-      throw Exception('Specified node does not contain a line break');
+      throw Exception("Specified node does not contain a line break");
     }
     return textLayout.getPositionAtEndOfLine(const TextPosition(offset: 0)).offset;
   }
@@ -650,7 +650,7 @@ class SuperEditorInspector {
   static AndroidControlsDocumentLayerState _findAndroidControlsLayer([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(AndroidHandlesDocumentLayer),
         )
         .evaluate()
@@ -662,7 +662,7 @@ class SuperEditorInspector {
   static IosControlsDocumentLayerState _findIosControlsLayer([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(IosHandlesDocumentLayer),
         )
         .evaluate()
@@ -674,7 +674,7 @@ class SuperEditorInspector {
   static CaretDocumentOverlayState _findDesktopCaretOverlay([Finder? superEditorFinder]) {
     final element = find
         .descendant(
-          of: (superEditorFinder ?? find.byType(SuperEditor)),
+          of: superEditorFinder ?? find.byType(SuperEditor),
           matching: find.byType(CaretDocumentOverlay),
         )
         .evaluate()
@@ -682,6 +682,4 @@ class SuperEditorInspector {
 
     return element.state as CaretDocumentOverlayState;
   }
-
-  SuperEditorInspector._();
 }

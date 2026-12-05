@@ -1,7 +1,7 @@
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected text, and upon tap, displays a
 /// popover list of available texts, from which the user can select a different text.
@@ -81,9 +81,9 @@ class TextItemSelector extends StatefulWidget {
 }
 
 class _TextItemSelectorState extends State<TextItemSelector> {
-  final PopoverController _popoverController = PopoverController();
-  final WidgetStatesController _buttonStatesController = WidgetStatesController();
-  final FocusNode _focusNode = FocusNode();
+  final _popoverController = PopoverController();
+  final _buttonStatesController = WidgetStatesController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -134,7 +134,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
         children: [
           TextButton(
             statesController: _buttonStatesController,
-            onPressed: () => _popoverController.toggle(),
+            onPressed: _popoverController.toggle,
             style: defaultToolbarButtonStyle.copyWith(
               fixedSize: size,
               minimumSize: size,
@@ -143,7 +143,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
             child: SizedBox(
               width: (widget.buttonSize?.width ?? 97) - 30,
               child: Text(
-                widget.selectedText?.label ?? '',
+                widget.selectedText?.label ?? "",
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.left,
                 style: TextStyle(
@@ -178,7 +178,7 @@ class _TextItemSelectorState extends State<TextItemSelector> {
           itemBuilder: widget.itemBuilder,
           separatorBuilder: widget.separatorBuilder,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );
@@ -196,17 +196,13 @@ Widget defaultPopoverListItemBuilder(BuildContext context, TextItem item, bool i
         constraints: const BoxConstraints(minHeight: 32),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Row(
-          children: [
-            Text(
-              item.label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 12,
-              ),
-            ),
-          ],
+        child: Text(
+          item.label,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 12,
+          ),
         ),
       ),
     ),
@@ -216,6 +212,7 @@ Widget defaultPopoverListItemBuilder(BuildContext context, TextItem item, bool i
 /// An option that is displayed as text by a [TextItemSelector].
 ///
 /// Two [TextItem]s are considered to be equal if they have the same [id].
+@immutable
 class TextItem {
   const TextItem({
     required this.id,

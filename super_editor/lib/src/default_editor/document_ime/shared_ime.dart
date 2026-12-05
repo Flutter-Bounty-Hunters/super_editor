@@ -1,16 +1,13 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// A globally shared holder of an IME connection, so that the IME connection
 /// can be seamlessly transferred between the same `SuperEditor` or `SuperTextField`
 /// when their tree is rebuilt.
 class SuperIme with ChangeNotifier {
-  static SuperIme? _instance;
-  static SuperIme get instance {
-    _instance ??= SuperIme._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperIme._();
 
   SuperIme._();
 
@@ -95,7 +92,7 @@ class SuperIme with ChangeNotifier {
       return;
     }
 
-    if (_imeConnection != null && _imeConnection!.attached == false) {
+    if (_imeConnection != null && !_imeConnection!.attached) {
       // We have a connection, but its been detached, and we can't re-attach
       // without creating a new connection. Throw it away.
       //
@@ -210,8 +207,9 @@ class SuperIme with ChangeNotifier {
 /// This class is just a composite ID, which is registered with [SuperIme] to
 /// claim ownership over the IME. See [role] and [instance] for their individual
 /// meaning.
+@immutable
 class SuperImeInputId {
-  SuperImeInputId({
+  const SuperImeInputId({
     required this.role,
     required this.instance,
   });
@@ -302,8 +300,9 @@ class SuperImeLog {
     SuperImeInputId previousOwner, {
     required bool willCloseConnection,
   }) {
-    superImeLog.info("Releasing IME ownership from: '$previousOwner'");
-    superImeLog.info(" - SuperIme will close the connection after releasing ownership");
+    superImeLog
+      ..info("Releasing IME ownership from: '$previousOwner'")
+      ..info(" - SuperIme will close the connection after releasing ownership");
   }
 
   /// A new IME connection was opened with the OS, via `TextInput.attach()`, and

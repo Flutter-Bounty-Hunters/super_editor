@@ -26,37 +26,34 @@ environment:
   flutter: ">=3.44.6"
 
 dependencies:
-  material_ui: ^1.0.0
-  cupertino_ui: ^1.0.0
-  flutter:
-    sdk: flutter
-
   attributed_text: ^0.4.7
   characters: ^1.3.0
+  clock: ^1.1.1
   collection: ^1.15.0
+  cupertino_ui: ^1.0.0
   dart_quill_delta: ^9.4.1
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_test_robots: ^0.0.24
   follow_the_leader: ^0.5.3
+  golden_toolkit: ^0.15.0
   http: ^1.2.2
   linkify: ^5.0.0
   logging: ^1.3.0
   markdown: ^7.2.1
-  super_text_layout: ^0.1.22
+  matcher: ^0.12.16+1
+  material_ui: ^1.0.0
+  meta: ^1.8.0
+  mockito: ^5.0.4
+  overlord: 0.4.2
+  path: ^1.8.3
   super_keyboard: ^0.4.0
+  super_text_layout: ^0.1.22
+  text_table: ^4.0.3
   url_launcher: ^6.3.1
   uuid: ^4.5.1
-  overlord: 0.4.2
-
-  # Dependencies for testing tools that we ship with super_editor
-  flutter_test:
-    sdk: flutter
-  flutter_test_robots: ^0.0.24
-  clock: ^1.1.1
-  golden_toolkit: ^0.15.0
-  meta: ^1.8.0
-  matcher: ^0.12.16+1
-  mockito: ^5.0.4
-  path: ^1.8.3
-  text_table: ^4.0.3
 
 dependency_overrides:
   # Override to local mono-repo path so devs can test this repo
@@ -69,8 +66,8 @@ dependency_overrides:
 dev_dependencies:
   args: ^2.3.1
   flutter_lints: ^2.0.1
-  flutter_test_runners: ^0.0.4
   flutter_test_goldens: ^0.0.11
+  flutter_test_runners: ^0.0.4
   golden_bricks: ^1.0.0
   golden_runner: ^0.2.0
 

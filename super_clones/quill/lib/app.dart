@@ -1,7 +1,7 @@
-import 'package:feather/deltas/deltas_display.dart';
-import 'package:feather/editor/editor.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/deltas/deltas_display.dart";
+import "package:feather/editor/editor.dart";
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 class FeatherApp extends StatelessWidget {
   const FeatherApp({super.key});
@@ -9,7 +9,7 @@ class FeatherApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Feather',
+      title: "Feather",
       home: HomeScreen(),
       debugShowCheckedModeBanner: false,
     );
@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final MutableDocument _document;
   late final MutableDocumentComposer _composer;
 
-  bool _showDeltas = true;
+  var _showDeltas = true;
 
   @override
   void initState() {
@@ -94,7 +94,8 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 MutableDocument createDocumentWithVaryingStyles() {
-  return deserializeMarkdownToDocument('''# Header 1
+  return deserializeMarkdownToDocument("""
+# Header 1
 This is regular text right below header 1.
 ## Header 2
 This is regular text right below header 2.
@@ -117,7 +118,7 @@ It can span multiple lines.
 ```
 
 The end.
-''');
+""");
 }
 
 /// [EditReaction] that inserts an empty paragraph at the end of the document if ever one
@@ -137,7 +138,7 @@ class _AlwaysTrailingParagraphReaction extends EditReaction {
         lastNode is ParagraphNode &&
         (lastNode.getMetadataValue("blockType") == paragraphAttribution ||
             lastNode.getMetadataValue("blockType") == null) &&
-        lastNode.text.text.isEmpty) {
+        lastNode.text.toPlainText(includePlaceholders: false).isEmpty) {
       // Already have a trailing empty paragraph. Fizzle.
       return;
     }

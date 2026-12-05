@@ -1,4 +1,4 @@
-import 'dart:ui';
+import "dart:ui";
 
 extension Edges on Rect {
   /// Returns a zero-width `Rect` along the left side of this rectangle.

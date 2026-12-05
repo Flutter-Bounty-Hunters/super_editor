@@ -1,11 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo that displays a very limited iOS text field, constructed from
 /// the ground up, using [TextInput] for user interaction instead
 /// of a [KeyboardListener] or similar.
 class BarebonesIosTextInputClientDemo extends StatefulWidget {
+  const BarebonesIosTextInputClientDemo({super.key});
+
   @override
   State<BarebonesIosTextInputClientDemo> createState() => _BarebonesIosTextInputClientDemoState();
 }
@@ -17,7 +19,7 @@ class _BarebonesIosTextInputClientDemoState extends State<BarebonesIosTextInputC
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        print('Removing textfield focus');
+        debugPrint("Removing textfield focus");
         _screenFocusNode.requestFocus();
       },
       behavior: HitTestBehavior.translucent,
@@ -40,8 +42,8 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
   final _textKey = GlobalKey<ProseTextState>();
 
   late FocusNode _focusNode;
-  String _currentText = 'This is a barebones textfield implemented with SuperSelectableText and TextInputClient.';
-  TextSelection _currentSelection = const TextSelection.collapsed(offset: -1);
+  var _currentText = "This is a barebones textfield implemented with SuperSelectableText and TextInputClient.";
+  var _currentSelection = const TextSelection.collapsed(offset: -1);
 
   TextInputConnection? _textInputConnection;
 
@@ -73,7 +75,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
   }
 
   void _onTextFieldTapUp(TapUpDetails details) {
-    print('Tapped on text field at ${details.localPosition}');
+    debugPrint("Tapped on text field at ${details.localPosition}");
 
     // Calculate the position in the text where the user tapped.
     //
@@ -84,7 +86,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
         _currentText.isNotEmpty ? _getTextPositionAtOffset(details.localPosition) : const TextPosition(offset: -1);
 
     setState(() {
-      print('Tap text position: $tapTextPosition');
+      debugPrint("Tap text position: $tapTextPosition");
       _currentSelection = TextSelection.collapsed(offset: tapTextPosition.offset);
 
       if (_textInputConnection != null) {
@@ -97,7 +99,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   void _onPanStart(DragStartDetails details) {
     if (_textInputConnection == null) {
-      print('WARNING: Tried to start a drag behavior with no text input connection');
+      debugPrint("WARNING: Tried to start a drag behavior with no text input connection");
       return;
     }
 
@@ -110,7 +112,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   void _onPanUpdate(DragUpdateDetails details) {
     if (_textInputConnection == null) {
-      print('WARNING: Tried to update a drag behavior with no text input connection');
+      debugPrint("WARNING: Tried to update a drag behavior with no text input connection");
       return;
     }
 
@@ -124,11 +126,10 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
   }
 
   void _onFocusChange() {
-    print('Textfield focus change - has focus: ${_focusNode.hasFocus}');
+    debugPrint("Textfield focus change - has focus: ${_focusNode.hasFocus}");
     if (_focusNode.hasFocus) {
-      // ignore: prefer_conditional_assignment
       if (_textInputConnection == null) {
-        print('Attaching TextInputClient to TextInput');
+        debugPrint("Attaching TextInputClient to TextInput");
         setState(() {
           _textInputConnection = TextInput.attach(
             this,
@@ -142,7 +143,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
         });
       }
     } else {
-      print('Detaching TextInputClient from TextInput');
+      debugPrint("Detaching TextInputClient from TextInput");
       setState(() {
         _textInputConnection?.close();
         _textInputConnection = null;
@@ -161,7 +162,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   @override
   void performAction(TextInputAction action) {
-    print('My TextInputClient: performAction(): $action');
+    debugPrint("My TextInputClient: performAction(): $action");
 
     // performAction() is called when the "done" button is pressed in
     // various "text configurations". For example, sometimes the "done"
@@ -177,7 +178,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   @override
   void performPrivateCommand(String action, Map<String, dynamic> data) {
-    print('My TextInputClient: performPrivateCommand() - action: $action, data: $data');
+    debugPrint("My TextInputClient: performPrivateCommand() - action: $action, data: $data");
 
     // performPrivateCommand() provides a representation for unofficial
     // input commands to be executed. This appears to be an extension point
@@ -187,7 +188,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   @override
   void showAutocorrectionPromptRect(int start, int end) {
-    print('My TextInputClient: showAutocorrectionPromptRect() - start: $start, end: $end');
+    debugPrint("My TextInputClient: showAutocorrectionPromptRect() - start: $start, end: $end");
 
     // I'm not sure why iOS wants to show an "autocorrection" rectangle
     // when we already have a selection visible.
@@ -195,7 +196,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   @override
   void updateEditingValue(TextEditingValue value) {
-    print('My TextInputClient: updateEditingValue(): $value');
+    debugPrint("My TextInputClient: updateEditingValue(): $value");
     setState(() {
       _currentText = value.text;
       _currentSelection = value.selection;
@@ -204,12 +205,11 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
 
   @override
   void updateFloatingCursor(RawFloatingCursorPoint point) {
-    print('My TextInputClient: updateFloatingCursor(): ${point.state}, offset: ${point.offset}');
+    debugPrint("My TextInputClient: updateFloatingCursor(): ${point.state}, offset: ${point.offset}");
 
     switch (point.state) {
       case FloatingCursorDragState.Start:
         _floatingCursorStartOffset = _getOffsetAtTextPosition(_currentSelection.extent);
-        break;
       case FloatingCursorDragState.Update:
         _floatingCursorCurrentOffset = _floatingCursorStartOffset! + point.offset!;
 
@@ -221,17 +221,15 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
         );
         _textInputConnection!.setEditingState(currentTextEditingValue!);
 
-        break;
       case FloatingCursorDragState.End:
         _floatingCursorStartOffset = null;
         _floatingCursorCurrentOffset = null;
-        break;
     }
   }
 
   @override
   void connectionClosed() {
-    print('My TextInputClient: connectionClosed()');
+    debugPrint("My TextInputClient: connectionClosed()");
     _textInputConnection = null;
   }
 
@@ -262,7 +260,7 @@ class _BareBonesTextFieldWithInputClientState extends State<_BareBonesTextFieldW
                         ),
                       )
                     : const TextSpan(
-                        text: 'enter text',
+                        text: "enter text",
                         style: TextStyle(
                           color: Colors.grey,
                           fontSize: 18,

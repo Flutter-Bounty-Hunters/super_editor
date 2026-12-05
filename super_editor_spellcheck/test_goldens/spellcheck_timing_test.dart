@@ -1,20 +1,21 @@
-import 'dart:collection';
+import "dart:collection";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_goldens/flutter_test_goldens.dart';
-import 'package:flutter_test_goldens/golden_bricks.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor_spellcheck/super_editor_spellcheck.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_goldens/flutter_test_goldens.dart";
+import "package:flutter_test_goldens/golden_bricks.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
+
 
 void main() {
-  group('SuperEditor spellcheck > timing >', () {
+  group("SuperEditor spellcheck > timing >", () {
     testGoldenSceneOnAndroid(
       // ^ Test on mobile to prevent an attempt to talk to the native Mac spelling and grammar system.
-      'does not automatically re-apply spellcheck underline after deleting misspelled word',
+      "does not automatically re-apply spellcheck underline after deleting misspelled word",
       (tester) async {
         final clock = SpellcheckClock.forTesting(tester);
 
@@ -35,7 +36,7 @@ void main() {
                   nodes: [
                     ParagraphNode(
                       id: "1",
-                      text: AttributedText(''),
+                      text: AttributedText(""),
                     ),
                   ],
                 ),
@@ -107,7 +108,7 @@ void main() {
 
     testGoldenSceneOnAndroid(
       // ^ Test on mobile to prevent an attempt to talk to the native Mac spelling and grammar system.
-      'immediately adjusts downstream spellcheck underlines when typing new characters',
+      "immediately adjusts downstream spellcheck underlines when typing new characters",
       (tester) async {
         final clock = SpellcheckClock.forTesting(tester);
 
@@ -131,7 +132,7 @@ void main() {
                     ParagraphNode(
                       id: "1",
                       text: AttributedText(
-                        'Paragraph with msplled words at mlutpel places to check bnodes',
+                        "Paragraph with msplled words at mlutpel places to check bnodes",
                       ),
                     ),
                   ],
@@ -172,7 +173,7 @@ void main() {
 
     testGoldenSceneOnAndroid(
       // ^ Test on mobile to prevent an attempt to talk to the native Mac spelling and grammar system.
-      'immediately adjusts downstream spellcheck underlines when replacing upstream word',
+      "immediately adjusts downstream spellcheck underlines when replacing upstream word",
       (tester) async {
         final clock = SpellcheckClock.forTesting(tester);
 
@@ -196,7 +197,7 @@ void main() {
                     ParagraphNode(
                       id: "1",
                       text: AttributedText(
-                        'Paragraph with msplled words at mlutpel places to check bnodes',
+                        "Paragraph with msplled words at mlutpel places to check bnodes",
                       ),
                     ),
                   ],
@@ -267,7 +268,7 @@ Future<Editor> _pumpTestApp(
   return editor;
 }
 
-final _stylesheet = defaultStylesheet.copyWith(
+final Stylesheet _stylesheet = defaultStylesheet.copyWith(
   inlineTextStyler: (Set<Attribution> attributions, TextStyle baseStyle) {
     return defaultStylesheet.inlineTextStyler(attributions, baseStyle).copyWith(
           fontFamily: goldenBricks,
@@ -291,7 +292,7 @@ class _FakeSpellChecker extends SpellCheckService {
 
     final fakeSuggestions = <SuggestionSpan>[];
     for (final misspelledWord in _replacements.keys) {
-      int nextMisspelledWord = 0;
+      var nextMisspelledWord = 0;
       do {
         nextMisspelledWord = text.indexOf(misspelledWord, nextMisspelledWord);
         if (nextMisspelledWord >= 0) {
@@ -310,7 +311,7 @@ class _FakeSpellChecker extends SpellCheckService {
   }
 }
 
-final spellcheckDelayVariant = ValueVariant(SpellcheckDelayVariant.values.toSet());
+final ValueVariant<SpellcheckDelayVariant> spellcheckDelayVariant = ValueVariant(SpellcheckDelayVariant.values.toSet());
 
 enum SpellcheckDelayVariant {
   noDelay,

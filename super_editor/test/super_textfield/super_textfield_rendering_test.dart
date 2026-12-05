@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperTextField', () {
-    testWidgetsOnAllPlatforms('renders text on the first frame when given a line height', (tester) async {
+  group("SuperTextField", () {
+    testWidgetsOnAllPlatforms("renders text on the first frame when given a line height", (tester) async {
       final controller = AttributedTextEditingController(
-        text: AttributedText('Editing text'),
+        text: AttributedText("Editing text"),
       );
 
       // Indicates whether we should display the Text or the SuperTextField.
@@ -29,10 +29,10 @@ void main() {
       await tester.pump();
 
       // Ensure the SuperTextField rendered the text.
-      expect(find.text('Editing text', findRichText: true), findsOneWidget);
+      expect(find.text("Editing text", findRichText: true), findsOneWidget);
     });
 
-    testWidgetsOnMobile('expands to respect minLines', (tester) async {
+    testWidgetsOnMobile("expands to respect minLines", (tester) async {
       // Indicates whether we should display the Text or the SuperTextField.
       final showTextField = ValueNotifier<bool>(false);
 
@@ -40,7 +40,7 @@ void main() {
       await _pumpSwitchableTestApp(
         tester,
         controller: AttributedTextEditingController(
-          text: AttributedText('1'),
+          text: AttributedText("1"),
         ),
         showTextField: showTextField,
         minLines: 5,
@@ -51,7 +51,7 @@ void main() {
       await tester.pump();
 
       // Ensure the text is rendered in the first frame.
-      expect(find.text('1', findRichText: true), findsOneWidget);
+      expect(find.text("1", findRichText: true), findsOneWidget);
 
       // Ensure the text field expanded to the height of minLines.
       final textHeight = tester.getSize(find.byType(SuperText)).height;
@@ -60,7 +60,7 @@ void main() {
       expect(textFieldHeight, moreOrLessEquals(minLinesHeight));
     });
 
-    testWidgetsOnMobile('shrinks to fit maxLines', (tester) async {
+    testWidgetsOnMobile("shrinks to fit maxLines", (tester) async {
       // Indicates whether we should display the Text or the SuperTextField.
       final showTextField = ValueNotifier<bool>(false);
 
@@ -68,7 +68,7 @@ void main() {
       await _pumpSwitchableTestApp(
         tester,
         controller: AttributedTextEditingController(
-          text: AttributedText('1\n2\n3\n4\n5\n6'),
+          text: AttributedText("1\n2\n3\n4\n5\n6"),
         ),
         showTextField: showTextField,
         maxLines: 3,
@@ -79,7 +79,7 @@ void main() {
       await tester.pump();
 
       // Ensure the text is rendered in the first frame.
-      expect(find.text('1\n2\n3\n4\n5\n6', findRichText: true), findsOneWidget);
+      expect(find.text("1\n2\n3\n4\n5\n6", findRichText: true), findsOneWidget);
 
       // Ensure the text field shrank to half of the text size.
       final textHeight = tester.getSize(find.byType(SuperText)).height;
@@ -88,7 +88,7 @@ void main() {
       expect(textFieldHeight, moreOrLessEquals(maxLinesHeight));
     });
 
-    testWidgetsOnAllPlatforms('renders a hint with baseline cross-axis alignment', (tester) async {
+    testWidgetsOnAllPlatforms("renders a hint with baseline cross-axis alignment", (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -100,8 +100,8 @@ void main() {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text('Hint one'),
-                  Text('Hint two'),
+                  Text("Hint one"),
+                  Text("Hint two"),
                 ],
               ),
             ),
@@ -136,7 +136,7 @@ Future<void> _pumpSwitchableTestApp(
                     minLines: minLines,
                     maxLines: maxLines,
                   )
-                : const Text('');
+                : const Text("");
           },
         ),
       ),

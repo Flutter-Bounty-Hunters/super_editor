@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/src/keyboard.dart';
-import 'package:super_keyboard/src/logging.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/src/keyboard.dart";
+import "package:super_keyboard/src/logging.dart";
 
 class SuperKeyboardIOSBuilder extends StatefulWidget {
   const SuperKeyboardIOSBuilder({
@@ -59,11 +59,8 @@ class _SuperKeyboardIOSBuilderState extends State<SuperKeyboardIOSBuilder> imple
 }
 
 class SuperKeyboardIOS {
-  static SuperKeyboardIOS? _instance;
-  static SuperKeyboardIOS get instance {
-    _instance ??= SuperKeyboardIOS._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperKeyboardIOS._();
 
   SuperKeyboardIOS._() {
     SKLog.ios.info("Initializing iOS plugin for super_keyboard");
@@ -74,7 +71,7 @@ class SuperKeyboardIOS {
     _methodChannel.setMethodCallHandler(_onPlatformMessage);
   }
 
-  final _methodChannel = const MethodChannel('super_keyboard_ios');
+  final _methodChannel = const MethodChannel("super_keyboard_ios");
 
   /// Enable platform-side logging, e.g., iOS logs.
   ///
@@ -110,64 +107,60 @@ class SuperKeyboardIOS {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.opening,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardWillShow();
         }
-        break;
       case "keyboardDidShow":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.open,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardDidShow();
         }
-        break;
       case "keyboardWillChangeFrame":
         break;
       case "keyboardWillHide":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closing,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardWillHide();
         }
-        break;
       case "keyboardDidHide":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closed,
-            keyboardHeight: (message.arguments?["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments?["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardDidHide();
         }
-        break;
       case "log":
         _printIOSLog(message);
-        break;
     }
   }
 
   void _printIOSLog(MethodCall channelMessage) {
-    final logMessage = "SK iOS: ${channelMessage.arguments["message"] ?? "EMPTY MESSAGE"}";
+    final arguments = channelMessage.arguments as Map<Object?, Object?>;
+    final logMessage = "SK iOS: ${arguments["message"] ?? "EMPTY MESSAGE"}";
     SKLog.ios.info(logMessage);
   }
 }
@@ -178,3 +171,8 @@ abstract interface class SuperKeyboardIOSListener {
   void onKeyboardWillHide();
   void onKeyboardDidHide();
 }
+
+/// Returns the [key] argument of the platform [message] as a `double`, or `null` if
+/// the argument, or all arguments, are missing.
+double? _doubleArgument(MethodCall message, String key) =>
+    ((message.arguments as Map<Object?, Object?>?)?[key] as num?)?.toDouble();

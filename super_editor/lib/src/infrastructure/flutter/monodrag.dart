@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/scheduler.dart";
 
 /// A copy of Flutter's `DragGestureRecognizer` with public abstract methods.
 ///
@@ -13,6 +13,11 @@ import 'package:flutter/scheduler.dart';
 ///
 /// This class can be removed if https://github.com/flutter/flutter/issues/151446 is resolved.
 abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
+  static VelocityTracker _defaultBuilder(PointerEvent event) => VelocityTracker.withKind(event.kind);
+
+  // Accept the input if, and only if, [kPrimaryButton] is pressed.
+  static bool _defaultButtonAcceptBehavior(int buttons) => buttons == kPrimaryButton;
+
   /// Initialize the object.
   ///
   /// {@macro flutter.gestures.GestureRecognizer.supportedDevices}
@@ -26,36 +31,23 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     AllowedButtonsFilter? allowedButtonsFilter,
   }) : super(allowedButtonsFilter: allowedButtonsFilter ?? _defaultButtonAcceptBehavior);
 
-  static VelocityTracker _defaultBuilder(PointerEvent event) => VelocityTracker.withKind(event.kind);
-
-  // Accept the input if, and only if, [kPrimaryButton] is pressed.
-  static bool _defaultButtonAcceptBehavior(int buttons) => buttons == kPrimaryButton;
-
-  /// Configure the behavior of offsets passed to [onStart].
+  /// When asserts are enabled, returns the last tracked pending event timestamp
+  /// for this recognizer.
   ///
-  /// If set to [DragStartBehavior.start], the [onStart] callback will be called
-  /// with the position of the pointer at the time this gesture recognizer won
-  /// the arena. If [DragStartBehavior.down], [onStart] will be called with
-  /// the position of the first detected down event for the pointer. When there
-  /// are no other gestures competing with this gesture in the arena, there's
-  /// no difference in behavior between the two settings.
+  /// Otherwise, returns null.
   ///
-  /// For more information about the gesture arena:
-  /// https://flutter.dev/docs/development/ui/advanced/gestures#gesture-disambiguation
-  ///
-  /// By default, the drag start behavior is [DragStartBehavior.start].
-  ///
-  /// ## Example:
-  ///
-  /// A [HorizontalDragGestureRecognizer] and a [VerticalDragGestureRecognizer]
-  /// compete with each other. A finger presses down on the screen with
-  /// offset (500.0, 500.0), and then moves to position (510.0, 500.0) before
-  /// the [HorizontalDragGestureRecognizer] wins the arena. With
-  /// [dragStartBehavior] set to [DragStartBehavior.down], the [onStart]
-  /// callback will be called with position (500.0, 500.0). If it is
-  /// instead set to [DragStartBehavior.start], [onStart] will be called with
-  /// position (510.0, 500.0).
-  DragStartBehavior dragStartBehavior;
+  /// This getter is intended for use in framework unit tests. Applications must
+  /// not depend on its value.
+  @visibleForTesting
+  Duration? get debugLastPendingEventTimestamp {
+    Duration? lastPendingEventTimestamp;
+    // ignore: prefer_asserts_with_message
+    assert(() {
+      lastPendingEventTimestamp = _lastPendingEventTimestamp;
+      return true;
+    }());
+    return lastPendingEventTimestamp;
+  }
 
   /// {@template flutter.gestures.monodrag.DragGestureRecognizer.multitouchDragStrategy}
   /// Configure the multi-finger drag strategy on multi-touch devices.
@@ -228,22 +220,31 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   late OffsetPair _finalPosition;
   Duration? _lastPendingEventTimestamp;
 
-  /// When asserts are enabled, returns the last tracked pending event timestamp
-  /// for this recognizer.
+  /// Configure the behavior of offsets passed to [onStart].
   ///
-  /// Otherwise, returns null.
+  /// If set to [DragStartBehavior.start], the [onStart] callback will be called
+  /// with the position of the pointer at the time this gesture recognizer won
+  /// the arena. If [DragStartBehavior.down], [onStart] will be called with
+  /// the position of the first detected down event for the pointer. When there
+  /// are no other gestures competing with this gesture in the arena, there's
+  /// no difference in behavior between the two settings.
   ///
-  /// This getter is intended for use in framework unit tests. Applications must
-  /// not depend on its value.
-  @visibleForTesting
-  Duration? get debugLastPendingEventTimestamp {
-    Duration? lastPendingEventTimestamp;
-    assert(() {
-      lastPendingEventTimestamp = _lastPendingEventTimestamp;
-      return true;
-    }());
-    return lastPendingEventTimestamp;
-  }
+  /// For more information about the gesture arena:
+  /// https://flutter.dev/docs/development/ui/advanced/gestures#gesture-disambiguation
+  ///
+  /// By default, the drag start behavior is [DragStartBehavior.start].
+  ///
+  /// ## Example:
+  ///
+  /// A [HorizontalDragGestureRecognizer] and a [VerticalDragGestureRecognizer]
+  /// compete with each other. A finger presses down on the screen with
+  /// offset (500.0, 500.0), and then moves to position (510.0, 500.0) before
+  /// the [HorizontalDragGestureRecognizer] wins the arena. With
+  /// [dragStartBehavior] set to [DragStartBehavior.down], the [onStart]
+  /// callback will be called with position (500.0, 500.0). If it is
+  /// instead set to [DragStartBehavior.start], [onStart] will be called with
+  /// position (510.0, 500.0).
+  DragStartBehavior dragStartBehavior;
 
   // The buttons sent by `PointerDownEvent`. If a `PointerMoveEvent` comes with a
   // different set of buttons, the gesture is canceled.
@@ -279,14 +280,14 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   /// The [PanGestureRecognizer] returns null.
   _DragDirection? _getPrimaryDragAxis() => null;
   bool hasSufficientGlobalDistanceToAccept(PointerDeviceKind pointerDeviceKind, double? deviceTouchSlop);
-  bool _hasDragThresholdBeenMet = false;
+  var _hasDragThresholdBeenMet = false;
 
-  final Map<int, VelocityTracker> _velocityTrackers = <int, VelocityTracker>{};
+  final _velocityTrackers = <int, VelocityTracker>{};
 
   // The move delta of each pointer before the next frame.
   //
   // The key is the pointer ID. It is cleared whenever a new batch of pointer events is detected.
-  final Map<int, Offset> _moveDeltaBeforeFrame = <int, Offset>{};
+  final _moveDeltaBeforeFrame = <int, Offset>{};
 
   // The timestamp of all events of the current frame.
   //
@@ -347,26 +348,20 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     _addPointer(event);
   }
 
-  bool _shouldTrackMoveEvent(int pointer) {
-    final bool result;
-    switch (multitouchDragStrategy) {
-      case MultitouchDragStrategy.sumAllPointers:
-      case MultitouchDragStrategy.averageBoundaryPointers:
-        result = true;
-      case MultitouchDragStrategy.latestPointer:
-        result = _activePointer == null || pointer == _activePointer;
-    }
-    return result;
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<DragStartBehavior>("start behavior", dragStartBehavior));
   }
 
   void _recordMoveDeltaForMultitouch(int pointer, Offset localDelta) {
     if (multitouchDragStrategy != MultitouchDragStrategy.averageBoundaryPointers) {
-      assert(_frameTimeStamp == null);
-      assert(_moveDeltaBeforeFrame.isEmpty);
+      assert(_frameTimeStamp == null, "Frame timestamps are only tracked for the averageBoundaryPointers strategy");
+      assert(_moveDeltaBeforeFrame.isEmpty, "Move deltas are only tracked for the averageBoundaryPointers strategy");
       return;
     }
 
-    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp);
+    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp, "The recorded frame timestamp doesn't match the current frame");
 
     if (_state != _DragState.accepted || localDelta == Offset.zero) {
       return;
@@ -385,7 +380,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     required bool positive,
     required _DragDirection axis,
   }) {
-    double sum = 0.0;
+    var sum = 0.0;
 
     if (!_moveDeltaBeforeFrame.containsKey(pointer)) {
       return sum;
@@ -439,7 +434,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         }
       }
     }
-    assert(ret != null);
+    assert(ret != null, "Couldn't find a pointer with the maximum summed delta");
     return ret;
   }
 
@@ -460,7 +455,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       _frameTimeStamp = currentSystemFrameTimeStamp;
     }
 
-    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp);
+    assert(_frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp, "The recorded frame timestamp doesn't match the current frame");
 
     final _DragDirection? axis = _getPrimaryDragAxis();
 
@@ -468,15 +463,16 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       return localDelta;
     }
 
-    final double dx, dy;
+    final double dx;
+    final double dy;
     if (axis == _DragDirection.horizontal) {
       dx = _resolveDelta(pointer: pointer, axis: _DragDirection.horizontal, localDelta: localDelta);
-      assert(dx.abs() <= localDelta.dx.abs());
+      assert(dx.abs() <= localDelta.dx.abs(), "The resolved horizontal delta ($dx) must not exceed the pointer's delta (${localDelta.dx})");
       dy = 0.0;
     } else if (axis == _DragDirection.vertical) {
       dx = 0.0;
       dy = _resolveDelta(pointer: pointer, axis: _DragDirection.vertical, localDelta: localDelta);
-      assert(dy.abs() <= localDelta.dy.abs());
+      assert(dy.abs() <= localDelta.dy.abs(), "The resolved vertical delta ($dy) must not exceed the pointer's delta (${localDelta.dy})");
     } else {
       final double averageX = _resolveDeltaForPanGesture(axis: _DragDirection.horizontal, localDelta: localDelta);
       final double averageY = _resolveDeltaForPanGesture(axis: _DragDirection.vertical, localDelta: localDelta);
@@ -497,7 +493,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     final bool positive = axis == _DragDirection.horizontal ? localDelta.dx > 0 : localDelta.dy > 0;
     final double delta = axis == _DragDirection.horizontal ? localDelta.dx : localDelta.dy;
     final int? maxSumDeltaPointer = _getMaxSumDeltaPointer(positive: positive, axis: axis);
-    assert(maxSumDeltaPointer != null);
+    assert(maxSumDeltaPointer != null, "Couldn't find a pointer with the maximum summed delta");
 
     if (maxSumDeltaPointer == pointer) {
       return delta;
@@ -526,9 +522,9 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
   }) {
     final double delta = axis == _DragDirection.horizontal ? localDelta.dx : localDelta.dy;
     final int pointerCount = _acceptedActivePointers.length;
-    assert(pointerCount >= 1);
+    assert(pointerCount >= 1, "Expected at least one accepted active pointer");
 
-    double sum = delta;
+    var sum = delta;
     for (final Offset offset in _moveDeltaBeforeFrame.values) {
       if (axis == _DragDirection.horizontal) {
         sum += offset.dx;
@@ -541,7 +537,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void handleEvent(PointerEvent event) {
-    assert(_state != _DragState.ready);
+    assert(_state != _DragState.ready, "Received a pointer event while the drag is in the ready state");
     if (!event.synthesized &&
         (event is PointerDownEvent ||
             event is PointerMoveEvent ||
@@ -606,7 +602,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     }
   }
 
-  final List<int> _acceptedActivePointers = <int>[];
+  final _acceptedActivePointers = <int>[];
   // This value is used when the multitouch strategy is `latestPointer`,
   // it keeps track of the last accepted pointer. If this active pointer
   // leave up, it will be set to the first accepted pointer.
@@ -616,7 +612,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void acceptGesture(int pointer) {
-    assert(!_acceptedActivePointers.contains(pointer));
+    assert(!_acceptedActivePointers.contains(pointer), "Pointer $pointer was already accepted");
     _acceptedActivePointers.add(pointer);
     _activePointer = pointer;
     if (!onlyAcceptDragOnThreshold || _hasDragThresholdBeenMet) {
@@ -631,7 +627,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void didStopTrackingLastPointer(int pointer) {
-    assert(_state != _DragState.ready);
+    assert(_state != _DragState.ready, "Stopped tracking the last pointer while the drag is in the ready state");
     switch (_state) {
       case _DragState.ready:
         break;
@@ -665,11 +661,11 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   void _checkDown() {
     if (onDown != null) {
-      final DragDownDetails details = DragDownDetails(
+      final details = DragDownDetails(
         globalPosition: _initialPosition.global,
         localPosition: _initialPosition.local,
       );
-      invokeCallback<void>('onDown', () => onDown!(details));
+      invokeCallback<void>("onDown", () => onDown!(details));
     }
   }
 
@@ -701,7 +697,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
         untransformedDelta: localUpdateDelta,
         transform: localToGlobal,
       );
-      final OffsetPair updateDelta = OffsetPair(local: localUpdateDelta, global: globalUpdateDelta);
+      final updateDelta = OffsetPair(local: localUpdateDelta, global: globalUpdateDelta);
       final OffsetPair correctedPosition = _initialPosition + updateDelta; // Only adds delta for down behaviour
       _checkUpdate(
         sourceTimeStamp: timestamp,
@@ -719,13 +715,13 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
 
   void _checkStart(Duration? timestamp, int pointer) {
     if (onStart != null) {
-      final DragStartDetails details = DragStartDetails(
+      final details = DragStartDetails(
         sourceTimeStamp: timestamp,
         globalPosition: _initialPosition.global,
         localPosition: _initialPosition.local,
         kind: getKindForPointer(pointer),
       );
-      invokeCallback<void>('onStart', () => onStart!(details));
+      invokeCallback<void>("onStart", () => onStart!(details));
     }
   }
 
@@ -737,14 +733,14 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     Offset? localPosition,
   }) {
     if (onUpdate != null) {
-      final DragUpdateDetails details = DragUpdateDetails(
+      final details = DragUpdateDetails(
         sourceTimeStamp: sourceTimeStamp,
         delta: delta,
         primaryDelta: primaryDelta,
         globalPosition: globalPosition,
         localPosition: localPosition,
       );
-      invokeCallback<void>('onUpdate', () => onUpdate!(details));
+      invokeCallback<void>("onUpdate", () => onUpdate!(details));
     }
   }
 
@@ -759,12 +755,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     DragEndDetails? details;
     final String Function() debugReport;
     if (estimate == null) {
-      debugReport = () => 'Could not estimate velocity.';
+      debugReport = () => "Could not estimate velocity.";
     } else {
       details = considerFling(estimate, tracker.kind);
       debugReport = (details != null)
-          ? () => '$estimate; fling at ${details!.velocity}.'
-          : () => '$estimate; judged to not be a fling.';
+          ? () => "$estimate; fling at ${details!.velocity}."
+          : () => "$estimate; judged to not be a fling.";
     }
     details ??= DragEndDetails(
       primaryVelocity: 0.0,
@@ -772,12 +768,12 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       localPosition: _finalPosition.local,
     );
 
-    invokeCallback<void>('onEnd', () => onEnd!(details!), debugReport: debugReport);
+    invokeCallback<void>("onEnd", () => onEnd!(details!), debugReport: debugReport);
   }
 
   void _checkCancel() {
     if (onCancel != null) {
-      invokeCallback<void>('onCancel', onCancel!);
+      invokeCallback<void>("onCancel", onCancel!);
     }
   }
 
@@ -787,10 +783,16 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     super.dispose();
   }
 
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(EnumProperty<DragStartBehavior>('start behavior', dragStartBehavior));
+  bool _shouldTrackMoveEvent(int pointer) {
+    final bool result;
+    switch (multitouchDragStrategy) {
+      case MultitouchDragStrategy.sumAllPointers:
+      case MultitouchDragStrategy.averageBoundaryPointers:
+        result = true;
+      case MultitouchDragStrategy.latestPointer:
+        result = _activePointer == null || pointer == _activePointer;
+    }
+    return result;
   }
 }
 

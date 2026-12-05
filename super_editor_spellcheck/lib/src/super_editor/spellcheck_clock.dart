@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:clock/clock.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/scheduler.dart';
+import "package:clock/clock.dart";
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/scheduler.dart";
 
 /// A clock, which is used by the Super Editor spellcheck system to schedule spellchecks,
 /// such as shortly after a use has stopped typing.
@@ -11,16 +11,16 @@ import 'package:flutter/scheduler.dart';
 /// widget tests. This clock defaults to using [Timer]s for production performance, however it can be
 /// configured to use a [Ticker] and post frame callbacks for testing purposes.
 abstract class SpellcheckClock {
-  /// Creates a [SpellcheckClock] that monitors time with [Timer]s, which is ideal for production,
-  /// so that frames aren't needlessly pumped by something like a [Ticker].
-  factory SpellcheckClock.forProduction() {
-    return _TimerSpellcheckClock();
-  }
-
   /// Creates a [SpellcheckClock] that simulates time passage with post frame callbacks, and forces frame pumping
   /// with a [Ticker], both of which are important behaviors within widget tests.
   static WidgetTestSpellcheckClock forTesting(TickerProvider tickerProvider, [DateTime? startTime]) {
     return WidgetTestSpellcheckClock(tickerProvider, startTime);
+  }
+
+  /// Creates a [SpellcheckClock] that monitors time with [Timer]s, which is ideal for production,
+  /// so that frames aren't needlessly pumped by something like a [Ticker].
+  factory SpellcheckClock.forProduction() {
+    return _TimerSpellcheckClock();
   }
 
   void dispose();
@@ -219,7 +219,7 @@ class WidgetTestSpellcheckClock implements SpellcheckClock {
 
   /// The simulated duration since the creation of this clock, which is calculated by taking the latest
   /// Flutter epoch timestamp from a post frame callback, and subtracting [_frameReferenceTime].
-  var _elapsedTime = Duration.zero;
+  Duration _elapsedTime = Duration.zero;
 
   final TickerProvider? _tickerProvider;
   Ticker? _ticker;
@@ -323,7 +323,7 @@ class WidgetTestSpellcheckClock implements SpellcheckClock {
     // Run all alarms and timers that have reached their goal time.
     final nowTime = now;
     final toRemove = <_WidgetTestSpellcheckTimeEvent>{};
-    final alarmsAndTimersCopy = Set.from(_tickerAlarmsAndTimers);
+    final alarmsAndTimersCopy = Set<_WidgetTestSpellcheckTimeEvent>.from(_tickerAlarmsAndTimers);
     for (final alarmOrTimer in alarmsAndTimersCopy) {
       if (alarmOrTimer.time.compareTo(nowTime) <= 0) {
         alarmOrTimer.execute();

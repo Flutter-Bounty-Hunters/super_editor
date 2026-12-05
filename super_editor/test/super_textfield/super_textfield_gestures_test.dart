@@ -1,15 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperTextField gestures', () {
-    group('tapping in empty space places the caret at the end of the text', () {
+  group("SuperTextField gestures", () {
+    group("tapping in empty space places the caret at the end of the text", () {
       testWidgetsOnMobile("when the field does not have focus", (tester) async {
         await _pumpTestApp(tester);
 
@@ -44,8 +44,8 @@ void main() {
       });
     });
 
-    group('tapping on padding places caret', () {
-      testWidgetsOnAllPlatforms('on the left side', (tester) async {
+    group("tapping on padding places caret", () {
+      testWidgetsOnAllPlatforms("on the left side", (tester) async {
         await _pumpTestApp(
           tester,
           padding: const EdgeInsets.only(left: 20),
@@ -63,7 +63,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the top', (tester) async {
+      testWidgetsOnAllPlatforms("on the top", (tester) async {
         /// Pump a center-aligned text field so we can tap at the middle of the text.
         await _pumpTestApp(
           tester,
@@ -84,7 +84,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the bottom', (tester) async {
+      testWidgetsOnAllPlatforms("on the bottom", (tester) async {
         /// Pump a center-aligned text field so we can tap at the middle of the text.
         await _pumpTestApp(
           tester,
@@ -105,7 +105,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('on the right side', (tester) async {
+      testWidgetsOnAllPlatforms("on the right side", (tester) async {
         await _pumpTestApp(
           tester,
           padding: const EdgeInsets.only(right: 20),
@@ -124,7 +124,7 @@ void main() {
       });
     });
 
-    group('tapping in an area containing text places the caret at tap position', () {
+    group("tapping in an area containing text places the caret at tap position", () {
       testWidgetsOnMobile("when the field does not have focus", (tester) async {
         await _pumpTestApp(tester);
 
@@ -215,14 +215,14 @@ void main() {
 
       testWidgetsOnDesktop("scrolls the content when dragging with trackpad down", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a trackpad
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -283,14 +283,14 @@ a trackpad
 
       testWidgetsOnDesktop("scrolls the content when dragging with trackpad up", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with
 a trackpad
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -352,14 +352,14 @@ a trackpad
 
       testWidgetsOnDesktop("scrolls the content when dragging the scrollbar down", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a scrollbar
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -424,14 +424,14 @@ a scrollbar
 
       testWidgetsOnDesktop("scrolls the content when dragging the scrollbar up", (tester) async {
         final controller = AttributedTextEditingController(
-          text: AttributedText('''
+          text: AttributedText("""
 SuperTextField with a
 content that spans
 multiple lines
 of text to test
 scrolling with 
 a scrollbar
-'''),
+"""),
         );
 
         await tester.pumpWidget(
@@ -502,7 +502,7 @@ a scrollbar
 
         // Tap down, but don't release.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
 
         // Ensure the field has no selection
@@ -514,7 +514,7 @@ a scrollbar
 
         // Tap down, start a pan, then drag up.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
         await gesture.moveBy(const Offset(2, 2));
         await tester.pumpAndSettle();
@@ -547,7 +547,7 @@ a scrollbar
 
         // Tap DOWN at beginning of text to move the caret.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         await tester.pumpAndSettle();
 
         // Ensure the caret didn't move.
@@ -575,9 +575,9 @@ a scrollbar
 
       // mobile only because precise input (mouse) doesn't use touch slop
       testWidgetsOnMobile("MediaQuery gesture settings are respected", (tester) async {
-        bool horizontalDragStartCalled = false;
+        var horizontalDragStartCalled = false;
         final controller = AttributedTextEditingController(
-          text: AttributedText('a b c'),
+          text: AttributedText("a b c"),
         );
 
         await tester.pumpWidget(
@@ -619,7 +619,7 @@ a scrollbar
         // The following gesture should trigger the selection PanGestureRecognizer instead
         // of the HorizontalDragGestureRecognizer, thereby moving the caret.
         final gesture = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture.removePointer());
+        addTearDown(gesture.removePointer);
         // This first move is just enough to surpass the touch slop, which then
         // triggers _onPanStart, but doesn't impact the text selection.
         await gesture.moveBy(const Offset(19, 0));
@@ -666,7 +666,7 @@ a scrollbar
         // The following gesture, which moves as much as the previous gesture, should
         // have no effect on the selection because the pan slop was increased.
         final gesture2 = await tester.startGesture(tester.getTopLeft(find.byType(SuperTextField)));
-        addTearDown(() => gesture2.removePointer());
+        addTearDown(gesture2.removePointer);
         await gesture2.moveBy(const Offset(19, 0));
         await gesture2.up();
         await tester.pumpAndSettle();
@@ -685,7 +685,7 @@ a scrollbar
       testWidgetsOnMobile("tap up shows the keyboard if the field already has focus", (tester) async {
         await _pumpTestApp(tester);
 
-        bool isShowKeyboardCalled = false;
+        var isShowKeyboardCalled = false;
 
         // Tap down and up so the field is focused.
         await tester.tapAt(tester.getTopLeft(find.byType(SuperTextField)));
@@ -863,7 +863,7 @@ Future<void> _pumpTestApp(
                     textAlign: textAlign ?? TextAlign.left,
                     textController: controller ??
                         AttributedTextEditingController(
-                          text: AttributedText('abc'),
+                          text: AttributedText("abc"),
                         ),
                   ),
                 ),
@@ -958,5 +958,5 @@ class _GestureSettings extends DeviceGestureSettings {
   final double panSlop;
 }
 
-final _popoverToolbarKey = GlobalKey();
-final _textFieldKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _popoverToolbarKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _textFieldKey = GlobalKey();

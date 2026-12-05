@@ -1,8 +1,9 @@
-import 'package:flutter/painting.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/painting.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
 
-import '../test_documents.dart';
+import "../test_documents.dart";
 
 // Useful links:
 //  - create a Delta document in the browser: https://quilljs.com/playground/snow
@@ -372,17 +373,17 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
         expect(
           (document.getNodeAt(0)! as ParagraphNode).text.getAttributionSpansByFilter((a) => true),
           const <AttributionSpan>{},
         );
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
 
@@ -398,7 +399,7 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
         expect((document.getNodeAt(0)! as ParagraphNode).metadata["blockType"], paragraphAttribution);
         expect(
@@ -406,10 +407,10 @@ void main() {
           const <AttributionSpan>{},
         );
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
     });
@@ -517,13 +518,13 @@ void main() {
 
         expect(document.nodeCount, 3);
 
-        expect(document.getNodeAt(0)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(0), isA<ParagraphNode>());
         expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Paragraph one");
 
-        expect(document.getNodeAt(1)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(1), isA<ParagraphNode>());
         expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "Paragraph two");
 
-        expect(document.getNodeAt(2)!, isA<ParagraphNode>());
+        expect(document.getNodeAt(2), isA<ParagraphNode>());
         expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
       });
     });
@@ -722,6 +723,7 @@ class _BannerBlockFormat extends FilterByNameBlockDeltaFormat {
   }
 }
 
+@immutable
 class _BannerAttribution implements Attribution {
   const _BannerAttribution(this.color);
 
@@ -755,9 +757,9 @@ class _UserTagEmbedParser implements InlineEmbedFormat {
     if (embed
         case {
           "tag": {
-            "type": String type,
-            "userId": String userId,
-            "text": String text,
+            "type": final String type,
+            "userId": final String userId,
+            "text": final String text,
           },
         }) {
       if (type != "user") {
@@ -801,6 +803,7 @@ class _UserTagEmbedParser implements InlineEmbedFormat {
   }
 }
 
+@immutable
 class _UserTagAttribution implements Attribution {
   const _UserTagAttribution(this.userId);
 

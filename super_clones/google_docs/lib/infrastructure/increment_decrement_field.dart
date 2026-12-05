@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:example_docs/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/theme.dart";
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A Widget that allows the user to increment or decrement a [value].
 ///
@@ -32,8 +32,8 @@ class IncrementDecrementField extends StatefulWidget {
 }
 
 class _IncrementDecrementFieldState extends State<IncrementDecrementField> {
-  final ImeAttributedTextEditingController _controller = ImeAttributedTextEditingController();
-  final FocusNode _focusNode = FocusNode();
+  final _controller = ImeAttributedTextEditingController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -113,6 +113,7 @@ class _IncrementDecrementFieldState extends State<IncrementDecrementField> {
             focusNode: _focusNode,
             textAlign: TextAlign.center,
             inputSource: TextInputSource.ime,
+            // ignore: deprecated_member_use
             textInputAction: TextInputAction.done,
             textController: _controller,
             minLines: 1,

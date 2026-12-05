@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
   group("SuperTextField > composing region >", () {
@@ -38,7 +38,7 @@ Future<void> _composingRegionIsUnderlined(WidgetTester tester) async {
       matchesGoldenFileWithPixelAllowance(
           "goldens/super-text-field_composing-region-shows-underline_${defaultTargetPlatform.name}_1.png", 1));
 
-  textController.composingRegion = const TextRange.collapsed(-1);
+  textController.composingRegion = TextRange.empty;
   await tester.pump();
 
   // Ensure the underline disappeared now that the composing region is null.
@@ -78,7 +78,7 @@ Future<void> _pumpScaffold(
                 textStyleBuilder: (_) => const TextStyle(
                   color: Colors.black,
                   // Use Roboto so that goldens show real text
-                  fontFamily: 'Roboto',
+                  fontFamily: "Roboto",
                 ),
               ),
             ),

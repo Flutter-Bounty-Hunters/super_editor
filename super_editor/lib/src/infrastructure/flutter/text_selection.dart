@@ -1,4 +1,4 @@
-import 'package:flutter/painting.dart';
+import "package:flutter/painting.dart";
 
 extension Bounds on TextSelection {
   /// Returns `true` if this [TextSelection] has the same bounds as the

@@ -1,8 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 class UnknownComponentBuilder implements ComponentBuilder {
   const UnknownComponentBuilder();
@@ -11,7 +10,7 @@ class UnknownComponentBuilder implements ComponentBuilder {
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
     return _UnknownViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
     );
   }

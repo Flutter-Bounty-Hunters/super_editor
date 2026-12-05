@@ -1,25 +1,25 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/src/super_textfield/android/drag_handle_selection.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart';
-import 'package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart';
-import 'package:super_editor/src/infrastructure/toolbar_position_delegate.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
+import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_editor/src/super_textfield/android/drag_handle_selection.dart";
+import "package:super_editor/src/super_textfield/infrastructure/attributed_text_editing_controller.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/metrics.dart';
-
-final _log = androidTextFieldLog;
+final logging.Logger _log = androidTextFieldLog;
 
 /// Overlay editing controls for an Android-style text field.
 ///
@@ -32,7 +32,7 @@ final _log = androidTextFieldLog;
 /// Android-style toolbar, magnifier, and expanded selection handles.
 class AndroidEditingOverlayControls extends StatefulWidget {
   const AndroidEditingOverlayControls({
-    Key? key,
+    super.key,
     required this.editingController,
     required this.textScrollController,
     required this.textFieldKey,
@@ -43,7 +43,7 @@ class AndroidEditingOverlayControls extends StatefulWidget {
     required this.handleColor,
     required this.popoverToolbarBuilder,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// Controller that determines whether the toolbar,
   /// magnifier, and/or selection handles are visible in
@@ -104,30 +104,30 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _collapsedHandleKey = GlobalKey();
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _collapsedHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
-  bool _isDraggingCollapsed = false;
-  bool _isDraggingBase = false;
-  bool _isDraggingExtent = false;
+  var _isDraggingCollapsed = false;
+  var _isDraggingBase = false;
+  var _isDraggingExtent = false;
   Offset? _globalDragOffset;
-  Offset? _localDragOffset;
-  AndroidDocumentDragHandleSelectionStrategy? _dragHandleSelectionStrategy;
+  late Offset _localDragOffset;
+  late AndroidDocumentDragHandleSelectionStrategy _dragHandleSelectionStrategy;
 
   // The offset between where the user touched the drag handle and
   // the vertical middle of the line of text that contains the
   // text position. We need this small offset because on Android the
   // handle appears below the selected line of text, not within the
   // line of text.
-  Offset? _touchHandleOffsetFromLineOfText;
+  late Offset _touchHandleOffsetFromLineOfText;
   // Whether the scroll offset has changed this frame, while dragging
   // a handle. If it has, then we need to compute a new selection based
   // on the handle location and the new scroll offset. However, we only
   // want to do that once per frame to prevent cyclical calls between
   // the text editing controller and the scroll controller. This property
   // is used to make sure we only sync them once per frame.
-  bool _needToSyncSelectionWithHandleLocation = false;
+  var _needToSyncSelectionWithHandleLocation = false;
 
   bool get _shouldShowCollapsedHandle =>
       widget.editingController.textController.selection.isCollapsed && !_isDraggingBase && !_isDraggingExtent;
@@ -189,13 +189,11 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // We request a rebuild at the end of this frame so that the editing
     // controls update their position to reflect changes to text styling,
     // e.g., text that gets wider because it was bolded.
-    scheduleBuildAfterBuild(() {
-      _updateOffsetForCollapsedHandle();
-    });
+    scheduleBuildAfterBuild(_updateOffsetForCollapsedHandle);
   }
 
   void _onCollapsedPanStart(DragStartDetails details) {
-    _log.fine('_onCollapsedPanStart');
+    _log.fine("_onCollapsedPanStart");
 
     _onHandleDragStart();
 
@@ -206,7 +204,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
           .globalToLocal(globalOffsetInMiddleOfLine),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
@@ -223,7 +221,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
@@ -234,7 +232,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   }
 
   void _onBasePanStart(DragStartDetails details) {
-    _log.fine('_onBasePanStart');
+    _log.fine("_onBasePanStart");
 
     _onHandleDragStart();
 
@@ -242,16 +240,16 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     final globalOffsetInMiddleOfLine =
         _getGlobalOffsetOfMiddleOfLine(widget.editingController.textController.selection.base);
     _touchHandleOffsetFromLineOfText = globalOffsetInMiddleOfLine - details.globalPosition;
-    _log.fine(' - global offset in middle of line: $globalOffsetInMiddleOfLine');
+    _log.fine(" - global offset in middle of line: $globalOffsetInMiddleOfLine");
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
 
-    _log.fine(' - updated auto scrolling for touch offset');
+    _log.fine(" - updated auto scrolling for touch offset");
 
     _dragHandleSelectionStrategy = AndroidDocumentDragHandleSelectionStrategy(
       textContentKey: widget.textContentKey,
@@ -266,13 +264,13 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
-      _log.fine(' - done updating all local state for beginning drag');
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
+      _log.fine(" - done updating all local state for beginning drag");
     });
   }
 
   void _onExtentPanStart(DragStartDetails details) {
-    _log.fine('_onExtentPanStart');
+    _log.fine("_onExtentPanStart");
 
     _onHandleDragStart();
 
@@ -283,8 +281,8 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
     widget.textScrollController.addListener(_updateSelectionForDragHandleAfterScrollChange);
 
@@ -298,17 +296,17 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       _isDraggingCollapsed = false;
       _isDraggingBase = false;
       _isDraggingExtent = true;
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
   void _onHandleDragStart() {
-    _log.fine('_onHandleDragStart()');
+    _log.fine("_onHandleDragStart()");
 
     widget.editingController
       ..hideToolbar()
       ..cancelCollapsedHandleAutoHideCountdown();
-    _log.fine(' - hid the toolbar, cancelled countdown timer');
+    _log.fine(" - hid the toolbar, cancelled countdown timer");
 
     if (widget.editingController.textController.selection.isCollapsed) {
       // The user is dragging the handle. Stop the caret from blinking while dragging.
@@ -317,33 +315,33 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    _log.fine('_onPanUpdate');
+    _log.fine("_onPanUpdate");
 
     // Must set global drag offset before _updateSelectionForNewDragHandleLocation()
     _globalDragOffset = details.globalPosition;
-    _log.fine(' - global offset: $_globalDragOffset');
+    _log.fine(" - global offset: $_globalDragOffset");
     _updateSelectionForCurrentDragHandleOffset();
-    _log.fine(' - done updating selection for new drag handle location');
+    _log.fine(" - done updating selection for new drag handle location");
 
     // TODO: de-dup the repeated calculations of the effective focal point: globalPosition + _touchHandleOffsetFromLineOfText
     widget.textScrollController.updateAutoScrollingForTouchOffset(
-      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox)
-          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText!),
+      userInteractionOffsetInViewport: (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox)
+          .globalToLocal(details.globalPosition + _touchHandleOffsetFromLineOfText),
     );
-    _log.fine(' - updated auto scrolling for touch offset');
+    _log.fine(" - updated auto scrolling for touch offset");
 
     setState(() {
-      _localDragOffset = _localDragOffset! + details.delta;
-      widget.editingController.showMagnifier(_localDragOffset!);
+      _localDragOffset = _localDragOffset + details.delta;
+      widget.editingController.showMagnifier(_localDragOffset);
 
-      _log.fine(' - done updating all local state for drag update');
+      _log.fine(" - done updating all local state for drag update");
     });
   }
 
   void _updateDragHandleSelection(TextSelection selection) {
     if (selection != widget.editingController.textController.selection) {
       widget.editingController.textController.selection = selection;
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 
@@ -370,24 +368,24 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   }
 
   void _updateSelectionForCurrentDragHandleOffset() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject() as RenderBox);
-    final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText!);
+    final textBox = widget.textContentKey.currentContext!.findRenderObject()! as RenderBox;
+    final textOffset = textBox.globalToLocal(_globalDragOffset! + _touchHandleOffsetFromLineOfText);
 
-    _dragHandleSelectionStrategy!.onHandlePanUpdate(textOffset);
+    _dragHandleSelectionStrategy.onHandlePanUpdate(textOffset);
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _log.fine('_onPanEnd');
+    _log.fine("_onPanEnd");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel');
+    _log.fine("_onPanCancel");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
     widget.textScrollController.removeListener(_updateSelectionForDragHandleAfterScrollChange);
 
@@ -419,14 +417,14 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   Offset _textPositionToViewportOffset(TextPosition position) {
     final textOffset = _textLayout.getOffsetAtPosition(position);
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textOffsetToViewportOffset(Offset textOffset) {
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textPositionToTextOffset(TextPosition position) {
@@ -439,13 +437,13 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     final extentOffsetInText = textLayout.getOffsetAtPosition(position);
     final extentLineHeight = textLayout.getCharacterBox(position)?.toRect().height ?? textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
 
     return extentGlobalOffset + Offset(0, extentLineHeight / 2);
   }
 
   Offset _getLocalOffsetOfMiddleOfLine(TextPosition position) {
-    return (context.findRenderObject() as RenderBox).globalToLocal(_getGlobalOffsetOfMiddleOfLine(position));
+    return (context.findRenderObject()! as RenderBox).globalToLocal(_getGlobalOffsetOfMiddleOfLine(position));
   }
 
   /// Update the offset for the collapsed handle.
@@ -469,11 +467,11 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
   /// Returns `null` if the offset can't be computed at the current frame.
   Offset? _computeOffsetForCollapsedHandle() {
     final extentTextPosition = widget.editingController.textController.selection.extent;
-    _log.finer('Collapsed handle text position: $extentTextPosition');
+    _log.finer("Collapsed handle text position: $extentTextPosition");
     final extentHandleOffsetInText = _textPositionToTextOffset(extentTextPosition);
-    _log.finer('Collapsed handle text offset: $extentHandleOffsetInText');
+    _log.finer("Collapsed handle text offset: $extentHandleOffsetInText");
 
-    if (extentHandleOffsetInText == const Offset(0, 0) && extentTextPosition.offset != 0) {
+    if (extentHandleOffsetInText == Offset.zero && extentTextPosition.offset != 0) {
       // The caret offset is (0, 0), but the caret text position isn't at the
       // beginning of the text. This means that there's a layout timing
       // issue and we should reschedule this calculation for the next frame.
@@ -487,7 +485,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     }
 
     if (extentLineHeight == 0) {
-      _log.finer('Not building collapsed handle because the text layout reported a zero line-height');
+      _log.finer("Not building collapsed handle because the text layout reported a zero line-height");
       // A line height of zero indicates that the text isn't laid out yet.
       // We need to wait until the next frame.
       return null;
@@ -548,7 +546,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     } else {
       final selectionBoxes = _textLayout.getBoxesForSelection(widget.editingController.textController.selection);
       Rect selectionBounds = selectionBoxes.first.toRect();
-      for (int i = 1; i < selectionBoxes.length; ++i) {
+      for (var i = 1; i < selectionBoxes.length; ++i) {
         selectionBounds = selectionBounds.expandToInclude(selectionBoxes[i].toRect());
       }
       final selectionTopInText = selectionBounds.topCenter;
@@ -574,7 +572,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     // The selection might end below the visible area in a scrollable
     // text field. In that case, we don't want the toolbar to sit more
     // than [gapBetweenToolbarAndContent] below the text field.
-    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).size.height;
+    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).size.height;
     toolbarTopAnchor = Offset(
       toolbarTopAnchor.dx,
       min(
@@ -584,7 +582,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     );
 
     final textFieldGlobalOffset =
-        (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(Offset.zero);
+        (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
 
     // TODO: figure out why this approach works. Why isn't the text field's
     //       RenderBox offset stale when the keyboard opens or closes? Shouldn't
@@ -632,7 +630,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     }
 
     if (widget.editingController.textController.selection.extentOffset < 0) {
-      _log.finer('Not building overlay handles because there is no selection');
+      _log.finer("Not building overlay handles because there is no selection");
       // There is no selection. Draw nothing.
       return [];
     }
@@ -692,7 +690,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
         _textPositionToTextOffset(downstreamTextPosition) + Offset(0, downstreamLineHeight);
 
     if (upstreamLineHeight == 0 || downstreamLineHeight == 0) {
-      _log.finer('Not building expanded handles because the text layout reported a zero line-height');
+      _log.finer("Not building expanded handles because the text layout reported a zero line-height");
       // A line height of zero indicates that the text isn't laid out yet.
       // Schedule a rebuild to give the text a frame to layout.
       _scheduleRebuildBecauseTextIsNotLaidOutYet();
@@ -738,15 +736,12 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
       case HandleType.collapsed:
         fractionalTranslation = const Offset(-0.5, 0.0);
         expandedTouchAreaAdjustment = Offset(0, -AndroidSelectionHandle.defaultTouchRegionExpansion.top);
-        break;
       case HandleType.upstream:
         fractionalTranslation = const Offset(-1.0, 0.0);
         expandedTouchAreaAdjustment = -AndroidSelectionHandle.defaultTouchRegionExpansion.topRight;
-        break;
       case HandleType.downstream:
         fractionalTranslation = Offset.zero;
         expandedTouchAreaAdjustment = -AndroidSelectionHandle.defaultTouchRegionExpansion.topLeft;
-        break;
     }
 
     return CompositedTransformFollower(
@@ -804,7 +799,7 @@ class _AndroidEditingOverlayControlsState extends State<AndroidEditingOverlayCon
     );
 
     return Positioned(
-      left: _localDragOffset!.dx,
+      left: _localDragOffset.dx,
       top: focalPointOffsetInMiddleOfLine.dy,
       child: Leader(
         link: widget.editingController.magnifierFocalPoint,
@@ -846,7 +841,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
     super.dispose();
   }
 
-  bool _isToolbarVisible = false;
+  var _isToolbarVisible = false;
   bool get isToolbarVisible => _isToolbarVisible;
 
   /// The [AttributedTextEditingController] controlling the text
@@ -896,7 +891,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
   final LeaderLink _magnifierFocalPoint;
   LeaderLink get magnifierFocalPoint => _magnifierFocalPoint;
 
-  bool _isMagnifierVisible = false;
+  var _isMagnifierVisible = false;
   bool get isMagnifierVisible => _isMagnifierVisible;
 
   void showMagnifier(Offset globalOffset) {
@@ -912,7 +907,7 @@ class AndroidEditingOverlayController with ChangeNotifier {
     notifyListeners();
   }
 
-  bool _areHandlesVisible = false;
+  var _areHandlesVisible = false;
   bool get areHandlesVisible => _areHandlesVisible;
 
   void showHandles() {
@@ -936,9 +931,9 @@ class AndroidEditingOverlayController with ChangeNotifier {
   // are not inadvertently hidden due to the collapsed handle being hidden. Also,
   // this allows for fading out of the collapsed handle, rather than the abrupt
   // disappearance of all handles.
-  final Duration _handleAutoHideDuration = const Duration(seconds: 4);
+  final _handleAutoHideDuration = const Duration(seconds: 4);
   Timer? _handleAutoHideTimer;
-  bool _isCollapsedHandleAutoHidden = false;
+  var _isCollapsedHandleAutoHidden = false;
   bool get isCollapsedHandleAutoHidden => _isCollapsedHandleAutoHidden;
 
   void unHideCollapsedHandle() {

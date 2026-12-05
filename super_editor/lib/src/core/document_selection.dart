@@ -1,8 +1,8 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:super_editor/src/default_editor/text.dart';
-
-import 'package:super_editor/src/core/document.dart';
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A selection within a [Document].
 ///
@@ -19,6 +19,7 @@ import 'package:super_editor/src/core/document.dart';
 /// to locate nodes between [base] and [extent], and to identify
 /// partial content that is selected within the [base] and [extent]
 /// nodes within the document.
+@immutable
 class DocumentSelection extends DocumentRange {
   /// Creates a collapsed selection at the given [position] within the document.
   ///
@@ -117,21 +118,21 @@ class DocumentSelection extends DocumentRange {
 
   @override
   String toString() {
-    if (base.nodeId == extent.nodeId) {
-      final basePosition = base.nodePosition;
-      final extentPosition = extent.nodePosition;
-      if (basePosition is TextNodePosition && extentPosition is TextNodePosition) {
-        if (basePosition.offset == extentPosition.offset) {
-          return "[Selection] - ${base.nodeId}: ${extentPosition.offset}";
-        }
+    if (base.nodeId != extent.nodeId) {
+      return "[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)";
+    }
 
-        return "[Selection] - ${base.nodeId}: [${basePosition.offset}, ${extentPosition.offset}]";
-      }
-
+    final basePosition = base.nodePosition;
+    final extentPosition = extent.nodePosition;
+    if (basePosition is! TextNodePosition || extentPosition is! TextNodePosition) {
       return "[Selection] - ${base.nodeId}: [${base.nodePosition}, ${extent.nodePosition}]";
     }
 
-    return '[DocumentSelection] - \n  base: ($base),\n  extent: ($extent)';
+    if (basePosition.offset == extentPosition.offset) {
+      return "[Selection] - ${base.nodeId}: ${extentPosition.offset}";
+    }
+
+    return "[Selection] - ${base.nodeId}: [${basePosition.offset}, ${extentPosition.offset}]";
   }
 
   /// Returns a version of this that is collapsed at the [extent] position.
@@ -257,6 +258,7 @@ class DocumentSelection extends DocumentRange {
 ///
 /// Determining normalization requires a [Document] because a [Document] is the
 /// source of truth for [DocumentNode] content order.
+@immutable
 class DocumentRange {
   /// Creates a document range between [start] and [end].
   const DocumentRange({
@@ -306,21 +308,21 @@ class DocumentRange {
 
   @override
   String toString() {
-    if (start.nodeId == end.nodeId) {
-      final startPosition = start.nodePosition;
-      final endPosition = end.nodePosition;
-      if (startPosition is TextNodePosition && endPosition is TextNodePosition) {
-        if (startPosition.offset == endPosition.offset) {
-          return "[Range] - ${start.nodeId}: ${endPosition.offset}";
-        }
+    if (start.nodeId != end.nodeId) {
+      return "[Range] - \n  start: ($start),\n  end: ($end)";
+    }
 
-        return "[Range] - ${start.nodeId}: [${startPosition.offset}, ${endPosition.offset}]";
-      }
-
+    final startPosition = start.nodePosition;
+    final endPosition = end.nodePosition;
+    if (startPosition is! TextNodePosition || endPosition is! TextNodePosition) {
       return "[Range] - ${start.nodeId}: [${start.nodePosition}, ${end.nodePosition}]";
     }
 
-    return '[Range] - \n  start: ($start),\n  end: ($end)';
+    if (startPosition.offset == endPosition.offset) {
+      return "[Range] - ${start.nodeId}: ${endPosition.offset}";
+    }
+
+    return "[Range] - ${start.nodeId}: [${startPosition.offset}, ${endPosition.offset}]";
   }
 }
 
@@ -356,12 +358,12 @@ extension InspectDocumentAffinity on Document {
   }) {
     final baseNode = getNode(base);
     if (baseNode == null) {
-      throw Exception('No such position in document: $base');
+      throw Exception("No such position in document: $base");
     }
 
     final extentNode = getNode(extent);
     if (extentNode == null) {
-      throw Exception('No such position in document: $extent');
+      throw Exception("No such position in document: $extent");
     }
 
     late TextAffinity affinity;
@@ -383,7 +385,7 @@ extension InspectDocumentRange on Document {
   /// Returns a [DocumentRange] that ranges from [position1] to [position2],
   /// including [position1] and [position2].
   DocumentRange getRangeBetween(DocumentPosition position1, DocumentPosition position2) {
-    late TextAffinity affinity = getAffinityBetween(base: position1, extent: position2);
+    late final TextAffinity affinity = getAffinityBetween(base: position1, extent: position2);
     return DocumentRange(
       start: affinity == TextAffinity.downstream ? position1 : position2,
       end: affinity == TextAffinity.downstream ? position2 : position1,

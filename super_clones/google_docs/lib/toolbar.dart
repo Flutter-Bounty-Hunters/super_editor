@@ -1,15 +1,16 @@
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:example_docs/infrastructure/icon_selector.dart';
-import 'package:example_docs/infrastructure/color_selector.dart';
-import 'package:example_docs/infrastructure/text_item_selector.dart';
-import 'package:example_docs/infrastructure/increment_decrement_field.dart';
-import 'package:example_docs/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/infrastructure/color_selector.dart";
+import "package:example_docs/infrastructure/icon_selector.dart";
+import "package:example_docs/infrastructure/increment_decrement_field.dart";
+import "package:example_docs/infrastructure/text_item_selector.dart";
+import "package:example_docs/theme.dart";
+import "package:flutter/material.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:google_fonts/google_fonts.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// The application toolbar that includes document editing options such as font family,
 /// font size, text alignment, etc.
@@ -44,16 +45,16 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// Groups the additional toolbar options popover, which is shown by tapping
   /// the "more items" button with the popovers shown by the toolbar items,
   /// like the color picker.
-  static const _tapRegionGroupId = 'docs_toolbar';
+  static const _tapRegionGroupId = "docs_toolbar";
 
-  final FocusNode _urlFocusNode = FocusNode();
-  final PopoverController _linkPopoverController = PopoverController();
+  final _urlFocusNode = FocusNode();
+  final _linkPopoverController = PopoverController();
   ImeAttributedTextEditingController? _urlController;
 
-  final PopoverController _searchPopoverController = PopoverController();
-  final FocusNode _searchFocusNode = FocusNode();
+  final _searchPopoverController = PopoverController();
+  final _searchFocusNode = FocusNode();
 
-  TextItem _selectedZoom = const TextItem(id: '100', label: '100%');
+  var _selectedZoom = const TextItem(id: "100", label: "100%");
 
   @override
   void initState() {
@@ -257,7 +258,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = TextRange(start: selectionStart, end: selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final trimmedRange = _trimTextRangeWhitespace(text, selectionRange);
@@ -379,22 +380,24 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// Shows a dialog with an alert that the selected feature
   /// isn't implemented yet.
   void _showNotImplementedAlert() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Docs Demo'),
-          content: const Text('Feature not implemented yet'),
-          actions: [
-            TextButton(
-              child: const Text('OK'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text("Docs Demo"),
+            content: const Text("Feature not implemented yet"),
+            actions: [
+              TextButton(
+                child: const Text("OK"),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -441,10 +444,10 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     int endOffset = range.end;
 
     final plainText = text.toPlainText();
-    while (startOffset < range.end && plainText[startOffset] == ' ') {
+    while (startOffset < range.end && plainText[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && plainText[endOffset] == ' ') {
+    while (endOffset > startOffset && plainText[endOffset] == " ") {
       endOffset -= 1;
     }
 
@@ -474,21 +477,21 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     }
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final align = selectedNode.getMetadataValue('textAlign');
+      final align = selectedNode.getMetadataValue("textAlign");
       switch (align) {
-        case 'left':
+        case "left":
           return TextAlign.left;
-        case 'center':
+        case "center":
           return TextAlign.center;
-        case 'right':
+        case "right":
           return TextAlign.right;
-        case 'justify':
+        case "justify":
           return TextAlign.justify;
         default:
           return TextAlign.left;
       }
     } else {
-      throw Exception('Invalid node type: $selectedNode');
+      throw Exception("Invalid node type: $selectedNode");
     }
   }
 
@@ -531,7 +534,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
 
     final selectedNode = widget.document.getNodeById(selection.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      return (selectedNode.getMetadataValue('blockType') as NamedAttribution).id;
+      return (selectedNode.getMetadataValue("blockType") as NamedAttribution).id;
     }
 
     return null;
@@ -632,31 +635,31 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                   const SizedBox(width: 7),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Undo',
+                    hint: "Undo",
                     child: const Icon(Icons.undo),
                   ),
                   const SizedBox(width: 1),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Redo',
+                    hint: "Redo",
                     child: const Icon(Icons.redo),
                   ),
                   const SizedBox(width: 1),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Print',
+                    hint: "Print",
                     child: const Icon(Icons.print_outlined),
                   ),
                   const SizedBox(width: 1),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Spellcheck',
+                    hint: "Spellcheck",
                     child: const Icon(Icons.spellcheck),
                   ),
                   const SizedBox(width: 1),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Paint Formating',
+                    hint: "Paint Formating",
                     child: const Icon(Icons.format_paint_outlined),
                   ),
                   _buildZoomSelector(),
@@ -674,21 +677,21 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                   ToolbarImageButton(
                     onPressed: _onToggleBoldRequested,
                     selected: _doesSelectionHaveAttributions({boldAttribution}),
-                    hint: 'Bold',
+                    hint: "Bold",
                     child: const Icon(Icons.format_bold),
                   ),
                   const SizedBox(width: 2),
                   ToolbarImageButton(
                     onPressed: _onToggleItalicsRequested,
                     selected: _doesSelectionHaveAttributions({italicsAttribution}),
-                    hint: 'Italic',
+                    hint: "Italic",
                     child: const Icon(Icons.format_italic),
                   ),
                   const SizedBox(width: 2),
                   ToolbarImageButton(
                     onPressed: _onToggleUnderlineRequested,
                     selected: _doesSelectionHaveAttributions({underlineAttribution}),
-                    hint: 'Underline',
+                    hint: "Underline",
                     child: const Icon(Icons.format_underline),
                   ),
                   const SizedBox(width: 2),
@@ -702,12 +705,12 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                   _buildLinkButton(),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Add comment',
+                    hint: "Add comment",
                     child: const Icon(Icons.add_comment_outlined),
                   ),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Add photo',
+                    hint: "Add photo",
                     child: const Icon(Icons.add_photo_alternate_outlined),
                   ),
                 ],
@@ -718,37 +721,37 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                     _buildAlignmentSelector(),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Line spacing',
+                    hint: "Line spacing",
                     child: const Icon(Icons.format_line_spacing),
                   ),
                   ToolbarImageButton(
                     onPressed: _onToggleTaskNodeRequested,
-                    hint: 'Checklist',
+                    hint: "Checklist",
                     child: const Icon(Icons.checklist),
                   ),
                   ToolbarImageButton(
                     onPressed: _onToggleUnorderedListItemRequested,
-                    hint: 'Bulleted list',
+                    hint: "Bulleted list",
                     child: const Icon(Icons.format_list_bulleted),
                   ),
                   ToolbarImageButton(
                     onPressed: _onToggleOrderedListItemRequested,
-                    hint: 'Numbered list',
+                    hint: "Numbered list",
                     child: const Icon(Icons.format_list_numbered),
                   ),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Decrease indent',
+                    hint: "Decrease indent",
                     child: const Icon(Icons.format_indent_decrease),
                   ),
                   ToolbarImageButton(
                     onPressed: _showNotImplementedAlert,
-                    hint: 'Increase indent',
+                    hint: "Increase indent",
                     child: const Icon(Icons.format_indent_increase),
                   ),
                   ToolbarImageButton(
                     onPressed: _onClearFormattingRequested,
-                    hint: 'Clear formatting',
+                    hint: "Clear formatting",
                     child: const Icon(Icons.format_clear),
                   ),
                 ],
@@ -781,15 +784,15 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   Widget _buildSearchButton({required bool expanded}) {
     if (!expanded) {
       return ToolbarImageButton(
-        onPressed: () => _searchPopoverController.open(),
-        hint: 'Search menus',
+        onPressed: _searchPopoverController.open,
+        hint: "Search menus",
         size: const Size(44, 30),
         child: const Icon(Icons.search),
       );
     }
 
     return Tooltip(
-      message: 'Search menus',
+      message: "Search menus",
       waitDuration: _tooltipDelay,
       child: TextButton.icon(
         onPressed: () {
@@ -800,7 +803,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
           Icons.search,
           size: 18,
         ),
-        label: const Text('Menus'),
+        label: const Text("Menus"),
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.all(Colors.white),
           overlayColor: WidgetStateProperty.all(Colors.transparent),
@@ -836,31 +839,31 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
                   const Icon(Icons.search, size: 18),
                   const SizedBox(width: 13),
                   SuperTextField(
-                    hintBuilder: (context) => const Text('Menus (Options + /)'),
+                    hintBuilder: (context) => const Text("Menus (Options + /)"),
                     hintBehavior: HintBehavior.displayHintUntilTextEntered,
                   ),
                 ],
               ),
             ),
             ItemSelectionList<_ActionMenu>(
-              value: _ActionMenu(
+              value: const _ActionMenu(
                 icon: Icons.format_bold,
-                label: 'Bold',
+                label: "Bold",
               ),
               focusNode: _searchFocusNode,
-              onCancel: () => _searchPopoverController.close(),
-              items: [
+              onCancel: _searchPopoverController.close,
+              items: const [
                 _ActionMenu(
                   icon: Icons.format_bold,
-                  label: 'Bold',
+                  label: "Bold",
                 ),
                 _ActionMenu(
                   icon: Icons.format_italic,
-                  label: 'Italic',
+                  label: "Italic",
                 ),
                 _ActionMenu(
                   icon: Icons.format_underline,
-                  label: 'Underline',
+                  label: "Underline",
                 ),
               ],
               itemBuilder: (context, item, isActive, onTap) => SizedBox(
@@ -891,7 +894,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// to select the zoom.
   Widget _buildZoomSelector() {
     return Tooltip(
-      message: 'Zoom',
+      message: "Zoom",
       waitDuration: _tooltipDelay,
       child: TextItemSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -902,13 +905,13 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
           aligner: FunctionalPopoverAligner(popoverAligner),
         ),
         items: const [
-          TextItem(id: '50', label: '50%'),
-          TextItem(id: '75', label: '75%'),
-          TextItem(id: '90', label: '90%'),
-          TextItem(id: '100', label: '100%'),
-          TextItem(id: '125', label: '125%'),
-          TextItem(id: '150', label: '150%'),
-          TextItem(id: '200', label: '200%'),
+          TextItem(id: "50", label: "50%"),
+          TextItem(id: "75", label: "75%"),
+          TextItem(id: "90", label: "90%"),
+          TextItem(id: "100", label: "100%"),
+          TextItem(id: "125", label: "125%"),
+          TextItem(id: "150", label: "150%"),
+          TextItem(id: "200", label: "200%"),
         ],
         onSelected: _onChangeZoomLevelRequested,
       ),
@@ -921,7 +924,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     final currentBlockType = _getCurrentTextType();
 
     return Tooltip(
-      message: 'Styles',
+      message: "Styles",
       waitDuration: _tooltipDelay,
       child: TextItemSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -975,13 +978,13 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// Builds the font button, which upon tap shows a popover for the user
   /// to change the font family of the selection.
   Widget _buildFontFamilySelector(Set<Attribution> attributions) {
-    const defaultFont = 'Roboto';
+    const defaultFont = "Roboto";
 
     final selectedFont = attributions.whereType<FontFamilyAttribution>().firstOrNull?.fontFamily ?? defaultFont;
     final textItem = TextItem(id: selectedFont, label: selectedFont);
 
     return Tooltip(
-      message: 'Font',
+      message: "Font",
       waitDuration: _tooltipDelay,
       child: TextItemSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -1043,7 +1046,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
 
     final fontAttribution = attributions.whereType<FontSizeAttribution>().firstOrNull;
     return Tooltip(
-      message: 'Font size',
+      message: "Font size",
       waitDuration: _tooltipDelay,
       child: IncrementDecrementField(
         value: fontAttribution?.fontSize.toInt() ?? defaultFontSize,
@@ -1057,7 +1060,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     final colorAttribution = attributions.whereType<ColorAttribution>().firstOrNull;
 
     return Tooltip(
-      message: 'Text color',
+      message: "Text color",
       waitDuration: _tooltipDelay,
       child: ColorSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -1092,7 +1095,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
     final colorAttribution = attributions.whereType<BackgroundColorAttribution>().firstOrNull;
 
     return Tooltip(
-      message: 'Highlight color',
+      message: "Highlight color",
       waitDuration: _tooltipDelay,
       child: ColorSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -1127,7 +1130,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   /// to enter a URL.
   Widget _buildLinkButton() {
     return Tooltip(
-      message: 'Insert Link',
+      message: "Insert Link",
       waitDuration: _tooltipDelay,
       child: PopoverScaffold(
         parentFocusNode: widget.editorFocusNode,
@@ -1203,7 +1206,7 @@ class _DocsEditorToolbarState extends State<DocsEditorToolbar> {
   Widget _buildAlignmentSelector() {
     final alignment = _getCurrentTextAlignment();
     return Tooltip(
-      message: 'Alignment',
+      message: "Alignment",
       waitDuration: _tooltipDelay,
       child: IconSelector(
         parentFocusNode: widget.editorFocusNode,
@@ -1263,7 +1266,7 @@ class _GroupedToolbarItems extends StatefulWidget {
 }
 
 class _GroupedToolbarItemsState extends State<_GroupedToolbarItems> {
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   @override
   void dispose() {
@@ -1286,7 +1289,7 @@ class _GroupedToolbarItemsState extends State<_GroupedToolbarItems> {
             controller: _popoverController,
             popoverGeometry: PopoverGeometry(aligner: FunctionalPopoverAligner(_aditionalItensAligner)),
             buttonBuilder: (context) => TextButton(
-              onPressed: () => _popoverController.open(),
+              onPressed: _popoverController.open,
               style: defaultToolbarButtonStyle,
               child: const Icon(Icons.more_vert),
             ),
@@ -1435,7 +1438,7 @@ class ToolbarImageButton extends StatefulWidget {
 }
 
 class _ToolbarImageButtonState extends State<ToolbarImageButton> {
-  final WidgetStatesController _statesController = WidgetStatesController();
+  final _statesController = WidgetStatesController();
 
   @override
   void initState() {
@@ -1478,8 +1481,9 @@ class _ToolbarImageButtonState extends State<ToolbarImageButton> {
 }
 
 /// An option displayed on the "Search" button popover.
+@immutable
 class _ActionMenu {
-  _ActionMenu({
+  const _ActionMenu({
     required this.icon,
     required this.label,
   });
@@ -1497,34 +1501,34 @@ class _ActionMenu {
 
 /// The fonts displayed on the font family selector.
 final _availableFonts = [
-  'Amatic SC',
-  'Caveat',
-  'Comfortaa',
-  'Comic Neue',
-  'Courier Prime',
-  'EB Garamond',
-  'Lexend',
-  'Lobster',
-  'Lora',
-  'Merriweather',
-  'Montserrat',
-  'Nunito',
-  'Oswald',
-  'Pacifico',
-  'Playfair Display',
-  'Roboto',
-  'Roboto Mono',
-  'Roboto Serif',
-  'Special Elite',
+  "Amatic SC",
+  "Caveat",
+  "Comfortaa",
+  "Comic Neue",
+  "Courier Prime",
+  "EB Garamond",
+  "Lexend",
+  "Lobster",
+  "Lora",
+  "Merriweather",
+  "Montserrat",
+  "Nunito",
+  "Oswald",
+  "Pacifico",
+  "Playfair Display",
+  "Roboto",
+  "Roboto Mono",
+  "Roboto Serif",
+  "Special Elite",
 ];
 
 /// The block types displayed in the block type selector.
 const _blockTypes = [
-  TextItem(id: BlockTypes.header1, label: 'Header 1'),
-  TextItem(id: BlockTypes.header2, label: 'Header 2'),
-  TextItem(id: BlockTypes.header3, label: 'Header 3'),
-  TextItem(id: BlockTypes.paragraph, label: 'Normal Text'),
-  TextItem(id: BlockTypes.blockquote, label: 'Blockquote'),
+  TextItem(id: BlockTypes.header1, label: "Header 1"),
+  TextItem(id: BlockTypes.header2, label: "Header 2"),
+  TextItem(id: BlockTypes.header3, label: "Header 3"),
+  TextItem(id: BlockTypes.paragraph, label: "Normal Text"),
+  TextItem(id: BlockTypes.blockquote, label: "Blockquote"),
 ];
 
 const _tooltipDelay = Duration(milliseconds: 500);
@@ -1555,9 +1559,9 @@ FollowerAlignment _searchPopoverAligner(
 
 /// Common identifiers for the block types used in the app.
 class BlockTypes {
-  static const header1 = 'header1';
-  static const header2 = 'header2';
-  static const header3 = 'header3';
-  static const blockquote = 'blockquote';
-  static const paragraph = 'paragraph';
+  static const header1 = "header1";
+  static const header2 = "header2";
+  static const header3 = "header3";
+  static const blockquote = "blockquote";
+  static const paragraph = "paragraph";
 }

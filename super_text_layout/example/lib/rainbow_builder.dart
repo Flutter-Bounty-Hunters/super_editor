@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import "dart:async";
+
+import "package:flutter/material.dart";
+import "package:flutter/scheduler.dart";
 
 /// Runs the given [builder], passing in a [Color] that's constantly changing through
 /// the color spectrum.
@@ -20,12 +22,13 @@ class _RainbowBuilderState extends State<RainbowBuilder> with SingleTickerProvid
 
   late final Ticker _ticker;
   Duration _lastFrameTime = Duration.zero;
-  HSVColor _color = const HSVColor.fromAHSV(1.0, 0, 1.0, 1.0);
+  var _color = const HSVColor.fromAHSV(1.0, 0, 1.0, 1.0);
 
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+    unawaited(_ticker.start());
   }
 
   @override

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/material.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class TextLayoutUserLabel extends StatelessWidget {
   const TextLayoutUserLabel({

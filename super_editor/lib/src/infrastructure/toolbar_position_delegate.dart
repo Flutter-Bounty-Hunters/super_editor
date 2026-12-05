@@ -1,11 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/super_textfield/metrics.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/widgets.dart";
+import "package:logging/logging.dart" as logging;
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
 
-final _log = textFieldLog;
+final logging.Logger _log = textFieldLog;
 
 /// A [SingleChildLayoutDelegate] that interprets its child as a text editing
 /// toolbar and positions that toolbar either above [desiredTopAnchorInTextField],
@@ -60,20 +61,21 @@ class ToolbarPositionDelegate extends SingleChildLayoutDelegate {
 
     final desiredTopLeft = (desiredAnchor - Offset(childSize.width / 2, childSize.height)) + textFieldGlobalOffset;
 
-    double x = max(desiredTopLeft.dx, (screenPadding?.left ?? 0));
+    double x = max(desiredTopLeft.dx, screenPadding?.left ?? 0);
     x = min(x, size.width - childSize.width - (screenPadding?.right ?? 0));
 
     final constrainedOffset = Offset(x, desiredTopLeft.dy);
 
-    _log.finer('ToolbarPositionDelegate:');
-    _log.finer(' - available space: $size');
-    _log.finer(' - child size: $childSize');
-    _log.finer(' - text field offset: $textFieldGlobalOffset');
-    _log.finer(' - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}');
-    _log.finer(' - fits above text field: $fitsAboveTextField');
-    _log.finer(' - desired anchor: $desiredAnchor');
-    _log.finer(' - desired top left: $desiredTopLeft');
-    _log.finer(' - actual offset: $constrainedOffset');
+    _log
+      ..finer("ToolbarPositionDelegate:")
+      ..finer(" - available space: $size")
+      ..finer(" - child size: $childSize")
+      ..finer(" - text field offset: $textFieldGlobalOffset")
+      ..finer(" - ideal y-position: ${textFieldGlobalOffset.dy + desiredTopAnchorInTextField.dy}")
+      ..finer(" - fits above text field: $fitsAboveTextField")
+      ..finer(" - desired anchor: $desiredAnchor")
+      ..finer(" - desired top left: $desiredTopLeft")
+      ..finer(" - actual offset: $constrainedOffset");
 
     return constrainedOffset;
   }

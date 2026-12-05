@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/material.dart";
 
 class VaultMenu extends StatefulWidget {
   const VaultMenu({
@@ -41,7 +42,7 @@ class LineItem {
     this.name = "",
     this.value = "",
     this.isActive = false,
-  }) : assert(isContainer == true || isOpen == false, "Only containers can be marked as 'open'.");
+  }) : assert(isContainer || !isOpen, "Only containers can be marked as 'open'.");
 
   final int indentLevel;
 
@@ -86,7 +87,7 @@ class VaultLineItem extends StatefulWidget {
 }
 
 class _VaultLineItemState extends State<VaultLineItem> {
-  bool _isHighlighted = false;
+  var _isHighlighted = false;
 
   @override
   void initState() {
@@ -102,13 +103,13 @@ class _VaultLineItemState extends State<VaultLineItem> {
     _isHighlighted = widget.isActive;
   }
 
-  void _onHoverEnter(_) {
+  void _onHoverEnter(PointerEnterEvent _) {
     setState(() {
       _isHighlighted = true;
     });
   }
 
-  void _onHoverExit(_) {
+  void _onHoverExit(PointerExitEvent _) {
     setState(() {
       _isHighlighted = widget.isActive;
     });
@@ -125,7 +126,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
         child: Container(
           height: widget.height,
           decoration: BoxDecoration(
-            color: _isHighlighted ? Colors.white.withOpacity(0.07) : Colors.transparent,
+            color: _isHighlighted ? Colors.white.withValues(alpha: 0.07) : Colors.transparent,
             borderRadius: BorderRadius.circular(4),
           ),
           child: Row(
@@ -143,7 +144,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -178,7 +179,7 @@ class _VaultLineItemState extends State<VaultLineItem> {
       width: widget.indentPixelsPerLevel,
       child: Icon(
         widget.isOpen ? Icons.keyboard_arrow_down : Icons.chevron_right,
-        color: Colors.white.withOpacity(0.3),
+        color: Colors.white.withValues(alpha: 0.3),
         size: 16,
       ),
     );
@@ -204,7 +205,7 @@ class _IndentPainter extends CustomPainter {
 
     // Draw vertical lines at each indentation level.
     double x = indentSpace / 2;
-    for (int i = 0; i < indentLevel; i += 1) {
+    for (var i = 0; i < indentLevel; i += 1) {
       linesPath.addRect(Rect.fromLTWH(x, 0, 1, size.height));
 
       if (i < indentLevel - 1) {
@@ -212,7 +213,7 @@ class _IndentPainter extends CustomPainter {
       }
     }
 
-    canvas.drawPath(linesPath, Paint()..color = Colors.white.withOpacity(0.1));
+    canvas.drawPath(linesPath, Paint()..color = Colors.white.withValues(alpha: 0.1));
   }
 
   @override

@@ -1,16 +1,16 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart";
 
 /// A [DeltaSerializer] that serializes [ParagraphNode]s into deltas.
 const paragraphDeltaSerializer = ParagraphDeltaSerializer();
@@ -174,7 +174,7 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
     final blockFormats = getBlockFormats(textBlock);
 
     final textByLine = textBlock.text.split("\n");
-    for (int i = 0; i < textByLine.length; i += 1) {
+    for (var i = 0; i < textByLine.length; i += 1) {
       _serializeLine(deltas, blockFormats, inlineEmbedDeltaSerializers, textByLine[i]);
     }
 
@@ -194,13 +194,13 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
       spans = [const MultiAttributionSpan(attributions: {}, start: 0, end: 0)];
     }
 
-    for (int i = 0; i < spans.length; i += 1) {
+    for (var i = 0; i < spans.length; i += 1) {
       final span = spans[i];
       final spanText = line.copyText(span.start, line.isNotEmpty ? span.end + 1 : span.end);
       final spanPlainText = line.toPlainText().substring(span.start, line.isNotEmpty ? span.end + 1 : span.end);
 
       // Attempt to serialize this text span as an inline embed.
-      bool didSerializeAsInlineEmbed = false;
+      var didSerializeAsInlineEmbed = false;
       for (final inlineEmbedSerializer in inlineEmbedDeltaSerializers) {
         didSerializeAsInlineEmbed = inlineEmbedSerializer.serializeText(spanPlainText, span.attributions, deltas);
         if (didSerializeAsInlineEmbed) {
@@ -219,7 +219,7 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
       // Serialize the text and styles.
       final placeholderIndices = spanText.placeholders.keys.toList();
       final textRunsAndPlaceholders = <Object>[];
-      int start = 0;
+      var start = 0;
       for (final placeholderIndex in placeholderIndices) {
         if (placeholderIndex >= spanText.length) {
           continue;
@@ -383,10 +383,11 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
         attributes["size"] = attribution.fontSize;
         continue;
       }
-      if (attribution is LinkAttribution) {
-        attributes["link"] = attribution.plainTextUri;
+      if (attribution is! LinkAttribution) {
         continue;
       }
+
+      attributes["link"] = attribution.plainTextUri;
     }
 
     return attributes;
@@ -397,8 +398,8 @@ class TextBlockDeltaSerializer implements DeltaSerializer {
 extension Split on AttributedText {
   List<AttributedText> split(String pattern) {
     final segments = <AttributedText>[];
-    int segmentStart = 0;
-    int searchIndex = 0;
+    var segmentStart = 0;
+    var searchIndex = 0;
     // FIXME: This doesn't account for space taken up by placeholders
     final plainText = toPlainText();
 
@@ -461,9 +462,9 @@ extension DeltaSerialization on Operation {
   // TODO: make this query extensible
   bool get hasBlockFormats {
     const blockFormats = {
-      'header',
-      'blockquote',
-      'code-block',
+      "header",
+      "blockquote",
+      "code-block",
     };
 
     if (attributes == null || attributes!.isEmpty) {

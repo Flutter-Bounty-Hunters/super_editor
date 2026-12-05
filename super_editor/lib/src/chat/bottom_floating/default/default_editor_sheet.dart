@@ -1,13 +1,13 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart';
-import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart';
-import 'package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart';
-import 'package:super_editor/src/chat/chat_editor.dart';
-import 'package:super_editor/src/chat/message_page_scaffold.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/chat/bottom_floating/default/default_editor_toolbar.dart";
+import "package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_page_scaffold.dart";
+import "package:super_editor/src/chat/bottom_floating/ui_kit/floating_editor_sheet.dart";
+import "package:super_editor/src/chat/chat_editor.dart";
+import "package:super_editor/src/chat/message_page_scaffold.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_ime/document_input_ime.dart";
 
 /// A super ellipse sheet, which contains a drag handle, editor, and toolbar.
 ///
@@ -35,16 +35,16 @@ class DefaultFloatingEditorSheet extends StatefulWidget {
 }
 
 class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
   final _editorFocusNode = FocusNode();
   late final SoftwareKeyboardController _softwareKeyboardController;
 
-  final _hasSelection = ValueNotifier(false);
+  final ValueNotifier<bool> _hasSelection = ValueNotifier(false);
 
-  bool _isUserPressingDown = false;
+  var _isUserPressingDown = false;
 
   @override
   void initState() {
@@ -147,7 +147,7 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
         borderRadius: BorderRadius.all(widget.style.borderRadius),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4, tileMode: TileMode.decal),
-          child: Container(
+          child: DecoratedBox(
             decoration: ShapeDecoration(
               color: widget.style.background.withValues(alpha: _isUserPressingDown ? 1.0 : 0.8),
               shape: RoundedSuperellipseBorder(
@@ -236,7 +236,7 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
   }
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
     return ListenableBuilder(
@@ -246,31 +246,29 @@ class _DefaultFloatingEditorSheetState extends State<DefaultFloatingEditorSheet>
           return const SizedBox(height: 12);
         }
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onVerticalDragStart: _onVerticalDragStart,
-              onVerticalDragUpdate: _onVerticalDragUpdate,
-              onVerticalDragEnd: _onVerticalDragEnd,
-              onVerticalDragCancel: _onVerticalDragCancel,
-              behavior: HitTestBehavior.opaque,
-              // ^ Opaque to handle tough events in our invisible padding.
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                // ^ Expand the hit area with invisible padding.
-                child: Container(
-                  key: _dragIndicatorKey,
-                  width: 48,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+        return Center(
+          heightFactor: 1,
+          child: GestureDetector(
+            onVerticalDragStart: _onVerticalDragStart,
+            onVerticalDragUpdate: _onVerticalDragUpdate,
+            onVerticalDragEnd: _onVerticalDragEnd,
+            onVerticalDragCancel: _onVerticalDragCancel,
+            behavior: HitTestBehavior.opaque,
+            // ^ Opaque to handle tough events in our invisible padding.
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              // ^ Expand the hit area with invisible padding.
+              child: Container(
+                key: _dragIndicatorKey,
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
             ),
-          ],
+          ),
         );
       },
     );

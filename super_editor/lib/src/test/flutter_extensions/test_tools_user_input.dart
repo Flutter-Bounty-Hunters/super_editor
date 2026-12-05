@@ -1,11 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/super_editor.dart";
 
-final inputSourceVariant = ValueVariant({
+final ValueVariant<TextInputSource> inputSourceVariant = ValueVariant({
   TextInputSource.keyboard,
   TextInputSource.ime,
 });
@@ -30,17 +30,17 @@ class InputAndGestureTuple {
 
   @override
   String toString() {
-    return '${inputSource.name} Input Source & ${gestureMode.name} Gesture Mode';
+    return "${inputSource.name} Input Source & ${gestureMode.name} Gesture Mode";
   }
 }
 
 /// A [TextInputConnection] that tracks the number of content updates, to verify
 /// within tests.
 class ImeConnectionWithUpdateCount extends TextInputConnectionDecorator {
-  ImeConnectionWithUpdateCount(TextInputConnection client) : super(client);
+  ImeConnectionWithUpdateCount(TextInputConnection super.client);
 
   int get contentUpdateCount => _contentUpdateCount;
-  int _contentUpdateCount = 0;
+  var _contentUpdateCount = 0;
 
   @override
   void setEditingState(TextEditingValue value) {
@@ -93,7 +93,7 @@ class FakeServicesBinding extends AutomatedTestWidgetsFlutterBinding {
   late final FakeHardwareKeyboard fakeKeyboard;
 
   void activate() => _isActive = true;
-  bool _isActive = false;
+  var _isActive = false;
   void deactivate() => _isActive = false;
 
   @override
@@ -162,7 +162,7 @@ Map<ShortcutActivator, Intent> get defaultFlutterShortcuts {
 /// web platforms during tests.
 ///
 /// This map must be kept up to date with [WidgetsApp._defaultShortcuts].
-const Map<ShortcutActivator, Intent> defaultNonAppleShortcuts = <ShortcutActivator, Intent>{
+const defaultNonAppleShortcuts = <ShortcutActivator, Intent>{
   // Activation
   SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
   SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
@@ -198,7 +198,7 @@ const Map<ShortcutActivator, Intent> defaultNonAppleShortcuts = <ShortcutActivat
 /// web platforms during tests.
 ///
 /// This map must be kept up to date with [WidgetsApp._defaultAppleOsShortcuts].
-const Map<ShortcutActivator, Intent> defaultAppleShortcuts = <ShortcutActivator, Intent>{
+const defaultAppleShortcuts = <ShortcutActivator, Intent>{
   // Activation
   SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
   SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
@@ -232,7 +232,7 @@ const Map<ShortcutActivator, Intent> defaultAppleShortcuts = <ShortcutActivator,
 /// web platforms during tests.
 ///
 /// This map must be kept up to date with [WidgetsApp._defaultWebShortcuts].
-const Map<ShortcutActivator, Intent> defaultWebShortcuts = <ShortcutActivator, Intent>{
+const defaultWebShortcuts = <ShortcutActivator, Intent>{
   // Activation
   SingleActivator(LogicalKeyboardKey.space): PrioritizedIntents(
     orderedIntents: <Intent>[

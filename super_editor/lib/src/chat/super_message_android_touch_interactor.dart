@@ -1,25 +1,25 @@
-import 'dart:async';
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/long_press_selection.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/android/long_press_selection.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
 
 /// An [InheritedWidget] that provides shared access to a [SuperMessageAndroidControlsController],
 /// which coordinates the state of Android controls like the caret, handles, magnifier, etc.
@@ -233,14 +233,14 @@ class SuperMessageAndroidControlsController {
 /// drag to scroll, and handles to control selection.
 class SuperMessageAndroidTouchInteractor extends StatefulWidget {
   const SuperMessageAndroidTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.editor,
     required this.getDocumentLayout,
     this.contentTapHandlers = const [],
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 
@@ -264,13 +264,13 @@ class SuperMessageAndroidTouchInteractor extends StatefulWidget {
 
 class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroidTouchInteractor>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  SuperMessageAndroidControlsController? _controlsController;
+  late SuperMessageAndroidControlsController _controlsController;
 
   Offset? _globalTapDownOffset;
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  Offset? _globalDragOffset;
+  late Offset _globalDragOffset;
 
   final _magnifierGlobalOffset = ValueNotifier<Offset?>(null);
 
@@ -278,13 +278,13 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   bool get _isLongPressInProgress => _longPressStrategy != null;
   AndroidDocumentLongPressSelectionStrategy? _longPressStrategy;
 
-  bool _isCaretDragInProgress = false;
+  var _isCaretDragInProgress = false;
 
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;
   ViewPadding? _lastInsets;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {
@@ -367,16 +367,16 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   }
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   void _onDocumentChange(_) {
     // The user might start typing when the toolbar is visible. Hide it.
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
   }
 
   void _onSelectionChange() {
     if (widget.editor.composer.selection == null) {
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..hideMagnifier()
         ..hideToolbar();
@@ -412,7 +412,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     }
 
     // A long-press selection is in progress. Initially show the toolbar, but nothing else.
-    _controlsController!
+    _controlsController
       ..hideExpandedHandles()
       ..hideMagnifier()
       ..showToolbar();
@@ -602,13 +602,13 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   void _showAndHideEditingControlsAfterTapSelection() {
     if (widget.editor.composer.selection == null) {
       // There's no selection. Hide all controls.
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..hideMagnifier()
         ..hideToolbar();
     } else if (!widget.editor.composer.selection!.isCollapsed) {
       // The selection is expanded.
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar()
         ..hideMagnifier();
@@ -622,7 +622,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     _globalStartDragOffset = details.globalPosition;
     _dragStartInDoc = _getDocumentOffsetFromGlobalOffset(details.globalPosition);
 
-    _startDragPositionOffset = _dragStartInDoc!;
+    _startDragPositionOffset = _dragStartInDoc;
 
     if (_isLongPressInProgress) {
       _onLongPressPanStart(details);
@@ -660,7 +660,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     // Tell the overlay where to put the magnifier.
     _magnifierGlobalOffset.value = details.globalPosition;
 
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
   }
@@ -671,7 +671,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     // Tell the overlay where to put the magnifier.
     _magnifierGlobalOffset.value = details.globalPosition;
 
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
   }
@@ -691,7 +691,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   }
 
   void _onLongPressPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
     final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta,
@@ -700,12 +700,12 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   }
 
   void _onCaretDragPanUpdate(DragUpdateDetails details) {
-    final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final fingerDragDelta = _globalDragOffset - _globalStartDragOffset;
     final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
       _startDragPositionOffset! + fingerDragDelta,
     )!;
     if (fingerDocumentPosition != widget.editor.composer.selection!.extent) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
     _selectPosition(fingerDocumentPosition);
   }
@@ -713,7 +713,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
   void _updateLongPressSelection(DocumentSelection newSelection) {
     if (newSelection != widget.editor.composer.selection) {
       _select(newSelection);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     // Note: this needs to happen even when the selection doesn't change, in case
@@ -761,9 +761,9 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
     _longPressStrategy = null;
     _magnifierGlobalOffset.value = null;
 
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.editor.composer.selection!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }
@@ -774,9 +774,9 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
 
     _magnifierGlobalOffset.value = null;
 
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.editor.composer.selection!.isCollapsed) {
-      _controlsController!
+      _controlsController
         ..showExpandedHandles()
         ..showToolbar();
     }
@@ -857,7 +857,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
 
   @override
   Widget build(BuildContext context) {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     // PanGestureRecognizer is above contents to have first pass at gestures, but it only accepts
     // gestures that are over caret or handles or when a long press is in progress.
     // TapGestureRecognizer is below contents so that it doesn't interferes with buttons and other
@@ -870,7 +870,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
             behavior: HitTestBehavior.translucent,
             gestures: <Type, GestureRecognizerFactory>{
               TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-                () => TapSequenceGestureRecognizer(),
+                TapSequenceGestureRecognizer.new,
                 (TapSequenceGestureRecognizer recognizer) {
                   recognizer
                     ..onTapDown = _onTapDown
@@ -892,7 +892,7 @@ class _SuperMessageAndroidTouchInteractorState extends State<SuperMessageAndroid
             behavior: HitTestBehavior.translucent,
             gestures: <Type, GestureRecognizerFactory>{
               EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                () => EagerPanGestureRecognizer(),
+                EagerPanGestureRecognizer.new,
                 (EagerPanGestureRecognizer instance) {
                   instance
                     ..shouldAccept = () {

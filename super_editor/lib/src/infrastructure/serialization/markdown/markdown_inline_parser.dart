@@ -1,8 +1,8 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/image_syntax.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/image_syntax.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart";
 
 /// Parses inline markdown content.
 ///
@@ -35,14 +35,14 @@ AttributedText parseInlineMarkdown(
   return inlineVisitor.attributedText;
 }
 
-final defaultSuperEditorInlineSyntaxes = [
+final List<md.DelimiterSyntax> defaultSuperEditorInlineSyntaxes = [
   SingleStrikethroughSyntax(), // this needs to be before md.StrikethroughSyntax to be recognized
   md.StrikethroughSyntax(),
   UnderlineSyntax(),
   SuperEditorImageSyntax(),
 ];
 
-final defaultNonSuperEditorInlineSyntaxes = [
+final List<md.DelimiterSyntax> defaultNonSuperEditorInlineSyntaxes = [
   SingleStrikethroughSyntax(), // this needs to be before md.StrikethroughSyntax to be recognized
   md.StrikethroughSyntax(),
   UnderlineSyntax(),
@@ -66,7 +66,7 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
   AttributedText get attributedText => _textStack.first;
 
-  final List<AttributedText> _textStack = [AttributedText()];
+  final _textStack = <AttributedText>[AttributedText()];
 
   @override
   bool visitElementBefore(md.Element element) {
@@ -89,10 +89,12 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
     for (final inlineHtmlSyntax in inlineHtmlSyntaxes) {
       final finalText = inlineHtmlSyntax(element, styledText);
-      if (finalText != null) {
-        styledText = finalText;
-        break;
+      if (finalText == null) {
+        continue;
       }
+
+      styledText = finalText;
+      break;
     }
 
     if (_textStack.isNotEmpty) {
@@ -104,7 +106,7 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
   }
 }
 
-const defaultInlineHtmlSyntaxes = [
+const List<InlineHtmlSyntax> defaultInlineHtmlSyntaxes = [
   boldHtmlSyntax,
   italicHtmlSyntax,
   underlineHtmlSyntax,
@@ -116,7 +118,7 @@ const defaultInlineHtmlSyntaxes = [
 typedef InlineHtmlSyntax = AttributedText? Function(md.Element element, AttributedText text);
 
 AttributedText? boldHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'strong') {
+  if (element.tag != "strong") {
     return null;
   }
 
@@ -128,7 +130,7 @@ AttributedText? boldHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? italicHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'em') {
+  if (element.tag != "em") {
     return null;
   }
 
@@ -140,7 +142,7 @@ AttributedText? italicHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? underlineHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'u') {
+  if (element.tag != "u") {
     return null;
   }
 
@@ -152,7 +154,7 @@ AttributedText? underlineHtmlSyntax(md.Element element, AttributedText text) {
 }
 
 AttributedText? strikethroughHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'del') {
+  if (element.tag != "del") {
     return null;
   }
 
@@ -164,19 +166,19 @@ AttributedText? strikethroughHtmlSyntax(md.Element element, AttributedText text)
 }
 
 AttributedText? anchorHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'a') {
+  if (element.tag != "a") {
     return null;
   }
 
   return text
     ..addAttribution(
-      LinkAttribution.fromUri(Uri.parse(element.attributes['href']!)),
+      LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
       SpanRange(0, text.length - 1),
     );
 }
 
 AttributedText? codeInlineHtmlSyntax(md.Element element, AttributedText text) {
-  if (element.tag != 'code') {
+  if (element.tag != "code") {
     return null;
   }
 

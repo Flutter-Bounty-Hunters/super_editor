@@ -1,5 +1,5 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/super_editor.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/super_editor.dart";
 
 /// Markdown block-parser for callouts.
 ///
@@ -11,12 +11,12 @@ import 'package:super_editor/super_editor.dart';
 /// from the main content in the blog post, so that readers can skip the aside,
 /// if desired.
 class CalloutBlockSyntax extends md.BlockSyntax {
-  static final _endLinePattern = RegExp(r'^@@@\s*$');
-
-  @override
-  RegExp get pattern => RegExp(r'^@@@\s*callout\s*$');
+  static final _endLinePattern = RegExp(r"^@@@\s*$");
 
   const CalloutBlockSyntax();
+
+  @override
+  RegExp get pattern => RegExp(r"^@@@\s*callout\s*$");
 
   // This method was adapted from the standard Blockquote parser, and
   // the standard code fence block parser.
@@ -24,7 +24,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
   List<md.Line?> parseChildLines(md.BlockParser parser) {
     // Grab all of the lines that form the custom block, stripping off the
     // first line, e.g., "@@@ customBlock", and the last line, e.g., "@@@".
-    var childLines = <String>[];
+    final childLines = <String>[];
 
     while (!parser.isDone) {
       final openingLine = pattern.firstMatch(parser.current.content);
@@ -52,7 +52,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
       parser.advance();
     }
 
-    return childLines.map((l) => md.Line(l)).toList();
+    return childLines.map(md.Line.new).toList();
   }
 
   // This method was adapted from the standard Blockquote parser, and
@@ -61,7 +61,7 @@ class CalloutBlockSyntax extends md.BlockSyntax {
   md.Node parse(md.BlockParser parser) {
     final childLines = parseChildLines(parser);
 
-    return md.Element('callout', [md.Text(childLines.join("\n"))]);
+    return md.Element("callout", [md.Text(childLines.join("\n"))]);
   }
 }
 
@@ -78,7 +78,7 @@ class CalloutElementToNodeConverter implements ElementToNodeConverter {
       id: Editor.createNodeId(),
       text: _parseInlineText(element),
       metadata: const {
-        'blockType': NamedAttribution("callout"),
+        "blockType": NamedAttribution("callout"),
       },
     );
   }
@@ -125,14 +125,14 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
 
   AttributedText get attributedText => _textStack.first;
 
-  final List<AttributedText> _textStack = [AttributedText()];
+  final _textStack = <AttributedText>[AttributedText()];
 
   @override
   bool visitElementBefore(md.Element element) {
-    if (element.tag == 'img') {
+    if (element.tag == "img") {
       // TODO: handle missing "src" attribute
-      _imageUrl = element.attributes['src']!;
-      _imageAltText = element.attributes['alt'] ?? '';
+      _imageUrl = element.attributes["src"];
+      _imageAltText = element.attributes["alt"] ?? "";
       return true;
     }
 
@@ -153,12 +153,12 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
     // not receive a call to visitElementBefore().
     final styledText = _textStack.removeLast();
 
-    if (element.tag == 'strong') {
+    if (element.tag == "strong") {
       styledText.addAttribution(
         boldAttribution,
         SpanRange(0, styledText.length - 1),
       );
-    } else if (element.tag == 'em') {
+    } else if (element.tag == "em") {
       styledText.addAttribution(
         italicsAttribution,
         SpanRange(0, styledText.length - 1),
@@ -173,9 +173,9 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
         underlineAttribution,
         SpanRange(0, styledText.length - 1),
       );
-    } else if (element.tag == 'a') {
+    } else if (element.tag == "a") {
       styledText.addAttribution(
-        LinkAttribution.fromUri(Uri.parse(element.attributes['href']!)),
+        LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
         SpanRange(0, styledText.length - 1),
       );
     }
@@ -199,10 +199,10 @@ class CalloutSerializer implements DocumentNodeMarkdownSerializer {
       return null;
     }
 
-    final buffer = StringBuffer();
-    buffer.writeln("@@@ callout");
-    buffer.writeln(node.text.toMarkdown());
-    buffer.writeln("@@@");
+    final buffer = StringBuffer()
+      ..writeln("@@@ callout")
+      ..writeln(node.text.toMarkdown())
+      ..writeln("@@@");
     return buffer.toString();
   }
 }

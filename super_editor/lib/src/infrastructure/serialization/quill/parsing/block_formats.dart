@@ -1,19 +1,19 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/painting.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/multimedia.dart";
 
 /// A [BlockDeltaFormat] that applies a header block type to a paragraph.
 class HeaderDeltaFormat extends FilterByNameBlockDeltaFormat {
@@ -135,7 +135,7 @@ class ListDeltaFormat extends FilterByNameBlockDeltaFormat {
   }
 
   bool _isChecked(String name) {
-    assert(_isTask(name));
+    assert(_isTask(name), "'$name' isn't a task format");
     return name == "checked";
   }
 
@@ -225,7 +225,7 @@ abstract class FilterByNameBlockDeltaFormat implements BlockDeltaFormat {
       return null;
     }
 
-    return doApplyFormat(editor, operation.attributes![name]);
+    return doApplyFormat(editor, operation.attributes![name] as Object);
   }
 
   @protected
@@ -242,7 +242,7 @@ class ImageEmbedBlockDeltaFormat extends StandardEmbedBlockDeltaFormat {
       return null;
     }
 
-    final imageUrl = data['image'];
+    final imageUrl = data["image"];
     if (imageUrl is! String) {
       return null;
     }
@@ -264,7 +264,7 @@ class AudioEmbedBlockDeltaFormat extends StandardEmbedBlockDeltaFormat {
       return null;
     }
 
-    final audioUrl = data['audio'];
+    final audioUrl = data["audio"];
     if (audioUrl is! String) {
       return null;
     }
@@ -286,7 +286,7 @@ class VideoEmbedBlockDeltaFormat extends StandardEmbedBlockDeltaFormat {
       return null;
     }
 
-    final videoUrl = data['video'];
+    final videoUrl = data["video"];
     if (videoUrl is! String) {
       return null;
     }
@@ -308,7 +308,7 @@ class FileEmbedBlockDeltaFormat extends StandardEmbedBlockDeltaFormat {
       return null;
     }
 
-    final fileUrl = data['file'];
+    final fileUrl = data["file"];
     if (fileUrl is! String) {
       return null;
     }
@@ -340,15 +340,16 @@ abstract class StandardEmbedBlockDeltaFormat implements BlockDeltaFormat {
 
     final newParagraphId = Editor.createNodeId();
     return [
-      shouldReplaceSelectedNode
-          ? ReplaceNodeRequest(
-              existingNodeId: selectedNodeId,
-              newNode: newNode,
-            )
-          : InsertNodeAfterNodeRequest(
-              existingNodeId: editor.context.composer.selection!.extent.nodeId,
-              newNode: newNode,
-            ),
+      if (shouldReplaceSelectedNode)
+        ReplaceNodeRequest(
+          existingNodeId: selectedNodeId,
+          newNode: newNode,
+        )
+      else
+        InsertNodeAfterNodeRequest(
+          existingNodeId: editor.context.composer.selection!.extent.nodeId,
+          newNode: newNode,
+        ),
       // Always insert an empty paragraph after the embed block so that the user
       // is able to enter text below it.
       InsertNodeAfterNodeRequest(

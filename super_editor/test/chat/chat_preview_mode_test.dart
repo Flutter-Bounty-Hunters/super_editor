@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_inspector.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
-import '../infrastructure/keyboard_panel_scaffold_test.dart';
+import "../infrastructure/keyboard_panel_scaffold_test.dart";
 
 void main() {
   group("Chat > preview mode >", () {
@@ -79,7 +79,7 @@ Future<Editor> _pumpScaffold(WidgetTester tester, MutableDocument document) asyn
           bottomSheetBuilder: (context) {
             return _ChatEditor(
               editor: editor,
-              inputRole: 'chat-preview-test-editor',
+              inputRole: "chat-preview-test-editor",
               messagePageController: messagePageController,
               scrollController: scrollController,
             );
@@ -113,14 +113,14 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   final _editorFocusNode = FocusNode();
 
   final _previewModePlugin = ChatPreviewModePlugin();
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -253,8 +253,9 @@ class _ChatEditorState extends State<_ChatEditor> {
                     _keyboardPanelController.showKeyboardPanel(_Panel.thePanel);
                   } else {
                     // This line is here to debug an issue in ClickUp
-                    _keyboardPanelController.hideKeyboardPanel();
-                    _keyboardPanelController.showSoftwareKeyboard();
+                    _keyboardPanelController
+                      ..hideKeyboardPanel()
+                      ..showSoftwareKeyboard();
                   }
                 },
                 child: const Icon(Icons.add),
@@ -395,7 +396,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       color: Colors.grey,
     );
 

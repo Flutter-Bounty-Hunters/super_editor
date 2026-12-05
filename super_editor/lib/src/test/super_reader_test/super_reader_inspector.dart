@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/flutter_extensions/finders.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/flutter_extensions/finders.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects a given [SuperReader] in the widget tree.
-class SuperReaderInspector {
+abstract final class SuperReaderInspector {
   /// Returns `true` if the given [SuperReader] widget currently has focus, or
   /// `false` otherwise.
   ///
@@ -47,8 +47,8 @@ class SuperReaderInspector {
   static Offset findComponentOffset(String nodeId, Alignment alignment, [Finder? finder]) {
     final documentLayout = _findDocumentLayout(finder);
     final component = documentLayout.getComponentByNodeId(nodeId);
-    assert(component != null);
-    final componentBox = component!.context.findRenderObject() as RenderBox;
+    assert(component != null, "Couldn't find a component for node '$nodeId'");
+    final componentBox = component!.context.findRenderObject()! as RenderBox;
     final rect = componentBox.localToGlobal(Offset.zero) & componentBox.size;
     return alignment.withinRect(rect);
   }
@@ -78,7 +78,7 @@ class SuperReaderInspector {
   /// {@macro super_document_finder}
   static WidgetType findWidgetForComponent<WidgetType>(String nodeId, [Finder? superDocumentFinder]) {
     final documentLayout = _findDocumentLayout(superDocumentFinder);
-    final widget = (documentLayout.getComponentByNodeId(nodeId) as TextComponentState).widget;
+    final widget = (documentLayout.getComponentByNodeId(nodeId)! as TextComponentState).widget;
     if (widget is! WidgetType) {
       throw Exception("Looking for a component's widget. Expected type $WidgetType, but found ${widget.runtimeType}");
     }
@@ -102,10 +102,10 @@ class SuperReaderInspector {
     }
 
     if (component is ProxyDocumentComponent) {
-      return (component.childDocumentComponent as TextComponentState).widget.text;
+      return (component.childDocumentComponent! as TextComponentState).widget.text;
     }
 
-    throw Exception('The component for node id $nodeId is not a TextComponent.');
+    throw Exception("The component for node id $nodeId is not a TextComponent.");
   }
 
   /// Finds the paragraph with the given [nodeId] and returns the paragraph's content as a [TextSpan].
@@ -152,16 +152,16 @@ class SuperReaderInspector {
     final doc = findDocument(superDocumentFinder);
 
     if (doc == null) {
-      throw Exception('SuperReader not found');
+      throw Exception("SuperReader not found");
     }
 
     if (index >= doc.nodeCount) {
-      throw Exception('Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}');
+      throw Exception("Tried to access index $index in a document where the max index is ${doc.nodeCount - 1}");
     }
 
     final node = doc.getNodeAt(index);
     if (node is! NodeType) {
-      throw Exception('Tried to access a ${node.runtimeType} as $NodeType');
+      throw Exception("Tried to access a ${node.runtimeType} as $NodeType");
     }
 
     return node;
@@ -361,6 +361,4 @@ class SuperReaderInspector {
         return FindsNothing();
     }
   }
-
-  SuperReaderInspector._();
 }

@@ -1,7 +1,9 @@
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:super_editor/super_editor.dart';
+import "dart:async";
+
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/material.dart";
+import "package:material_symbols_icons/material_symbols_icons.dart";
+import "package:super_editor/super_editor.dart";
 
 class DeltasDisplay extends StatefulWidget {
   const DeltasDisplay({
@@ -17,9 +19,9 @@ class DeltasDisplay extends StatefulWidget {
 
 class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   final _scrollController = ScrollController();
-  bool _autoScrollToBottom = true;
+  var _autoScrollToBottom = true;
 
-  Delta? _delta;
+  late Delta _delta;
 
   @override
   void initState() {
@@ -60,11 +62,11 @@ class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   }
 
   void _scrollToBottom() {
-    _scrollController.position.animateTo(
+    unawaited(_scrollController.position.animateTo(
       _scrollController.position.maxScrollExtent,
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeInOutCubic,
-    );
+    ));
   }
 
   @override
@@ -109,9 +111,9 @@ class _DeltasDisplayState extends State<DeltasDisplay> implements EditListener {
   Widget _buildDeltaList() {
     return ListView.builder(
       controller: _scrollController,
-      itemCount: _delta!.operations.length,
+      itemCount: _delta.operations.length,
       itemBuilder: (context, index) {
-        final op = _delta!.operations[index];
+        final op = _delta.operations[index];
         final data = op.data;
 
         final buffer = StringBuffer();

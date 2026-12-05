@@ -1,16 +1,17 @@
-import 'package:example/logging.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/example_editor/_example_document.dart';
-import 'package:example/demos/example_editor/_toolbar.dart';
+import "package:example/demos/example_editor/_example_document.dart";
+import "package:example/demos/example_editor/_toolbar.dart";
+import "package:example/logging.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Example of a rich text editor.
 ///
 /// This editor will expand in functionality as package
 /// capabilities expand.
 class ExampleEditor extends StatefulWidget {
+  const ExampleEditor({super.key});
+
   @override
   State<ExampleEditor> createState() => _ExampleEditorState();
 }
@@ -29,10 +30,10 @@ class _ExampleEditorState extends State<ExampleEditor> {
 
   late ScrollController _scrollController;
 
-  final SelectionLayerLinks _selectionLayerLinks = SelectionLayerLinks();
+  final _selectionLayerLinks = SelectionLayerLinks();
 
   final _darkBackground = const Color(0xFF222222);
-  final _lightBackground = Colors.white;
+  final Color _lightBackground = Colors.white;
   final _brightness = ValueNotifier<Brightness>(Brightness.light);
 
   SuperEditorDebugVisualsConfig? _debugConfig;
@@ -61,7 +62,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
       editor: _docEditor,
       document: _doc,
       composer: _composer,
-      documentLayoutResolver: () => _docLayoutKey.currentState as DocumentLayout,
+      documentLayoutResolver: () => _docLayoutKey.currentState! as DocumentLayout,
     );
     _editorFocusNode = FocusNode();
     _scrollController = ScrollController()..addListener(_hideOrShowToolbar);
@@ -151,7 +152,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
     // text.
     // TODO: switch this to use a Leader and Follower
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final layout = _docLayoutKey.currentState as DocumentLayout;
+      final layout = _docLayoutKey.currentState! as DocumentLayout;
       final docBoundingBox = layout.getRectForSelection(_composer.selection!.base, _composer.selection!.extent)!;
       final globalOffset = layout.getGlobalOffsetFromDocumentOffset(Offset.zero);
       final overlayBoundingBox = docBoundingBox.shift(globalOffset);
@@ -218,9 +219,9 @@ class _ExampleEditorState extends State<ExampleEditor> {
     // text.
     // TODO: switch to a Leader and Follower for this
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final docBoundingBox = (_docLayoutKey.currentState as DocumentLayout)
+      final docBoundingBox = (_docLayoutKey.currentState! as DocumentLayout)
           .getRectForSelection(_composer.selection!.base, _composer.selection!.extent)!;
-      final docBox = _docLayoutKey.currentContext!.findRenderObject() as RenderBox;
+      final docBox = _docLayoutKey.currentContext!.findRenderObject()! as RenderBox;
       final overlayBoundingBox = Rect.fromPoints(
         docBox.localToGlobal(docBoundingBox.topLeft),
         docBox.localToGlobal(docBoundingBox.bottomRight),
@@ -409,6 +410,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
                 inputSource: _inputSource,
                 keyboardActions:
                     _inputSource == TextInputSource.ime ? defaultImeKeyboardActions : defaultKeyboardActions,
+                // ignore: deprecated_member_use
                 overlayController: _overlayController,
                 plugins: {
                   MarkdownInlineUpstreamSyntaxPlugin(),
@@ -461,7 +463,7 @@ class _ExampleEditorState extends State<ExampleEditor> {
       anchor: _imageSelectionAnchor,
       composer: _composer,
       setWidth: (nodeId, width) {
-        print("Applying width $width to node $nodeId");
+        debugPrint("Applying width $width to node $nodeId");
         final node = _doc.getNodeById(nodeId)!;
         final currentStyles = SingleColumnLayoutComponentStyles.fromMetadata(node);
 

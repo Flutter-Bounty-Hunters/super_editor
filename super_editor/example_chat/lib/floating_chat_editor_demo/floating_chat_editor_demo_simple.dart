@@ -1,6 +1,6 @@
-import 'package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_chat/floating_chat_editor_demo/fake_chat_thread.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A demo of the floating chat page in its simplest possible form, with minimal
 /// configuration.
@@ -98,7 +98,7 @@ class _ChatPage extends StatelessWidget {
       extendBodyBehindAppBar: true,
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
-      body: ColoredBox(
+      body: const ColoredBox(
         color: Colors.white,
         child: FakeChatThread(),
       ),

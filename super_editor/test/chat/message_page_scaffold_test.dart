@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
-import '../infrastructure/keyboard_panel_scaffold_test.dart';
+import "../infrastructure/keyboard_panel_scaffold_test.dart";
 
 void main() {
-  group('Message page scaffold >', () {
-    testWidgets('can add and remove ancestor inherited widgets', (tester) async {
+  group("Message page scaffold >", () {
+    testWidgets("can add and remove ancestor inherited widgets", (tester) async {
       double? mostRecentTextSize;
 
       final messagePageScaffold = MessagePageScaffold(
-        contentBuilder: (context, __) {
+        contentBuilder: (context, _) {
           mostRecentTextSize = DefaultTextStyle.of(context).style.fontSize;
           return const SizedBox();
         },
@@ -52,7 +52,7 @@ void main() {
       expect(mostRecentTextSize, 14);
     });
 
-    testWidgets('re-runs child builder functions when inherited widget changes', (tester) async {
+    testWidgets("re-runs child builder functions when inherited widget changes", (tester) async {
       final textDirection = ValueNotifier(TextDirection.ltr);
       TextDirection? mostRecentContentTextDirection;
       TextDirection? mostRecentBottomSheetTextDirection;
@@ -63,7 +63,7 @@ void main() {
             body: _TextDirectionChanger(
               textDirection: textDirection,
               child: MessagePageScaffold(
-                contentBuilder: (context, __) {
+                contentBuilder: (context, _) {
                   mostRecentContentTextDirection = Directionality.of(context);
                   return const SizedBox();
                 },
@@ -90,7 +90,7 @@ void main() {
       expect(mostRecentBottomSheetTextDirection, TextDirection.ltr);
     });
 
-    testWidgets('rebuilds stateful child widgets when inherited widget changes', (tester) async {
+    testWidgets("rebuilds stateful child widgets when inherited widget changes", (tester) async {
       final textDirection = ValueNotifier(TextDirection.ltr);
       TextDirection? mostRecentContentTextDirection;
       TextDirection? mostRecentBottomSheetTextDirection;
@@ -101,7 +101,7 @@ void main() {
             body: _TextDirectionChanger(
               textDirection: textDirection,
               child: MessagePageScaffold(
-                contentBuilder: (context, __) {
+                contentBuilder: (context, _) {
                   return _StatefulWidgetThatUsesInheritedWidget(
                     onBuildWithTextDirection: (newDirection) => mostRecentContentTextDirection = newDirection,
                     child: const SizedBox(),
@@ -132,23 +132,23 @@ void main() {
       expect(mostRecentBottomSheetTextDirection, TextDirection.ltr);
     });
 
-    testWidgets('can navigate to and from', (tester) async {
+    testWidgets("can navigate to and from", (tester) async {
       final navigatorKey = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         MaterialApp(
           navigatorKey: navigatorKey,
           routes: {
-            '/': (context) {
+            "/": (context) {
               return const Scaffold(
                 body: Center(
-                  child: Text('Home'),
+                  child: Text("Home"),
                 ),
               );
             },
-            'message-scaffold': (context) {
+            "message-scaffold": (context) {
               return Scaffold(
                 body: MessagePageScaffold(
-                  contentBuilder: (_, __) => const SizedBox(),
+                  contentBuilder: (_, _) => const SizedBox(),
                   bottomSheetBuilder: (_) => const SizedBox(),
                 ),
               );
@@ -156,18 +156,18 @@ void main() {
           },
         ),
       );
-      expect(find.text('Home'), findsOne);
+      expect(find.text("Home"), findsOne);
 
-      navigatorKey.currentState!.pushNamed('message-scaffold');
+      navigatorKey.currentState!.pushNamed("message-scaffold");
       await tester.pumpAndSettle();
-      expect(find.text('Home'), findsNothing);
+      expect(find.text("Home"), findsNothing);
 
       navigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
-      expect(find.text('Home'), findsOne);
+      expect(find.text("Home"), findsOne);
     });
 
-    testWidgetsOnMobilePhone('works when bottom sheet animates from below the screen', (tester) async {
+    testWidgetsOnMobilePhone("works when bottom sheet animates from below the screen", (tester) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: Builder(builder: (context) {

@@ -1,15 +1,15 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:clock/clock.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:uuid/uuid.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:clock/clock.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:uuid/uuid.dart";
 
 /// Editor for a document editing experience.
 ///
@@ -26,7 +26,7 @@ import 'package:uuid/uuid.dart';
 ///  - [EditReaction] - (optionally) requests more changes after some original change.
 ///  - [EditListener] - is notified of all changes made by an [Editor].
 class Editor implements RequestDispatcher {
-  static const Uuid _uuid = Uuid();
+  static const _uuid = Uuid();
 
   /// Service locator key to obtain a [Document] from [find], if a [Document]
   /// is available in the [EditContext].
@@ -146,14 +146,14 @@ class Editor implements RequestDispatcher {
   List<EditEvent>? _activeChangeList;
 
   /// Tracks the number of request executions that are in the process of running.
-  int _activeCommandCount = 0;
+  var _activeCommandCount = 0;
 
-  bool _isInTransaction = false;
-  bool _isImplicitTransaction = false;
+  var _isInTransaction = false;
+  var _isImplicitTransaction = false;
   CommandTransaction? _transaction;
 
   /// Whether the editor is currently running reactions for the current transaction.
-  bool _isReacting = false;
+  var _isReacting = false;
 
   /// Starts a transaction that runs across multiple calls to [execute], until [endTransaction]
   /// is called.
@@ -353,7 +353,6 @@ class Editor implements RequestDispatcher {
     }
 
     // Second, start a new transaction and let reactions add separate changes.
-    // ignore: prefer_const_constructors
     _transaction = CommandTransaction([], clock.now());
     for (final reaction in reactionPipeline) {
       // Note: we pass the active change list because reactions will cause more
@@ -403,10 +402,10 @@ class Editor implements RequestDispatcher {
     editorEditsLog.finer("Resetting all editables to their last checkpoint...");
     for (final editable in context._resources.values) {
       // Don't let editables notify listeners during undo.
-      editable.onTransactionStart();
-
-      // Revert all editables to the last snapshot.
-      editable.reset();
+      editable
+        ..onTransactionStart()
+        // Revert all editables to the last snapshot.
+        ..reset();
     }
 
     // Replay all history except for the most recent command transaction.
@@ -422,9 +421,9 @@ class Editor implements RequestDispatcher {
       }
     }
 
-    editorEditsLog.info("Finished undo");
-
-    editorEditsLog.finer("Ending transaction on all editables");
+    editorEditsLog
+      ..info("Finished undo")
+      ..finer("Ending transaction on all editables");
     for (final editable in context._resources.values) {
       // Let editables start notifying listeners again.
       editable.onTransactionEnd(changeEvents);
@@ -463,9 +462,9 @@ class Editor implements RequestDispatcher {
     }
     _history.add(commandTransaction);
 
-    editorEditsLog.info("Finished redo");
-
-    editorEditsLog.finer("Ending transaction on all editables");
+    editorEditsLog
+      ..info("Finished redo")
+      ..finer("Ending transaction on all editables");
     for (final editable in context._resources.values) {
       // Let editables start notifying listeners again.
       editable.onTransactionEnd(edits);
@@ -701,8 +700,7 @@ class _DocumentEditorCommandExecutor implements CommandExecutor {
     while (_commandsBeingProcessed.hasCommands) {
       _commandsBeingProcessed.prepareForExecution();
 
-      final command = _commandsBeingProcessed.activeCommand!;
-      command.execute(_context, this);
+      (_commandsBeingProcessed.activeCommand!).execute(_context, this);
 
       _commandsBeingProcessed.onCommandExecutionComplete();
     }
@@ -805,7 +803,7 @@ class EditContext {
           "Tried to find an editor resource of type '$T' for ID '$id', but the resource with that ID is of type '${_resources[id].runtimeType}");
     }
 
-    return _resources[id] as T;
+    return _resources[id]! as T;
   }
 
   /// Finds an object of type [T] within this [EditContext], which is identified by the given [id], or
@@ -822,7 +820,7 @@ class EditContext {
           "Tried to find an editor resource of type '$T' for ID '$id', but the resource with that ID is of type '${_resources[id].runtimeType}");
     }
 
-    return _resources[id] as T;
+    return _resources[id]! as T;
   }
 
   /// Makes the given [editable] available as a resource under the given [id].
@@ -954,8 +952,9 @@ abstract class EditEvent {
 /// An [EditEvent] that altered a [Document].
 ///
 /// The specific [Document] change is available in [change].
+@immutable
 class DocumentEdit extends EditEvent {
-  DocumentEdit(this.change);
+  const DocumentEdit(this.change);
 
   final DocumentChange change;
 
@@ -1004,7 +1003,7 @@ class FunctionalEditReaction extends EditReaction {
     Reaction? react,
   })  : _modifyContent = modifyContent,
         _react = react,
-        assert(modifyContent != null || react != null);
+        assert(modifyContent != null || react != null, "A FunctionalEditReaction needs at least one of modifyContent or react");
 
   final Reaction? _modifyContent;
   final Reaction? _react;
@@ -1120,7 +1119,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }
 
   late final List<DocumentNode> _latestNodesSnapshot;
-  bool _didReset = false;
+  var _didReset = false;
 
   final List<DocumentNode> _nodes;
 
@@ -1211,13 +1210,13 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
     final node1 = getNode(position1);
     if (node1 == null) {
-      throw Exception('No such position in document: $position1');
+      throw Exception("No such position in document: $position1");
     }
     final index1 = getNodeIndexById(node1.id);
 
     final node2 = getNode(position2);
     if (node2 == null) {
-      throw Exception('No such position in document: $position2');
+      throw Exception("No such position in document: $position2");
     }
     final index2 = getNodeIndexById(node2.id);
 
@@ -1271,14 +1270,15 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
       _nodes.removeAt(index);
       _refreshNodeIdCaches();
     } else {
-      editorDocLog.warning('Could not delete node. Index out of range: $index');
+      editorDocLog.warning("Could not delete node. Index out of range: $index");
     }
   }
 
-  /// Deletes the given [node] from the [Document].
+  /// Deletes the node with the given [nodeId] from the [Document].
+  ///
+  /// Returns `true` if the node was found and deleted, or `false` if the
+  /// [Document] doesn't contain a node with that ID.
   bool deleteNode(String nodeId) {
-    bool isRemoved = false;
-
     final index = getNodeIndexById(nodeId);
     if (index < 0) {
       return false;
@@ -1287,7 +1287,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     _nodes.removeAt(index);
     _refreshNodeIdCaches();
 
-    return isRemoved;
+    return true;
   }
 
   /// Deletes all nodes from the [Document].
@@ -1303,7 +1303,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   void moveNode({required String nodeId, required int targetIndex}) {
     final node = getNodeById(nodeId);
     if (node == null) {
-      throw Exception('Could not find node with nodeId: $nodeId');
+      throw Exception("Could not find node with nodeId: $nodeId");
     }
 
     if (_nodes.remove(node)) {
@@ -1321,11 +1321,12 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     final index = _nodes.indexOf(oldNode);
 
     if (index >= 0) {
-      _nodes.removeAt(index);
-      _nodes.insert(index, newNode);
+      _nodes
+        ..removeAt(index)
+        ..insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
-      throw Exception('Could not find oldNode: ${oldNode.id}');
+      throw Exception("Could not find oldNode: ${oldNode.id}");
     }
   }
 
@@ -1339,11 +1340,12 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     final index = getNodeIndexById(nodeId);
 
     if (index >= 0) {
-      _nodes.removeAt(index);
-      _nodes.insert(index, newNode);
+      _nodes
+        ..removeAt(index)
+        ..insert(index, newNode);
       _refreshNodeIdCaches();
     } else {
-      throw Exception('Could not find node with ID: $nodeId');
+      throw Exception("Could not find node with ID: $nodeId");
     }
   }
 
@@ -1371,8 +1373,8 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
         return false;
       }
 
-      thisDocNode = getNodeAfter(thisDocNode);
-      otherDocNode = other.getNodeAfter(otherDocNode);
+      thisDocNode = getNodeAfterById(thisDocNode.id);
+      otherDocNode = other.getNodeAfterById(otherDocNode.id);
     }
 
     return true;
@@ -1423,7 +1425,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   void _refreshNodeIdCaches() {
     _nodeIndicesById.clear();
     _nodesById.clear();
-    for (int i = 0; i < _nodes.length; i++) {
+    for (var i = 0; i < _nodes.length; i++) {
       final node = _nodes[i];
       _nodeIndicesById[node.id] = i;
       _nodesById[node.id] = node;
@@ -1431,6 +1433,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MutableDocument &&
@@ -1438,5 +1441,6 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
           const DeepCollectionEquality().equals(_nodes, other._nodes);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => _nodes.hashCode;
 }

@@ -1,5 +1,5 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/super_editor.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/super_editor.dart";
 
 /// A [DocumentNode] that represents a placeholder for an "upsell message".
 ///
@@ -41,15 +41,15 @@ class UpsellNode extends BlockNode {
 ///
 /// This [BlockSyntax] produces an [md.Element] with the name "upsell".
 class UpsellBlockSyntax extends md.BlockSyntax {
-  @override
-  RegExp get pattern => RegExp(r'^@@@\s*upsell\s*$');
-
   const UpsellBlockSyntax();
+
+  @override
+  RegExp get pattern => RegExp(r"^@@@\s*upsell\s*$");
 
   @override
   md.Node parse(md.BlockParser parser) {
     parser.advance();
-    return md.Element('upsell', []);
+    return md.Element("upsell", []);
   }
 }
 

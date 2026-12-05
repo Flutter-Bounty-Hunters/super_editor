@@ -1,17 +1,18 @@
-import 'dart:async';
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/platform/spell_checker.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spellcheck_clock.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestion_overlay.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/platform/spell_checker.dart";
+import "package:super_editor_spellcheck/src/platform/spell_checker_mac.dart";
+import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";
+import "package:super_editor_spellcheck/src/super_editor/spellcheck_clock.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestion_overlay.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 /// A [SuperEditorPlugin] that checks spelling and grammar across a [Document],
 /// underlining spelling and grammar mistakes, and offering corrections.
@@ -24,10 +25,12 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   ///
   /// - [isSpellingCheckEnabled]: determines whether spelling checks are initially enabled. This
   ///   can be toggled at runtime by setting the value of [isSpellCheckEnabled].
-  /// - [spellingErrorUnderlineStyle]: the style of underline to apply to misspelled words.
+  /// - [spellingErrorUnderlineStyle]: the style of underline to apply to misspelled words. When `null`,
+  ///   the underline style comes from the editor's stylesheet.
   /// - [isGrammarCheckEnabled]: determines whether grammar checks are initially enabled. This
   ///   can be toggled at runtime by setting the value of [isGrammarCheckEnabled].
-  /// - [grammarErrorUnderlineStyle]: the style of underline to apply to grammar errors.
+  /// - [grammarErrorUnderlineStyle]: the style of underline to apply to grammar errors. When `null`,
+  ///   the underline style comes from the editor's stylesheet.
   /// - [toolbarBuilder]: builds the toolbar for showing suggestions for misspelled words.
   /// - [toolbarBoundary]: the boundary within which the suggestions toolbar is kept. When the
   ///   toolbar doesn't fit on its preferred side of the misspelled word, it flips to the other
@@ -49,9 +52,9 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   ///   supports macOS only.
   SpellingAndGrammarPlugin({
     bool isSpellingCheckEnabled = true,
-    UnderlineStyle spellingErrorUnderlineStyle = defaultSpellingErrorUnderlineStyle,
+    UnderlineStyle? spellingErrorUnderlineStyle,
     bool isGrammarCheckEnabled = true,
-    UnderlineStyle grammarErrorUnderlineStyle = defaultGrammarErrorUnderlineStyle,
+    UnderlineStyle? grammarErrorUnderlineStyle,
     Duration spellCheckDelayAfterEdit = Duration.zero,
     SpellingErrorSuggestionToolbarBuilder toolbarBuilder = defaultSpellingSuggestionToolbarBuilder,
     FollowerBoundary toolbarBoundary = const ScreenFollowerBoundary(),
@@ -62,15 +65,13 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     SpellCheckService? spellCheckService,
     GrammarCheckService? grammarCheckService,
     SpellcheckClock? clock,
-  })  : _isSpellCheckEnabled = isSpellingCheckEnabled,
+  })  : assert(defaultTargetPlatform != TargetPlatform.android || androidControlsController != null,
+            "The androidControlsController must be provided when running on Android."),
+        assert(defaultTargetPlatform != TargetPlatform.iOS || iosControlsController != null,
+            "The iosControlsController must be provided when running on iOS."),
+        _isSpellCheckEnabled = isSpellingCheckEnabled,
         _isGrammarCheckEnabled = isGrammarCheckEnabled,
         _spellCheckDelayAfterEdit = spellCheckDelayAfterEdit {
-    assert(defaultTargetPlatform != TargetPlatform.android || androidControlsController != null,
-        'The androidControlsController must be provided when running on Android.');
-
-    assert(defaultTargetPlatform != TargetPlatform.iOS || iosControlsController != null,
-        'The iosControlsController must be provided when running on iOS.');
-
     _clock = clock ?? SpellcheckClock.forProduction();
 
     _spellCheckService = spellCheckService ??
@@ -97,6 +98,8 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     ];
 
     _styler = SpellingAndGrammarStyler(
+      spellingErrorUnderlineStyle: spellingErrorUnderlineStyle,
+      grammarErrorUnderlineStyle: grammarErrorUnderlineStyle,
       selectionHighlightColor: selectedWordHighlightColor ??
           (defaultTargetPlatform == TargetPlatform.android //
               ? Colors.red.withValues(alpha: 0.3)
@@ -346,11 +349,11 @@ class SpellingAndGrammarReaction implements EditReaction {
 
   final GrammarCheckService? _grammarCheckService;
 
-  bool isSpellCheckEnabled = true;
+  var isSpellCheckEnabled = true;
 
   set spellingErrorUnderlineStyle(UnderlineStyle style) => _styler.spellingErrorUnderlineStyle = style;
 
-  bool isGrammarCheckEnabled = true;
+  var isGrammarCheckEnabled = true;
 
   set grammarErrorUnderlineStyle(UnderlineStyle style) => _styler.grammarErrorUnderlineStyle = style;
 
@@ -389,7 +392,7 @@ class SpellingAndGrammarReaction implements EditReaction {
         continue;
       }
 
-      _findSpellingAndGrammarErrors(node);
+      unawaited(_findSpellingAndGrammarErrors(node));
     }
   }
 
@@ -498,8 +501,9 @@ class SpellingAndGrammarReaction implements EditReaction {
       );
     }
 
-    _styler.clearErrorsForNode(change.nodeId);
-    _styler.addErrors(change.nodeId, updatedErrors);
+    _styler
+      ..clearErrorsForNode(change.nodeId)
+      ..addErrors(change.nodeId, updatedErrors);
 
     // Update bounds on spelling correction suggestion bounds, which are separate from the
     // error bounds.
@@ -556,8 +560,9 @@ class SpellingAndGrammarReaction implements EditReaction {
       );
     }
 
-    _styler.clearErrorsForNode(change.nodeId);
-    _styler.addErrors(change.nodeId, updatedErrors);
+    _styler
+      ..clearErrorsForNode(change.nodeId)
+      ..addErrors(change.nodeId, updatedErrors);
 
     // Update bounds on spelling correction suggestion bounds, which are separate from the
     // error bounds.
@@ -609,7 +614,7 @@ class SpellingAndGrammarReaction implements EditReaction {
   void _scheduleSpellingAndGrammarCheck(TextNode textNode) {
     if (_spellCheckDelayAfterEdit == Duration.zero) {
       // The user doesn't want any delay. Run spell and grammar check immediately.
-      _findSpellingAndGrammarErrors(textNode);
+      unawaited(_findSpellingAndGrammarErrors(textNode));
       return;
     }
 
@@ -635,7 +640,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     // Check each node that has exceeded the delay.
     for (final textNode in nodesToCheck) {
       _delayedChecks.remove(textNode.id);
-      _findSpellingAndGrammarErrors(textNode);
+      unawaited(_findSpellingAndGrammarErrors(textNode));
     }
 
     // Schedule the next timer if there are still nodes waiting to be checked.
@@ -695,7 +700,7 @@ class SpellingAndGrammarReaction implements EditReaction {
       const maxTryCount = 5;
 
       List<SuggestionSpan>? suggestions;
-      int tryCount = 0;
+      var tryCount = 0;
       do {
         suggestions = await _spellCheckService.fetchSpellCheckSuggestions(
           PlatformDispatcher.instance.locale,
@@ -788,7 +793,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     final buffer = StringBuffer();
 
     final mergedRanges = _mergeOverlappingRanges(ranges);
-    int currentOffset = 0;
+    var currentOffset = 0;
     for (final range in mergedRanges) {
       if (range.start > currentOffset) {
         // We have text before the ignored range. Add it.
@@ -796,7 +801,7 @@ class SpellingAndGrammarReaction implements EditReaction {
       }
 
       // Fill the ignored range with whitespaces.
-      buffer.write(' ' * (range.end - range.start));
+      buffer.write(" " * (range.end - range.start));
 
       currentOffset = range.end;
     }
@@ -826,7 +831,7 @@ class SpellingAndGrammarReaction implements EditReaction {
     TextRange currentRange = sortedRanges.first;
 
     final mergedRanges = <TextRange>[];
-    for (int i = 1; i < sortedRanges.length; i++) {
+    for (var i = 1; i < sortedRanges.length; i++) {
       final nextRange = sortedRanges[i];
       if (currentRange.end >= nextRange.start) {
         // The ranges overlap, merge them.
@@ -1166,7 +1171,7 @@ class SpellingIgnoreRules {
 
 /// A [SpellCheckService] that uses a macOS plugin to check spelling.
 class MacSpellCheckService implements SpellCheckService {
-  final _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
+  final SuperEditorSpellCheckerMacPlugin _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
 
   @override
   Future<List<SuggestionSpan>?> fetchSpellCheckSuggestions(Locale locale, String text) async {
@@ -1175,7 +1180,7 @@ class MacSpellCheckService implements SpellCheckService {
 
     final suggestionSpans = <SuggestionSpan>[];
 
-    int startingOffset = 0;
+    var startingOffset = 0;
     TextRange prevError = TextRange.empty;
     final locale = PlatformDispatcher.instance.locale;
     final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
@@ -1213,7 +1218,7 @@ abstract class GrammarCheckService {
 
 /// A [GrammarCheckService] that uses a macOS plugin to check grammar.
 class MacGrammarCheckService implements GrammarCheckService {
-  final _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
+  final SuperEditorSpellCheckerMacPlugin _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
 
   @override
   Future<List<GrammarError>?> checkGrammar(Locale locale, String text) async {
@@ -1221,7 +1226,7 @@ class MacGrammarCheckService implements GrammarCheckService {
 
     final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
 
-    int startingOffset = 0;
+    var startingOffset = 0;
     TextRange prevError = TextRange.empty;
     do {
       final result = await _macSpellChecker.checkGrammar(

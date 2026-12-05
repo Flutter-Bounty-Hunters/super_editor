@@ -1,9 +1,9 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor.
@@ -102,11 +102,11 @@ class _EditorBottomSheet extends StatefulWidget {
 }
 
 class _EditorBottomSheetState extends State<_EditorBottomSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
 
   @override
   void initState() {
@@ -196,31 +196,29 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
   }
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle tough events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 32,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(3),
-              ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle tough events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -242,7 +240,7 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   late final AnimationController _chaosMonkeyAnimation;
   Timer? _chaosPauseTimer;
@@ -272,8 +270,8 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
       upperBound: 750,
       duration: const Duration(seconds: 3),
     )
-      ..addStatusListener(_onAnimationStatusChange)
-      ..forward();
+      ..addStatusListener(_onAnimationStatusChange);
+    unawaited(_chaosMonkeyAnimation.forward());
 
     _onImeConnectionChange();
     _isImeConnected.addListener(_onImeConnectionChange);
@@ -325,11 +323,11 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
   }
 
   void _startAfterPause() {
-    _chaosMonkeyAnimation.forward();
+    unawaited(_chaosMonkeyAnimation.forward());
   }
 
   void _reverseAfterPause() {
-    _chaosMonkeyAnimation.reverse();
+    unawaited(_chaosMonkeyAnimation.reverse());
   }
 
   void _onMessagePageControllerChange() {
@@ -428,7 +426,7 @@ class _DoNothingSoftwareKeyboardControllerDelegate implements SoftwareKeyboardCo
 
   @override
   void hide() {
-    SystemChannels.textInput.invokeListMethod("TextInput.hide");
+    unawaited(SystemChannels.textInput.invokeListMethod("TextInput.hide"));
   }
 
   @override
@@ -449,7 +447,7 @@ class _InvisibleTextInputClient implements TextInputClient {
   AutofillScope? get currentAutofillScope => throw UnimplementedError();
 
   @override
-  TextEditingValue? get currentTextEditingValue => const TextEditingValue();
+  TextEditingValue? get currentTextEditingValue => TextEditingValue.empty;
 
   @override
   void didChangeInputControl(TextInputControl? oldControl, TextInputControl? newControl) {

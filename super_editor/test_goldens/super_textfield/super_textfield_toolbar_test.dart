@@ -1,20 +1,20 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperTextField', () {
-    testGoldensOnAndroid('displays toolbar pointing down for expanded selection', (tester) async {
+  group("SuperTextField", () {
+    testGoldensOnAndroid("displays toolbar pointing down for expanded selection", (tester) async {
       // Pumps a widget tree with a SuperTextField at the bottom of the screen.
       await _pumpSuperTextfieldToolbarTestApp(
         tester,
         child: Positioned(
           bottom: 50,
           child: _buildSuperTextField(
-            text: 'Arrow pointing down',
+            text: "Arrow pointing down",
             configuration: SuperTextFieldPlatformConfiguration.iOS,
           ),
         ),
@@ -29,14 +29,14 @@ void main() {
       );
     });
 
-    testGoldensOniOS('displays toolbar pointing down for collapsed selection', (tester) async {
+    testGoldensOniOS("displays toolbar pointing down for collapsed selection", (tester) async {
       // Pumps a widget tree with a SuperTextField at the bottom of the screen.
       await _pumpSuperTextfieldToolbarTestApp(
         tester,
         child: Positioned(
           bottom: 50,
           child: _buildSuperTextField(
-            text: 'Arrow pointing down',
+            text: "Arrow pointing down",
           ),
         ),
       );
@@ -56,12 +56,12 @@ void main() {
       );
     });
 
-    testGoldensOnAndroid('displays toolbar pointing up for expanded selection', (tester) async {
+    testGoldensOnAndroid("displays toolbar pointing up for expanded selection", (tester) async {
       // Pumps a widget tree with a SuperTextField at the top of the screen.
       await _pumpSuperTextfieldToolbarTestApp(
         tester,
         child: _buildSuperTextField(
-          text: 'Arrow pointing up',
+          text: "Arrow pointing up",
           configuration: SuperTextFieldPlatformConfiguration.iOS,
         ),
       );
@@ -75,12 +75,12 @@ void main() {
       );
     });
 
-    testGoldensOniOS('displays toolbar pointing up for collapsed selection', (tester) async {
+    testGoldensOniOS("displays toolbar pointing up for collapsed selection", (tester) async {
       // Pumps a widget tree with a SuperTextField at the top of the screen.
       await _pumpSuperTextfieldToolbarTestApp(
         tester,
         child: _buildSuperTextField(
-          text: 'Arrow pointing up',
+          text: "Arrow pointing up",
         ),
       );
 

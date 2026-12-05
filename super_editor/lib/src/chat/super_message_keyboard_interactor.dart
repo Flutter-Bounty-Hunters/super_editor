@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// Receives all hardware keyboard input, when focused, and changes the read-only
 /// document display, as needed.
@@ -16,13 +16,13 @@ import 'package:super_editor/src/infrastructure/document_context.dart';
 /// the keyboard handlers, because read-only documents don't support edits.
 class SuperMessageKeyboardInteractor extends StatelessWidget {
   const SuperMessageKeyboardInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.messageContext,
     required this.keyboardActions,
     required this.child,
     this.autofocus = false,
-  }) : super(key: key);
+  });
 
   /// The source of all key events.
   final FocusNode focusNode;
@@ -49,7 +49,7 @@ class SuperMessageKeyboardInteractor extends StatelessWidget {
   KeyEventResult _onKeyEventPressed(FocusNode node, KeyEvent keyEvent) {
     readerKeyLog.info("Handling key press: $keyEvent");
     ExecutionInstruction instruction = ExecutionInstruction.continueExecution;
-    int index = 0;
+    var index = 0;
     while (instruction == ExecutionInstruction.continueExecution && index < keyboardActions.length) {
       instruction = keyboardActions[index](
         documentContext: messageContext,

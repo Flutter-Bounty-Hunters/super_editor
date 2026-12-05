@@ -1,8 +1,8 @@
-import 'package:flutter/painting.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/painting.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// [SingleColumnLayoutStylePhase] that applies custom styling to specific
 /// components.
@@ -46,15 +46,17 @@ class SingleColumnLayoutCustomComponentStyler extends SingleColumnLayoutStylePha
   }
 }
 
+@immutable
 class SingleColumnLayoutComponentStyles {
   static const _metadataKey = "singleColumnLayout";
   static const _widthKey = "width";
   static const _paddingKey = "padding";
 
   factory SingleColumnLayoutComponentStyles.fromMetadata(DocumentNode node) {
+    final layoutMetadata = node.metadata[_metadataKey] as Map<Object?, Object?>?;
     return SingleColumnLayoutComponentStyles(
-      width: node.metadata[_metadataKey]?[_widthKey],
-      padding: node.metadata[_metadataKey]?[_paddingKey],
+      width: layoutMetadata?[_widthKey] as double?,
+      padding: layoutMetadata?[_paddingKey] as EdgeInsetsGeometry?,
     );
   }
 

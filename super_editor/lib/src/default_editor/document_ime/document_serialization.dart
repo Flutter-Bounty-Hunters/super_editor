@@ -1,11 +1,11 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Serializes a [Document] and [DocumentSelection] into a form that's understood by
 /// the Input Method Engine (IME), and vis-a-versa.
@@ -18,7 +18,7 @@ import 'package:super_editor/src/infrastructure/_logging.dart';
 ///
 /// This class implements both [Document] serialization and deserialization for the IME.
 class DocumentImeSerializer {
-  static const _leadingCharacter = '. ';
+  static const _leadingCharacter = ". ";
 
   DocumentImeSerializer(
     this._doc,
@@ -47,12 +47,12 @@ class DocumentImeSerializer {
   final selectedNodes = <DocumentNode>[];
   late String imeText;
   final PrependedCharacterPolicy _prependedCharacterPolicy;
-  String _prependedPlaceholder = '';
+  var _prependedPlaceholder = "";
 
   void _serialize() {
     editorImeLog.fine("Creating an IME model from document, selection, and composing region");
     final buffer = StringBuffer();
-    int characterCount = 0;
+    var characterCount = 0;
 
     if (_shouldPrependPlaceholder()) {
       // Put an arbitrary character at the front of the text so that
@@ -67,19 +67,19 @@ class DocumentImeSerializer {
       buffer.write(_prependedPlaceholder);
       characterCount = _prependedPlaceholder.length;
     } else {
-      _prependedPlaceholder = '';
+      _prependedPlaceholder = "";
     }
 
     selectedNodes.clear();
     selectedNodes.addAll(_doc.getNodesInContentOrder(selection));
-    for (int i = 0; i < selectedNodes.length; i += 1) {
+    for (var i = 0; i < selectedNodes.length; i += 1) {
       // Append a newline character before appending another node's text.
       //
       // The choice to separate each node with a newline was a judgement call.
       // There is no OS-level expectation for how structured content should
       // collapse down to IME content.
       if (i != 0) {
-        buffer.write('\n');
+        buffer.write("\n");
         characterCount += 1;
       }
 
@@ -98,7 +98,7 @@ class DocumentImeSerializer {
 
         continue;
       } else if (node is! TextNode) {
-        buffer.write('~');
+        buffer.write("~");
         characterCount += 1;
 
         final imeRange = TextRange(start: characterCount - 1, end: characterCount);
@@ -148,8 +148,10 @@ class DocumentImeSerializer {
   bool get didPrependPlaceholder => _prependedPlaceholder.isNotEmpty;
 
   DocumentSelection? imeToDocumentSelection(TextSelection imeSelection) {
-    editorImeLog.fine("Creating doc selection from IME selection: $imeSelection");
-    if (!imeSelection.isValid) {
+    var selection = imeSelection;
+
+    editorImeLog.fine("Creating doc selection from IME selection: $selection");
+    if (!selection.isValid) {
       editorImeLog.fine("The IME selection is empty. Returning a null document selection.");
       return null;
     }
@@ -157,22 +159,22 @@ class DocumentImeSerializer {
     if (didPrependPlaceholder) {
       // The IME might be trying to select our invisible prepended characters.
       // If so, we need to adjust the IME selection bounds.
-      if ((imeSelection.isCollapsed && imeSelection.extentOffset < _prependedPlaceholder.length) ||
-          (imeSelection.start < _prependedPlaceholder.length && imeSelection.end == _prependedPlaceholder.length)) {
+      if ((selection.isCollapsed && selection.extentOffset < _prependedPlaceholder.length) ||
+          (selection.start < _prependedPlaceholder.length && selection.end == _prependedPlaceholder.length)) {
         // The IME is only trying to select our invisible characters. Return null
         // for an empty document selection.
         editorImeLog.fine("The IME only selected invisible characters. Returning a null document selection.");
         return null;
-      } else if (imeSelection.start < _prependedPlaceholder.length) {
+      } else if (selection.start < _prependedPlaceholder.length) {
         // The IME is trying to select some invisible characters and some real
         // characters. Remove the invisible characters from the IME selection before
         // converting it to a document selection.
         editorImeLog.fine("Removing invisible characters from IME selection.");
-        imeSelection = imeSelection.copyWith(
-          baseOffset: max(imeSelection.baseOffset, _prependedPlaceholder.length),
-          extentOffset: max(imeSelection.extentOffset, _prependedPlaceholder.length),
+        selection = selection.copyWith(
+          baseOffset: max(selection.baseOffset, _prependedPlaceholder.length),
+          extentOffset: max(selection.extentOffset, _prependedPlaceholder.length),
         );
-        editorImeLog.fine("Adjusted IME selection is: $imeSelection");
+        editorImeLog.fine("Adjusted IME selection is: $selection");
       } else {
         editorImeLog.fine("The IME only selected visible characters. No adjustment necessary.");
       }
@@ -182,17 +184,17 @@ class DocumentImeSerializer {
 
     editorImeLog.fine("Calculating the base DocumentPosition for the DocumentSelection");
     final base = _imeToDocumentPosition(
-      imeSelection.base,
+      selection.base,
       expandedSelectionEdge:
-          imeSelection.affinity == TextAffinity.downstream ? TextAffinity.upstream : TextAffinity.downstream,
+          selection.affinity == TextAffinity.downstream ? TextAffinity.upstream : TextAffinity.downstream,
     );
-    editorImeLog.fine("Selection base: $base");
-
-    editorImeLog.fine("Calculating the extent DocumentPosition for the DocumentSelection");
+    editorImeLog
+      ..fine("Selection base: $base")
+      ..fine("Calculating the extent DocumentPosition for the DocumentSelection");
     final extent = _imeToDocumentPosition(
-      imeSelection.extent,
+      selection.extent,
       expandedSelectionEdge:
-          imeSelection.affinity == TextAffinity.downstream ? TextAffinity.downstream : TextAffinity.upstream,
+          selection.affinity == TextAffinity.downstream ? TextAffinity.downstream : TextAffinity.upstream,
     );
     editorImeLog.fine("Selection extent: $extent");
 
@@ -200,8 +202,10 @@ class DocumentImeSerializer {
   }
 
   DocumentRange? imeToDocumentRange(TextRange imeRange) {
-    editorImeLog.fine("Creating doc range from IME range: $imeRange");
-    if (!imeRange.isValid) {
+    var range = imeRange;
+
+    editorImeLog.fine("Creating doc range from IME range: $range");
+    if (!range.isValid) {
       editorImeLog.fine("The IME range is empty. Returning null document range.");
       // The range is empty. Return null.
       return null;
@@ -210,8 +214,8 @@ class DocumentImeSerializer {
     if (didPrependPlaceholder) {
       // The IME might be trying to select our invisible prepended characters.
       // If so, we need to adjust the IME selection bounds.
-      if ((imeRange.isCollapsed && imeRange.end < _prependedPlaceholder.length) ||
-          (imeRange.start < _prependedPlaceholder.length && imeRange.end == _prependedPlaceholder.length)) {
+      if ((range.isCollapsed && range.end < _prependedPlaceholder.length) ||
+          (range.start < _prependedPlaceholder.length && range.end == _prependedPlaceholder.length)) {
         // The IME is only trying to select our invisible characters. Return null
         // for an empty document range.
         editorImeLog
@@ -221,14 +225,15 @@ class DocumentImeSerializer {
         // The IME is trying to select some invisible characters and some real
         // characters. Remove the invisible characters from the IME range before
         // converting it to a document range.
-        editorImeLog.fine("Removing arbitrary character from IME range.");
-        editorImeLog.fine("Before adjustment, range: $imeRange");
-        editorImeLog.fine("Prepended characters length: ${_prependedPlaceholder.length}");
-        imeRange = TextRange(
-          start: max(imeRange.start, _prependedPlaceholder.length),
-          end: max(imeRange.end, _prependedPlaceholder.length),
+        editorImeLog
+          ..fine("Removing arbitrary character from IME range.")
+          ..fine("Before adjustment, range: $range")
+          ..fine("Prepended characters length: ${_prependedPlaceholder.length}");
+        range = TextRange(
+          start: max(range.start, _prependedPlaceholder.length),
+          end: max(range.end, _prependedPlaceholder.length),
         );
-        editorImeLog.fine("Adjusted IME range to: $imeRange");
+        editorImeLog.fine("Adjusted IME range to: $range");
       }
     } else {
       editorImeLog.fine("The IME is only composing visible characters. No adjustment necessary.");
@@ -236,11 +241,11 @@ class DocumentImeSerializer {
 
     return DocumentRange(
       start: _imeToDocumentPosition(
-        TextPosition(offset: imeRange.start),
+        TextPosition(offset: range.start),
         expandedSelectionEdge: TextAffinity.upstream,
       ),
       end: _imeToDocumentPosition(
-        TextPosition(offset: imeRange.end),
+        TextPosition(offset: range.end),
         expandedSelectionEdge: TextAffinity.downstream,
       ),
     );
@@ -318,51 +323,55 @@ class DocumentImeSerializer {
     TextAffinity? expandedSelectionEdge,
   }) {
     for (final range in imeRangesToDocTextNodes.keys) {
-      if (range.start <= imePosition.offset && imePosition.offset <= range.end) {
-        final node = _doc.getNodeById(imeRangesToDocTextNodes[range]!)!;
+      if (imePosition.offset < range.start || imePosition.offset > range.end) {
+        continue;
+      }
 
-        if (node is EditableDocumentNode) {
+      final node = _doc.getNodeById(imeRangesToDocTextNodes[range]!)!;
+
+      if (node is EditableDocumentNode) {
+        return DocumentPosition(
+          nodeId: imeRangesToDocTextNodes[range]!,
+          nodePosition: node.imePositionToNodePosition(imePosition.offset - range.start, expandedSelectionEdge),
+        );
+      } else if (node is TextNode) {
+        return DocumentPosition(
+          nodeId: imeRangesToDocTextNodes[range]!,
+          nodePosition: TextNodePosition(offset: imePosition.offset - range.start),
+        );
+      } else {
+        if (imePosition.offset <= range.start) {
+          // Return a position at the start of the node.
           return DocumentPosition(
-            nodeId: imeRangesToDocTextNodes[range]!,
-            nodePosition: node.imePositionToNodePosition(imePosition.offset - range.start, expandedSelectionEdge),
-          );
-        } else if (node is TextNode) {
-          return DocumentPosition(
-            nodeId: imeRangesToDocTextNodes[range]!,
-            nodePosition: TextNodePosition(offset: imePosition.offset - range.start),
+            nodeId: node.id,
+            nodePosition: node.beginningPosition,
           );
         } else {
-          if (imePosition.offset <= range.start) {
-            // Return a position at the start of the node.
-            return DocumentPosition(
-              nodeId: node.id,
-              nodePosition: node.beginningPosition,
-            );
-          } else {
-            // Return a position at the end of the node.
-            return DocumentPosition(
-              nodeId: node.id,
-              nodePosition: node.endPosition,
-            );
-          }
+          // Return a position at the end of the node.
+          return DocumentPosition(
+            nodeId: node.id,
+            nodePosition: node.endPosition,
+          );
         }
       }
     }
 
-    editorImeLog.shout("---------------DocumentImeSerializer----------------------");
-    editorImeLog.shout("Couldn't map an IME position to a document position.");
-    editorImeLog.shout("Desired IME position: '$imePosition'");
-    editorImeLog.shout("");
-    editorImeLog.shout("IME text: '$imeText'");
-    editorImeLog.shout("IME prepended placeholder: '$_prependedPlaceholder'");
-    editorImeLog.shout("");
-    editorImeLog.shout("Document selection: $selection");
-    editorImeLog.shout("Document composing region: $composingRegion");
-    editorImeLog.shout("");
-    editorImeLog.shout("IME Ranges to text nodes:");
+    editorImeLog
+      ..shout("---------------DocumentImeSerializer----------------------")
+      ..shout("Couldn't map an IME position to a document position.")
+      ..shout("Desired IME position: '$imePosition'")
+      ..shout("")
+      ..shout("IME text: '$imeText'")
+      ..shout("IME prepended placeholder: '$_prependedPlaceholder'")
+      ..shout("")
+      ..shout("Document selection: $selection")
+      ..shout("Document composing region: $composingRegion")
+      ..shout("")
+      ..shout("IME Ranges to text nodes:");
     for (final entry in imeRangesToDocTextNodes.entries) {
-      editorImeLog.shout(" - IME range: ${entry.key} -> Text node: ${entry.value}");
-      editorImeLog.shout("    ^ node content: '${(_doc.getNodeById(entry.value) as TextNode).text.toPlainText()}'");
+      editorImeLog
+        ..shout(" - IME range: ${entry.key} -> Text node: ${entry.value}")
+        ..shout("    ^ node content: '${(_doc.getNodeById(entry.value)! as TextNode).text.toPlainText()}'");
     }
     editorImeLog.shout("-----------------------------------------------------------");
     throw FailedToMapImePositionToDocumentPositionException(
@@ -378,8 +387,9 @@ class DocumentImeSerializer {
     final startImePosition = _documentToImePosition(docSelection.base);
     final endImePosition = _documentToImePosition(docSelection.extent);
 
-    editorImeLog.fine("Start IME position: $startImePosition");
-    editorImeLog.fine("End IME position: $endImePosition");
+    editorImeLog
+      ..fine("Start IME position: $startImePosition")
+      ..fine("End IME position: $endImePosition");
     return TextSelection(
       baseOffset: startImePosition.offset,
       extentOffset: endImePosition.offset,
@@ -391,15 +401,16 @@ class DocumentImeSerializer {
     editorImeLog.fine("Converting doc range to ime range: $documentRange");
     if (documentRange == null) {
       editorImeLog.fine("The document range is null. Returning an empty IME range.");
-      return const TextRange(start: -1, end: -1);
+      return TextRange.empty;
     }
 
     final startImePosition = _documentToImePosition(documentRange.start);
     final endImePosition = _documentToImePosition(documentRange.end);
 
-    editorImeLog.fine("After converting DocumentRange to TextRange:");
-    editorImeLog.fine("Start IME position: $startImePosition");
-    editorImeLog.fine("End IME position: $endImePosition");
+    editorImeLog
+      ..fine("After converting DocumentRange to TextRange:")
+      ..fine("Start IME position: $startImePosition")
+      ..fine("End IME position: $endImePosition");
     return TextRange(
       start: startImePosition.offset,
       end: endImePosition.offset,
@@ -446,8 +457,9 @@ class DocumentImeSerializer {
   }
 
   TextEditingValue toTextEditingValue() {
-    editorImeLog.fine("Creating TextEditingValue from document. Selection: $selection");
-    editorImeLog.fine("Text:\n'$imeText'");
+    editorImeLog
+      ..fine("Creating TextEditingValue from document. Selection: $selection")
+      ..fine("Text:\n'$imeText'");
     final imeSelection = documentToImeSelection(selection);
     editorImeLog.fine("Selection: $imeSelection");
     final imeComposingRegion = documentToImeRange(composingRegion);
@@ -482,9 +494,8 @@ class FailedToMapImePositionToDocumentPositionException implements Exception {
   String toString() {
     final buffer = StringBuffer("Couldn't map an IME position to a document position.\n")
       ..writeln(" • IME text: '$imeText'")
-      ..writeln(" • IME position: $imePosition");
-
-    buffer.writeln(" • IME to Doc Ranges:");
+      ..writeln(" • IME position: $imePosition")
+      ..writeln(" • IME to Doc Ranges:");
     for (final entry in imeRangesToDocumentRanges.entries) {
       buffer.writeln("    > IME range: ${entry.key} -> Node: '${entry.value}'");
     }
@@ -506,9 +517,8 @@ class FailedToMapDocumentPositionToImePositionException implements Exception {
 
   @override
   String toString() {
-    final buffer = StringBuffer("Couldn't map a document position to an IME position.\n");
-
-    buffer.writeln(" • Document:");
+    final buffer = StringBuffer("Couldn't map a document position to an IME position.\n")
+      ..writeln(" • Document:");
     for (final node in document) {
       buffer.writeln("    > node ID: ${node.id}, type: ${node.runtimeType}");
       if (node is TextNode) {
@@ -516,11 +526,11 @@ class FailedToMapDocumentPositionToImePositionException implements Exception {
       }
     }
 
-    buffer.writeln(" • Document selection:");
-    buffer.writeln("    > base: ${selection.base}");
-    buffer.writeln("    > extent: ${selection.extent}");
-
-    buffer.writeln(" • IME to Doc Ranges:");
+    buffer
+      ..writeln(" • Document selection:")
+      ..writeln("    > base: ${selection.base}")
+      ..writeln("    > extent: ${selection.extent}")
+      ..writeln(" • IME to Doc Ranges:");
     for (final entry in documentNodesToImeRanges.entries) {
       buffer.writeln("    > Node: ${entry.key} -> IME range: '${entry.value}'");
     }

@@ -1,15 +1,15 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:feather/infrastructure/popovers/color_selector.dart';
-import 'package:feather/editor/editor.dart';
-import 'package:feather/infrastructure/popovers/icon_selector.dart';
-import 'package:feather/infrastructure/popovers/text_item_selector.dart';
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:material_symbols_icons/symbols.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/editor/editor.dart";
+import "package:feather/infrastructure/popovers/color_selector.dart";
+import "package:feather/infrastructure/popovers/icon_selector.dart";
+import "package:feather/infrastructure/popovers/text_item_selector.dart";
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:material_symbols_icons/material_symbols_icons.dart";
+import "package:material_symbols_icons/symbols.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 class FormattingToolbar extends StatefulWidget {
   const FormattingToolbar({
@@ -31,7 +31,7 @@ class FormattingToolbar extends StatefulWidget {
 }
 
 class _FormattingToolbarState extends State<FormattingToolbar> {
-  static const _tapRegionGroupId = 'feather_toolbar';
+  static const _tapRegionGroupId = "feather_toolbar";
 
   late DocumentComposer _composer;
   late Document _document;
@@ -39,12 +39,12 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
 
   final _fullySelectedTextFormats = <Attribution>{};
 
-  final FocusNode _urlFocusNode = FocusNode();
-  final PopoverController _linkPopoverController = PopoverController();
+  final _urlFocusNode = FocusNode();
+  final _linkPopoverController = PopoverController();
   ImeAttributedTextEditingController? _urlController;
 
-  final FocusNode _imageFocusNode = FocusNode();
-  final PopoverController _imagePopoverController = PopoverController();
+  final _imageFocusNode = FocusNode();
+  final _imagePopoverController = PopoverController();
   ImeAttributedTextEditingController? _imageController;
 
   @override
@@ -150,7 +150,7 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
   /// Applies the link entered on the URL textfield to the current
   /// selected range.
   void _applyLink() {
-    final url = _urlController!.text.text;
+    final url = _urlController!.text.toPlainText(includePlaceholders: false);
 
     final selection = widget.editor.composer.selection!;
     final baseOffset = (selection.base.nodePosition as TextPosition).offset;
@@ -159,7 +159,7 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = TextRange(start: selectionStart, end: selectionEnd - 1);
 
-    final textNode = widget.editor.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.editor.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final trimmedRange = _trimTextRangeWhitespace(text, selectionRange);
@@ -201,7 +201,7 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
   }
 
   void _applyImageUrl() {
-    final url = _imageController!.text.text;
+    final url = _imageController!.text.toPlainText(includePlaceholders: false);
 
     final selection = widget.editor.composer.selection;
     if (selection != null) {
@@ -231,10 +231,10 @@ class _FormattingToolbarState extends State<FormattingToolbar> {
     int startOffset = range.start;
     int endOffset = range.end;
 
-    while (startOffset < range.end && text.text[startOffset] == ' ') {
+    while (startOffset < range.end && text.toPlainText(includePlaceholders: false)[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && text.text[endOffset] == ' ') {
+    while (endOffset > startOffset && text.toPlainText(includePlaceholders: false)[endOffset] == " ") {
       endOffset -= 1;
     }
 
@@ -686,7 +686,7 @@ class _NamedTextSizeSelector extends StatefulWidget {
 
 class _NamedTextSizeSelectorState extends State<_NamedTextSizeSelector> {
   static const _defaultSizeName = "Normal";
-  static const _sizeNames = ["Huge", "Large", _defaultSizeName, "Small"];
+  static const List<String> _sizeNames = ["Huge", "Large", _defaultSizeName, "Small"];
 
   void _onChangeSizeRequested(String? newSizeName) {
     if (newSizeName == null) {
@@ -804,7 +804,7 @@ class _HeaderSelectorState extends State<_HeaderSelector> {
     "Heading 6",
     "Normal",
   ];
-  static const _headerLevelFormats = {
+  static const Map<String, FeatherTextBlock> _headerLevelFormats = {
     "Heading 1": FeatherTextBlock.header1,
     "Heading 2": FeatherTextBlock.header2,
     "Heading 3": FeatherTextBlock.header3,
@@ -813,7 +813,7 @@ class _HeaderSelectorState extends State<_HeaderSelector> {
     "Heading 6": FeatherTextBlock.header6,
     "Normal": FeatherTextBlock.paragraph,
   };
-  static final _headerLevelNames = {
+  static final Map<NamedAttribution?, String> _headerLevelNames = {
     header1Attribution: "Heading 1",
     header2Attribution: "Heading 2",
     header3Attribution: "Heading 3",
@@ -1079,7 +1079,7 @@ class _FontFamilySelectorState extends State<_FontFamilySelector> {
 
   @override
   Widget build(BuildContext context) {
-    const defaultFont = 'Sans Serif';
+    const defaultFont = "Sans Serif";
 
     final selectedFont = _getAllAttributions(widget.editor.document, widget.editor.composer)
             .whereType<FontFamilyAttribution>()
@@ -1225,15 +1225,15 @@ class _AlignmentButtonState extends State<_AlignmentButton> {
       return TextAlign.left;
     }
 
-    final align = selectedNode.getMetadataValue('textAlign');
+    final align = selectedNode.getMetadataValue("textAlign");
     switch (align) {
-      case 'left':
+      case "left":
         return TextAlign.left;
-      case 'center':
+      case "center":
         return TextAlign.center;
-      case 'right':
+      case "right":
         return TextAlign.right;
-      case 'justify':
+      case "justify":
         return TextAlign.justify;
       default:
         return TextAlign.left;

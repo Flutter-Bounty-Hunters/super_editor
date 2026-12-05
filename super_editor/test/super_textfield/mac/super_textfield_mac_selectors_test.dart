@@ -1,18 +1,18 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField > Mac > Selectors > ", () {
-    testWidgetsOnMac('allows apps to handle selectors in their own way', (tester) async {
-      bool customHandlerCalled = false;
+    testWidgetsOnMac("allows apps to handle selectors in their own way", (tester) async {
+      var customHandlerCalled = false;
 
       final controller = AttributedTextEditingController(
-        text: AttributedText('Selectors test'),
+        text: AttributedText("Selectors test"),
       );
 
       await tester.pumpWidget(
@@ -48,14 +48,14 @@ void main() {
     });
   });
 
-  testWidgetsOnMac('prevents surrounding widgets from consuming control keys that trigger OS selectors',
+  testWidgetsOnMac("prevents surrounding widgets from consuming control keys that trigger OS selectors",
       (tester) async {
     // Explanation: Mac OS selectors are only generated for a given key event, if that key event
     // isn't handled by anything within Flutter code. Some key events are almost always tied to
     // Shortcuts higher up in the tree, e.g., ESC to generate a DismissIntent. Therefore, SuperTextField
     // needs to explicitly tell Flutter to stop propagating any key event that's expected to generate a
     // selector on the OS side.
-    bool receivedOsSelector = false;
+    var receivedOsSelector = false;
 
     await tester.pumpWidget(
       _buildScaffold(

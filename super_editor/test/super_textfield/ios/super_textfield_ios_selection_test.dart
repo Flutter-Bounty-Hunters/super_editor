@@ -1,13 +1,13 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/toolbar.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_text_field.dart';
-import 'package:super_editor/super_text_field_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/toolbar.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_text_field.dart";
+import "package:super_editor/super_text_field_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
   group("SuperTextField mobile selection > iOS", () {
@@ -62,7 +62,7 @@ void main() {
       await _pumpScaffold(
         tester,
         controller: AttributedTextEditingController(
-          text: AttributedText('Lorem ipsum dolor'),
+          text: AttributedText("Lorem ipsum dolor"),
         ),
       );
 
@@ -109,7 +109,7 @@ void main() {
       expect(find.byType(IOSTextEditingFloatingToolbar), findsOneWidget);
     });
 
-    testWidgetsOnIos('displays selection highlight when controller is not provided', (tester) async {
+    testWidgetsOnIos("displays selection highlight when controller is not provided", (tester) async {
       // Pump a tree with a SuperIOSTextField without providing it a controller to make sure
       // SuperIOSTextField does not rely on the provided controller to show the selection highlight.
       //
@@ -135,7 +135,7 @@ void main() {
       await tester.placeCaretInSuperTextField(0, find.byType(SuperIOSTextField));
 
       // Type some text.
-      await tester.typeImeText('This is some text');
+      await tester.typeImeText("This is some text");
 
       // Double tap to select the word "some".
       await tester.doubleTapAtSuperTextField(10, find.byType(SuperIOSTextField));
@@ -182,7 +182,7 @@ Future<void> _pumpScaffold(
                     textAlign: textAlign ?? TextAlign.left,
                     textController: controller ??
                         AttributedTextEditingController(
-                          text: AttributedText('abc'),
+                          text: AttributedText("abc"),
                         ),
                   ),
                 ),

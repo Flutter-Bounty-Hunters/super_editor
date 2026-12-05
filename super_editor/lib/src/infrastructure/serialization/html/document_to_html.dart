@@ -1,14 +1,14 @@
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_blockquotes.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_code.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_headers.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_horizontal_rules.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_images.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_list_items.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_paragraphs.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_table.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_blockquotes.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_code.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_headers.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_horizontal_rules.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_images.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_list_items.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_paragraphs.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_table.dart";
 
 extension HtmlSerialization on Document {
   /// Converts this [Document] to an HTML representation.
@@ -69,14 +69,16 @@ extension HtmlSerialization on Document {
         nodeSelection = null;
       }
 
-      bool didSerializeNode = false;
+      var didSerializeNode = false;
       for (final serializer in nodeSerializers) {
         final html = serializer(this, node, nodeSelection, inlineSerializers);
-        if (html != null) {
-          htmlBuffer.write(html);
-          didSerializeNode = true;
-          break;
+        if (html == null) {
+          continue;
         }
+
+        htmlBuffer.write(html);
+        didSerializeNode = true;
+        break;
       }
       if (!didSerializeNode && !skipUnknownNodes) {
         throw Exception("Tried to serialize node ($node) but couldn't find a compatible HTML serializer.");

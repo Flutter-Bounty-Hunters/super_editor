@@ -1,9 +1,9 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperEditor popover focus", () {
@@ -99,7 +99,7 @@ void main() {
   });
 }
 
-OverlayEntry? _overlayEntry;
+late OverlayEntry _overlayEntry;
 
 Future<void> _showPopover(
   WidgetTester tester,
@@ -113,23 +113,22 @@ Future<void> _showPopover(
     );
   });
 
-  Overlay.of(context).insert(_overlayEntry!);
+  Overlay.of(context).insert(_overlayEntry);
 
   await tester.pump();
 }
 
 Future<void> _hidePopover(WidgetTester tester) async {
-  _overlayEntry!.remove();
+  _overlayEntry.remove();
 
   await tester.pump();
 }
 
 class _Popover extends StatefulWidget {
   const _Popover({
-    Key? key,
     required this.editorFocusNode,
     required this.textFieldFocusNode,
-  }) : super(key: key);
+  });
 
   final FocusNode editorFocusNode;
   final FocusNode textFieldFocusNode;

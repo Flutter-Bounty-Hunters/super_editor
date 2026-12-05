@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/src/keyboard.dart';
-import 'package:super_keyboard/src/logging.dart';
-import 'package:super_keyboard/src/super_keyboard_android.dart';
-import 'package:super_keyboard/src/super_keyboard_ios.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/src/keyboard.dart";
+import "package:super_keyboard/src/logging.dart";
+import "package:super_keyboard/src/super_keyboard_android.dart";
+import "package:super_keyboard/src/super_keyboard_ios.dart";
 
 /// A widget that rebuilds whenever the window geometry changes in a way that's
 /// relevant to the software keyboard.
@@ -50,6 +50,8 @@ class _SuperKeyboardBuilderState extends State<SuperKeyboardBuilder> {
 /// A unified API for tracking the software keyboard status, regardless of platform.
 class SuperKeyboard {
   static SuperKeyboard? _instance;
+  // A getter over a nullable field, rather than a constructor, so that tests can swap the instance.
+  // ignore: prefer_constructors_over_static_methods
   static SuperKeyboard get instance {
     _instance ??= SuperKeyboard._();
     return _instance!;
@@ -77,6 +79,8 @@ class SuperKeyboard {
   ///
   /// These logs are distinct from Flutter-side logs, which are controlled
   /// by [startLogging].
+  // Changing this public parameter to a named one would break callers.
+  // ignore: avoid_positional_boolean_parameters
   Future<void> enablePlatformLogging(bool isEnabled) async {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       SKLog.unified.fine("SuperKeyboard - ${isEnabled ? "Enabling" : "Disabling"} logs for iOS.");

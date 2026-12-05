@@ -1,10 +1,10 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/material.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:website/infrastructure/super_editor_item_selector.dart';
+import "package:flutter/material.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:super_editor/super_editor.dart";
+import "package:website/infrastructure/super_editor_item_selector.dart";
 
 /// Small toolbar that is intended to display near some selected
 /// text and offer a few text formatting controls.
@@ -64,7 +64,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   late final FollowerAligner _toolbarAligner;
   late FollowerBoundary _screenBoundary;
 
-  bool _showUrlField = false;
+  var _showUrlField = false;
   late FocusNode _popoverFocusNode;
   late FocusNode _urlFocusNode;
   ImeAttributedTextEditingController? _urlController;
@@ -122,7 +122,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   _TextType _getCurrentTextType() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final type = selectedNode.getMetadataValue('blockType');
+      final type = selectedNode.getMetadataValue("blockType");
 
       if (type == header1Attribution) {
         return _TextType.header1;
@@ -138,7 +138,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     } else if (selectedNode is ListItemNode) {
       return selectedNode.type == ListItemType.ordered ? _TextType.orderedListItem : _TextType.unorderedListItem;
     } else {
-      throw Exception('Alignment does not apply to node of type: $selectedNode');
+      throw Exception("Alignment does not apply to node of type: $selectedNode");
     }
   }
 
@@ -148,21 +148,21 @@ class _EditorToolbarState extends State<EditorToolbar> {
   TextAlign _getCurrentTextAlignment() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final align = selectedNode.getMetadataValue('textAlign');
+      final align = selectedNode.getMetadataValue("textAlign");
       switch (align) {
-        case 'left':
+        case "left":
           return TextAlign.left;
-        case 'center':
+        case "center":
           return TextAlign.center;
-        case 'right':
+        case "right":
           return TextAlign.right;
-        case 'justify':
+        case "justify":
           return TextAlign.justify;
         default:
           return TextAlign.left;
       }
     } else {
-      throw Exception('Invalid node type: $selectedNode');
+      throw Exception("Invalid node type: $selectedNode");
     }
   }
 
@@ -203,7 +203,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
         ConvertListItemToParagraphRequest(
           nodeId: widget.composer.selection!.extent.nodeId,
           paragraphMetadata: {
-            'blockType': _getBlockTypeAttribution(newType),
+            "blockType": _getBlockTypeAttribution(newType),
           },
         ),
       ]);
@@ -244,7 +244,9 @@ class _EditorToolbarState extends State<EditorToolbar> {
       case _TextType.blockquote:
         return blockquoteAttribution;
       case _TextType.paragraph:
-      default:
+      case _TextType.orderedListItem:
+      case _TextType.unorderedListItem:
+      case null:
         return null;
     }
   }
@@ -302,7 +304,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = SpanRange(selectionStart, selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final overlappingLinkAttributions = text.getAttributionSpansInRange(
@@ -323,7 +325,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = SpanRange(selectionStart, selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final overlappingLinkAttributions = text.getAttributionSpansInRange(
@@ -367,7 +369,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   /// Takes the text from the [urlController] and applies it as a link
   /// attribution to the currently selected text.
   void _applyLink() {
-    final url = _urlController!.text.text;
+    final url = _urlController!.text.toPlainText(includePlaceholders: false);
 
     final selection = widget.composer.selection!;
     final baseOffset = (selection.base.nodePosition as TextPosition).offset;
@@ -376,7 +378,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = TextRange(start: selectionStart, end: selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final trimmedRange = _trimTextRangeWhitespace(text, selectionRange);
@@ -415,10 +417,10 @@ class _EditorToolbarState extends State<EditorToolbar> {
     int startOffset = range.start;
     int endOffset = range.end;
 
-    while (startOffset < range.end && text.text[startOffset] == ' ') {
+    while (startOffset < range.end && text.toPlainText(includePlaceholders: false)[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && text.text[endOffset] == ' ') {
+    while (endOffset > startOffset && text.toPlainText(includePlaceholders: false)[endOffset] == " ") {
       endOffset -= 1;
     }
 
@@ -431,19 +433,19 @@ class _EditorToolbarState extends State<EditorToolbar> {
   String _getTextTypeName(_TextType textType) {
     switch (textType) {
       case _TextType.header1:
-        return 'Header 1';
+        return "Header 1";
       case _TextType.header2:
-        return 'Header 2';
+        return "Header 2";
       case _TextType.header3:
-        return 'Header 3';
+        return "Header 3";
       case _TextType.paragraph:
-        return 'Paragraph';
+        return "Paragraph";
       case _TextType.blockquote:
-        return 'Blockquote';
+        return "Blockquote";
       case _TextType.orderedListItem:
-        return 'Ordered List Item';
+        return "Ordered List Item";
       case _TextType.unorderedListItem:
-        return 'Unordered List Item';
+        return "Unordered List Item";
     }
   }
 
@@ -539,7 +541,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
               // the currently selected node can be converted.
               if (_isConvertibleNode()) ...[
                 Tooltip(
-                  message: 'Block type',
+                  message: "Block type",
                   child: _buildBlockTypeSelector(),
                 ),
                 _buildVerticalDivider(),
@@ -549,7 +551,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   onPressed: _toggleBold,
                   icon: const Icon(Icons.format_bold),
                   splashRadius: 16,
-                  tooltip: 'Bold',
+                  tooltip: "Bold",
                 ),
               ),
               Center(
@@ -557,7 +559,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   onPressed: _toggleItalics,
                   icon: const Icon(Icons.format_italic),
                   splashRadius: 16,
-                  tooltip: 'Italics',
+                  tooltip: "Italics",
                 ),
               ),
               Center(
@@ -565,7 +567,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   onPressed: _toggleStrikethrough,
                   icon: const Icon(Icons.strikethrough_s),
                   splashRadius: 16,
-                  tooltip: 'Strikethrough',
+                  tooltip: "Strikethrough",
                 ),
               ),
               Center(
@@ -574,7 +576,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   icon: const Icon(Icons.link),
                   color: _isSingleLinkSelected() ? const Color(0xFF007AFF) : IconTheme.of(context).color,
                   splashRadius: 16,
-                  tooltip: 'Link',
+                  tooltip: "Link",
                 ),
               ),
               // Only display alignment controls if the currently selected text
@@ -585,7 +587,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   children: [
                     _buildVerticalDivider(),
                     Tooltip(
-                      message: 'Text Alignment',
+                      message: "Text Alignment",
                       child: _buildAlignmentSelector(),
                     ),
                   ],
@@ -597,7 +599,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
                   onPressed: () {},
                   icon: const Icon(Icons.more_vert),
                   splashRadius: 16,
-                  tooltip: 'More options',
+                  tooltip: "More options",
                 ),
               ),
             ],

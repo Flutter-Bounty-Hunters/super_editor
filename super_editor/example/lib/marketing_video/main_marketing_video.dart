@@ -1,24 +1,30 @@
-import 'dart:async';
-import 'dart:math';
+// DocumentEditingRobot is a toolkit of scripting verbs for marketing videos. The current
+// script doesn't use every verb, but they stay available for future scripts.
+// ignore_for_file: unreachable_from_main
 
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "dart:async";
+import "dart:math";
+
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   runApp(
-    MaterialApp(
+    const MaterialApp(
       home: MarketingVideo(),
     ),
   );
 }
 
 class MarketingVideo extends StatefulWidget {
+  const MarketingVideo({super.key});
+
   @override
   State<MarketingVideo> createState() => _MarketingVideoState();
 }
 
 class _MarketingVideoState extends State<MarketingVideo> {
-  final _docLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _docLayoutKey = GlobalKey();
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
   late Editor _editor;
@@ -38,7 +44,7 @@ class _MarketingVideoState extends State<MarketingVideo> {
     );
     _editor = createDefaultDocumentEditor(document: _document, composer: _composer);
 
-    _startRobot();
+    unawaited(_startRobot());
   }
 
   @override
@@ -53,13 +59,11 @@ class _MarketingVideoState extends State<MarketingVideo> {
       document: _document,
       composer: _composer,
       documentLayoutFinder: () => _docLayoutKey.currentState as DocumentLayout?,
-    );
-
-    robot
+    )
       ..pause(const Duration(seconds: 20))
-      ..typeText('🔥')
-      ..pause(const Duration(seconds: 5))
-      ..backspace();
+        ..typeText("🔥")
+        ..pause(const Duration(seconds: 5))
+        ..backspace();
     await robot.start();
 
     // TODO: fix bug here. If we use select all to select the emoji
@@ -71,11 +75,11 @@ class _MarketingVideoState extends State<MarketingVideo> {
 
     robot
       ..pause(const Duration(seconds: 3))
-      ..typeText('Introducing')
+      ..typeText("Introducing")
       ..pause(const Duration(milliseconds: 500))
       ..newline()
       ..addAttribution(titleAttribution)
-      ..typeText('A new Flutter text Editor')
+      ..typeText("A new Flutter text Editor")
       ..pause(const Duration(seconds: 2))
       ..moveCaretLeft(count: 7)
       ..pause(const Duration(milliseconds: 250))
@@ -85,7 +89,7 @@ class _MarketingVideoState extends State<MarketingVideo> {
       //       clearing out the current style when it shouldn't be
       ..addAttribution(titleAttribution)
       ..addAttribution(superlistBrandAttribution)
-      ..typeText('Super')
+      ..typeText("Super")
       ..removeAttribution(superlistBrandAttribution)
       ..removeAttribution(titleAttribution)
       ..pause(const Duration(seconds: 1))
@@ -93,92 +97,92 @@ class _MarketingVideoState extends State<MarketingVideo> {
       ..newline()
       ..newline()
       ..addAttribution(headerAttribution)
-      ..typeText('v0.1.0')
+      ..typeText("v0.1.0")
       ..removeAttribution(headerAttribution)
       ..pause(const Duration(milliseconds: 2000))
       ..newline()
-      ..typeText('https://rb.gy/ksykan')
-      ..typeText(' ') // a space to convert the image
+      ..typeText("https://rb.gy/ksykan")
+      ..typeText(" ") // a space to convert the image
       ..pause(const Duration(seconds: 2))
       ..newline()
       ..newline()
-      ..typeText(' * ')
+      ..typeText(" * ")
       ..addAttribution(boldAttribution)
-      ..typeText('bold')
+      ..typeText("bold")
       ..removeAttribution(boldAttribution)
-      ..typeText(' text')
+      ..typeText(" text")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
       ..addAttribution(italicsAttribution)
-      ..typeText('italic')
+      ..typeText("italic")
       ..removeAttribution(italicsAttribution)
-      ..typeText(' text')
+      ..typeText(" text")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
       ..addAttribution(strikethroughAttribution)
-      ..typeText('strikethrough')
+      ..typeText("strikethrough")
       ..removeAttribution(strikethroughAttribution)
-      ..typeText(' text')
+      ..typeText(" text")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
       ..backspace()
       ..newline()
-      ..typeText('> Blockquotes, too')
+      ..typeText("> Blockquotes, too")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
       ..newline()
-      ..typeText(' * unordered lists')
+      ..typeText(" * unordered lists")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
-      ..typeText('also')
+      ..typeText("also")
       ..newline()
       ..backspace()
       ..newline()
-      ..typeText(' 1. ordered')
+      ..typeText(" 1. ordered")
       ..newline()
-      ..typeText('lists')
+      ..typeText("lists")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
       ..backspace()
       ..newline()
-      ..typeText(' * horizontal rules')
+      ..typeText(" * horizontal rules")
       ..pause(const Duration(milliseconds: 500))
       ..newline()
       ..backspace()
       ..newline()
-      ..typeText('--- ')
-      ..typeText(' ')
+      ..typeText("--- ")
+      ..typeText(" ")
       ..pause(const Duration(milliseconds: 1000))
       ..newline()
-      ..typeText('and')
+      ..typeText("and")
       ..pause(const Duration(milliseconds: 500))
-      ..typeText('.')
+      ..typeText(".")
       ..pause(const Duration(milliseconds: 500))
-      ..typeText('.')
+      ..typeText(".")
       ..pause(const Duration(milliseconds: 500))
-      ..typeText('.')
+      ..typeText(".")
       ..newline()
       ..newline()
       ..pause(const Duration(milliseconds: 1000))
       ..typeText("WE'RE.")
       ..newline()
       ..pause(const Duration(milliseconds: 500))
-      ..typeText('JUST.')
+      ..typeText("JUST.")
       ..newline()
       ..pause(const Duration(milliseconds: 500))
-      ..typeText('GETTING.')
+      ..typeText("GETTING.")
       ..newline()
       ..pause(const Duration(milliseconds: 500))
       ..addAttribution(boldAttribution)
-      ..typeText('STARTED!')
+      ..typeText("STARTED!")
       ..removeAttribution(boldAttribution)
       ..pause(const Duration(milliseconds: 1000))
       ..typeTextFast(
-          '🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ')
+          "🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ")
       ..typeTextFast(
-          '🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ')
+          "🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ")
       ..typeTextFast(
-          '🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ');
+          "🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 🚀 ");
 
     await robot.start();
   }
@@ -239,9 +243,9 @@ TextStyle _textStyleBuilder(Set<Attribution> attributions) {
   return textStyle;
 }
 
-const superlistBrandAttribution = NamedAttribution('superlist_brand');
-const titleAttribution = NamedAttribution('titleAttribution');
-const headerAttribution = NamedAttribution('header');
+const superlistBrandAttribution = NamedAttribution("superlist_brand");
+const titleAttribution = NamedAttribution("titleAttribution");
+const headerAttribution = NamedAttribution("header");
 
 class DocumentEditingRobot {
   DocumentEditingRobot({
@@ -328,7 +332,7 @@ class DocumentEditingRobot {
     int count = 1,
     bool expand = false,
   }) {
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -343,7 +347,7 @@ class DocumentEditingRobot {
     int count = 1,
     bool expand = false,
   }) {
-    for (int i = 0; i < count; ++i) {
+    for (var i = 0; i < count; ++i) {
       _actionQueue.add(
         _randomPauseBefore(
           () {
@@ -354,7 +358,7 @@ class DocumentEditingRobot {
     }
   }
 
-  void moveCaretUp({expand = false}) {
+  void moveCaretUp({bool expand = false}) {
     _actionQueue.add(
       _randomPauseBefore(
         () {
@@ -364,7 +368,7 @@ class DocumentEditingRobot {
     );
   }
 
-  void moveCaretDown({expand = false}) {
+  void moveCaretDown({bool expand = false}) {
     _actionQueue.add(
       _randomPauseBefore(
         () {
@@ -426,9 +430,7 @@ class DocumentEditingRobot {
   void backspace() {
     _actionQueue.add(
       _randomPauseBefore(
-        () {
-          _editorOps.deleteUpstream();
-        },
+        _editorOps.deleteUpstream,
       ),
     );
   }
@@ -436,9 +438,7 @@ class DocumentEditingRobot {
   void delete() {
     _actionQueue.add(
       _randomPauseBefore(
-        () {
-          _editorOps.deleteDownstream();
-        },
+        _editorOps.deleteDownstream,
       ),
     );
   }
