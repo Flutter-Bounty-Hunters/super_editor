@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class BlinkingCaret extends StatefulWidget {
   const BlinkingCaret({
-    Key? key,
+    super.key,
     this.controller,
     this.caretOffset,
     this.caretHeight,
@@ -12,7 +12,7 @@ class BlinkingCaret extends StatefulWidget {
     this.borderRadius = BorderRadius.zero,
     this.isTextEmpty = false,
     this.showCaret = true,
-  }) : super(key: key);
+  });
 
   final BlinkController? controller;
   final double? caretHeight;
@@ -60,12 +60,14 @@ class BlinkingCaretState extends State<BlinkingCaret> with SingleTickerProviderS
           );
     }
 
-    if (widget.caretOffset != oldWidget.caretOffset) {
-      if (widget.caretOffset != null) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.caretOffset == oldWidget.caretOffset) {
+      return;
+    }
+
+    if (widget.caretOffset != null) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 

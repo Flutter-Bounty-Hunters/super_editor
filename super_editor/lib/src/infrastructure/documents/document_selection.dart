@@ -1,10 +1,10 @@
-import 'dart:ui' show Offset;
+import "dart:ui" show Offset;
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
 
 /// Given a [DocumentSelection], which might span text and non-text content, extracts
 /// all text from that selection as an un-styled `String`.
@@ -18,7 +18,7 @@ String extractTextFromSelection({
   );
 
   final buffer = StringBuffer();
-  for (int i = 0; i < selectedNodes.length; ++i) {
+  for (var i = 0; i < selectedNodes.length; ++i) {
     final selectedNode = selectedNodes[i];
     dynamic nodeSelection;
 
@@ -53,7 +53,7 @@ String extractTextFromSelection({
       );
     }
 
-    final nodeContent = selectedNode.copyContent(nodeSelection);
+    final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
     if (nodeContent != null) {
       buffer.write(nodeContent);
       if (i < selectedNodes.length - 1) {

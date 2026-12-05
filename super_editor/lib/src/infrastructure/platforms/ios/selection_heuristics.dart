@@ -1,12 +1,12 @@
-import 'package:super_editor/src/infrastructure/strings.dart';
+import "package:super_editor/src/infrastructure/strings.dart";
 
 /// User interaction heuristics that simulate observed behavior on
 /// iOS devices.
-class IosHeuristics {
+abstract final class IosHeuristics {
   /// Adjusts a user's tap offset within a text field, or a paragraph, by
   /// moving the caret to a word boundary, as observed on iOS.
   static int adjustTapOffset(String text, int tapOffset) {
-    assert(tapOffset >= 0 && tapOffset < text.length);
+    assert(tapOffset >= 0 && tapOffset < text.length, "tapOffset ($tapOffset) must be within [0, ${text.length})");
     if (tapOffset == 0) {
       return 0;
     }
@@ -32,6 +32,4 @@ class IosHeuristics {
       }
     }
   }
-
-  const IosHeuristics._();
 }

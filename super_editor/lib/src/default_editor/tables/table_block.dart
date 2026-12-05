@@ -1,10 +1,10 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A [DocumentNode] that represents a read-only block table.
 ///
@@ -19,7 +19,7 @@ class TableBlockNode extends BlockNode {
     required this.id,
     required List<List<TextNode>> cells,
     super.metadata,
-  }) : _cells = List.from(cells.map((row) => List<TextNode>.from(row))) {
+  }) : _cells = List.from(cells.map(List<TextNode>.from)) {
     initAddToMetadata({NodeMetadata.blockType: tableBlockAttribution});
   }
 
@@ -33,14 +33,14 @@ class TableBlockNode extends BlockNode {
 
   List<TextNode> getRow(int index) {
     if (index < 0 || index >= _cells.length) {
-      throw RangeError.range(index, 0, _cells.length - 1, 'index');
+      throw RangeError.range(index, 0, _cells.length - 1, "index");
     }
     return UnmodifiableListView(_cells[index]);
   }
 
   List<TextNode> getColumn(int index) {
     if (_cells.isEmpty || index < 0 || index >= _cells[0].length) {
-      throw RangeError.range(index, 0, _cells[0].length - 1, 'index');
+      throw RangeError.range(index, 0, _cells[0].length - 1, "index");
     }
     return UnmodifiableListView(_cells.map((row) => row[index]));
   }
@@ -50,11 +50,11 @@ class TableBlockNode extends BlockNode {
     required int columnIndex,
   }) {
     if (rowIndex < 0 || rowIndex >= _cells.length) {
-      throw RangeError.range(rowIndex, 0, _cells.length - 1, 'rowIndex');
+      throw RangeError.range(rowIndex, 0, _cells.length - 1, "rowIndex");
     }
     final row = _cells[rowIndex];
     if (columnIndex < 0 || columnIndex >= row.length) {
-      throw RangeError.range(columnIndex, 0, row.length - 1, 'cellIndex');
+      throw RangeError.range(columnIndex, 0, row.length - 1, "cellIndex");
     }
     return row[columnIndex];
   }
@@ -77,8 +77,8 @@ class TableBlockNode extends BlockNode {
       return false;
     }
 
-    for (int row = 0; row < rowCount; row += 1) {
-      for (int col = 0; col < columnCount; col += 1) {
+    for (var row = 0; row < rowCount; row += 1) {
+      for (var col = 0; col < columnCount; col += 1) {
         final myCell = getCell(rowIndex: row, columnIndex: col);
         final otherCell = other.getCell(rowIndex: row, columnIndex: col);
         if (!myCell.hasEquivalentContent(otherCell)) {
@@ -124,18 +124,18 @@ class TableBlockNode extends BlockNode {
     }
 
     final buffer = StringBuffer();
-    for (int i = 0; i < _cells.length; i++) {
+    for (var i = 0; i < _cells.length; i++) {
       final row = _cells[i];
       if (i > 0) {
         // Separate rows with a newline.
-        buffer.writeln('');
+        buffer.writeln("");
       }
 
-      for (int j = 0; j < row.length; j++) {
+      for (var j = 0; j < row.length; j++) {
         final cell = row[j];
         if (j > 0) {
           // Separate cells with a tab.
-          buffer.write('\t');
+          buffer.write("\t");
         }
 
         buffer.write(cell.text.toPlainText(includePlaceholders: false));
@@ -150,11 +150,13 @@ class TableBlockNode extends BlockNode {
       other is TableBlockNode &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          metadata == other.metadata &&
+          const DeepCollectionEquality().equals(metadata, other.metadata) &&
           const DeepCollectionEquality().equals(_cells, other._cells);
 
+  // Only the ID contributes to the hash code. The cells and metadata are compared by value,
+  // but their own hash codes are based on identity, so equal nodes would hash differently.
   @override
-  int get hashCode => id.hashCode ^ _cells.hashCode ^ metadata.hashCode;
+  int get hashCode => id.hashCode;
 }
 
 const tableBlockAttribution = NamedAttribution("tableBlock");

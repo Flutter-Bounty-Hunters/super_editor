@@ -1,12 +1,13 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:test/test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:meta/meta.dart";
+import "package:test/test.dart";
 
 void main() {
-  group('Attributed Text', () {
-    test('Bug 145 - insert character at beginning of styled text', () {
+  group("Attributed Text", () {
+    test("Bug 145 - insert character at beginning of styled text", () {
       final initialText = AttributedText(
-        'abcdefghij',
+        "abcdefghij",
         AttributedSpans(
           attributions: [
             const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -16,20 +17,20 @@ void main() {
       );
 
       final newText = initialText.insertString(
-        textToInsert: 'a',
+        textToInsert: "a",
         startOffset: 0,
         applyAttributions: {ExpectedSpans.bold},
       );
 
-      expect(newText.toPlainText(), 'aabcdefghij');
+      expect(newText.toPlainText(), "aabcdefghij");
       expect(
         newText.hasAttributionsWithin(attributions: {ExpectedSpans.bold}, range: const SpanRange(0, 10)),
         true,
       );
     });
 
-    group('fragments', () {
-      test('can be copied as attributed text with a SpanRange', () {
+    group("fragments", () {
+      test("can be copied as attributed text with a SpanRange", () {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
@@ -49,7 +50,7 @@ void main() {
         expect(slice.getAttributedRange({ExpectedSpans.italics}, 2), const SpanRange(2, 3));
       });
 
-      test('can be copied as attributed text with start and end bounds', () {
+      test("can be copied as attributed text with start and end bounds", () {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
@@ -69,7 +70,7 @@ void main() {
         expect(slice.getAttributedRange({ExpectedSpans.italics}, 2), const SpanRange(2, 3));
       });
 
-      test('can be copied as plain text with a SpanRange', () {
+      test("can be copied as plain text with a SpanRange", () {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
@@ -86,7 +87,7 @@ void main() {
         expect(substring, "that");
       });
 
-      test('can be copied as plain text with start and end bounds', () {
+      test("can be copied as plain text with start and end bounds", () {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
@@ -104,12 +105,12 @@ void main() {
       });
     });
 
-    group('span manipulation', () {
-      test('combines overlapping spans when adding from left to right', () {
+    group("span manipulation", () {
+      test("combines overlapping spans when adding from left to right", () {
         // Note: span overlaps at the boundary had a bug that was filed in #582.
-        final text = AttributedText('01234567');
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
+        final text = AttributedText("01234567")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -123,10 +124,10 @@ void main() {
         );
       });
 
-      test('combines overlapping spans when adding from left to right', () {
-        final text = AttributedText('01234567');
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+      test("combines overlapping spans when adding from left to right", () {
+        final text = AttributedText("01234567")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -140,10 +141,10 @@ void main() {
         );
       });
 
-      test('automatically combines back-to-back spans after addition', () {
-        final text = AttributedText('ABCD');
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 1));
-        text.addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
+      test("automatically combines back-to-back spans after addition", () {
+        final text = AttributedText("ABCD")
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
+          ..addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
 
         // Ensure that we only have a single span
         expect(text.spans.markers.length, 2);
@@ -157,10 +158,10 @@ void main() {
         );
       });
 
-      test('keeps back-to-back spans separate when requested', () {
-        final text = AttributedText('#john#sally');
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
+      test("keeps back-to-back spans separate when requested", () {
+        final text = AttributedText("#john#sally")
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
 
         // Ensure that the hash tag spans were kept separate
         expect(text.spans.markers.length, 2 * 2);
@@ -188,9 +189,9 @@ void main() {
         );
       });
 
-      test('throws exception when compatible attributions overlap but auto-merge is false', () {
-        final text = AttributedText('#john#sally');
-        text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
+      test("throws exception when compatible attributions overlap but auto-merge is false", () {
+        final text = AttributedText("#john#sally")
+          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
 
         expect(
           () => text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 10), autoMerge: false),
@@ -199,15 +200,13 @@ void main() {
       });
     });
 
-    test('notifies listeners when style changes', () {
-      bool listenerCalled = false;
+    test("notifies listeners when style changes", () {
+      var listenerCalled = false;
 
-      final text = AttributedText('abcdefghij');
-      text.addListener(() {
-        listenerCalled = true;
-      });
-
-      text.addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
+      (AttributedText("abcdefghij")
+        ..addListener(() {
+          listenerCalled = true;
+        })).addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
 
       expect(listenerCalled, isTrue);
     });
@@ -216,7 +215,7 @@ void main() {
       test("equivalent AttributedText are equal", () {
         expect(
           AttributedText(
-            'abcdefghij',
+            "abcdefghij",
             AttributedSpans(
               attributions: [
                 const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -228,7 +227,7 @@ void main() {
           ),
           equals(
             AttributedText(
-              'abcdefghij',
+              "abcdefghij",
               AttributedSpans(
                 attributions: [
                   const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -245,7 +244,7 @@ void main() {
       test("different text are not equal", () {
         expect(
           AttributedText(
-                'jihgfedcba',
+                "jihgfedcba",
                 AttributedSpans(
                   attributions: [
                     const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -256,7 +255,7 @@ void main() {
                 ),
               ) ==
               AttributedText(
-                'abcdefghij',
+                "abcdefghij",
                 AttributedSpans(
                   attributions: [
                     const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -273,7 +272,7 @@ void main() {
       test("different spans are not equal", () {
         expect(
           AttributedText(
-                'abcdefghij',
+                "abcdefghij",
                 AttributedSpans(
                   attributions: [
                     const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -284,7 +283,7 @@ void main() {
                 ),
               ) ==
               AttributedText(
-                'abcdefghij',
+                "abcdefghij",
                 AttributedSpans(
                   attributions: [
                     const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -297,10 +296,10 @@ void main() {
       });
     });
 
-    group('attribution queries', () {
-      test('finds all spans for single attribution throughout text', () {
+    group("attribution queries", () {
+      test("finds all spans for single attribution throughout text", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -326,9 +325,9 @@ void main() {
         );
       });
 
-      test('finds all spans for multiple attributions throughout text', () {
+      test("finds all spans for multiple attributions throughout text", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -357,9 +356,9 @@ void main() {
         );
       });
 
-      test('returns empty list when searching for non-existent attribution spans', () {
+      test("returns empty list when searching for non-existent attribution spans", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -373,9 +372,9 @@ void main() {
         expect(ranges.length, 0);
       });
 
-      test('finds all bold text around a character', () {
+      test("finds all bold text around a character", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -388,9 +387,9 @@ void main() {
         expect(range, const SpanRange(4, 9));
       });
 
-      test('finds all bold and italics text around a character', () {
+      test("finds all bold and italics text around a character", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
@@ -408,10 +407,10 @@ void main() {
       });
 
       test(
-          'finds all bold, italic and strikethrough text within a word that also includes a span with only bold and italics',
+          "finds all bold, italic and strikethrough text within a word that also includes a span with only bold and italics",
           () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -429,13 +428,13 @@ void main() {
         expect(range, const SpanRange(1, 3));
       });
 
-      group('getAllAttributionsThroughout', () {
-        test('returns empty list if the range does not have any attributions', () {
-          final attributedText = AttributedText('Text without attributions');
+      group("getAllAttributionsThroughout", () {
+        test("returns empty list if the range does not have any attributions", () {
+          final attributedText = AttributedText("Text without attributions");
           expect(attributedText.getAllAttributionsThroughout(const SpanRange(5, 12)), isEmpty);
         });
 
-        test('returns attributions that apply to the entirety of the range', () {
+        test("returns attributions that apply to the entirety of the range", () {
           // Create a text with the following attributions:
           // - bold: applied throught the entire text.
           // - underline: applied to the word "with",
@@ -443,7 +442,7 @@ void main() {
           // - strikethrough: applied from "wi|th" until the end of the text.
 
           final attributedText = AttributedText(
-            'Text with attributions',
+            "Text with attributions",
             AttributedSpans(
               attributions: const [
                 SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -469,7 +468,7 @@ void main() {
     group("attribution visitation", () {
       test("visits full-length attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -479,8 +478,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(0, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(10, {}, {ExpectedSpans.bold}),
+          _AttributionVisit(0, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(10, const {}, {ExpectedSpans.bold}),
         ];
 
         attributedText.visitAttributions(
@@ -502,7 +501,7 @@ void main() {
 
       test("visits partial-length attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -512,8 +511,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(2, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(8, {}, {ExpectedSpans.bold}),
+          _AttributionVisit(2, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(8, const {}, {ExpectedSpans.bold}),
         ];
 
         attributedText.visitAttributions(
@@ -535,7 +534,7 @@ void main() {
 
       test("visits overlapping attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -547,10 +546,10 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(0, {ExpectedSpans.bold}, {}),
-          _AttributionVisit(4, {ExpectedSpans.italics}, {}),
-          _AttributionVisit(6, {}, {ExpectedSpans.bold}),
-          _AttributionVisit(10, {}, {ExpectedSpans.italics}),
+          _AttributionVisit(0, {ExpectedSpans.bold}, const {}),
+          _AttributionVisit(4, {ExpectedSpans.italics}, const {}),
+          _AttributionVisit(6, const {}, {ExpectedSpans.bold}),
+          _AttributionVisit(10, const {}, {ExpectedSpans.italics}),
         ];
 
         attributedText.visitAttributions(
@@ -572,7 +571,7 @@ void main() {
 
       test("visits multiple starting and ending attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -584,8 +583,8 @@ void main() {
         );
 
         final expectedVisits = [
-          _AttributionVisit(2, {ExpectedSpans.bold, ExpectedSpans.italics}, {}),
-          _AttributionVisit(8, {}, {ExpectedSpans.bold, ExpectedSpans.italics}),
+          _AttributionVisit(2, {ExpectedSpans.bold, ExpectedSpans.italics}, const {}),
+          _AttributionVisit(8, const {}, {ExpectedSpans.bold, ExpectedSpans.italics}),
         ];
 
         attributedText.visitAttributions(
@@ -609,7 +608,7 @@ void main() {
     group("attribution span visitation", () {
       test("visits full-length attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -634,7 +633,7 @@ void main() {
 
       test("visits partial-length attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -661,7 +660,7 @@ void main() {
 
       test("visits overlapping attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -690,7 +689,7 @@ void main() {
 
       test("visits multiple starting and ending attributions", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
@@ -718,11 +717,11 @@ void main() {
       });
     });
 
-    group('collapseSpans', () {
-      const boldAttribution = NamedAttribution('bold');
+    group("collapseSpans", () {
+      const boldAttribution = NamedAttribution("bold");
 
-      test('returns a single span for text without attributions', () {
-        final text = AttributedText('Hello World');
+      test("returns a single span for text without attributions", () {
+        final text = AttributedText("Hello World");
 
         final spans = text.computeAttributionSpans().toList();
 
@@ -733,9 +732,9 @@ void main() {
         expect(spans[0].end, text.length - 1);
       });
 
-      test('returns a single span for text with an attribution containing the whole text', () {
+      test("returns a single span for text with an attribution containing the whole text", () {
         final text = AttributedText(
-          'Hello World',
+          "Hello World",
           AttributedSpans(
             attributions: const [
               SpanMarker(
@@ -761,10 +760,10 @@ void main() {
         expect(spans[0].end, text.length - 1);
       });
 
-      test('returns two spans for text with an attribution from the beginning until half of the text', () {
+      test("returns two spans for text with an attribution from the beginning until half of the text", () {
         // Create a text with a bold attribution in "Hello ".
         final text = AttributedText(
-          'Hello World',
+          "Hello World",
           AttributedSpans(
             attributions: const [
               SpanMarker(
@@ -794,11 +793,11 @@ void main() {
         expect(spans[1].end, text.length - 1);
       });
 
-      test('handles markers which end after the end of the text', () {
+      test("handles markers which end after the end of the text", () {
         // Create a text with a bold attribution in "World".
         // The marker end offset is bigger than the last character index (the text lenght is 11).
         final text = AttributedText(
-          'Hello World',
+          "Hello World",
           AttributedSpans(
             attributions: const [
               SpanMarker(
@@ -832,15 +831,15 @@ void main() {
     group("copy >", () {
       test("copies an AttributedText without any attributions", () {
         final attributedText = AttributedText(
-          'Sample Text',
+          "Sample Text",
         );
 
-        expect(attributedText.copy(), AttributedText('Sample Text'));
+        expect(attributedText.copy(), AttributedText("Sample Text"));
       });
 
       test("copies an AttributedText with attributions", () {
         final attributedText = AttributedText(
-          'abcdefghij',
+          "abcdefghij",
           AttributedSpans(
             attributions: [
               const SpanMarker(
@@ -870,7 +869,7 @@ void main() {
         expect(
           attributedText.copy(),
           AttributedText(
-            'abcdefghij',
+            "abcdefghij",
             AttributedSpans(
               attributions: [
                 const SpanMarker(
@@ -902,8 +901,9 @@ void main() {
   });
 }
 
+@immutable
 class _AttributionVisit {
-  _AttributionVisit(
+  const _AttributionVisit(
     this.index,
     this.startingAttributions,
     this.endingAttributions,

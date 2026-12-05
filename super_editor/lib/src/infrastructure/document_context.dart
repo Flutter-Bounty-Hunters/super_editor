@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// Collection of core artifacts used to create various document use-cases.
 class DocumentContext {
@@ -65,7 +65,7 @@ DocumentKeyboardAction createDocumentShortcut(
   bool onKeyDown = true,
   Set<TargetPlatform>? platforms,
 }) {
-  if (onKeyUp == false && onKeyDown == false) {
+  if (!onKeyUp && !onKeyDown) {
     throw Exception(
         "Invalid shortcut definition. Both onKeyUp and onKeyDown are false. This shortcut will never be triggered.");
   }
@@ -117,25 +117,27 @@ DocumentKeyboardAction createDocumentShortcut(
 
     if (triggers != null) {
       for (final key in triggers) {
-        if (!HardwareKeyboard.instance.isLogicalKeyPressed(key)) {
-          // Manually account for the fact that Flutter pretends that different
-          // shift keys mean different things.
-          if (key == LogicalKeyboardKey.shift ||
-              key == LogicalKeyboardKey.shiftLeft ||
-              key == LogicalKeyboardKey.shiftRight) {
-            if (keyEvent.logicalKey == LogicalKeyboardKey.shift ||
-                keyEvent.logicalKey == LogicalKeyboardKey.shiftLeft ||
-                keyEvent.logicalKey == LogicalKeyboardKey.shiftRight) {
-              // This is a false positive signal. We're looking for a shift key trigger, and
-              // one of the shifts is the trigger. We don't care which one.
-              continue;
-            }
-          }
-
-          // A required trigger key isn't currently pressed. We don't
-          // want to respond to this key event.
-          return ExecutionInstruction.continueExecution;
+        if (HardwareKeyboard.instance.isLogicalKeyPressed(key)) {
+          continue;
         }
+
+        // Manually account for the fact that Flutter pretends that different
+        // shift keys mean different things.
+        if (key == LogicalKeyboardKey.shift ||
+            key == LogicalKeyboardKey.shiftLeft ||
+            key == LogicalKeyboardKey.shiftRight) {
+          if (keyEvent.logicalKey == LogicalKeyboardKey.shift ||
+              keyEvent.logicalKey == LogicalKeyboardKey.shiftLeft ||
+              keyEvent.logicalKey == LogicalKeyboardKey.shiftRight) {
+            // This is a false positive signal. We're looking for a shift key trigger, and
+            // one of the shifts is the trigger. We don't care which one.
+            continue;
+          }
+        }
+
+        // A required trigger key isn't currently pressed. We don't
+        // want to respond to this key event.
+        return ExecutionInstruction.continueExecution;
       }
     }
 

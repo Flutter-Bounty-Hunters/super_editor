@@ -1,6 +1,6 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
 
 extension AttributedTextToHtml on AttributedText {
   String toHtml({
@@ -13,7 +13,7 @@ extension AttributedTextToHtml on AttributedText {
 
     // Write this attributed text to HTML.
     final htmlBuffer = StringBuffer();
-    int textIndex = 0;
+    var textIndex = 0;
 
     substring.visitAttributions(
       CallbackAttributionVisitor(
@@ -111,7 +111,7 @@ enum TagType {
   closing;
 }
 
-const defaultInlineHtmlSerializers = [
+const InlineHtmlSerializerChain defaultInlineHtmlSerializers = [
   defaultBoldHtmlSerializer,
   defaultItalicsHtmlSerializer,
   defaultUnderlineHtmlSerializer,
@@ -133,8 +133,8 @@ String? defaultBoldHtmlSerializer(Attribution attribution, TagType tagType) {
   }
 
   return switch (tagType) {
-    TagType.opening => '<strong>',
-    TagType.closing => '</strong>',
+    TagType.opening => "<strong>",
+    TagType.closing => "</strong>",
   };
 }
 
@@ -144,8 +144,8 @@ String? defaultItalicsHtmlSerializer(Attribution attribution, TagType tagType) {
   }
 
   return switch (tagType) {
-    TagType.opening => '<i>',
-    TagType.closing => '</i>',
+    TagType.opening => "<i>",
+    TagType.closing => "</i>",
   };
 }
 
@@ -155,8 +155,8 @@ String? defaultUnderlineHtmlSerializer(Attribution attribution, TagType tagType)
   }
 
   return switch (tagType) {
-    TagType.opening => '<u>',
-    TagType.closing => '</u>',
+    TagType.opening => "<u>",
+    TagType.closing => "</u>",
   };
 }
 
@@ -166,8 +166,8 @@ String? defaultStrikethroughHtmlSerializer(Attribution attribution, TagType tagT
   }
 
   return switch (tagType) {
-    TagType.opening => '<s>',
-    TagType.closing => '</s>',
+    TagType.opening => "<s>",
+    TagType.closing => "</s>",
   };
 }
 
@@ -177,8 +177,8 @@ String? defaultCodeHtmlSerializer(Attribution attribution, TagType tagType) {
   }
 
   return switch (tagType) {
-    TagType.opening => '<code>',
-    TagType.closing => '</code>',
+    TagType.opening => "<code>",
+    TagType.closing => "</code>",
   };
 }
 
@@ -189,6 +189,6 @@ String? defaultLinkHtmlSerializer(Attribution attribution, TagType tagType) {
 
   return switch (tagType) {
     TagType.opening => '<a href="${attribution.plainTextUri}">',
-    TagType.closing => '</a>',
+    TagType.closing => "</a>",
   };
 }

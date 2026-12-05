@@ -1,17 +1,17 @@
-import 'package:example/demos/supertextfield/_mobile_style_bar.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/supertextfield/_mobile_style_bar.dart";
+import "package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Demo of mobile text field.
 class MobileSuperTextFieldDemo extends StatefulWidget {
   const MobileSuperTextFieldDemo({
-    Key? key,
+    super.key,
     required this.initialText,
     required this.textFieldFocusNode,
     required this.textFieldTapRegionGroupId,
     required this.createTextField,
-  }) : super(key: key);
+  });
 
   final AttributedText initialText;
   final FocusNode textFieldFocusNode;
@@ -29,7 +29,7 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
   _TextFieldSizeMode _sizeMode = _TextFieldSizeMode.short;
   late MobileTextFieldDemoConfig _demoConfig;
 
-  bool _showDebugPaint = false;
+  var _showDebugPaint = false;
 
   @override
   void initState() {
@@ -71,20 +71,16 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
         _textController.text = widget.initialText.copyText(0);
         minLines = 1;
         maxLines = 1;
-        break;
       case _TextFieldSizeMode.short:
         _textController.text = widget.initialText.copyText(0);
         maxLines = 5;
-        break;
       case _TextFieldSizeMode.tall:
         _textController.text = widget.initialText.copyText(0);
         // no-op
-        break;
       case _TextFieldSizeMode.empty:
         _textController.text = AttributedText();
         minLines = 1;
         maxLines = 1;
-        break;
     }
 
     return MobileTextFieldDemoConfig(
@@ -138,19 +134,19 @@ class _MobileSuperTextFieldDemoState extends State<MobileSuperTextFieldDemo> {
                 items: const [
                   BottomNavigationBarItem(
                     icon: Icon(Icons.short_text),
-                    label: 'Single Line',
+                    label: "Single Line",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.wrap_text_rounded),
-                    label: 'Short',
+                    label: "Short",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.wrap_text_rounded),
-                    label: 'Tall',
+                    label: "Tall",
                   ),
                   BottomNavigationBarItem(
                     icon: Icon(Icons.short_text),
-                    label: 'Empty',
+                    label: "Empty",
                   ),
                 ],
                 onTap: (int newIndex) {

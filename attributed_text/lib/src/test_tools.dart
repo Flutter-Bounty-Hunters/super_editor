@@ -1,34 +1,33 @@
-import 'package:test/expect.dart';
-
-import 'attributed_spans.dart';
-import 'attribution.dart';
+import "package:attributed_text/src/attributed_spans.dart";
+import "package:attributed_text/src/attribution.dart";
+import "package:test/expect.dart";
 
 class ExpectedSpans {
-  static const bold = NamedAttribution('bold');
-  static const italics = NamedAttribution('italics');
-  static const underline = NamedAttribution('underline');
-  static const strikethrough = NamedAttribution('strikethrough');
-  static const hashTag = NamedAttribution('hashTag');
+  static const bold = NamedAttribution("bold");
+  static const italics = NamedAttribution("italics");
+  static const underline = NamedAttribution("underline");
+  static const strikethrough = NamedAttribution("strikethrough");
+  static const hashTag = NamedAttribution("hashTag");
 
   ExpectedSpans(
     List<String> spanTemplates,
   ) : _combinedSpans = [] {
     final templateLength = spanTemplates.first.length;
     for (final template in spanTemplates) {
-      assert(template.length == templateLength);
+      assert(template.length == templateLength, "All span templates must have the same length ($templateLength), but found one with length ${template.length}");
     }
 
     // Collapse spanTemplates down into a single
     // list of character collections representing the
     // set of attributions at a given index.
-    _combinedSpans = List.filled(templateLength, '');
-    for (int i = 0; i < templateLength; ++i) {
+    _combinedSpans = List.filled(templateLength, "");
+    for (var i = 0; i < templateLength; ++i) {
       for (final template in spanTemplates) {
         if (_combinedSpans[i].isEmpty) {
           _combinedSpans[i] = template[i];
-        } else if (_combinedSpans[i] == '_' && template[i] != '_') {
+        } else if (_combinedSpans[i] == "_" && template[i] != "_") {
           _combinedSpans[i] = template[i];
-        } else if (_combinedSpans[i] != '_' && template[i] != '_') {
+        } else if (_combinedSpans[i] != "_" && template[i] != "_") {
           _combinedSpans[i] += template[i];
         }
       }
@@ -38,27 +37,24 @@ class ExpectedSpans {
   List<String> _combinedSpans;
 
   void expectSpans(AttributedSpans spans) {
-    for (int characterIndex = 0; characterIndex < _combinedSpans.length; ++characterIndex) {
-      for (int attributionIndex = 0; attributionIndex < _combinedSpans[characterIndex].length; ++attributionIndex) {
+    for (var characterIndex = 0; characterIndex < _combinedSpans.length; ++characterIndex) {
+      for (var attributionIndex = 0; attributionIndex < _combinedSpans[characterIndex].length; ++attributionIndex) {
         // The attribution name is just a letter, like 'b', 'i', or 's'.
         final attributionName = _combinedSpans[characterIndex][attributionIndex];
-        if (attributionName == '_') {
+        if (attributionName == "_") {
           continue;
         }
 
         Attribution namedAttribution;
         switch (attributionName) {
-          case 'b':
+          case "b":
             namedAttribution = bold;
-            break;
-          case 'i':
+          case "i":
             namedAttribution = italics;
-            break;
-          case 's':
+          case "s":
             namedAttribution = strikethrough;
-            break;
           default:
-            throw Exception('Unknown span template character: $attributionName');
+            throw Exception("Unknown span template character: $attributionName");
         }
 
         if (!spans.hasAttributionAt(characterIndex, attribution: namedAttribution)) {

@@ -1,17 +1,17 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/tables/table_block.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/scrolling/desktop_mouse_wheel_and_trackpad_scrolling.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/tables/table_block.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/scrolling/desktop_mouse_wheel_and_trackpad_scrolling.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Builds [MarkdownTableViewModel]s and [MarkdownTableComponent]s for every [TableBlockNode]
 /// in a document.
@@ -37,7 +37,7 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
 
     return MarkdownTableViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
       columnWidth: columnWidth,
       fit: fit,
@@ -47,9 +47,9 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
             for (final cell in node.getRow(i))
               MarkdownTableCellViewModel(
                 nodeId: cell.id,
-                createdAt: cell.metadata[NodeMetadata.createdAt],
+                createdAt: cell.metadata[NodeMetadata.createdAt] as DateTime?,
                 text: cell.text,
-                textAlign: _maybeParseTextAlign(cell.getMetadataValue(TextNodeMetadata.textAlign)) ?? TextAlign.left,
+                textAlign: _maybeParseTextAlign(cell.getMetadataValue(TextNodeMetadata.textAlign) as String?) ?? TextAlign.left,
                 textStyleBuilder: noStyleBuilder,
                 padding: const EdgeInsets.all(8.0),
                 //       ^ Default padding, can be overridden through the stylesheet.
@@ -64,10 +64,10 @@ class MarkdownTableComponentBuilder implements ComponentBuilder {
 
   TextAlign? _maybeParseTextAlign(String? textAlign) {
     return switch (textAlign) {
-      'left' => TextAlign.left,
-      'center' => TextAlign.center,
-      'right' => TextAlign.right,
-      'justify' => TextAlign.justify,
+      "left" => TextAlign.left,
+      "center" => TextAlign.center,
+      "right" => TextAlign.right,
+      "justify" => TextAlign.justify,
       _ => null,
     };
   }
@@ -174,14 +174,14 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     }
 
     border = styles[TableStyles.border] as TableBorder? ?? border;
-    inlineWidgetBuilders = styles[Styles.inlineWidgetBuilders] ?? inlineWidgetBuilders;
+    inlineWidgetBuilders = (styles[Styles.inlineWidgetBuilders] ?? inlineWidgetBuilders) as InlineWidgetBuilderChain;
     final inlineTextStyler = styles[Styles.inlineTextStyler] as AttributionStyleAdjuster;
 
     final baseTextStyle = (styles[Styles.textStyle] ?? noStyleBuilder({})) as TextStyle;
     final headerTextStyles = styles[TableStyles.headerTextStyle] as TextStyle?;
     final cellDecorator = styles[TableStyles.cellDecorator] as TableCellDecorator?;
 
-    EdgeInsets cellPadding = const EdgeInsets.all(0);
+    var cellPadding = EdgeInsets.zero;
     final cascadingPadding = styles[TableStyles.cellPadding] as CascadingPadding?;
     if (cascadingPadding != null) {
       cellPadding = cascadingPadding.toEdgeInsets();
@@ -189,18 +189,18 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
 
     // Apply the styles to the header.
     final headerRow = cells[0];
-    for (int i = 0; i < headerRow.length; i += 1) {
-      final headerCell = headerRow[i];
-      // Applies the header text style on top of the base style.
-      headerCell.textStyleBuilder = (attributions) {
-        return inlineTextStyler(
-          attributions,
-          headerTextStyles != null //
-              ? baseTextStyle.merge(headerTextStyles)
-              : baseTextStyle,
-        );
-      };
-      headerCell.padding = cellPadding;
+    for (var i = 0; i < headerRow.length; i += 1) {
+      final headerCell = headerRow[i]
+        // Applies the header text style on top of the base style.
+        ..textStyleBuilder = (attributions) {
+          return inlineTextStyler(
+            attributions,
+            headerTextStyles != null //
+                ? baseTextStyle.merge(headerTextStyles)
+                : baseTextStyle,
+          );
+        }
+        ..padding = cellPadding;
       headerCell.decoration = cellDecorator?.call(
             rowIndex: 0,
             columnIndex: i,
@@ -211,14 +211,14 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
     }
 
     // Apply the styles to the data rows.
-    for (int i = 1; i < cells.length; i += 1) {
+    for (var i = 1; i < cells.length; i += 1) {
       final dataRow = cells[i];
-      for (int j = 0; j < dataRow.length; j += 1) {
-        final dataCell = dataRow[j];
-        dataCell.textStyleBuilder = (attributions) {
-          return inlineTextStyler(attributions, baseTextStyle);
-        };
-        dataCell.padding = cellPadding;
+      for (var j = 0; j < dataRow.length; j += 1) {
+        final dataCell = dataRow[j]
+          ..textStyleBuilder = (attributions) {
+            return inlineTextStyler(attributions, baseTextStyle);
+          }
+          ..padding = cellPadding;
         dataCell.decoration = cellDecorator?.call(
               rowIndex: i,
               columnIndex: j,
@@ -231,6 +231,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MarkdownTableViewModel &&
@@ -249,6 +250,7 @@ class MarkdownTableViewModel extends SingleColumnLayoutComponentViewModel with S
           const DeepCollectionEquality().equals(cells, other.cells);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       nodeId.hashCode ^
       createdAt.hashCode ^
@@ -303,6 +305,7 @@ class MarkdownTableCellViewModel extends SingleColumnLayoutComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is MarkdownTableCellViewModel &&
@@ -315,6 +318,7 @@ class MarkdownTableCellViewModel extends SingleColumnLayoutComponentViewModel {
           const DeepCollectionEquality().equals(metadata, other.metadata);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^ //
       text.hashCode ^
@@ -354,7 +358,7 @@ class _MarkdownTableComponentState extends State<MarkdownTableComponent> {
   final _scrollController = ScrollController();
 
   @override
-  dispose() {
+  void dispose() {
     _scrollController.dispose();
     super.dispose();
   }
@@ -401,7 +405,7 @@ class _MarkdownTableComponentState extends State<MarkdownTableComponent> {
         //     the pointer events.
         child: SelectableBox(
           selection: widget.viewModel.selection?.nodeSelection is UpstreamDownstreamNodeSelection
-              ? widget.viewModel.selection?.nodeSelection as UpstreamDownstreamNodeSelection
+              ? widget.viewModel.selection!.nodeSelection! as UpstreamDownstreamNodeSelection
               : null,
           selectionColor: widget.viewModel.selectionColor,
           child: BoxComponent(
@@ -563,18 +567,18 @@ final markdownTableStyles = StyleRule(
 /// The keys to the style metadata used to style a table.
 class TableStyles {
   /// Applies a [TextStyle] to the cells of the header row.
-  static const String headerTextStyle = 'tableHeaderTextStyle';
+  static const headerTextStyle = "tableHeaderTextStyle";
 
   /// Applies a [TableBorder] to the table.
-  static const String border = 'tableBorder';
+  static const border = "tableBorder";
 
   /// Applies a [TableCellDecorator] to each cell in the table.
   ///
   /// A [TableCellDecorator] is applied after the [TableStyles.rowDecorator],
   /// which means that the cell decorator can paint the cell with a different
   /// background color than its parent row.
-  static const String cellDecorator = 'tableCellDecorator';
+  static const cellDecorator = "tableCellDecorator";
 
   /// Applies padding to each cell in the table.
-  static const String cellPadding = 'tableCellPadding';
+  static const cellPadding = "tableCellPadding";
 }

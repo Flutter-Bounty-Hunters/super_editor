@@ -1,12 +1,12 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// [EditReaction] that synchronizes the active composer styles with the caret's
 /// position, when the caret moves in relevant ways.
@@ -58,7 +58,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
   DocumentSelection? _previousSelection;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     final lastSelectionChange =
         changeList.lastWhereOrNull((element) => element is SelectionChangeEvent) as SelectionChangeEvent?;
     if (lastSelectionChange == null) {
@@ -71,13 +71,18 @@ class UpdateComposerTextStylesReaction extends EditReaction {
       case SelectionChangeType.pushCaret:
       case SelectionChangeType.collapseSelection:
       case SelectionChangeType.deleteContent:
-        _updateComposerStylesAtCaret(editContext);
-      default:
+        _updateComposerStylesAtCaret(editorContext);
+      case SelectionChangeType.placeExtent:
+      case SelectionChangeType.pushExtent:
+      case SelectionChangeType.expandSelection:
+      case SelectionChangeType.insertContent:
+      case SelectionChangeType.alteredContent:
+      case SelectionChangeType.clearSelection:
       // We don't want change the composer styles for the other types of selection changes.
     }
 
     // Update our internal accounting.
-    final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
     _previousSelection = composer.selection;
   }
 
@@ -148,12 +153,12 @@ class UpdateComposerTextStylesReaction extends EditReaction {
       offsetWithAttributionsToExtend = textPosition.offset - 1;
     }
 
-    Set<Attribution> allAttributions = node.text.getAllAttributionsAt(offsetWithAttributionsToExtend);
+    final Set<Attribution> allAttributions = node.text.getAllAttributionsAt(offsetWithAttributionsToExtend);
 
     // Add desired expandable styles.
     final newStyles = {
       // Extend any attributions whose value matches a desired value.
-      ...allAttributions.where((attribution) => _styleValuesToExtend.contains(attribution)).toSet(),
+      ...allAttributions.where(_styleValuesToExtend.contains).toSet(),
       // Extend any attribution whose class type matches a desired attribution type.
       if (_styleTypesToExtend.isNotEmpty) //
         ...allAttributions.where((attribution) => _styleTypesToExtend.contains(attribution.runtimeType)).toSet(),
@@ -194,7 +199,7 @@ class UpdateComposerTextStylesReaction extends EditReaction {
 /// doesn't extend to include additional characters.
 typedef AttributionExtensionSelector = bool Function(Attribution attribution);
 
-final defaultExtendableStyles = Set.unmodifiable({
+final Set<NamedAttribution> defaultExtendableStyles = Set.unmodifiable({
   boldAttribution,
   italicsAttribution,
   underlineAttribution,

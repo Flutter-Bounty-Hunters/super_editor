@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class MobileStyleBar extends StatelessWidget {
   const MobileStyleBar({
-    Key? key,
+    super.key,
     required this.textController,
-  }) : super(key: key);
+  });
 
   final AttributedTextEditingController textController;
 
@@ -82,9 +82,7 @@ class MobileStyleBar extends StatelessWidget {
                         ),
                         IconButton(
                           color: Colors.black,
-                          onPressed: () {
-                            _clearAttributions();
-                          },
+                          onPressed: _clearAttributions,
                           icon: const Icon(Icons.format_clear),
                         ),
                       ],

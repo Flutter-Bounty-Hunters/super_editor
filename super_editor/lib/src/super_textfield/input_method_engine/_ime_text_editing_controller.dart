@@ -1,17 +1,17 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:logging/logging.dart" as logging;
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/infrastructure/_logging.dart';
-
-final _log = imeTextFieldLog;
+final logging.Logger _log = imeTextFieldLog;
 
 /// An [AttributedTextEditingController] that integrates the platform's Input
 /// Method Engine (IME) changes into the text, selection, and composing region
@@ -97,19 +97,19 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   /// Notifies whenever the current [TextInputConnection] changes.
   ValueListenable<TextInputConnection?> get inputConnectionNotifier => _inputConnectionNotifier;
-  final ValueNotifier<TextInputConnection?> _inputConnectionNotifier = ValueNotifier<TextInputConnection?>(null);
+  final _inputConnectionNotifier = ValueNotifier<TextInputConnection?>(null);
 
-  bool _isKeyboardDisplayDesired = false;
+  var _isKeyboardDisplayDesired = false;
 
   bool get isAttachedToIme => _inputConnectionNotifier.value != null && _inputConnectionNotifier.value!.attached;
 
   /// Holds the current editing value in the IME.
   ///
   /// Used to determine whether or not we need to send our editing value to the IME.
-  TextEditingValue _osCurrentTextEditingValue = const TextEditingValue();
+  TextEditingValue _osCurrentTextEditingValue = TextEditingValue.empty;
 
   /// Whether or not a `TextInputAction` differente from `TextInputAction.newLine` was performed on the current frame.
-  bool _hasPerformedNonNewLineTextInputActionThisFrame = false;
+  var _hasPerformedNonNewLineTextInputActionThisFrame = false;
 
   void attachToIme({
     required int viewId,
@@ -144,14 +144,14 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
     // Delta model is required for SuperTextField to work.
     final imeConfig = configuration.copyWith(enableDeltaModel: true);
-    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig);
-    inputConnection.show();
+    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig)
+      ..show();
 
     _inputConnectionNotifier.value = inputConnection;
     _sendEditingValueToPlatform();
 
     _osCurrentTextEditingValue = _latestTextEditingValueSentToPlatform!;
-    _log.fine('Is attached to input client? ${inputConnection.attached}');
+    _log.fine("Is attached to input client? ${inputConnection.attached}");
   }
 
   void updateTextInputConfiguration({
@@ -186,8 +186,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
       keyboardAppearance: keyboardAppearance,
       textCapitalization: textCapitalization,
     );
-    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig);
-    inputConnection.show();
+    final inputConnection = _inputConnectionFactory?.call(this, imeConfig) ?? TextInput.attach(this, imeConfig)
+      ..show();
 
     _inputConnectionNotifier.value = inputConnection;
     _sendEditingValueToPlatform();
@@ -196,10 +196,10 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   }
 
   void detachFromIme() {
-    _log.fine('Closing input connection');
+    _log.fine("Closing input connection");
     _inputConnectionNotifier.value?.close();
 
-    _osCurrentTextEditingValue = const TextEditingValue();
+    _osCurrentTextEditingValue = TextEditingValue.empty;
     _inputConnectionNotifier.value = null;
   }
 
@@ -226,7 +226,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     _inputConnectionNotifier.value?.close();
   }
 
-  //------ Start TextInputClient ----
+  // ------ Start TextInputClient ----
   // Whether to forward text changes to the platform.
   //
   // Sometimes text changes originate from the platform, and other times changes
@@ -235,7 +235,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   // when changes originate from the platform, we don't want to send those back
   // to the platform as changes. This flag differentiates between the two situations.
   TextEditingValue? _latestTextEditingValueSentToPlatform;
-  bool _sendTextChangesToPlatform = true;
+  var _sendTextChangesToPlatform = true;
 
   void _onInnerControllerChange() {
     if (_sendTextChangesToPlatform) {
@@ -270,7 +270,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
       return;
     }
 
-    _log.fine('Sending TextEditingValue to platform: $currentTextEditingValue');
+    _log.fine("Sending TextEditingValue to platform: $currentTextEditingValue");
     _latestTextEditingValueSentToPlatform = currentTextEditingValue;
     _inputConnectionNotifier.value!.setEditingState(currentTextEditingValue!);
   }
@@ -288,7 +288,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void updateEditingValue(TextEditingValue value) {
-    _log.fine('New platform TextEditingValue: $value');
+    _log.fine("New platform TextEditingValue: $value");
 
     _osCurrentTextEditingValue = value;
     _onReceivedTextEditingValueFromPlatform(value);
@@ -304,7 +304,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void updateEditingValueWithDeltas(List<TextEditingDelta> deltas) {
-    _log.fine('Received text editing deltas from platform...');
+    _log.fine("Received text editing deltas from platform...");
     if (deltas.isEmpty) {
       return;
     }
@@ -330,7 +330,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
     for (final delta in deltas) {
       if (delta is TextEditingDeltaInsertion) {
-        _log.fine('Processing insertion: $delta');
+        _log.fine("Processing insertion: $delta");
         if (selection.isCollapsed && delta.insertionOffset == selection.extentOffset) {
           // This action appears to be user input at the caret.
           insertAtCaret(
@@ -352,7 +352,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           );
         }
       } else if (delta is TextEditingDeltaDeletion) {
-        _log.fine('Processing deletion: $delta');
+        _log.fine("Processing deletion: $delta");
         delete(
           from: delta.deletedRange.start,
           to: delta.deletedRange.end,
@@ -360,7 +360,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           newComposingRegion: delta.composing,
         );
       } else if (delta is TextEditingDeltaReplacement) {
-        _log.fine('Processing replacement: $delta');
+        _log.fine("Processing replacement: $delta");
         replace(
           newText: AttributedText(delta.replacementText),
           from: delta.replacedRange.start,
@@ -369,7 +369,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
           newComposingRegion: delta.composing,
         );
       } else if (delta is TextEditingDeltaNonTextUpdate) {
-        _log.fine('Processing selection/composing change: $delta');
+        _log.fine("Processing selection/composing change: $delta");
         update(
           selection: delta.selection,
           composingRegion: delta.composing,
@@ -426,7 +426,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   void connectionClosed() {
-    _log.info('TextInputClient: connectionClosed()');
+    _log.info("TextInputClient: connectionClosed()");
     _inputConnectionNotifier.value = null;
     _latestTextEditingValueSentToPlatform = null;
   }
@@ -436,7 +436,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     editorImeLog.fine("IME says to perform selector: $selectorName");
     onPerformSelector?.call(selectorName);
   }
-  //------ End TextInputClient -----
+  // ------ End TextInputClient -----
 
   @override
   AttributedText get text => _realController.text;
@@ -632,6 +632,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
 
   @override
   TextSpan buildTextSpan(AttributionStyleBuilder styleBuilder) {
+    // Implements the deprecated method by delegating to the real controller.
+    // ignore: deprecated_member_use_from_same_package
     return _realController.buildTextSpan(styleBuilder);
   }
 
@@ -646,9 +648,8 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
   }
 
   @override
-  @Deprecated('This will be removed in a future release. Use clearText or clearTextAndSelection instead')
+  @Deprecated("This will be removed in a future release. Use clearText or clearTextAndSelection instead")
   void clear() {
-    // ignore: deprecated_member_use_from_same_package
     _realController.clear();
   }
 

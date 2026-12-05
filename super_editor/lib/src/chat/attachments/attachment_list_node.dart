@@ -1,6 +1,6 @@
-import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart' hide Placeholder;
-import 'package:super_editor/super_editor.dart';
+import "package:collection/collection.dart";
+import "package:material_ui/material_ui.dart" hide Placeholder;
+import "package:super_editor/super_editor.dart";
 
 /// A Super Editor [DocumentNode], which represents a list of attachments.
 class AttachmentListNode extends EditableDocumentNode {
@@ -10,9 +10,8 @@ class AttachmentListNode extends EditableDocumentNode {
     Map<String, dynamic>? metadata,
   }) {
     initAddToMetadata({
-      if (metadata != null) //
-        ...metadata,
-      'blockType': attachmentListBlockAttribution,
+      ...?metadata,
+      "blockType": attachmentListBlockAttribution,
     });
   }
 
@@ -33,7 +32,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   bool isPositionCloserToStart(NodePosition position) {
     if (position is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for position but received a ${position.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for position but received a ${position.runtimeType}");
     }
 
     return position.gapIndex < attachments.length / 2;
@@ -49,10 +48,10 @@ class AttachmentListNode extends EditableDocumentNode {
     NodePosition position2,
   ) {
     if (position1 is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for position1 but received a ${position1.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for position1 but received a ${position1.runtimeType}");
     }
     if (position2 is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for position2 but received a ${position2.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for position2 but received a ${position2.runtimeType}");
     }
 
     if (position1.gapIndex < position2.gapIndex) {
@@ -81,10 +80,10 @@ class AttachmentListNode extends EditableDocumentNode {
     required NodePosition extent,
   }) {
     if (base is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for base but received a ${base.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for base but received a ${base.runtimeType}");
     }
     if (extent is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for extent but received a ${extent.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for extent but received a ${extent.runtimeType}");
     }
 
     return AttachmentListNodeSelection(base: base, extent: extent);
@@ -93,8 +92,8 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   String serializeForIme() {
     final buffer = StringBuffer();
-    for (int i = 0; i < attachments.length; i += 1) {
-      buffer.write('~');
+    for (var i = 0; i < attachments.length; i += 1) {
+      buffer.write("~");
     }
     return buffer.toString();
   }
@@ -163,9 +162,9 @@ class AttachmentListNode extends EditableDocumentNode {
   }
 
   @override
-  (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId}) {
+  (DocumentNode firstPart, DocumentNode secondPart) splitAt(NodePosition nodePosition, {required String newId}) {
     if (nodePosition is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition node position but received a ${nodePosition.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition node position but received a ${nodePosition.runtimeType}");
     }
 
     if (nodePosition.isEquivalentTo(beginningPosition)) {
@@ -257,7 +256,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   (DocumentNode, NodePosition) deleteFromStartToPosition(NodePosition position) {
     if (position is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}");
     }
 
     return deleteSelection(beginningPosition, position);
@@ -266,7 +265,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   (DocumentNode, NodePosition) deleteFromPositionToEnd(NodePosition position) {
     if (position is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}");
     }
 
     return deleteSelection(position, endPosition);
@@ -278,11 +277,11 @@ class AttachmentListNode extends EditableDocumentNode {
     NodePosition extent,
   ) {
     if (base is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition for the base position but received a ${base.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition for the base position but received a ${base.runtimeType}");
     }
     if (extent is! AttachmentListNodePosition) {
       throw Exception(
-        'Expected a AttachmentListNodePosition for the extent position but received a ${extent.runtimeType}',
+        "Expected a AttachmentListNodePosition for the extent position but received a ${extent.runtimeType}",
       );
     }
     if (base.isEquivalentTo(extent)) {
@@ -337,7 +336,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   (DocumentNode updatedNode, NodePosition newPosition)? deleteUpstream(NodePosition position) {
     if (position is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}");
     }
 
     if (position.isEquivalentTo(beginningPosition)) {
@@ -376,7 +375,7 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   (EditableDocumentNode, NodePosition)? deleteDownstream(NodePosition position) {
     if (position is! AttachmentListNodePosition) {
-      throw Exception('Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}');
+      throw Exception("Expected a AttachmentListNodePosition node position but received a ${position.runtimeType}");
     }
 
     if (position.isEquivalentTo(endPosition)) {
@@ -412,12 +411,12 @@ class AttachmentListNode extends EditableDocumentNode {
   @override
   String? copyContent(dynamic selection) {
     if (selection is! AttachmentListNodeSelection) {
-      throw Exception('MaxAttachmentNode can only copy content from a '
-          '_AttachmentListNodeSelection.');
+      throw Exception("MaxAttachmentNode can only copy content from a "
+          "_AttachmentListNodeSelection.");
     }
 
     return !selection.isCollapsed
-        ? attachments.sublist(selection.start.gapIndex, selection.end.gapIndex + 1).join(', ')
+        ? attachments.sublist(selection.start.gapIndex, selection.end.gapIndex + 1).join(", ")
         : null;
   }
 
@@ -470,11 +469,12 @@ class AttachmentListNode extends EditableDocumentNode {
   int get hashCode => id.hashCode ^ attachments.hashCode;
 }
 
-const attachmentListBlockAttribution = NamedAttribution('attachment-list-block');
+const attachmentListBlockAttribution = NamedAttribution("attachment-list-block");
 
 /// A selection within an [AttachmentListNode] - this selection might represent a
 /// caret positioned between attachments, or an expanded selection that includes one
 /// or more attachments.
+@immutable
 class AttachmentListNodeSelection extends NodeSelection {
   AttachmentListNodeSelection.collapsed(
     AttachmentListNodePosition position,
@@ -523,6 +523,7 @@ class AttachmentListNodeSelection extends NodeSelection {
 /// end of a row is the same as the position at the start of the next row. But a caret needs to be
 /// able to sit at either location in the layout. The [affinity] points to one of these two locations
 /// for the same [gapIndex].
+@immutable
 class AttachmentListNodePosition implements NodePosition {
   /// The position that sits at the beginning of an [AttachmentListNode].
   static const start = AttachmentListNodePosition(0, TextAffinity.downstream);
@@ -557,15 +558,14 @@ class AttachmentListNodePosition implements NodePosition {
           ? null
           : AttachmentListNodePosition(gapIndex + 1, newAffinity ?? TextAffinity.downstream);
 
-  bool operator <(Object other) => other is! AttachmentListNodePosition
-      ? false
-      : gapIndex < other.gapIndex
-          ? true
-          : gapIndex == other.gapIndex && affinity == TextAffinity.upstream && other.affinity == TextAffinity.downstream
-              ? true
-              : false;
+  bool operator <(Object other) =>
+      other is AttachmentListNodePosition &&
+      (gapIndex < other.gapIndex ||
+          (gapIndex == other.gapIndex &&
+              affinity == TextAffinity.upstream &&
+              other.affinity == TextAffinity.downstream));
 
-  bool operator >(Object other) => other is! AttachmentListNodePosition ? false : !(this < other);
+  bool operator >(Object other) => other is AttachmentListNodePosition && !(this < other);
 
   AttachmentListNodePosition copyWith({
     int? gapIndex,

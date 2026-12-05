@@ -1,5 +1,8 @@
+import "package:flutter/foundation.dart";
+
 /// A distance from the leading and trailing boundaries of an
 /// axis-aligned area.
+@immutable
 class AxisOffset {
   /// No offset from the leading/trailing edges.
   static const zero = AxisOffset.symmetric(0);
@@ -21,7 +24,7 @@ class AxisOffset {
   final num trailing;
 
   @override
-  String toString() => '[AxisOffset] - leading: $leading, trailing: $trailing';
+  String toString() => "[AxisOffset] - leading: $leading, trailing: $trailing";
 
   @override
   bool operator ==(Object other) =>

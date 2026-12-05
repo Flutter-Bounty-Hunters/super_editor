@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import "package:material_ui/material_ui.dart";
 
 class Features extends StatelessWidget {
-  const Features();
+  const Features({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -9,61 +9,57 @@ class Features extends StatelessWidget {
       padding: const EdgeInsets.only(left: 20, right: 20, bottom: 80),
       child: Transform.translate(
         offset: const Offset(0, -49),
-        child: Column(
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1400),
-                child: Wrap(
-                  spacing: 64,
-                  runSpacing: 32,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 400),
-                      child: _Feature(
-                        image: Image.asset(
-                          'assets/images/ic_ready_to_go.png',
-                          fit: BoxFit.cover,
-                          width: 48,
-                          height: 48,
-                        ),
-                        title: 'Ready to go!',
-                        description: 'Want a typical editor experience? Drop in the default editor and go!',
-                      ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1400),
+            child: Wrap(
+              spacing: 64,
+              runSpacing: 32,
+              alignment: WrapAlignment.center,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: _Feature(
+                    image: Image.asset(
+                      "assets/images/ic_ready_to_go.png",
+                      fit: BoxFit.cover,
+                      width: 48,
+                      height: 48,
                     ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 400),
-                      child: _Feature(
-                        image: Image.asset(
-                          'assets/images/ic_customize.png',
-                          fit: BoxFit.cover,
-                          width: 48,
-                          height: 48,
-                        ),
-                        title: 'Customizable',
-                        description: 'Your styles. Your interactions. Your editor. Compose it your way.',
-                      ),
-                    ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 400),
-                      child: _Feature(
-                        image: Image.asset(
-                          'assets/images/dart_logo.png',
-                          fit: BoxFit.cover,
-                          width: 64,
-                          height: 64,
-                        ),
-                        title: 'Pure Dart',
-                        description:
-                            'No plugins. No platform code. Anywhere you can take Flutter and Dart, you can take Super Editor',
-                      ),
-                    ),
-                  ],
+                    title: "Ready to go!",
+                    description: "Want a typical editor experience? Drop in the default editor and go!",
+                  ),
                 ),
-              ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: _Feature(
+                    image: Image.asset(
+                      "assets/images/ic_customize.png",
+                      fit: BoxFit.cover,
+                      width: 48,
+                      height: 48,
+                    ),
+                    title: "Customizable",
+                    description: "Your styles. Your interactions. Your editor. Compose it your way.",
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: _Feature(
+                    image: Image.asset(
+                      "assets/images/dart_logo.png",
+                      fit: BoxFit.cover,
+                      width: 64,
+                      height: 64,
+                    ),
+                    title: "Pure Dart",
+                    description:
+                        "No plugins. No platform code. Anywhere you can take Flutter and Dart, you can take Super Editor",
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

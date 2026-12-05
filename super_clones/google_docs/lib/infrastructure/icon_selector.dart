@@ -1,7 +1,7 @@
-import 'package:example_docs/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/theme.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected icon, and upon tap, displays a
 /// popover list of available icons, from which the user can select a different icon.
@@ -54,10 +54,10 @@ class IconSelector extends StatefulWidget {
 
 class _IconSelectorState extends State<IconSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -92,7 +92,7 @@ class _IconSelectorState extends State<IconSelector> {
             items: widget.icons,
             itemBuilder: _buildItem,
             onItemSelected: _onItemSelected,
-            onCancel: () => _popoverController.close(),
+            onCancel: _popoverController.close,
           ),
         ),
       ),
@@ -120,7 +120,7 @@ class _IconSelectorState extends State<IconSelector> {
 
   Widget _buildButton(BuildContext context) {
     return TextButton(
-      onPressed: () => _popoverController.open(),
+      onPressed: _popoverController.open,
       style: defaultToolbarButtonStyle,
       child: widget.selectedIcon == null //
           ? const SizedBox()
@@ -137,6 +137,7 @@ class _IconSelectorState extends State<IconSelector> {
 /// An option that is displayed as an icon by a [IconSelector].
 ///
 /// Two [IconItem]s are considered to be equal if they have the same [id].
+@immutable
 class IconItem {
   const IconItem({
     required this.id,

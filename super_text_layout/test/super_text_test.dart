@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'test_tools.dart';
+import "test_tools.dart";
 
 void main() {
   group("Super Text >", () {
     testWidgets("renders text and layers in a single frame", (tester) async {
-      bool didBuildLayerBeneath = false;
-      bool didBuildLayerAbove = false;
+      var didBuildLayerBeneath = false;
+      var didBuildLayerAbove = false;
 
       await tester.pumpWidget(
         buildTestScaffold(
@@ -50,10 +50,10 @@ void main() {
     });
 
     testWidgets("doesn't rebuild text layout when text stays the same", (tester) async {
-      int layerAboveBuildCount = 0;
-      int highlightBuildCount = 0;
-      int layerBeneathBuildCount = 0;
-      int caretBuildCount = 0;
+      var layerAboveBuildCount = 0;
+      var highlightBuildCount = 0;
+      var layerBeneathBuildCount = 0;
+      var caretBuildCount = 0;
 
       final userSelection = ValueNotifier<UserSelection?>(
         const UserSelection(
@@ -163,7 +163,7 @@ void main() {
       final state = superTextKey.currentState;
       expect(state, isA<ProseTextBlock>());
 
-      final textBlock = state as ProseTextBlock;
+      final textBlock = state! as ProseTextBlock;
       expect(textBlock.textLayout, isA<TextLayout>());
     });
 
@@ -277,7 +277,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -301,7 +301,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final secondLineEstimatedMiddle = (textBox.size.height / 6) * 3;
           expect(
@@ -325,7 +325,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final thirdLineEstimatedMiddle = (textBox.size.height / 6) * 5;
           expect(
@@ -351,7 +351,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -376,7 +376,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           final firstLineEstimatedMiddle = textBox.size.height / 6;
           expect(
@@ -401,7 +401,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           expect(
             textLayout.getPositionNearestToOffset(const Offset(0, -50)),
@@ -423,7 +423,7 @@ void main() {
           await _pumpThreeLinePlainText(tester);
 
           final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
-          final textBox = _textKey.currentContext!.findRenderObject() as RenderBox;
+          final textBox = _textKey.currentContext!.findRenderObject()! as RenderBox;
 
           expect(
             textLayout.getPositionNearestToOffset(Offset(0, textBox.size.height + 50)),
@@ -568,7 +568,7 @@ Future<void> _pumpSingleCharacterText(WidgetTester tester, {TextScaler? textScal
 
 double _textHeight(WidgetTester tester) => tester.renderObject<RenderBox>(find.byKey(_textKey)).size.height;
 
-final _textKey = GlobalKey(debugLabel: "super_text");
+final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey(debugLabel: "super_text");
 
 const _threeLineSpan = TextSpan(
   text: "This is some text. It is explicitly laid out in\n" // Line indices: 0 -> 47/48 (upstream/downstream)
@@ -589,7 +589,7 @@ const _singleCharacterSpan = TextSpan(
 
 const _testTextStyle = TextStyle(
   color: Color(0xFF000000),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
 );
 

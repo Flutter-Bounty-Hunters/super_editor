@@ -1,11 +1,11 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Inspects that state of a [SuperTextField] in a test.
-class SuperTextFieldInspector {
+abstract final class SuperTextFieldInspector {
   /// Finds and returns the [ProseTextLayout] within a [SuperTextField].
   ///
   /// {@macro supertextfield_finder}
@@ -57,13 +57,13 @@ class SuperTextFieldInspector {
       throw Exception("Found more than 1 super text field match with finder: $resolvedSuperTextFieldFinder");
     }
 
-    if (superTextWithSelectionElements.length == 1) {
-      final element = superTextWithSelectionFinder.evaluate().single as StatefulElement;
-      final state = element.state as SuperTextState;
-      return state.widget.richText;
+    if (superTextWithSelectionElements.length != 1) {
+      throw Exception("Couldn't find a super text field variant with the given finder: $resolvedSuperTextFieldFinder");
     }
 
-    throw Exception("Couldn't find a super text field variant with the given finder: $resolvedSuperTextFieldFinder");
+    final element = superTextWithSelectionFinder.evaluate().single as StatefulElement;
+    final state = element.state as SuperTextState;
+    return state.widget.richText;
   }
 
   /// Finds and returns the [TextSelection] within a [SuperTextField].
@@ -95,13 +95,11 @@ class SuperTextFieldInspector {
     final fieldFinder = findInnerPlatformTextField(finder);
     final match = fieldFinder.evaluate().single.widget;
 
-    switch (match.runtimeType) {
-      case SuperDesktopTextField:
-        return (match as SuperDesktopTextField).maxLines == 1;
-      case SuperAndroidTextField:
-        return (match as SuperAndroidTextField).maxLines == 1;
-      case SuperIOSTextField:
-        return (match as SuperIOSTextField).maxLines == 1;
+    switch (match) {
+      case SuperDesktopTextField(:final maxLines):
+      case SuperAndroidTextField(:final maxLines):
+      case SuperIOSTextField(:final maxLines):
+        return maxLines == 1;
       default:
         throw Exception("Found unknown SuperTextField platform widget: $match");
     }
@@ -298,7 +296,7 @@ class SuperTextFieldInspector {
         .descendant(of: desktopTextField, matching: find.byType(SuperTextFieldScrollview))
         .evaluate()
         .single
-        .renderObject as RenderBox;
+        .renderObject! as RenderBox;
 
     final caretDisplayElement = find
         .descendant(of: desktopTextField, matching: find.byType(TextLayoutCaret))
@@ -316,7 +314,7 @@ class SuperTextFieldInspector {
         .descendant(of: mobileFieldFinder, matching: find.byType(TextScrollView))
         .evaluate()
         .single
-        .renderObject as RenderBox;
+        .renderObject! as RenderBox;
 
     final caretDisplayElement = find
         .descendant(of: mobileFieldFinder, matching: find.byType(TextLayoutCaret))
@@ -379,6 +377,4 @@ class SuperTextFieldInspector {
     throw Exception(
         "Couldn't find the platform-specific super text field within the root SuperTextField. Root finder: $rootFieldFinder");
   }
-
-  SuperTextFieldInspector._();
 }

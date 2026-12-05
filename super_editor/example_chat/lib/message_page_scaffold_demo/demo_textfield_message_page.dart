@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor, which uses a standard Flutter `TextField` for
@@ -100,11 +100,11 @@ class _EditorBottomSheet extends StatefulWidget {
 }
 
 class _EditorBottomSheetState extends State<_EditorBottomSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
 
   @override
   void dispose() {
@@ -191,34 +191,32 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle tough events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 32,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(3),
-              ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle tough events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -243,7 +241,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -377,7 +375,7 @@ class _ChatEditorState extends State<_ChatEditor> implements SoftwareKeyboardCon
     );
   }
 
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 }
 
 enum _Panel {

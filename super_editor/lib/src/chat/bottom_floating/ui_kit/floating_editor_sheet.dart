@@ -1,9 +1,9 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A superellipse sheet which has a [banner] at the top and an [editorSheet] below that.
 ///
@@ -62,11 +62,13 @@ class FloatingShadowSheet extends SlottedMultiChildRenderObjectWidget<ShadowShee
 
   @override
   void updateRenderObject(BuildContext context, RenderShadowSheet renderObject) {
-    renderObject.style = style;
-    renderObject.editorSheetClipBehavior = editorSheetClipBehavior;
+    renderObject
+      ..style = style
+      ..editorSheetClipBehavior = editorSheetClipBehavior;
   }
 }
 
+@immutable
 class FloatingShadowSheetStyle {
   const FloatingShadowSheetStyle({
     this.background = Colors.grey,
@@ -100,6 +102,7 @@ class FloatingShadowSheetStyle {
 /// the bottom sheet is clipped, a shadow with any y-offset will look buggy. Therefore,
 /// we can't allow for a typical `BoxShadow` or other shadow configuration. We can only
 /// support a color and a blur amount.
+@immutable
 class FloatingEditorShadow {
   const FloatingEditorShadow({
     this.color = const Color(0x33000000),
@@ -199,7 +202,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
         continue;
       }
 
-      final childParentData = child.parentData as BoxParentData;
+      final childParentData = child.parentData! as BoxParentData;
       final isHit = result.addWithPaintOffset(
         offset: childParentData.offset,
         position: position,
@@ -218,8 +221,8 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
 
   @override
   void performLayout() {
-    final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!;
-    editorSheet.layout(constraints, parentUsesSize: true);
+    final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!
+      ..layout(constraints, parentUsesSize: true);
     var editorSheetSize = editorSheet.size;
 
     final banner = childForSlot(ShadowSheetSlot.banner);
@@ -266,7 +269,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
     final banner = childForSlot(ShadowSheetSlot.banner);
     final editorSheet = childForSlot(ShadowSheetSlot.editorSheet)!;
 
-    final editorSheetOffset = offset + (editorSheet.parentData as BoxParentData).offset;
+    final editorSheetOffset = offset + (editorSheet.parentData! as BoxParentData).offset;
     final editorSheetBoundary = Path()
       ..addRSuperellipse(
         RSuperellipse.fromLTRBR(
@@ -313,7 +316,7 @@ class RenderShadowSheet extends RenderBox with SlottedContainerRenderObjectMixin
       final hollowShadowSheet = Path.combine(PathOperation.xor, shadowSheetBoundaryPath, editorSheetBoundary);
       context.canvas.drawPath(hollowShadowSheet, Paint()..color = _style.background);
 
-      final bannerOffset = offset + (banner.parentData as BoxParentData).offset;
+      final bannerOffset = offset + (banner.parentData! as BoxParentData).offset;
 
       // Paint the banner, clipping it to the superellipse path.
       //
@@ -391,13 +394,13 @@ class _FloatingEditorSheetState extends State<FloatingEditorSheet> {
 
   final _editorFocusNode = FocusNode();
   late GlobalKey _sheetKey;
-  final _editorSheetKey = GlobalKey(debugLabel: "editor-sheet-within-bigger-sheet");
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey(debugLabel: "editor-sheet-within-bigger-sheet");
   // late final Editor _editor;
   // late final SoftwareKeyboardController _softwareKeyboardController;
 
   // final _hasSelection = ValueNotifier(false);
 
-  bool _isUserPressingDown = false;
+  var _isUserPressingDown = false;
 
   @override
   void initState() {
@@ -457,7 +460,7 @@ class _FloatingEditorSheetState extends State<FloatingEditorSheet> {
           borderRadius: BorderRadius.all(widget.style.borderRadius),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4, tileMode: TileMode.decal),
-            child: Container(
+            child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: widget.style.background.withValues(alpha: _isUserPressingDown ? 1.0 : 0.8),
                 shape: RoundedSuperellipseBorder(
@@ -475,6 +478,7 @@ class _FloatingEditorSheetState extends State<FloatingEditorSheet> {
   }
 }
 
+@immutable
 class EditorSheetStyle {
   const EditorSheetStyle({
     this.background = Colors.white,

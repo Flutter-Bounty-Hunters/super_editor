@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Content layers", () {
@@ -266,7 +266,7 @@ void main() {
       "lays out the content before building the layers during full tree build",
       (tester) async {
         final didContentLayout = ValueNotifier<bool>(false);
-        bool didUnderlayLayout = false;
+        var didUnderlayLayout = false;
 
         await _pumpScaffold(
           tester,
@@ -879,7 +879,7 @@ Widget _buildContentLayers(
         );
 }
 
-final _layoutVariant = ValueVariant(_LayoutMode.values.toSet());
+final ValueVariant<_LayoutMode> _layoutVariant = ValueVariant(_LayoutMode.values.toSet());
 
 enum _LayoutMode {
   boxes,
@@ -897,11 +897,11 @@ ContentLayerWidgetBuilder _buildSizeValidatingLayer() {
   return (context) => const _SizeValidatingLayer();
 }
 
-class _SizeValidatingLayer extends ContentLayerStatefulWidget {
+class _SizeValidatingLayer extends ContentLayerStatefulWidget<Object> {
   const _SizeValidatingLayer();
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _SizeValidatingLayerState();
+  ContentLayerState<_SizeValidatingLayer, Object> createState() => _SizeValidatingLayerState();
 }
 
 class _SizeValidatingLayerState extends ContentLayerState<_SizeValidatingLayer, Object> {
@@ -931,9 +931,8 @@ void _expectLayerConstraintsThatMatchContent(BoxConstraints constraints) {
 /// rebuilds, and that descendant isn't the top-level widget in a subtree.
 class _NoRebuildWidget extends StatefulWidget {
   const _NoRebuildWidget({
-    Key? key,
     required this.child,
-  }) : super(key: key);
+  });
 
   final Widget child;
 
@@ -951,17 +950,18 @@ class _NoRebuildWidgetState extends State<_NoRebuildWidget> {
 /// Widget that can be told to rebuild from the outside, and also tracks its build count.
 class _RebuildableWidget extends StatefulWidget {
   const _RebuildableWidget({
-    Key? key,
+    super.key,
     this.rebuildSignal,
     this.buildTracker,
+    // ignore: unused_element_parameter
     this.elementTracker,
     this.onBuildScheduled,
+    // ignore: unused_element_parameter
     this.onBuild,
     this.builder,
     this.child,
   })  : assert(child != null || builder != null, "Must provide either a child OR a builder."),
-        assert(child == null || builder == null, "Can't provide a child AND a builder. Choose one."),
-        super(key: key);
+        assert(child == null || builder == null, "Can't provide a child AND a builder. Choose one.");
 
   /// Signal that instructs this widget to call `setState()`.
   final Listenable? rebuildSignal;
@@ -1044,19 +1044,18 @@ class _RebuildableWidgetState extends State<_RebuildableWidget> {
 }
 
 /// Content layer that can be told to rebuild from the outside, and also tracks its build count.
-class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget {
+class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget<Object> {
   const _RebuildableContentLayerWidget({
-    Key? key,
     this.rebuildSignal,
     this.buildTracker,
     this.elementTracker,
+    // ignore: unused_element_parameter
     this.onBuildScheduled,
     this.onBuild,
     this.builder,
     this.child,
   })  : assert(child != null || builder != null, "Must provide either a child OR a builder."),
-        assert(child == null || builder == null, "Can't provide a child AND a builder. Choose one."),
-        super(key: key);
+        assert(child == null || builder == null, "Can't provide a child AND a builder. Choose one.");
 
   /// Signal that instructs this widget to call `setState()`.
   final Listenable? rebuildSignal;
@@ -1077,7 +1076,7 @@ class _RebuildableContentLayerWidget extends ContentLayerStatefulWidget {
   final Widget? child;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _RebuildableContentLayerWidgetState();
+  ContentLayerState<_RebuildableContentLayerWidget, Object> createState() => _RebuildableContentLayerWidgetState();
 }
 
 class _RebuildableContentLayerWidgetState extends ContentLayerState<_RebuildableContentLayerWidget, Object> {
@@ -1196,7 +1195,7 @@ class _RenderSliverLayoutTrackingWidget extends RenderProxySliver {
 }
 
 /// A content layer that reports its [id] to [onDispose] when its state is disposed.
-class _DisposeTrackingLayer extends ContentLayerStatefulWidget {
+class _DisposeTrackingLayer extends ContentLayerStatefulWidget<Object> {
   const _DisposeTrackingLayer({
     required this.id,
     required this.onDispose,
@@ -1206,7 +1205,7 @@ class _DisposeTrackingLayer extends ContentLayerStatefulWidget {
   final void Function(String id) onDispose;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, Object> createState() => _DisposeTrackingLayerState();
+  ContentLayerState<_DisposeTrackingLayer, Object> createState() => _DisposeTrackingLayerState();
 }
 
 class _DisposeTrackingLayerState extends ContentLayerState<_DisposeTrackingLayer, Object> {

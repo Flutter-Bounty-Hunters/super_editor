@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Extensions on [WidgetTester] for interacting with a [SuperReader] the way
 /// a user would.
@@ -35,9 +35,9 @@ extension SuperReaderRobot on WidgetTester {
     // desired caret offset.
     final component = documentLayout.getComponentByNodeId(nodeId);
     final textComponent =
-        (component is ProxyDocumentComponent ? component.childDocumentComponent : component) as TextComponentState;
+        (component is ProxyDocumentComponent ? component.childDocumentComponent : component)! as TextComponentState;
     final textLayout = textComponent.textLayout;
-    final textRenderBox = textComponent.context.findRenderObject() as RenderBox;
+    final textRenderBox = textComponent.context.findRenderObject()! as RenderBox;
 
     // Calculate the global tap position based on the TextLayout and desired
     // TextPosition.
@@ -54,7 +54,7 @@ extension SuperReaderRobot on WidgetTester {
     // auto-scroll, or throw exception when it's not tappable.
 
     // Tap the desired number of times in SuperReader at the given position.
-    for (int i = 0; i < tapCount; i += 1) {
+    for (var i = 0; i < tapCount; i += 1) {
       await tapAt(globalTapOffset);
       await pump(kTapMinTime + const Duration(milliseconds: 1));
     }
@@ -197,7 +197,7 @@ extension SuperReaderRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on downstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);
@@ -212,7 +212,7 @@ extension SuperReaderRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on upstream handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     final gesture = await startGesture(handleCenter);

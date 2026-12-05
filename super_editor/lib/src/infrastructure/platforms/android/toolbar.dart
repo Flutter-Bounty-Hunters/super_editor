@@ -1,17 +1,17 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/flutter/android_toolbar.dart';
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/flutter/android_toolbar.dart";
 
 class AndroidTextEditingFloatingToolbar extends StatefulWidget {
   const AndroidTextEditingFloatingToolbar({
-    Key? key,
+    super.key,
     this.focalPoint,
     this.floatingToolbarKey,
     this.onCutPressed,
     this.onCopyPressed,
     this.onPastePressed,
     this.onSelectAllPressed,
-  }) : super(key: key);
+  });
 
   final Key? floatingToolbarKey;
   final LeaderLink? focalPoint;
@@ -29,7 +29,7 @@ class _AndroidTextEditingFloatingToolbarState extends State<AndroidTextEditingFl
   /// Whether the toolbar is above or below the focal point.
   ///
   /// This is used to determine the position of the back button in the overflow menu.
-  bool _isAbove = true;
+  var _isAbove = true;
 
   @override
   void initState() {
@@ -81,22 +81,22 @@ class _AndroidTextEditingFloatingToolbarState extends State<AndroidTextEditingFl
       if (widget.onCutPressed != null)
         _ButtonViewModel(
           onPressed: widget.onCutPressed!,
-          title: 'Cut',
+          title: "Cut",
         ),
       if (widget.onCopyPressed != null)
         _ButtonViewModel(
           onPressed: widget.onCopyPressed!,
-          title: 'Copy',
+          title: "Copy",
         ),
       if (widget.onPastePressed != null)
         _ButtonViewModel(
           onPressed: widget.onPastePressed!,
-          title: 'Paste',
+          title: "Paste",
         ),
       if (widget.onSelectAllPressed != null)
         _ButtonViewModel(
           onPressed: widget.onSelectAllPressed!,
-          title: 'Select All',
+          title: "Select All",
         ),
     ];
 

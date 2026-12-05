@@ -1,10 +1,10 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:super_editor_spellcheck/src/platform/spell_checker_mac.dart';
+import "package:super_editor_spellcheck/src/platform/spell_checker_mac.dart";
 
 class SuperEditorSpellCheckerPlugin {
   /// Exposes the macOS spell checker methods.
-  final SuperEditorSpellCheckerMacPlugin macSpellChecker = SuperEditorSpellCheckerMacPlugin();
+  final macSpellChecker = SuperEditorSpellCheckerMacPlugin();
 
   /// Checks the given [text] for spelling errors with the given [locale].
   ///
@@ -48,7 +48,7 @@ class SuperEditorSpellCheckerPlugin {
     }
 
     // The start of the substring we are looking at.
-    int currentOffset = 0;
+    var currentOffset = 0;
     while (currentOffset < text.length) {
       final misspelledRange = await macSpellChecker.checkSpelling(
         stringToCheck: text,
@@ -73,7 +73,7 @@ class SuperEditorSpellCheckerPlugin {
 
       // Only append the suggestion span if we have suggestions.
       // It wouldn't help to return a misspelled word without suggestions.
-      if (guesses.isEmpty == false) {
+      if (guesses.isNotEmpty) {
         result.add(
           TextSuggestion(
             range: TextRange(start: misspelledRange.start, end: misspelledRange.end),

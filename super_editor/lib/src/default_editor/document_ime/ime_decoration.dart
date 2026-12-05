@@ -1,5 +1,5 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Base class for [TextInputConnection] decorators.
 ///

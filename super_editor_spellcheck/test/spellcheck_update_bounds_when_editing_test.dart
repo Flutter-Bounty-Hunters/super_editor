@@ -1,29 +1,29 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor_spellcheck/super_editor_spellcheck.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
 
 void main() {
-  group('SuperEditor spellcheck > error span bounds >', () {
+  group("SuperEditor spellcheck > error span bounds >", () {
     testWidgetsOnMobile(
-      'shifts to stay aligned after an insertion upstream of the word',
+      "shifts to stay aligned after an insertion upstream of the word",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "x hllo" -> "hllo" is misspelled at [2, 6).
         final (editor, plugin) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'x hllo',
+          text: "x hllo",
           flaggedRange: const TextRange(start: 2, end: 6),
         );
         expect(_errorRanges(plugin), {const TextRange(start: 2, end: 6)});
 
         // Insert "yy" at the start of the paragraph, upstream of the word.
-        await tester.placeCaretInParagraph('1', 0);
-        await tester.typeImeText('yy');
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("yy");
         await tester.pump();
 
         // The range follows the word, shifted right by the two inserted chars.
@@ -32,14 +32,14 @@ void main() {
     );
 
     testWidgetsOnMobile(
-      'is dropped when its word is deleted',
+      "is dropped when its word is deleted",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "x hllo" -> "hllo" is misspelled at [2, 6) and touches the end.
         final (editor, plugin) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'x hllo',
+          text: "x hllo",
           flaggedRange: const TextRange(start: 2, end: 6),
         );
         expect(_errorRanges(plugin), {const TextRange(start: 2, end: 6)});
@@ -56,14 +56,14 @@ void main() {
     );
 
     testWidgetsOnMobile(
-      'shifts up after a deletion upstream of the word',
+      "shifts up after a deletion upstream of the word",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "yx hllo" -> "hllo" is misspelled at [3, 7).
         final (editor, plugin) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'yx hllo',
+          text: "yx hllo",
           flaggedRange: const TextRange(start: 3, end: 7),
         );
         expect(_errorRanges(plugin), {const TextRange(start: 3, end: 7)});
@@ -75,7 +75,7 @@ void main() {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 1),
               ),
             ),
@@ -92,23 +92,23 @@ void main() {
     );
   });
 
-  group('SuperEditor spellcheck > suggestion bounds >', () {
+  group("SuperEditor spellcheck > suggestion bounds >", () {
     testWidgetsOnMobile(
-      'shifts to stay aligned after an insertion upstream of the word',
+      "shifts to stay aligned after an insertion upstream of the word",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "x hllo" -> "hllo" is misspelled at [2, 6).
         final (editor, _) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'x hllo',
+          text: "x hllo",
           flaggedRange: const TextRange(start: 2, end: 6),
         );
         expect(_suggestionRanges(editor), {const TextRange(start: 2, end: 6)});
 
         // Insert "yy" at the start of the paragraph, upstream of the word.
-        await tester.placeCaretInParagraph('1', 0);
-        await tester.typeImeText('yy');
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("yy");
         await tester.pump();
 
         // The range follows the word, shifted right by the two inserted chars.
@@ -117,14 +117,14 @@ void main() {
     );
 
     testWidgetsOnMobile(
-      'is dropped when its word is deleted',
+      "is dropped when its word is deleted",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "x hllo" -> "hllo" is misspelled at [2, 6) and touches the end.
         final (editor, _) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'x hllo',
+          text: "x hllo",
           flaggedRange: const TextRange(start: 2, end: 6),
         );
         expect(_suggestionRanges(editor), {const TextRange(start: 2, end: 6)});
@@ -142,14 +142,14 @@ void main() {
     );
 
     testWidgetsOnMobile(
-      'shifts up after a deletion upstream of the word',
+      "shifts up after a deletion upstream of the word",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "yx hllo" -> "hllo" is misspelled at [3, 7).
         final (editor, _) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'yx hllo',
+          text: "yx hllo",
           flaggedRange: const TextRange(start: 3, end: 7),
         );
         expect(_suggestionRanges(editor), {const TextRange(start: 3, end: 7)});
@@ -161,7 +161,7 @@ void main() {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 1),
               ),
             ),
@@ -178,9 +178,9 @@ void main() {
     );
   });
 
-  group('SuperEditor spellcheck > stale suggestion selection >', () {
+  group("SuperEditor spellcheck > stale suggestion selection >", () {
     testWidgetsOnMobile(
-      'tapping a suggestion after an edit keeps the selection in range and leaves backspace working',
+      "tapping a suggestion after an edit keeps the selection in range and leaves backspace working",
       (tester) async {
         final testClock = SpellcheckClock.forTesting(tester);
         // "I love pizzza" -> the misspelled word [7, 13) touches the end of the
@@ -188,7 +188,7 @@ void main() {
         final (editor, plugin) = await _pumpSpellingEditor(
           tester,
           testClock,
-          text: 'I love pizzza',
+          text: "I love pizzza",
           flaggedRange: const TextRange(start: 7, end: 13),
         );
 
@@ -202,7 +202,7 @@ void main() {
         final handler = plugin.contentTapHandlers.first;
         final layout = SuperEditorInspector.findDocumentLayout();
         const tapPosition = DocumentPosition(
-          nodeId: '1',
+          nodeId: "1",
           nodePosition: TextNodePosition(offset: 9),
         );
         final layoutOffset = layout.getRectForPosition(tapPosition)!.center;
@@ -228,8 +228,8 @@ void main() {
         expect(
           extentOffset,
           lessThanOrEqualTo(_textLength(editor)),
-          reason: 'spell-checker committed an out-of-range selection '
-              '(extent $extentOffset > ${_textLength(editor)})',
+          reason: "spell-checker committed an out-of-range selection "
+              "(extent $extentOffset > ${_textLength(editor)})",
         );
 
         // CONTRACT 2: the editor stays usable — collapsing the caret to that
@@ -249,18 +249,18 @@ void main() {
         } catch (error) {
           backspaceError = error;
         }
-        expect(backspaceError, isNull, reason: 'backspace must not throw');
+        expect(backspaceError, isNull, reason: "backspace must not throw");
         expect(
           _textLength(editor),
           lengthBeforeBackspace - 1,
-          reason: 'backspace must delete exactly one character',
+          reason: "backspace must delete exactly one character",
         );
 
         // CONTRACT 3: showing the suggestions popover must not throw.
         expect(
           popoverException,
           isNull,
-          reason: 'laying out the suggestions popover threw: $popoverException',
+          reason: "laying out the suggestions popover threw: $popoverException",
         );
       },
     );
@@ -269,16 +269,16 @@ void main() {
 
 /// The current set of underline error ranges stored for node `'1'`.
 Set<TextRange> _errorRanges(SpellingAndGrammarPlugin plugin) =>
-    plugin.styler.getErrorsForNode('1').map((error) => error.range).toSet();
+    plugin.styler.getErrorsForNode("1").map((error) => error.range).toSet();
 
 /// The current set of correction-suggestion ranges stored for node `'1'`.
 Set<TextRange> _suggestionRanges(Editor editor) => editor.context
     .find<SpellingErrorSuggestions>(SpellingAndGrammarPlugin.spellingErrorSuggestionsKey)
-    .getSuggestionsForNode('1')
+    .getSuggestionsForNode("1")
     .keys
     .toSet();
 
-int _textLength(Editor editor) => (editor.context.document.getNodeById('1')! as TextNode).text.length;
+int _textLength(Editor editor) => (editor.context.document.getNodeById("1")! as TextNode).text.length;
 
 /// Pumps an editor with the spell-check plugin, types [text], and runs a single
 /// spell check that flags [flaggedRange] — populating both the underline styler
@@ -295,7 +295,7 @@ Future<(Editor, SpellingAndGrammarPlugin)> _pumpSpellingEditor(
   final editor = createDefaultDocumentEditor(
     document: MutableDocument(
       nodes: [
-        ParagraphNode(id: '1', text: AttributedText('')),
+        ParagraphNode(id: "1", text: AttributedText("")),
       ],
     ),
     composer: MutableDocumentComposer(),
@@ -307,7 +307,7 @@ Future<(Editor, SpellingAndGrammarPlugin)> _pumpSpellingEditor(
     spellCheckService: _StaleWordSpellChecker(
       textToFlag: text,
       flaggedRange: flaggedRange,
-      suggestions: const ['correction'],
+      suggestions: const ["correction"],
     ),
     spellCheckDelayAfterEdit: const Duration(seconds: 10),
     // The plugin requires the controls controller for whichever mobile platform
@@ -328,7 +328,7 @@ Future<(Editor, SpellingAndGrammarPlugin)> _pumpSpellingEditor(
     ),
   );
 
-  await tester.placeCaretInParagraph('1', 0);
+  await tester.placeCaretInParagraph("1", 0);
   testClock.pauseAutomaticFramePumping();
   await tester.typeImeText(text);
 

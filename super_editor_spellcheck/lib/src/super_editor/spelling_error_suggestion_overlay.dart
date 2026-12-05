@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_and_grammar_plugin.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:flutter/foundation.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/super_editor/spell_checker_popover_controller.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_and_grammar_plugin.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 class SpellingErrorSuggestionOverlayBuilder implements SuperEditorLayerBuilder {
   const SpellingErrorSuggestionOverlayBuilder(
@@ -103,13 +103,13 @@ class _SpellingErrorSuggestionOverlayState
     implements SpellCheckerPopoverDelegate {
   final _suggestionToolbarOverlayController = OverlayPortalController();
 
-  var _toolbarOrientation = SpellcheckToolbarOrientation.auto;
+  SpellcheckToolbarOrientation _toolbarOrientation = SpellcheckToolbarOrientation.auto;
 
   DocumentRange? _ignoredSpellingErrorRange;
 
   final _suggestionListenable = ValueNotifier<SpellingError?>(null);
 
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
 
   SpellingError? _currentSpellingSuggestions;
 
@@ -379,7 +379,7 @@ class _SpellingErrorSuggestionOverlayState
       return null;
     }
 
-    final textNode = widget.editor.context.document.getNodeById(selection.end.nodeId) as TextNode;
+    final textNode = widget.editor.context.document.getNodeById(selection.end.nodeId)! as TextNode;
 
     final selectionBaseOffset = (selection.start.nodePosition as TextNodePosition).offset;
     final spellingSuggestionsAtBase = allSuggestions.getSuggestionsAtTextOffset(textNode.id, selectionBaseOffset);
@@ -518,7 +518,10 @@ class _SpellingErrorSuggestionOverlayState
             ),
           ],
         );
-      default:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return Follower.withOffset(
           link: widget.selectedWordLink,
           leaderAnchor: Alignment.bottomLeft,
@@ -598,7 +601,10 @@ Widget defaultSpellingSuggestionToolbarBuilder(
         suggestions: suggestions,
         closeToolbar: closeToolbar,
       );
-    default:
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.linux:
+    case TargetPlatform.macOS:
+    case TargetPlatform.windows:
       return DesktopSpellingSuggestionToolbar(
         editorFocusNode: editorFocusNode,
         editor: editor,
@@ -698,6 +704,8 @@ class _DesktopSpellingSuggestionToolbarState extends State<DesktopSpellingSugges
       parentNode: widget.editorFocusNode,
       child: TapRegion(
         groupId: widget.tapRegionId,
+        // A Container, not a DecoratedBox, so the child is inset by the border width.
+        // ignore: use_decorated_box
         child: Container(
           decoration: BoxDecoration(
             color: _getBackgroundColor(brightness),
@@ -874,7 +882,7 @@ class _AndroidSpellingSuggestionToolbarState extends State<AndroidSpellingSugges
             ),
           ],
           _buildButton(
-            title: 'Delete',
+            title: "Delete",
             onPressed: _removeWord,
             brightness: brightness,
           ),

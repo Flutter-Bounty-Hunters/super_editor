@@ -1,15 +1,14 @@
-import 'dart:async';
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/pausable_value_notifier.dart';
-
-import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_ime/document_input_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/pausable_value_notifier.dart";
 
 /// Maintains a [DocumentSelection] within a [Document] and
 /// uses that selection to edit the document.
@@ -20,6 +19,7 @@ abstract class DocumentComposer with ChangeNotifier {
   /// desired.
   DocumentComposer({
     DocumentSelection? initialSelection,
+    @Deprecated("The composer doesn't use imeConfiguration. Pass it to SuperEditor instead. This parameter will be removed in a future release.")
     SuperEditorImeConfiguration? imeConfiguration,
   }) : _preferences = ComposerPreferences() {
     _streamController = StreamController<DocumentSelectionChange>.broadcast();
@@ -33,7 +33,7 @@ abstract class DocumentComposer with ChangeNotifier {
   @override
   void dispose() {
     _preferences.dispose();
-    _streamController.close();
+    unawaited(_streamController.close());
     super.dispose();
   }
 
@@ -89,7 +89,7 @@ abstract class DocumentComposer with ChangeNotifier {
   /// your app window loses focus (called "blurring") and then set this value
   /// to `false`.
   ValueListenable<bool> get isInInteractionMode => _isInInteractionMode;
-  final _isInInteractionMode = PausableValueNotifier(false);
+  final PausableValueNotifier<bool> _isInInteractionMode = PausableValueNotifier(false);
 
   final ComposerPreferences _preferences;
 
@@ -99,16 +99,14 @@ abstract class DocumentComposer with ChangeNotifier {
 
 class MutableDocumentComposer extends DocumentComposer implements Editable {
   MutableDocumentComposer({
-    DocumentSelection? initialSelection,
-    SuperEditorImeConfiguration? imeConfiguration,
-  }) : super(
-          initialSelection: initialSelection,
-          imeConfiguration: imeConfiguration,
-        );
+    super.initialSelection,
+    @Deprecated("The composer doesn't use imeConfiguration. Pass it to SuperEditor instead. This parameter will be removed in a future release.")
+    super.imeConfiguration,
+  });
 
-  bool _isInTransaction = false;
-  bool _didChangeSelectionDuringTransaction = false;
-  bool _didReset = false;
+  var _isInTransaction = false;
+  var _didChangeSelectionDuringTransaction = false;
+  var _didReset = false;
 
   /// Sets the current [selection] for a [Document].
   ///
@@ -251,6 +249,7 @@ class ComposerPreferences with ChangeNotifier {
 /// needs to jump past a piece of content that doesn't allow partial selection, such as a
 /// user tag. In the case of pushing the caret, we know which direction to jump over that
 /// content.
+@immutable
 class PushCaretRequest extends ChangeSelectionRequest {
   PushCaretRequest(
     DocumentPosition newPosition,
@@ -304,6 +303,7 @@ class ClearSelectionRequest implements EditRequest {
 }
 
 /// [EditRequest] that changes the [DocumentSelection] to the given [newSelection].
+@immutable
 class ChangeSelectionRequest implements EditRequest {
   const ChangeSelectionRequest(
     this.newSelection,
@@ -446,8 +446,9 @@ class ComposingRegionChangeEvent extends EditEvent {
 /// The [reason] represents what cause the selection to change.
 /// For example, [SelectionReason.userInteraction] represents
 /// a selection change caused by the user interacting with the editor.
+@immutable
 class DocumentSelectionChange {
-  DocumentSelectionChange({
+  const DocumentSelectionChange({
     this.selection,
     required this.reason,
   });
@@ -510,8 +511,9 @@ enum SelectionChangeType {
   clearSelection,
 }
 
+@immutable
 class ChangeComposingRegionRequest implements EditRequest {
-  ChangeComposingRegionRequest(this.composingRegion);
+  const ChangeComposingRegionRequest(this.composingRegion);
 
   final DocumentRange? composingRegion;
 
@@ -554,6 +556,7 @@ class ClearComposingRegionRequest implements EditRequest {
   const ClearComposingRegionRequest();
 }
 
+@immutable
 class ChangeInteractionModeRequest implements EditRequest {
   const ChangeInteractionModeRequest({
     required this.isInteractionModeDesired,

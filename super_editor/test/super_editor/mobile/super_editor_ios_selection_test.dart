@@ -1,14 +1,14 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("SuperEditor mobile selection >", () {
@@ -131,7 +131,9 @@ void main() {
         });
 
         testWidgetsOnIos("does nothing with hack global property", (tester) async {
+          // ignore: deprecated_member_use_from_same_package
           disableLongPressSelectionForSuperlist = true;
+          // ignore: deprecated_member_use_from_same_package
           addTearDown(() => disableLongPressSelectionForSuperlist = false);
 
           await _pumpAppWithLongText(tester);
@@ -300,7 +302,7 @@ void main() {
 
           // Drag downstream.
           const dragIncrementCount = 10;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(80 / dragIncrementCount, 0));
             await tester.pump();
           }
@@ -314,7 +316,7 @@ void main() {
           expect(SuperEditorInspector.isMobileMagnifierVisible(), isTrue);
 
           // Drag back upstream, past the original long-press offset.
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(-130 / dragIncrementCount, 0));
             await tester.pump();
           }
@@ -337,10 +339,10 @@ void main() {
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    ImageNode(id: '1', imageUrl: ''),
+                    ImageNode(id: "1", imageUrl: ""),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('Lorem ipsum dolor'),
+                      id: "2",
+                      text: AttributedText("Lorem ipsum dolor"),
                     )
                   ],
                 ),
@@ -362,7 +364,7 @@ void main() {
           expect(
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection.collapsed(
-              position: DocumentPosition(nodeId: '1', nodePosition: UpstreamDownstreamNodePosition.upstream()),
+              position: DocumentPosition(nodeId: "1", nodePosition: UpstreamDownstreamNodePosition.upstream()),
             ),
           );
 
@@ -370,7 +372,7 @@ void main() {
           const dragIncrementCount = 10;
           final verticalDragDistance =
               Offset(0, (tester.getTopLeft(find.byType(TextComponent)).dy - tapDownOffset.dy) / dragIncrementCount);
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(verticalDragDistance);
             await tester.pump();
           }
@@ -378,7 +380,7 @@ void main() {
           // Ensure that the caret moved into the paragraph, without selecting anything.
           final selection = SuperEditorInspector.findDocumentSelection()!;
           expect(selection.isCollapsed, isTrue);
-          expect(selection.extent.nodeId, '2');
+          expect(selection.extent.nodeId, "2");
 
           // Release the gesture so the test system doesn't complain.
           await gesture.up();
@@ -402,7 +404,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -432,7 +434,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -441,7 +443,7 @@ void main() {
           expect(scrollController.offset, 0);
 
           // Drag vertically.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(0, -10));
             await tester.pump();
           }
@@ -468,28 +470,28 @@ void main() {
             .withCustomContent(MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
-                  text: AttributedText('First paragraph'),
+                  id: "1",
+                  text: AttributedText("First paragraph"),
                 ),
                 ParagraphNode(
-                  id: '2',
-                  text: AttributedText('Second paragraph'),
+                  id: "2",
+                  text: AttributedText("Second paragraph"),
                 ),
               ],
             ))
             .pump();
 
         // Place the caret at the beginning of the document.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Simulate the user pressing "Select all" on the native text selection toolbar.
         // Since we send only the text of the currently selected nodes to the IME, this results in a delta
         // that selects only the first paragraph.
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. First paragraph',
+            oldText: ". First paragraph",
             selection: TextSelection(baseOffset: 0, extentOffset: 17),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
 
@@ -498,11 +500,11 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection(
             base: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
             extent: DocumentPosition(
-              nodeId: '2',
+              nodeId: "2",
               nodePosition: TextNodePosition(offset: 16),
             ),
           ),
@@ -521,31 +523,31 @@ void main() {
             .withCustomContent(MutableDocument(
               nodes: [
                 ParagraphNode(
-                  id: '1',
-                  text: AttributedText('First paragraph'),
+                  id: "1",
+                  text: AttributedText("First paragraph"),
                 ),
                 ParagraphNode(
-                  id: '2',
+                  id: "2",
                   text: AttributedText(),
                 ),
                 ParagraphNode(
-                  id: '3',
-                  text: AttributedText('Third paragraph'),
+                  id: "3",
+                  text: AttributedText("Third paragraph"),
                 ),
               ],
             ))
             .pump();
 
         // Place the caret in the empty paragraph.
-        await tester.placeCaretInParagraph('2', 0);
+        await tester.placeCaretInParagraph("2", 0);
 
         // Simulate iOS reporting the caret in the empty paragraph. The IME text of an empty paragraph is
         // only its invisible placeholder characters, so the caret sits after them.
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. ',
+            oldText: ". ",
             selection: TextSelection.collapsed(offset: 2),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
 
@@ -554,7 +556,7 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '2',
+              nodeId: "2",
               nodePosition: TextNodePosition(offset: 0),
             ),
           ),
@@ -562,15 +564,15 @@ void main() {
       });
     });
 
-    group('within ancestor scrollable', () {
+    group("within ancestor scrollable", () {
       testWidgetsOnIos("expands selection when dragging horizontally", (tester) async {
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();
@@ -611,10 +613,10 @@ multiple lines.''',
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();

@@ -1,5 +1,6 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:test/test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:meta/meta.dart";
+import "package:test/test.dart";
 
 void main() {
   group("AttributedAttributed > placeholders >", () {
@@ -302,9 +303,9 @@ void main() {
     });
 
     group("attribution queries >", () {
-      test('finds spans that exceed plain text length', () {
+      test("finds spans that exceed plain text length", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -478,7 +479,7 @@ void main() {
       test("empty text with leading placeholder (with attributions)", () {
         // Create an empty text containing a placeholder with an attribution around it.
         final text = AttributedText(
-          '',
+          "",
           AttributedSpans(
             attributions: [
               const SpanMarker(
@@ -494,7 +495,7 @@ void main() {
             ],
           ),
           {
-            0: const _FakePlaceholder('leading'),
+            0: const _FakePlaceholder("leading"),
           },
         );
 
@@ -762,7 +763,7 @@ void main() {
     group("collapses spans >", () {
       test("when placeholders sit beyond plain text", () {
         final attributedText = AttributedText(
-          'Hello world',
+          "Hello world",
           AttributedSpans(
             attributions: [
               const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -795,6 +796,7 @@ void main() {
 
 const _bold = NamedAttribution("bold");
 
+@immutable
 class _FakePlaceholder {
   const _FakePlaceholder(this.name);
 

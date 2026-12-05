@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_test.dart';
-import 'package:super_editor/super_text_field.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_test.dart";
+import "package:super_editor/super_text_field.dart";
 
 void main() {
   group("SuperTextField > empty >", () {
@@ -16,63 +16,63 @@ void main() {
         widthToHeightRatio: 3,
       )
         ..addScenario(
-          'Desktop - No Padding',
+          "Desktop - No Padding",
           _buildEmptySingleLineTextField(
             padding: EdgeInsets.zero,
             platform: SuperTextFieldPlatformConfiguration.desktop,
           ),
         )
         ..addScenario(
-          'Desktop - Small Padding',
+          "Desktop - Small Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(10.0),
             platform: SuperTextFieldPlatformConfiguration.desktop,
           ),
         )
         ..addScenario(
-          'Desktop - Large Padding',
+          "Desktop - Large Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(25.0),
             platform: SuperTextFieldPlatformConfiguration.desktop,
           ),
         )
         ..addScenario(
-          'iOS - No Padding',
+          "iOS - No Padding",
           _buildEmptySingleLineTextField(
             padding: EdgeInsets.zero,
             platform: SuperTextFieldPlatformConfiguration.iOS,
           ),
         )
         ..addScenario(
-          'iOS - Small Padding',
+          "iOS - Small Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(10.0),
             platform: SuperTextFieldPlatformConfiguration.iOS,
           ),
         )
         ..addScenario(
-          'iOS - Large Padding',
+          "iOS - Large Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(25.0),
             platform: SuperTextFieldPlatformConfiguration.iOS,
           ),
         )
         ..addScenario(
-          'Android - No Padding',
+          "Android - No Padding",
           _buildEmptySingleLineTextField(
             padding: EdgeInsets.zero,
             platform: SuperTextFieldPlatformConfiguration.android,
           ),
         )
         ..addScenario(
-          'Android - Small Padding',
+          "Android - Small Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(10.0),
             platform: SuperTextFieldPlatformConfiguration.android,
           ),
         )
         ..addScenario(
-          'Android - Large Padding',
+          "Android - Large Padding",
           _buildEmptySingleLineTextField(
             padding: const EdgeInsets.all(25.0),
             platform: SuperTextFieldPlatformConfiguration.android,
@@ -81,7 +81,7 @@ void main() {
 
       await tester.pumpWidgetBuilder(builder.build());
 
-      await screenMatchesGolden(tester, 'super_textfield_empty_hint_padding');
+      await screenMatchesGolden(tester, "super_textfield_empty_hint_padding");
     });
   });
 }
@@ -101,7 +101,7 @@ Widget _buildEmptySingleLineTextField({
       ),
       child: SuperTextField(
         textController: AttributedTextEditingController(),
-        textStyleBuilder: (_) => const TextStyle(fontSize: 20, color: Colors.black, fontFamily: 'Roboto'),
+        textStyleBuilder: (_) => const TextStyle(fontSize: 20, color: Colors.black, fontFamily: "Roboto"),
         hintBuilder: (_) => Text(
           "Hint text...",
           style: defaultHintStyleBuilder({}),

@@ -1,16 +1,17 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/geometry.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:logging/logging.dart" as logging;
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/geometry.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-final _log = scrollingTextFieldLog;
+final logging.Logger _log = scrollingTextFieldLog;
 
 /// A scrollable that positions its [child] based on text metrics.
 ///
@@ -29,7 +30,7 @@ final _log = scrollingTextFieldLog;
 /// returned from this [TextScrollView].
 class TextScrollView extends StatefulWidget {
   const TextScrollView({
-    Key? key,
+    super.key,
     required this.textScrollController,
     required this.textKey,
     required this.textEditingController,
@@ -41,7 +42,7 @@ class TextScrollView extends StatefulWidget {
     this.textAlign = TextAlign.left,
     this.padding,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// Controller that sets the scroll offset and orchestrates
   /// auto-scrolling behavior.
@@ -117,7 +118,7 @@ class _TextScrollViewState extends State<TextScrollView>
   final _singleLineFieldAutoScrollGap = 24.0;
   final _mulitlineFieldAutoScrollGap = 20.0;
 
-  final _textFieldViewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textFieldViewportKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
@@ -185,8 +186,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   Offset get textLayoutOffsetInViewport {
-    final viewportBox = context.findRenderObject() as RenderBox;
-    final textContentBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final viewportBox = context.findRenderObject()! as RenderBox;
+    final textContentBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffsetInViewport = textContentBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
     if (isMultiline) {
@@ -242,8 +243,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
       // Find where the text sits from the edges of the viewport. This calculation implicitly
       // includes any padding around the content, as well as the current scroll offset.
-      final viewportBox = context.findRenderObject() as RenderBox;
-      final textContentBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+      final viewportBox = context.findRenderObject()! as RenderBox;
+      final textContentBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
       final textOffsetInViewport = textContentBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
       // Find the offset of the text position within the viewport.
@@ -294,8 +295,8 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   Rect getViewportCharacterRectAtPosition(TextPosition position) {
-    final viewportBox = context.findRenderObject() as RenderBox;
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final viewportBox = context.findRenderObject()! as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffsetInViewport = textBox.localToGlobal(Offset.zero, ancestor: viewportBox);
 
     final characterBoxInTextLayout =
@@ -319,7 +320,7 @@ class _TextScrollViewState extends State<TextScrollView>
 
   @override
   double getHorizontalOffsetForEndOfCharacterRightOfViewport() {
-    final viewportWidth = (context.findRenderObject() as RenderBox).size.width;
+    final viewportWidth = (context.findRenderObject()! as RenderBox).size.width;
     // Note: we look for an offset that is slightly further down than zero
     // to avoid any issues with the layout system differentiating between lines.
     final textOffsetInViewport = textLayoutOffsetInViewport;
@@ -344,7 +345,7 @@ class _TextScrollViewState extends State<TextScrollView>
   @override
   double getVerticalOffsetForBottomOfLineBelowViewport() {
     if (viewportHeight == null) {
-      _log.warning('Tried to calculate line below viewport but viewportHeight is null');
+      _log.warning("Tried to calculate line below viewport but viewportHeight is null");
       return 0.0;
     }
 
@@ -353,7 +354,7 @@ class _TextScrollViewState extends State<TextScrollView>
     // find a text position in the line below.
     final textPositionOneLineDown = _textLayout.getPositionNearestToOffset(Offset(0, bottomOfLastLine + 5));
     final bottomOfCharacter =
-        (_textLayout.getCharacterBox(textPositionOneLineDown)?.bottom ?? _textLayout.estimatedLineHeight);
+        _textLayout.getCharacterBox(textPositionOneLineDown)?.bottom ?? _textLayout.estimatedLineHeight;
     return bottomOfCharacter;
   }
 
@@ -529,7 +530,7 @@ class TextScrollController with ChangeNotifier {
   //        this controller should treat the ScrollController offset like it's own, or
   //        a careful two-way sync'ing should be setup between this controller and it's
   //        associated ScrollController.
-  double _scrollOffset = 0.0;
+  var _scrollOffset = 0.0;
   double get scrollOffset => _scrollOffset;
   void _setScrollOffset(double newValue) {
     if (newValue == _scrollOffset) {
@@ -542,7 +543,7 @@ class TextScrollController with ChangeNotifier {
 
   _AutoScrollDirection? _autoScrollDirection;
 
-  Offset? _userInteractionOffsetInViewport;
+  late Offset _userInteractionOffsetInViewport;
   Duration _timeOfPreviousAutoScroll = Duration.zero;
   Duration _timeOfNextAutoScroll = Duration.zero;
 
@@ -558,11 +559,11 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine('Jumping to start of scroll region');
+    _log.fine("Jumping to start of scroll region");
 
     final startScrollOffset = _delegate!.startScrollOffset;
     if (_scrollOffset != startScrollOffset) {
-      _log.finer(' - updated _scrollOffset to $_scrollOffset');
+      _log.finer(" - updated _scrollOffset to $_scrollOffset");
       _setScrollOffset(startScrollOffset);
     }
   }
@@ -573,11 +574,11 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine('Jumping to end of scroll region');
+    _log.fine("Jumping to end of scroll region");
 
     final endScrollOffset = _delegate!.endScrollOffset;
     if (_scrollOffset != endScrollOffset) {
-      _log.finer(' - updated _scrollOffset to $_scrollOffset');
+      _log.finer(" - updated _scrollOffset to $_scrollOffset");
       _setScrollOffset(endScrollOffset);
     }
   }
@@ -614,7 +615,7 @@ class TextScrollController with ChangeNotifier {
 
     stopScrolling();
 
-    _log.fine('Auto-scrolling to start');
+    _log.fine("Auto-scrolling to start");
     _autoScrollDirection = _AutoScrollDirection.start;
     _timeOfPreviousAutoScroll = Duration.zero;
     _autoScrollTick(Duration.zero);
@@ -635,7 +636,7 @@ class TextScrollController with ChangeNotifier {
 
     stopScrolling();
 
-    _log.fine('Auto-scrolling to end');
+    _log.fine("Auto-scrolling to end");
     _autoScrollDirection = _AutoScrollDirection.end;
     _timeOfPreviousAutoScroll = Duration.zero;
     _autoScrollTick(Duration.zero);
@@ -647,7 +648,7 @@ class TextScrollController with ChangeNotifier {
     if (!_ticker.isTicking) {
       return;
     }
-    _log.fine('stopping auto-scroll');
+    _log.fine("stopping auto-scroll");
     _autoScrollDirection = null;
     _timeOfNextAutoScroll = Duration.zero;
     _ticker.stop();
@@ -660,13 +661,13 @@ class TextScrollController with ChangeNotifier {
   /// auto scroll movement.
   void _autoScrollTick(Duration elapsedTime) {
     if (_delegate == null) {
-      _log.warning('auto-scroll delegate was null in _autoScrollTick()');
+      _log.warning("auto-scroll delegate was null in _autoScrollTick()");
       stopScrolling();
       return;
     }
 
     if (_autoScrollDirection == null) {
-      _log.warning('_autoScrollDirection was null in _autoScrollTick()');
+      _log.warning("_autoScrollDirection was null in _autoScrollTick()");
       stopScrolling();
       return;
     }
@@ -677,7 +678,7 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.finer('auto-scroll tick, is multiline: ${_delegate!.isMultiline}, direction: $_autoScrollDirection');
+    _log.finer("auto-scroll tick, is multiline: ${_delegate!.isMultiline}, direction: $_autoScrollDirection");
     final dt = elapsedTime - _timeOfPreviousAutoScroll;
     _timeOfPreviousAutoScroll = elapsedTime;
     final offsetBeforeScroll = _scrollOffset;
@@ -692,18 +693,18 @@ class TextScrollController with ChangeNotifier {
       if (_autoScrollDirection == _AutoScrollDirection.start) {
         _autoScrollToTheLeft(
           dt,
-          _delegate!.calculateDistanceBeyondStartingAutoScrollBoundary(_userInteractionOffsetInViewport!),
+          _delegate!.calculateDistanceBeyondStartingAutoScrollBoundary(_userInteractionOffsetInViewport),
         );
       } else {
         _autoScrollToTheRight(
           dt,
-          _delegate!.calculateDistanceBeyondEndingAutoScrollBoundary(_userInteractionOffsetInViewport!),
+          _delegate!.calculateDistanceBeyondEndingAutoScrollBoundary(_userInteractionOffsetInViewport),
         );
       }
     }
 
     if (_scrollOffset == offsetBeforeScroll) {
-      _log.fine('Offset did not change during tick. Stopping scroll.');
+      _log.fine("Offset did not change during tick. Stopping scroll.");
       // We've reached the desired start or end. Stop auto-scrolling.
       stopScrolling();
     }
@@ -721,13 +722,13 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.finer('_autoScrollOneCharacterLeft. Scroll offset before: $scrollOffset');
+    _log.finer("_autoScrollOneCharacterLeft. Scroll offset before: $scrollOffset");
     _timeOfNextAutoScroll += _autoScrollTimePerCharacter;
     _setScrollOffset(max(
       _scrollOffset - _calculateAutoScrollDistance(dt, distanceFromAutoScrollBoundary),
       0,
     ));
-    _log.finer(' - _scrollOffset after: $_scrollOffset');
+    _log.finer(" - _scrollOffset after: $_scrollOffset");
   }
 
   void _autoScrollToTheRight(Duration dt, double distanceFromAutoScrollBoundary) {
@@ -748,14 +749,14 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.finer('Scrolling right - current scroll offset: $_scrollOffset, max scroll: ${_delegate?.endScrollOffset}');
+    _log.finer("Scrolling right - current scroll offset: $_scrollOffset, max scroll: ${_delegate?.endScrollOffset}");
     _timeOfNextAutoScroll += _autoScrollTimePerCharacter;
     final scrollDistance = _calculateAutoScrollDistance(dt, distanceFromAutoScrollBoundary);
     _setScrollOffset(min(
       _scrollOffset + scrollDistance,
       _delegate!.endScrollOffset,
     ));
-    _log.finer(' - _scrollOffset after: $_scrollOffset');
+    _log.finer(" - _scrollOffset after: $_scrollOffset");
 
     notifyListeners();
   }
@@ -801,14 +802,14 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine('Auto-scrolling one line up');
-
-    _log.finer('Old offset: $_scrollOffset.');
-    _log.finer('Viewport height: $viewportHeight');
-    _log.finer('Vertical offset for top of line above viewport: $verticalOffsetForTopOfLineAboveViewport');
+    _log
+      ..fine("Auto-scrolling one line up")
+      ..finer("Old offset: $_scrollOffset.")
+      ..finer("Viewport height: $viewportHeight")
+      ..finer("Vertical offset for top of line above viewport: $verticalOffsetForTopOfLineAboveViewport");
     _timeOfNextAutoScroll += _autoScrollTimePerLine;
     _setScrollOffset(verticalOffsetForTopOfLineAboveViewport);
-    _log.fine('New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll');
+    _log.fine("New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll");
   }
 
   /// Updates the scroll offset so that a new line of text is
@@ -831,14 +832,14 @@ class TextScrollController with ChangeNotifier {
       return;
     }
 
-    _log.fine('Auto-scrolling one line down');
-
-    _log.finer('Old offset: $_scrollOffset.');
-    _log.finer('Viewport height: ${_delegate!.viewportHeight}');
-    _log.finer('Vertical offset for bottom of line below viewport: $verticalOffsetForBottomOfLineBelowViewport');
+    _log
+      ..fine("Auto-scrolling one line down")
+      ..finer("Old offset: $_scrollOffset.")
+      ..finer("Viewport height: ${_delegate!.viewportHeight}")
+      ..finer("Vertical offset for bottom of line below viewport: $verticalOffsetForBottomOfLineBelowViewport");
     _timeOfNextAutoScroll += _autoScrollTimePerLine;
     _setScrollOffset(verticalOffsetForBottomOfLineBelowViewport - viewportHeight);
-    _log.fine('New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll');
+    _log.fine("New scroll offset: $_scrollOffset, time of next scroll: $_timeOfNextAutoScroll");
   }
 
   /// Updates the scroll offset so that the current selection base
@@ -906,9 +907,9 @@ class TextScrollController with ChangeNotifier {
   }
 
   void _ensureRectIsVisible(Rect rectInContentSpace) {
-    assert(_delegate != null);
+    assert(_delegate != null, "Can't scroll a rect into view without a delegate");
 
-    _log.finer('Ensuring rect is visible: $rectInContentSpace');
+    _log.finer("Ensuring rect is visible: $rectInContentSpace");
     if (_delegate!.isMultiline) {
       final firstCharRect = _delegate!.getViewportCharacterRectAtPosition(const TextPosition(offset: 0));
       final isAtFirstLine = rectInContentSpace.top == firstCharRect.top;
@@ -922,14 +923,14 @@ class TextScrollController with ChangeNotifier {
         // The character is entirely or partially above the top of the viewport.
         // Scroll the content down.
         _setScrollOffset(max(rectInContentSpace.top - extraSpacingAboveTop, 0));
-        _log.finer(' - updated _scrollOffset to $_scrollOffset');
+        _log.finer(" - updated _scrollOffset to $_scrollOffset");
         return;
       } else if (rectInContentSpace.bottom - _scrollOffset + extraSpacingBelowBottom > _delegate!.viewportHeight!) {
         // The character is entirely or partially below the bottom of the viewport.
         // Scroll the content up.
         _setScrollOffset(min(rectInContentSpace.bottom - _delegate!.viewportHeight! + extraSpacingBelowBottom,
             _delegate!.endScrollOffset));
-        _log.finer(' - updated _scrollOffset to $_scrollOffset');
+        _log.finer(" - updated _scrollOffset to $_scrollOffset");
         return;
       }
     } else {
@@ -938,14 +939,14 @@ class TextScrollController with ChangeNotifier {
       if (rectInViewportSpace.left < 0) {
         // The character is entirely or partially before the start of the viewport.
         // Scroll the content right.
-        _log.finer('Auto-scrolling to the left by ${rectInViewportSpace.left} to show a desired rectangle');
+        _log.finer("Auto-scrolling to the left by ${rectInViewportSpace.left} to show a desired rectangle");
         _setScrollOffset((_scrollOffset + rectInViewportSpace.left).clamp(0, _delegate!.endScrollOffset));
         return;
       } else if (rectInViewportSpace.right > _delegate!.viewportWidth!) {
         // The character is entirely or partially after the end of the viewport.
         // Scroll the content left.
         final scrollAmount = rectInViewportSpace.right - _delegate!.viewportWidth!;
-        _log.finer('Auto-scrolling to the right by $scrollAmount to show a desired rectangle');
+        _log.finer("Auto-scrolling to the right by $scrollAmount to show a desired rectangle");
         _setScrollOffset((_scrollOffset + scrollAmount).clamp(0, _delegate!.endScrollOffset));
       }
     }
@@ -1261,14 +1262,14 @@ class _RenderTextViewport extends RenderProxyBox {
     // More information in https://github.com/flutter/flutter/issues/145507.
     double lineHeight = textLayout.getHeightForCaret(const TextPosition(offset: 0)) ??
         textLayout.getLineHeightAtPosition(const TextPosition(offset: 0));
-    _log.finer(' - line height at position 0: $lineHeight');
+    _log.finer(" - line height at position 0: $lineHeight");
 
     // We got 0.0 for the line height at the beginning of text. Maybe the
     // text is empty. Ask the TextLayout to estimate a height for us that's
     // based on the text style.
     if (lineHeight == 0) {
       lineHeight = _textKey.currentState!.textLayout.estimatedLineHeight;
-      _log.finer(' - estimated line height based on text styles: $lineHeight');
+      _log.finer(" - estimated line height based on text styles: $lineHeight");
     }
 
     return lineHeight;

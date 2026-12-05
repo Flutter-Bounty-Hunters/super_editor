@@ -1,10 +1,10 @@
-import 'package:clock/clock.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:clock/clock.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Super Editor > undo redo >", () {
@@ -37,29 +37,29 @@ void main() {
         final editor = createDefaultDocumentEditor(document: document, composer: composer, isHistoryEnabled: true);
         final paragraphId = document.first.id;
 
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
+        editor
+          ..execute([
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: paragraphId,
+                  nodePosition: const TextNodePosition(offset: 6),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
+            )
+          ])
+          ..execute([
+            InsertTextRequest(
+              documentPosition: DocumentPosition(
                 nodeId: paragraphId,
                 nodePosition: const TextNodePosition(offset: 6),
               ),
+              textToInsert: "another",
+              attributions: {},
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          )
-        ]);
-
-        editor.execute([
-          InsertTextRequest(
-            documentPosition: DocumentPosition(
-              nodeId: paragraphId,
-              nodePosition: const TextNodePosition(offset: 6),
-            ),
-            textToInsert: "another",
-            attributions: {},
-          ),
-        ]);
+          ]);
 
         expect(serializeDocumentToMarkdown(document), "Hello another world");
         expect(
@@ -140,7 +140,7 @@ void main() {
         await tester.pressCmdZ(tester);
         _expectDocumentWithCaret("", "1", 0);
 
-        //----- Redo Changes ----
+        // ----- Redo Changes ----
         await tester.pressCmdShiftZ(tester);
         _expectDocumentWithCaret("H", "1", 1);
 
@@ -199,14 +199,14 @@ void main() {
         await tester.pressKey(LogicalKeyboardKey.keyB);
 
         // Ensure we inserted the text.
-        expect((testContext.document.getNodeAt(1) as TextNode).text.toPlainText(), "ab");
+        expect((testContext.document.getNodeAt(1)! as TextNode).text.toPlainText(), "ab");
 
         // Undo the text insertion.
         // TODO: remove `tester` reference after updating flutter_test_robots
         await tester.pressCmdZ(tester);
 
         // Ensure that the paragraph removed the last entered character.
-        expect((testContext.document.getNodeAt(1) as TextNode).text.toPlainText(), "a");
+        expect((testContext.document.getNodeAt(1)! as TextNode).text.toPlainText(), "a");
       });
     });
 
@@ -226,7 +226,7 @@ void main() {
         // Ensure that the paragraph is now a header.
         final document = editContext.document;
         var paragraph = document.first as ParagraphNode;
-        expect(paragraph.metadata['blockType'], header1Attribution);
+        expect(paragraph.metadata["blockType"], header1Attribution);
         expect(SuperEditorInspector.findTextInComponent(document.first.id).toPlainText(), "");
 
         await tester.pressCmdZ(tester);
@@ -234,7 +234,7 @@ void main() {
 
         // Ensure that the header attribution is gone.
         paragraph = document.first as ParagraphNode;
-        expect(paragraph.metadata['blockType'], paragraphAttribution);
+        expect(paragraph.metadata["blockType"], paragraphAttribution);
         expect(SuperEditorInspector.findTextInComponent(document.first.id).toPlainText(), "# ");
       });
 
@@ -358,10 +358,10 @@ void main() {
 
       // Paste multiple nodes of content.
       tester.simulateClipboard();
-      await tester.setSimulatedClipboardContent('''
+      await tester.setSimulatedClipboardContent("""
 This is paragraph 1
 This is paragraph 2
-This is paragraph 3''');
+This is paragraph 3""");
       await tester.pressCmdV();
 
       // Ensure the pasted content was applied as expected.

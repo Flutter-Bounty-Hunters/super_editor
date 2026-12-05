@@ -1,18 +1,18 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/common_editor_operations.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_serialization.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/common_editor_operations.dart";
+import "package:super_editor/src/default_editor/document_ime/document_serialization.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
 
 /// Applies software keyboard text deltas to a document.
 class TextDeltasDocumentEditor {
@@ -59,9 +59,7 @@ class TextDeltasDocumentEditor {
 
     editorImeLog.info("Applying ${textEditingDeltas.length} IME deltas to document");
     editorImeDeltasLog.fine("Incoming deltas:");
-    for (final delta in textEditingDeltas) {
-      editorImeDeltasLog.fine(delta);
-    }
+    textEditingDeltas.forEach(editorImeDeltasLog.fine);
 
     // Apply deltas to the document.
     editorImeLog.fine("Serializing document to perform IME operations");
@@ -85,9 +83,9 @@ class TextDeltasDocumentEditor {
 
     try {
       for (final delta in textEditingDeltas) {
-        editorImeLog.info("---------------------------------------------------");
-
-        editorImeLog.info("Applying delta: $delta");
+        editorImeLog
+          ..info("---------------------------------------------------")
+          ..info("Applying delta: $delta");
 
         _nextImeValue = delta.apply(_previousImeValue);
         if (delta is TextEditingDeltaInsertion) {
@@ -165,10 +163,11 @@ class TextDeltasDocumentEditor {
     // for the last delta. If the version of our document serialized hidden
     // characters in the IME, adjust for those hidden characters before setting
     // the IME composing region.
-    editorImeLog.fine("After applying all deltas, converting the final composing region to a document range.");
-    editorImeLog.fine("Raw IME delta composing region: ${textEditingDeltas.last.composing}");
+    editorImeLog
+      ..fine("After applying all deltas, converting the final composing region to a document range.")
+      ..fine("Raw IME delta composing region: ${textEditingDeltas.last.composing}");
 
-    DocumentRange? docComposingRegion = _calculateNewComposingRegion(textEditingDeltas);
+    final DocumentRange? docComposingRegion = _calculateNewComposingRegion(textEditingDeltas);
 
     if (docComposingRegion != composingRegion.value) {
       editor.execute([
@@ -201,7 +200,7 @@ class TextDeltasDocumentEditor {
   ///
   /// Example of deltas in a real interaction:
   ///
-  /// ```
+  /// ```text
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2
   /// TextEditingDeltaNonTextUpdate - old text: '. ', offset: 2
@@ -266,11 +265,12 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyInsertion(TextEditingDeltaInsertion delta) {
-    editorImeLog.fine('Inserted text: "${delta.textInserted}"');
-    editorImeLog.fine("Insertion offset: ${delta.insertionOffset}");
-    editorImeLog.fine("Selection: ${delta.selection}");
-    editorImeLog.fine("Composing: ${delta.composing}");
-    editorImeLog.fine('Old text: "${delta.oldText}"');
+    editorImeLog
+      ..fine('Inserted text: "${delta.textInserted}"')
+      ..fine("Insertion offset: ${delta.insertionOffset}")
+      ..fine("Selection: ${delta.selection}")
+      ..fine("Composing: ${delta.composing}")
+      ..fine('Old text: "${delta.oldText}"');
 
     if (delta.textInserted == "\n") {
       // On iOS native and Android Web, newlines are reported here and also to performAction().
@@ -307,7 +307,7 @@ class TextDeltasDocumentEditor {
       affinity: delta.selection.affinity,
     );
 
-    if (delta.textInserted == ' ' && _serializedDoc.isPositionInsidePlaceholder(insertionPosition)) {
+    if (delta.textInserted == " " && _serializedDoc.isPositionInsidePlaceholder(insertionPosition)) {
       // The IME is trying to insert a space inside the invisible range. This is a situation that happens
       // on iOS when the user is composing a character at the beginning of a node using a korean keyboard.
       // The IME deletes the first visible character and the space from the invisible characters,
@@ -339,12 +339,13 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyReplacement(TextEditingDeltaReplacement delta) {
-    editorImeLog.fine("Text replaced: '${delta.textReplaced}'");
-    editorImeLog.fine("Replacement text: '${delta.replacementText}'");
-    editorImeLog.fine("Replaced range: ${delta.replacedRange}");
-    editorImeLog.fine("Selection: ${delta.selection}");
-    editorImeLog.fine("Composing: ${delta.composing}");
-    editorImeLog.fine('Old text: "${delta.oldText}"');
+    editorImeLog
+      ..fine("Text replaced: '${delta.textReplaced}'")
+      ..fine("Replacement text: '${delta.replacementText}'")
+      ..fine("Replaced range: ${delta.replacedRange}")
+      ..fine("Selection: ${delta.selection}")
+      ..fine("Composing: ${delta.composing}")
+      ..fine('Old text: "${delta.oldText}"');
 
     if (delta.replacementText == "\n") {
       // On iOS native and Android Web, newlines are reported here and also to performAction().
@@ -398,12 +399,13 @@ class TextDeltasDocumentEditor {
   }
 
   void _applyNonTextChange(TextEditingDeltaNonTextUpdate delta) {
-    editorImeLog.fine("Non-text change:");
-    editorImeLog.fine("OS-side selection - ${delta.selection}");
-    editorImeLog.fine("OS-side composing - ${delta.composing}");
+    editorImeLog
+      ..fine("Non-text change:")
+      ..fine("OS-side selection - ${delta.selection}")
+      ..fine("OS-side composing - ${delta.composing}");
 
     var docSelection = _calculateNewDocumentSelection(delta);
-    DocumentRange? docComposingRegion = _calculateNewComposingRegion([delta]);
+    final DocumentRange? docComposingRegion = _calculateNewComposingRegion([delta]);
 
     if (docSelection != null) {
       // We got a selection from the platform.
@@ -475,9 +477,9 @@ class TextDeltasDocumentEditor {
   }
 
   void insert(DocumentSelection insertionSelection, String textInserted) {
-    editorImeLog.fine('Inserting "$textInserted" at position "$insertionSelection"');
     editorImeLog
-        .fine("Updating the Document Composer's selection to place caret at insertion offset:\n$insertionSelection");
+      ..fine('Inserting "$textInserted" at position "$insertionSelection"')
+      ..fine("Updating the Document Composer's selection to place caret at insertion offset:\n$insertionSelection");
     final selectionBeforeInsertion = selection.value;
 
     editorImeLog.fine("Inserting the text at the Document Composer's selection");
@@ -503,41 +505,44 @@ class TextDeltasDocumentEditor {
     DocumentPosition insertionPosition,
     String text,
   ) {
-    editorOpsLog.fine('Attempting to insert "$text" at position: $insertionPosition');
+    var position = insertionPosition;
 
-    DocumentNode? insertionNode = document.getNodeById(insertionPosition.nodeId);
+    editorOpsLog.fine('Attempting to insert "$text" at position: $position');
+
+    DocumentNode? insertionNode = document.getNodeById(position.nodeId);
     if (insertionNode == null) {
-      editorOpsLog.warning('Attempted to insert text using a non-existing node');
+      editorOpsLog.warning("Attempted to insert text using a non-existing node");
       return false;
     }
 
-    if (insertionPosition.nodePosition is UpstreamDownstreamNodePosition) {
+    if (position.nodePosition is UpstreamDownstreamNodePosition) {
       editorOpsLog.fine("The selected position is an UpstreamDownstreamPosition. Inserting new paragraph first.");
       editor.execute([InsertNewlineAtCaretRequest()]);
 
       // After inserting a block level new line, the selection changes to another node.
       // Therefore, we need to update the insertion position.
       insertionNode = document.getNodeById(selection.value!.extent.nodeId)!;
-      insertionPosition = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
+      position = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
     }
 
-    if (insertionNode is! TextNode || insertionPosition.nodePosition is! TextNodePosition) {
+    if (insertionNode is! TextNode || position.nodePosition is! TextNodePosition) {
       editorOpsLog.fine(
-          "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${insertionPosition.nodePosition}");
+          "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${position.nodePosition}");
       return false;
     }
 
-    editorOpsLog.fine("Executing text insertion command.");
-    editorOpsLog.finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
+    editorOpsLog
+      ..fine("Executing text insertion command.")
+      ..finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
     editor.execute([
-      if (selection.value != DocumentSelection.collapsed(position: insertionPosition))
+      if (selection.value != DocumentSelection.collapsed(position: position))
         ChangeSelectionRequest(
-          DocumentSelection.collapsed(position: insertionPosition),
+          DocumentSelection.collapsed(position: position),
           SelectionChangeType.placeCaret,
           SelectionReason.userInteraction,
         ),
       InsertTextRequest(
-        documentPosition: insertionPosition,
+        documentPosition: position,
         textToInsert: text,
         attributions: composerPreferences.currentAttributions,
       ),
@@ -566,8 +571,9 @@ class TextDeltasDocumentEditor {
         ),
       ]);
     }
-    editorImeLog.fine("Replacing selection: $replacementSelection");
-    editorImeLog.fine('With text: "$replacementText"');
+    editorImeLog
+      ..fine("Replacing selection: $replacementSelection")
+      ..fine('With text: "$replacementText"');
 
     if (replacementText == "\n") {
       onPerformAction(TextInputAction.newline);
@@ -644,7 +650,7 @@ class TextDeltasDocumentEditor {
     // communication between the IME and the app text editing state, we have
     // to handle the update with a bit of extra tracking. See below...
     editorOpsLog.fine("Inserting block-level newline");
-    assert(selection.value != null && selection.value!.isCollapsed);
+    assert(selection.value != null && selection.value!.isCollapsed, "Inserting a block-level newline requires a collapsed selection, but the selection was ${selection.value}");
 
     // Log the node that will receive the newline. We only care about node
     // splits, which only happens with text nodes.
@@ -786,9 +792,10 @@ class ConsolePrintTextDeltasDocumentEditorLog implements TextDeltasDocumentEdito
     FailedToMapImePositionToDocumentPositionException exception,
     StackTrace stacktrace,
   ) {
-    editorImeLog.warning("Failed to apply some deltas due to bad IME-to-document mapping.");
-    editorImeLog.warning(exception);
-    editorImeLog.warning("$stacktrace");
+    editorImeLog
+      ..warning("Failed to apply some deltas due to bad IME-to-document mapping.")
+      ..warning(exception)
+      ..warning("$stacktrace");
   }
 
   @override
@@ -796,15 +803,17 @@ class ConsolePrintTextDeltasDocumentEditorLog implements TextDeltasDocumentEdito
     FailedToMapDocumentPositionToImePositionException exception,
     StackTrace stacktrace,
   ) {
-    editorImeLog.warning("Failed to apply some deltas due to bad document-to-IME mapping.");
-    editorImeLog.warning(exception);
-    editorImeLog.warning("$stacktrace");
+    editorImeLog
+      ..warning("Failed to apply some deltas due to bad document-to-IME mapping.")
+      ..warning(exception)
+      ..warning("$stacktrace");
   }
 
   @override
   void onFailedToApplyDeltasForUnknownReason(Object exception, StackTrace stacktrace) {
-    editorImeLog.shout("Unknown exception while applying deltas:");
-    editorImeLog.shout(exception);
-    editorImeLog.shout(stacktrace);
+    editorImeLog
+      ..shout("Unknown exception while applying deltas:")
+      ..shout(exception)
+      ..shout(stacktrace);
   }
 }

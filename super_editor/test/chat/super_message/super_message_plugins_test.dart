@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
-  group('SuperMessage > plugins >', () {
-    testWidgetsOnAllPlatforms('attach to the editor and detach when the message is disposed', (tester) async {
+  group("SuperMessage > plugins >", () {
+    testWidgetsOnAllPlatforms("attach to the editor and detach when the message is disposed", (tester) async {
       final editor = _createEditor();
       final plugin = _FakePlugin();
 
@@ -21,7 +21,7 @@ void main() {
       expect(plugin.detachCallCount, 1);
     });
 
-    testWidgetsOnAllPlatforms('stay attached when another message takes over the same editor', (tester) async {
+    testWidgetsOnAllPlatforms("stay attached when another message takes over the same editor", (tester) async {
       final editor = _createEditor();
       final plugin = _FakePlugin();
 
@@ -34,7 +34,7 @@ void main() {
       expect(plugin.detachCallCount, 0);
     });
 
-    testWidgetsOnAllPlatforms('move to a new editor when the message gets one', (tester) async {
+    testWidgetsOnAllPlatforms("move to a new editor when the message gets one", (tester) async {
       final editor1 = _createEditor();
       final editor2 = _createEditor();
       final plugin = _FakePlugin();
@@ -47,7 +47,7 @@ void main() {
       expect(plugin.attachedEditor, editor2);
     });
 
-    testWidgetsOnAllPlatforms('attach when added and detach when removed', (tester) async {
+    testWidgetsOnAllPlatforms("attach when added and detach when removed", (tester) async {
       final editor = _createEditor();
       final plugin = _FakePlugin();
 
@@ -61,7 +61,7 @@ void main() {
       expect(plugin.detachCallCount, 1);
     });
 
-    testWidgetsOnAllPlatforms('are told about a new focus node when the message gets one', (tester) async {
+    testWidgetsOnAllPlatforms("are told about a new focus node when the message gets one", (tester) async {
       final editor = _createEditor();
       final plugin = _FakePlugin();
       final focusNode1 = FocusNode();
@@ -76,7 +76,7 @@ void main() {
       expect(plugin.lastFocusNode, focusNode2);
     });
 
-    testWidgetsOnAllPlatforms('build nodes with their component builders', (tester) async {
+    testWidgetsOnAllPlatforms("build nodes with their component builders", (tester) async {
       final editor = _createEditor();
 
       await tester.pumpWidget(_buildMessage(editor, plugins: {_FakePlugin()}));
@@ -84,7 +84,7 @@ void main() {
       expect(find.byKey(_FakeParagraphComponentBuilder.componentKey), findsOneWidget);
     });
 
-    testWidgetsOnAllPlatforms('build their document underlays and overlays, and remove them when removed',
+    testWidgetsOnAllPlatforms("build their document underlays and overlays, and remove them when removed",
         (tester) async {
       final editor = _createEditor();
 
@@ -106,7 +106,7 @@ void main() {
 Editor _createEditor() => createDefaultDocumentEditor(
       document: MutableDocument(
         nodes: [
-          ParagraphNode(id: '1', text: AttributedText('Hello')),
+          ParagraphNode(id: "1", text: AttributedText("Hello")),
         ],
       ),
       composer: MutableDocumentComposer(),
@@ -131,8 +131,8 @@ Widget _buildMessage(
 }
 
 class _FakePlugin extends SuperMessagePlugin {
-  int attachCallCount = 0;
-  int detachCallCount = 0;
+  var attachCallCount = 0;
+  var detachCallCount = 0;
   Editor? attachedEditor;
   FocusNode? lastFocusNode;
 
@@ -160,8 +160,8 @@ class _FakePlugin extends SuperMessagePlugin {
 }
 
 class _FakeLayersPlugin extends SuperMessagePlugin {
-  static const underlayKey = ValueKey('fake-underlay');
-  static const overlayKey = ValueKey('fake-overlay');
+  static const ValueKey<String> underlayKey = ValueKey("fake-underlay");
+  static const ValueKey<String> overlayKey = ValueKey("fake-overlay");
 
   @override
   List<SuperMessageDocumentLayerBuilder> get documentUnderlayBuilders => const [_FakeLayerBuilder(underlayKey)];
@@ -184,9 +184,9 @@ class _FakeLayerBuilder implements SuperMessageDocumentLayerBuilder {
 /// Builds every paragraph as a keyed box, so a test can tell the plugin's
 /// builder ran ahead of the default paragraph builder.
 class _FakeParagraphComponentBuilder implements ComponentBuilder {
-  const _FakeParagraphComponentBuilder();
+  static const ValueKey<String> componentKey = ValueKey("fake-paragraph");
 
-  static const componentKey = ValueKey('fake-paragraph');
+  const _FakeParagraphComponentBuilder();
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {

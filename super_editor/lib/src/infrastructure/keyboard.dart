@@ -1,10 +1,9 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter/services.dart';
-
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
 
 enum ExecutionInstruction {
   /// The handler has no relation to the key event and

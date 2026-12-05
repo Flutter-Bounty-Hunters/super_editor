@@ -1,13 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Displays a document in a single-column layout.
 ///
@@ -26,13 +25,13 @@ import 'package:super_editor/src/default_editor/layout_single_column/_presenter.
 /// cast that `State` object to a [DocumentLayout].
 class SingleColumnDocumentLayout extends StatefulWidget {
   const SingleColumnDocumentLayout({
-    Key? key,
+    super.key,
     required this.presenter,
     required this.componentBuilders,
     this.onBuildScheduled,
     this.wrapWithSliverAdapter = true,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// Presenter that provides a view model for a complete single-column
   /// document layout.
@@ -135,7 +134,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
   @override
   DocumentPosition? getDocumentPositionAtOffset(Offset documentOffset) {
-    editorLayoutLog.info('Getting document position at exact offset: $documentOffset');
+    editorLayoutLog.info("Getting document position at exact offset: $documentOffset");
 
     final componentKey = _findComponentAtOffset(documentOffset);
     if (componentKey == null || componentKey.currentContext == null) {
@@ -149,7 +148,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   DocumentPosition? getDocumentPositionNearestToOffset(Offset rawDocumentOffset) {
     // Constrain the incoming offset to sit within the width
     // of this document layout.
-    final docBox = boxContext.findRenderObject() as RenderBox;
+    final docBox = boxContext.findRenderObject()! as RenderBox;
     final documentOffset = Offset(
       // Notice the +1/-1. Experimentally, I determined that if we confine
       // to the exact width, that x-value is considered outside the
@@ -158,7 +157,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       rawDocumentOffset.dx.clamp(1.0, max(docBox.size.width - 1.0, 1.0)),
       rawDocumentOffset.dy,
     );
-    editorLayoutLog.info('Getting document position near offset: $documentOffset');
+    editorLayoutLog.info("Getting document position near offset: $documentOffset");
 
     if (_isAboveStartOfContent(documentOffset)) {
       // The given offset is above the start of the content.
@@ -187,9 +186,9 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   }
 
   DocumentPosition? _getDocumentPositionInComponentNearOffset(GlobalKey componentKey, Offset documentOffset) {
-    final component = componentKey.currentState as DocumentComponent;
-    final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
-    editorLayoutLog.info(' - found node at position: $component');
+    final component = componentKey.currentState! as DocumentComponent;
+    final componentBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
+    editorLayoutLog.info(" - found node at position: $component");
     final componentOffset = _componentOffset(componentBox, documentOffset);
     final componentPosition = component.getPositionAtOffset(componentOffset);
 
@@ -201,7 +200,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       nodeId: _componentKeysToNodeIds[componentKey]!,
       nodePosition: componentPosition,
     );
-    editorLayoutLog.info(' - selection at offset: $selectionAtOffset');
+    editorLayoutLog.info(" - selection at offset: $selectionAtOffset");
     return selectionAtOffset;
   }
 
@@ -213,7 +212,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     }
 
     final componentKey = _topToBottomComponentKeys.first;
-    final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+    final componentBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
     final offsetAtComponent = _componentOffset(componentBox, documentOffset);
 
     return offsetAtComponent.dy < 0.0;
@@ -227,7 +226,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     }
 
     final componentKey = _topToBottomComponentKeys.last;
-    final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+    final componentBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
     final offsetAtComponent = _componentOffset(componentBox, documentOffset);
 
     return offsetAtComponent.dy > componentBox.size.height;
@@ -237,13 +236,13 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   Rect? getEdgeForPosition(DocumentPosition position) {
     final component = getComponentByNodeId(position.nodeId);
     if (component == null) {
-      editorLayoutLog.info('Could not find any component for node position: $position');
+      editorLayoutLog.info("Could not find any component for node position: $position");
       return null;
     }
 
     final componentEdge = component.getEdgeForPosition(position.nodePosition);
 
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
     final docOffset = componentBox.localToGlobal(Offset.zero, ancestor: boxContext.findRenderObject());
 
     return componentEdge.translate(docOffset.dx, docOffset.dy);
@@ -253,13 +252,13 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   Rect? getRectForPosition(DocumentPosition position) {
     final component = getComponentByNodeId(position.nodeId);
     if (component == null) {
-      editorLayoutLog.info('Could not find any component for node position: $position');
+      editorLayoutLog.info("Could not find any component for node position: $position");
       return null;
     }
 
     final componentRect = component.getRectForPosition(position.nodePosition);
 
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
     final docOffset = componentBox.localToGlobal(Offset.zero, ancestor: boxContext.findRenderObject());
 
     return componentRect.translate(docOffset.dx, docOffset.dy);
@@ -269,12 +268,12 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   CaretGeometry getCaretForPosition(DocumentPosition position) {
     final component = getComponentByNodeId(position.nodeId);
     if (component == null) {
-      throw Exception('Could not find any component for node position: $position');
+      throw Exception("Could not find any component for node position: $position");
     }
 
     final componentCaret = component.getCaretForPosition(position.nodePosition);
 
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
     final componentOffsetInDocument = componentBox.localToGlobal(Offset.zero, ancestor: boxContext.findRenderObject());
 
     return componentCaret.translate(componentOffsetInDocument);
@@ -286,7 +285,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     final extentComponent = getComponentByNodeId(extent.nodeId);
     if (baseComponent == null || extentComponent == null) {
       editorLayoutLog.info(
-          'Could not find base and/or extent position to calculate bounding box for selection. Base: $base -> $baseComponent, Extent: $extent -> $extentComponent');
+          "Could not find base and/or extent position to calculate bounding box for selection. Base: $base -> $baseComponent, Extent: $extent -> $extentComponent");
       return null;
     }
 
@@ -294,11 +293,11 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     final componentBoundingBoxes = <Rect>[];
 
     // Collect bounding boxes for all selected components.
-    final documentLayoutBox = boxContext.findRenderObject() as RenderBox;
+    final documentLayoutBox = boxContext.findRenderObject()! as RenderBox;
     if (base.nodeId == extent.nodeId) {
       // Selection within a single node.
       topComponent = extentComponent;
-      final componentOffsetInDocument = (topComponent.context.findRenderObject() as RenderBox)
+      final componentOffsetInDocument = (topComponent.context.findRenderObject()! as RenderBox)
           .localToGlobal(Offset.zero, ancestor: documentLayoutBox);
 
       final componentBoundingBox = extentComponent
@@ -318,10 +317,10 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       final startPosition = selectedNodes.first == base.nodeId ? base.nodePosition : extent.nodePosition;
       final endPosition = selectedNodes.first == base.nodeId ? extent.nodePosition : base.nodePosition;
 
-      for (int i = 0; i < selectedNodes.length; ++i) {
+      for (var i = 0; i < selectedNodes.length; ++i) {
         final component = getComponentByNodeId(selectedNodes[i])!;
         final componentOffsetInDocument =
-            (component.context.findRenderObject() as RenderBox).localToGlobal(Offset.zero, ancestor: documentLayoutBox);
+            (component.context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero, ancestor: documentLayoutBox);
 
         if (i == 0) {
           // This is the first node. The selection goes from
@@ -367,7 +366,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
     // Combine all component boxes into one big bounding box.
     Rect boundingBox = componentBoundingBoxes.first;
-    for (int i = 1; i < componentBoundingBoxes.length; ++i) {
+    for (var i = 1; i < componentBoundingBoxes.length; ++i) {
       boundingBox = boundingBox.expandToInclude(componentBoundingBoxes[i]);
     }
 
@@ -389,7 +388,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
   @override
   DocumentSelection? getDocumentSelectionInRegion(Offset baseOffset, Offset extentOffset) {
-    editorLayoutLog.info('getDocumentSelectionInRegion() - from: $baseOffset, to: $extentOffset');
+    editorLayoutLog.info("getDocumentSelectionInRegion() - from: $baseOffset, to: $extentOffset");
     final region = Rect.fromPoints(baseOffset, extentOffset);
 
     String? topNodeId;
@@ -405,38 +404,39 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     // component in the selection region. We obtain the document nodes from the components.
     final selectionRegionTopOffset = min(baseOffset.dy, extentOffset.dy);
     final componentSearchStartIndex = max(_findComponentIndexAtOffset(selectionRegionTopOffset), 0);
-    for (int i = componentSearchStartIndex; i < _topToBottomComponentKeys.length; i++) {
+    for (var i = componentSearchStartIndex; i < _topToBottomComponentKeys.length; i++) {
       final componentKey = _topToBottomComponentKeys[i];
       editorLayoutLog.info(' - considering component "$componentKey"');
       if (componentKey.currentState is! DocumentComponent) {
-        editorLayoutLog.info(' - found unknown component: ${componentKey.currentState}');
+        editorLayoutLog.info(" - found unknown component: ${componentKey.currentState}");
         continue;
       }
 
-      final component = componentKey.currentState as DocumentComponent;
+      final component = componentKey.currentState! as DocumentComponent;
 
       // Unselectable components should be avoided at base or extent.
       // They should only be selected when the surrounding components are selected.
       if (!component.isVisualSelectionSupported()) {
-        editorLayoutLog.fine(' - component does not allow visual selection. Moving on.');
+        editorLayoutLog.fine(" - component does not allow visual selection. Moving on.");
         continue;
       }
 
       final componentOverlap = _getLocalOverlapWithComponent(region, component);
 
       if (componentOverlap != null) {
-        editorLayoutLog.fine(' - drag intersects: $componentKey}');
-        editorLayoutLog.fine(' - intersection: $componentOverlap');
+        editorLayoutLog
+          ..fine(" - drag intersects: $componentKey}")
+          ..fine(" - intersection: $componentOverlap");
         final componentBaseOffset = _componentOffset(
-          componentKey.currentContext!.findRenderObject() as RenderBox,
+          componentKey.currentContext!.findRenderObject()! as RenderBox,
           baseOffset,
         );
-        editorLayoutLog.fine(' - base component offset: $componentBaseOffset');
+        editorLayoutLog.fine(" - base component offset: $componentBaseOffset");
         final componentExtentOffset = _componentOffset(
-          componentKey.currentContext!.findRenderObject() as RenderBox,
+          componentKey.currentContext!.findRenderObject()! as RenderBox,
           extentOffset,
         );
-        editorLayoutLog.fine(' - extent component offset: $componentExtentOffset');
+        editorLayoutLog.fine(" - extent component offset: $componentExtentOffset");
 
         if (topNodeId == null) {
           // Because we're iterating through components from top to bottom, the
@@ -466,26 +466,26 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     if (topNodeId == null || bottomNodeId == null) {
       // No document content exists in the given region.
       editorLayoutLog
-          .finer(' - no document content exists in the region. Node at top: $topNodeId. Node at bottom: $bottomNodeId');
+          .finer(" - no document content exists in the region. Node at top: $topNodeId. Node at bottom: $bottomNodeId");
       return null;
     }
 
     if (topNodeId == bottomNodeId) {
       // Region sits within a single component.
-      editorLayoutLog.fine(' - the entire selection sits within a single node: $topNodeId');
+      editorLayoutLog.fine(" - the entire selection sits within a single node: $topNodeId");
       return DocumentSelection(
         base: DocumentPosition(
           nodeId: topNodeId,
-          nodePosition: topNodeBasePosition,
+          nodePosition: topNodeBasePosition as NodePosition,
         ),
         extent: DocumentPosition(
           nodeId: bottomNodeId,
-          nodePosition: topNodeExtentPosition,
+          nodePosition: topNodeExtentPosition as NodePosition,
         ),
       );
     } else {
       // Region covers multiple components.
-      editorLayoutLog.fine(' - the selection spans nodes: $topNodeId -> $bottomNodeId');
+      editorLayoutLog.fine(" - the selection spans nodes: $topNodeId -> $bottomNodeId");
 
       // Drag direction determines whether the extent offset is at the
       // top or bottom of the drag rect.
@@ -494,11 +494,11 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       return DocumentSelection(
         base: DocumentPosition(
           nodeId: isDraggingDown ? topNodeId : bottomNodeId,
-          nodePosition: isDraggingDown ? topNodeBasePosition : bottomNodeBasePosition,
+          nodePosition: (isDraggingDown ? topNodeBasePosition : bottomNodeBasePosition) as NodePosition,
         ),
         extent: DocumentPosition(
           nodeId: isDraggingDown ? bottomNodeId : topNodeId,
-          nodePosition: isDraggingDown ? bottomNodeExtentPosition : topNodeExtentPosition,
+          nodePosition: (isDraggingDown ? bottomNodeExtentPosition : topNodeExtentPosition) as NodePosition,
         ),
       );
     }
@@ -509,7 +509,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   ///
   /// Returns `null` if there is no overlap.
   Rect? _getLocalOverlapWithComponent(Rect region, DocumentComponent component) {
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
     final contentOffset = componentBox.localToGlobal(Offset.zero, ancestor: boxContext.findRenderObject());
     final componentBounds = contentOffset & componentBox.size;
     editorLayoutLog.finest("Component bounds: $componentBounds, versus region of interest: $region");
@@ -547,10 +547,10 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       return null;
     }
 
-    final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+    final componentBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
     final componentOffset = _componentOffset(componentBox, documentOffset);
 
-    final component = componentKey.currentState as DocumentComponent;
+    final component = componentKey.currentState! as DocumentComponent;
     return component.getDesiredCursorAtOffset(componentOffset);
   }
 
@@ -563,7 +563,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
         continue;
       }
 
-      final textBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+      final textBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
       if (_isOffsetInComponent(textBox, documentOffset)) {
         return componentKey;
       }
@@ -582,7 +582,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
         continue;
       }
 
-      final componentBox = componentKey.currentContext!.findRenderObject() as RenderBox;
+      final componentBox = componentKey.currentContext!.findRenderObject()! as RenderBox;
       if (_isOffsetInComponent(componentBox, documentOffset)) {
         return componentKey;
       }
@@ -603,7 +603,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     }
 
     final componentKey = _topToBottomComponentKeys.first;
-    final component = componentKey.currentState as DocumentComponent;
+    final component = componentKey.currentState! as DocumentComponent;
 
     return DocumentPosition(
       nodeId: _componentKeysToNodeIds[componentKey]!,
@@ -618,7 +618,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     }
 
     final componentKey = _topToBottomComponentKeys.last;
-    final component = componentKey.currentState as DocumentComponent;
+    final component = componentKey.currentState! as DocumentComponent;
 
     return DocumentPosition(
       nodeId: _componentKeysToNodeIds[componentKey]!,
@@ -627,7 +627,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   }
 
   bool _isOffsetInComponent(RenderBox componentBox, Offset documentOffset) {
-    final containerBox = boxContext.findRenderObject() as RenderBox;
+    final containerBox = boxContext.findRenderObject()! as RenderBox;
     final contentOffset = componentBox.localToGlobal(Offset.zero, ancestor: containerBox);
     final contentRect = contentOffset & componentBox.size;
 
@@ -637,7 +637,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   /// Returns the vertical distance between the given [documentOffset] and the
   /// bounds of the given [componentBox].
   double _getDistanceToComponent(RenderBox componentBox, Offset documentOffset) {
-    final documentLayoutBox = boxContext.findRenderObject() as RenderBox;
+    final documentLayoutBox = boxContext.findRenderObject()! as RenderBox;
     final componentOffset = componentBox.localToGlobal(Offset.zero, ancestor: documentLayoutBox);
     final componentRect = componentOffset & componentBox.size;
 
@@ -654,7 +654,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   }
 
   Offset _componentOffset(RenderBox componentBox, Offset documentOffset) {
-    final containerBox = boxContext.findRenderObject() as RenderBox;
+    final containerBox = boxContext.findRenderObject()! as RenderBox;
     final contentOffset = componentBox.localToGlobal(Offset.zero, ancestor: containerBox);
     final contentRect = contentOffset & componentBox.size;
 
@@ -665,34 +665,35 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   DocumentComponent? getComponentByNodeId(String nodeId) {
     final key = _nodeIdsToComponentKeys[nodeId];
     if (key == null) {
-      editorLayoutLog.info('WARNING: could not find component for node ID: $nodeId');
+      editorLayoutLog.info("WARNING: could not find component for node ID: $nodeId");
       return null;
     }
-    if (key.currentState is! DocumentComponent) {
-      editorLayoutLog.info(
-          'WARNING: found component but it\'s not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}');
-      if (kDebugMode) {
-        throw Exception(
-            'WARNING: found component but it\'s not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}');
-      }
-      return null;
+    if (key.currentState is DocumentComponent) {
+      return key.currentState! as DocumentComponent;
     }
-    return key.currentState as DocumentComponent;
+
+    editorLayoutLog.info(
+        "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
+    if (kDebugMode) {
+      throw Exception(
+          "WARNING: found component but it's not a DocumentComponent: $nodeId, layout key: $key, state: ${key.currentState}, widget: ${key.currentWidget}, context: ${key.currentContext}");
+    }
+    return null;
   }
 
   @override
   Offset getDocumentOffsetFromAncestorOffset(Offset ancestorOffset, [RenderObject? ancestor]) {
-    return (boxContext.findRenderObject() as RenderBox).globalToLocal(ancestorOffset, ancestor: ancestor);
+    return (boxContext.findRenderObject()! as RenderBox).globalToLocal(ancestorOffset, ancestor: ancestor);
   }
 
   @override
   Offset getAncestorOffsetFromDocumentOffset(Offset documentOffset, [RenderObject? ancestor]) {
-    return (boxContext.findRenderObject() as RenderBox).localToGlobal(documentOffset, ancestor: ancestor);
+    return (boxContext.findRenderObject()! as RenderBox).localToGlobal(documentOffset, ancestor: ancestor);
   }
 
   @override
   Offset getGlobalOffsetFromDocumentOffset(Offset documentOffset) {
-    return (boxContext.findRenderObject() as RenderBox).localToGlobal(documentOffset);
+    return (boxContext.findRenderObject()! as RenderBox).localToGlobal(documentOffset);
   }
 
   @override
@@ -702,13 +703,15 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
     for (int i = _topToBottomComponentKeys.length - 1; i >= 0; i--) {
       final componentKey = _topToBottomComponentKeys[i];
-      final component = componentKey.currentState as DocumentComponent;
+      final component = componentKey.currentState! as DocumentComponent;
 
-      if (component.isVisualSelectionSupported()) {
-        nodePosition = component.getEndPosition();
-        nodeId = _componentKeysToNodeIds[componentKey];
-        break;
+      if (!component.isVisualSelectionSupported()) {
+        continue;
       }
+
+      nodePosition = component.getEndPosition();
+      nodeId = _componentKeysToNodeIds[componentKey];
+      break;
     }
 
     if (nodePosition == null) {
@@ -751,7 +754,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   }
 
   List<Widget> _buildDocComponents() {
-    editorLayoutLog.fine('Building all document layout components');
+    editorLayoutLog.fine("Building all document layout components");
 
     final docComponents = <Widget>[];
     final newComponentKeys = <String, GlobalKey>{};
@@ -766,7 +769,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
         nodeId: componentViewModel.nodeId,
       );
       newNodeIds[componentKey] = componentViewModel.nodeId;
-      editorLayoutLog.finer('Node -> Key: ${componentViewModel.nodeId} -> $componentKey');
+      editorLayoutLog.finer("Node -> Key: ${componentViewModel.nodeId} -> $componentKey");
 
       _topToBottomComponentKeys.add(componentKey);
 
@@ -796,9 +799,9 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
       ..clear()
       ..addAll(newNodeIds);
 
-    editorLayoutLog.finer(' - keys -> IDs after building all components:');
+    editorLayoutLog.finer(" - keys -> IDs after building all components:");
     _nodeIdsToComponentKeys.forEach((key, value) {
-      editorLayoutLog.finer('   - $key: $value');
+      editorLayoutLog.finer("   - $key: $value");
     });
 
     return docComponents;
@@ -877,9 +880,9 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   /// Gets the component bounds of the component at [componentIndex] from top to bottom order.
   Rect _getComponentBoundsByIndex(int componentIndex) {
     final componentKey = _topToBottomComponentKeys[componentIndex];
-    final component = componentKey.currentState as DocumentComponent;
+    final component = componentKey.currentState! as DocumentComponent;
 
-    final componentBox = component.context.findRenderObject() as RenderBox;
+    final componentBox = component.context.findRenderObject()! as RenderBox;
     final contentOffset = componentBox.localToGlobal(Offset.zero, ancestor: boxContext.findRenderObject());
     return contentOffset & componentBox.size;
   }
@@ -887,11 +890,10 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
 class _PresenterComponentBuilder extends StatefulWidget {
   const _PresenterComponentBuilder({
-    Key? key,
     required this.presenter,
     required this.watchNode,
     required this.builder,
-  }) : super(key: key);
+  });
 
   final SingleColumnLayoutPresenter presenter;
   final String watchNode;
@@ -964,16 +966,12 @@ class _PresenterComponentBuilderState extends State<_PresenterComponentBuilder> 
 /// given [presenter] reports that the
 class _Component extends StatelessWidget {
   const _Component({
-    Key? key,
     required this.componentBuilders,
     required this.componentViewModel,
     required this.componentKey,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// Builders for every type of component that this layout displays.
   ///
@@ -1021,6 +1019,8 @@ class _Component extends StatelessWidget {
   }
 
   Widget _wrapWithDebugWidget(Widget component) {
+    // A Container, not a DecoratedBox, so the child is inset by the border width.
+    // ignore: use_decorated_box
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0xFFFF0000), width: 1),

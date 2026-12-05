@@ -1,11 +1,12 @@
-import 'package:example/typing_robot.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_text_layout/super_text_layout.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
+import "dart:async";
 
-import 'rainbow_builder.dart';
-import 'rainbow_character_supertext.dart';
-import 'user_label_layer.dart';
+import "package:example/rainbow_builder.dart";
+import "package:example/rainbow_character_supertext.dart";
+import "package:example/typing_robot.dart";
+import "package:example/user_label_layer.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
 void main() {
   initLoggers(
@@ -25,7 +26,7 @@ class SuperTextExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Super Text Example',
+      title: "Super Text Example",
       home: SuperTextExampleScreen(),
       debugShowCheckedModeBanner: false,
     );
@@ -399,8 +400,8 @@ class _TypingRobotExample extends StatefulWidget {
 class _TypingRobotExampleState extends State<_TypingRobotExample> {
   final _caretLink = LayerLink();
   late TextEditingController _controller;
-  String _plainText = "";
-  TextSpan _richText = const TextSpan(text: "", style: _textStyle);
+  var _plainText = "";
+  var _richText = const TextSpan(text: "", style: _textStyle);
 
   late TypingRobot _robot;
 
@@ -421,8 +422,8 @@ class _TypingRobotExampleState extends State<_TypingRobotExample> {
       textEditingController: _controller,
     )
       ..placeCaret(const TextPosition(offset: 0))
-      ..typeText(_textMessage)
-      ..start();
+      ..typeText(_textMessage);
+    unawaited(_robot.start());
   }
 
   @override
@@ -469,7 +470,7 @@ const _textMessage =
 
 const _textStyle = TextStyle(
   color: Color(0xFF444444),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
   height: 1.4,
 );

@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField", () {
@@ -11,7 +11,7 @@ void main() {
         await _pumpTestApp(
           tester,
           text: AttributedText(
-            'abcdefghij',
+            "abcdefghij",
             AttributedSpans(
               attributions: [
                 const SpanMarker(
@@ -30,7 +30,7 @@ void main() {
         );
 
         // Ensure the text is colored orange.
-        for (int i = 0; i <= 9; i++) {
+        for (var i = 0; i <= 9; i++) {
           expect(
             SuperTextFieldInspector.findRichText().getSpanForPosition(TextPosition(offset: i))!.style!.color,
             Colors.orange,
@@ -42,7 +42,7 @@ void main() {
         await _pumpTestApp(
           tester,
           text: AttributedText(
-            'abcdefghij',
+            "abcdefghij",
             AttributedSpans(
               attributions: [
                 const SpanMarker(

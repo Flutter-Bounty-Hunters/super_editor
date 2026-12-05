@@ -1,20 +1,18 @@
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/_scrolling.dart';
-import 'package:super_editor/src/infrastructure/document_gestures.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/_scrolling.dart";
+import "package:super_editor/src/infrastructure/document_gestures.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
 
-class DocumentKeys {
-  static const caret = ValueKey("document_caret");
-  static const upstreamHandle = ValueKey("document_upstream_handle");
-  static const downstreamHandle = ValueKey("document_downstream_handle");
-  static const mobileToolbar = ValueKey("document_mobile_toolbar");
-  static const magnifier = ValueKey("document_magnifier");
+abstract final class DocumentKeys {
+  static const ValueKey<String> caret = ValueKey("document_caret");
+  static const ValueKey<String> upstreamHandle = ValueKey("document_upstream_handle");
+  static const ValueKey<String> downstreamHandle = ValueKey("document_downstream_handle");
+  static const ValueKey<String> mobileToolbar = ValueKey("document_mobile_toolbar");
+  static const ValueKey<String> magnifier = ValueKey("document_magnifier");
 
-  static const androidCaretHandle = ValueKey("document_android_caret_handle");
-
-  DocumentKeys._();
+  static const ValueKey<String> androidCaretHandle = ValueKey("document_android_caret_handle");
 }
 
 /// Builds a full-screen collapsed drag handle display, with the handle positioned near the [focalPoint],
@@ -256,13 +254,13 @@ typedef DocumentMagnifierBuilder = Widget Function(
 /// event. As a result, if a user long-presses on a component to re-order it, that long-press also triggers
 /// the long-press text selection behavior within the standard document interactor.
 @Deprecated("Don't use this unless you're Superlist. This will be removed ASAP. See issue #1547.")
-bool disableLongPressSelectionForSuperlist = false;
+var disableLongPressSelectionForSuperlist = false;
 
 /// Controls the display and position of a magnifier and a floating toolbar.
 class MagnifierAndToolbarController with ChangeNotifier {
   /// Whether the magnifier should be displayed.
   bool get shouldDisplayMagnifier => _isMagnifierVisible;
-  bool _isMagnifierVisible = false;
+  var _isMagnifierVisible = false;
 
   /// Shows the magnify, and hides the toolbar.
   void showMagnifier() {
@@ -281,7 +279,7 @@ class MagnifierAndToolbarController with ChangeNotifier {
 
   /// Whether the toolbar should be displayed.
   bool get shouldDisplayToolbar => _shouldDisplayToolbar;
-  bool _shouldDisplayToolbar = false;
+  var _shouldDisplayToolbar = false;
 
   /// Whether the toolbar currently has a designated display position.
   ///
@@ -530,7 +528,7 @@ class DragHandleAutoScroller {
       }
     } else if (offsetInViewport.dy > _getViewportBox().size.height - _dragAutoScrollBoundary.trailing) {
       // The offset is below the trailing boundary. We need to scroll down
-      editorGesturesLog.fine('The scrollable needs to scroll down to make offset visible.');
+      editorGesturesLog.fine("The scrollable needs to scroll down to make offset visible.");
       if (currentScrollOffset < scrollPosition.maxScrollExtent) {
         // We want to scroll further to show the offset, and there's still more scrollable
         // distance below. Scroll to where the offset sits at the trailing boundary.
@@ -560,7 +558,7 @@ class DragHandleAutoScroller {
   }) {
     if (dragEndInViewport.dy < _dragAutoScrollBoundary.leading &&
         _getScrollPosition().pixels > _getScrollPosition().minScrollExtent) {
-      editorGesturesLog.finest('Metrics say we should try to scroll up');
+      editorGesturesLog.finest("Metrics say we should try to scroll up");
 
       final leadingScrollBoundary = _dragAutoScrollBoundary.leading;
       final gutterAmount = dragEndInViewport.dy.clamp(0.0, leadingScrollBoundary);
@@ -573,7 +571,7 @@ class DragHandleAutoScroller {
 
     if (_getViewportBox().size.height - dragEndInViewport.dy < _dragAutoScrollBoundary.trailing &&
         _getScrollPosition().pixels < _getScrollPosition().maxScrollExtent) {
-      editorGesturesLog.finest('Metrics say we should try to scroll down');
+      editorGesturesLog.finest("Metrics say we should try to scroll down");
 
       final trailingScrollBoundary = _dragAutoScrollBoundary.trailing;
       final gutterAmount = (_getViewportBox().size.height - dragEndInViewport.dy).clamp(0.0, trailingScrollBoundary);
@@ -588,7 +586,8 @@ class DragHandleAutoScroller {
   /// Stops any on-going auto-scrolling and removes references there were
   /// setup in [startAutoScrollHandleMonitoring].
   void stopAutoScrollHandleMonitoring() {
-    _autoScroller.stopScrolling();
-    _autoScroller.scrollPosition = null;
+    _autoScroller
+      ..stopScrolling()
+      ..scrollPosition = null;
   }
 }

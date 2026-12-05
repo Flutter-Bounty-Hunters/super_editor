@@ -1,14 +1,14 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_keyboard/test/keyboard_simulator.dart';
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_keyboard/test/keyboard_simulator.dart";
 
-import '../../test_runners.dart';
-import '../../test_tools.dart';
+import "../../test_runners.dart";
+import "../../test_tools.dart";
 
 void main() {
   group("SuperEditor > iOS > overlay controls >", () {
@@ -145,7 +145,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.tapDownInParagraph("1", 200);
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -170,7 +170,7 @@ void main() {
 
       // Press and drag the caret somewhere else in the paragraph.
       final gesture = await tester.tapDownInParagraph("1", 200);
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(24, 0));
         await tester.pump();
       }
@@ -237,14 +237,14 @@ void main() {
 
       // The decision about showing the toolbar depends on the keyboard visibility.
       // Simulate the keyboard being visible immediately after the IME is connected.
-      TestSuperKeyboard.install(id: '1', vsync: tester, keyboardAnimationTime: Duration.zero);
-      addTearDown(() => TestSuperKeyboard.uninstall('1'));
+      TestSuperKeyboard.install(id: "1", vsync: tester, keyboardAnimationTime: Duration.zero);
+      addTearDown(() => TestSuperKeyboard.uninstall("1"));
 
       // Ensure the toolbar is not visible.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);
 
       // Long press, this shouldn't show the toolbar.
-      final gesture = await tester.longPressDownInParagraph('1', 0);
+      final gesture = await tester.longPressDownInParagraph("1", 0);
 
       // Ensure the toolbar is not visible yet.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);
@@ -257,7 +257,7 @@ void main() {
       expect(SuperEditorInspector.isMobileToolbarVisible(), isTrue);
 
       // Type a character to hide the toolbar.
-      await tester.typeImeText('a');
+      await tester.typeImeText("a");
 
       // Ensure the toolbar is not visible.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);
@@ -290,7 +290,7 @@ void main() {
 
       // Press and drag upstream handle
       final gesture = await tester.pressDownOnUpstreamMobileHandle();
-      for (int i = 0; i < 5; i += 1) {
+      for (var i = 0; i < 5; i += 1) {
         await gesture.moveBy(const Offset(-24, 0));
         await tester.pump();
       }
@@ -368,7 +368,7 @@ void main() {
       // Press and drag the caret to "con|sectetur" because dragging is the only way
       // we can place the caret at the middle of a word when caret snapping is enabled.
       final gesture = await tester.tapDownInParagraph("1", 39);
-      for (int i = 0; i < 7; i += 1) {
+      for (var i = 0; i < 7; i += 1) {
         await gesture.moveBy(const Offset(-19, 0));
         await tester.pump();
       }

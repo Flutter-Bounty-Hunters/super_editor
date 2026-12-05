@@ -1,19 +1,19 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:collection/collection.dart';
-import 'package:flutter/widgets.dart';
+import "package:collection/collection.dart";
+import "package:flutter/widgets.dart";
 
-import 'text_layout.dart';
+import "package:super_text_layout/src/text_layout.dart";
 
 /// A [SuperText] layer that displays an underline beneath the text within a given
 /// selection.
 class TextUnderlineLayer extends StatefulWidget {
   const TextUnderlineLayer({
-    Key? key,
+    super.key,
     required this.textLayout,
     required this.style,
     required this.underlines,
-  }) : super(key: key);
+  });
 
   final TextLayout textLayout;
   final UnderlineStyle style;
@@ -209,7 +209,7 @@ class DottedUnderlinePainter extends CustomPainter {
       // Draw the dots.
       final delta = Offset(dotDiameter + dotSpace, (underline.end.dy - underline.start.dy) / dotCount);
       Offset offset = underline.start + Offset(dotDiameter / 2, 0) + Offset(0, this.offset);
-      for (int i = 0; i < dotCount; i += 1) {
+      for (var i = 0; i < dotCount; i += 1) {
         canvas.drawCircle(offset, dotDiameter / 2, dotPaint);
         offset = offset + delta;
       }
@@ -291,7 +291,7 @@ class SquiggleUnderlinePainter extends CustomPainter {
     for (final underline in _underlines) {
       // Draw the squiggle.
       Offset offset = underline.start + Offset(delta.dy / 2, 0) + Offset(0, this.offset);
-      int nextDirection = -1;
+      var nextDirection = -1;
       while (offset.dx <= underline.end.dx) {
         // Calculate the endpoint of this jagged squiggle segment.
         final endPoint = offset + Offset(delta.dx, delta.dy * nextDirection);
@@ -317,6 +317,7 @@ class SquiggleUnderlinePainter extends CustomPainter {
   }
 }
 
+@immutable
 class LineSegment {
   const LineSegment(this.start, this.end);
 

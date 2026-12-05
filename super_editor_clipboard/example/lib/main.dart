@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/super_editor_clipboard.dart';
+import "dart:async";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/super_editor_clipboard.dart";
 
 void main() {
   runApp(const MyApp());
@@ -17,7 +18,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   late final Editor _editor;
 
-  final _documentLayoutKey = GlobalKey(debugLabel: 'super-editor_document-layout');
+  final GlobalKey<State<StatefulWidget>> _documentLayoutKey = GlobalKey(debugLabel: "super-editor_document-layout");
   late final SuperEditorIosControlsController _iosControlsController;
   late final SuperEditorAndroidControlsController _androidControlsController;
 
@@ -48,7 +49,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Native paste example app')),
+        appBar: AppBar(title: const Text("Native paste example app")),
         body: SuperEditorIosControlsScope(
           controller: _iosControlsController,
           child: SuperEditorAndroidControlsScope(
@@ -66,7 +67,7 @@ class _MyAppState extends State<MyApp> {
       focalPoint: focalPoint,
       onSelectAllPressed: () {},
       onPastePressed: () {
-        pasteIntoEditorFromNativeClipboard(_editor);
+        unawaited(pasteIntoEditorFromNativeClipboard(_editor));
       },
     );
   }

@@ -1,20 +1,20 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tokenizing/tags.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tokenizing/tags.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// A [SuperEditor] plugin that adds the ability to create stable tags, such as
 /// persistent user references, e.g., "@dash".
@@ -145,6 +145,7 @@ final userTagRule = TagRule(trigger: "@", excludedCharacters: {" ", "."});
 ///
 /// For this request to have an effect, the user's selection must sit somewhere within
 /// the composing user tag.
+@immutable
 class FillInComposingStableTagRequest implements EditRequest {
   const FillInComposingStableTagRequest(
     this.tag,
@@ -199,7 +200,7 @@ class FillInComposingUserTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (base.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.base.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.base.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -209,7 +210,7 @@ class FillInComposingUserTagCommand extends EditCommand {
       );
     }
     if (composingToken == null && extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -229,38 +230,39 @@ class FillInComposingUserTagCommand extends EditCommand {
     final stableTagAttribution = CommittedStableTagAttribution(_tag);
 
     // Delete the composing stable tag text.
-    executor.executeCommand(
-      DeleteContentCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
-        ),
-      ),
-    );
-    // Insert a committed stable tag.
-    executor.executeCommand(
-      InsertAttributedTextCommand(
-        documentPosition: textNode.positionAt(composingToken.indexedTag.startOffset),
-        textToInsert: AttributedText(
-          "${composingToken.indexedTag.tag.trigger}$_tag ",
-          AttributedSpans(
-            attributions: [
-              SpanMarker(attribution: stableTagAttribution, offset: 0, markerType: SpanMarkerType.start),
-              SpanMarker(attribution: stableTagAttribution, offset: _tag.length, markerType: SpanMarkerType.end),
-            ],
+    executor
+      ..executeCommand(
+        DeleteContentCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
           ),
         ),
-      ),
-    );
-    // Place the caret at the end of the inserted text.
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        // +1 for trigger symbol, +1 for space after the token
-        textNode.selectionAt(composingToken.indexedTag.startOffset + _tag.length + 2),
-        SelectionChangeType.placeCaret,
-        SelectionReason.contentChange,
-      ),
-    );
+      )
+      // Insert a committed stable tag.
+      ..executeCommand(
+        InsertAttributedTextCommand(
+          documentPosition: textNode.positionAt(composingToken.indexedTag.startOffset),
+          textToInsert: AttributedText(
+            "${composingToken.indexedTag.tag.trigger}$_tag ",
+            AttributedSpans(
+              attributions: [
+                SpanMarker(attribution: stableTagAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: stableTagAttribution, offset: _tag.length, markerType: SpanMarkerType.end),
+              ],
+            ),
+          ),
+        ),
+      )
+      // Place the caret at the end of the inserted text.
+      ..executeCommand(
+        ChangeSelectionCommand(
+          // +1 for trigger symbol, +1 for space after the token
+          textNode.selectionAt(composingToken.indexedTag.startOffset + _tag.length + 2),
+          SelectionChangeType.placeCaret,
+          SelectionReason.contentChange,
+        ),
+      );
   }
 }
 
@@ -271,6 +273,7 @@ class FillInComposingUserTagCommand extends EditCommand {
 /// the text, which will also remove any related UI, such as a suggested-value popover.
 ///
 /// This request doesn't change the user's selection.
+@immutable
 class CancelComposingStableTagRequest implements EditRequest {
   const CancelComposingStableTagRequest(this.tagRule);
 
@@ -314,7 +317,7 @@ class CancelComposingStableTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (base.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.base.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.base.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -324,7 +327,7 @@ class CancelComposingStableTagCommand extends EditCommand {
       );
     }
     if (composingToken == null && extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = TagFinder.findTagAroundPosition(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -342,24 +345,25 @@ class CancelComposingStableTagCommand extends EditCommand {
     }
 
     // Remove the composing attribution.
-    executor.executeCommand(
-      RemoveTextAttributionsCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
+    executor
+      ..executeCommand(
+        RemoveTextAttributionsCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
+          ),
+          attributions: {stableTagComposingAttribution},
         ),
-        attributions: {stableTagComposingAttribution},
-      ),
-    );
-    executor.executeCommand(
-      AddTextAttributionsCommand(
-        documentRange: textNode.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.startOffset + 1,
+      )
+      ..executeCommand(
+        AddTextAttributionsCommand(
+          documentRange: textNode.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.startOffset + 1,
+          ),
+          attributions: {stableTagCancelledAttribution},
         ),
-        attributions: {stableTagCancelledAttribution},
-      ),
-    );
+      );
   }
 }
 
@@ -384,27 +388,28 @@ class TagUserReaction extends EditReaction {
   final OnUpdateComposingStableTag? onUpdateComposingStableTag;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
-    editorStableTagsLog.info("Reacting to possible stable tagging");
-    editorStableTagsLog.info("Incoming change list:");
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    editorStableTagsLog
+      ..info("Reacting to possible stable tagging")
+      ..info("Incoming change list:");
     editorStableTagsLog.info(changeList.map((event) => event.runtimeType).toList());
     editorStableTagsLog.info(
-        "Caret position: ${editContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
-    final document = editContext.document;
+    final document = editorContext.document;
     _healCancelledTags(requestDispatcher, document, changeList);
 
-    _adjustTagAttributionsAroundAlteredTags(editContext, requestDispatcher, changeList);
+    _adjustTagAttributionsAroundAlteredTags(editorContext, requestDispatcher, changeList);
 
-    _removeInvalidTags(editContext, requestDispatcher, changeList);
+    _removeInvalidTags(editorContext, requestDispatcher, changeList);
 
-    _createNewComposingTag(editContext, requestDispatcher, changeList);
+    _createNewComposingTag(editorContext, requestDispatcher, changeList);
 
     // Run tag commits after updating tags, above, so that we don't commit an in-progress
     // tag when a new character is added to the end of the tag.
-    _commitCompletedComposingTag(editContext, requestDispatcher, changeList);
+    _commitCompletedComposingTag(editorContext, requestDispatcher, changeList);
 
-    _updateTagIndex(editContext, changeList);
+    _updateTagIndex(editorContext, changeList);
   }
 
   /// Finds all cancelled stable tags across all changed text nodes in [changeList] and corrects
@@ -495,29 +500,29 @@ class TagUserReaction extends EditReaction {
     final document = editContext.document;
 
     final composingToken = _findComposingTagAtCaret(editContext);
-    if (composingToken != null) {
-      final tagRange = SpanRange(composingToken.indexedTag.startOffset, composingToken.indexedTag.endOffset);
-      final hasComposingThroughout =
-          composingToken.indexedTag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution) ==
-              tagRange;
-
-      if (hasComposingThroughout) {
-        return;
-      }
-
-      // The token is only partially attributed. Expand the attribution around the token.
-      requestDispatcher.execute([
-        AddTextAttributionsRequest(
-          documentRange: DocumentSelection(
-            base: composingToken.indexedTag.start,
-            extent: composingToken.indexedTag.end,
-          ),
-          attributions: {stableTagComposingAttribution},
-        ),
-      ]);
-
+    if (composingToken == null) {
       return;
     }
+
+    final tagRange = SpanRange(composingToken.indexedTag.startOffset, composingToken.indexedTag.endOffset);
+    final hasComposingThroughout =
+        composingToken.indexedTag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution) ==
+            tagRange;
+
+    if (hasComposingThroughout) {
+      return;
+    }
+
+    // The token is only partially attributed. Expand the attribution around the token.
+    requestDispatcher.execute([
+      AddTextAttributionsRequest(
+        documentRange: DocumentSelection(
+          base: composingToken.indexedTag.start,
+          extent: composingToken.indexedTag.end,
+        ),
+        attributions: {stableTagComposingAttribution},
+      ),
+    ]);
   }
 
   /// Removes composing or cancelled stable tag attributions from any tag that no longer
@@ -564,7 +569,7 @@ class TagUserReaction extends EditReaction {
     final removeTagRequests = <EditRequest>{};
     final deleteTagRequests = <EditRequest>{};
     for (final nodeId in nodesToInspect) {
-      final textNode = document.getNodeById(nodeId) as TextNode;
+      final textNode = document.getNodeById(nodeId)! as TextNode;
 
       // If a composing tag no longer contains a trigger ("@"), remove the attribution.
       final allComposingTags = textNode.text.getAttributionSpansInRange(
@@ -623,42 +628,44 @@ class TagUserReaction extends EditReaction {
         final attribution = tag.attribution as CommittedStableTagAttribution;
         final containsTrigger = _tagRule.isTrigger(textNode.text.toPlainText()[tag.start]);
 
-        if (!containsTrigger || tagText.substring(1) != attribution.tagValue) {
-          // The tag was partially deleted. Delete the whole thing.
-          final deleteFrom = tag.start;
-          final deleteTo = tag.end + 1; // +1 because SpanRange is inclusive and text position is exclusive
-          editorStableTagsLog.info("Deleting partial tag '$tagText': $deleteFrom -> $deleteTo");
-
-          if (baseBeforeDeletions.nodeId == textNode.id) {
-            if (baseOffsetAfterDeletions >= deleteTo) {
-              // The base sits beyond the entire deletion region. Push the base up by the
-              // length of the deletion region.
-              baseOffsetAfterDeletions -= deleteTo - deleteFrom;
-            } else if (baseOffsetAfterDeletions > deleteFrom) {
-              // The base sits somewhere within the deletion region. Move it to the beginning
-              // of the deletion region.
-              baseOffsetAfterDeletions = deleteFrom;
-            }
-          }
-
-          if (extentBeforeDeletions.nodeId == textNode.id) {
-            if (extentOffsetAfterDeletions >= deleteTo) {
-              // The extent sits beyond the entire deletion region. Push the extent up by the
-              // length of the deletion region.
-              extentOffsetAfterDeletions -= deleteTo - deleteFrom;
-            } else if (extentOffsetAfterDeletions > deleteFrom) {
-              // The extent sits somewhere within the deletion region. Move it to the beginning
-              // of the deletion region.
-              extentOffsetAfterDeletions = deleteFrom;
-            }
-          }
-
-          deleteTagRequests.add(
-            DeleteContentRequest(
-              documentRange: textNode.selectionBetween(deleteFrom, deleteTo),
-            ),
-          );
+        if (containsTrigger && tagText.substring(1) == attribution.tagValue) {
+          continue;
         }
+
+        // The tag was partially deleted. Delete the whole thing.
+        final deleteFrom = tag.start;
+        final deleteTo = tag.end + 1; // +1 because SpanRange is inclusive and text position is exclusive
+        editorStableTagsLog.info("Deleting partial tag '$tagText': $deleteFrom -> $deleteTo");
+
+        if (baseBeforeDeletions.nodeId == textNode.id) {
+          if (baseOffsetAfterDeletions >= deleteTo) {
+            // The base sits beyond the entire deletion region. Push the base up by the
+            // length of the deletion region.
+            baseOffsetAfterDeletions -= deleteTo - deleteFrom;
+          } else if (baseOffsetAfterDeletions > deleteFrom) {
+            // The base sits somewhere within the deletion region. Move it to the beginning
+            // of the deletion region.
+            baseOffsetAfterDeletions = deleteFrom;
+          }
+        }
+
+        if (extentBeforeDeletions.nodeId == textNode.id) {
+          if (extentOffsetAfterDeletions >= deleteTo) {
+            // The extent sits beyond the entire deletion region. Push the extent up by the
+            // length of the deletion region.
+            extentOffsetAfterDeletions -= deleteTo - deleteFrom;
+          } else if (extentOffsetAfterDeletions > deleteFrom) {
+            // The extent sits somewhere within the deletion region. Move it to the beginning
+            // of the deletion region.
+            extentOffsetAfterDeletions = deleteFrom;
+          }
+        }
+
+        deleteTagRequests.add(
+          DeleteContentRequest(
+            documentRange: textNode.selectionBetween(deleteFrom, deleteTo),
+          ),
+        );
       }
 
       if (deleteTagRequests.isNotEmpty) {
@@ -818,7 +825,7 @@ class TagUserReaction extends EditReaction {
       } else if (edit is DocumentEdit && edit.change is NodeRemovedEvent) {
         // Make sure we don't try to track a node where text was edited, if that
         // node was later removed.
-        final change = (edit).change as NodeRemovedEvent;
+        final change = edit.change as NodeRemovedEvent;
         composingTagNodeCandidates.remove(change.nodeId);
       }
     }
@@ -830,7 +837,7 @@ class TagUserReaction extends EditReaction {
     final selection = composer.selection;
     for (final textNodeId in composingTagNodeCandidates) {
       editorStableTagsLog.fine("Checking node $textNodeId for composing tags to commit");
-      final textNode = document.getNodeById(textNodeId) as TextNode;
+      final textNode = document.getNodeById(textNodeId)! as TextNode;
       final allTags = TagFinder.findAllTagsInTextNode(textNode, _tagRule);
       final composingTags =
           allTags.where((tag) => tag.computeLeadingSpanForAttribution(document, stableTagComposingAttribution).isValid);
@@ -938,34 +945,36 @@ class TagUserReaction extends EditReaction {
       }
 
       if (change is NodeRemovedEvent) {
-        index._clearCommittedTagsInNode(change.nodeId);
-        index._clearCancelledTagsInNode(change.nodeId);
+        index
+          .._clearCommittedTagsInNode(change.nodeId)
+          .._clearCancelledTagsInNode(change.nodeId);
       } else if (change is NodeInsertedEvent) {
-        index._setCommittedTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
-        );
-        index._setCancelledTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
-        );
+        index
+          .._setCommittedTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
+          )
+          .._setCancelledTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
+          );
       } else if (change is NodeChangeEvent) {
-        index._setCommittedTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
-        );
-
-        index._clearCancelledTagsInNode(change.nodeId);
-        index._setCancelledTagsInNode(
-          change.nodeId,
-          _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
-        );
+        index
+          .._setCommittedTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution is CommittedStableTagAttribution),
+          )
+          .._clearCancelledTagsInNode(change.nodeId)
+          .._setCancelledTagsInNode(
+            change.nodeId,
+            _findAllTagsInNode(document, change.nodeId, (attribution) => attribution == stableTagCancelledAttribution),
+          );
       }
     }
   }
 
   Set<IndexedTag> _findAllTagsInNode(Document document, String nodeId, AttributionFilter attributionFilter) {
-    final textNode = document.getNodeById(nodeId) as TextNode;
+    final textNode = document.getNodeById(nodeId)! as TextNode;
     final allTags = textNode.text
         .getAttributionSpansInRange(
           attributionFilter: attributionFilter,
@@ -1003,9 +1012,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllCommittedTags() {
     final tags = <IndexedTag>{};
-    for (final value in _committedTags.values) {
-      tags.addAll(value);
-    }
+    _committedTags.values.forEach(tags.addAll);
     return tags;
   }
 
@@ -1037,9 +1044,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
 
   Set<IndexedTag> getAllCancelledTags() {
     final tags = <IndexedTag>{};
-    for (final value in _cancelledTags.values) {
-      tags.addAll(value);
-    }
+    _cancelledTags.values.forEach(tags.addAll);
     return tags;
   }
 
@@ -1065,8 +1070,8 @@ class StableTagIndex with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {
@@ -1099,6 +1104,7 @@ class StableTagIndex with ChangeNotifier implements Editable {
   }
 }
 
+@immutable
 class ComposingStableTag {
   const ComposingStableTag(this.contentBounds, this.trigger, this.token);
 
@@ -1129,11 +1135,11 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
   final TagRule _tagRule;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     editorStableTagsLog.info("KeepCaretOutOfTagReaction - react()");
 
     SelectionChangeEvent? selectionChangeEvent;
-    bool hasNonSelectionOrComposingRegionChange = false;
+    var hasNonSelectionOrComposingRegionChange = false;
 
     if (changeList.length == 2) {
       // Check if we have any event that isn't a selection or composing region change.
@@ -1154,7 +1160,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
 
     editorStableTagsLog.info(" - we received just one selection change event. Checking for user tag.");
 
-    final document = editContext.document;
+    final document = editorContext.document;
 
     final newCaret = selectionChangeEvent.newSelection?.extent;
     if (newCaret == null) {
@@ -1171,7 +1177,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       }
 
       _adjustCaretPosition(
-        editContext: editContext,
+        editContext: editorContext,
         requestDispatcher: requestDispatcher,
         textNode: textNode,
         selectionChangeEvent: selectionChangeEvent,
@@ -1179,7 +1185,7 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       );
     } else {
       _adjustExpandedSelection(
-        editContext: editContext,
+        editContext: editorContext,
         requestDispatcher: requestDispatcher,
         selectionChangeEvent: selectionChangeEvent,
         newCaret: newCaret,
@@ -1208,10 +1214,10 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           .fine(" - the caret isn't in a tag. Fizzling. Selection:\n${selectionChangeEvent.newSelection}");
       return;
     }
-    editorStableTagsLog.fine("Found tag around caret - $tagAroundCaret");
-
-    // The new caret position sits inside of a tag. We need to move it outside the tag.
-    editorStableTagsLog.fine("Selection change type: ${selectionChangeEvent.changeType}");
+    editorStableTagsLog
+      ..fine("Found tag around caret - $tagAroundCaret")
+      // The new caret position sits inside of a tag. We need to move it outside the tag.
+      ..fine("Selection change type: ${selectionChangeEvent.changeType}");
     switch (selectionChangeEvent.changeType) {
       case SelectionChangeType.insertContent:
         // It's not obvious how this would happen when inserting content. We'll play it
@@ -1223,11 +1229,9 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       case SelectionChangeType.deleteContent:
         // Move the caret to the nearest edge of the tag.
         _moveCaretToNearestTagEdge(requestDispatcher, selectionChangeEvent, textNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.pushCaret:
         // Move the caret to the side of the tag in the direction of push motion.
         _pushCaretToOppositeTagEdge(editContext, requestDispatcher, selectionChangeEvent, textNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.placeExtent:
       case SelectionChangeType.pushExtent:
       case SelectionChangeType.expandSelection:
@@ -1276,7 +1280,6 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
 
         // Move the caret to the nearest edge of the tag.
         _moveCaretToNearestTagEdge(requestDispatcher, selectionChangeEvent, extentNode.id, tagAroundCaret);
-        break;
       case SelectionChangeType.pushExtent:
         if (tagAroundCaret == null) {
           return;
@@ -1291,13 +1294,12 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           tagAroundCaret,
           expand: true,
         );
-        break;
       case SelectionChangeType.expandSelection:
         // Move the base or extent to the side of the tag in the direction of push motion.
         TextNode? baseNode;
         final basePosition = selectionChangeEvent.newSelection!.base;
         if (basePosition.nodePosition is TextNodePosition) {
-          baseNode = document.getNodeById(basePosition.nodeId) as TextNode;
+          baseNode = document.getNodeById(basePosition.nodeId)! as TextNode;
         }
 
         _pushExpandedSelectionAroundTags(
@@ -1307,7 +1309,6 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
           baseNode: baseNode,
           extentNode: extentNode,
         );
-        break;
       case SelectionChangeType.placeCaret:
       case SelectionChangeType.pushCaret:
       case SelectionChangeType.collapseSelection:
@@ -1416,11 +1417,9 @@ class AdjustSelectionAroundTagReaction extends EditReaction {
       case TextAffinity.upstream:
         // Move to starting edge.
         textOffset = tagAroundCaret.indexedTag.startOffset;
-        break;
       case TextAffinity.downstream:
         // Move to ending edge.
         textOffset = tagAroundCaret.indexedTag.endOffset;
-        break;
     }
 
     final newSelection = expand
@@ -1532,6 +1531,7 @@ const stableTagCancelledAttribution = NamedAttribution("stable-tag-cancelled");
 
 /// An attribution for a committed tag, i.e., a stable tag that's done being composed and
 /// shouldn't be partially selectable or editable.
+@immutable
 class CommittedStableTagAttribution implements Attribution {
   const CommittedStableTagAttribution(this.tagValue);
 
@@ -1555,6 +1555,6 @@ class CommittedStableTagAttribution implements Attribution {
 
   @override
   String toString() {
-    return '[CommittedStableTagAttribution]: $tagValue';
+    return "[CommittedStableTagAttribution]: $tagValue";
   }
 }

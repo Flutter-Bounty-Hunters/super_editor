@@ -1,15 +1,15 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField shortcuts", () {
     testWidgetsOnDesktop("overrides ancestor Shortcut widgets", (tester) async {
-      bool didTriggerAncestorShortcut = false;
+      var didTriggerAncestorShortcut = false;
       await _pumpShortcutsAndSuperTextField(
         tester,
         // The default keyboard actions include an ENTER handler.
@@ -29,7 +29,7 @@ void main() {
     });
 
     testWidgetsOnDesktop("defers to ancestor Shortcut widgets when requested", (tester) async {
-      int ancestorTriggerCount = 0;
+      var ancestorTriggerCount = 0;
       await _pumpShortcutsAndSuperTextField(
         tester,
         [

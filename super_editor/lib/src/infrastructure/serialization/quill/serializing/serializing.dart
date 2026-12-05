@@ -1,7 +1,7 @@
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/serializing/serializers.dart';
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/serializing/serializers.dart";
 
 /// Extensions on [MutableDocument] for serializing a [MutableDocument]
 /// to a Quill Delta document.
@@ -28,8 +28,8 @@ extension QuillDelta on MutableDocument {
 
       // Try out each serializer until we find one that successfully serializes
       // this document node.
-      bool didSerialize = false;
-      for (int i = 0; i < serializers.length; i += 1) {
+      var didSerialize = false;
+      for (var i = 0; i < serializers.length; i += 1) {
         didSerialize = serializers[i].serialize(node, deltaDocument);
         if (didSerialize) {
           // Go to next Super Editor document node.
@@ -48,7 +48,7 @@ extension QuillDelta on MutableDocument {
 
 /// The serializers the are used by default to convert a Super Editor [Document] to a
 /// Quill [Delta] document.
-const defaultDeltaSerializers = [
+const List<DeltaSerializer> defaultDeltaSerializers = [
   paragraphDeltaSerializer,
   listItemDeltaSerializer,
   taskDeltaSerializer,

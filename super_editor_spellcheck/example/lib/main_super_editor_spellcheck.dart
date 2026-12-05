@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/super_editor_spellcheck.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
 
 void main() {
   runApp(_SuperEditorSpellcheckPluginApp());
@@ -12,7 +12,7 @@ class _SuperEditorSpellcheckPluginApp extends StatefulWidget {
 }
 
 class _SuperEditorSpellcheckPluginAppState extends State<_SuperEditorSpellcheckPluginApp> {
-  var _brightness = Brightness.light;
+  Brightness _brightness = Brightness.light;
 
   void _toggleBrightness() {
     setState(() {
@@ -86,7 +86,7 @@ class _SuperEditorSpellcheckScreenState extends State<_SuperEditorSpellcheckScre
       ignoreRules: [
         SpellingIgnoreRules.byAttribution(codeAttribution),
         SpellingIgnoreRules.byAttributionFilter((attr) => attr is LinkAttribution),
-        SpellingIgnoreRules.byPattern(RegExp(r'#\w+')),
+        SpellingIgnoreRules.byPattern(RegExp(r"#\w+")),
       ],
     );
 
@@ -121,14 +121,14 @@ class _SuperEditorSpellcheckScreenState extends State<_SuperEditorSpellcheckScre
             nodePosition: _editor.context.document.last.beginningPosition,
           ),
           textToInsert:
-              'Flutter is a populr framework developd by Google for buildng natively compilid applications for mobil, web, and desktop from a single code base. Its hot reload featur allows developers to see the changes they make in real-time without havng to restart the app, which can greatly sped up the development proccess. With a rich set of widgets and a customizble UI, Flutter makes it easy to creat beautiful and performant apps quickly.',
+              "Flutter is a populr framework developd by Google for buildng natively compilid applications for mobil, web, and desktop from a single code base. Its hot reload featur allows developers to see the changes they make in real-time without havng to restart the app, which can greatly sped up the development proccess. With a rich set of widgets and a customizble UI, Flutter makes it easy to creat beautiful and performant apps quickly.",
           attributions: {},
         ),
       ]);
       _editor.execute([
         InsertNodeAfterNodeRequest(
           existingNodeId: _editor.context.document.last.id,
-          newNode: ParagraphNode(id: Editor.createNodeId(), text: AttributedText('')),
+          newNode: ParagraphNode(id: Editor.createNodeId(), text: AttributedText("")),
         )
       ]);
       _editor.execute([
@@ -138,17 +138,17 @@ class _SuperEditorSpellcheckScreenState extends State<_SuperEditorSpellcheckScre
             nodePosition: _editor.context.document.last.endPosition,
           ),
           AttributedText(
-            'The spellchecking can be configured to ignore spelling errors for some situation, like links: https://www.populr.com, '
-            'tags: #framwork, or text with specific attributions, like bold attbution.',
+            "The spellchecking can be configured to ignore spelling errors for some situation, like links: https://www.populr.com, "
+            "tags: #framwork, or text with specific attributions, like bold attbution.",
             AttributedSpans(
               attributions: [
                 const SpanMarker(
-                  attribution: LinkAttribution('https://www.populr.com'),
+                  attribution: LinkAttribution("https://www.populr.com"),
                   offset: 94,
                   markerType: SpanMarkerType.start,
                 ),
                 const SpanMarker(
-                  attribution: LinkAttribution('https://www.populr.com'),
+                  attribution: LinkAttribution("https://www.populr.com"),
                   offset: 115,
                   markerType: SpanMarkerType.end,
                 ),

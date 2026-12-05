@@ -1,11 +1,11 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/test/super_text_field_test/super_text_field_inspector.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/test/super_text_field_test/super_text_field_inspector.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Extensions on [WidgetTester] for interacting with a [SuperTextField] the way
 /// a user would.
@@ -21,7 +21,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final fieldFinder =
         SuperTextFieldInspector.findInnerPlatformTextField(superTextFieldFinder ?? find.byType(SuperTextField));
     final match = fieldFinder.evaluate().single.widget;
-    bool found = false;
+    var found = false;
     final scrollDelta = SuperTextFieldInspector.findScrollOffset(superTextFieldFinder)!;
     final scrollOffset =
         SuperTextFieldInspector.isSingleLine(superTextFieldFinder) ? Offset(scrollDelta, 0) : Offset(0, scrollDelta);
@@ -85,7 +85,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(caretGeometry.center);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -114,7 +114,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(handleCenter);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -135,11 +135,11 @@ extension SuperTextFieldRobot on WidgetTester {
     final match = fieldFinder.evaluate().single.widget;
 
     if (match is SuperAndroidTextField) {
-      return _dragAndroidUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragAndroidUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     if (match is SuperIOSTextField) {
-      return _dragIOSUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragIOSUpstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
@@ -158,11 +158,11 @@ extension SuperTextFieldRobot on WidgetTester {
     final match = fieldFinder.evaluate().single.widget;
 
     if (match is SuperAndroidTextField) {
-      return _dragAndroidDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragAndroidDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     if (match is SuperIOSTextField) {
-      return _dragIOSDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
+      return await _dragIOSDownstreamHandleByDistanceInSuperTextField(delta, fieldFinder);
     }
 
     throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
@@ -277,7 +277,7 @@ extension SuperTextFieldRobot on WidgetTester {
     final gesture = await startGesture(handleCenter);
     await pump(kTapMinTime);
 
-    for (int i = 0; i < 50; i += 1) {
+    for (var i = 0; i < 50; i += 1) {
       await gesture.moveBy(delta / 50);
       await pump(const Duration(milliseconds: 50));
     }
@@ -298,7 +298,7 @@ extension SuperTextFieldRobot on WidgetTester {
         .evaluate()
         .firstOrNull;
     assert(handleElement != null, "Tried to press down on Android collapsed handle but no handle was found.");
-    final renderHandle = handleElement!.renderObject as RenderBox;
+    final renderHandle = handleElement!.renderObject! as RenderBox;
     final handleCenter = renderHandle.localToGlobal(renderHandle.size.center(Offset.zero));
 
     await tapAt(handleCenter);
@@ -346,8 +346,8 @@ extension SuperTextFieldRobot on WidgetTester {
 
     if (match is SuperDesktopTextField) {
       final superDesktopTextField = state<SuperDesktopTextFieldState>(fieldFinder);
-      for (int i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnDesktop(
+      for (var i = 1; i <= tapCount; i++) {
+        final bool didTap = await _tapAtTextPositionOnDesktop(
           superDesktopTextField,
           offset,
           affinity,
@@ -366,8 +366,8 @@ extension SuperTextFieldRobot on WidgetTester {
     }
 
     if (match is SuperAndroidTextField) {
-      for (int i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnAndroid(
+      for (var i = 1; i <= tapCount; i++) {
+        final bool didTap = await _tapAtTextPositionOnAndroid(
           state<SuperAndroidTextFieldState>(fieldFinder),
           offset,
           affinity,
@@ -385,27 +385,25 @@ extension SuperTextFieldRobot on WidgetTester {
       return;
     }
 
-    if (match is SuperIOSTextField) {
-      for (int i = 1; i <= tapCount; i++) {
-        bool didTap = await _tapAtTextPositionOnIOS(
-          state<SuperIOSTextFieldState>(fieldFinder),
-          offset,
-          affinity,
-          scrollOffset,
-          buttons,
-        );
-        if (!didTap) {
-          throw Exception("The desired text offset wasn't tappable in SuperTextField: $offset");
-        }
-        await pump(tapCount > 1 ? kDoubleTapMinTime : kDoubleTapTimeout);
-      }
-
-      await pumpAndSettle();
-
-      return;
+    if (match is! SuperIOSTextField) {
+      throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
     }
 
-    throw Exception("Couldn't find a SuperTextField with the given Finder: $fieldFinder");
+    for (var i = 1; i <= tapCount; i++) {
+      final bool didTap = await _tapAtTextPositionOnIOS(
+        state<SuperIOSTextFieldState>(fieldFinder),
+        offset,
+        affinity,
+        scrollOffset,
+        buttons,
+      );
+      if (!didTap) {
+        throw Exception("The desired text offset wasn't tappable in SuperTextField: $offset");
+      }
+      await pump(tapCount > 1 ? kDoubleTapMinTime : kDoubleTapTimeout);
+    }
+
+    await pumpAndSettle();
   }
 
   Future<bool> _tapAtTextPositionOnDesktop(
@@ -415,7 +413,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -434,7 +432,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -453,7 +451,7 @@ extension SuperTextFieldRobot on WidgetTester {
     Offset scrollOffset = Offset.zero,
     int buttons = kPrimaryButton,
   ]) async {
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
     return await _tapAtTextPositionInTextLayout(
       textField.textLayout,
       textField.textLayoutOffsetInField,
@@ -548,7 +546,7 @@ extension SuperTextFieldRobot on WidgetTester {
   Future<bool> _selectTextOnDesktop(SuperDesktopTextFieldState textField, int start, int end) async {
     final startTextPositionOffset = textField.textLayout.getOffsetForCaret(TextPosition(offset: start));
     final endTextPositionOffset = textField.textLayout.getOffsetForCaret(TextPosition(offset: end));
-    final textFieldBox = textField.context.findRenderObject() as RenderBox;
+    final textFieldBox = textField.context.findRenderObject()! as RenderBox;
 
     // When upgrading Superlist to Flutter 3, some tests showed a caret offset
     // dy of -0.2. This didn't happen everywhere, but it did happen some places.

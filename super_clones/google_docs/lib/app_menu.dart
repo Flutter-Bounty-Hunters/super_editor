@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'theme.dart';
+import "package:example_docs/theme.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An application-level popup menu.
 ///
@@ -78,10 +77,10 @@ class DocsAppMenu extends StatefulWidget {
 
 class _DocsAppMenuState extends State<DocsAppMenu> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -111,7 +110,7 @@ class _DocsAppMenuState extends State<DocsAppMenu> {
           items: widget.items,
           itemBuilder: _buildPopoverListItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );
@@ -120,7 +119,7 @@ class _DocsAppMenuState extends State<DocsAppMenu> {
   Widget _buildButton(BuildContext context) {
     return DocsMenuButton(
       label: widget.label,
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
     );
   }
 
@@ -293,6 +292,7 @@ class DocsMenuButton extends StatelessWidget {
 /// an app's "File" menu.
 ///
 /// Two [DocsAppMenuItem]s are considered to be equal if they have the same [id].
+@immutable
 class DocsAppMenuItem {
   const DocsAppMenuItem({
     required this.id,

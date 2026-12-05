@@ -1,27 +1,28 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show Theme, TextButton, ColorScheme, Colors, ThemeData, kMinInteractiveDimension, NoSplash, MaterialTapTargetSize;
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/src/chat/super_message.dart' show SuperMessageDocumentLayerBuilder;
-import 'package:super_editor/src/chat/super_message_ios_touch_interactor.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/colors.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
+import "dart:async";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart"
+    show ColorScheme, Colors, MaterialTapTargetSize, NoSplash, TextButton, Theme, ThemeData, kMinInteractiveDimension;
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/src/chat/super_message.dart" show SuperMessageDocumentLayerBuilder;
+import "package:super_editor/src/chat/super_message_ios_touch_interactor.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/colors.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
 
 /// Adds and removes an iOS-style editor toolbar, as dictated by an ancestor
 /// [SuperMessageIosControlsScope].
@@ -46,11 +47,11 @@ class SuperMessageIosToolbarOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperMessageIosToolbarOverlayManagerState extends State<SuperMessageIosToolbarOverlayManager> {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
-  SuperMessageIosControlsController? _controlsController;
+  final _overlayPortalController = OverlayPortalController();
+  late SuperMessageIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @override
   void didChangeDependencies() {
@@ -84,11 +85,11 @@ class SuperMessageIosToolbarOverlayManagerState extends State<SuperMessageIosToo
     return TapRegion(
       groupId: widget.tapRegionGroupId,
       child: IosFloatingToolbarOverlay(
-        shouldShowToolbar: _controlsController!.shouldShowToolbar,
-        toolbarFocalPoint: _controlsController!.toolbarFocalPoint,
+        shouldShowToolbar: _controlsController.shouldShowToolbar,
+        toolbarFocalPoint: _controlsController.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsController!.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
-        createOverlayControlsClipper: _controlsController!.createOverlayControlsClipper,
+            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, _, _) => const SizedBox(),
+        createOverlayControlsClipper: _controlsController.createOverlayControlsClipper,
         showDebugPaint: false,
       ),
     );
@@ -112,11 +113,11 @@ class SuperMessageIosMagnifierOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
-  SuperMessageIosControlsController? _controlsController;
+  final _overlayPortalController = OverlayPortalController();
+  late SuperMessageIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   @override
   void didChangeDependencies() {
@@ -153,19 +154,19 @@ class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosM
     // position a Leader with a LeaderLink. This magnifier follows that Leader
     // via the LeaderLink.
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowMagnifier,
+      valueListenable: _controlsController.shouldShowMagnifier,
       builder: (context, shouldShowMagnifier, child) {
-        return _controlsController!.magnifierBuilder != null //
-            ? _controlsController!.magnifierBuilder!(
+        return _controlsController.magnifierBuilder != null //
+            ? _controlsController.magnifierBuilder!(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShowMagnifier,
               )
             : _buildDefaultMagnifier(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShowMagnifier,
               );
       },
@@ -186,7 +187,7 @@ class SuperMessageIosMagnifierOverlayManagerState extends State<SuperMessageIosM
       // above the focal point and leave a few pixels between the bottom of the magnifier
       // and the focal point. This value was chosen empirically.
       offsetFromFocalPoint: Offset(0, (-defaultIosMagnifierSize.height / 2) - 20),
-      handleColor: _controlsController!.handleColor,
+      handleColor: _controlsController.handleColor,
     );
   }
 }
@@ -282,11 +283,11 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
         children: [
           _buildButton(
             onPressed: _copy,
-            title: 'Copy',
+            title: "Copy",
           ),
           _buildButton(
             onPressed: _selectAll,
-            title: 'Select All',
+            title: "Select All",
           ),
         ],
       ),
@@ -329,7 +330,7 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
       document: editor.document,
       documentSelection: editor.composer.selection!,
     );
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
 
     messageControlsController.hideToolbar();
   }
@@ -371,7 +372,7 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 
@@ -406,7 +407,7 @@ class DefaultIOSSuperMessageToolbar extends StatelessWidget {
         );
       }
 
-      final nodeContent = selectedNode.copyContent(nodeSelection);
+      final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
       if (nodeContent != null) {
         buffer.write(nodeContent);
         if (i < selectedNodes.length - 1) {

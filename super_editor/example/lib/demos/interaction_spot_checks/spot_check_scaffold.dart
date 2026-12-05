@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A scaffold to be used by all spot check demos
 class SpotCheckScaffold extends StatelessWidget {
@@ -73,7 +73,7 @@ class SpotCheckScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),

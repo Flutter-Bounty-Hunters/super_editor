@@ -1,14 +1,14 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Moves the [DocumentComposer]'s selection to the nearest node to [startingNode],
 /// whose [DocumentComponent] is visually selectable.
@@ -93,11 +93,11 @@ DocumentNode? getDownstreamSelectableNodeAfter(
   DocumentLayoutResolver documentLayoutResolver,
   DocumentNode startingNode,
 ) {
-  bool foundSelectableNode = false;
-  DocumentNode prevNode = startingNode;
+  var foundSelectableNode = false;
+  var prevNode = startingNode;
   DocumentNode? selectableNode;
   do {
-    selectableNode = document.getNodeAfter(prevNode);
+    selectableNode = document.getNodeAfterById(prevNode.id);
 
     if (selectableNode != null) {
       final nextComponent = documentLayoutResolver().getComponentByNodeId(selectableNode.id);
@@ -118,11 +118,11 @@ DocumentNode? getUpstreamSelectableNodeBefore(
   DocumentLayoutResolver documentLayoutResolver,
   DocumentNode startingNode,
 ) {
-  bool foundSelectableNode = false;
-  DocumentNode prevNode = startingNode;
+  var foundSelectableNode = false;
+  var prevNode = startingNode;
   DocumentNode? selectableNode;
   do {
-    selectableNode = document.getNodeBefore(prevNode);
+    selectableNode = document.getNodeBeforeById(prevNode.id);
 
     if (selectableNode != null) {
       final nextComponent = documentLayoutResolver().getComponentByNodeId(selectableNode.id);
@@ -214,7 +214,7 @@ bool moveCaretUpstream({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionLeft(currentExtent.nodePosition, movementModifier);
 
   if (newExtentNodePosition == null) {
@@ -229,7 +229,7 @@ bool moveCaretUpstream({
     newExtentNodeId = nextNode.id;
     final nextComponent = documentLayout.getComponentByNodeId(nextNode.id);
     if (nextComponent == null) {
-      throw Exception('Could not find component in document layout for the upstream node with ID: ${nextNode.id}');
+      throw Exception("Could not find component in document layout for the upstream node with ID: ${nextNode.id}");
     }
     newExtentNodePosition = nextComponent.getEndPosition();
   }
@@ -292,7 +292,7 @@ bool moveCaretDownstream({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionRight(currentExtent.nodePosition, movementModifier);
 
   if (newExtentNodePosition == null) {
@@ -308,7 +308,7 @@ bool moveCaretDownstream({
     newExtentNodeId = nextNode.id;
     final nextComponent = documentLayout.getComponentByNodeId(nextNode.id);
     if (nextComponent == null) {
-      throw Exception('Could not find component in document layout for the downstream node with ID: ${nextNode.id}');
+      throw Exception("Could not find component in document layout for the downstream node with ID: ${nextNode.id}");
     }
     newExtentNodePosition = nextComponent.getBeginningPosition();
   }
@@ -373,7 +373,7 @@ bool moveCaretUp({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionUp(currentExtent.nodePosition);
 
   if (newExtentNodePosition == null) {
@@ -456,7 +456,7 @@ bool moveCaretDown({
     return false;
   }
 
-  String newExtentNodeId = nodeId;
+  var newExtentNodeId = nodeId;
   NodePosition? newExtentNodePosition = extentComponent.movePositionDown(currentExtent.nodePosition);
 
   if (newExtentNodePosition == null) {
@@ -539,7 +539,7 @@ void copy({
   );
   // TODO: figure out a general approach for asynchronous behaviors that
   //       need to be carried out in response to user input.
-  _saveToClipboard(textToCopy);
+  unawaited(_saveToClipboard(textToCopy));
 }
 
 String _textInSelection({
@@ -552,7 +552,7 @@ String _textInSelection({
   );
 
   final buffer = StringBuffer();
-  for (int i = 0; i < selectedNodes.length; ++i) {
+  for (var i = 0; i < selectedNodes.length; ++i) {
     final selectedNode = selectedNodes[i];
     dynamic nodeSelection;
 
@@ -587,7 +587,7 @@ String _textInSelection({
       );
     }
 
-    final nodeContent = selectedNode.copyContent(nodeSelection);
+    final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
     if (nodeContent != null) {
       buffer.write(nodeContent);
       if (i < selectedNodes.length - 1) {

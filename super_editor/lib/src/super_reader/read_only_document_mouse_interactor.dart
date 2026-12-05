@@ -1,23 +1,22 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/document_scrollable.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
-
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/editor.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_scrollable.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 
 /// Governs mouse gesture interaction with a read-only document, such as scrolling
 /// a document with a scroll wheel and tap-and-dragging to create an expanded selection.
@@ -38,7 +37,7 @@ import 'package:super_editor/src/core/editor.dart';
 /// selection, or double/triple tap to select content.
 class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
   const ReadOnlyDocumentMouseInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.readerContext,
     this.contentTapHandler,
@@ -46,7 +45,7 @@ class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
     required this.fillViewport,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 
@@ -77,7 +76,7 @@ class ReadOnlyDocumentMouseInteractor extends StatefulWidget {
 
 class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseInteractor>
     with SingleTickerProviderStateMixin {
-  final _documentWrapperKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _documentWrapperKey = GlobalKey();
 
   late FocusNode _focusNode;
 
@@ -85,7 +84,7 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
   SelectionType _selectionType = SelectionType.position;
   Offset? _dragStartGlobal;
   Offset? _dragEndGlobal;
-  bool _expandSelectionDuringDrag = false;
+  var _expandSelectionDuringDrag = false;
 
   /// Holds which kind of device started a pan gesture, e.g., a mouse or a trackpad.
   PointerDeviceKind? _panGestureDevice;
@@ -149,9 +148,9 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
     return _docLayout.getDocumentOffsetFromAncestorOffset(globalOffset);
   }
 
-  bool get _isShiftPressed => (HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftLeft) ||
+  bool get _isShiftPressed => HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftLeft) ||
       HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftRight) ||
-      HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shift));
+      HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shift);
 
   void _onSelectionChange() {
     if (mounted) {
@@ -372,7 +371,7 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
 
     if (docPosition != null) {
       final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
-      var didSelectParagraph = paragraphSelection != null;
+      final didSelectParagraph = paragraphSelection != null;
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);
       }
@@ -480,10 +479,10 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
         _getDocOffsetFromGlobalOffset(_dragStartGlobal!) + Offset(0, widget.autoScroller.deltaWhileAutoScrolling);
     final dragEndInDoc = _getDocOffsetFromGlobalOffset(_dragEndGlobal!);
     readerGesturesLog.finest(
-      '''
+      """
 Updating drag selection:
  - drag start in doc: $dragStartInDoc
- - drag end in doc: $dragEndInDoc''',
+ - drag end in doc: $dragEndInDoc""",
     );
 
     selectRegion(
@@ -561,12 +560,12 @@ Updating drag selection:
   Widget _buildGestureInput({
     required Widget child,
   }) {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return RawGestureDetector(
       behavior: HitTestBehavior.translucent,
       gestures: <Type, GestureRecognizerFactory>{
         TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-          () => TapSequenceGestureRecognizer(),
+          TapSequenceGestureRecognizer.new,
           (TapSequenceGestureRecognizer recognizer) {
             recognizer
               ..onTapUp = _onTapUp
@@ -678,7 +677,7 @@ void moveToNearestSelectableComponent(
   // TODO: this was taken from CommonOps. We don't have CommonOps in this
   // interactor, because it's for read-only documents. Selection operations
   // should probably be moved to something outside of CommonOps
-  DocumentNode startingNode = editor.document.getNodeById(nodeId)!;
+  final DocumentNode startingNode = editor.document.getNodeById(nodeId)!;
   String? newNodeId;
   NodePosition? newPosition;
 
@@ -730,7 +729,7 @@ void selectRegion({
   bool expandSelection = false,
 }) {
   docGesturesLog.info("Selecting region with selection mode: $selectionType");
-  DocumentSelection? regionSelection = documentLayout.getDocumentSelectionInRegion(
+  final DocumentSelection? regionSelection = documentLayout.getDocumentSelectionInRegion(
     baseOffsetInDocument,
     extentOffsetInDocument,
   );

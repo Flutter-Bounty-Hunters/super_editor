@@ -1,12 +1,12 @@
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/rendering.dart";
+import "package:super_editor/super_editor.dart";
 
 MutableDocument createInitialDocument() {
   return MutableDocument(
     nodes: [
       ImageNode(
         id: "1",
-        imageUrl: 'https://i.ibb.co/5nvRdx1/flutter-horizon.png',
+        imageUrl: "https://i.ibb.co/5nvRdx1/flutter-horizon.png",
         expectedBitmapSize: const ExpectedSize(1911, 630),
         metadata: const SingleColumnLayoutComponentStyles(
           width: double.infinity,
@@ -15,9 +15,9 @@ MutableDocument createInitialDocument() {
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Welcome to Super Editor 💙 🚀'),
+        text: AttributedText("Welcome to Super Editor 💙 🚀"),
         metadata: const {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       ),
       ParagraphNode(
@@ -28,39 +28,39 @@ MutableDocument createInitialDocument() {
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Ready-made solutions 📦'),
+        text: AttributedText("Ready-made solutions 📦"),
         metadata: const {
-          'blockType': header2Attribution,
+          "blockType": header2Attribution,
         },
       ),
       ListItemNode.unordered(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'SuperEditor is a ready-made, configurable document editing experience.',
+          "SuperEditor is a ready-made, configurable document editing experience.",
         ),
       ),
       ListItemNode.unordered(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'SuperTextField is a ready-made, configurable text field.',
+          "SuperTextField is a ready-made, configurable text field.",
         ),
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Quickstart 🚀'),
+        text: AttributedText("Quickstart 🚀"),
         metadata: const {
-          'blockType': header2Attribution,
+          "blockType": header2Attribution,
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('To get started with your own editing experience, take the following steps:'),
+        text: AttributedText("To get started with your own editing experience, take the following steps:"),
       ),
       TaskNode(
         id: Editor.createNodeId(),
         isComplete: false,
         text: AttributedText(
-          'Create and configure your document, for example, by creating a new MutableDocument.',
+          "Create and configure your document, for example, by creating a new MutableDocument.",
         ),
       ),
       TaskNode(
@@ -85,9 +85,9 @@ MutableDocument createInitialDocument() {
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Explore the toolkit 🔎'),
+        text: AttributedText("Explore the toolkit 🔎"),
         metadata: const {
-          'blockType': header2Attribution,
+          "blockType": header2Attribution,
         },
       ),
       ListItemNode.unordered(
@@ -117,7 +117,7 @@ MutableDocument createInitialDocument() {
       ListItemNode.unordered(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'Use AttributedText to quickly and easily apply metadata spans to a string.',
+          "Use AttributedText to quickly and easily apply metadata spans to a string.",
         ),
       ),
       ParagraphNode(

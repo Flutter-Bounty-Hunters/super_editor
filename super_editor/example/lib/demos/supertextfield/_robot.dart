@@ -1,9 +1,9 @@
-import 'dart:async';
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/super_editor.dart";
 
 class TextFieldDemoRobot {
   TextFieldDemoRobot({
@@ -23,18 +23,18 @@ class TextFieldDemoRobot {
   final GlobalKey<SuperDesktopTextFieldState>? textKey;
 
   final List<RobotCommand> _commands = [];
-  bool _executionDesired = false;
-  bool _isExecuting = false;
+  var _executionDesired = false;
+  var _isExecuting = false;
   RobotCommand? _activeCommand;
 
-  Future<void> typeText(AttributedText text) async {
+  void typeText(AttributedText text) {
     _commands.add(TypeTextCommand(
       tickerProvider: tickerProvider,
       textToType: text,
     ));
   }
 
-  Future<void> backspaceCharacters(int characterCount) async {
+  void backspaceCharacters(int characterCount) {
     _commands.add(DeleteCharactersCommand(
       tickerProvider: tickerProvider,
       characterCount: characterCount,
@@ -42,7 +42,7 @@ class TextFieldDemoRobot {
     ));
   }
 
-  Future<void> deleteCharacters(int characterCount) async {
+  void deleteCharacters(int characterCount) {
     _commands.add(DeleteCharactersCommand(
       tickerProvider: tickerProvider,
       characterCount: characterCount,
@@ -50,19 +50,19 @@ class TextFieldDemoRobot {
     ));
   }
 
-  Future<void> insertCaretAt(TextPosition position) async {
+  void insertCaretAt(TextPosition position) {
     _commands.add(InsertCaretCommand(caretPosition: position));
   }
 
-  Future<void> select(TextSelection selection) async {
+  void select(TextSelection selection) {
     _commands.add(SelectTextCommand(selection: selection));
   }
 
-  Future<void> deselect() async {
+  void deselect() {
     _commands.add(SelectTextCommand(selection: const TextSelection.collapsed(offset: -1)));
   }
 
-  Future<void> pause(Duration duration) async {
+  void pause(Duration duration) {
     _commands.add(PauseCommand(
       tickerProvider: tickerProvider,
       duration: duration,
@@ -72,7 +72,7 @@ class TextFieldDemoRobot {
   void start() {
     if (!_executionDesired) {
       _executionDesired = true;
-      _run();
+      unawaited(_run());
     }
   }
 
@@ -120,8 +120,8 @@ class TypeTextCommand implements RobotCommand {
 
   final TickerProvider tickerProvider;
   final AttributedText textToType;
-  bool isCancelled = false;
-  Completer? _characterCompleter;
+  var isCancelled = false;
+  Completer<void>? _characterCompleter;
   late Duration _characterDelay;
   Ticker? _characterDelayTicker;
 
@@ -132,14 +132,14 @@ class TypeTextCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print('Can\'t type text because the text field doesn\'t have a valid selection.');
+      debugPrint("Can't type text because the text field doesn't have a valid selection.");
       return;
     }
 
     focusNode!.requestFocus();
 
     final plainText = textToType.toPlainText();
-    for (int i = 0; i < plainText.length; ++i) {
+    for (var i = 0; i < plainText.length; ++i) {
       _typeCharacter(textController, i, plainText[i]);
 
       await _waitForCharacterDelay();
@@ -166,9 +166,9 @@ class TypeTextCommand implements RobotCommand {
   Future<void> _waitForCharacterDelay() async {
     final random = Random();
     _characterDelay = Duration(milliseconds: random.nextInt(250));
-    _characterCompleter = Completer();
+    _characterCompleter = Completer<void>();
     _characterDelayTicker = tickerProvider.createTicker(_onTick);
-    _characterDelayTicker!.start(); // ignore: unawaited_futures
+    _characterDelayTicker!.start();
     await _characterCompleter!.future;
   }
 
@@ -204,8 +204,8 @@ class DeleteCharactersCommand implements RobotCommand {
   final TickerProvider tickerProvider;
   final int characterCount;
   final TextAffinity direction;
-  bool isCancelled = false;
-  Completer? _deleteCompleter;
+  var isCancelled = false;
+  Completer<void>? _deleteCompleter;
   late Duration _deleteDelay;
   Ticker? _deleteDelayTicker;
 
@@ -216,7 +216,7 @@ class DeleteCharactersCommand implements RobotCommand {
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
     if (textController.selection.extentOffset == -1) {
-      print('Can\'t delete characters because the text field doesn\'t have a valid selection.');
+      debugPrint("Can't delete characters because the text field doesn't have a valid selection.");
       return;
     }
 
@@ -271,9 +271,9 @@ class DeleteCharactersCommand implements RobotCommand {
   Future<void> _waitForDeleteDelay() async {
     final random = Random();
     _deleteDelay = Duration(milliseconds: random.nextInt(250));
-    _deleteCompleter = Completer();
+    _deleteCompleter = Completer<void>();
     _deleteDelayTicker = tickerProvider.createTicker(_onTick);
-    _deleteDelayTicker!.start(); // ignore: unawaited_futures
+    _deleteDelayTicker!.start();
     await _deleteCompleter!.future;
   }
 
@@ -349,7 +349,7 @@ class PauseCommand implements RobotCommand {
 
   final TickerProvider tickerProvider;
   final Duration duration;
-  late Completer _completer;
+  late Completer<void> _completer;
   Ticker? _ticker;
 
   @override
@@ -358,10 +358,10 @@ class PauseCommand implements RobotCommand {
     AttributedTextEditingController textController,
     GlobalKey<SuperDesktopTextFieldState>? textKey,
   ) async {
-    _completer = Completer();
+    _completer = Completer<void>();
 
     _ticker = tickerProvider.createTicker(_onTick);
-    _ticker!.start(); // ignore: unawaited_futures
+    _ticker!.start();
 
     await _completer.future;
   }

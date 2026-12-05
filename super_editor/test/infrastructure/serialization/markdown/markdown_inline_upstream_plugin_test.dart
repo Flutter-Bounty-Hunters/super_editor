@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("Super Editor upstream Markdown reaction >", () {
@@ -46,8 +46,8 @@ void main() {
         // Simulate an insertion containing a composing region.
         await tester.ime.sendDeltas([
           const TextEditingDeltaInsertion(
-            oldText: '. ~strikethrough',
-            textInserted: '~',
+            oldText: ". ~strikethrough",
+            textInserted: "~",
             insertionOffset: 16,
             selection: TextSelection.collapsed(offset: 16),
             composing: TextRange.collapsed(16),
@@ -72,8 +72,8 @@ void main() {
         // Simulate an insertion containing a composing region.
         await tester.ime.sendDeltas([
           const TextEditingDeltaInsertion(
-            oldText: '. `code',
-            textInserted: '`',
+            oldText: ". `code",
+            textInserted: "`",
             insertionOffset: 7,
             selection: TextSelection.collapsed(offset: 7),
             composing: TextRange.collapsed(7),

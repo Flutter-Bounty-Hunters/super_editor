@@ -1,16 +1,16 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
-import '../../../test_runners.dart';
+import "../../../test_runners.dart";
 
 void main() {
-  group('IME input > hardware keys >', () {
-    group('moves caret', () {
-      testWidgetsOnDesktopAndWeb('to end of previous node when LEFT_ARROW is pressed at the beginning of a paragraph',
+  group("IME input > hardware keys >", () {
+    group("moves caret", () {
+      testWidgetsOnDesktopAndWeb("to end of previous node when LEFT_ARROW is pressed at the beginning of a paragraph",
           (tester) async {
         await tester
             .createDocument() //
@@ -19,7 +19,7 @@ void main() {
             .pump();
 
         // Place the caret at the beginning of the second paragraph.
-        await tester.placeCaretInParagraph('2', 0);
+        await tester.placeCaretInParagraph("2", 0);
 
         // Press left arrow to move to the previous node.
         await tester.pressLeftArrow();
@@ -29,14 +29,14 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 439),
             ),
           ),
         );
       }, variant: inputSourceVariant);
 
-      testWidgetsOnDesktopAndWeb('to the beginning of next node when RIGHT_ARROW is pressed at the end of a paragraph',
+      testWidgetsOnDesktopAndWeb("to the beginning of next node when RIGHT_ARROW is pressed at the end of a paragraph",
           (tester) async {
         await tester
             .createDocument() //
@@ -45,7 +45,7 @@ void main() {
             .pump();
 
         // Place the caret at the end of the first paragraph.
-        await tester.placeCaretInParagraph('1', 439);
+        await tester.placeCaretInParagraph("1", 439);
 
         // Press right arrow to move to the next node.
         await tester.pressRightArrow();
@@ -55,7 +55,7 @@ void main() {
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: '2',
+              nodeId: "2",
               nodePosition: TextNodePosition(offset: 0),
             ),
           ),
@@ -63,7 +63,7 @@ void main() {
       }, variant: inputSourceVariant);
     });
 
-    testWidgetsOnWebDesktop('inside a CustomScrollView > inserts space instead of scrolling with SPACEBAR',
+    testWidgetsOnWebDesktop("inside a CustomScrollView > inserts space instead of scrolling with SPACEBAR",
         (tester) async {
       final testContext = await tester //
           .createDocument()
@@ -81,13 +81,13 @@ void main() {
       await _typeSpaceAdaptive(tester);
 
       // Ensure the space character was inserted.
-      expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), ' ');
+      expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), " ");
     });
 
-    testWidgetsOnWebDesktop('deletes a character with backspace', (tester) async {
+    testWidgetsOnWebDesktop("deletes a character with backspace", (tester) async {
       final testContext = await tester //
           .createDocument()
-          .fromMarkdown('This is a paragraph')
+          .fromMarkdown("This is a paragraph")
           .withInputSource(TextInputSource.ime)
           .pump();
 
@@ -103,7 +103,7 @@ void main() {
       await tester.ime.sendDeltas(
         [
           const TextEditingDeltaDeletion(
-            oldText: '. This is a paragraph',
+            oldText: ". This is a paragraph",
             deletedRange: TextRange(start: 20, end: 21),
             selection: TextSelection.collapsed(offset: 20),
             composing: TextRange.empty,
@@ -113,7 +113,7 @@ void main() {
       );
 
       // Ensure the last character was deleted.
-      expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), 'This is a paragrap');
+      expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), "This is a paragrap");
     });
   });
 }
@@ -132,5 +132,5 @@ Future<void> _typeSpaceAdaptive(WidgetTester tester) async {
     return;
   }
 
-  await tester.typeImeText(' ');
+  await tester.typeImeText(" ");
 }

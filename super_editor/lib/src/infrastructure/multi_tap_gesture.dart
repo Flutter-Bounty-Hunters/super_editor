@@ -1,7 +1,7 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/widgets.dart";
 
 const kTapMinTime = Duration(milliseconds: 40);
 const kTapTimeout = Duration(milliseconds: 300);
@@ -22,10 +22,10 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   ///
   /// {@macro flutter.gestures.GestureRecognizer.kind}
   TapSequenceGestureRecognizer({
-    Object? debugOwner,
-    Set<PointerDeviceKind>? supportedDevices,
+    super.debugOwner,
+    super.supportedDevices,
     this.reportPrecedingGestures = true,
-  }) : super(debugOwner: debugOwner, supportedDevices: supportedDevices);
+  });
 
   /// If `true`, reports the gestures that lead up to the final
   /// gesture, e.g., reports a single-tap before reporting a double-tap.
@@ -69,11 +69,11 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   Timer? _tapTimer;
   _TapTracker? _firstTap;
   TapDownDetails? _firstTapDownDetails;
-  TapUpDetails? _firstTapUpDetails;
+  late TapUpDetails _firstTapUpDetails;
   _TapTracker? _secondTap;
-  TapDownDetails? _secondTapDownDetails;
-  TapUpDetails? _secondTapUpDetails;
-  final Map<int, _TapTracker> _trackers = <int, _TapTracker>{};
+  late TapDownDetails _secondTapDownDetails;
+  late TapUpDetails _secondTapUpDetails;
+  final _trackers = <int, _TapTracker>{};
 
   @override
   bool isPointerAllowed(PointerDownEvent event) {
@@ -97,12 +97,12 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         _reset();
         return _trackTap(event);
       } else if (onTripleTapDown != null) {
-        final TapDownDetails details = TapDownDetails(
+        final details = TapDownDetails(
           globalPosition: event.position,
           localPosition: event.localPosition,
           kind: getKindForPointer(event.pointer),
         );
-        invokeCallback<void>('onTripleTapDown', () => onTripleTapDown!(details));
+        invokeCallback<void>("onTripleTapDown", () => onTripleTapDown!(details));
       }
     } else if (_firstTap != null) {
       if (!_firstTap!.isWithinGlobalTolerance(event, kDoubleTapSlop)) {
@@ -120,7 +120,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
           kind: getKindForPointer(event.pointer),
         );
         if (reportPrecedingGestures) {
-          invokeCallback<void>('onDoubleTapDown', () => onDoubleTapDown!(_secondTapDownDetails!));
+          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails));
         }
       }
     } else if (onTapDown != null) {
@@ -130,7 +130,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         kind: getKindForPointer(event.pointer),
       );
       if (reportPrecedingGestures) {
-        invokeCallback<void>('onTapDown', () => onTapDown!(_firstTapDownDetails!));
+        invokeCallback<void>("onTapDown", () => onTapDown!(_firstTapDownDetails!));
       }
     }
 
@@ -139,7 +139,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
 
   void _trackTap(PointerDownEvent event) {
     _stopTapTimer();
-    final _TapTracker tracker = _TapTracker(
+    final tracker = _TapTracker(
       event: event,
       entry: GestureBinding.instance.gestureArena.add(event.pointer, this),
       tapMinTime: kTapMinTime,
@@ -247,29 +247,29 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
     if (!reportPrecedingGestures) {
       if (_secondTap != null) {
         if (onDoubleTapDown != null) {
-          invokeCallback<void>('onDoubleTapDown', () => onDoubleTapDown!(_secondTapDownDetails!));
+          invokeCallback<void>("onDoubleTapDown", () => onDoubleTapDown!(_secondTapDownDetails));
         }
         if (onDoubleTapUp != null) {
-          invokeCallback<void>('onDoubleTapUp', () => onDoubleTapUp!(_secondTapUpDetails!));
+          invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails));
         }
         if (onDoubleTap != null) {
-          invokeCallback<void>('onDoubleTap', onDoubleTap!);
+          invokeCallback<void>("onDoubleTap", onDoubleTap!);
         }
       } else if (_firstTap != null) {
         if (onTapDown != null) {
-          invokeCallback<void>('onTapDown', () => onTapDown!(_firstTapDownDetails!));
+          invokeCallback<void>("onTapDown", () => onTapDown!(_firstTapDownDetails!));
         }
         if (onTapUp != null) {
-          invokeCallback<void>('onTapUp', () => onTapUp!(_firstTapUpDetails!));
+          invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails));
         }
         if (onTap != null) {
-          invokeCallback<void>('onTap', onTap!);
+          invokeCallback<void>("onTap", onTap!);
         }
       }
     }
 
     if (onTimeout != null) {
-      invokeCallback<void>('onTimeout', onTimeout!);
+      invokeCallback<void>("onTimeout", onTimeout!);
     }
 
     _reset();
@@ -339,7 +339,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
 
   void _clearTrackers() {
     _trackers.values.toList().forEach(_reject);
-    assert(_trackers.isEmpty);
+    assert(_trackers.isEmpty, "All tap trackers should be gone after rejecting them");
   }
 
   void _freezeTracker(_TapTracker tracker) {
@@ -358,7 +358,7 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   }
 
   void _checkUp(PointerEvent event, int buttons) {
-    assert(buttons == kPrimaryButton);
+    assert(buttons == kPrimaryButton, "Only primary-button taps are supported, but received buttons: $buttons");
     if (_firstTap == null && _secondTap == null) {
       _firstTapUpDetails = TapUpDetails(
         globalPosition: event.position,
@@ -366,10 +366,10 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         kind: getKindForPointer(event.pointer),
       );
       if (onTapUp != null && reportPrecedingGestures) {
-        invokeCallback<void>('onTapUp', () => onTapUp!(_firstTapUpDetails!));
+        invokeCallback<void>("onTapUp", () => onTapUp!(_firstTapUpDetails));
       }
       if (onTap != null && reportPrecedingGestures) {
-        invokeCallback<void>('onTap', onTap!);
+        invokeCallback<void>("onTap", onTap!);
       }
     } else if (_firstTap != null && _secondTap == null) {
       _secondTapUpDetails = TapUpDetails(
@@ -378,22 +378,22 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
         kind: getKindForPointer(event.pointer),
       );
       if (onDoubleTapUp != null && reportPrecedingGestures) {
-        invokeCallback<void>('onDoubleTapUp', () => onDoubleTapUp!(_secondTapUpDetails!));
+        invokeCallback<void>("onDoubleTapUp", () => onDoubleTapUp!(_secondTapUpDetails));
       }
       if (onDoubleTap != null && reportPrecedingGestures) {
-        invokeCallback<void>('onDoubleTap', onDoubleTap!);
+        invokeCallback<void>("onDoubleTap", onDoubleTap!);
       }
     } else if (_secondTap != null) {
       if (onTripleTapUp != null) {
-        final TapUpDetails details = TapUpDetails(
+        final details = TapUpDetails(
           globalPosition: event.position,
           localPosition: event.localPosition,
           kind: getKindForPointer(event.pointer),
         );
-        invokeCallback<void>('onTripleTapUp', () => onTripleTapUp!(details));
+        invokeCallback<void>("onTripleTapUp", () => onTripleTapUp!(details));
       }
       if (onTripleTap != null) {
-        invokeCallback<void>('onTripleTap', onTripleTap!);
+        invokeCallback<void>("onTripleTap", onTripleTap!);
       }
     }
   }
@@ -401,28 +401,29 @@ class TapSequenceGestureRecognizer extends GestureRecognizer {
   void _notifyListenersOfCancellation() {
     if (_secondTap != null) {
       if (onTripleTapCancel != null) {
-        invokeCallback<void>('onTripleTapCancel', onTripleTapCancel!);
+        invokeCallback<void>("onTripleTapCancel", onTripleTapCancel!);
       }
       return;
     }
 
     if (_firstTap != null) {
       if (onDoubleTapCancel != null) {
-        invokeCallback<void>('onDoubleTapCancel', onDoubleTapCancel!);
+        invokeCallback<void>("onDoubleTapCancel", onDoubleTapCancel!);
       }
       return;
     }
 
-    if (_firstTapDownDetails != null) {
-      if (onTapCancel != null) {
-        invokeCallback<void>('onTapCancel', onTapCancel!);
-      }
+    if (_firstTapDownDetails == null) {
       return;
+    }
+
+    if (onTapCancel != null) {
+      invokeCallback<void>("onTapCancel", onTapCancel!);
     }
   }
 
   @override
-  String get debugDescription => 'triple tap';
+  String get debugDescription => "triple tap";
 }
 
 typedef GestureDoubleTapCallback = void Function();
@@ -446,7 +447,7 @@ class _TapTracker {
   final int initialButtons;
   final _CountdownZoned _tapMinTimeCountdown;
 
-  bool _isTrackingPointer = false;
+  var _isTrackingPointer = false;
 
   void startTrackingPointer(PointerRoute route, Matrix4 transform) {
     if (!_isTrackingPointer) {
@@ -483,7 +484,7 @@ class _CountdownZoned {
     Timer(duration, _onTimeout);
   }
 
-  bool _timeout = false;
+  var _timeout = false;
 
   bool get timeout => _timeout;
 

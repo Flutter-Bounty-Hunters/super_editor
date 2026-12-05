@@ -1,11 +1,11 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_documents.dart';
+import "../../test_documents.dart";
 
 void main() {
   group("SuperEditor action tags >", () {
@@ -188,7 +188,7 @@ void main() {
         await tester.typeImeText("@john");
 
         // Ensure that we're composing an action tag.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
         expect(text.toPlainText(), "before @john");
         expect(
           text.getAttributedRange({actionTagComposingAttribution}, 7),
@@ -634,12 +634,12 @@ void main() {
         // Simulate the user pressing backspace on the software keyboard.
         await tester.ime.sendDeltas([
           const TextEditingDeltaNonTextUpdate(
-            oldText: '. before /after',
+            oldText: ". before /after",
             selection: TextSelection(baseOffset: 9, extentOffset: 9),
             composing: TextRange.empty,
           ),
           const TextEditingDeltaDeletion(
-            oldText: '. before /after',
+            oldText: ". before /after",
             deletedRange: TextSelection(baseOffset: 9, extentOffset: 10),
             selection: TextSelection(baseOffset: 9, extentOffset: 9),
             composing: TextRange.empty,
@@ -695,7 +695,7 @@ void main() {
         await tester.typeImeText("/");
 
         // Ensure that we're composing.
-        var text = SuperEditorInspector.findTextInComponent("1");
+        final text = SuperEditorInspector.findTextInComponent("1");
         expect(
           text.getAttributedRange({actionTagComposingAttribution}, 7),
           const SpanRange(7, 7),
@@ -737,7 +737,7 @@ void main() {
         await tester.placeCaretInParagraph("1", 0);
 
         // Listen for tag notifications.
-        int tagNotificationCount = 0;
+        var tagNotificationCount = 0;
         actionTagPlugin.composingActionTag.addListener(() {
           tagNotificationCount += 1;
         });
@@ -968,20 +968,20 @@ void main() {
   });
 
   group("selections >", () {
-    testWidgetsOnArbitraryDesktop('does not extract a tag when the selection is expanded', (tester) async {
+    testWidgetsOnArbitraryDesktop("does not extract a tag when the selection is expanded", (tester) async {
       await _pumpTestEditor(
         tester,
         MutableDocument(nodes: [
-          ParagraphNode(id: '1', text: AttributedText('A paragraph')),
+          ParagraphNode(id: "1", text: AttributedText("A paragraph")),
           // It's important that the second paragraph is longer than the first to ensure
           // that we don't try to access a character in the first paragraph using an index
           // from the second paragraph.
-          ParagraphNode(id: '2', text: AttributedText('Another paragraph with longer text')),
+          ParagraphNode(id: "2", text: AttributedText("Another paragraph with longer text")),
         ]),
       );
 
       // Place the caret at the end of the second paragraph.
-      await tester.placeCaretInParagraph('2', 34);
+      await tester.placeCaretInParagraph("2", 34);
 
       // Press CMD + SHIFT + ARROW UP to expand the selection to the beginning of
       // the document.

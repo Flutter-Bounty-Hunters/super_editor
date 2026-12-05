@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
   group("SuperEditor > text entry > text errors >", () {
@@ -278,8 +278,8 @@ Future<(Editor, Document)> _pumpScaffold(
 
   final spellingAndGrammarStyler = SpellingAndGrammarStyler()
     ..addErrors(document.first.id, {
-      if (spellingError != null) spellingError,
-      if (grammarError != null) grammarError,
+      ?spellingError,
+      ?grammarError,
     });
 
   await tester.pumpWidget(MaterialApp(
@@ -312,12 +312,12 @@ const _taskMarkdown = "- [ ] Typing with composing a";
 /// A [StyleSheet] which applies the Roboto font for all nodes.
 ///
 /// This is needed to use real font glyphs in the golden tests.
-final _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
+final Stylesheet _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {
         Styles.textStyle: const TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: "Roboto",
         ),
       };
     })
@@ -326,12 +326,12 @@ final _stylesheetWithNoSpellingErrorStyles = defaultStylesheet.copyWith(
 
 /// The same as [_stylesheetWithNoSpellingErrorStyles] but with an explicit style
 /// for spelling errors.
-final _stylesheetWithSpellingErrorStyles = defaultStylesheet.copyWith(
+final Stylesheet _stylesheetWithSpellingErrorStyles = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {
         Styles.textStyle: const TextStyle(
-          fontFamily: 'Roboto',
+          fontFamily: "Roboto",
         ),
         Styles.spellingErrorUnderlineStyle: const SquiggleUnderlineStyle(
           color: Colors.orange,

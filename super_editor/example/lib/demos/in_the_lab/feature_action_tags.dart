@@ -1,9 +1,8 @@
-import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:material_ui/material_ui.dart' hide ListenableBuilder;
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/in_the_lab/popover_list.dart';
+import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
+import "package:example/demos/in_the_lab/popover_list.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart" hide ListenableBuilder;
+import "package:super_editor/super_editor.dart";
 
 class ActionTagsFeatureDemo extends StatefulWidget {
   const ActionTagsFeatureDemo({super.key});
@@ -234,9 +233,7 @@ class _ActionTagsListPopoverState extends State<_ActionTagsListPopover> {
     final composingTag = widget.actionTagPlugin.composingActionTag.value?.tag.token;
     if (composingTag == null) {
       // The user isn't composing a tag.
-      setState(() {
-        _matchingActions.clear();
-      });
+      setState(_matchingActions.clear);
       return;
     }
 
@@ -282,8 +279,9 @@ class _ActionTagsListPopoverState extends State<_ActionTagsListPopover> {
   }
 }
 
+@immutable
 class ConvertSelectedTextNodeRequest implements EditRequest {
-  ConvertSelectedTextNodeRequest(this.newType);
+  const ConvertSelectedTextNodeRequest(this.newType);
 
   final TextNodeType newType;
 
@@ -317,7 +315,7 @@ class ConvertSelectedTextNodeCommand extends EditCommand {
       return;
     }
 
-    final oldNode = document.getNodeById(composer.selection!.extent.nodeId) as TextNode;
+    final oldNode = document.getNodeById(composer.selection!.extent.nodeId)! as TextNode;
 
     late final TextNode newNode;
     switch (newType) {

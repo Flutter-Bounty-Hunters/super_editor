@@ -1,8 +1,8 @@
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 
 /// A [ContentLayers] widget that's implemented to work with Slivers.
 class SliverContentLayers extends ContentLayers {
@@ -39,10 +39,10 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   bool get contentNeedsLayout => _contentNeedsLayout;
-  bool _contentNeedsLayout = true;
+  var _contentNeedsLayout = true;
 
   /// Whether we are at the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {
@@ -90,10 +90,10 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
       childDiagnostics.add(_content!.toDiagnosticsNode(name: "content"));
     }
 
-    for (int i = 0; i < _underlays.length; i += 1) {
+    for (var i = 0; i < _underlays.length; i += 1) {
       childDiagnostics.add(_underlays[i].toDiagnosticsNode(name: "underlay-$i"));
     }
-    for (int i = 0; i < _overlays.length; i += 1) {
+    for (var i = 0; i < _overlays.length; i += 1) {
       childDiagnostics.add(_overlays[i].toDiagnosticsNode(name: "overlay-#$i"));
     }
 
@@ -102,7 +102,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void insertChild(RenderObject child, Object slot) {
-    assert(isContentLayersSlot(slot));
+    assert(isContentLayersSlot(slot), "Invalid ContentLayers slot: $slot");
 
     if (slot == contentSlot) {
       _content = child as RenderSliver;
@@ -117,14 +117,14 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void moveChildLayer(RenderBox child, Object oldSlot, Object newSlot) {
-    assert(oldSlot is UnderlaySlot || oldSlot is OverlaySlot);
-    assert(newSlot is UnderlaySlot || newSlot is OverlaySlot);
+    assert(oldSlot is UnderlaySlot || oldSlot is OverlaySlot, "Only underlays and overlays can move, but the old slot was $oldSlot");
+    assert(newSlot is UnderlaySlot || newSlot is OverlaySlot, "Only underlays and overlays can move, but the new slot was $newSlot");
 
     if (oldSlot is UnderlaySlot) {
-      assert(_underlays.contains(child));
+      assert(_underlays.contains(child), "The child isn't in the underlays, but its old slot was $oldSlot");
       _underlays.remove(child);
     } else if (oldSlot is OverlaySlot) {
-      assert(_overlays.contains(child));
+      assert(_overlays.contains(child), "The child isn't in the overlays, but its old slot was $oldSlot");
       _overlays.remove(child);
     }
 
@@ -137,7 +137,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
 
   @override
   void removeChild(RenderObject child, Object slot) {
-    assert(isContentLayersSlot(slot));
+    assert(isContentLayersSlot(slot), "Invalid ContentLayers slot: $slot");
 
     if (slot == contentSlot) {
       _content = null;
@@ -156,13 +156,9 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
       visitor(_content!);
     }
 
-    for (final RenderBox child in _underlays) {
-      visitor(child);
-    }
+    _underlays.forEach(visitor);
 
-    for (final RenderBox child in _overlays) {
-      visitor(child);
-    }
+    _overlays.forEach(visitor);
   }
 
   @override
@@ -214,9 +210,9 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
         _element!.buildLayers();
       });
     });
-    contentLayersLog.finer("Done building layers");
-
-    contentLayersLog.fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
+    contentLayersLog
+      ..finer("Done building layers")
+      ..fine("Laying out layers (${_underlays.length} underlays, ${_overlays.length} overlays)");
     // Layout the layers below and above the content.
     final layerConstraints = ScrollingBoxConstraints(
       minWidth: constraints.crossAxisExtent,
@@ -227,14 +223,12 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     );
 
     for (final underlay in _underlays) {
-      final childParentData = underlay.parentData! as SliverLogicalParentData;
-      childParentData.layoutOffset = -constraints.scrollOffset;
+      (underlay.parentData! as SliverLogicalParentData).layoutOffset = -constraints.scrollOffset;
       contentLayersLog.fine("Laying out underlay: $underlay");
       underlay.layout(layerConstraints);
     }
     for (final overlay in _overlays) {
-      final childParentData = overlay.parentData! as SliverLogicalParentData;
-      childParentData.layoutOffset = -constraints.scrollOffset;
+      (overlay.parentData! as SliverLogicalParentData).layoutOffset = -constraints.scrollOffset;
       contentLayersLog.fine("Laying out overlay: $overlay");
       overlay.layout(layerConstraints);
     }
@@ -254,7 +248,7 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     }
 
     // Run hit tests in reverse-paint order.
-    bool didHit = false;
+    var didHit = false;
 
     final boxResult = BoxHitTestResult.wrap(result);
 
@@ -300,17 +294,13 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
     }
 
     // First, paint the underlays.
-    for (final underlay in _underlays) {
-      paintChild(underlay);
-    }
+    _underlays.forEach(paintChild);
 
     // Second, paint the content.
     paintChild(_content!);
 
     // Third, paint the overlays.
-    for (final overlay in _overlays) {
-      paintChild(overlay);
-    }
+    _overlays.forEach(paintChild);
   }
 
   @override

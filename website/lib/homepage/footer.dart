@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:website/breakpoints.dart';
+import "package:material_ui/material_ui.dart";
+import "package:url_launcher/url_launcher.dart";
+import "package:website/breakpoints.dart";
 
 class Footer extends StatelessWidget {
-  const Footer();
+  const Footer({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class _LeftPart extends StatelessWidget {
         crossAxisAlignment: singleColumnLayout ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           const SelectableText(
-            'Sponsored by the Superlist Team',
+            "Sponsored by the Superlist Team",
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
@@ -62,8 +62,8 @@ class _LeftPart extends StatelessWidget {
                     // A pretty ugly hack to align this to match the text vertically.
                     offset: const Offset(0, 2),
                     child: const _Link(
-                      'Join us',
-                      url: 'https://superlist.recruitee.com',
+                      "Join us",
+                      url: "https://superlist.recruitee.com",
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -101,16 +101,16 @@ class _RightPart extends StatelessWidget {
         crossAxisAlignment: singleColumnLayout ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: const [
           SelectableText(
-            'Keep up to date:',
+            "Keep up to date:",
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
             ),
           ),
           SizedBox(height: 4),
-          _Link('Superlist.com', url: 'https://superlist.com'),
+          _Link("Superlist.com", url: "https://superlist.com"),
           SizedBox(height: 4),
-          _Link('Twitter', url: 'https://twitter.com/SuperlistHQ'),
+          _Link("Twitter", url: "https://twitter.com/SuperlistHQ"),
         ],
       ),
     );

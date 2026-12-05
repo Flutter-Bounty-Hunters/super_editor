@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/selectable_list.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/selectable_list.dart";
 
 void main() {
-  group('ItemSelectionList', () {
-    testWidgetsOnAllPlatforms('changes active item down with DOWN ARROW', (tester) async {
+  group("ItemSelectionList", () {
+    testWidgetsOnAllPlatforms("changes active item down with DOWN ARROW", (tester) async {
       String? activeItem;
 
       await _pumpItemSelectionListTestApp(
@@ -20,22 +20,22 @@ void main() {
 
       // Press DOWN ARROW to activate the first item.
       await tester.pressDownArrow();
-      expect(activeItem, 'Item1');
+      expect(activeItem, "Item1");
 
       // Press DOWN ARROW to activate the second item.
       await tester.pressDownArrow();
-      expect(activeItem, 'Item2');
+      expect(activeItem, "Item2");
 
       // Press DOWN ARROW to activate the third item.
       await tester.pressDownArrow();
-      expect(activeItem, 'Item3');
+      expect(activeItem, "Item3");
 
       // Press DOWN ARROW to activate the first item again.
       await tester.pressDownArrow();
-      expect(activeItem, 'Item1');
+      expect(activeItem, "Item1");
     });
 
-    testWidgetsOnAllPlatforms('changes active item up with UP ARROW', (tester) async {
+    testWidgetsOnAllPlatforms("changes active item up with UP ARROW", (tester) async {
       String? activeItem;
 
       await _pumpItemSelectionListTestApp(
@@ -49,22 +49,22 @@ void main() {
 
       // Press UP ARROW to activate the last item.
       await tester.pressUpArrow();
-      expect(activeItem, 'Item3');
+      expect(activeItem, "Item3");
 
       // Press UP ARROW to activate the second item.
       await tester.pressUpArrow();
-      expect(activeItem, 'Item2');
+      expect(activeItem, "Item2");
 
       // Press UP ARROW to activate the first item.
       await tester.pressUpArrow();
-      expect(activeItem, 'Item1');
+      expect(activeItem, "Item1");
 
       // Press UP ARROW to activate the last item again.
       await tester.pressUpArrow();
-      expect(activeItem, 'Item3');
+      expect(activeItem, "Item3");
     });
 
-    testWidgetsOnAllPlatforms('selects the active item on ENTER', (tester) async {
+    testWidgetsOnAllPlatforms("selects the active item on ENTER", (tester) async {
       String? selectedValue;
 
       await _pumpItemSelectionListTestApp(
@@ -80,11 +80,11 @@ void main() {
       await tester.pump();
 
       // Ensure the first item was selected.
-      expect(selectedValue, 'Item1');
+      expect(selectedValue, "Item1");
     });
 
-    testWidgetsOnAllPlatforms('clears selected item on ENTER without an active item', (tester) async {
-      String? selectedValue = '';
+    testWidgetsOnAllPlatforms("clears selected item on ENTER without an active item", (tester) async {
+      String? selectedValue = "";
 
       await _pumpItemSelectionListTestApp(
         tester,
@@ -99,9 +99,9 @@ void main() {
       expect(selectedValue, isNull);
     });
 
-    testWidgetsOnAllPlatforms('calls onCancel on ESC', (tester) async {
+    testWidgetsOnAllPlatforms("calls onCancel on ESC", (tester) async {
       String? selectedValue;
-      bool isCanceled = false;
+      var isCanceled = false;
 
       await _pumpItemSelectionListTestApp(
         tester,
@@ -121,7 +121,7 @@ void main() {
       expect(selectedValue, isNull);
     });
 
-    testWidgetsOnAllPlatforms('isn\'t scrollable if all items fit on screen', (tester) async {
+    testWidgetsOnAllPlatforms("isn't scrollable if all items fit on screen", (tester) async {
       await _pumpItemSelectionListTestApp(
         tester,
         onItemSelected: (s) {},
@@ -132,7 +132,7 @@ void main() {
       expect(dropdownButonState.scrollController.position.maxScrollExtent, 0.0);
     });
 
-    testWidgetsOnAllPlatforms('is scrollable if items don\'t fit on screen', (tester) async {
+    testWidgetsOnAllPlatforms("is scrollable if items don't fit on screen", (tester) async {
       await _pumpItemSelectionListTestApp(
         tester,
         onItemSelected: (s) {},
@@ -165,7 +165,7 @@ Future<void> _pumpItemSelectionListTestApp(
           child: ItemSelectionList<String>(
             focusNode: focusNode,
             value: null,
-            items: const ['Item1', 'Item2', 'Item3'],
+            items: const ["Item1", "Item2", "Item3"],
             onItemSelected: onItemSelected,
             onItemActivated: onItemActivated,
             onCancel: onCancel,

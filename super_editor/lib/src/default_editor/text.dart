@@ -1,35 +1,33 @@
-// ignore_for_file: avoid_renaming_method_parameters
+import "dart:collection";
+import "dart:math";
 
-import 'dart:collection';
-import 'dart:math';
-
-import 'package:attributed_text/attributed_text.dart';
-import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/default_editor/text_ai.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/composable_text.dart';
-import 'package:super_editor/src/infrastructure/flutter/geometry.dart';
-import 'package:super_editor/src/infrastructure/key_event_extensions.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/strings.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/default_editor/text_ai.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/composable_text.dart";
+import "package:super_editor/src/infrastructure/flutter/geometry.dart";
+import "package:super_editor/src/infrastructure/key_event_extensions.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/strings.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 @immutable
 class TextNode extends DocumentNode {
@@ -67,7 +65,7 @@ class TextNode extends DocumentNode {
   @override
   bool isPositionCloserToStart(NodePosition position) {
     if (position is! TextNodePosition) {
-      throw Exception('Expected a TextNodePosition for position but received a ${position.runtimeType}');
+      throw Exception("Expected a TextNodePosition for position but received a ${position.runtimeType}");
     }
 
     return position.offset < text.length / 2;
@@ -76,10 +74,10 @@ class TextNode extends DocumentNode {
   @override
   NodePosition selectUpstreamPosition(NodePosition position1, NodePosition position2) {
     if (position1 is! TextNodePosition) {
-      throw Exception('Expected a TextNodePosition for position1 but received a ${position1.runtimeType}');
+      throw Exception("Expected a TextNodePosition for position1 but received a ${position1.runtimeType}");
     }
     if (position2 is! TextNodePosition) {
-      throw Exception('Expected a TextNodePosition for position2 but received a ${position2.runtimeType}');
+      throw Exception("Expected a TextNodePosition for position2 but received a ${position2.runtimeType}");
     }
 
     return position1.offset < position2.offset ? position1 : position2;
@@ -88,10 +86,10 @@ class TextNode extends DocumentNode {
   @override
   NodePosition selectDownstreamPosition(NodePosition position1, NodePosition position2) {
     if (position1 is! TextNodePosition) {
-      throw Exception('Expected a TextNodePosition for position1 but received a ${position1.runtimeType}');
+      throw Exception("Expected a TextNodePosition for position1 but received a ${position1.runtimeType}");
     }
     if (position2 is! TextNodePosition) {
-      throw Exception('Expected a TextNodePosition for position2 but received a ${position2.runtimeType}');
+      throw Exception("Expected a TextNodePosition for position2 but received a ${position2.runtimeType}");
     }
 
     return position1.offset > position2.offset ? position1 : position2;
@@ -146,8 +144,8 @@ class TextNode extends DocumentNode {
     required NodePosition base,
     required NodePosition extent,
   }) {
-    assert(base is TextNodePosition);
-    assert(extent is TextNodePosition);
+    assert(base is TextNodePosition, "Text node selections require a TextNodePosition base, but it was $base");
+    assert(extent is TextNodePosition, "Text node selections require a TextNodePosition extent, but it was $extent");
 
     return TextNodeSelection(
       baseOffset: (base as TextNodePosition).offset,
@@ -158,7 +156,7 @@ class TextNode extends DocumentNode {
 
   @override
   String copyContent(dynamic selection) {
-    assert(selection is TextSelection);
+    assert(selection is TextSelection, "Text nodes can only copy a TextSelection, but received $selection");
 
     return (selection as TextSelection).textInside(text.toPlainText());
   }
@@ -199,7 +197,7 @@ class TextNode extends DocumentNode {
   }
 
   @override
-  String toString() => '[TextNode] - text: $text, metadata: ${copyMetadata()}';
+  String toString() => "[TextNode] - text: $text, metadata: ${copyMetadata()}";
 
   @override
   bool operator ==(Object other) =>
@@ -234,8 +232,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -295,8 +293,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -354,8 +352,8 @@ extension DocumentSelectionWithText on Document {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -405,7 +403,7 @@ extension Words on String {
     var offset = 0;
 
     while (offset < length) {
-      if (this[offset] == ' ') {
+      if (this[offset] == " ") {
         offset++;
         continue;
       }
@@ -434,24 +432,18 @@ class TextNodeSelection extends TextSelection implements NodeSelection {
 
   const TextNodeSelection.collapsed({
     required int offset,
-    TextAffinity affinity = TextAffinity.downstream,
+    super.affinity,
   }) : super(
           baseOffset: offset,
           extentOffset: offset,
-          affinity: affinity,
         );
 
   const TextNodeSelection({
-    required int baseOffset,
-    required int extentOffset,
-    TextAffinity affinity = TextAffinity.downstream,
-    bool isDirectional = false,
-  }) : super(
-          baseOffset: baseOffset,
-          extentOffset: extentOffset,
-          affinity: affinity,
-          isDirectional: isDirectional,
-        );
+    required super.baseOffset,
+    required super.extentOffset,
+    super.affinity,
+    super.isDirectional,
+  });
 
   @override
   TextNodePosition get base => TextNodePosition(offset: baseOffset, affinity: affinity);
@@ -461,14 +453,15 @@ class TextNodeSelection extends TextSelection implements NodeSelection {
 }
 
 /// A logical position within a [TextNode].
+@immutable
 class TextNodePosition extends TextPosition implements NodePosition {
   TextNodePosition.fromTextPosition(TextPosition position)
       : super(offset: position.offset, affinity: position.affinity);
 
   const TextNodePosition({
-    required int offset,
-    TextAffinity affinity = TextAffinity.downstream,
-  }) : super(offset: offset, affinity: affinity);
+    required super.offset,
+    super.affinity,
+  });
 
   @override
   bool isEquivalentTo(NodePosition other) {
@@ -552,7 +545,7 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
   ///
   /// Showing the underline is optional because the behavior differs between
   /// platforms, e.g., Mac shows an underline but Windows and Linux don't.
-  bool showComposingRegionUnderline = true;
+  var showComposingRegionUnderline = true;
 
   List<TextRange> spellingErrors = [];
   UnderlineStyle spellingErrorUnderlineStyle = const SquiggleUnderlineStyle();
@@ -604,27 +597,27 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
 
-    textAlignment = styles[Styles.textAlign] ?? textAlignment;
+    textAlignment = (styles[Styles.textAlign] ?? textAlignment) as TextAlign;
 
-    maxLines = styles[Styles.maxLines];
-    overflow = styles[Styles.overflow] ?? TextOverflow.clip;
+    maxLines = styles[Styles.maxLines] as int?;
+    overflow = (styles[Styles.overflow] ?? TextOverflow.clip) as TextOverflow;
 
     textStyleBuilder = (attributions) {
       final baseStyle = styles[Styles.textStyle] ?? noStyleBuilder({});
       final inlineTextStyler = styles[Styles.inlineTextStyler] as AttributionStyleAdjuster;
 
-      return inlineTextStyler(attributions, baseStyle);
+      return inlineTextStyler(attributions, baseStyle as TextStyle);
     };
 
-    inlineWidgetBuilders = styles[Styles.inlineWidgetBuilders] ?? [];
+    inlineWidgetBuilders = (styles[Styles.inlineWidgetBuilders] ?? []) as InlineWidgetBuilderChain;
 
-    customUnderlineStyles = styles[Styles.customUnderlineStyles];
+    customUnderlineStyles = styles[Styles.customUnderlineStyles] as CustomUnderlineStyles?;
 
-    composingRegionUnderlineStyle = styles[Styles.composingRegionUnderlineStyle] ?? composingRegionUnderlineStyle;
-    showComposingRegionUnderline = styles[Styles.showComposingRegionUnderline] ?? showComposingRegionUnderline;
+    composingRegionUnderlineStyle = (styles[Styles.composingRegionUnderlineStyle] ?? composingRegionUnderlineStyle) as UnderlineStyle;
+    showComposingRegionUnderline = (styles[Styles.showComposingRegionUnderline] ?? showComposingRegionUnderline) as bool;
 
-    spellingErrorUnderlineStyle = styles[Styles.spellingErrorUnderlineStyle] ?? spellingErrorUnderlineStyle;
-    grammarErrorUnderlineStyle = styles[Styles.grammarErrorUnderlineStyle] ?? grammarErrorUnderlineStyle;
+    spellingErrorUnderlineStyle = (styles[Styles.spellingErrorUnderlineStyle] ?? spellingErrorUnderlineStyle) as UnderlineStyle;
+    grammarErrorUnderlineStyle = (styles[Styles.grammarErrorUnderlineStyle] ?? grammarErrorUnderlineStyle) as UnderlineStyle;
   }
 
   List<Underlines> createUnderlines() {
@@ -703,7 +696,7 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
 /// Keys to access metadata that are specific to a [TextNode].
 class TextNodeMetadata {
   /// The [TextAlign] of the [TextNode].
-  static const String textAlign = 'textAlign';
+  static const textAlign = "textAlign";
 }
 
 /// Document component that displays hint text when its content text
@@ -712,7 +705,7 @@ class TextNodeMetadata {
 /// Internally uses a [TextComponent] to display the content text.
 class TextWithHintComponent extends StatefulWidget {
   const TextWithHintComponent({
-    Key? key,
+    super.key,
     required this.text,
     this.inlineWidgetBuilders = const [],
     this.hintText,
@@ -730,7 +723,7 @@ class TextWithHintComponent extends StatefulWidget {
     this.highlightWhenEmpty = false,
     this.underlines = const [],
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final AttributedText text;
 
@@ -771,7 +764,7 @@ class _TextWithHintComponentState extends State<TextWithHintComponent>
 
   TextStyle _styleBuilder(Set<Attribution> attributions) {
     final attributionsWithBlock = Set.of(attributions);
-    final blockType = widget.metadata['blockType'];
+    final blockType = widget.metadata["blockType"];
     if (blockType != null && blockType is Attribution) {
       attributionsWithBlock.add(blockType);
     }
@@ -788,7 +781,7 @@ class _TextWithHintComponentState extends State<TextWithHintComponent>
         if (widget.text.isEmpty)
           IgnorePointer(
             child: Text.rich(
-              widget.hintText?.computeInlineSpan(context, _styleBuilder, []) ?? const TextSpan(text: ''),
+              widget.hintText?.computeInlineSpan(context, _styleBuilder, []) ?? const TextSpan(text: ""),
               maxLines: widget.hintMaxLines,
               overflow: widget.hintOverflow,
             ),
@@ -819,7 +812,7 @@ class _TextWithHintComponentState extends State<TextWithHintComponent>
 /// This is the standard component for text display.
 class TextComponent extends StatefulWidget {
   const TextComponent({
-    Key? key,
+    super.key,
     required this.text,
     this.textAlign,
     this.textDirection,
@@ -834,7 +827,7 @@ class TextComponent extends StatefulWidget {
     this.highlightWhenEmpty = false,
     this.underlines = const [],
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final AttributedText text;
 
@@ -904,7 +897,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   Offset getOffsetForPosition(dynamic nodePosition) {
     if (nodePosition is! TextPosition) {
-      throw Exception('Expected nodePosition of type TextPosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type TextPosition but received: $nodePosition");
     }
     return textLayout.getOffsetAtPosition(nodePosition);
   }
@@ -912,7 +905,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   CaretGeometry getCaretForPosition(NodePosition nodePosition) {
     if (nodePosition is! TextPosition) {
-      throw ArgumentError('Expected nodePosition of type TextPosition but received: $nodePosition');
+      throw ArgumentError("Expected nodePosition of type TextPosition but received: $nodePosition");
     }
 
     // TODO: This was added for AttachmentListComponent. Implement for text.
@@ -922,7 +915,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   Rect getEdgeForPosition(NodePosition nodePosition) {
     if (nodePosition is! TextPosition) {
-      throw Exception('Expected nodePosition of type TextPosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type TextPosition but received: $nodePosition");
     }
 
     final textNodePosition = nodePosition as TextPosition;
@@ -934,7 +927,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   Rect getRectForPosition(dynamic nodePosition) {
     if (nodePosition is! TextPosition) {
-      throw Exception('Expected nodePosition of type TextPosition but received: $nodePosition');
+      throw Exception("Expected nodePosition of type TextPosition but received: $nodePosition");
     }
 
     final offset = getOffsetForPosition(nodePosition);
@@ -945,10 +938,10 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   Rect getRectForSelection(dynamic baseNodePosition, dynamic extentNodePosition) {
     if (baseNodePosition is! TextPosition) {
-      throw Exception('Expected nodePosition of type TextPosition but received: $baseNodePosition');
+      throw Exception("Expected nodePosition of type TextPosition but received: $baseNodePosition");
     }
     if (extentNodePosition is! TextPosition) {
-      throw Exception('Expected nodePosition of type TextPosition but received: $extentNodePosition');
+      throw Exception("Expected nodePosition of type TextPosition but received: $extentNodePosition");
     }
 
     final selection = TextSelection(
@@ -995,7 +988,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
     final boxes = textLayout.getBoxesForSelection(selection);
     Rect boundingBox = boxes.isNotEmpty ? boxes.first.toRect() : Rect.zero;
-    for (int i = 1; i < boxes.length; ++i) {
+    for (var i = 1; i < boxes.length; ++i) {
       boundingBox = boundingBox.expandToInclude(boxes[i].toRect());
     }
 
@@ -1071,7 +1064,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
       // Note: we compare offset values because we don't care if the affinitys are equal
       final isAutoWrapLine =
-          endOfLine.offset != endPosition.offset && (widget.text.toPlainText()[endOfLine.offset] != '\n');
+          endOfLine.offset != endPosition.offset && (widget.text.toPlainText()[endOfLine.offset] != "\n");
 
       // Note: For lines that auto-wrap, moving the cursor to `offset` causes the
       //       cursor to jump to the next line because the cursor is placed after
@@ -1160,7 +1153,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   TextNodeSelection getCollapsedSelectionAt(NodePosition textNodePosition) {
     if (textNodePosition is! TextNodePosition) {
-      throw Exception('The given node position ($textNodePosition) is not compatible with TextComponent');
+      throw Exception("The given node position ($textNodePosition) is not compatible with TextComponent");
     }
 
     return TextNodeSelection.collapsed(offset: textNodePosition.offset);
@@ -1172,10 +1165,10 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
     required NodePosition extentPosition,
   }) {
     if (basePosition is! TextNodePosition) {
-      throw Exception('Expected a basePosition of type TextNodePosition but received: $basePosition');
+      throw Exception("Expected a basePosition of type TextNodePosition but received: $basePosition");
     }
     if (extentPosition is! TextNodePosition) {
-      throw Exception('Expected an extentPosition of type TextNodePosition but received: $extentPosition');
+      throw Exception("Expected an extentPosition of type TextNodePosition but received: $extentPosition");
     }
 
     return TextNodeSelection(
@@ -1223,10 +1216,10 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
     int start = min(textPosition.offset, text.length - 1);
     int end = min(textPosition.offset, text.length - 1);
-    while (start > 0 && text[start - 1] != '\n') {
+    while (start > 0 && text[start - 1] != "\n") {
       start -= 1;
     }
-    while (end < text.length && text[end] != '\n') {
+    while (end < text.length && text[end] != "\n") {
       end += 1;
     }
     return TextNodeSelection(
@@ -1238,7 +1231,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   TextNodePosition? getPositionOneLineUp(NodePosition textPosition) {
     if (textPosition is! TextNodePosition) {
-      throw Exception('Expected position of type NodePosition but received ${textPosition.runtimeType}');
+      throw Exception("Expected position of type NodePosition but received ${textPosition.runtimeType}");
     }
 
     final positionOneLineUp = textLayout.getPositionOneLineUp(textPosition);
@@ -1251,7 +1244,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   @override
   TextNodePosition? getPositionOneLineDown(NodePosition textPosition) {
     if (textPosition is! TextNodePosition) {
-      throw Exception('Expected position of type NodePosition but received ${textPosition.runtimeType}');
+      throw Exception("Expected position of type NodePosition but received ${textPosition.runtimeType}");
     }
 
     final positionOneLineDown = textLayout.getPositionOneLineDown(textPosition);
@@ -1299,7 +1292,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
   @override
   Widget build(BuildContext context) {
-    editorLayoutLog.finer('Building a TextComponent with key: ${widget.key}');
+    editorLayoutLog.finer("Building a TextComponent with key: ${widget.key}");
 
     return IgnorePointer(
       child: SuperText(
@@ -1353,7 +1346,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   /// "block type" that's specified in [widget.metadata].
   TextStyle _textStyleWithBlockType(Set<Attribution> attributions) {
     final attributionsWithBlockType = Set<Attribution>.from(attributions);
-    Attribution? blockType = widget.metadata['blockType'];
+    final blockType = widget.metadata["blockType"] as Attribution?;
     if (blockType != null) {
       attributionsWithBlockType.add(blockType);
     }
@@ -1364,7 +1357,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
 /// The default priority list of inline widget builders, which map [AttributedText]
 /// placeholders to widgets.
-const defaultInlineWidgetBuilderChain = [
+const InlineWidgetBuilderChain defaultInlineWidgetBuilderChain = [
   inlineNetworkImageBuilder,
   inlineAssetImageBuilder,
 ];
@@ -1530,7 +1523,7 @@ class _ProxyTextDocumentComponentState extends State<ProxyTextDocumentComponent>
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => widget.textComponentKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   @override
   Widget build(BuildContext context) {
@@ -1581,18 +1574,18 @@ class AddTextAttributionsCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing AddTextAttributionsCommand');
+    editorDocLog.info("Executing AddTextAttributionsCommand");
     final document = context.document;
     final nodes = document.getNodesInside(documentRange.start, documentRange.end);
     if (nodes.isEmpty) {
-      editorDocLog.shout(' - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange');
+      editorDocLog.shout(" - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange");
       return;
     }
 
     // Calculate a normalized DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalRange = documentRange.normalize(document);
-    editorDocLog.info(' - node range: $normalRange');
+    editorDocLog.info(" - node range: $normalRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, TextRange>();
@@ -1602,12 +1595,12 @@ class AddTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(' - the selection is within a single node: ${textNode.id}');
+        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalRange.start.nodePosition as TextPosition).offset;
 
@@ -1616,12 +1609,12 @@ class AddTextAttributionsCommand extends EditCommand {
         endOffset = (normalRange.end.nodePosition as TextPosition).offset - 1;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(' - selecting part of the first node: ${textNode.id}');
+        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
         startOffset = (normalRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(' - adding part of the last node: ${textNode.id}');
+        editorDocLog.info(" - adding part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1629,7 +1622,7 @@ class AddTextAttributionsCommand extends EditCommand {
         endOffset = (normalRange.end.nodePosition as TextPosition).offset - 1;
       } else {
         // Handle full node selection.
-        editorDocLog.info(' - adding full node: ${textNode.id}');
+        editorDocLog.info(" - adding full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1641,10 +1634,10 @@ class AddTextAttributionsCommand extends EditCommand {
 
     // Add attributions.
     for (final entry in nodesAndSelections.entries) {
-      for (Attribution attribution in attributions) {
+      for (final attribution in attributions) {
         final node = entry.key;
         final range = entry.value.toSpanRange();
-        editorDocLog.info(' - adding attribution: $attribution. Range: $range');
+        editorDocLog.info(" - adding attribution: $attribution. Range: $range");
 
         // Create a new AttributedText with updated attribution spans, so that the presentation system can
         // see that we made a change, and re-renders the text in the document.
@@ -1682,7 +1675,7 @@ class AddTextAttributionsCommand extends EditCommand {
       }
     }
 
-    editorDocLog.info(' - done adding attributions');
+    editorDocLog.info(" - done adding attributions");
   }
 }
 
@@ -1711,18 +1704,18 @@ class RemoveTextAttributionsCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing RemoveTextAttributionsCommand');
+    editorDocLog.info("Executing RemoveTextAttributionsCommand");
     final document = context.document;
     final nodes = document.getNodesInside(documentRange.start, documentRange.end);
     if (nodes.isEmpty) {
-      editorDocLog.shout(' - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange');
+      editorDocLog.shout(" - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange");
       return;
     }
 
     // Normalize the DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalizedRange = documentRange.normalize(document);
-    editorDocLog.info(' - node range: $normalizedRange');
+    editorDocLog.info(" - node range: $normalizedRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, TextRange>();
@@ -1732,12 +1725,12 @@ class RemoveTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(' - the selection is within a single node: ${textNode.id}');
+        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
 
@@ -1749,12 +1742,12 @@ class RemoveTextAttributionsCommand extends EditCommand {
             : startOffset;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(' - selecting part of the first node: ${textNode.id}');
+        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(' - adding part of the last node: ${textNode.id}');
+        editorDocLog.info(" - adding part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1762,7 +1755,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
         endOffset = (normalizedRange.end.nodePosition as TextPosition).offset - 1;
       } else {
         // Handle full node selection.
-        editorDocLog.info(' - adding full node: ${textNode.id}');
+        editorDocLog.info(" - adding full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1777,8 +1770,8 @@ class RemoveTextAttributionsCommand extends EditCommand {
       var node = entry.key;
       final range = entry.value.toSpanRange();
 
-      for (Attribution attribution in attributions) {
-        editorDocLog.info(' - removing attribution: $attribution. Range: $range');
+      for (final attribution in attributions) {
+        editorDocLog.info(" - removing attribution: $attribution. Range: $range");
 
         // Create a new AttributedText with updated attribution spans, so that the presentation system can
         // see that we made a change, and re-renders the text in the document.
@@ -1816,7 +1809,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
       document.replaceNodeById(node.id, node);
     }
 
-    editorDocLog.info(' - done adding attributions');
+    editorDocLog.info(" - done adding attributions");
   }
 }
 
@@ -1852,35 +1845,35 @@ class ToggleTextAttributionsCommand extends EditCommand {
   // and provide a hook for the specific operation: add, remove, toggle.
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing ToggleTextAttributionsCommand');
+    editorDocLog.info("Executing ToggleTextAttributionsCommand");
     final document = context.document;
     final nodes = document.getNodesInside(documentRange.start, documentRange.end);
     if (nodes.isEmpty) {
-      editorDocLog.shout(' - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange');
+      editorDocLog.shout(" - Bad DocumentSelection. Could not get range of nodes. Selection: $documentRange");
       return;
     }
 
     // Normalize DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalizedRange = documentRange.normalize(document);
-    editorDocLog.info(' - node range: $normalizedRange');
+    editorDocLog.info(" - node range: $normalizedRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, SpanRange>();
 
-    bool alreadyHasAttributions = true;
+    var alreadyHasAttributions = true;
 
     for (final textNode in nodes) {
       if (textNode is! TextNode) {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(' - the selection is within a single node: ${textNode.id}');
+        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
 
@@ -1889,7 +1882,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         endOffset = (normalizedRange.end.nodePosition as TextPosition).offset - 1;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(' - selecting part of the first node: ${textNode.id}');
+        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
 
@@ -1902,7 +1895,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         }
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(' - toggling part of the last node: ${textNode.id}');
+        editorDocLog.info(" - toggling part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1918,7 +1911,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         }
       } else {
         // Handle full node selection.
-        editorDocLog.info(' - toggling full node: ${textNode.id}');
+        editorDocLog.info(" - toggling full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1938,12 +1931,12 @@ class ToggleTextAttributionsCommand extends EditCommand {
       var node = entry.key;
       final range = entry.value;
 
-      for (Attribution attribution in attributions) {
-        editorDocLog.info(' - toggling attribution: $attribution. Range: $range');
+      for (final attribution in attributions) {
+        editorDocLog.info(" - toggling attribution: $attribution. Range: $range");
 
         if (alreadyHasAttributions) {
           // Attribution is present throughout the user selection. Remove attribution.
-          editorDocLog.info(' - Removing attribution: $attribution. Range: $range');
+          editorDocLog.info(" - Removing attribution: $attribution. Range: $range");
 
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
@@ -1956,7 +1949,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
           );
         } else {
           // Attribution isn't present throughout the user selection. Apply attribution.
-          editorDocLog.info(' - Adding attribution: $attribution. Range: $range');
+          editorDocLog.info(" - Adding attribution: $attribution. Range: $range");
 
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
@@ -1993,13 +1986,14 @@ class ToggleTextAttributionsCommand extends EditCommand {
       document.replaceNodeById(node.id, node);
     }
 
-    editorDocLog.info(' - done toggling attributions');
+    editorDocLog.info(" - done toggling attributions");
   }
 }
 
 /// A [NodeChangeEvent] for the addition or removal of a set of attributions.
+@immutable
 class AttributionChangeEvent extends NodeChangeEvent {
-  AttributionChangeEvent({
+  const AttributionChangeEvent({
     required String nodeId,
     required this.change,
     required this.range,
@@ -2171,7 +2165,7 @@ class InsertTextRequest implements EditRequest {
     required this.textToInsert,
     required this.attributions,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final String textToInsert;
@@ -2187,7 +2181,7 @@ class InsertTextCommand extends EditCommand {
     required this.textToInsert,
     required this.attributions,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final String textToInsert;
@@ -2207,7 +2201,7 @@ class InsertTextCommand extends EditCommand {
 
     var textNode = document.getNodeById(documentPosition.nodeId);
     if (textNode is! TextNode) {
-      editorDocLog.shout('ERROR: can\'t insert text in a node that isn\'t a TextNode: $textNode');
+      editorDocLog.shout("ERROR: can't insert text in a node that isn't a TextNode: $textNode");
       return;
     }
 
@@ -2230,37 +2224,38 @@ class InsertTextCommand extends EditCommand {
       textNode,
     );
 
-    executor.logChanges([
-      DocumentEdit(
-        TextInsertionEvent(
-          nodeId: textNode.id,
-          offset: textOffset,
-          text: AttributedText(textToInsert),
-        ),
-      ),
-    ]);
-
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        DocumentSelection.collapsed(
-          position: DocumentPosition(
+    executor
+      ..logChanges([
+        DocumentEdit(
+          TextInsertionEvent(
             nodeId: textNode.id,
-            nodePosition: TextNodePosition(
-              offset: textOffset + textToInsert.length,
-              affinity: textPosition.affinity,
-            ),
+            offset: textOffset,
+            text: AttributedText(textToInsert),
           ),
         ),
-        SelectionChangeType.insertContent,
-        SelectionReason.userInteraction,
-        notifyListeners: false,
-      ),
-    );
+      ])
+      ..executeCommand(
+        ChangeSelectionCommand(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: textNode.id,
+              nodePosition: TextNodePosition(
+                offset: textOffset + textToInsert.length,
+                affinity: textPosition.affinity,
+              ),
+            ),
+          ),
+          SelectionChangeType.insertContent,
+          SelectionReason.userInteraction,
+          notifyListeners: false,
+        ),
+      );
   }
 }
 
+@immutable
 class TextInsertionEvent extends NodeChangeEvent {
-  TextInsertionEvent({
+  const TextInsertionEvent({
     required String nodeId,
     required this.offset,
     required this.text,
@@ -2288,12 +2283,13 @@ class TextInsertionEvent extends NodeChangeEvent {
   int get hashCode => super.hashCode ^ offset.hashCode ^ text.hashCode;
 }
 
+@immutable
 class TextDeletedEvent extends NodeChangeEvent {
   const TextDeletedEvent(
-    String nodeId, {
+    super.nodeId, {
     required this.offset,
     required this.deletedText,
-  }) : super(nodeId);
+  });
 
   final int offset;
   final AttributedText deletedText;
@@ -2647,7 +2643,7 @@ abstract class BaseInsertNewlineAtCaretCommand extends EditCommand {
       // The selection is expanded. Delete the selected content.
       executor.executeCommand(DeleteSelectionCommand(affinity: TextAffinity.downstream));
     }
-    assert(context.composer.selection!.isCollapsed);
+    assert(context.composer.selection!.isCollapsed, "The selection should be collapsed after deleting the selected content");
 
     final caretPosition = context.composer.selection!.extent;
     final caretNodePosition = caretPosition.nodePosition;
@@ -2698,7 +2694,7 @@ class InsertSoftNewlineCommand extends EditCommand {
       // The selection is expanded. Delete the selected content.
       executor.executeCommand(DeleteSelectionCommand(affinity: TextAffinity.downstream));
     }
-    assert(context.composer.selection!.isCollapsed);
+    assert(context.composer.selection!.isCollapsed, "The selection should be collapsed after deleting the selected content");
 
     final caretPosition = context.composer.selection!.extent;
     executor.executeCommand(
@@ -2737,7 +2733,7 @@ class ConvertTextNodeToParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
 
-    final extentNode = document.getNodeById(nodeId) as TextNode;
+    final extentNode = document.getNodeById(nodeId)! as TextNode;
     late ParagraphNode newParagraphNode;
     if (extentNode is ParagraphNode) {
       newParagraphNode = extentNode.copyWithAddedMetadata({
@@ -2782,7 +2778,7 @@ class InsertAttributedTextCommand extends EditCommand {
     required this.documentPosition,
     required this.textToInsert,
     this.createdAt,
-  }) : assert(documentPosition.nodePosition is TextPosition);
+  }) : assert(documentPosition.nodePosition is TextPosition, "documentPosition must point to a TextPosition, but it was ${documentPosition.nodePosition}");
 
   final DocumentPosition documentPosition;
   final AttributedText textToInsert;
@@ -2796,7 +2792,7 @@ class InsertAttributedTextCommand extends EditCommand {
     final document = context.document;
     final textNode = document.getNodeById(documentPosition.nodeId);
     if (textNode is! TextNode) {
-      editorDocLog.shout('ERROR: can\'t insert text in a node that isn\'t a TextNode: $textNode');
+      editorDocLog.shout("ERROR: can't insert text in a node that isn't a TextNode: $textNode");
       return;
     }
 
@@ -3092,7 +3088,7 @@ ExecutionInstruction anyCharacterToInsertInTextContent({
   )) {
     return ExecutionInstruction.continueExecution;
   }
-  if (keyEvent.character == null || keyEvent.character == '') {
+  if (keyEvent.character == null || keyEvent.character == "") {
     return ExecutionInstruction.continueExecution;
   }
   if (LogicalKeyboardKey.isControlCharacter(keyEvent.character!) || keyEvent.isArrowKeyPressed) {
@@ -3104,13 +3100,13 @@ ExecutionInstruction anyCharacterToInsertInTextContent({
   // On web, keys like shift and alt are sending their full name
   // as a character, e.g., "Shift" and "Alt". This check prevents
   // those keys from inserting their name into content.
-  if (isKeyEventCharacterBlacklisted(character) && character != 'Tab') {
+  if (isKeyEventCharacterBlacklisted(character) && character != "Tab") {
     return ExecutionInstruction.continueExecution;
   }
 
   // The web reports a tab as "Tab". Intercept it and translate it to a space.
-  if (character == 'Tab') {
-    character = ' ';
+  if (character == "Tab") {
+    character = " ";
   }
 
   final didInsertCharacter = editContext.commonOps.insertCharacter(character);
@@ -3229,19 +3225,19 @@ void _deleteExpandedSelection({
   );
 
   // Delete the selected content.
-  executor.executeCommand(
-    DeleteContentCommand(
-      documentRange: composer.selection!,
-    ),
-  );
-
-  executor.executeCommand(
-    ChangeSelectionCommand(
-      DocumentSelection.collapsed(position: newSelectionPosition),
-      SelectionChangeType.deleteContent,
-      SelectionReason.userInteraction,
-    ),
-  );
+  executor
+    ..executeCommand(
+      DeleteContentCommand(
+        documentRange: composer.selection!,
+      ),
+    )
+    ..executeCommand(
+      ChangeSelectionCommand(
+        DocumentSelection.collapsed(position: newSelectionPosition),
+        SelectionChangeType.deleteContent,
+        SelectionReason.userInteraction,
+      ),
+    );
 }
 
 // FIXME: This method appears to be the same as CommonEditorOperations.getDocumentPositionAfterExpandedDeletion
@@ -3258,13 +3254,13 @@ DocumentPosition _getDocumentPositionAfterExpandedDeletion({
   final basePosition = selection.base;
   final baseNode = document.getNode(basePosition);
   if (baseNode == null) {
-    throw Exception('Failed to _getDocumentPositionAfterDeletion because the base node no longer exists.');
+    throw Exception("Failed to _getDocumentPositionAfterDeletion because the base node no longer exists.");
   }
 
   final extentPosition = selection.extent;
   final extentNode = document.getNode(extentPosition);
   if (extentNode == null) {
-    throw Exception('Failed to _getDocumentPositionAfterDeletion because the extent node no longer exists.');
+    throw Exception("Failed to _getDocumentPositionAfterDeletion because the extent node no longer exists.");
   }
 
   final selectionAffinity = document.getAffinityForSelection(selection);
@@ -3336,7 +3332,7 @@ DocumentPosition _getDocumentPositionAfterExpandedDeletion({
       );
     } else {
       throw Exception(
-          'Unknown selection position type: $basePosition, for node: $baseNode, within document selection: $selection');
+          "Unknown selection position type: $basePosition, for node: $baseNode, within document selection: $selection");
     }
   }
 

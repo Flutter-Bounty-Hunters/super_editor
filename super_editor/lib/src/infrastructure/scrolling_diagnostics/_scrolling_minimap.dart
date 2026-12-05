@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
+import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
 
 // TODO: Write golden tests for scrolling minimap
 //       (Matt - April, 2022) - I tried writing the tests but couldn't get the
@@ -23,9 +23,9 @@ class ScrollingMinimaps extends StatefulWidget {
   }
 
   const ScrollingMinimaps({
-    Key? key,
+    super.key,
     required this.child,
-  }) : super(key: key);
+  });
 
   final Widget child;
 
@@ -60,18 +60,16 @@ abstract mixin class ScrollingMinimapsRepository {
 /// of its content, which helps to diagnose scrolling bugs.
 class ScrollingMinimap extends StatefulWidget {
   const ScrollingMinimap.fromRepository({
-    Key? key,
+    super.key,
     required this.minimapId,
     this.minimapScale = 0.1,
-  })  : instrumentation = null,
-        super(key: key);
+  })  : instrumentation = null;
 
   const ScrollingMinimap({
-    Key? key,
+    super.key,
     required this.instrumentation,
     this.minimapScale = 0.1,
-  })  : minimapId = null,
-        super(key: key);
+  })  : minimapId = null;
 
   final String? minimapId;
   final ScrollableInstrumentation? instrumentation;
@@ -236,26 +234,26 @@ class ScrollingMinimapPainter extends CustomPainter {
   /// the viewport is not scrolling.
   final ScrollDirection? scrollingDirection;
 
-  final Paint _viewportPaint = Paint()
+  final _viewportPaint = Paint()
     ..color = Colors.black
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
-  final Paint _contentPaint = Paint()
+  final _contentPaint = Paint()
     ..color = const Color(0xFFF0F0F0)
     ..style = PaintingStyle.fill;
-  final Paint _scrollOffsetPaint = Paint()
+  final _scrollOffsetPaint = Paint()
     ..color = Colors.lightBlueAccent
     ..style = PaintingStyle.fill;
-  final Paint _viewportDragPaint = Paint()
+  final _viewportDragPaint = Paint()
     ..color = Colors.red
     ..style = PaintingStyle.fill;
-  final Paint _contentDragPaint = Paint()
+  final _contentDragPaint = Paint()
     ..color = Colors.lightBlueAccent
     ..style = PaintingStyle.fill;
-  final Paint _autoScrollEdgePaint = Paint()
+  final _autoScrollEdgePaint = Paint()
     ..color = Colors.red
     ..style = PaintingStyle.fill;
-  final Paint _scrollingPaint = Paint()
+  final _scrollingPaint = Paint()
     ..color = Colors.lightGreenAccent
     ..style = PaintingStyle.fill;
 
@@ -273,20 +271,20 @@ class ScrollingMinimapPainter extends CustomPainter {
     }
 
     // Paint a border that represents the viewport.
-    canvas.drawRect(
-      Rect.fromPoints(Offset.zero, _scaleOffset(viewportSize.bottomRight(Offset.zero))),
-      _viewportPaint,
-    );
-
-    // Paint a line that shows the scroll offset, i.e., the top of the
-    // content within the viewport.
-    canvas.drawRect(
-      Rect.fromPoints(
-        _scaleOffset(Offset(0.0, -scrollOffset)),
-        _scaleOffset(Offset(viewportSize.width, -scrollOffset)) + const Offset(0, 2),
-      ),
-      _scrollOffsetPaint,
-    );
+    canvas
+      ..drawRect(
+        Rect.fromPoints(Offset.zero, _scaleOffset(viewportSize.bottomRight(Offset.zero))),
+        _viewportPaint,
+      )
+      // Paint a line that shows the scroll offset, i.e., the top of the
+      // content within the viewport.
+      ..drawRect(
+        Rect.fromPoints(
+          _scaleOffset(Offset(0.0, -scrollOffset)),
+          _scaleOffset(Offset(viewportSize.width, -scrollOffset)) + const Offset(0, 2),
+        ),
+        _scrollOffsetPaint,
+      );
 
     // If the user is auto-scrolling, paint an indicator for the
     // auto-scroll region.
@@ -338,16 +336,18 @@ class ScrollingMinimapPainter extends CustomPainter {
 
     // Paint a representation of the user's drag behavior in the viewport.
     if (viewportStartDragOffset != null && viewportEndDragOffset != null) {
-      canvas.drawCircle(_scaleOffset(viewportStartDragOffset!), 2, _viewportDragPaint);
-      canvas.drawCircle(_scaleOffset(viewportEndDragOffset!), 2, _viewportDragPaint);
-      canvas.drawLine(_scaleOffset(viewportStartDragOffset!), _scaleOffset(viewportEndDragOffset!), _viewportDragPaint);
+      canvas
+        ..drawCircle(_scaleOffset(viewportStartDragOffset!), 2, _viewportDragPaint)
+        ..drawCircle(_scaleOffset(viewportEndDragOffset!), 2, _viewportDragPaint)
+        ..drawLine(_scaleOffset(viewportStartDragOffset!), _scaleOffset(viewportEndDragOffset!), _viewportDragPaint);
     }
 
     // Paint a representation of the user's drag behavior in the content.
     if (contentStartDragOffset != null && contentEndDragOffset != null) {
-      canvas.drawCircle(_scaleOffset(contentStartDragOffset!), 2, _contentDragPaint);
-      canvas.drawCircle(_scaleOffset(contentEndDragOffset!), 2, _contentDragPaint);
-      canvas.drawLine(_scaleOffset(contentStartDragOffset!), _scaleOffset(contentEndDragOffset!), _contentDragPaint);
+      canvas
+        ..drawCircle(_scaleOffset(contentStartDragOffset!), 2, _contentDragPaint)
+        ..drawCircle(_scaleOffset(contentEndDragOffset!), 2, _contentDragPaint)
+        ..drawLine(_scaleOffset(contentStartDragOffset!), _scaleOffset(contentEndDragOffset!), _contentDragPaint);
     }
   }
 

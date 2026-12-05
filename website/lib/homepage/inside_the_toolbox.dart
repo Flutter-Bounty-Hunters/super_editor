@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class InsideTheToolbox extends StatelessWidget {
-  const InsideTheToolbox();
+  const InsideTheToolbox({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class InsideTheToolbox extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 32),
       child: SelectableText(
-        'Inside the toolbox',
+        "Inside the toolbox",
         style: TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 38,
@@ -54,7 +54,7 @@ class InsideTheToolbox extends StatelessWidget {
 
   Widget _buildSuperTextField() {
     return _buildToolDescription(
-      title: 'SuperTextField',
+      title: "SuperTextField",
       description:
           "SuperTextField is a custom implementation of a text field based on the same philosophy as Super Editor.",
       demo: Container(
@@ -68,7 +68,7 @@ class InsideTheToolbox extends StatelessWidget {
           textStyleBuilder: _textfieldStyleBuilder,
           hintBuilder: (context) {
             return Text(
-              'start typing here...',
+              "start typing here...",
               style: _textfieldStyleBuilder({}).copyWith(
                 color: Colors.grey,
               ),
@@ -82,7 +82,7 @@ class InsideTheToolbox extends StatelessWidget {
 
   Widget _buildSelectableText() {
     return _buildToolDescription(
-      title: 'SelectableText',
+      title: "SelectableText",
       description: "Super Editor includes a SelectableText widget built from the ground up. Instead of building "
           "gesture detection into SelectableText, we provide all the painting abilities, and you hook up whatever "
           "gestures you'd like. This makes Super Editor's SelectableText fundamentally different and more composable "
@@ -99,7 +99,7 @@ class InsideTheToolbox extends StatelessWidget {
           ),
           child: SuperTextWithSelection.single(
             richText: const TextSpan(
-              text: 'This text is selectable. The caret and selection rendering is custom.',
+              text: "This text is selectable. The caret and selection rendering is custom.",
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 16,
@@ -119,7 +119,7 @@ class InsideTheToolbox extends StatelessWidget {
 
   Widget _buildAttributedText() {
     return _buildToolDescription(
-      title: 'AttributedText',
+      title: "AttributedText",
       description: "At the heart of everything in Super Editor is AttributedText, a representation of text along with"
           ' any number of "attributions". These attributions can represent styles, like bold and italics, or more '
           "complicated things like links.\n\nThe closest thing that Flutter offers to Super Editor's AttributedText "
@@ -176,7 +176,7 @@ TextStyle _textfieldStyleBuilder(Set<Attribution> attributions) {
 
 class _AttributedTextDemo extends StatefulWidget {
   @override
-  _AttributedTextDemoState createState() => _AttributedTextDemoState();
+  State<_AttributedTextDemo> createState() => _AttributedTextDemoState();
 }
 
 class _AttributedTextDemoState extends State<_AttributedTextDemo> {
@@ -185,7 +185,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
   final List<SpanRange> _strikethroughRanges = [];
 
   late String _plainText;
-  late TextSpan _richText;
+  late InlineSpan _richText;
 
   @override
   void initState() {
@@ -195,7 +195,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
 
   void _computeStyledText() {
     final text = AttributedText(
-      'This is some text styled with AttributedText',
+      "This is some text styled with AttributedText",
     );
 
     for (final range in _boldRanges) {
@@ -209,8 +209,8 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
     }
 
     setState(() {
-      _richText = text.computeTextSpan((Set<Attribution> attributions) {
-        TextStyle newStyle = const TextStyle(
+      _richText = text.computeInlineSpan(context, (Set<Attribution> attributions) {
+        var newStyle = const TextStyle(
           color: Colors.white,
           fontSize: 30,
         );
@@ -230,7 +230,7 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
           }
         }
         return newStyle;
-      });
+      }, const []);
       _plainText = _richText.toPlainText();
     });
   }
@@ -242,13 +242,13 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildRowTitle('Bold'),
+          _buildRowTitle("Bold"),
           _buildCellSelector(_boldRanges),
-          _buildRowTitle('Italics'),
+          _buildRowTitle("Italics"),
           _buildCellSelector(_italicsRanges),
-          _buildRowTitle('Strikethrough'),
+          _buildRowTitle("Strikethrough"),
           _buildCellSelector(_strikethroughRanges),
-          _buildRowTitle('Attributed Text'),
+          _buildRowTitle("Attributed Text"),
           SuperTextWithSelection.single(
             key: GlobalKey(),
             richText: _richText,
@@ -293,12 +293,12 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
 
 class TextRangeSelector extends StatefulWidget {
   const TextRangeSelector({
-    Key? key,
+    super.key,
     required this.cellCount,
     this.cellWidth = 10,
     this.cellHeight = 10,
     this.onRangesChange,
-  }) : super(key: key);
+  });
 
   final int cellCount;
   final double cellWidth;
@@ -306,7 +306,7 @@ class TextRangeSelector extends StatefulWidget {
   final void Function(List<SpanRange>)? onRangesChange;
 
   @override
-  _TextRangeSelectorState createState() => _TextRangeSelectorState();
+  State<TextRangeSelector> createState() => _TextRangeSelectorState();
 }
 
 class _TextRangeSelectorState extends State<TextRangeSelector> {
@@ -333,13 +333,13 @@ class _TextRangeSelectorState extends State<TextRangeSelector> {
 
   void _onPanStart(DragStartDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
-    _selectionMode = _selectedCells[selectedCellIndex] ? 'deselect' : 'select';
+    _selectionMode = _selectedCells[selectedCellIndex] ? "deselect" : "select";
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
     setState(() {
-      _selectedCells[selectedCellIndex] = _selectionMode == 'select';
+      _selectedCells[selectedCellIndex] = _selectionMode == "select";
       _reportSelectedRanges();
     });
   }
@@ -354,8 +354,8 @@ class _TextRangeSelectorState extends State<TextRangeSelector> {
     }
 
     final ranges = <SpanRange>[];
-    int rangeStart = -1;
-    for (int i = 0; i < _selectedCells.length; ++i) {
+    var rangeStart = -1;
+    for (var i = 0; i < _selectedCells.length; ++i) {
       if (_selectedCells[i]) {
         if (rangeStart < 0) {
           rangeStart = i;

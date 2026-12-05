@@ -1,4 +1,4 @@
-import 'package:characters/characters.dart';
+import "package:characters/characters.dart";
 
 // Match any characters we want skip over while moving by word. This will match
 // Unicode graphemes with a General_Category value in:
@@ -6,7 +6,7 @@ import 'package:characters/characters.dart';
 // - Separator (Z), such as " " (space), and "　" (ideographic space)
 // See http://www.unicode.org/reports/tr44/#GC_Values_Table for details on
 // on the Unicode General_Category property.
-final _separatorRegex = RegExp(r'^[\p{Z}\p{P}]$', unicode: true);
+final _separatorRegex = RegExp(r"^[\p{Z}\p{P}]$", unicode: true);
 
 extension CharacterMovement on String {
   /// Returns the code point index of the character that sits
@@ -100,7 +100,7 @@ extension CharacterMovement on String {
     final moveWhile = upstream ? range.dropBackWhile : range.expandWhile;
     // Adjust the range in the requested direction as long it does not end in a word. This accounts for cases where the
     // text offset starts in between words. After this we know the range ends on a word character
-    moveWhile((char) => _separatorRegex.hasMatch(char));
+    moveWhile(_separatorRegex.hasMatch);
     // Adjust the range in the requested direction until it reaches a non-word character. After this we know that the
     // range ends at the start of the next word upstream or end of the next word downstream from the initial text offset
     moveWhile((char) => !_separatorRegex.hasMatch(char));
@@ -144,8 +144,6 @@ extension CharacterMovement on String {
 }
 
 /// Characters that are difficult to represent literally, and therefore are provided as constants.
-class SpecialCharacters {
-  static const emDash = '—';
-
-  const SpecialCharacters._();
+abstract final class SpecialCharacters {
+  static const emDash = "—";
 }
