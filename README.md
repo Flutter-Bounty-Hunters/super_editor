@@ -1,11 +1,10 @@
+<img width="1584" height="672" alt="image" src="https://github.com/user-attachments/assets/eb3abfd1-c1d8-4a03-99bb-54b9ccf24f1e" />
+
+<h1 align="center">Super Editor</h1>
+
 <p align="center">
-  <img src="https://user-images.githubusercontent.com/7259036/170845431-e83699df-5c6c-4e9c-90fc-c12277cc2f48.png" width="300" alt="Super Editor"><br>
-  <span><b>Open source, configurable, extensible text editor and document renderer for Flutter.</b></span><br><br>
+  Open source, configurable, extensible text editor and document renderer for Flutter.
 </p>
-
-<p align="center"><b>Super Editor works with any backend. Plug yours in and go!</b></p><br>
-
-<p align="center">Super Editor was initiated by <a href="https://superlist.com">Superlist</a> and is implemented and maintained by the <a href="https://flutterbountyhunters.com">Flutter Bounty Hunters</a>, Superlist, and the contributors.</p>
 
 <br>
 <hr>
