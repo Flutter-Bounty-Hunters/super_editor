@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 
 /// Builder that runs every time one of the given [listenables] changes.
@@ -26,7 +27,7 @@ class _MultiListenableBuilderState extends State<MultiListenableBuilder> {
   @override
   void didUpdateWidget(MultiListenableBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.listenables != oldWidget.listenables) {
+    if (!setEquals(widget.listenables, oldWidget.listenables)) {
       _syncListenables(oldListenables: oldWidget.listenables, newListenables: widget.listenables);
     }
   }

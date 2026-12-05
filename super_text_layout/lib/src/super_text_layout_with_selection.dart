@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 import "package:super_text_layout/src/caret_layer.dart";
 import "package:super_text_layout/src/infrastructure/blink_controller.dart";
@@ -85,7 +86,7 @@ class _SuperTextWithSelectionState extends ProseTextState<SuperTextWithSelection
     // have changed. This is done with a ValueNotifier instead of a
     // regular widget rebuild so that we can tactically rebuild only
     // the parts of the subtree that are used for selection painting.
-    if (widget.userSelections != oldWidget.userSelections) {
+    if (!listEquals(widget.userSelections, oldWidget.userSelections)) {
       buildsLog.finest("SuperTextWithSelection ($hashCode) user selections changed. Notifying optimized subtree");
       _userSelections.value = widget.userSelections;
     }

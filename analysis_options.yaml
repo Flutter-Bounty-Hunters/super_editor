@@ -25,6 +25,46 @@ plugins:
       prefer_guard_clauses: true
       sort_statics_and_constructors_first: true
 
+  # LeanCode's custom lint rules: https://pub.dev/packages/leancode_lint
+  #
+  # Every rule the plugin registers is listed, so that the full set is visible.
+  # Its `prefer_center_over_align` and `use_design_system_item` rules aren't
+  # here: the plugin doesn't register the first yet, and the second needs a
+  # list of banned widgets, which can only be configured in Dart.
+  leancode_lint:
+    version: ^28.0.0
+    diagnostics:
+      avoid_catch_error: true
+      avoid_direct_collection_equality_checks: true
+      avoid_shadowed_extension_members: true
+      avoid_single_child_in_multi_child_widgets: true
+      cognitive_complexity: true
+      prefer_abstract_final_class: true
+      start_comments_with_space: true
+      use_align: true
+      use_dedicated_media_query_methods: true
+      use_padding: true
+
+      # Deliberately not enabled.
+      catch_parameter_names: false
+      # Not yet: it reports 13,000+ sites. Revisit as its own migration.
+      prefer_dot_shorthand: false
+      never_discard_build_context: false
+      prefix_widgets_returning_slivers: false
+      # Off by default and, per the plugin, not yet stable.
+      constructor_parameters_and_fields_should_have_the_same_order: false
+
+      # Not applicable: super_editor doesn't use Bloc, flutter_hooks, or Equatable.
+      add_cubit_suffix_for_your_cubits: false
+      avoid_build_context_in_blocs: false
+      avoid_context_read_in_build: false
+      bloc_related_class_naming: false
+      bloc_subclasses_naming: false
+      avoid_conditional_hooks: false
+      hook_widget_does_not_use_hooks: false
+      missing_equatable_props: false
+      prefer_equatable_mixin: false
+
 linter:
   rules:
     - always_declare_return_types

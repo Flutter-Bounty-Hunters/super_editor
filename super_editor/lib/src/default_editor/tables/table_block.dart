@@ -150,11 +150,13 @@ class TableBlockNode extends BlockNode {
       other is TableBlockNode &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          metadata == other.metadata &&
+          const DeepCollectionEquality().equals(metadata, other.metadata) &&
           const DeepCollectionEquality().equals(_cells, other._cells);
 
+  // Only the ID contributes to the hash code. The cells and metadata are compared by value,
+  // but their own hash codes are based on identity, so equal nodes would hash differently.
   @override
-  int get hashCode => id.hashCode ^ _cells.hashCode ^ metadata.hashCode;
+  int get hashCode => id.hashCode;
 }
 
 const tableBlockAttribution = NamedAttribution("tableBlock");

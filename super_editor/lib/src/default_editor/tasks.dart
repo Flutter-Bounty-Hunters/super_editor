@@ -1,4 +1,5 @@
 import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart" show DeepCollectionEquality;
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/core/document.dart";
@@ -803,10 +804,12 @@ class ConvertTaskToParagraphRequest implements EditRequest {
       other is ConvertTaskToParagraphRequest &&
           runtimeType == other.runtimeType &&
           nodeId == other.nodeId &&
-          paragraphMetadata == other.paragraphMetadata;
+          const DeepCollectionEquality().equals(paragraphMetadata, other.paragraphMetadata);
 
+  // The metadata is compared by value, but its own hash code is based on identity, so it
+  // can't contribute to the hash code.
   @override
-  int get hashCode => nodeId.hashCode ^ paragraphMetadata.hashCode;
+  int get hashCode => nodeId.hashCode;
 }
 
 class ConvertTaskToParagraphCommand extends EditCommand {
