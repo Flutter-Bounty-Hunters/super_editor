@@ -1,16 +1,17 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/supertextfield/_mobile_textfield_demo.dart';
+import "package:example/demos/supertextfield/_mobile_textfield_demo.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Demo of [SuperIOSTextField].
 class SuperIOSTextFieldDemo extends StatefulWidget {
+  const SuperIOSTextFieldDemo({super.key});
+
   @override
   State<SuperIOSTextFieldDemo> createState() => _SuperIOSTextFieldDemoState();
 }
 
 class _SuperIOSTextFieldDemoState extends State<SuperIOSTextFieldDemo> {
-  final String _tapRegionGroupId = "iOS";
+  final _tapRegionGroupId = "iOS";
 
   late final FocusNode _focusNode;
 
@@ -37,7 +38,7 @@ class _SuperIOSTextFieldDemoState extends State<SuperIOSTextFieldDemo> {
   Widget build(BuildContext context) {
     return MobileSuperTextFieldDemo(
       initialText: AttributedText(
-        'This is a custom textfield implementation called SuperIOSTextfield. It is super long so that we can mess with scrolling. This drags it out even further so that we can get multiline scrolling, too. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin tempor sapien est, in eleifend purus rhoncus fringilla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Nulla varius libero lorem, eget tincidunt ante porta accumsan. Morbi quis ante at nunc molestie ullamcorper.',
+        "This is a custom textfield implementation called SuperIOSTextfield. It is super long so that we can mess with scrolling. This drags it out even further so that we can get multiline scrolling, too. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin tempor sapien est, in eleifend purus rhoncus fringilla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Nulla varius libero lorem, eget tincidunt ante porta accumsan. Morbi quis ante at nunc molestie ullamcorper.",
       ),
       textFieldFocusNode: _focusNode,
       textFieldTapRegionGroupId: _tapRegionGroupId,
@@ -73,6 +74,7 @@ class _SuperIOSTextFieldDemoState extends State<SuperIOSTextFieldDemo> {
         minLines: config.minLines,
         maxLines: config.maxLines,
         lineHeight: lineHeight,
+        // ignore: deprecated_member_use
         textInputAction: TextInputAction.done,
         popoverToolbarBuilder: iOSSystemPopoverTextFieldToolbarWithFallback,
         showDebugPaint: config.showDebugPaint,

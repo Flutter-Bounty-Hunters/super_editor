@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_reader_test.dart";
 
 void main() {
   group("SuperReader selection", () {
@@ -104,7 +104,7 @@ void main() {
       // Attempt to select from the horizontal rule to the beginning of the first paragraph
       final selection = layout.getDocumentSelectionInRegion(
         tester.getBottomRight(find.byType(Divider)),
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
       );
 
       // Ensure we don't select the horizontal rule
@@ -130,7 +130,7 @@ void main() {
 
       // Attempt to select from the end of the second paragraph to the horizontal rule
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
         tester.getTopLeft(find.byType(Divider)),
       );
 
@@ -164,7 +164,7 @@ void main() {
       // Attempt to select from the horizontal rule to the end of the second paragraph
       final selection = layout.getDocumentSelectionInRegion(
         tester.getTopLeft(find.byType(Divider)),
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
       );
 
       // Ensure we don't select the horizontal rule
@@ -196,7 +196,7 @@ void main() {
 
       // Attempt to select from first paragraph to the horizontal rule
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
         tester.getBottomRight(find.byType(Divider)),
       );
 
@@ -224,8 +224,8 @@ void main() {
 
       // Attempt to select from the end of the second paragraph to the beginning of the first paragraph
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
       );
 
       // Ensure we select the whole document
@@ -258,8 +258,8 @@ void main() {
 
       // Attempt to select from the beginning of the first paragraph to the end of the second paragraph
       final selection = layout.getDocumentSelectionInRegion(
-        tester.getTopLeft(find.text('First Paragraph', findRichText: true)),
-        tester.getBottomRight(find.text('Second Paragraph', findRichText: true)),
+        tester.getTopLeft(find.text("First Paragraph", findRichText: true)),
+        tester.getBottomRight(find.text("Second Paragraph", findRichText: true)),
       );
 
       // Ensure we select the whole document
@@ -290,9 +290,9 @@ void main() {
       await tester
           .createDocument()
           .fromMarkdown(
-            '''
+            """
 This is a paragraph of text that
-spans multiple lines.''',
+spans multiple lines.""",
           )
           .forDesktop()
           .pump();
@@ -336,9 +336,9 @@ spans multiple lines.''',
       await tester
           .createDocument()
           .fromMarkdown(
-            '''
+            """
 This is a paragraph of text that
-spans multiple lines.''',
+spans multiple lines.""",
           )
           .forDesktop()
           .pump();
@@ -383,10 +383,10 @@ spans multiple lines.''',
       await tester
           .createDocument()
           .fromMarkdown(
-            '''
+            """
 # This is a test
 This is a paragraph of text that
-spans multiple lines.''',
+spans multiple lines.""",
           )
           .forDesktop()
           .pump();
@@ -432,10 +432,10 @@ spans multiple lines.''',
       await tester
           .createDocument()
           .fromMarkdown(
-            '''
+            """
 # This is a test
 This is a paragraph of text that
-spans multiple lines.''',
+spans multiple lines.""",
           )
           .forDesktop()
           .pump();
@@ -516,9 +516,8 @@ class _UnselectableHrComponentBuilder implements ComponentBuilder {
 
 class _UnselectableHorizontalRuleComponent extends StatelessWidget {
   const _UnselectableHorizontalRuleComponent({
-    Key? key,
     required this.componentKey,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
 

@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// An iOS floating cursor.
 ///
@@ -13,9 +13,9 @@ import 'package:super_text_layout/super_text_layout.dart';
 /// height as the text it corresponds with.
 class IOSFloatingCursor extends StatelessWidget {
   const IOSFloatingCursor({
-    Key? key,
+    super.key,
     required this.controller,
-  }) : super(key: key);
+  });
 
   final FloatingCursorController controller;
 
@@ -95,7 +95,6 @@ class FloatingCursorController with ChangeNotifier {
         _textController.selection = TextSelection.collapsed(
           offset: textPosition.offset,
         );
-        break;
       case FloatingCursorDragState.Update:
         _floatingCursorCurrentOffset = point.offset;
 
@@ -107,12 +106,10 @@ class FloatingCursorController with ChangeNotifier {
         _textController.selection = TextSelection.collapsed(
           offset: textPosition.offset,
         );
-        break;
       case FloatingCursorDragState.End:
         _floatingCursorStartOffset = null;
         _floatingCursorCurrentOffset = null;
         _floatingCursorHeight = 0;
-        break;
     }
 
     notifyListeners();

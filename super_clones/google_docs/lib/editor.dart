@@ -1,8 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'theme.dart';
+import "package:example_docs/theme.dart";
+import "package:flutter/widgets.dart";
+import "package:google_fonts/google_fonts.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An editable document within a Docs app.
 ///
@@ -104,7 +103,7 @@ class _DocsEditorState extends State<DocsEditor> {
 }
 
 // Selection styles when the editor has focus.
-const _standardEditorSelectionStyle = defaultSelectionStyle;
+const SelectionStyles _standardEditorSelectionStyle = defaultSelectionStyle;
 
 // Selection styles when the editor doesn't have focus.
 final _unfocusedEditorSelectionStyle = SelectionStyles(

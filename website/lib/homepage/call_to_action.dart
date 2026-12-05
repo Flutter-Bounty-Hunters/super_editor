@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:website/breakpoints.dart';
+import "package:material_ui/material_ui.dart";
+import "package:url_launcher/url_launcher.dart";
+import "package:website/breakpoints.dart";
 
 class CallToAction extends StatelessWidget {
-  const CallToAction();
+  const CallToAction({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +17,7 @@ class CallToAction extends StatelessWidget {
         children: [
           SizedBox(height: singleColumnLayout ? 28 : 76),
           SelectableText(
-            'Get started with SuperEditor',
+            "Get started with SuperEditor",
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -45,7 +45,7 @@ class _DocumentationButton extends StatelessWidget {
       color: const Color(0xFFFAE74F),
       onPressed: () => launchUrl(
         Uri.parse(
-          'https://github.com/superlistapp/super_editor/blob/main/super_editor/README.md',
+          "https://github.com/superlistapp/super_editor/blob/main/super_editor/README.md",
         ),
       ),
       padding: singleColumnLayout
@@ -55,7 +55,7 @@ class _DocumentationButton extends StatelessWidget {
       height: 42,
       elevation: 0,
       child: const Text(
-        'Documentation',
+        "Documentation",
         style: TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 29,

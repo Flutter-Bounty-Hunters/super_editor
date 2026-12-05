@@ -1,12 +1,12 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:example/demos/infrastructure/super_editor_item_selector.dart';
-import 'package:example/l10n/app_localizations.dart';
-import 'package:example/logging.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/infrastructure/super_editor_item_selector.dart";
+import "package:example/l10n/app_localizations.dart";
+import "package:example/logging.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Small toolbar that is intended to display near some selected
 /// text and offer a few text formatting controls.
@@ -17,7 +17,7 @@ import 'package:super_editor/super_editor.dart';
 /// application [Overlay]. Any other [Stack] should work, too.
 class EditorToolbar extends StatefulWidget {
   const EditorToolbar({
-    Key? key,
+    super.key,
     required this.editorViewportKey,
     required this.editorFocusNode,
     required this.editor,
@@ -25,7 +25,7 @@ class EditorToolbar extends StatefulWidget {
     required this.composer,
     required this.anchor,
     required this.closeToolbar,
-  }) : super(key: key);
+  });
 
   /// [GlobalKey] that should be attached to a widget that wraps the viewport
   /// area, which keeps the toolbar from appearing outside of the editor area.
@@ -66,7 +66,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   late final FollowerAligner _toolbarAligner;
   late FollowerBoundary _screenBoundary;
 
-  bool _showUrlField = false;
+  var _showUrlField = false;
   late FocusNode _popoverFocusNode;
   late FocusNode _urlFocusNode;
   ImeAttributedTextEditingController? _urlController;
@@ -124,7 +124,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
   _TextType _getCurrentTextType() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final type = selectedNode.getMetadataValue('blockType');
+      final type = selectedNode.getMetadataValue("blockType");
 
       if (type == header1Attribution) {
         return _TextType.header1;
@@ -140,7 +140,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     } else if (selectedNode is ListItemNode) {
       return selectedNode.type == ListItemType.ordered ? _TextType.orderedListItem : _TextType.unorderedListItem;
     } else {
-      throw Exception('Alignment does not apply to node of type: $selectedNode');
+      throw Exception("Alignment does not apply to node of type: $selectedNode");
     }
   }
 
@@ -150,21 +150,21 @@ class _EditorToolbarState extends State<EditorToolbar> {
   TextAlign _getCurrentTextAlignment() {
     final selectedNode = widget.document.getNodeById(widget.composer.selection!.extent.nodeId);
     if (selectedNode is ParagraphNode) {
-      final align = selectedNode.getMetadataValue('textAlign');
+      final align = selectedNode.getMetadataValue("textAlign");
       switch (align) {
-        case 'left':
+        case "left":
           return TextAlign.left;
-        case 'center':
+        case "center":
           return TextAlign.center;
-        case 'right':
+        case "right":
           return TextAlign.right;
-        case 'justify':
+        case "justify":
           return TextAlign.justify;
         default:
           return TextAlign.left;
       }
     } else {
-      throw Exception('Invalid node type: $selectedNode');
+      throw Exception("Invalid node type: $selectedNode");
     }
   }
 
@@ -205,7 +205,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
         ConvertListItemToParagraphRequest(
           nodeId: widget.composer.selection!.extent.nodeId,
           paragraphMetadata: {
-            'blockType': _getBlockTypeAttribution(newType),
+            "blockType": _getBlockTypeAttribution(newType),
           },
         ),
       ]);
@@ -246,7 +246,9 @@ class _EditorToolbarState extends State<EditorToolbar> {
       case _TextType.blockquote:
         return blockquoteAttribution;
       case _TextType.paragraph:
-      default:
+      case _TextType.orderedListItem:
+      case _TextType.unorderedListItem:
+      case null:
         return null;
     }
   }
@@ -324,7 +326,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = SpanRange(selectionStart, selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final overlappingLinkAttributions = text.getAttributionSpansInRange(
@@ -345,7 +347,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = SpanRange(selectionStart, selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final overlappingLinkAttributions = text.getAttributionSpansInRange(
@@ -398,7 +400,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
     final selectionEnd = max(baseOffset, extentOffset);
     final selectionRange = TextRange(start: selectionStart, end: selectionEnd - 1);
 
-    final textNode = widget.document.getNodeById(selection.extent.nodeId) as TextNode;
+    final textNode = widget.document.getNodeById(selection.extent.nodeId)! as TextNode;
     final text = textNode.text;
 
     final trimmedRange = _trimTextRangeWhitespace(text, selectionRange);
@@ -438,10 +440,10 @@ class _EditorToolbarState extends State<EditorToolbar> {
     int endOffset = range.end;
 
     final plainText = text.toPlainText();
-    while (startOffset < range.end && plainText[startOffset] == ' ') {
+    while (startOffset < range.end && plainText[startOffset] == " ") {
       startOffset += 1;
     }
-    while (endOffset > startOffset && plainText[endOffset] == ' ') {
+    while (endOffset > startOffset && plainText[endOffset] == " ") {
       endOffset -= 1;
     }
 
@@ -785,12 +787,12 @@ enum _TextType {
 /// application [Overlay]. Any other [Stack] should work, too.
 class ImageFormatToolbar extends StatefulWidget {
   const ImageFormatToolbar({
-    Key? key,
+    super.key,
     required this.anchor,
     required this.composer,
     required this.setWidth,
     required this.closeToolbar,
-  }) : super(key: key);
+  });
 
   /// [ImageFormatToolbar] displays itself horizontally centered and
   /// slightly above the given [anchor] value.
@@ -888,11 +890,10 @@ class _ImageFormatToolbarState extends State<ImageFormatToolbar> {
 
 class _PositionedToolbar extends StatelessWidget {
   const _PositionedToolbar({
-    Key? key,
     required this.anchor,
     required this.composer,
     required this.child,
-  }) : super(key: key);
+  });
 
   final ValueNotifier<Offset?> anchor;
   final DocumentComposer composer;

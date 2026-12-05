@@ -1,6 +1,6 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
 
 const defaultSelectionColor = Color(0xFFACCEF7);
 const defaultDesktopCaretColor = Color(0xFF000000);
@@ -11,7 +11,7 @@ const defaultIOSControlsColor = Color(0xFF2196F3);
 
 /// Default [TextStyles] for [SuperTextField].
 TextStyle defaultTextFieldStyleBuilder(Set<Attribution> attributions) {
-  TextStyle newStyle = const TextStyle(
+  var newStyle = const TextStyle(
     fontSize: 16,
     height: 1,
     color: Colors.black,

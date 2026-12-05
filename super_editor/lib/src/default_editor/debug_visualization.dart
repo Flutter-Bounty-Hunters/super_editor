@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 
 class SuperEditorDebugVisuals extends InheritedWidget {
   static SuperEditorDebugVisualsConfig of(BuildContext context) {
@@ -13,9 +13,10 @@ class SuperEditorDebugVisuals extends InheritedWidget {
   }
 
   const SuperEditorDebugVisuals({
+    super.key,
     this.config = const SuperEditorDebugVisualsConfig(),
-    required Widget child,
-  }) : super(child: child);
+    required super.child,
+  });
 
   final SuperEditorDebugVisualsConfig config;
 
@@ -25,6 +26,7 @@ class SuperEditorDebugVisuals extends InheritedWidget {
   }
 }
 
+@immutable
 class SuperEditorDebugVisualsConfig {
   const SuperEditorDebugVisualsConfig({
     this.showFocus = false,
@@ -48,10 +50,10 @@ class SuperEditorDebugVisualsConfig {
 
 class SuperEditorFocusDebugVisuals extends StatelessWidget {
   const SuperEditorFocusDebugVisuals({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 
@@ -90,10 +92,10 @@ class SuperEditorFocusDebugVisuals extends StatelessWidget {
 
 class SuperEditorImeDebugVisuals extends StatelessWidget {
   const SuperEditorImeDebugVisuals({
-    Key? key,
+    super.key,
     required this.imeConnection,
     required this.child,
-  }) : super(key: key);
+  });
 
   final ValueListenable<TextInputConnection?> imeConnection;
 

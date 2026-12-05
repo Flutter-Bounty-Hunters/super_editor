@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' hide DragGestureRecognizer;
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart" hide DragGestureRecognizer;
 
-import 'package:super_editor/src/infrastructure/flutter/monodrag.dart';
+import "package:super_editor/src/infrastructure/flutter/monodrag.dart";
 
 /// Recognizes movement both horizontally and vertically.
 ///
@@ -70,5 +70,5 @@ class EagerPanGestureRecognizer extends DragGestureRecognizer {
   double? getPrimaryValueFromOffset(Offset value) => null;
 
   @override
-  String get debugDescription => 'pan';
+  String get debugDescription => "pan";
 }

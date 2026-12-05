@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class KeyboardPanelScaffoldDemo extends StatefulWidget {
   const KeyboardPanelScaffoldDemo({super.key});
@@ -14,7 +14,7 @@ class _KeyboardPanelScaffoldDemoState extends State<KeyboardPanelScaffoldDemo> {
 
   late final KeyboardPanelController<_Panel> _panelController;
   final _softwareKeyboardController = SoftwareKeyboardController();
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -238,7 +238,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       color: Colors.grey,
     );
 

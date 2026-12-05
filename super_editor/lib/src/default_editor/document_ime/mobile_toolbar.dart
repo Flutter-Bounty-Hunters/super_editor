@@ -1,18 +1,17 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/common_editor_operations.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/overlay_with_groups.dart';
-
-import 'package:super_editor/src/default_editor/attributions.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/common_editor_operations.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/overlay_with_groups.dart";
 
 /// A mobile document editing toolbar, which is displayed in the application
 /// [Overlay], and is mounted just above the software keyboard.
@@ -25,14 +24,15 @@ import 'package:super_editor/src/default_editor/attributions.dart';
 /// and list items, and inserting horizontal rules.
 class KeyboardEditingToolbar extends StatefulWidget {
   const KeyboardEditingToolbar({
-    Key? key,
+    super.key,
     required this.editor,
     required this.document,
     required this.composer,
     required this.commonOps,
+    @Deprecated("To change the brightness, wrap KeyboardEditingToolbar with a Theme, instead")
     this.brightness,
     this.takeUpSameSpaceAsToolbar = false,
-  }) : super(key: key);
+  });
 
   final Editor editor;
   final Document document;
@@ -76,9 +76,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
       commonOps: widget.commonOps,
     );
 
-    WidgetsBinding.instance.runAsSoonAsPossible(() {
-      _portalController.show();
-    });
+    WidgetsBinding.instance.runAsSoonAsPossible(_portalController.show);
   }
 
   @override
@@ -141,9 +139,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
           child: _buildTheming(
             child: Builder(
               // Add a Builder so that _buildToolbar() uses theming from _buildTheming().
-              builder: (themedContext) {
-                return _buildToolbar(themedContext);
-              },
+              builder: _buildToolbar,
             ),
           ),
         ),
@@ -154,7 +150,9 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
   Widget _buildTheming({
     required Widget child,
   }) {
-    final brightness = widget.brightness ?? MediaQuery.of(context).platformBrightness;
+    // Honor the deprecated brightness property until it's removed.
+    // ignore: deprecated_member_use_from_same_package
+    final brightness = widget.brightness ?? MediaQuery.platformBrightnessOf(context);
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -219,7 +217,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
                             IconButton(
                               onPressed: isSingleNodeSelected &&
                                       (selectedNode is TextNode &&
-                                          selectedNode.getMetadataValue('blockType') != header1Attribution)
+                                          selectedNode.getMetadataValue("blockType") != header1Attribution)
                                   ? _toolbarOps.convertToHeader1
                                   : null,
                               icon: const Icon(Icons.title),
@@ -227,7 +225,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
                             IconButton(
                               onPressed: isSingleNodeSelected &&
                                       (selectedNode is TextNode &&
-                                          selectedNode.getMetadataValue('blockType') != header2Attribution)
+                                          selectedNode.getMetadataValue("blockType") != header2Attribution)
                                   ? _toolbarOps.convertToHeader2
                                   : null,
                               icon: const Icon(Icons.title),
@@ -235,7 +233,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
                             ),
                             IconButton(
                               onPressed: isSingleNodeSelected &&
-                                      ((selectedNode is ParagraphNode && selectedNode.hasMetadataValue('blockType')) ||
+                                      ((selectedNode is ParagraphNode && selectedNode.hasMetadataValue("blockType")) ||
                                           (selectedNode is TextNode && selectedNode is! ParagraphNode))
                                   ? _toolbarOps.convertToParagraph
                                   : null,
@@ -261,7 +259,7 @@ class _KeyboardEditingToolbarState extends State<KeyboardEditingToolbar> with Wi
                               onPressed: isSingleNodeSelected &&
                                       selectedNode is TextNode &&
                                       (selectedNode is! ParagraphNode ||
-                                          selectedNode.getMetadataValue('blockType') != blockquoteAttribution)
+                                          selectedNode.getMetadataValue("blockType") != blockquoteAttribution)
                                   ? _toolbarOps.convertToBlockquote
                                   : null,
                               icon: const Icon(Icons.format_quote),
@@ -407,7 +405,7 @@ class KeyboardEditingToolbarOperations {
     if (selectedNode is ListItemNode) {
       commonOps.convertToParagraph(
         newMetadata: {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       );
     } else {
@@ -429,7 +427,7 @@ class KeyboardEditingToolbarOperations {
     if (selectedNode is ListItemNode) {
       commonOps.convertToParagraph(
         newMetadata: {
-          'blockType': header2Attribution,
+          "blockType": header2Attribution,
         },
       );
     } else {
@@ -472,7 +470,7 @@ class KeyboardEditingToolbarOperations {
         existingNodeId: selectedNode.id,
         newNode: ParagraphNode(
           id: selectedNode.id,
-          text: AttributedText('---'),
+          text: AttributedText("---"),
         ),
       ),
       ChangeSelectionRequest(

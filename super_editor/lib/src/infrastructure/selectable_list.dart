@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A list where the user can navigate between its items and select one of them.
 ///
@@ -41,6 +41,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// This method is called for each item in [items], to build its visual representation.
   ///
   /// The provided `onTap` must be called when the item is tapped.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final SelectableListItemBuilder<T> itemBuilder;
 
   /// Builds a separator for each item in the list.
@@ -53,6 +55,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// The activation can be performed by:
   ///    1. Opening the popover, when the selected item is activate.
   ///    2. Pressing UP ARROW or DOWN ARROW.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<T?>? onItemActivated;
 
   /// Called when the user selects an item on the popover list.
@@ -60,6 +64,8 @@ class ItemSelectionList<T> extends StatefulWidget {
   /// The selection can be performed by:
   ///    1. Tapping on an item in the popover list.
   ///    2. Pressing ENTER when the popover list has an active item.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<T?> onItemSelected;
 
   /// Called when the user presses ESCAPE.
@@ -77,7 +83,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
   final GlobalKey _scrollableKey = GlobalKey();
 
   @visibleForTesting
-  final ScrollController scrollController = ScrollController();
+  final scrollController = ScrollController();
 
   /// Holds keys to each item on the list.
   ///
@@ -107,7 +113,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
       return;
     }
 
-    int selectedItemIndex = widget.items.indexOf(selectedItem);
+    final int selectedItemIndex = widget.items.indexOf(selectedItem);
     if (selectedItemIndex < 0) {
       // A selected item was provided, but it isn't included in the list of items.
       _activeIndex = null;
@@ -226,7 +232,7 @@ class ItemSelectionListState<T> extends State<ItemSelectionList<T>> with SingleT
   Widget build(BuildContext context) {
     _itemKeys.clear();
 
-    for (int i = 0; i < widget.items.length; i++) {
+    for (var i = 0; i < widget.items.length; i++) {
       _itemKeys.add(GlobalKey());
     }
     return Focus(

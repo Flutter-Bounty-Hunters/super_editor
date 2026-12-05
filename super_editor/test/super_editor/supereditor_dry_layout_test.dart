@@ -1,37 +1,34 @@
-// Legacy cache parameters are exercised deliberately to verify compatibility.
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/super_editor_dry_layout.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/default_editor/layout_single_column/super_editor_dry_layout.dart";
 
 void main() {
-  group('Dry-layout viewport cache extent', () {
+  group("Dry-layout viewport cache extent", () {
     final cases = [
       (
-        name: 'defaults to the render viewport cache extent',
+        name: "defaults to the render viewport cache extent",
         legacyExtent: null,
         legacyStyle: CacheExtentStyle.pixel,
         modernExtent: null,
         expected: null,
       ),
       (
-        name: 'preserves legacy pixel cache extents',
+        name: "preserves legacy pixel cache extents",
         legacyExtent: 120.0,
         legacyStyle: CacheExtentStyle.pixel,
         modernExtent: null,
         expected: const ScrollCacheExtent.pixels(120),
       ),
       (
-        name: 'preserves legacy viewport cache extents',
+        name: "preserves legacy viewport cache extents",
         legacyExtent: 1.5,
         legacyStyle: CacheExtentStyle.viewport,
         modernExtent: null,
         expected: const ScrollCacheExtent.viewport(1.5),
       ),
       (
-        name: 'prioritizes the modern cache extent over legacy settings',
+        name: "prioritizes the modern cache extent over legacy settings",
         legacyExtent: 1.5,
         legacyStyle: CacheExtentStyle.viewport,
         modernExtent: const ScrollCacheExtent.pixels(320),

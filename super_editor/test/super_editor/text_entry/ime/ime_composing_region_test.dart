@@ -1,15 +1,15 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('IME input >', () {
-    group('clears composing region', () {
-      testWidgetsOnAllPlatforms('after losing focus', (tester) async {
+  group("IME input >", () {
+    group("clears composing region", () {
+      testWidgetsOnAllPlatforms("after losing focus", (tester) async {
         final focusNode = FocusNode();
 
         final testContext = await tester
@@ -20,10 +20,10 @@ void main() {
             .pump();
 
         // Place the caret at the beginning of the document.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Type something to have some text to tap on.
-        await tester.typeImeText('Composing: ');
+        await tester.typeImeText("Composing: ");
 
         // Ensure we don't have a composing region.
         expect(testContext.composer.composingRegion.value, isNull);
@@ -32,7 +32,7 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaInsertion(
-              oldText: '. Composing: ',
+              oldText: ". Composing: ",
               textInserted: "あs",
               insertionOffset: 13,
               selection: TextSelection.collapsed(offset: 15),
@@ -56,7 +56,7 @@ void main() {
         expect(testContext.composer.composingRegion.value, isNull);
       });
 
-      testWidgetsOnAllPlatforms('after selection changes', (tester) async {
+      testWidgetsOnAllPlatforms("after selection changes", (tester) async {
         final testContext = await tester
             .createDocument() //
             .withTwoEmptyParagraphs()
@@ -64,10 +64,10 @@ void main() {
             .pump();
 
         // Place the caret at the beginning of the document.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Type something to have some text to tap on.
-        await tester.typeImeText('Composing: ');
+        await tester.typeImeText("Composing: ");
 
         // Ensure we don't have a composing region.
         expect(testContext.composer.composingRegion.value, isNull);
@@ -76,7 +76,7 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaInsertion(
-              oldText: '. Composing: ',
+              oldText: ". Composing: ",
               textInserted: "あs",
               insertionOffset: 13,
               selection: TextSelection.collapsed(offset: 15),
@@ -99,18 +99,18 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
         );
 
         // Place the caret at the second paragraph.
-        await tester.placeCaretInParagraph('2', 0);
+        await tester.placeCaretInParagraph("2", 0);
 
         // Ensure the composing region was cleared in the IME.
         expect(composingBase, -1);
@@ -120,15 +120,15 @@ void main() {
         expect(testContext.composer.composingRegion.value, isNull);
       });
 
-      testWidgetsOnAllPlatforms('when moving the caret up', (tester) async {
+      testWidgetsOnAllPlatforms("when moving the caret up", (tester) async {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
-            .fromMarkdown('A\n\nB')
+            .fromMarkdown("A\n\nB")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -160,11 +160,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -181,15 +181,15 @@ void main() {
         expect(composingExtent, -1);
       });
 
-      testWidgetsOnAllPlatforms('when moving the caret upstream', (tester) async {
+      testWidgetsOnAllPlatforms("when moving the caret upstream", (tester) async {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
-            .fromMarkdown('A\n\nB')
+            .fromMarkdown("A\n\nB")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -221,11 +221,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -242,15 +242,15 @@ void main() {
         expect(testContext.composer.composingRegion.value, isNull);
       });
 
-      testWidgetsOnAllPlatforms('when moving the caret down', (tester) async {
+      testWidgetsOnAllPlatforms("when moving the caret down", (tester) async {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
-            .fromMarkdown('A\n\nC')
+            .fromMarkdown("A\n\nC")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -282,11 +282,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -303,15 +303,15 @@ void main() {
         expect(testContext.composer.composingRegion.value, isNull);
       });
 
-      testWidgetsOnAllPlatforms('when moving the caret downstream', (tester) async {
+      testWidgetsOnAllPlatforms("when moving the caret downstream", (tester) async {
         // FIXME: When we intercept the text input messages, the test text input
         // does not reset some internal state, which causes macOS selectors
         // to not be reported. Remove this after this is fixed.
-        SystemChannels.textInput.invokeMethod("TextInput.hide");
+        await SystemChannels.textInput.invokeMethod("TextInput.hide");
 
         final testContext = await tester
             .createDocument() //
-            .fromMarkdown('A\n\nB')
+            .fromMarkdown("A\n\nB")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -343,11 +343,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -364,7 +364,7 @@ void main() {
         expect(testContext.composer.composingRegion.value, isNull);
       });
 
-      testWidgetsOnMac('after merging paragraphs', (tester) async {
+      testWidgetsOnMac("after merging paragraphs", (tester) async {
         final testContext = await tester
             .createDocument() //
             .withTwoEmptyParagraphs()
@@ -372,7 +372,7 @@ void main() {
             .pump();
 
         // Place the caret at the beginning of the second paragraph.
-        await tester.placeCaretInParagraph('2', 0);
+        await tester.placeCaretInParagraph("2", 0);
 
         // Ensure we don't have a composing region.
         expect(testContext.composer.composingRegion.value, isNull);
@@ -381,13 +381,13 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ',
+              oldText: ". ",
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange(start: 2, end: 2),
             ),
             const TextEditingDeltaInsertion(
-              oldText: '. ',
-              textInserted: 'あ',
+              oldText: ". ",
+              textInserted: "あ",
               insertionOffset: 2,
               selection: TextSelection.collapsed(offset: 3),
               composing: TextRange(start: 2, end: 3),
@@ -409,11 +409,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
             final params = methodCall.arguments as Map;
-            composingBase = params['composingBase'];
-            composingExtent = params['composingExtent'];
+            composingBase = params["composingBase"] as int?;
+            composingExtent = params["composingExtent"] as int?;
 
             return null;
           },
@@ -425,7 +425,7 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaDeletion(
-              oldText: '. あ',
+              oldText: ". あ",
               deletedRange: TextRange(start: 2, end: 3),
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange(start: 2, end: 2),
@@ -443,7 +443,7 @@ void main() {
         // Simulate the user pressing BACKSPACE to merge the paragraphs.
         // Now that we are deleting a whitespace, mac reports a deleteBackward: selector
         // instead of a deletion delta.
-        await _receiveSelector('deleteBackward:');
+        await _receiveSelector("deleteBackward:");
         await tester.pump();
 
         // Ensure the composing region was cleared in the IME.

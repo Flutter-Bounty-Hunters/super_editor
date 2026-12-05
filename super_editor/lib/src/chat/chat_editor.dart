@@ -1,22 +1,22 @@
-import 'package:collection/collection.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/chat/message_page_scaffold.dart';
-import 'package:super_editor/src/chat/plugins/chat_preview_mode_plugin.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_input_ime.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/super_editor_dry_layout.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/tap_handlers/tap_handlers.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/unknown_component.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:collection/collection.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/chat/message_page_scaffold.dart";
+import "package:super_editor/src/chat/plugins/chat_preview_mode_plugin.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/document_ime/document_input_ime.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/layout_single_column/super_editor_dry_layout.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/tap_handlers/tap_handlers.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/unknown_component.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// An editor for composing chat messages.
 ///
@@ -198,7 +198,7 @@ class SuperChatEditor<PanelType> extends StatefulWidget {
 }
 
 class _SuperChatEditorState<PanelType> extends State<SuperChatEditor<PanelType>> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   late FocusNode _editorFocusNode;
 
   final _previewModePlugin = ChatPreviewModePlugin();
@@ -475,7 +475,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       color: Colors.grey,
     );
 

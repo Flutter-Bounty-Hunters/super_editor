@@ -1,9 +1,8 @@
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/editor.dart';
-
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
 
 /// Obtains a [DocumentLayout].
 ///
@@ -319,6 +318,7 @@ mixin DocumentComponent<T extends StatefulWidget> on State<T> {
 /// This geometry is used instead of a `Rect` because it's up to the editor
 /// to choose a width for a caret. However, [toRect] is provided as a quick
 /// way to create a caret `Rect` from a [CaretGeometry].
+@immutable
 class CaretGeometry {
   const CaretGeometry({
     required this.x,
@@ -384,17 +384,17 @@ mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentCompon
   /// The wrapped component, or null if its state isn't available.
   DocumentComponent? get childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent?;
 
-  DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState as DocumentComponent;
+  DocumentComponent get _childDocumentComponent => childDocumentComponentKey.currentState! as DocumentComponent;
 
   Offset _getChildOffset(Offset myOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
-    final childBox = childDocumentComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
+    final childBox = childDocumentComponentKey.currentContext!.findRenderObject()! as RenderBox;
     return childBox.globalToLocal(myOffset, ancestor: myBox);
   }
 
   Offset _getOffsetFromChild(Offset childOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
-    final childBox = childDocumentComponentKey.currentContext!.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
+    final childBox = childDocumentComponentKey.currentContext!.findRenderObject()! as RenderBox;
     return childBox.localToGlobal(childOffset, ancestor: myBox);
   }
 
@@ -534,6 +534,7 @@ mixin ProxyDocumentComponent<T extends StatefulWidget> implements DocumentCompon
 /// There is no default value for character-by-character movement because that
 /// is the default movement that occurs when **no** movement modifiers are at
 /// play.
+@immutable
 class MovementModifier {
   /// Move text selection word-by-word.
   ///
@@ -541,7 +542,7 @@ class MovementModifier {
   ///
   ///  * [line], which moves text selection line-by-line.
   ///  * [paragraph], which moves text selection paragraph-by-paragraph.
-  static const word = MovementModifier('word');
+  static const word = MovementModifier("word");
 
   /// Move text selection line-by-line.
   ///
@@ -549,7 +550,7 @@ class MovementModifier {
   ///
   ///  * [word], which moves text selection word-by-word.
   ///  * [paragraph], which moves text selection paragraph-by-paragraph.
-  static const line = MovementModifier('line');
+  static const line = MovementModifier("line");
 
   /// Move text selection paragraph-by-paragraph.
   ///
@@ -557,7 +558,7 @@ class MovementModifier {
   ///
   ///  * [word], which moves text selection word-by-word.
   ///  * [line], which moves text selection line-by-line.
-  static const paragraph = MovementModifier('paragraph');
+  static const paragraph = MovementModifier("paragraph");
 
   /// Creates a movement modifier that is globally uniquely identified by the
   /// provided [id].

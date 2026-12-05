@@ -1,17 +1,18 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "dart:async";
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/super_textfield/android/_editing_controls.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/android/_editing_controls.dart';
-
-final _log = androidTextFieldLog;
+final logging.Logger _log = androidTextFieldLog;
 
 /// Android text field touch interaction surface.
 ///
@@ -43,7 +44,7 @@ final _log = androidTextFieldLog;
 /// Selection changes are made via the given [textController].
 class AndroidTextFieldTouchInteractor extends StatefulWidget {
   const AndroidTextFieldTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.textFieldLayerLink,
     required this.textController,
@@ -56,7 +57,7 @@ class AndroidTextFieldTouchInteractor extends StatefulWidget {
     this.tapHandlers = const [],
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// [FocusNode] for the text field that contains this [AndroidTextFieldInteractor].
   ///
@@ -118,11 +119,11 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   final _textViewportOffsetLink = LayerLink();
 
   // Whether the user is dragging a collapsed selection.
-  bool _isDraggingCaret = false;
+  var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
-  Offset? _globalDragOffset;
-  Offset? _dragOffset;
+  late Offset _globalDragOffset;
+  late Offset _dragOffset;
 
   @override
   void initState() {
@@ -193,7 +194,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   }
 
   void _onTapUp(TapUpDetails details) {
-    _log.fine('User released a tap');
+    _log.fine("User released a tap");
 
     final textOffset = _globalOffsetToTextOffset(details.globalPosition);
 
@@ -475,18 +476,18 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
 
     if (newSelection != widget.textController.selection) {
       widget.textController.selection = newSelection;
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
 
     setState(() {
-      _globalDragOffset = _globalDragOffset! + details.delta;
-      _dragOffset = _dragOffset! + details.delta;
+      _globalDragOffset = _globalDragOffset + details.delta;
+      _dragOffset = _dragOffset + details.delta;
 
       widget.textScrollController.updateAutoScrollingForTouchOffset(
-        userInteractionOffsetInViewport: _dragOffset!,
+        userInteractionOffsetInViewport: _dragOffset,
       );
 
-      widget.editingOverlayController.showMagnifier(_globalDragOffset!);
+      widget.editingOverlayController.showMagnifier(_globalDragOffset);
     });
   }
 
@@ -496,12 +497,12 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel()');
+    _log.fine("_onPanCancel()");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
 
     if (_isDraggingCaret) {
@@ -538,7 +539,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
       // after the current layout pass.
       onNextFrame((_) {
         widget.textController.selection = TextSelection.collapsed(
-          offset: _globalOffsetToTextPosition(_globalDragOffset!).offset,
+          offset: _globalOffsetToTextPosition(_globalDragOffset).offset,
         );
       });
     }
@@ -547,7 +548,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   /// Converts a screen-level offset to an offset relative to the top-left
   /// corner of the text within this text field.
   Offset _globalOffsetToTextOffset(Offset globalOffset) {
-    final textBox = widget.textKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = widget.textKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(globalOffset);
   }
 
@@ -569,8 +570,8 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
       return const TextPosition(offset: -1);
     }
 
-    final globalOffset = (context.findRenderObject() as RenderBox).localToGlobal(localOffset);
-    final textOffset = (widget.textKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+    final globalOffset = (context.findRenderObject()! as RenderBox).localToGlobal(localOffset);
+    final textOffset = (widget.textKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
     return _textLayout.getPositionNearestToOffset(textOffset);
   }
 
@@ -586,7 +587,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
       link: _textViewportOffsetLink,
       child: GestureDetector(
         onTap: () {
-          _log.fine('Intercepting single tap');
+          _log.fine("Intercepting single tap");
           // This GestureDetector is here to prevent taps from going further
           // up the tree. There must an issue with the custom gesture detector
           // used below that's allowing taps to bubble up even if handled.
@@ -618,7 +619,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
   }
 
   Widget _buildTapAndDragDetector() {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return Positioned(
       left: 0,
       top: 0,
@@ -628,7 +629,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
         behavior: HitTestBehavior.translucent,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-            () => TapSequenceGestureRecognizer(),
+            TapSequenceGestureRecognizer.new,
             (TapSequenceGestureRecognizer recognizer) {
               recognizer
                 ..onTapDown = _onTapDown
@@ -644,7 +645,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
             },
           ),
           LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-            () => LongPressGestureRecognizer(),
+            LongPressGestureRecognizer.new,
             (LongPressGestureRecognizer recognizer) {
               recognizer
                 ..onLongPress = _onLongPress
@@ -652,7 +653,7 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
             },
           ),
           PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-            () => PanGestureRecognizer(),
+            PanGestureRecognizer.new,
             (PanGestureRecognizer recognizer) {
               recognizer
                 ..onStart = widget.focusNode.hasFocus ? _onPanStart : null
@@ -685,8 +686,8 @@ class AndroidTextFieldTouchInteractorState extends State<AndroidTextFieldTouchIn
     final extentLineHeight =
         _textLayout.getCharacterBox(extentPosition)?.toRect().height ?? _textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (widget.textKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
-    final extentOffsetInViewport = (context.findRenderObject() as RenderBox).globalToLocal(extentGlobalOffset);
+        (widget.textKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
+    final extentOffsetInViewport = (context.findRenderObject()! as RenderBox).globalToLocal(extentGlobalOffset);
 
     return Positioned(
       left: extentOffsetInViewport.dx,

@@ -1,23 +1,23 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
 
 void main() {
   group("Multi tap gesture", () {
-    final tapTargetFinder = find.byKey(const ValueKey('tap-target'));
+    final tapTargetFinder = find.byKey(const ValueKey("tap-target"));
 
     testWidgets("can report preceding gestures", (tester) async {
       final recognizer = TapSequenceGestureRecognizer(
         supportedDevices: {PointerDeviceKind.touch},
         reportPrecedingGestures: true,
       );
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -43,7 +43,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 1);
       expect(tapCount, 0);
@@ -111,13 +111,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(recognizer, onTapDown: (_) {
@@ -137,7 +137,7 @@ void main() {
         }),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);
@@ -178,13 +178,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -213,7 +213,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);
@@ -272,13 +272,13 @@ void main() {
         reportPrecedingGestures: false,
       );
 
-      int tapDownCount = 0;
-      int tapCount = 0;
-      int doubleTapDownCount = 0;
-      int doubleTapCount = 0;
-      int tripleTapDownCount = 0;
-      int tripleTapCount = 0;
-      int timeoutCount = 0;
+      var tapDownCount = 0;
+      var tapCount = 0;
+      var doubleTapDownCount = 0;
+      var doubleTapCount = 0;
+      var tripleTapDownCount = 0;
+      var tripleTapCount = 0;
+      var timeoutCount = 0;
 
       await tester.pumpWidget(
         _buildGestureScaffold(
@@ -307,7 +307,7 @@ void main() {
         ),
       );
 
-      TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(tapTargetFinder));
       await tester.pump();
       expect(tapDownCount, 0);
       expect(tapCount, 0);
@@ -371,10 +371,10 @@ void main() {
     });
 
     testWidgets("cancels tap if another recognizer wins after tap down", (tester) async {
-      int tapDownCount = 0;
-      int tapCancelCount = 0;
-      int tapUpCount = 0;
-      int dragUpdateCount = 0;
+      var tapDownCount = 0;
+      var tapCancelCount = 0;
+      var tapUpCount = 0;
+      var dragUpdateCount = 0;
 
       // Pump a tree with a tap recognizer and a drag recognizer to check if dragging
       // after onTapDown was called causes the tap to be cancelled.
@@ -384,7 +384,7 @@ void main() {
             child: RawGestureDetector(
               gestures: {
                 HorizontalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<HorizontalDragGestureRecognizer>(
-                  () => HorizontalDragGestureRecognizer(),
+                  HorizontalDragGestureRecognizer.new,
                   (HorizontalDragGestureRecognizer recognizer) {
                     recognizer.onUpdate = (_) {
                       dragUpdateCount += 1;
@@ -392,7 +392,7 @@ void main() {
                   },
                 ),
                 TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-                  () => TapSequenceGestureRecognizer(),
+                  TapSequenceGestureRecognizer.new,
                   (TapSequenceGestureRecognizer recognizer) {
                     recognizer
                       ..onTapDown = (_) {
@@ -408,7 +408,7 @@ void main() {
                 ),
               },
               child: Container(
-                key: const ValueKey('tap-target'),
+                key: const ValueKey("tap-target"),
                 width: 48,
                 height: 48,
                 color: Colors.red,
@@ -470,7 +470,7 @@ Widget _buildGestureScaffold(
           ),
         },
         child: Container(
-          key: const ValueKey('tap-target'),
+          key: const ValueKey("tap-target"),
           width: 48,
           height: 48,
           color: Colors.red,

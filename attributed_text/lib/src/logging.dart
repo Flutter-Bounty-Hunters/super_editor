@@ -1,9 +1,9 @@
 // ignore_for_file: avoid_print
 
-import 'package:logging/logging.dart' as logging;
+import "package:logging/logging.dart" as logging;
 
 class LogNames {
-  static const attributions = 'attributions';
+  static const attributions = "attributions";
 }
 
 final attributionsLog = logging.Logger(LogNames.attributions);
@@ -23,7 +23,7 @@ void initLoggers(logging.Level level, Set<logging.Logger> loggers) {
 
   for (final logger in loggers) {
     if (!_activeLoggers.contains(logger)) {
-      print('Initializing logger: ${logger.name}');
+      print("Initializing logger: ${logger.name}");
       logger
         ..level = level
         ..onRecord.listen(printLog);
@@ -36,7 +36,7 @@ void initLoggers(logging.Level level, Set<logging.Logger> loggers) {
 void deactivateLoggers(Set<logging.Logger> loggers) {
   for (final logger in loggers) {
     if (_activeLoggers.contains(logger)) {
-      print('Deactivating logger: ${logger.name}');
+      print("Deactivating logger: ${logger.name}");
       logger.clearListeners();
 
       _activeLoggers.remove(logger);
@@ -44,6 +44,6 @@ void deactivateLoggers(Set<logging.Logger> loggers) {
   }
 }
 
-void printLog(record) {
-  print('${record.level.name}: ${record.time}: ${record.message}');
+void printLog(logging.LogRecord record) {
+  print("${record.level.name}: ${record.time}: ${record.message}");
 }

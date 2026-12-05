@@ -1,20 +1,22 @@
-import 'package:example/logging.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:example/logging.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo of the simplest possible delta-based input system, for use when
 /// debugging issues and concerns with delta-based input without bringing
 /// all the rest of Super Editor into the picture.
 class SimpleDeltasInputDemo extends StatefulWidget {
+  const SimpleDeltasInputDemo({super.key});
+
   @override
   State<SimpleDeltasInputDemo> createState() => _SimpleDeltasInputState();
 }
 
 class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInputClient, DeltaTextInputClient {
-  final _textGlobalKey = GlobalKey(debugLabel: "text_input");
-  AttributedText _text = AttributedText("Hello, world!");
+  final GlobalKey<State<StatefulWidget>> _textGlobalKey = GlobalKey(debugLabel: "text_input");
+  var _text = AttributedText("Hello, world!");
 
   @override
   void initState() {
@@ -29,10 +31,10 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
 
   void _onTapOnText(TapUpDetails details) {
     final globalTapOffset = details.globalPosition;
-    final textBox = _textGlobalKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = _textGlobalKey.currentContext!.findRenderObject()! as RenderBox;
     final textTapOffset = textBox.globalToLocal(globalTapOffset);
 
-    final textLayout = _textGlobalKey.currentState as TextLayout;
+    final textLayout = _textGlobalKey.currentState! as TextLayout;
     final textTapPosition = textLayout.getPositionNearestToOffset(textTapOffset);
     appLog.info("User tapped at text offset ${textTapPosition.offset}");
 
@@ -63,7 +65,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       ..show()
       ..setEditingState(currentTextEditingValue!);
 
-    appLog.fine('Is attached to input client? ${_inputConnection!.attached}');
+    appLog.fine("Is attached to input client? ${_inputConnection!.attached}");
   }
 
   TextInputConfiguration _createInputConfiguration() {
@@ -75,7 +77,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       autocorrect: false,
       enableSuggestions: false,
       inputAction: TextInputAction.done,
-      keyboardAppearance: MediaQuery.of(context).platformBrightness,
+      keyboardAppearance: MediaQuery.platformBrightnessOf(context),
     );
   }
 
@@ -84,7 +86,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       return;
     }
 
-    appLog.info('Detaching TextInputClient from TextInput.');
+    appLog.info("Detaching TextInputClient from TextInput.");
 
     _inputConnection!.close();
     _currentTextEditingValue = null;
@@ -134,18 +136,22 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
 
     appLog.info("Received list of text editing deltas.");
     for (final delta in textEditingDeltas) {
-      appLog.info(" - delta: $delta");
-      appLog.info(" - old text: ${delta.oldText}");
+      appLog
+        ..info(" - delta: $delta")
+        ..info(" - old text: ${delta.oldText}");
       if (delta is TextEditingDeltaInsertion) {
-        appLog.info(" - text inserted: ${delta.textInserted}");
-        appLog.info(" - insertion offset: ${delta.insertionOffset}");
+        appLog
+          ..info(" - text inserted: ${delta.textInserted}")
+          ..info(" - insertion offset: ${delta.insertionOffset}");
       } else if (delta is TextEditingDeltaReplacement) {
-        appLog.info(" - replacing: ${delta.textReplaced}");
-        appLog.info(" - with text: ${delta.replacementText}");
-        appLog.info(" - replaced range: ${delta.replacedRange}");
+        appLog
+          ..info(" - replacing: ${delta.textReplaced}")
+          ..info(" - with text: ${delta.replacementText}")
+          ..info(" - replaced range: ${delta.replacedRange}");
       } else if (delta is TextEditingDeltaDeletion) {
-        appLog.info(" - text deleted: ${delta.textDeleted}");
-        appLog.info(" - deleted range: ${delta.deletedRange}");
+        appLog
+          ..info(" - text deleted: ${delta.textDeleted}")
+          ..info(" - deleted range: ${delta.deletedRange}");
       }
 
       setState(() {

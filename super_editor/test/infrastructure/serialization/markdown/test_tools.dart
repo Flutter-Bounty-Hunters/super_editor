@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A [ComponentBuilder] which builds an [ImageComponent] that always renders
 /// images as a [SizedBox] with the given [size].

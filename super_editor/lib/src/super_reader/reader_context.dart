@@ -1,7 +1,7 @@
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/documents/document_scroller.dart";
 
 /// Collection of core artifacts used to display a read-only document.
 ///

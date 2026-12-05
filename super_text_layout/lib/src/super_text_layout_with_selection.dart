@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/src/infrastructure/blink_controller.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
-
-import 'caret_layer.dart';
-import 'super_text.dart';
-import 'text_layout.dart';
-import 'text_selection_layer.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/src/caret_layer.dart";
+import "package:super_text_layout/src/infrastructure/blink_controller.dart";
+import "package:super_text_layout/src/super_text.dart";
+import "package:super_text_layout/src/text_layout.dart";
+import "package:super_text_layout/src/text_selection_layer.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
 /// Displays rich text with traditional text carets and selection highlights.
 ///
@@ -18,25 +18,24 @@ import 'text_selection_layer.dart';
 /// as a guide for how to implement your own behaviors and visual effects.
 class SuperTextWithSelection extends StatefulWidget {
   SuperTextWithSelection.single({
-    Key? key,
+    super.key,
     this.textLayoutKey,
     required this.richText,
     this.textAlign = TextAlign.left,
     this.textDirection = TextDirection.ltr,
     this.textScaler,
     UserSelection? userSelection,
-  })  : userSelections = userSelection != null ? [userSelection] : const [],
-        super(key: key);
+  })  : userSelections = userSelection != null ? [userSelection] : const [];
 
   const SuperTextWithSelection.multi({
-    Key? key,
+    super.key,
     this.textLayoutKey,
     required this.richText,
     this.textAlign = TextAlign.left,
     this.textDirection = TextDirection.ltr,
     this.textScaler,
     this.userSelections = const [],
-  }) : super(key: key);
+  });
 
   /// Key attached to the inner widget that implements [TextLayout].
   final GlobalKey? textLayoutKey;
@@ -87,14 +86,14 @@ class _SuperTextWithSelectionState extends ProseTextState<SuperTextWithSelection
     // have changed. This is done with a ValueNotifier instead of a
     // regular widget rebuild so that we can tactically rebuild only
     // the parts of the subtree that are used for selection painting.
-    if (widget.userSelections != oldWidget.userSelections) {
+    if (!listEquals(widget.userSelections, oldWidget.userSelections)) {
       buildsLog.finest("SuperTextWithSelection ($hashCode) user selections changed. Notifying optimized subtree");
       _userSelections.value = widget.userSelections;
     }
   }
 
   @override
-  ProseTextLayout get textLayout => (_textLayoutKey.currentState as ProseTextBlock).textLayout;
+  ProseTextLayout get textLayout => (_textLayoutKey.currentState! as ProseTextBlock).textLayout;
 
   @override
   Widget build(BuildContext context) {
@@ -114,13 +113,12 @@ class _SuperTextWithSelectionState extends ProseTextState<SuperTextWithSelection
 
 class _RebuildOptimizedSuperTextWithSelection extends StatefulWidget {
   const _RebuildOptimizedSuperTextWithSelection({
-    Key? key,
     this.textLayoutKey,
     required this.richText,
     this.textAlign = TextAlign.left,
     this.textScaler = TextScaler.noScaling,
     required this.userSelections,
-  }) : super(key: key);
+  });
 
   final Key? textLayoutKey;
   final InlineSpan richText;
@@ -264,6 +262,7 @@ class _RebuildOptimizedSuperTextWithSelectionState extends State<_RebuildOptimiz
 
 /// A user's selection, including a highlight style, caret style, and the logical
 /// [TextSelection].
+@immutable
 class UserSelection {
   const UserSelection({
     required this.selection,

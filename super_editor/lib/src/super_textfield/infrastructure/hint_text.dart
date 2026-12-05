@@ -1,7 +1,7 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 
 /// Policy that dictates when to display a hint in a Super Text Field.
 enum HintBehavior {
@@ -33,14 +33,15 @@ class StyledHintBuilder {
 
   Widget build(BuildContext context) {
     return Text.rich(
-      hintText?.computeTextSpan(hintTextStyleBuilder) ?? TextSpan(text: "", style: hintTextStyleBuilder({})),
+      hintText?.computeInlineSpan(context, hintTextStyleBuilder, const []) ??
+          TextSpan(text: "", style: hintTextStyleBuilder({})),
     );
   }
 }
 
 /// Creates default [TextStyles] for hint text in a super text field.
 TextStyle defaultHintStyleBuilder(Set<Attribution> attributions) {
-  TextStyle newStyle = const TextStyle(
+  var newStyle = const TextStyle(
     color: Colors.grey,
     fontSize: 16,
     height: 1.4,

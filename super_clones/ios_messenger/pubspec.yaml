@@ -8,13 +8,13 @@ environment:
   sdk: ^3.9.2
 
 dependencies:
+  cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
-
-  cupertino_icons: ^1.0.8
+  material_ui: ^1.12.0
   super_editor:
     path: ../../super_editor/
-  super_keyboard: ^0.3.0
+  super_keyboard: ^0.4.2
 
 dev_dependencies:
   flutter_lints: ^5.0.0

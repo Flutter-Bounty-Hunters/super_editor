@@ -1,16 +1,16 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../test_runners.dart';
+import "../test_runners.dart";
 
 void main() {
-  group('SuperEditor copy and paste > ', () {
-    testWidgetsOnApple('pastes within a paragraph', (tester) async {
+  group("SuperEditor copy and paste > ", () {
+    testWidgetsOnApple("pastes within a paragraph", (tester) async {
       await tester //
           .createDocument()
           .withSingleEmptyParagraph()
@@ -25,9 +25,8 @@ void main() {
       await tester.typeImeText("Pasted text: ");
 
       // Paste text into the paragraph.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("This was pasted here");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("This was pasted here");
       await tester.pressCmdV();
 
       // Ensure that the text was pasted into the paragraph.
@@ -35,7 +34,7 @@ void main() {
       expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), "Pasted text: This was pasted here");
     });
 
-    testWidgetsOnApple('pastes within a list item', (tester) async {
+    testWidgetsOnApple("pastes within a list item", (tester) async {
       await tester //
           .createDocument()
           .fromMarkdown(" * Pasted text:")
@@ -49,9 +48,8 @@ void main() {
       await tester.typeImeText(" "); // <- manually add a space because Markdown strips it
 
       // Paste text into the paragraph.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent("This was pasted here");
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("This was pasted here");
       await tester.pressCmdV();
 
       // Ensure that the text was pasted into the paragraph.
@@ -59,7 +57,7 @@ void main() {
       expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), "Pasted text: This was pasted here");
     });
 
-    testAllInputsOnDesktop('pastes multiple paragraphs', (
+    testAllInputsOnDesktop("pastes multiple paragraphs", (
       tester, {
       required TextInputSource inputSource,
     }) async {
@@ -70,14 +68,14 @@ void main() {
           .pump();
 
       // Place the caret at the empty paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent('''This is a paragraph
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
-This is the third paragraph''');
+This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {
         await tester.pressCmdV();
       } else {
@@ -87,9 +85,9 @@ This is the third paragraph''');
       // Ensure three paragraphs were created.
       final doc = testContext.document;
       expect(doc.nodeCount, 3);
-      expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'This is a paragraph');
-      expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), 'This is a second paragraph');
-      expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), 'This is the third paragraph');
+      expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "This is a paragraph");
+      expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "This is a second paragraph");
+      expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "This is the third paragraph");
     });
 
     testAllInputsOnAllPlatforms("paste retains node IDs when replayed during undo", (
@@ -103,14 +101,14 @@ This is the third paragraph''');
           .pump();
 
       // Place the caret at the empty paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent('''This is a paragraph
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
-This is the third paragraph''');
+This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {
         await tester.pressCmdV();
       } else {
@@ -148,14 +146,14 @@ This is the third paragraph''');
           .pump();
 
       // Place the caret at the empty paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Simulate pasting multiple lines.
-      tester
-        ..simulateClipboard()
-        ..setSimulatedClipboardContent('''This is a paragraph
+      tester.simulateClipboard();
+      await tester.setSimulatedClipboardContent("""
+This is a paragraph
 This is a second paragraph
-This is the third paragraph''');
+This is the third paragraph""");
       if (defaultTargetPlatform == TargetPlatform.macOS) {
         await tester.pressCmdV();
       } else {

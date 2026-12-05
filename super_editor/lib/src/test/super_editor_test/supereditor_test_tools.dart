@@ -1,15 +1,15 @@
-import 'dart:math';
-import 'dart:ui' as ui;
+import "dart:math";
+import "dart:ui" as ui;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
-import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
-import 'package:super_editor/src/test/flutter_extensions/test_tools_user_input.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_keyboard/super_keyboard_test.dart';
-import 'package:text_table/text_table.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:mockito/mockito.dart";
+import "package:super_editor/src/test/flutter_extensions/test_documents.dart";
+import "package:super_editor/src/test/flutter_extensions/test_tools_user_input.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_keyboard/super_keyboard_test.dart";
+import "package:text_table/text_table.dart";
 
 /// Extensions on [WidgetTester] that configure and pump [SuperEditor]
 /// document editors.
@@ -18,6 +18,8 @@ extension DocumentTester on WidgetTester {
   ///
   /// Use the returned [TestDocumentSelector] to continue configuring the
   /// [SuperEditor].
+  // `createDocument()` starts a builder, not a type conversion, so `to...()` would misname it.
+  // ignore: use_to_and_as_if_applicable
   TestDocumentSelector createDocument() {
     return TestDocumentSelector(this);
   }
@@ -540,7 +542,7 @@ class TestSuperEditorConfigurator {
                   preferredSize: ui.Size(double.infinity, _config.appBarHeight!),
                   child: SafeArea(
                     child: SizedBox(
-                      height: _config.appBarHeight!,
+                      height: _config.appBarHeight,
                       child: const ColoredBox(color: Colors.yellow),
                     ),
                   ),
@@ -764,7 +766,7 @@ class SuperEditorTestConfiguration {
   ThemeData? appTheme;
   Key? key;
   FocusNode? focusNode;
-  bool autoFocus = false;
+  var autoFocus = false;
   String? tapRegionGroupId;
   ui.Size? editorSize;
   final MutableDocument document;
@@ -775,19 +777,19 @@ class SuperEditorTestConfiguration {
   List<ComponentBuilder>? componentBuilders;
   Stylesheet? stylesheet;
   ScrollController? scrollController;
-  bool insideCustomScrollView = false;
+  var insideCustomScrollView = false;
   DocumentGestureMode? gestureMode;
-  bool isHistoryEnabled = false;
+  var isHistoryEnabled = false;
   HistoryGroupingPolicy? historyGroupPolicy;
   TextInputSource? inputSource;
   SuperEditorSelectionPolicies? selectionPolicies;
   SelectionStyles? selectionStyles;
-  bool displayCaretWithExpandedSelection = true;
+  var displayCaretWithExpandedSelection = true;
   CaretStyle? caretStyle;
 
   // By default we don't use iOS-style selection heuristics in tests because in tests
   // we want to know exactly where we're placing the caret.
-  bool useIosSelectionHeuristics = false;
+  var useIosSelectionHeuristics = false;
   double? iosCaretWidth;
   Color? iosHandleColor;
   double? iosHandleBallDiameter;
@@ -796,13 +798,13 @@ class SuperEditorTestConfiguration {
   Color? androidCaretColor;
 
   SoftwareKeyboardController? softwareKeyboardController;
-  bool simulateSoftwareKeyboardInsets = false;
+  var simulateSoftwareKeyboardInsets = false;
   double simulatedKeyboardHeight = 300;
-  bool animateSimulatedSoftwareKeyboard = false;
+  var animateSimulatedSoftwareKeyboard = false;
   SuperEditorImePolicies? imePolicies;
   SuperEditorImeConfiguration? imeConfiguration;
   DeltaTextInputClientDecorator? imeOverrides;
-  ValueNotifier<bool> isImeConnected = ValueNotifier<bool>(false);
+  var isImeConnected = ValueNotifier<bool>(false);
   Map<String, SuperEditorSelectorHandler>? selectorHandlers;
   final prependedKeyboardActions = <SuperEditorKeyboardAction>[];
   final appendedKeyboardActions = <SuperEditorKeyboardAction>[];
@@ -875,12 +877,12 @@ class DocumentEqualsMarkdownMatcher extends Matcher {
 
   @override
   Description describeMismatch(
-    covariant Object target,
+    covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
-    final mismatchReason = _calculateMismatchReason(target, matchState);
+    final mismatchReason = _calculateMismatchReason(item, matchState);
     if (mismatchReason != null) {
       mismatchDescription.add(mismatchReason);
     }
@@ -940,12 +942,12 @@ class EquivalentDocumentMatcher extends Matcher {
 
   @override
   Description describeMismatch(
-    covariant Object target,
+    covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
-    final mismatchReason = _calculateMismatchReason(target, matchState);
+    final mismatchReason = _calculateMismatchReason(item, matchState);
     if (mismatchReason != null) {
       mismatchDescription.add(mismatchReason);
     }
@@ -974,8 +976,8 @@ class EquivalentDocumentMatcher extends Matcher {
     }
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.nodeCount != actualDocument.nodeCount) {
       messages.add("expected ${_expectedDocument.nodeCount} document nodes but found ${actualDocument.nodeCount}");
@@ -986,7 +988,7 @@ class EquivalentDocumentMatcher extends Matcher {
 
     final maxNodeCount = max(_expectedDocument.nodeCount, actualDocument.nodeCount);
     final nodeComparisons = List.generate(maxNodeCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxNodeCount; i += 1) {
+    for (var i = 0; i < maxNodeCount; i += 1) {
       if (i < _expectedDocument.nodeCount && i < actualDocument.nodeCount) {
         nodeComparisons[i][0] = _expectedDocument.getNodeAt(i)!.runtimeType.toString();
         nodeComparisons[i][1] = actualDocument.getNodeAt(i)!.runtimeType.toString();
@@ -1009,14 +1011,14 @@ class EquivalentDocumentMatcher extends Matcher {
       }
     }
 
-    if (nodeCountMismatch || nodeTypeOrContentMismatch) {
-      String messagesList = messages.join(", ");
-      messagesList += "\n";
-      messagesList += const TableRenderer().render(nodeComparisons, columns: ["Expected", "Actual", "Difference"]);
-      return messagesList;
+    if (!nodeCountMismatch && !nodeTypeOrContentMismatch) {
+      return null;
     }
 
-    return null;
+    String messagesList = messages.join(", ");
+    messagesList += "\n";
+    messagesList += const TableRenderer().render(nodeComparisons, columns: ["Expected", "Actual", "Difference"]);
+    return messagesList;
   }
 }
 
@@ -1111,13 +1113,13 @@ class ExpandingTaskComponent extends StatefulWidget {
 
 class _ExpandingTaskComponentState extends State<ExpandingTaskComponent>
     with ProxyDocumentComponent<ExpandingTaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   @override
   Widget build(BuildContext context) {

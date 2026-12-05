@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("SuperEditor", () {
@@ -13,7 +13,7 @@ void main() {
     final documentPosition = DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: textPosition.offset));
     final tapPosition = documentPosition;
 
-    group('text affinity', () {
+    group("text affinity", () {
       // Use a relatively small size to make sure we have a line break.
       const editorSize = Size(400, 400);
       // Add some minimum buffer to the greater than x and y offset expectations to reduce the chance of false
@@ -23,7 +23,7 @@ void main() {
       const xExpectBuffer = 300;
       const yExpectBuffer = 24;
 
-      testWidgetsOnAllPlatforms('upstream and downstream positions render differently at a line break',
+      testWidgetsOnAllPlatforms("upstream and downstream positions render differently at a line break",
           (WidgetTester tester) async {
         await tester //
             .createDocument()
@@ -32,14 +32,14 @@ void main() {
             .pump();
 
         // Find the coordinates of the caret at the start of the first line.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
         final startOfFirstLineCaretOffset = SuperEditorInspector.findCaretOffsetInDocument();
 
         // Find the offset of the first line break.
-        final lineBreakOffset = SuperEditorInspector.findOffsetOfLineBreak('1');
+        final lineBreakOffset = SuperEditorInspector.findOffsetOfLineBreak("1");
 
         // Find the coordinates of the caret at the end of the first line (line break offset w/ upstream affinity).
-        await tester.placeCaretInParagraph('1', lineBreakOffset, affinity: TextAffinity.upstream);
+        await tester.placeCaretInParagraph("1", lineBreakOffset, affinity: TextAffinity.upstream);
         final upstreamCaretOffset = SuperEditorInspector.findCaretOffsetInDocument();
 
         // The upstream caret should be at the same y and greater x than the caret at the start of the paragraph.
@@ -48,10 +48,10 @@ void main() {
 
         // Tap on another character, because tapping on the same character shows the toolbar
         // instead of changing the selection.
-        await tester.placeCaretInParagraph('1', 3);
+        await tester.placeCaretInParagraph("1", 3);
 
         // Find the coordinates of the caret at the start of the second line (line break offset w/ downstream affinity).
-        await tester.placeCaretInParagraph('1', lineBreakOffset, affinity: TextAffinity.downstream);
+        await tester.placeCaretInParagraph("1", lineBreakOffset, affinity: TextAffinity.downstream);
         final downstreamCaretOffset = SuperEditorInspector.findCaretOffsetInDocument();
 
         // The downstream caret should be at the same x and greater y than the caret at the start of the paragraph.
@@ -59,7 +59,7 @@ void main() {
         expect(downstreamCaretOffset.dy, greaterThan(startOfFirstLineCaretOffset.dy + yExpectBuffer));
       });
 
-      testWidgetsOnAllPlatforms('upstream and downstream positions render the same if not at a line break',
+      testWidgetsOnAllPlatforms("upstream and downstream positions render the same if not at a line break",
           (WidgetTester tester) async {
         await tester //
             .createDocument()
@@ -69,19 +69,19 @@ void main() {
 
         // Find an offset that is not at a line break, so that the caret should render the same with upstream or
         // downstream affinity.
-        final textOffset = SuperEditorInspector.findOffsetOfLineBreak('1') - 1;
+        final textOffset = SuperEditorInspector.findOffsetOfLineBreak("1") - 1;
 
         // Place the caret at that offset with a downstream affinity.
-        await tester.placeCaretInParagraph('1', textOffset, affinity: TextAffinity.downstream);
+        await tester.placeCaretInParagraph("1", textOffset, affinity: TextAffinity.downstream);
         final downstreamCaretOffset = SuperEditorInspector.findCaretOffsetInDocument();
         final downstreamSelection = SuperEditorInspector.findDocumentSelection();
 
         // Tap on another character, because tapping on the same character shows the toolbar
         // instead of changing the selection.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Place the caret at the same offset but with an upstream affinity.
-        await tester.placeCaretInParagraph('1', textOffset, affinity: TextAffinity.upstream);
+        await tester.placeCaretInParagraph("1", textOffset, affinity: TextAffinity.upstream);
         final upstreamCaretOffset = SuperEditorInspector.findCaretOffsetInDocument();
         final upstreamSelection = SuperEditorInspector.findDocumentSelection();
 
@@ -93,11 +93,11 @@ void main() {
       });
     });
 
-    group('window resizing', () {
+    group("window resizing", () {
       const screenSizeBigger = Size(1000.0, 400.0);
       const screenSizeSmaller = Size(250.0, 400.0);
 
-      testWidgetsOnDesktop('moves caret to next line when available width contracts', (WidgetTester tester) async {
+      testWidgetsOnDesktop("moves caret to next line when available width contracts", (WidgetTester tester) async {
         tester.view
           ..devicePixelRatio = 1.0
           ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -128,7 +128,7 @@ void main() {
         expect(finalCaretOffset.dy - initialCaretOffset.dy, greaterThan(lineHeight));
       });
 
-      testWidgetsOnDesktop('moves caret to preceding line when available width expands', (WidgetTester tester) async {
+      testWidgetsOnDesktop("moves caret to preceding line when available width expands", (WidgetTester tester) async {
         tester.view
           ..devicePixelRatio = 1.0
           ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -160,12 +160,12 @@ void main() {
       });
     });
 
-    group('phone rotation', () {
+    group("phone rotation", () {
       const screenSizePortrait = Size(400.0, 1000.0);
       const screenSizeLandscape = Size(1000.0, 400);
 
-      group('on Android', () {
-        testWidgets('from portrait to landscape updates caret position', (WidgetTester tester) async {
+      group("on Android", () {
+        testWidgets("from portrait to landscape updates caret position", (WidgetTester tester) async {
           tester.view
             ..devicePixelRatio = 1.0
             ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -198,7 +198,7 @@ void main() {
           expect(finalCaretOffset.dy - initialCaretOffset.dy, moreOrLessEquals(-lineHeight, epsilon: 3));
         });
 
-        testWidgets('from landscape to portrait updates caret position', (WidgetTester tester) async {
+        testWidgets("from landscape to portrait updates caret position", (WidgetTester tester) async {
           tester.view
             ..devicePixelRatio = 1.0
             ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -235,8 +235,8 @@ void main() {
         });
       });
 
-      group('on iOS', () {
-        testWidgetsOnIos('from portrait to landscape updates caret position', (WidgetTester tester) async {
+      group("on iOS", () {
+        testWidgetsOnIos("from portrait to landscape updates caret position", (WidgetTester tester) async {
           tester.view
             ..devicePixelRatio = 1.0
             ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -272,7 +272,7 @@ void main() {
           expect(finalCaretOffset, expectedFinalCaretOffset);
         });
 
-        testWidgetsOnIos('from landscape to portrait updates caret position', (WidgetTester tester) async {
+        testWidgetsOnIos("from landscape to portrait updates caret position", (WidgetTester tester) async {
           tester.view
             ..devicePixelRatio = 1.0
             ..platformDispatcher.textScaleFactorTestValue = 1.0
@@ -310,7 +310,7 @@ void main() {
       });
     });
 
-    testWidgetsOnAllPlatforms('blinks the caret when the user places the caret with a single tap', (tester) async {
+    testWidgetsOnAllPlatforms("blinks the caret when the user places the caret with a single tap", (tester) async {
       // Configure BlinkController to animate, otherwise it won't blink.
       BlinkController.indeterminateAnimationsEnabled = true;
       addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
@@ -347,7 +347,7 @@ void main() {
       expect(SuperEditorInspector.isCaretVisible(), true);
     });
 
-    testWidgetsOnAllPlatforms('hides caret during expanded selection when configured that way', (tester) async {
+    testWidgetsOnAllPlatforms("hides caret during expanded selection when configured that way", (tester) async {
       await tester //
           .createDocument()
           .withSingleParagraph()
@@ -423,7 +423,7 @@ Future<TestDocumentContext> _pumpScaffold(
 /// or [DocumentGestureMode.iOS]
 Offset _computeExpectedMobileCaretOffsetInDocumentLayout(
     WidgetTester tester, GlobalKey docKey, DocumentPosition documentPosition) {
-  final docLayout = docKey.currentState as DocumentLayout;
+  final docLayout = docKey.currentState! as DocumentLayout;
   final extentRect = docLayout.getRectForPosition(documentPosition)!;
   return Offset(extentRect.left, extentRect.top);
 }
@@ -438,7 +438,7 @@ MutableDocument _createTestDocument() {
   return MutableDocument(
     nodes: [
       ParagraphNode(
-        id: '1',
+        id: "1",
         text: AttributedText(
           "Super Editor is a toolkit to help you build document editors, document layouts, text fields, and more.",
         ),
@@ -453,12 +453,12 @@ Future<void> _resizeWindow({
   required Size finalScreenSize,
   required int frameCount,
 }) async {
-  double resizedWidth = 0.0;
-  double resizedHeight = 0.0;
-  double totalWidthResize = initialScreenSize.width - finalScreenSize.width;
-  double totalHeightResize = initialScreenSize.height - finalScreenSize.height;
-  double widthShrinkPerFrame = totalWidthResize / frameCount;
-  double heightShrinkPerFrame = totalHeightResize / frameCount;
+  var resizedWidth = 0.0;
+  var resizedHeight = 0.0;
+  final double totalWidthResize = initialScreenSize.width - finalScreenSize.width;
+  final double totalHeightResize = initialScreenSize.height - finalScreenSize.height;
+  final double widthShrinkPerFrame = totalWidthResize / frameCount;
+  final double heightShrinkPerFrame = totalHeightResize / frameCount;
   for (var i = 0; i < frameCount; i++) {
     resizedWidth += widthShrinkPerFrame;
     resizedHeight += heightShrinkPerFrame;

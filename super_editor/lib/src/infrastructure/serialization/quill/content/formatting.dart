@@ -1,7 +1,9 @@
-import 'package:attributed_text/attributed_text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
 
 /// An [Attribution] that sets the font size of text based on a given size
 /// name, e.g., "huge", "large", "normal", "small".
+@immutable
 class NamedFontSizeAttribution implements Attribution {
   const NamedFontSizeAttribution(this.fontSizeName);
 

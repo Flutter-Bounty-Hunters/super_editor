@@ -1,5 +1,5 @@
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart';
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggestions.dart";
 
 /// Shows/hides a popover with spelling suggestions.
 ///
@@ -10,11 +10,11 @@ class SpellCheckerPopoverController {
 
   SpellCheckerPopoverDelegate? _delegate;
 
-  var _orientation = SpellcheckToolbarOrientation.auto;
+  SpellcheckToolbarOrientation _orientation = SpellcheckToolbarOrientation.auto;
 
   /// Whether or not the popover is currently showing.
   bool get isShowing => _isShowing;
-  bool _isShowing = false;
+  var _isShowing = false;
 
   /// Attaches this controller to a delegate that knows how to
   /// show a popover with spelling suggestions.
@@ -26,6 +26,8 @@ class SpellCheckerPopoverController {
     detach();
 
     _delegate = delegate;
+    // setOrientation() is temporary, with no replacement yet.
+    // ignore: deprecated_member_use_from_same_package
     _delegate!.setOrientation(_orientation);
   }
 

@@ -1,17 +1,18 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/links.dart';
+import "dart:async";
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/rendering.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/links.dart";
 
 typedef SuperEditorContentTapDelegateFactory = ContentTapDelegate Function(SuperEditorContext editContext);
 
@@ -64,7 +65,7 @@ class SuperEditorLaunchLinkTapHandler extends ContentTapDelegate {
     final link = _getLinkAtPosition(tapPosition);
     if (link != null) {
       // The user tapped on a link. Launch it.
-      UrlLauncher.instance.launchUrl(link);
+      unawaited(UrlLauncher.instance.launchUrl(link));
       return TapHandlingInstruction.halt;
     } else {
       // The user didn't tap on a link.
@@ -167,7 +168,7 @@ class SuperEditorAddEmptyParagraphTapHandler extends ContentTapDelegate {
     final document = editContext.document;
 
     final tappedComponent = documentLayout.getComponentByNodeId(nodeId)!;
-    final componentBox = tappedComponent.context.findRenderObject() as RenderBox;
+    final componentBox = tappedComponent.context.findRenderObject()! as RenderBox;
     final localPosition = componentBox.globalToLocal(globalOffset);
     final node = document.getNodeById(nodeId);
 

@@ -1,35 +1,34 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/documents/document_layers.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// An application overlay that displays an iOS-style toolbar.
 class IosFloatingToolbarOverlay extends StatefulWidget {
   const IosFloatingToolbarOverlay({
-    Key? key,
+    super.key,
     required this.shouldShowToolbar,
     required this.toolbarFocalPoint,
     required this.floatingToolbarBuilder,
     this.createOverlayControlsClipper,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final ValueListenable<bool> shouldShowToolbar;
 
@@ -62,7 +61,7 @@ class IosFloatingToolbarOverlay extends StatefulWidget {
 }
 
 class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> with SingleTickerProviderStateMixin {
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -76,13 +75,11 @@ class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> w
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
           child: ClipRect(
             clipper: widget.createOverlayControlsClipper?.call(context),
-            child: SizedBox(
+            child: SizedBox.expand(
               // ^ SizedBox tries to be as large as possible, because
               // a Stack will collapse into nothing unless something
               // expands it.
               key: _boundsKey,
-              width: double.infinity,
-              height: double.infinity,
               child: Stack(
                 children: [
                   // Build the editing toolbar
@@ -132,6 +129,7 @@ class _IosFloatingToolbarOverlayState extends State<IosFloatingToolbarOverlay> w
 /// handles.
 class IosDocumentGestureEditingController extends GestureEditingController {
   IosDocumentGestureEditingController({
+    @Deprecated("This parameter isn't used. It will be removed in a future release.")
     required LayerLink documentLayoutLink,
     required super.selectionLinks,
     required super.magnifierFocalPointLink,
@@ -161,7 +159,7 @@ class IosDocumentGestureEditingController extends GestureEditingController {
     Offset? top,
     double? height,
   }) {
-    bool changed = false;
+    var changed = false;
     if (top != null) {
       _caretTop = top;
       changed = true;
@@ -359,12 +357,12 @@ class FloatingCursorListener {
 /// [SuperEditorIosControlsScope].
 class IosToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulWidget {
   const IosToolbarFocalPointDocumentLayer({
-    Key? key,
+    super.key,
     required this.document,
     required this.selection,
     required this.toolbarFocalPointLink,
     this.showDebugLeaderBounds = false,
-  }) : super(key: key);
+  });
 
   /// The editor's [Document], which is used to find the start and end of
   /// the user's expanded selection.
@@ -383,7 +381,8 @@ class IosToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulWidge
   final bool showDebugLeaderBounds;
 
   @override
-  DocumentLayoutLayerState<ContentLayerStatefulWidget, Rect> createState() => _IosToolbarFocalPointDocumentLayerState();
+  DocumentLayoutLayerState<IosToolbarFocalPointDocumentLayer, Rect> createState() =>
+      _IosToolbarFocalPointDocumentLayerState();
 }
 
 class _IosToolbarFocalPointDocumentLayerState extends DocumentLayoutLayerState<IosToolbarFocalPointDocumentLayer, Rect>
@@ -561,9 +560,9 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _collapsedHandleKey = GlobalKey();
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _collapsedHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
   late BlinkController _caretBlinkController;
 
@@ -701,7 +700,7 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
 
     // Check if we have a position to the right of the current position within the same node.
     NodePosition? extentNodePosition = component.movePositionRight(position.nodePosition);
-    bool isExtentDownstream = extentNodePosition != null;
+    final isExtentDownstream = extentNodePosition != null;
 
     // ignore: prefer_conditional_assignment
     if (extentNodePosition == null) {

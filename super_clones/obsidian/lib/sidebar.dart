@@ -1,9 +1,10 @@
-import 'dart:io';
+import "dart:async";
+import "dart:io";
 
-import 'package:flutter/material.dart';
-import 'package:path/path.dart';
-import 'package:super_editor_obsidian/vault_menu.dart';
-import 'package:super_editor_obsidian/window.dart';
+import "package:material_ui/material_ui.dart";
+import "package:path/path.dart";
+import "package:super_editor_obsidian/vault_menu.dart";
+import "package:super_editor_obsidian/window.dart";
 
 class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
@@ -18,7 +19,7 @@ class _SidebarState extends State<Sidebar> {
   @override
   void initState() {
     super.initState();
-    _loadMenu();
+    unawaited(_loadMenu());
   }
 
   Future<void> _loadMenu() async {
@@ -31,7 +32,7 @@ class _SidebarState extends State<Sidebar> {
               .split(Platform.pathSeparator)
               .fold(0, (previousValue, element) => element.isNotEmpty ? previousValue + 1 : previousValue) -
           1;
-      print("Relative path: '${entity.path.replaceFirst(vaultDirectory.path, "").split(Platform.pathSeparator)}'");
+      debugPrint("Relative path: '${entity.path.replaceFirst(vaultDirectory.path, "").split(Platform.pathSeparator)}'");
 
       if (entity is Directory) {
         lineItems.add(
@@ -90,7 +91,7 @@ class _SidebarState extends State<Sidebar> {
         partialAppBar: appBar,
         content: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(right: BorderSide(width: 1, color: Colors.white.withOpacity(0.1))),
+            border: Border(right: BorderSide(width: 1, color: Colors.white.withValues(alpha: 0.1))),
           ),
           position: DecorationPosition.foreground,
           child: content,

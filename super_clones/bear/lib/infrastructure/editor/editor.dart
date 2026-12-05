@@ -1,7 +1,7 @@
-import 'package:bear/infrastructure/editor/components.dart';
-import 'package:bear/infrastructure/editor/stylesheet.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:bear/infrastructure/editor/components.dart";
+import "package:bear/infrastructure/editor/stylesheet.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class TextEditor extends StatefulWidget {
   const TextEditor({super.key});
@@ -15,8 +15,8 @@ class _TextEditorState extends State<TextEditor> {
   final _composer = MutableDocumentComposer();
   late final Editor _editor;
 
-  bool _isTopToolbarVisible = true;
-  bool _isFormattingToolbarVisible = false;
+  var _isTopToolbarVisible = true;
+  var _isFormattingToolbarVisible = false;
 
   @override
   void initState() {
@@ -31,7 +31,7 @@ class _TextEditorState extends State<TextEditor> {
 
   /// Inspects every editor change and hides the top toolbar whenever the user makes
   /// a content change, e.g., types some text, deletes some text.
-  void _hideTopToolbarOnContentChange(changeList) {
+  void _hideTopToolbarOnContentChange(List<EditEvent> changeList) {
     for (final change in changeList) {
       if (change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent) {
         // We assume any non-selection and non-composing event is a content change.
@@ -102,8 +102,6 @@ class _TextEditorState extends State<TextEditor> {
             Positioned.fill(
               child: SuperEditor(
                 editor: _editor,
-                document: _document,
-                composer: _composer,
                 componentBuilders: dashComponentBuilders,
                 stylesheet: dashStylesheet,
               ),
@@ -170,7 +168,7 @@ class _TextEditorState extends State<TextEditor> {
   Widget _buildFormattingToolbar() {
     return Center(
       child: IconTheme(
-        data: IconThemeData(
+        data: const IconThemeData(
           size: 18,
           color: Color(0xFF777777),
         ),
@@ -185,33 +183,33 @@ class _TextEditorState extends State<TextEditor> {
             children: [
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.text_fields),
+                icon: const Icon(Icons.text_fields),
               ),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.list),
-              ),
-              const SizedBox(width: 24),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.format_bold),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.format_italic),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.highlight),
+                icon: const Icon(Icons.list),
               ),
               const SizedBox(width: 24),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.link),
+                icon: const Icon(Icons.format_bold),
               ),
               IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.image_outlined),
+                icon: const Icon(Icons.format_italic),
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.highlight),
+              ),
+              const SizedBox(width: 24),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.link),
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.image_outlined),
               ),
             ],
           ),
@@ -221,7 +219,8 @@ class _TextEditorState extends State<TextEditor> {
   }
 }
 
-const _testDocumentContent = '''# Editor Decorations
+const _testDocumentContent = """
+# Editor Decorations
 ## Padding
 * There's about 150px of padding on top.
 * ~600px padding on the bottom
@@ -233,4 +232,4 @@ const _testDocumentContent = '''# Editor Decorations
 * Bottom border has nuanced appearance rules
   * If the top bar is currently visible, but the bottom border isn't
     * Any scrolling will cause the bottom bar to fade in
-''';
+""";

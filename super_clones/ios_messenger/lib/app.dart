@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:ios_messenger/conversation/conversation_screen.dart';
+import "package:ios_messenger/conversation/conversation_screen.dart";
+import "package:material_ui/material_ui.dart";
 
 class IOSMessengerApp extends StatelessWidget {
   const IOSMessengerApp({super.key});
@@ -7,7 +7,7 @@ class IOSMessengerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Messenger',
+      title: "Messenger",
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)),
       home: const ConversationScreen(),
     );

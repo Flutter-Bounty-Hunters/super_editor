@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A scaffold to be used by all lab demos, to align the visual styles.
 class InTheLabScaffold extends StatelessWidget {
@@ -89,7 +89,7 @@ class InTheLabScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),
@@ -141,7 +141,7 @@ class InTheLabScaffold extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: SingleChildScrollView(
-                  child: supplemental!,
+                  child: supplemental,
                 ),
               ),
             ),

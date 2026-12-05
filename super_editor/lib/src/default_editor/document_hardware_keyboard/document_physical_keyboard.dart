@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// Applies appropriate edits to a document and selection when the user presses
 /// hardware keys.
@@ -17,13 +17,13 @@ import 'package:super_editor/src/infrastructure/keyboard.dart';
 /// Chain of Responsibility.
 class SuperEditorHardwareKeyHandler extends StatefulWidget {
   const SuperEditorHardwareKeyHandler({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.editContext,
     this.keyboardActions = const [],
     this.autofocus = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// The source of all key events.
   final FocusNode? focusNode;
@@ -57,7 +57,7 @@ class _SuperEditorHardwareKeyHandlerState extends State<SuperEditorHardwareKeyHa
   @override
   void initState() {
     super.initState();
-    _focusNode = (widget.focusNode ?? FocusNode());
+    _focusNode = widget.focusNode ?? FocusNode();
   }
 
   @override
@@ -79,7 +79,7 @@ class _SuperEditorHardwareKeyHandlerState extends State<SuperEditorHardwareKeyHa
     }
     editorKeyLog.info("Handling key press: $keyEvent");
     ExecutionInstruction instruction = ExecutionInstruction.continueExecution;
-    int index = 0;
+    var index = 0;
     while (instruction == ExecutionInstruction.continueExecution && index < widget.keyboardActions.length) {
       instruction = widget.keyboardActions[index](
         editContext: widget.editContext,

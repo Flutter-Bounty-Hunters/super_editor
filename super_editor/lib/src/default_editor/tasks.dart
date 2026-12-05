@@ -1,26 +1,26 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/blocks/indentation.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/composable_text.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_text_layout/super_text_layout.dart';
-
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart" show DeepCollectionEquality;
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/blocks/indentation.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/composable_text.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// This file includes everything needed to add the concept of a task
 /// to Super Editor. This includes:
@@ -167,7 +167,7 @@ class TaskComponentBuilder implements ComponentBuilder {
 
     return TaskComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       padding: EdgeInsets.zero,
       indent: node.indent,
       isComplete: node.isComplete,
@@ -291,18 +291,17 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
-  TaskComponentViewModel internalCopy(TaskComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as TaskComponentViewModel;
-
-    copy
+  TaskComponentViewModel internalCopy(TaskComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as TaskComponentViewModel
       ..indent = indent
-      ..isComplete = isComplete
-      ..setComplete = setComplete;
+        ..isComplete = isComplete
+        ..setComplete = setComplete;
 
     return copy;
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -313,6 +312,7 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
           isComplete == other.isComplete;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ textViewModelHashCode ^ indent.hashCode ^ isComplete.hashCode;
 }
 
@@ -331,10 +331,10 @@ double defaultTaskIndentCalculator(TextStyle textStyle, int indent) {
 /// [viewModel].
 class TaskComponent extends StatefulWidget {
   const TaskComponent({
-    Key? key,
+    super.key,
     required this.viewModel,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final TaskComponentViewModel viewModel;
   final bool showDebugPaint;
@@ -344,13 +344,13 @@ class TaskComponent extends StatefulWidget {
 }
 
 class _TaskComponentState extends State<TaskComponent> with ProxyDocumentComponent<TaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   /// Computes the [TextStyle] for this task's inner [TextComponent].
   TextStyle _computeStyles(Set<Attribution> attributions) {
@@ -514,7 +514,7 @@ ExecutionInstruction tabToIndentTask({
     return ExecutionInstruction.continueExecution;
   }
 
-  final taskAbove = editContext.document.getNodeBefore(node);
+  final taskAbove = editContext.document.getNodeBeforeById(node.id);
   if (taskAbove == null) {
     // No task above us, so we can't indent.
     return ExecutionInstruction.continueExecution;
@@ -684,8 +684,9 @@ class InsertNewlineInTaskAtCaretCommand extends BaseInsertNewlineAtCaretCommand 
   }
 }
 
+@immutable
 class ChangeTaskCompletionRequest implements EditRequest {
-  ChangeTaskCompletionRequest({required this.nodeId, required this.isComplete});
+  const ChangeTaskCompletionRequest({required this.nodeId, required this.isComplete});
 
   final String nodeId;
   final bool isComplete;
@@ -731,6 +732,7 @@ class ChangeTaskCompletionCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertParagraphToTaskRequest implements EditRequest {
   const ConvertParagraphToTaskRequest({
     required this.nodeId,
@@ -786,6 +788,7 @@ class ConvertParagraphToTaskCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertTaskToParagraphRequest implements EditRequest {
   const ConvertTaskToParagraphRequest({
     required this.nodeId,
@@ -801,10 +804,12 @@ class ConvertTaskToParagraphRequest implements EditRequest {
       other is ConvertTaskToParagraphRequest &&
           runtimeType == other.runtimeType &&
           nodeId == other.nodeId &&
-          paragraphMetadata == other.paragraphMetadata;
+          const DeepCollectionEquality().equals(paragraphMetadata, other.paragraphMetadata);
 
+  // The metadata is compared by value, but its own hash code is based on identity, so it
+  // can't contribute to the hash code.
   @override
-  int get hashCode => nodeId.hashCode ^ paragraphMetadata.hashCode;
+  int get hashCode => nodeId.hashCode;
 }
 
 class ConvertTaskToParagraphCommand extends EditCommand {
@@ -823,7 +828,7 @@ class ConvertTaskToParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.document;
     final node = document.getNodeById(nodeId);
-    final taskNode = node as TaskNode;
+    final taskNode = node! as TaskNode;
     final newMetadata = Map<String, dynamic>.from(paragraphMetadata ?? {});
     newMetadata["blockType"] = paragraphAttribution;
 
@@ -900,10 +905,10 @@ class SplitExistingTaskCommand extends EditCommand {
     final updatedNode = node.copyTextNodeWith(
       text: node.text.removeRegion(startOffset: splitOffset, endOffset: node.text.length),
     );
-    document.replaceNodeById(node.id, updatedNode);
-
-    // Insert a new TextNode after the currently selected TaskNode.
-    document.insertNodeAfter(existingNodeId: updatedNode.id, newNode: newTaskNode);
+    document
+      ..replaceNodeById(node.id, updatedNode)
+      // Insert a new TextNode after the currently selected TaskNode.
+      ..insertNodeAfter(existingNodeId: updatedNode.id, newNode: newTaskNode);
 
     // Move the caret to the beginning of the new TaskNode.
     final oldSelection = composer.selection;
@@ -915,8 +920,9 @@ class SplitExistingTaskCommand extends EditCommand {
       ),
     );
 
-    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
-    composer.setComposingRegion(null);
+    composer
+      ..setSelectionWithReason(newSelection, SelectionReason.userInteraction)
+      ..setComposingRegion(null);
 
     executor.logChanges([
       SplitTaskIntention.start(),
@@ -1126,7 +1132,7 @@ class UpdateSubTaskIndentAfterTaskDeletionReaction extends EditReaction {
     // indentation in the document.
     final document = editorContext.document;
     final changeIndentationRequests = <EditRequest>[];
-    int maxIndentation = 0;
+    var maxIndentation = 0;
     for (final node in document) {
       if (node is! TaskNode) {
         // This node isn't a task. The first task in a list of tasks

@@ -1,11 +1,11 @@
-import 'package:collection/collection.dart';
+import "package:attributed_text/src/attributed_spans.dart";
+import "package:attributed_text/src/attribution.dart";
+import "package:attributed_text/src/logging.dart";
+import "package:attributed_text/src/span_range.dart";
+import "package:collection/collection.dart";
+import "package:logging/logging.dart" as logging;
 
-import 'attributed_spans.dart';
-import 'attribution.dart';
-import 'logging.dart';
-import 'span_range.dart';
-
-final _log = attributionsLog;
+final logging.Logger _log = attributionsLog;
 
 /// Text with attributions applied to desired spans of text.
 ///
@@ -27,7 +27,7 @@ class AttributedText {
   ///
   /// `\uFFFD` is a similar character - it's the unicode character for replacing
   /// unknown characters, and looks like: �
-  static const placeholderCharacter = '\uFFFC';
+  static const placeholderCharacter = "\uFFFC";
 
   /// Constructs an [AttributedText] whose content is comprised by a combination
   /// of [text] and [placeholders], covered by the given attributed [spans].
@@ -59,6 +59,7 @@ class AttributedText {
       placeholders?.entries.sorted((a, b) => a.key - b.key) ?? [],
     );
 
+    // ignore: prefer_asserts_with_message
     assert(() {
       // ^ Run this in an assert with a callback so that the validation doesn't run in
       //   production and cost processor cycles.
@@ -74,8 +75,8 @@ class AttributedText {
       // Create a 2nd plain text representation that includes stand-in characters
       // for placeholders.
       final buffer = StringBuffer();
-      int start = 0;
-      int insertedPlaceholders = 0;
+      var start = 0;
+      var insertedPlaceholders = 0;
 
       for (final entry in this.placeholders.entries) {
         final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
@@ -151,17 +152,17 @@ class AttributedText {
     bool includePlaceholders = true,
     String replacementCharacter = placeholderCharacter,
   }) {
-    if (includePlaceholders) {
-      if (replacementCharacter != placeholderCharacter) {
-        // The caller wants to use a non-standard character to represent
-        // placeholders. Do a replace-all and return the result.
-        return _textWithPlaceholders.replaceAll(placeholderCharacter, replacementCharacter);
-      }
-
-      return _textWithPlaceholders;
+    if (!includePlaceholders) {
+      return _text;
     }
 
-    return _text;
+    if (replacementCharacter != placeholderCharacter) {
+      // The caller wants to use a non-standard character to represent
+      // placeholders. Do a replace-all and return the result.
+      return _textWithPlaceholders.replaceAll(placeholderCharacter, replacementCharacter);
+    }
+
+    return _textWithPlaceholders;
   }
 
   /// Placeholders that represent non-text content, e.g., inline images, that
@@ -420,7 +421,7 @@ class AttributedText {
   /// Copies all text, attributions, and placeholders from [startOffset] to
   /// [endOffset], exclusive, and returns them as a new [AttributedText].
   AttributedText copyText(int startOffset, [int? endOffset]) {
-    _log.fine('start: $startOffset, end: $endOffset');
+    _log.fine("start: $startOffset, end: $endOffset");
 
     final placeholdersBeforeStartOffset = placeholders.entries.where((entry) => entry.key < startOffset);
     final textStartCopyOffset = startOffset - placeholdersBeforeStartOffset.length;
@@ -446,7 +447,7 @@ class AttributedText {
     } else {
       endCopyOffset = textWithPlaceholders.length - 1;
     }
-    _log.fine('offsets, start: $startCopyOffset, end: $endCopyOffset');
+    _log.fine("offsets, start: $startCopyOffset, end: $endCopyOffset");
 
     // Create placeholders for the copied region. The indices of the placeholders
     // need to be reduced based on the text/placeholders cut out from the
@@ -493,11 +494,12 @@ class AttributedText {
   /// Returns a copy of this [AttributedText] with the [other] text
   /// and attributions appended to the end.
   AttributedText copyAndAppend(AttributedText other) {
-    _log.fine('our attributions before pushing them:');
-    _log.fine(spans.toString());
+    _log
+      ..fine("our attributions before pushing them:")
+      ..fine(spans.toString());
 
     if (other.isEmpty) {
-      _log.fine('`other` has no text. Returning a direct copy of ourselves.');
+      _log.fine("`other` has no text. Returning a direct copy of ourselves.");
       return AttributedText(
         _text,
         spans.copy(),
@@ -506,7 +508,7 @@ class AttributedText {
     }
 
     if (isEmpty) {
-      _log.fine('our `text` is empty. Returning a direct copy of the `other` text.');
+      _log.fine("our `text` is empty. Returning a direct copy of the `other` text.");
       return AttributedText(
         other._text,
         other.spans.copy(),
@@ -547,25 +549,25 @@ class AttributedText {
     required int startOffset,
     Set<Attribution> applyAttributions = const {},
   }) {
-    _log.fine('text: "$textToInsert", start: $startOffset, attributions: $applyAttributions');
-
-    _log.fine('copying text to the left');
+    _log
+      ..fine('text: "$textToInsert", start: $startOffset, attributions: $applyAttributions')
+      ..fine("copying text to the left");
     final startText = copyText(0, startOffset);
-    _log.fine('startText: $startText');
-
-    _log.fine('copying text to the right');
+    _log
+      ..fine("startText: $startText")
+      ..fine("copying text to the right");
     final endText = copyText(startOffset);
-    _log.fine('endText: $endText');
-
-    _log.fine('creating new attributed text for insertion');
+    _log
+      ..fine("endText: $endText")
+      ..fine("creating new attributed text for insertion");
     final insertedText = AttributedText(textToInsert);
     final insertTextRange = SpanRange(0, textToInsert.length - 1);
-    for (dynamic attribution in applyAttributions) {
+    for (final attribution in applyAttributions) {
       insertedText.addAttribution(attribution, insertTextRange);
     }
-    _log.fine('insertedText: $insertedText');
-
-    _log.fine('combining left text, insertion text, and right text');
+    _log
+      ..fine("insertedText: $insertedText")
+      ..fine("combining left text, insertion text, and right text");
     return startText.copyAndAppend(insertedText).copyAndAppend(endText);
   }
 
@@ -596,19 +598,21 @@ class AttributedText {
     required int startOffset,
     required int endOffset,
   }) {
-    _log.fine('Removing text region from $startOffset to $endOffset');
-    _log.fine('initial attributions:');
-    _log.fine(spans.toString());
+    _log
+      ..fine("Removing text region from $startOffset to $endOffset")
+      ..fine("initial attributions:")
+      ..fine(spans.toString());
     final reducedText = substring(0, startOffset) + substring(endOffset, length);
 
-    AttributedSpans contractedAttributions = spans.copy()
+    final AttributedSpans contractedAttributions = spans.copy()
       ..contractAttributions(
         startOffset: startOffset,
         count: endOffset - startOffset,
       );
-    _log.fine('reduced text length: ${reducedText.length}');
-    _log.fine('remaining attributions:');
-    _log.fine(contractedAttributions.toString());
+    _log
+      ..fine("reduced text length: ${reducedText.length}")
+      ..fine("remaining attributions:")
+      ..fine(contractedAttributions.toString());
 
     return AttributedText(
       reducedText,
@@ -647,7 +651,7 @@ class AttributedText {
   void visitAttributions(AttributionVisitor visitor) {
     final startingAttributions = <Attribution>{};
     final endingAttributions = <Attribution>{};
-    int currentIndex = -1;
+    var currentIndex = -1;
 
     visitor.onVisitBegin();
 
@@ -691,10 +695,7 @@ class AttributedText {
   ///   * [computeAttributionSpans], to work with a list of [MultiAttributionSpan]s instead
   ///     of visiting each span with a callback.
   void visitAttributionSpans(AttributionSpanVisitor visitor) {
-    final collapsedSpans = computeAttributionSpans();
-    for (final span in collapsedSpans) {
-      visitor(span);
-    }
+    computeAttributionSpans().forEach(visitor);
   }
 
   /// Collapses all attribution markers down into a series of attribution groups,
@@ -734,6 +735,7 @@ class AttributedText {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is AttributedText &&
@@ -744,6 +746,7 @@ class AttributedText {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => _text.hashCode ^ spans.hashCode ^ placeholders.hashCode;
 
   @override

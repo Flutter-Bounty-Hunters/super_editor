@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'test_tools_goldens.dart';
+import "test_tools_goldens.dart";
 
 void main() {
   group("SuperText", () {
@@ -85,7 +85,7 @@ Future<void> _pumpThreeLinePlainText(WidgetTester tester) async {
   );
 }
 
-final _textKey = GlobalKey(debugLabel: "super_text");
+final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey(debugLabel: "super_text");
 
 const _threeLineSpan = TextSpan(
   text: "This is some text. It is explicitly laid out in\n" // Line indices: 0 -> 47/48 (upstream/downstream)
@@ -96,7 +96,7 @@ const _threeLineSpan = TextSpan(
 
 const _testTextStyle = TextStyle(
   color: Color(0xFF000000),
-  fontFamily: 'Roboto',
+  fontFamily: "Roboto",
   fontSize: 20,
 );
 

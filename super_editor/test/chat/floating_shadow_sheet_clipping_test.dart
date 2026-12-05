@@ -1,10 +1,10 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
+import "dart:typed_data";
+import "dart:ui" as ui;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("Chat > FloatingShadowSheet >", () {
@@ -179,8 +179,8 @@ class _Pixels {
 }
 
 // Stable keys, so that re-pumping within a test updates the tree instead of rebuilding it.
-final _captureKey = GlobalKey();
-final _sheetKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _captureKey = GlobalKey();
+final GlobalKey<State<StatefulWidget>> _sheetKey = GlobalKey();
 
 const _canvasSize = Size(300, 300);
 const _editorSheetSize = Size(200, 100);

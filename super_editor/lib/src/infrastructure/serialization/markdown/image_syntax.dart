@@ -1,5 +1,5 @@
-import 'package:markdown/markdown.dart' as md;
-import 'package:super_editor/src/default_editor/image.dart';
+import "package:markdown/markdown.dart" as md;
+import "package:super_editor/src/default_editor/image.dart";
 
 /// Matches all images.
 ///
@@ -14,12 +14,11 @@ import 'package:super_editor/src/default_editor/image.dart';
 ///
 /// This class was modified from a copy of [md.LinkSyntax].
 class SuperEditorImageSyntax extends md.LinkSyntax {
-  static final _entirelyWhitespacePattern = RegExp(r'^\s*$.');
+  static final _entirelyWhitespacePattern = RegExp(r"^\s*$.");
 
-  SuperEditorImageSyntax({md.Resolver? linkResolver})
+  SuperEditorImageSyntax({super.linkResolver})
       : super(
-          linkResolver: linkResolver,
-          pattern: r'!\[',
+          pattern: r"!\[",
           startCharacter: AsciiTable.exclamation,
         );
 
@@ -31,7 +30,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     String? tag,
     required List<md.Node> Function() getChildren,
   }) {
-    var text = parser.source.substring(opener.endPos, parser.pos);
+    final text = parser.source.substring(opener.endPos, parser.pos);
     // The current character is the `]` that closed the link text. Examine the
     // next character, to determine what type of link we might have (a '('
     // means a possible inline link; otherwise a possible reference link).
@@ -43,13 +42,13 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 
     // Peek at the next character; don't advance, so as to avoid later stepping
     // backward.
-    var char = parser.charAt(parser.pos + 1);
+    final char = parser.charAt(parser.pos + 1);
 
     if (char == AsciiTable.leftParen) {
       // Maybe an inline link, like `[text](destination)`.
       parser.advanceBy(1);
-      var leftParenIndex = parser.pos;
-      var inlineLink = _parseInlineLink(parser);
+      final leftParenIndex = parser.pos;
+      final inlineLink = _parseInlineLink(parser);
       if (inlineLink != null) {
         return [_tryCreateInlineLink(parser, inlineLink, getChildren: getChildren)];
       }
@@ -58,31 +57,32 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       // reference link.
 
       // Reset the parser position.
-      parser.pos = leftParenIndex;
-      parser.advanceBy(-1);
+      parser
+        ..pos = leftParenIndex
+        ..advanceBy(-1);
       return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
     }
 
-    if (char == AsciiTable.leftBracket) {
-      parser.advanceBy(1);
-      // At this point, we've matched `[...][`. Maybe a *full* reference link,
-      // like `[foo][bar]` or a *collapsed* reference link, like `[foo][]`.
-      if (parser.pos + 1 < parser.source.length && parser.charAt(parser.pos + 1) == AsciiTable.rightBracket) {
-        // That opening `[` is not actually part of the link. Maybe a
-        // *shortcut* reference link (followed by a `[`).
-        parser.advanceBy(1);
-        return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
-      }
-      var label = _parseReferenceLinkLabel(parser);
-      if (label != null) {
-        return _tryCreateReferenceLink(parser, label, getChildren: getChildren);
-      }
-      return null;
+    if (char != AsciiTable.leftBracket) {
+      // The link text (inside `[...]`) was not followed with a opening `(` nor
+      // an opening `[`. Perhaps just a simple shortcut reference link (`[...]`).
+      return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
     }
 
-    // The link text (inside `[...]`) was not followed with a opening `(` nor
-    // an opening `[`. Perhaps just a simple shortcut reference link (`[...]`).
-    return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
+    parser.advanceBy(1);
+    // At this point, we've matched `[...][`. Maybe a *full* reference link,
+    // like `[foo][bar]` or a *collapsed* reference link, like `[foo][]`.
+    if (parser.pos + 1 < parser.source.length && parser.charAt(parser.pos + 1) == AsciiTable.rightBracket) {
+      // That opening `[` is not actually part of the link. Maybe a
+      // *shortcut* reference link (followed by a `[`).
+      parser.advanceBy(1);
+      return _tryCreateReferenceLink(parser, text, getChildren: getChildren);
+    }
+    final label = _parseReferenceLinkLabel(parser);
+    if (label != null) {
+      return _tryCreateReferenceLink(parser, label, getChildren: getChildren);
+    }
+    return null;
   }
 
   /// Parses a size using the notation `=widthxheight`.
@@ -101,7 +101,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     final width = _tryParseNumber(parser);
 
     final downstreamCharacter = parser.source.substring(parser.pos, parser.pos + 1);
-    if (downstreamCharacter.toLowerCase() != 'x') {
+    if (downstreamCharacter.toLowerCase() != "x") {
       // The image size must have a "x" between the width and height, but the input doesn't.  Fizzle.
       return null;
     }
@@ -119,7 +119,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   ///
   /// Returns `null` if it can't find an integer number.
   int? _tryParseNumber(md.InlineParser parser) {
-    StringBuffer numberCharacters = StringBuffer();
+    final numberCharacters = StringBuffer();
 
     while (!parser.isDone && //
         parser.charAt(parser.pos) >= AsciiTable.numberZero &&
@@ -168,7 +168,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     parser.advanceBy(1);
 
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null; // EOF. Not a link.
+    if (parser.isDone) {
+      return null; // EOF. Not a link.
+    }
 
     if (parser.charAt(parser.pos) == AsciiTable.lessThan) {
       // Maybe a `<...>`-enclosed link destination.
@@ -185,7 +187,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   /// Returns the title if it was successfully parsed, `null` otherwise.
   String? _parseTitle(md.InlineParser parser) {
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
 
     // The whitespace should be followed by a title delimiter.
     final delimiter = parser.charAt(parser.pos);
@@ -213,16 +217,24 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
     }
     final title = buffer.toString();
 
     // Advance past the closing delimiter.
     parser.advanceBy(1);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
     _moveThroughWhitespace(parser);
-    if (parser.isDone) return null;
-    if (parser.charAt(parser.pos) != AsciiTable.rightParen) return null;
+    if (parser.isDone) {
+      return null;
+    }
+    if (parser.charAt(parser.pos) != AsciiTable.rightParen) {
+      return null;
+    }
     return title;
   }
 
@@ -247,7 +259,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         createNode(
           linkReference.destination,
           linkReference.title,
-          //size: linkReference.size,
+          // size: linkReference.size,
           getChildren: getChildren,
         )
       ];
@@ -260,7 +272,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       // Normally, label text does not get parsed as inline Markdown. However,
       // for the benefit of the link resolver, we need to at least escape
       // brackets, so that, e.g. a link resolver can receive `[\[\]]` as `[]`.
-      final resolved = linkResolver(label.replaceAll(r'\\', r'\').replaceAll(r'\[', '[').replaceAll(r'\]', ']'));
+      final resolved = linkResolver(label.replaceAll(r"\\", r"\").replaceAll(r"\[", "[").replaceAll(r"\]", "]"));
       if (resolved != null) {
         getChildren();
       }
@@ -277,14 +289,16 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
   String? _parseReferenceLinkLabel(md.InlineParser parser) {
     // Walk past the opening `[`.
     parser.advanceBy(1);
-    if (parser.isDone) return null;
+    if (parser.isDone) {
+      return null;
+    }
 
-    var buffer = StringBuffer();
+    final buffer = StringBuffer();
     while (true) {
-      var char = parser.charAt(parser.pos);
+      final char = parser.charAt(parser.pos);
       if (char == AsciiTable.backslash) {
         parser.advanceBy(1);
-        var next = parser.charAt(parser.pos);
+        final next = parser.charAt(parser.pos);
         if (next != AsciiTable.backslash && next != AsciiTable.rightBracket) {
           buffer.writeCharCode(char);
         }
@@ -295,14 +309,18 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
       // TODO(srawlins): only check 999 characters, for performance reasons?
     }
 
-    var label = buffer.toString();
+    final label = buffer.toString();
 
     // A link label must contain at least one non-whitespace character.
-    if (_entirelyWhitespacePattern.hasMatch(label)) return null;
+    if (_entirelyWhitespacePattern.hasMatch(label)) {
+      return null;
+    }
 
     return label;
   }
@@ -317,12 +335,12 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 
     ExpectedSize? imageSize;
 
-    var buffer = StringBuffer();
+    final buffer = StringBuffer();
     while (true) {
-      var char = parser.charAt(parser.pos);
+      final char = parser.charAt(parser.pos);
       if (char == AsciiTable.backslash) {
         parser.advanceBy(1);
-        var next = parser.charAt(parser.pos);
+        final next = parser.charAt(parser.pos);
         // TODO: Follow the backslash spec better here.
         // http://spec.commonmark.org/0.29/#backslash-escapes
         if (next != AsciiTable.backslash && next != AsciiTable.greaterThan) {
@@ -333,19 +351,21 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         // Not a link (no line breaks allowed within `<...>`).
         return null;
       } else if (char == AsciiTable.space) {
-        buffer.write('%20');
+        buffer.write("%20");
       } else if (char == AsciiTable.greaterThan) {
         break;
       } else {
         buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null;
+      if (parser.isDone) {
+        return null;
+      }
     }
-    var destination = buffer.toString();
+    final destination = buffer.toString();
 
     parser.advanceBy(1);
-    var char = parser.charAt(parser.pos);
+    final char = parser.charAt(parser.pos);
     if (char == AsciiTable.space ||
         char == AsciiTable.lineFeed ||
         char == AsciiTable.carriageReturn ||
@@ -368,7 +388,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         }
       }
 
-      var title = _parseTitle(parser);
+      final title = _parseTitle(parser);
       if (title == null && parser.charAt(parser.pos) != AsciiTable.rightParen) {
         // This looked like an inline link, until we found this AsciiTable.$space
         // followed by mystery characters; no longer a link.
@@ -409,7 +429,9 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
       switch (char) {
         case AsciiTable.backslash:
           parser.advanceBy(1);
-          if (parser.isDone) return null; // EOF. Not a link.
+          if (parser.isDone) {
+            return null; // EOF. Not a link.
+          }
           final next = parser.charAt(parser.pos);
           // Parentheses may be escaped.
           //
@@ -418,7 +440,6 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
             buffer.writeCharCode(char);
           }
           buffer.writeCharCode(next);
-          break;
 
         case AsciiTable.space:
         case AsciiTable.lineFeed:
@@ -458,12 +479,10 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
           if (parenCount == 0) {
             return MarkdownImage(destination, size: imageSize, title: title);
           }
-          break;
 
         case AsciiTable.leftParen:
           parenCount++;
           buffer.writeCharCode(char);
-          break;
 
         case AsciiTable.rightParen:
           parenCount--;
@@ -472,13 +491,14 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
             return MarkdownImage(destination, size: imageSize);
           }
           buffer.writeCharCode(char);
-          break;
 
         default:
           buffer.writeCharCode(char);
       }
       parser.advanceBy(1);
-      if (parser.isDone) return null; // EOF. Not a link.
+      if (parser.isDone) {
+        return null; // EOF. Not a link.
+      }
     }
   }
 
@@ -489,22 +509,22 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
     ExpectedSize? size,
     required List<md.Node> Function() getChildren,
   }) {
-    final element = md.Element.empty('img');
+    final element = md.Element.empty("img");
     final children = getChildren();
-    element.attributes['src'] = destination;
-    element.attributes['alt'] = children.map((node) => node.textContent).join();
+    element.attributes["src"] = destination;
+    element.attributes["alt"] = children.map((node) => node.textContent).join();
 
     if (size?.width != null) {
-      element.attributes['width'] = size!.width!.toString();
+      element.attributes["width"] = size!.width!.toString();
     }
 
     if (size?.height != null) {
-      element.attributes['height'] = size!.height!.toString();
+      element.attributes["height"] = size!.height!.toString();
     }
 
     if (title != null && title.isNotEmpty) {
-      title.replaceAll('&', '&amp;');
-      element.attributes['title'] = _escapeAttribute(title.replaceAll('&', '&amp;'));
+      title.replaceAll("&", "&amp;");
+      element.attributes["title"] = _escapeAttribute(title.replaceAll("&", "&amp;"));
     }
     return element;
   }
@@ -527,12 +547,12 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
 }
 
 /// One or more whitespace, for compressing.
-final _oneOrMoreWhitespacePattern = RegExp('[ \n\r\t]+');
+final _oneOrMoreWhitespacePattern = RegExp("[ \n\r\t]+");
 
 /// "Normalizes" a link label, according to the [CommonMark spec].
 ///
 /// Extracted from the markdown package.
-String _normalizeLinkLabel(String label) => label.trim().replaceAll(_oneOrMoreWhitespacePattern, ' ').toLowerCase();
+String _normalizeLinkLabel(String label) => label.trim().replaceAll(_oneOrMoreWhitespacePattern, " ").toLowerCase();
 
 /// Escapes the contents of [value], so that it may be used as an HTML
 /// attribute.
@@ -552,8 +572,7 @@ String _escapeAttribute(String value) {
       ch = value.codeUnitAt(i);
       switch (ch) {
         case AsciiTable.quote:
-          result.write('&quot;');
-          break;
+          result.write("&quot;");
         case AsciiTable.exclamation:
         case AsciiTable.hashSign:
         case AsciiTable.dollar:
@@ -586,13 +605,13 @@ String _escapeAttribute(String value) {
         case AsciiTable.rightBrace:
         case AsciiTable.tilde:
           result.writeCharCode(ch);
-          break;
         default:
-          result.write('%5C');
-          result.writeCharCode(ch);
+          result
+            ..write("%5C")
+            ..writeCharCode(ch);
       }
     } else if (ch == AsciiTable.quote) {
-      result.write('%22');
+      result.write("%22");
     } else {
       result.writeCharCode(ch);
     }
@@ -603,127 +622,127 @@ String _escapeAttribute(String value) {
 /// Codes for a set of characters in the ascii table.
 class AsciiTable {
   /// "Horizontal Tab" character.
-  static const int tab = 0x09;
+  static const tab = 0x09;
 
   /// "Line feed" control character.
-  static const int lineFeed = 0x0A;
+  static const lineFeed = 0x0A;
 
   /// "Vertical Tab" control character.
-  static const int vTab = 0x0B;
+  static const vTab = 0x0B;
 
   /// "Form feed" control character.
-  static const int formFeed = 0x0C;
+  static const formFeed = 0x0C;
 
   /// "Carriage return" control character.
-  static const int carriageReturn = 0x0D;
+  static const carriageReturn = 0x0D;
 
   /// Space character.
-  static const int space = 0x20;
+  static const space = 0x20;
 
   /// Character `!`.
-  static const int exclamation = 0x21;
+  static const exclamation = 0x21;
 
   /// Character `"`.
-  static const int quote = 0x22;
+  static const quote = 0x22;
 
   /// Character `"`.
-  static const int doubleQuote = 0x22; // ignore: constant_identifier_names
+  static const doubleQuote = 0x22;
 
   /// Character `#`.
-  static const int hashSign = 0x23;
+  static const hashSign = 0x23;
 
   /// Character `$`.
-  static const int dollar = 0x24;
+  static const dollar = 0x24;
 
   /// Character `%`.
-  static const int percent = 0x25;
+  static const percent = 0x25;
 
   /// Character `&`.
-  static const int ampersand = 0x26;
+  static const ampersand = 0x26;
 
   /// Character `'`.
-  static const int apostrophe = 0x27;
+  static const apostrophe = 0x27;
 
   /// Character `(`.
-  static const int leftParen = 0x28;
+  static const leftParen = 0x28;
 
   /// Character `)`.
-  static const int rightParen = 0x29;
+  static const rightParen = 0x29;
 
   /// Character `*`.
-  static const int asterisk = 0x2A;
+  static const asterisk = 0x2A;
 
   /// Character `+`.
-  static const int plus = 0x2B;
+  static const plus = 0x2B;
 
   /// Character `,`.
-  static const int comma = 0x2C;
+  static const comma = 0x2C;
 
   /// Character `-`.
-  static const int dash = 0x2D;
+  static const dash = 0x2D;
 
   /// Character `.`.
-  static const int dot = 0x2E;
+  static const dot = 0x2E;
 
   /// Character `/`.
-  static const int slash = 0x2F;
+  static const slash = 0x2F;
 
   /// Character `0`.
-  static const int numberZero = 0x30;
+  static const numberZero = 0x30;
 
   /// Character `9`.
-  static const int numberNine = 0x39;
+  static const numberNine = 0x39;
 
   /// Character `:`.
-  static const int colon = 0x3A;
+  static const colon = 0x3A;
 
   /// Character `;`.
-  static const int semicolon = 0x3B;
+  static const semicolon = 0x3B;
 
   /// Character `<`.
-  static const int lessThan = 0x3C;
+  static const lessThan = 0x3C;
 
   /// Character `=`.
-  static const int equal = 0x3D;
+  static const equal = 0x3D;
 
   /// Character `>`.
-  static const int greaterThan = 0x3E;
+  static const greaterThan = 0x3E;
 
   /// Character `?`.
-  static const int questionMark = 0x3F;
+  static const questionMark = 0x3F;
 
   /// Character `@`.
-  static const int at = 0x40;
+  static const at = 0x40;
 
   /// Character `[`.
-  static const int leftBracket = 0x5B;
+  static const leftBracket = 0x5B;
 
   /// Character `\`.
-  static const int backslash = 0x5C;
+  static const backslash = 0x5C;
 
   /// Character `]`.
-  static const int rightBracket = 0x5D;
+  static const rightBracket = 0x5D;
 
   /// Character `^`.
-  static const int caret = 0x5E;
+  static const caret = 0x5E;
 
   /// Character `_`.
-  static const int underscore = 0x5F;
+  static const underscore = 0x5F;
 
   /// Character `` ` ``.
-  static const int backquote = 0x60;
+  static const backquote = 0x60;
 
   /// Character `{`.
-  static const int leftBrace = 0x7B;
+  static const leftBrace = 0x7B;
 
   /// Character `|`.
-  static const int pipe = 0x7C;
+  static const pipe = 0x7C;
 
   /// Character `}`.
-  static const int rightBrace = 0x7D;
+  static const rightBrace = 0x7D;
 
   /// Character `~`.
-  static const int tilde = 0x7E;
+  static const tilde = 0x7E;
 }
 
 /// A parsed image notation.

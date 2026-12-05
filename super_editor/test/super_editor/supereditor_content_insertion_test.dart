@@ -1,15 +1,15 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor', () {
-    group('inserts an image', () {
-      testWidgetsOnAllPlatforms('when the selection sits at the beginning of a non-empty paragraph', (tester) async {
+  group("SuperEditor", () {
+    group("inserts an image", () {
+      testWidgetsOnAllPlatforms("when the selection sits at the beginning of a non-empty paragraph", (tester) async {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
@@ -22,7 +22,7 @@ void main() {
         await tester.placeCaretInParagraph(context.findEditContext().document.first.id, 0);
 
         // Insert the image at the current selection.
-        context.findEditContext().commonOps.insertImage('http://image.fake');
+        context.findEditContext().commonOps.insertImage("http://image.fake");
         await tester.pumpAndSettle();
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -31,11 +31,11 @@ void main() {
         expect(doc.nodeCount, 2);
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(0)!, isA<ImageNode>());
+        expect(doc.getNodeAt(0), isA<ImageNode>());
 
         // Ensure that the paragraph node content remains unchanged, but is moved down.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure the selection was placed at the beginning of the paragraph.
         expect(
@@ -48,7 +48,7 @@ void main() {
           ),
         );
       });
-      testWidgetsOnAllPlatforms('when the selection sits at the middle of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when the selection sits at the middle of a paragraph", (tester) async {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
@@ -61,7 +61,7 @@ void main() {
         await tester.placeCaretInParagraph(context.findEditContext().document.first.id, 16);
 
         // Insert the image at the current selection.
-        context.findEditContext().commonOps.insertImage('http://image.fake');
+        context.findEditContext().commonOps.insertImage("http://image.fake");
         await tester.pump();
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -70,15 +70,15 @@ void main() {
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node has the text from before the caret.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'Before the image');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Before the image");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that the last node has the text from after the caret.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), ' after the image');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), " after the image");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
         expect(
@@ -92,7 +92,7 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('when a downstream selection sits at the end of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when a downstream selection sits at the end of a paragraph", (tester) async {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
@@ -105,7 +105,7 @@ void main() {
         await tester.placeCaretInParagraph(context.findEditContext().document.first.id, 15);
 
         // Insert the image at the current selection.
-        context.findEditContext().commonOps.insertImage('http://image.fake');
+        context.findEditContext().commonOps.insertImage("http://image.fake");
         await tester.pumpAndSettle();
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -114,15 +114,15 @@ void main() {
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
         expect(
@@ -136,11 +136,12 @@ void main() {
         );
       });
 
-      testWidgetsOnAllPlatforms('when an upstream selection sits at the end of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when an upstream selection sits at the end of a paragraph", (tester) async {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
-            .fromMarkdown("""First paragraph
+            .fromMarkdown("""
+First paragraph
             
 Second paragraph"""). //
             withAddedComponents(
@@ -154,7 +155,7 @@ Second paragraph"""). //
         await tester.pressLeftArrow();
 
         // Insert the image at the current selection.
-        context.findEditContext().commonOps.insertImage('http://image.fake');
+        context.findEditContext().commonOps.insertImage("http://image.fake");
         await tester.pumpAndSettle();
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -163,15 +164,15 @@ Second paragraph"""). //
         expect(doc.nodeCount, 4);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the image was added.
-        expect(doc.getNodeAt(1)!, isA<ImageNode>());
+        expect(doc.getNodeAt(1), isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the newly created paragraph.
         expect(
@@ -185,7 +186,7 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnAllPlatforms('when the selection sits at an empty paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when the selection sits at an empty paragraph", (tester) async {
         // Pump a widget with an arbitrary size for the images.
         final context = await tester //
             .createDocument()
@@ -198,7 +199,7 @@ Second paragraph"""). //
         await tester.placeCaretInParagraph("1", 0);
 
         // Insert the image at the current selection.
-        context.findEditContext().commonOps.insertImage('http://image.fake');
+        context.findEditContext().commonOps.insertImage("http://image.fake");
         await tester.pumpAndSettle();
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -210,8 +211,8 @@ Second paragraph"""). //
         expect(doc.first, isA<ImageNode>());
 
         // Ensure that an empty node was added after the image.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the empty paragraph.
         expect(
@@ -226,8 +227,8 @@ Second paragraph"""). //
       });
     });
 
-    group('inserts a horizontal rule', () {
-      testWidgetsOnAllPlatforms('when the selection sits at the beginning of a non-empty paragraph', (tester) async {
+    group("inserts a horizontal rule", () {
+      testWidgetsOnAllPlatforms("when the selection sits at the beginning of a non-empty paragraph", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("First paragraph")
@@ -246,11 +247,11 @@ Second paragraph"""). //
         expect(doc.nodeCount, 2);
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(0)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(0), isA<HorizontalRuleNode>());
 
         // Ensure that the paragraph node content remains unchanged, but is moved down.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure the selection was placed at the beginning of the paragraph.
         expect(
@@ -263,7 +264,7 @@ Second paragraph"""). //
           ),
         );
       });
-      testWidgetsOnAllPlatforms('when the selection sits at the middle of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when the selection sits at the middle of a paragraph", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("Before the hr after the hr")
@@ -282,15 +283,15 @@ Second paragraph"""). //
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node has the text from before the caret.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'Before the hr');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Before the hr");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that the last node has the text from after the caret.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), ' after the hr');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), " after the hr");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
         expect(
@@ -304,7 +305,7 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnAllPlatforms('when a downstream selection sits at the end of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when a downstream selection sits at the end of a paragraph", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("First paragraph")
@@ -323,15 +324,15 @@ Second paragraph"""). //
         expect(doc.nodeCount, 3);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added at the end.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the last paragraph.
         expect(
@@ -345,10 +346,11 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnAllPlatforms('when an upstream selection sits at the end of a paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when an upstream selection sits at the end of a paragraph", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown("""First paragraph
+            .fromMarkdown("""
+First paragraph
             
  Second paragraph""") //
             .pump();
@@ -369,15 +371,15 @@ Second paragraph"""). //
         expect(doc.nodeCount, 4);
 
         // Ensure that the first node remains unchanged.
-        expect(doc.getNodeAt(0)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), 'First paragraph');
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        expect((doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
 
         // Ensure that the horizontal rule was added.
-        expect(doc.getNodeAt(1)!, isA<HorizontalRuleNode>());
+        expect(doc.getNodeAt(1), isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added at the end.
-        expect(doc.getNodeAt(2)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(2), isA<ParagraphNode>());
+        expect((doc.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure the selection was placed at the beginning of the newly created paragraph.
         expect(
@@ -391,7 +393,7 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnAllPlatforms('when the selection sits at an empty paragraph', (tester) async {
+      testWidgetsOnAllPlatforms("when the selection sits at an empty paragraph", (tester) async {
         final context = await tester //
             .createDocument()
             .withSingleEmptyParagraph()
@@ -413,8 +415,8 @@ Second paragraph"""). //
         expect(doc.first, isA<HorizontalRuleNode>());
 
         // Ensure that an empty node was added after the horizontal rule.
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
 
         // Ensure that the selection was placed at the empty paragraph.
         expect(
@@ -429,8 +431,8 @@ Second paragraph"""). //
       });
     });
 
-    group('inserts a paragraph', () {
-      testWidgetsOnDesktop('when the user presses ENTER at the end of an image', (tester) async {
+    group("inserts a paragraph", () {
+      testWidgetsOnDesktop("when the user presses ENTER at the end of an image", (tester) async {
         final testContext = await tester
             .createDocument()
             .withCustomContent(
@@ -438,14 +440,14 @@ Second paragraph"""). //
                 nodes: [
                   ImageNode(
                     id: "img-node",
-                    imageUrl: 'https://this.is.a.fake.image',
+                    imageUrl: "https://this.is.a.fake.image",
                     metadata: const SingleColumnLayoutComponentStyles(
                       width: double.infinity,
                     ).toMetadata(),
                   ),
                   ParagraphNode(
-                    id: 'text-node',
-                    text: AttributedText('Paragraph'),
+                    id: "text-node",
+                    text: AttributedText("Paragraph"),
                   ),
                 ],
               ),
@@ -455,7 +457,7 @@ Second paragraph"""). //
             .pump();
 
         // Place caret after the image by selecting the beginning of the paragraph and pressing left.
-        await tester.placeCaretInParagraph('text-node', 0);
+        await tester.placeCaretInParagraph("text-node", 0);
         await tester.pressLeftArrow();
 
         // Ensure the selection was placed at the end of the image.
@@ -463,7 +465,7 @@ Second paragraph"""). //
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: 'img-node',
+              nodeId: "img-node",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
           ),
@@ -475,8 +477,8 @@ Second paragraph"""). //
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),
           DocumentSelection.collapsed(
@@ -488,7 +490,7 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnAndroid('when the user presses the newline button on the software keyboard at the end of an image',
+      testWidgetsOnAndroid("when the user presses the newline button on the software keyboard at the end of an image",
           (tester) async {
         final testContext = await tester
             .createDocument()
@@ -497,14 +499,14 @@ Second paragraph"""). //
                 nodes: [
                   ImageNode(
                     id: "img-node",
-                    imageUrl: 'https://this.is.a.fake.image',
+                    imageUrl: "https://this.is.a.fake.image",
                     metadata: const SingleColumnLayoutComponentStyles(
                       width: double.infinity,
                     ).toMetadata(),
                   ),
                   ParagraphNode(
-                    id: 'text-node',
-                    text: AttributedText('Paragraph'),
+                    id: "text-node",
+                    text: AttributedText("Paragraph"),
                   ),
                 ],
               ),
@@ -514,27 +516,27 @@ Second paragraph"""). //
             .pump();
 
         // Place caret at the beginning of the paragraph.
-        await tester.placeCaretInParagraph('text-node', 0);
+        await tester.placeCaretInParagraph("text-node", 0);
         await tester.pressLeftArrow();
 
         expect(
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: 'img-node',
+              nodeId: "img-node",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
           ),
         );
 
         // On Android, pressing ENTER generates a "\n" insertion.
-        await tester.typeImeText('\n');
+        await tester.typeImeText("\n");
 
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),
           DocumentSelection.collapsed(
@@ -546,7 +548,7 @@ Second paragraph"""). //
         );
       });
 
-      testWidgetsOnIos('when the user presses the newline button on the software keyboard at the end of an image',
+      testWidgetsOnIos("when the user presses the newline button on the software keyboard at the end of an image",
           (tester) async {
         final testContext = await tester
             .createDocument()
@@ -555,14 +557,14 @@ Second paragraph"""). //
                 nodes: [
                   ImageNode(
                     id: "img-node",
-                    imageUrl: 'https://this.is.a.fake.image',
+                    imageUrl: "https://this.is.a.fake.image",
                     metadata: const SingleColumnLayoutComponentStyles(
                       width: double.infinity,
                     ).toMetadata(),
                   ),
                   ParagraphNode(
-                    id: 'text-node',
-                    text: AttributedText('Paragraph'),
+                    id: "text-node",
+                    text: AttributedText("Paragraph"),
                   ),
                 ],
               ),
@@ -572,14 +574,14 @@ Second paragraph"""). //
             .pump();
 
         // Place caret at the beginning of the paragraph.
-        await tester.placeCaretInParagraph('text-node', 0);
+        await tester.placeCaretInParagraph("text-node", 0);
         await tester.pressLeftArrow();
 
         expect(
           SuperEditorInspector.findDocumentSelection(),
           const DocumentSelection.collapsed(
             position: DocumentPosition(
-              nodeId: 'img-node',
+              nodeId: "img-node",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
           ),
@@ -592,8 +594,8 @@ Second paragraph"""). //
         // Ensure an empty paragraph was inserted and the selection was placed on its beginning.
         final doc = testContext.findEditContext().document;
         expect(doc.nodeCount, 3);
-        expect(doc.getNodeAt(1)!, isA<ParagraphNode>());
-        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), '');
+        expect(doc.getNodeAt(1), isA<ParagraphNode>());
+        expect((doc.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "");
         expect(
           SuperEditorInspector.findDocumentSelection(),
           DocumentSelection.collapsed(

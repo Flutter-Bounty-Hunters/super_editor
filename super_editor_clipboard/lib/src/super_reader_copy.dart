@@ -1,11 +1,12 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/document_copy.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/document_copy.dart";
 
 /// [SuperReader] shortcut to copy the selected content within the document
 /// as rich text, on Mac.
 // ignore: deprecated_member_use
-final copyAsRichTextWhenCmdCIsPressedOnMac = createShortcut(
+final SuperReaderKeyboardAction copyAsRichTextWhenCmdCIsPressedOnMac = createShortcut(
   ({required SuperReaderContext documentContext, required KeyEvent keyEvent}) {
     if (documentContext.editor.composer.selection == null) {
       return ExecutionInstruction.continueExecution;
@@ -15,9 +16,9 @@ final copyAsRichTextWhenCmdCIsPressedOnMac = createShortcut(
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.editor.composer.selection!,
-    );
+    unawaited(documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
+      selection: documentContext.editor.composer.selection,
+    ));
 
     return ExecutionInstruction.haltExecution;
   },
@@ -29,7 +30,7 @@ final copyAsRichTextWhenCmdCIsPressedOnMac = createShortcut(
 /// [SuperReader] shortcut to copy the selected content within the document
 /// as rich text, on Windows and Linux.
 // ignore: deprecated_member_use
-final copyAsRichTextWhenCtrlCIsPressedOnWindowsAndLinux = createShortcut(
+final SuperReaderKeyboardAction copyAsRichTextWhenCtrlCIsPressedOnWindowsAndLinux = createShortcut(
   ({required SuperReaderContext documentContext, required KeyEvent keyEvent}) {
     if (documentContext.editor.composer.selection == null) {
       return ExecutionInstruction.continueExecution;
@@ -39,9 +40,9 @@ final copyAsRichTextWhenCtrlCIsPressedOnWindowsAndLinux = createShortcut(
       return ExecutionInstruction.haltExecution;
     }
 
-    documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
-      selection: documentContext.editor.composer.selection!,
-    );
+    unawaited(documentContext.editor.document.copyAsRichTextWithPlainTextFallback(
+      selection: documentContext.editor.composer.selection,
+    ));
 
     return ExecutionInstruction.haltExecution;
   },

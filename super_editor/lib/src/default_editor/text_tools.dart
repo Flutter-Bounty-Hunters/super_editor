@@ -1,17 +1,17 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/composable_text.dart';
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/composable_text.dart";
 
 /// Collection of generic text inspection behavior that does not belong
 /// to any particular `DocumentNode` or `Component`.
 
-final _log = Logger(scope: 'text_tools.dart');
+final _log = Logger(scope: "text_tools.dart");
 
 /// Returns the word of text that contains the given `docPosition`, or `null` if
 /// no text exists at the given `docPosition`.
@@ -21,8 +21,9 @@ DocumentSelection? getWordSelection({
   required DocumentPosition docPosition,
   required DocumentLayout docLayout,
 }) {
-  _log.log('getWordSelection', '_getWordSelection()');
-  _log.log('getWordSelection', ' - doc position: $docPosition');
+  _log
+    ..log("getWordSelection", "_getWordSelection()")
+    ..log("getWordSelection", " - doc position: $docPosition");
 
   final component = docLayout.getComponentByNodeId(docPosition.nodeId);
   if (component is! TextComposable) {
@@ -36,10 +37,10 @@ DocumentSelection? getWordSelection({
 
   // Create a new TextNodePosition to ensure that we're searching with downstream affinity, for consistent results.
   final searchPosition = TextNodePosition(offset: nodePosition.offset);
-  final TextSelection wordTextSelection = (component as TextComposable).getWordSelectionAt(searchPosition);
+  final TextSelection wordTextSelection = (component! as TextComposable).getWordSelectionAt(searchPosition);
   final wordNodeSelection = TextNodeSelection.fromTextSelection(wordTextSelection);
 
-  _log.log('getWordSelection', ' - word selection: $wordNodeSelection');
+  _log.log("getWordSelection", " - word selection: $wordNodeSelection");
   return DocumentSelection(
     base: DocumentPosition(
       nodeId: docPosition.nodeId,
@@ -67,10 +68,10 @@ TextSelection expandPositionToWord({
 
   // We're checking for the character before the start index because
   // TextPosition's offset indexes the character after the caret
-  while (start > 0 && text[start - 1] != ' ') {
+  while (start > 0 && text[start - 1] != " ") {
     start -= 1;
   }
-  while (end < text.length && text[end] != ' ') {
+  while (end < text.length && text[end] != " ") {
     end += 1;
   }
   return TextSelection(
@@ -88,8 +89,9 @@ DocumentSelection? getParagraphSelection({
   required DocumentPosition docPosition,
   required DocumentLayout docLayout,
 }) {
-  _log.log('getParagraphSelection', '_getWordSelection()');
-  _log.log('getParagraphSelection', ' - doc position: $docPosition');
+  _log
+    ..log("getParagraphSelection", "_getWordSelection()")
+    ..log("getParagraphSelection", " - doc position: $docPosition");
 
   final component = docLayout.getComponentByNodeId(docPosition.nodeId);
   if (component is! TextComposable) {
@@ -101,7 +103,7 @@ DocumentSelection? getParagraphSelection({
     return null;
   }
 
-  final paragraphNodeSelection = (component as TextComposable).getContiguousTextSelectionAt(nodePosition);
+  final paragraphNodeSelection = (component! as TextComposable).getContiguousTextSelectionAt(nodePosition);
 
   return DocumentSelection(
     base: DocumentPosition(
@@ -127,10 +129,10 @@ TextSelection expandPositionToParagraph({
 
   int start = min(textPosition.offset, text.length - 1);
   int end = min(textPosition.offset, text.length - 1);
-  while (start > 0 && text[start - 1] != '\n') {
+  while (start > 0 && text[start - 1] != "\n") {
     start -= 1;
   }
-  while (end < text.length && text[end] != '\n') {
+  while (end < text.length && text[end] != "\n") {
     end += 1;
   }
   return TextSelection(
@@ -142,15 +144,15 @@ TextSelection expandPositionToParagraph({
 // copied from: flutter/lib/src/widgets/editable_text.dart
 // RTL covers Arabic, Hebrew, and other RTL languages such as Urdu,
 // Aramic, Farsi, Dhivehi.
-final RegExp _rtlRegExp = RegExp(r'[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]');
+final _rtlRegExp = RegExp(r"[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]");
 
 /// Returns the [TextDirection] of the text based on its first non-whitespace character.
 ///
 /// The default value is [TextDirection.ltr] for any character that is not from an RTL language.
 TextDirection getParagraphDirection(String text) {
-  text = text.trim();
+  final trimmed = text.trim();
 
-  if (text.isNotEmpty && _rtlRegExp.hasMatch(String.fromCharCode(text.runes.first))) {
+  if (trimmed.isNotEmpty && _rtlRegExp.hasMatch(String.fromCharCode(trimmed.runes.first))) {
     return TextDirection.rtl;
   } else {
     return TextDirection.ltr;

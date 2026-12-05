@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/infrastructure/strings.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/infrastructure/strings.dart";
 
 void main() {
   group("Strings", () {
@@ -23,7 +23,7 @@ void main() {
       });
 
       group("a word", () {
-        test('separated by space', () {
+        test("separated by space", () {
           expect("move a💙c words".moveOffsetUpstreamByWord(15), 10);
           expect("move a💙c words".moveOffsetUpstreamByWord(10), 5);
           expect("move a💙c words".moveOffsetUpstreamByWord(9), 5);
@@ -102,7 +102,7 @@ void main() {
         expect(() => "a💙c".moveOffsetDownstreamByCharacter(5, characterCount: 2), throwsException);
       });
 
-      group('a word', () {
+      group("a word", () {
         test("separated by space", () {
           expect("move a💙c words".moveOffsetDownstreamByWord(0), 4);
           expect("move a💙c words".moveOffsetDownstreamByWord(4), 9);

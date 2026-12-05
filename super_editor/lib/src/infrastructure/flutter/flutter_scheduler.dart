@@ -1,6 +1,6 @@
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 extension Scheduler on WidgetsBinding {
   /// Runs the given [action] as soon as possible, given the status of Flutter's pipeline.

@@ -1,15 +1,17 @@
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Demo of a variety of `SelectableText` configurations.
 class SelectableTextDemo extends StatefulWidget {
+  const SelectableTextDemo({super.key});
+
   @override
   State<SelectableTextDemo> createState() => _SelectableTextDemoState();
 }
 
 class _SelectableTextDemoState extends State<SelectableTextDemo> {
   final _demoText1 = const TextSpan(
-    text: 'Super Editor',
+    text: "Super Editor",
     style: TextStyle(
       color: Color(0xFF444444),
       fontSize: 18,
@@ -18,7 +20,7 @@ class _SelectableTextDemoState extends State<SelectableTextDemo> {
     ),
     children: [
       TextSpan(
-        text: ' is an open source text editor for Flutter projects.',
+        text: " is an open source text editor for Flutter projects.",
         style: TextStyle(
           color: Color(0xFF444444),
           fontSize: 18,
@@ -41,13 +43,13 @@ class _SelectableTextDemoState extends State<SelectableTextDemo> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildTitle('SuperTextWithSelection Widget'),
+                _buildTitle("SuperTextWithSelection Widget"),
                 const SizedBox(height: 24),
                 _buildDemo(
-                  title: 'EMPTY TEXT WITH CARET',
+                  title: "EMPTY TEXT WITH CARET",
                   demo: SuperTextWithSelection.single(
                     richText: const TextSpan(
-                      text: '',
+                      text: "",
                       style: TextStyle(
                         color: Color(0xFF444444),
                         fontSize: 18,
@@ -61,14 +63,14 @@ class _SelectableTextDemoState extends State<SelectableTextDemo> {
                 ),
                 const SizedBox(height: 24),
                 _buildDemo(
-                  title: 'TEXT WITHOUT SELECTION OR CARET',
+                  title: "TEXT WITHOUT SELECTION OR CARET",
                   demo: SuperTextWithSelection.single(
                     richText: _demoText1,
                   ),
                 ),
                 const SizedBox(height: 24),
                 _buildDemo(
-                  title: 'TEXT WITH CARET + COLLAPSED SELECTION',
+                  title: "TEXT WITH CARET + COLLAPSED SELECTION",
                   demo: SuperTextWithSelection.single(
                     richText: _demoText1,
                     userSelection: UserSelection(
@@ -79,7 +81,7 @@ class _SelectableTextDemoState extends State<SelectableTextDemo> {
                 ),
                 const SizedBox(height: 24),
                 _buildDemo(
-                  title: 'TEXT WITH LEFT-TO-RIGHT SELECTION + CARET',
+                  title: "TEXT WITH LEFT-TO-RIGHT SELECTION + CARET",
                   demo: SuperTextWithSelection.single(
                     richText: _demoText1,
                     userSelection: const UserSelection(
@@ -90,7 +92,7 @@ class _SelectableTextDemoState extends State<SelectableTextDemo> {
                 ),
                 const SizedBox(height: 24),
                 _buildDemo(
-                  title: 'TEXT WITH RIGHT-TO-LEFT SELECTION + CARET',
+                  title: "TEXT WITH RIGHT-TO-LEFT SELECTION + CARET",
                   demo: SuperTextWithSelection.single(
                     richText: _demoText1,
                     userSelection: UserSelection(

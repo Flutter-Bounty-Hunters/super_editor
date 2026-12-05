@@ -1,4 +1,4 @@
-import 'package:characters/characters.dart';
+import "package:characters/characters.dart";
 
 /// Returns the code point index for the code point that ends the visual
 /// character that begins at [startingCodePointIndex].
@@ -18,13 +18,13 @@ import 'package:characters/characters.dart';
 int getCharacterEndBounds(String text, int startingCodePointIndex) {
   // This implementation was copied and adapted from text_editing_action_target
   // in the Flutter repo.
-  assert(startingCodePointIndex >= 0 && startingCodePointIndex <= text.length);
+  assert(startingCodePointIndex >= 0 && startingCodePointIndex <= text.length, "startingCodePointIndex ($startingCodePointIndex) must be within [0, ${text.length}]");
 
   if (startingCodePointIndex == text.length) {
     return text.length;
   }
 
-  final CharacterRange range = CharacterRange.at(text, 0, startingCodePointIndex);
+  final range = CharacterRange.at(text, 0, startingCodePointIndex);
   // If index is not on a character boundary, return the next character
   // boundary.
   if (range.current.length != startingCodePointIndex) {
@@ -53,13 +53,13 @@ int getCharacterEndBounds(String text, int startingCodePointIndex) {
 int getCharacterStartBounds(String text, int endingCodePointIndex) {
   // This implementation was copied and adapted from text_editing_action_target
   // in the Flutter repo.
-  assert(endingCodePointIndex >= 0 && endingCodePointIndex <= text.length);
+  assert(endingCodePointIndex >= 0 && endingCodePointIndex <= text.length, "endingCodePointIndex ($endingCodePointIndex) must be within [0, ${text.length}]");
 
   if (endingCodePointIndex == 0) {
     return 0;
   }
 
-  final CharacterRange range = CharacterRange.at(text, 0, endingCodePointIndex);
+  final range = CharacterRange.at(text, 0, endingCodePointIndex);
   // If index is not on a character boundary, return the previous character
   // boundary.
   if (range.current.length != endingCodePointIndex) {

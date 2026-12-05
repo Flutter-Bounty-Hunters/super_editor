@@ -1,8 +1,8 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'test_tools.dart';
+import "test_tools.dart";
 
 const _highlightStyle = SelectionHighlightStyle(color: defaultSelectionColor);
 const _caretStyle = CaretStyle(color: Color(0xFF000000));
@@ -96,7 +96,7 @@ void main() {
       final state = textKey.currentState;
       expect(state, isA<ProseTextBlock>());
 
-      final textBlock = state as ProseTextBlock;
+      final textBlock = state! as ProseTextBlock;
       expect(textBlock.textLayout, isA<TextLayout>());
     });
   });

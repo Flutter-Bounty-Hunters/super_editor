@@ -1,0 +1,2 @@
+# Lint rules are shared across the whole repo, see the root analysis_options.yaml.
+include: ../analysis_options.yaml
