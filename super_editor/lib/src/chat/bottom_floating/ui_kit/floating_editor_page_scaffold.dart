@@ -1108,7 +1108,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     _currentDesiredGlobalTopY = null;
   }
 
-  //----- START KEYBOARD PANEL DELEGATE IMPLEMENTATION ------
+  // ----- START KEYBOARD PANEL DELEGATE IMPLEMENTATION ------
   double get _keyboardHeight {
     final keyboardGeometry = SuperKeyboard.instance.mobileGeometry.value;
     if (keyboardGeometry.keyboardHeight == null || keyboardGeometry.keyboardState != KeyboardState.open) {
@@ -1349,7 +1349,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       listener();
     }
   }
-  //----- END KEYBOARD PANEL DELEGATE IMPLEMENTATION ------
+  // ----- END KEYBOARD PANEL DELEGATE IMPLEMENTATION ------
 
   RenderBox? _content;
 

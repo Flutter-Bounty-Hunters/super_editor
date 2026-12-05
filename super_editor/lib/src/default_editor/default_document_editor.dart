@@ -63,7 +63,7 @@ final List<dynamic> defaultRequestHandlers = List.unmodifiable(<EditRequestHandl
       ? RemoveComposerPreferenceStylesCommand(request.stylesToRemove)
       : null,
 
-  //--- Start text insertion ---
+  // --- Start text insertion ---
   (editor, request) => request is InsertStyledTextAtCaretRequest //
       ? InsertStyledTextAtCaretCommand(request.text, createdAt: request.createdAt)
       : null,
@@ -156,7 +156,7 @@ final List<dynamic> defaultRequestHandlers = List.unmodifiable(<EditRequestHandl
   (editor, request) => request is InsertNewlineAtCaretRequest //
       ? DefaultInsertNewlineAtCaretCommand(request.newNodeId)
       : null,
-  //---- End text insertion ----
+  // ---- End text insertion ----
 
   (editor, request) => request is PasteStructuredContentEditorRequest
       ? PasteStructuredContentEditorCommand(
@@ -378,7 +378,7 @@ final List<dynamic> defaultEditorReactions = List.unmodifiable([
   UpdateComposerTextStylesReaction(),
   const LinkifyReaction(),
 
-  //---- Start Content Conversions ----
+  // ---- Start Content Conversions ----
   HeaderConversionReaction(),
   const UnorderedListItemConversionReaction(),
   const OrderedListItemConversionReaction(),
@@ -386,7 +386,7 @@ final List<dynamic> defaultEditorReactions = List.unmodifiable([
   const HorizontalRuleConversionReaction(),
   const ImageUrlConversionReaction(),
   const DashConversionReaction(),
-  //---- End Content Conversions ---
+  // ---- End Content Conversions ---
 
   UpdateSubTaskIndentAfterTaskDeletionReaction(),
 ]);

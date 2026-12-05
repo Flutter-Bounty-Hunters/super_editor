@@ -140,7 +140,7 @@ void main() {
         await tester.pressCmdZ(tester);
         _expectDocumentWithCaret("", "1", 0);
 
-        //----- Redo Changes ----
+        // ----- Redo Changes ----
         await tester.pressCmdShiftZ(tester);
         _expectDocumentWithCaret("H", "1", 1);
 

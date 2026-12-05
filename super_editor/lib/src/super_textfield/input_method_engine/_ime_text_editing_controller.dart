@@ -226,7 +226,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     _inputConnectionNotifier.value?.close();
   }
 
-  //------ Start TextInputClient ----
+  // ------ Start TextInputClient ----
   // Whether to forward text changes to the platform.
   //
   // Sometimes text changes originate from the platform, and other times changes
@@ -436,7 +436,7 @@ class ImeAttributedTextEditingController extends AttributedTextEditingController
     editorImeLog.fine("IME says to perform selector: $selectorName");
     onPerformSelector?.call(selectorName);
   }
-  //------ End TextInputClient -----
+  // ------ End TextInputClient -----
 
   @override
   AttributedText get text => _realController.text;

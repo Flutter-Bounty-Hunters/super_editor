@@ -688,7 +688,7 @@ class AttributedTextEditingController with ChangeNotifier {
     clearTextAndSelection();
   }
 
-  //------ START: Methods moved here from extension methods ---------
+  // ------ START: Methods moved here from extension methods ---------
   void copySelectedTextToClipboard() {
     if (selection.extentOffset == -1) {
       // Nothing selected to copy.
@@ -991,5 +991,5 @@ class AttributedTextEditingController with ChangeNotifier {
     );
     selection = TextSelection.collapsed(offset: currentSelectionExtent.offset + 1);
   }
-  //------ END: Methods moved here from extension methods -------
+  // ------ END: Methods moved here from extension methods -------
 }

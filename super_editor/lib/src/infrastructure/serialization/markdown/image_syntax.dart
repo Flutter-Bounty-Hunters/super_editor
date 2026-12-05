@@ -259,7 +259,7 @@ class SuperEditorImageSyntax extends md.LinkSyntax {
         createNode(
           linkReference.destination,
           linkReference.title,
-          //size: linkReference.size,
+          // size: linkReference.size,
           getChildren: getChildren,
         )
       ];
