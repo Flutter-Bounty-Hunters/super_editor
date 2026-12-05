@@ -1659,9 +1659,17 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
     }
 
     final caretRect = _computeCaretRectInContentSpace();
-    if (caretRect != null) {
-      _textController.inputConnectionNotifier.value!.setCaretRect(caretRect);
+    if (caretRect == null) {
+      return;
     }
+
+    // Some platforms, such as Windows, position IME popovers, like the candidate
+    // window, based on the composing rect, rather than the caret rect. When
+    // there's no composing region, report the caret rect as the composing rect
+    // so that IME popovers appear near the caret.
+    _textController.inputConnectionNotifier.value!
+      ..setComposingRect(_computeComposingRectInContentSpace() ?? caretRect)
+      ..setCaretRect(caretRect);
   }
 
   /// Report our text style to the IME.
@@ -1706,8 +1714,6 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
       return null;
     }
 
-    final renderBox = context.findRenderObject()! as RenderBox;
-
     // Compute the caret rect in the text layout space.
     final position = TextPosition(offset: selection.baseOffset);
     final textLayout = text.textLayout;
@@ -1715,12 +1721,43 @@ class _SuperTextFieldImeInteractorState extends State<SuperTextFieldImeInteracto
     final caretHeight = textLayout.getHeightForCaret(position) ?? textLayout.estimatedLineHeight;
     final caretRect = caretOffset & Size(1, caretHeight);
 
-    // Convert the coordinates from the text layout space to the text field space.
+    return _mapTextLayoutRectToTextFieldSpace(text, caretRect);
+  }
+
+  /// Compute the rect that bounds the composing region in the text field's content space.
+  ///
+  /// Returns `null` if we don't have a composing region.
+  Rect? _computeComposingRectInContentSpace() {
+    final text = widget.textKey.currentState;
+    if (text == null) {
+      return null;
+    }
+
+    final composingRegion = _textController.composingRegion;
+    if (!composingRegion.isValid || composingRegion.isCollapsed) {
+      return null;
+    }
+
+    // Compute the rect that bounds the composing region in the text layout space.
+    final boxes = text.textLayout.getBoxesForSelection(
+      TextSelection(baseOffset: composingRegion.start, extentOffset: composingRegion.end),
+    );
+    if (boxes.isEmpty) {
+      return null;
+    }
+    final composingRect = boxes.map((box) => box.toRect()).reduce((a, b) => a.expandToInclude(b));
+
+    return _mapTextLayoutRectToTextFieldSpace(text, composingRect);
+  }
+
+  /// Maps the given [rectInTextLayoutSpace] from the [text]'s layout coordinates
+  /// to the text field's coordinates.
+  Rect _mapTextLayoutRectToTextFieldSpace(ProseTextState text, Rect rectInTextLayoutSpace) {
+    final renderBox = context.findRenderObject()! as RenderBox;
     final textRenderBox = text.context.findRenderObject()! as RenderBox;
     final textOffset = renderBox.globalToLocal(textRenderBox.localToGlobal(Offset.zero));
-    final caretOffsetInTextFieldSpace = caretRect.shift(textOffset);
 
-    return caretOffsetInTextFieldSpace;
+    return rectInTextLayoutSpace.shift(textOffset);
   }
 
   void _onPerformSelector(String selectorName) {
