@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
+import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
 
 /// Widget that constrains its [child]s width in different ways depending on the
 /// incoming width constraint.
@@ -19,6 +19,7 @@ import 'package:flutter/rendering.dart';
 /// a horizontal scrollable.
 class FillWidthIfConstrained extends SingleChildRenderObjectWidget {
   const FillWidthIfConstrained({
+    super.key,
     required Widget child,
   }) : super(child: child);
 

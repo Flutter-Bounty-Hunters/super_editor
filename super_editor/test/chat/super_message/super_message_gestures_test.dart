@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/links.dart';
-import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/links.dart";
+import "package:super_editor/src/test/flutter_extensions/test_documents.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("Chat > SuperMessage > gestures >", () {
@@ -67,10 +67,8 @@ Future<void> _pumpScaffold(
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: Column(
-            children: [
-              SuperMessage(editor: editor),
-            ],
+          child: Center(
+            child: SuperMessage(editor: editor),
           ),
         ),
       ),

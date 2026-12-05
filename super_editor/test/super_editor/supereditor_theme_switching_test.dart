@@ -1,20 +1,20 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 void main() {
-  group('SuperEditor > theme switching', () {
-    testWidgetsOnArbitraryDesktop('switches caret color', (tester) async {
+  group("SuperEditor > theme switching", () {
+    testWidgetsOnArbitraryDesktop("switches caret color", (tester) async {
       final brightnessNotifier = ValueNotifier<Brightness>(Brightness.light);
 
       await _pumpThemeSwitchingTestApp(tester, brightnessNotifier: brightnessNotifier);
 
       // Place the caret at the beginning of the paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Ensure the caret is green, because the theme is light.
       expect(_findDesktopCaretColor(tester), Colors.green.shade500);
@@ -27,13 +27,13 @@ void main() {
       expect(_findDesktopCaretColor(tester), Colors.red.shade500);
     });
 
-    testWidgetsOnArbitraryDesktop('switches caret color after typing', (tester) async {
+    testWidgetsOnArbitraryDesktop("switches caret color after typing", (tester) async {
       final brightnessNotifier = ValueNotifier<Brightness>(Brightness.light);
 
       await _pumpThemeSwitchingTestApp(tester, brightnessNotifier: brightnessNotifier);
 
       // Place the caret at the beginning of the paragraph.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Ensure the caret is green, because the theme is light.
       expect(_findDesktopCaretColor(tester), Colors.green.shade500);
@@ -43,7 +43,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Type a character to trigger a re-layout.
-      await tester.typeImeText('a');
+      await tester.typeImeText("a");
 
       // Ensure the caret is red, because the theme is dark.
       expect(_findDesktopCaretColor(tester), Colors.red.shade500);
@@ -99,5 +99,5 @@ Future<void> _pumpThemeSwitchingTestApp(
 
 Color _findDesktopCaretColor(WidgetTester tester) {
   final caret = tester.widget<Container>(find.byKey(DocumentKeys.caret));
-  return (caret.decoration as BoxDecoration).color!;
+  return (caret.decoration! as BoxDecoration).color!;
 }

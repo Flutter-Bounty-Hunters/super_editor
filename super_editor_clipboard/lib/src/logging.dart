@@ -1,6 +1,6 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:logging/logging.dart';
+import "package:logging/logging.dart";
 
 /// Loggers for Super Editor Clipboard, which can be activated by log level and by focal
 /// area, and can also print to a given [SECLogPrinter].
@@ -14,7 +14,7 @@ abstract class SECLog {
 
   static void startLogging([Level level = Level.ALL, SECLogPrinter? printer]) {
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
 
@@ -27,14 +27,14 @@ abstract class SECLog {
     superEditorClipboard.level = Level.OFF;
 
     if (_logRecordSubscription != null) {
-      _logRecordSubscription!.cancel();
+      unawaited(_logRecordSubscription!.cancel());
       _logRecordSubscription = null;
     }
   }
 
   static void defaultLogPrinter(LogRecord record) {
     // ignore: avoid_print
-    print('${record.level.name}: ${record.time.toLogTime()}: ${record.message}');
+    print("${record.level.name}: ${record.time.toLogTime()}: ${record.message}");
   }
 }
 
@@ -42,10 +42,10 @@ typedef SECLogPrinter = void Function(LogRecord);
 
 extension on DateTime {
   String toLogTime() {
-    String h = _twoDigits(hour);
-    String min = _twoDigits(minute);
-    String sec = _twoDigits(second);
-    String ms = _threeDigits(millisecond);
+    final String h = _twoDigits(hour);
+    final String min = _twoDigits(minute);
+    final String sec = _twoDigits(second);
+    final String ms = _threeDigits(millisecond);
     if (isUtc) {
       return "$h:$min:$sec.$ms";
     } else {
@@ -54,13 +54,19 @@ extension on DateTime {
   }
 
   String _threeDigits(int n) {
-    if (n >= 100) return "$n";
-    if (n >= 10) return "0$n";
+    if (n >= 100) {
+      return "$n";
+    }
+    if (n >= 10) {
+      return "0$n";
+    }
     return "00$n";
   }
 
   String _twoDigits(int n) {
-    if (n >= 10) return "$n";
+    if (n >= 10) {
+      return "$n";
+    }
     return "0$n";
   }
 }

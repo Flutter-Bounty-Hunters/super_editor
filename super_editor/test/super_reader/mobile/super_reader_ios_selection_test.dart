@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_reader_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("SuperReader mobile selection >", () {
@@ -134,7 +134,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const upstreamDragDistance = -130 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -159,7 +159,7 @@ void main() {
           // We do this with manual distances because the attempt to look up character
           // offsets was producing unpredictable results.
           const downstreamDragDistance = 100 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -168,7 +168,7 @@ void main() {
           expect(SuperReaderInspector.findDocumentSelection(), wordSelection);
 
           // Release the gesture so the test system doesn't complain.
-          gesture.up();
+          await gesture.up();
         });
 
         testWidgetsOnIos("selects by word when dragging downstream and then back upstream", (tester) async {
@@ -210,7 +210,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const downstreamDragDistance = 80 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -235,7 +235,7 @@ void main() {
           // We do this with manual distances because the attempt to look up character
           // offsets was producing unpredictable results.
           const upstreamDragDistance = -40 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -244,7 +244,7 @@ void main() {
           expect(SuperReaderInspector.findDocumentSelection(), wordSelection);
 
           // Release the gesture so the test system doesn't complain.
-          gesture.up();
+          await gesture.up();
         });
       });
 
@@ -264,7 +264,7 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
@@ -294,13 +294,13 @@ void main() {
           );
 
           // Drag horizontally.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(20, 0));
             await tester.pump();
           }
 
           // Drag vertically.
-          for (int i = 1; i < 10; i += 1) {
+          for (var i = 1; i < 10; i += 1) {
             await gesture.moveBy(const Offset(0, -10));
             await tester.pump();
           }
@@ -315,15 +315,15 @@ void main() {
       });
     });
 
-    group('within ancestor scrollable', () {
+    group("within ancestor scrollable", () {
       testWidgetsOnIos("expands selection when dragging horizontally", (tester) async {
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();
@@ -364,10 +364,10 @@ multiple lines.''',
         final testContext = await tester
             .createDocument()
             .fromMarkdown(
-              '''
+              """
 SuperEditor containing a
 paragraph that spans 
-multiple lines.''',
+multiple lines.""",
             )
             .insideCustomScrollView()
             .pump();

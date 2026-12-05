@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:slack/domain/message.dart';
-import 'package:slack/domain/user.dart';
-import 'package:slack/fake_data/fake_messages.dart';
-import 'package:slack/fake_data/fake_users.dart';
-import 'package:slack/chat_thread.dart';
-import 'package:slack/mobile_message_editor.dart';
-import 'package:slack/styles.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:slack/chat_thread.dart";
+import "package:slack/domain/message.dart";
+import "package:slack/domain/user.dart";
+import "package:slack/fake_data/fake_messages.dart";
+import "package:slack/fake_data/fake_users.dart";
+import "package:slack/mobile_message_editor.dart";
+import "package:slack/styles.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   runApp(
@@ -28,7 +28,7 @@ class SlackChatPage extends StatefulWidget {
 }
 
 class _SlackChatPageState extends State<SlackChatPage> {
-  final ScrollController _messageListScrollController = ScrollController();
+  final _messageListScrollController = ScrollController();
   final GlobalKey _scaffoldKey = GlobalKey();
 
   final User _user = fakeUsers[1];
@@ -50,7 +50,7 @@ class _SlackChatPageState extends State<SlackChatPage> {
 
     setState(() {
       _messages.add(Message(
-        userId: '1',
+        userId: "1",
         sentAt: DateTime.now(),
         content: document,
       ));
@@ -161,7 +161,7 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildTopSection(),
-        Divider(color: dividerColor),
+        const Divider(color: dividerColor),
         Expanded(
           child: ChatThread(
             messages: widget.messages,
@@ -190,11 +190,11 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0),
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
                 height: 50,
-                padding: EdgeInsets.all(2.0),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(2.0),
+                decoration: const BoxDecoration(
                   color: Color(0xFF21252A),
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
@@ -217,13 +217,13 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
                           child: Container(
                             height: 18,
                             width: 18,
-                            padding: EdgeInsets.all(3.0),
-                            decoration: BoxDecoration(
+                            padding: const EdgeInsets.all(3.0),
+                            decoration: const BoxDecoration(
                               color: Color(0xFF21252A),
                               shape: BoxShape.circle,
                             ),
                             child: Container(
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: Color(0xFF3CAA7B),
                                 shape: BoxShape.circle,
                               ),
@@ -232,7 +232,7 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
                         )
                       ],
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +240,7 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
                       children: [
                         Text(
                           widget.user.displayName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -248,13 +248,13 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
                         ),
                         Row(
                           children: [
-                            Text(
-                              '3 tabs',
+                            const Text(
+                              "3 tabs",
                               style: TextStyle(color: Colors.white),
                             ),
                             Transform.rotate(
                               angle: 270 * 3.14 / 180,
-                              child: Icon(
+                              child: const Icon(
                                 Icons.chevron_left,
                                 size: 19,
                                 color: Colors.white,
@@ -281,7 +281,7 @@ class _SlackChatMobileState extends State<_SlackChatMobile> {
 
   Widget _buildBottomSheet() {
     return MobileMessageEditor(
-      hintText: 'Message ${widget.user.displayName}',
+      hintText: "Message ${widget.user.displayName}",
       messagePageController: _messagePageController,
       onSendMessage: widget.onSendMessage,
     );

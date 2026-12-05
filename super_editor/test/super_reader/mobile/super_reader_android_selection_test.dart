@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart' show SuperEditorRobot;
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart" show SuperEditorRobot;
+import "package:super_editor/super_reader_test.dart";
 
 void main() {
   group("SuperReader mobile selection >", () {
@@ -49,7 +49,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const upstreamDragDistance = -130 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -101,7 +101,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const upstreamDragDistance = -15.0;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -126,7 +126,7 @@ void main() {
           // Drag far enough to trigger a per-character selection, and then
           // drag a little more to deselect some characters.
           const downstreamDragDistance = 110 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -171,7 +171,7 @@ void main() {
           // Drag up one line to select "dolor".
           const dragIncrementCount = 10;
           const verticalDragDistance = -24 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(0, verticalDragDistance));
             await tester.pump();
           }
@@ -194,7 +194,7 @@ void main() {
 
           // Drag upstream to select the previous word.
           const upstreamDragDistance = -80 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -239,7 +239,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const downstreamDragDistance = 80 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -293,7 +293,7 @@ void main() {
           // offsets was producing unpredictable results.
           const dragIncrementCount = 10;
           const upstreamDragDistance = 100 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(upstreamDragDistance, 0));
             await tester.pump();
           }
@@ -318,7 +318,7 @@ void main() {
           // Drag far enough to trigger a per-character selection, and then
           // drag a little more to deselect some characters.
           const downstreamDragDistance = -40 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }
@@ -360,7 +360,7 @@ void main() {
           // Drag down one line to select "tempor".
           const dragIncrementCount = 10;
           const verticalDragDistance = 24 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(0, verticalDragDistance));
             await tester.pump();
           }
@@ -383,7 +383,7 @@ void main() {
 
           // Drag downstream to select the next word.
           const downstreamDragDistance = 80 / dragIncrementCount;
-          for (int i = 0; i < dragIncrementCount; i += 1) {
+          for (var i = 0; i < dragIncrementCount; i += 1) {
             await gesture.moveBy(const Offset(downstreamDragDistance, 0));
             await tester.pump();
           }

@@ -1,8 +1,11 @@
+import "package:flutter/foundation.dart";
+
 /// Mobile application window geometry as reported by the `super_keyboard` plugin.
 ///
 /// This geometry includes values that are deemed relevant to keyboard behavior, but excludes
 /// geometry that's unrelated to keyboards, such as gesture areas on the left/right/top of the
 /// screen, and the space taken up by the camera at the top of the screen.
+@immutable
 class MobileWindowGeometry {
   const MobileWindowGeometry({
     this.keyboardState,

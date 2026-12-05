@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
+import "package:flutter/widgets.dart";
 
-import 'infrastructure/blink_controller.dart';
-import 'text_layout.dart';
+import "package:super_text_layout/src/infrastructure/blink_controller.dart";
+import "package:super_text_layout/src/text_layout.dart";
 
 class TextLayoutCaret extends StatefulWidget {
   const TextLayoutCaret({
-    Key? key,
+    super.key,
     required this.textLayout,
     this.blinkController,
     this.blinkTimingMode = BlinkTimingMode.ticker,
@@ -13,7 +13,7 @@ class TextLayoutCaret extends StatefulWidget {
     required this.style,
     required this.position,
     this.caretTracker,
-  }) : super(key: key);
+  });
 
   final TextLayout textLayout;
   final BlinkController? blinkController;
@@ -110,7 +110,7 @@ class TextLayoutCaretState extends State<TextLayoutCaret> with TickerProviderSta
       return null;
     }
 
-    final topLeftInGlobalSpace = (context.findRenderObject() as RenderBox).localToGlobal(Offset.zero);
+    final topLeftInGlobalSpace = (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
     return localCaretGeometry!.translate(topLeftInGlobalSpace.dx, topLeftInGlobalSpace.dy);
   }
 

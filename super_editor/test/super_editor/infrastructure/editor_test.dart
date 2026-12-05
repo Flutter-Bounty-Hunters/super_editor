@@ -1,16 +1,16 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../super_editor/test_documents.dart';
+import "../test_documents.dart";
 
 void main() {
-  group('DocumentEditor', () {
-    group('editing', () {
+  group("DocumentEditor", () {
+    group("editing", () {
       // TODO: test that Document gets notified of changes before Composer, because selection
       //       is based on document structure, not the other way around
 
-      test('throws exception when there is no command for a given request', () {
+      test("throws exception when there is no command for a given request", () {
         final editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty(),
@@ -18,12 +18,12 @@ void main() {
           requestHandlers: [],
         );
 
-        expectLater(() {
+        expect(() {
           editor.execute([InsertCharacterAtCaretRequest(character: "a")]);
         }, throwsException);
       });
 
-      test('executes a single command', () {
+      test("executes a single command", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -46,7 +46,7 @@ void main() {
         expect(changeLog!.last, isA<SelectionChangeEvent>());
       });
 
-      test('executes a series of commands', () {
+      test("executes a series of commands", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -55,8 +55,8 @@ void main() {
             ),
           ),
         );
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -71,10 +71,10 @@ void main() {
 
         expect(changeLogCount, 5);
         expect(changeEventCount, 10); // 2 events per character insertion
-        expect((editorPieces.document.getNodeAt(0) as ParagraphNode).text.toPlainText(), "Hello");
+        expect((editorPieces.document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "Hello");
       });
 
-      test('executes multiple expanding commands', () {
+      test("executes multiple expanding commands", () {
         // This test ensures that if one command expands into multiple commands,
         // and those commands expand to additional commands, the overall command
         // order is what we expect.
@@ -89,7 +89,7 @@ void main() {
             ),
           ),
         );
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -104,9 +104,7 @@ void main() {
               changeList = newChangeList;
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           const _ExpandingCommandRequest(
             generationId: 0,
             batchId: 0,
@@ -121,10 +119,11 @@ void main() {
         // Each value is "(a.b)" where "a" is the generation, and "b" is the batch ID
         // within the generation. The output should look like a depth first tree
         // traversal.
-        final paragraph = document.getNodeAt(0) as ParagraphNode;
+        final paragraph = document.getNodeAt(0)! as ParagraphNode;
         expect(
           paragraph.text.toPlainText(),
-          '''(0.0)
+          """
+(0.0)
   (1.0)
     (2.0)
     (2.1)
@@ -136,14 +135,14 @@ void main() {
   (1.2)
     (2.0)
     (2.1)
-    (2.2)''',
+    (2.2)""",
         );
 
         expect(changeList, isNotNull);
         expect(changeList!.length, 13 * 2); // 13 commands * 2 events per command
       });
 
-      test('editables (and their listeners) can request changes after transaction ends', () {
+      test("editables (and their listeners) can request changes after transaction ends", () {
         final editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty("1"),
@@ -179,8 +178,8 @@ void main() {
         expect((editor.document.first as TextNode).text.toPlainText(), "He");
       });
 
-      test('runs reactions after a command', () {
-        int reactionCount = 0;
+      test("runs reactions after a command", () {
+        var reactionCount = 0;
 
         final document = MutableDocument.empty("1");
 
@@ -192,7 +191,7 @@ void main() {
             ),
           ),
         );
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -205,9 +204,7 @@ void main() {
               },
             ),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -222,7 +219,7 @@ void main() {
         expect(reactionCount, 1);
       });
 
-      test('interrupts back-to-back commands to run a reaction', () {
+      test("interrupts back-to-back commands to run a reaction", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -234,7 +231,7 @@ void main() {
           ),
         );
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -272,10 +269,7 @@ void main() {
               ]);
             }),
           ],
-        );
-
-        editor
-          ..execute([
+        )..execute([
             InsertTextRequest(
               documentPosition: const DocumentPosition(
                 nodeId: "1",
@@ -310,7 +304,7 @@ void main() {
         expect((document.first as TextNode).text.toPlainText(), "Hello");
       });
 
-      test('reactions receive a change list with events from earlier reactions', () {
+      test("reactions receive a change list with events from earlier reactions", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -322,7 +316,7 @@ void main() {
           ),
         );
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -378,9 +372,7 @@ void main() {
               expect(insertEEvent, isNotNull, reason: "Reaction 2 didn't receive the change from reaction 1");
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -394,7 +386,7 @@ void main() {
         // If execution makes it here then the test is successful.
       });
 
-      test('reactions do not run in response to reactions', () {
+      test("reactions do not run in response to reactions", () {
         final document = MutableDocument.empty("1");
 
         final composer = MutableDocumentComposer(
@@ -406,9 +398,9 @@ void main() {
           ),
         );
 
-        int reactionRunCount = 0;
+        var reactionRunCount = 0;
 
-        final editor = Editor(
+        Editor(
           editables: {
             Editor.documentKey: document,
             Editor.composerKey: composer,
@@ -443,9 +435,7 @@ void main() {
               ]);
             }),
           ],
-        );
-
-        editor.execute([
+        ).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -460,7 +450,7 @@ void main() {
         expect(reactionRunCount, 1);
       });
 
-      test('listener can request changes after transaction ends', () {
+      test("listener can request changes after transaction ends", () {
         late final Editor editor;
         final editorChangeListener = FunctionalEditListener((changes) {
           editor.execute([
@@ -475,7 +465,8 @@ void main() {
           ]);
         });
 
-        editor = Editor(
+        // Make a change, which will cause our listener to run.
+        (editor = Editor(
           editables: {
             Editor.documentKey: MutableDocument.empty("1"),
             Editor.composerKey: MutableDocumentComposer(
@@ -489,10 +480,7 @@ void main() {
           },
           requestHandlers: List.from(defaultRequestHandlers),
           listeners: [editorChangeListener],
-        );
-
-        // Make a change, which will cause our listener to run.
-        editor.execute([
+        )).execute([
           InsertTextRequest(
             documentPosition: const DocumentPosition(
               nodeId: "1",
@@ -507,7 +495,7 @@ void main() {
         expect((editor.document.first as TextNode).text.toPlainText(), "He");
       });
 
-      test('inserts character at caret', () {
+      test("inserts character at caret", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -524,7 +512,7 @@ void main() {
                 nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
-              textToInsert: 'H',
+              textToInsert: "H",
               attributions: const {},
             ),
           ])
@@ -542,7 +530,7 @@ void main() {
           ]);
 
         // Ensure the character was inserted, and the caret moved forward.
-        expect((editorPieces.document.getNodeAt(0) as TextNode).text.toPlainText(), "H");
+        expect((editorPieces.document.getNodeAt(0)! as TextNode).text.toPlainText(), "H");
         expect(editorPieces.composer.selection, isNotNull);
         expect(
           editorPieces.composer.selection,
@@ -555,7 +543,7 @@ void main() {
         );
       });
 
-      test('inserts new paragraph node at caret', () {
+      test("inserts new paragraph node at caret", () {
         final editorPieces = _createStandardEditor(
           initialSelection: const DocumentSelection.collapsed(
             position: DocumentPosition(
@@ -564,8 +552,8 @@ void main() {
             ),
           ),
         );
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         final document = editorPieces.document;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
@@ -598,7 +586,7 @@ void main() {
         expect(changeEventCount, 6);
       });
 
-      test('moves a document node to a higher index', () {
+      test("moves a document node to a higher index", () {
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),
           initialSelection: const DocumentSelection.collapsed(
@@ -609,8 +597,8 @@ void main() {
           ),
         );
 
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -644,7 +632,7 @@ void main() {
         );
       });
 
-      test('moves a document node to a lower index', () {
+      test("moves a document node to a lower index", () {
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),
           initialSelection: const DocumentSelection.collapsed(
@@ -655,8 +643,8 @@ void main() {
           ),
         );
 
-        int changeLogCount = 0;
-        int changeEventCount = 0;
+        var changeLogCount = 0;
+        var changeEventCount = 0;
         editorPieces.editor.addListener(FunctionalEditListener((changeList) {
           changeLogCount += 1;
           changeEventCount += changeList.length;
@@ -689,7 +677,7 @@ void main() {
         );
       });
 
-      test('reports the node that was removed', () {
+      test("reports the node that was removed", () {
         DocumentNode? removedNode;
         final editorPieces = _createStandardEditor(
           initialDocument: longTextDoc(),
@@ -788,7 +776,7 @@ class _ExpandingCommand extends EditCommand {
   @override
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.find<MutableDocument>(Editor.documentKey);
-    final paragraph = document.getNodeAt(0) as ParagraphNode;
+    final paragraph = document.getNodeAt(0)! as ParagraphNode;
 
     executor.executeCommand(
       InsertTextCommand(
@@ -803,7 +791,7 @@ class _ExpandingCommand extends EditCommand {
     );
 
     if (request.levelsOfGeneration > 0) {
-      for (int i = 0; i < request.newCommandCount; i += 1) {
+      for (var i = 0; i < request.newCommandCount; i += 1) {
         executor.executeCommand(
           _ExpandingCommand(
             _ExpandingCommandRequest(

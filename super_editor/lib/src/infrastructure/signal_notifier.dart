@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import "package:flutter/foundation.dart";
 
 /// A [ChangeNotifier] that allows clients to send a change signal to listeners.
 ///
@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 /// something has changed.
 class SignalNotifier extends ChangeNotifier {
   @override
-  // ignore: unnecessary_overrides
   void notifyListeners() {
     super.notifyListeners();
   }

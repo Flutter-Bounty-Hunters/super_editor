@@ -1,14 +1,14 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/super_text_field.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/super_text_field.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField > scrolling >", () {
-    testWidgetsOnIos('auto-scrolls to caret position upon widget initialization', (tester) async {
+    testWidgetsOnIos("auto-scrolls to caret position upon widget initialization", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText("This is long text that extends beyond the right side of the text field."),
       );
@@ -30,7 +30,7 @@ void main() {
       expect(SuperTextFieldInspector.isScrolledToEnd(), isTrue);
     });
 
-    testWidgetsOnIos('single-line auto-scrolls to the right', (tester) async {
+    testWidgetsOnIos("single-line auto-scrolls to the right", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText("This is long text that extends beyond the right side of the text field."),
       );
@@ -56,7 +56,7 @@ void main() {
 
       // Pump a few more frames and ensure that every frame moves the caret further.
       int previousCaretPosition = controller.selection.extentOffset;
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await tester.pump(const Duration(milliseconds: 50));
         final newCaretPosition = controller.selection.extentOffset;
         expect(newCaretPosition, greaterThan(previousCaretPosition),
@@ -90,7 +90,7 @@ void main() {
       expect(SuperTextFieldInspector.findScrollOffset(), scrollOffsetAfterAutoScroll);
     });
 
-    testWidgetsOnIos('single-line auto-scrolls to the left', (tester) async {
+    testWidgetsOnIos("single-line auto-scrolls to the left", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText("This is long text that extends beyond the right side of the text field."),
       );
@@ -121,7 +121,7 @@ void main() {
 
       // Pump a few more frames and ensure that every frame moves the caret further.
       int previousCaretPosition = controller.selection.extentOffset;
-      for (int i = 0; i < 10; i += 1) {
+      for (var i = 0; i < 10; i += 1) {
         await tester.pump(const Duration(milliseconds: 50));
         final newCaretPosition = controller.selection.extentOffset;
         expect(newCaretPosition, lessThan(previousCaretPosition),
@@ -152,7 +152,7 @@ void main() {
       await gesture.up();
     });
 
-    testWidgetsOnIos('single-line drag does nothing without a selection', (tester) async {
+    testWidgetsOnIos("single-line drag does nothing without a selection", (tester) async {
       // Test explanation: I experimented with single-line text fields in a few iOS apps
       // and I found that dragging in an area away from the caret doesn't have any effect.
       // It doesn't scroll the text field, it doesn't move the caret, nothing.
@@ -180,7 +180,7 @@ void main() {
       await tester.drag(find.byType(SuperTextField), const Offset(-100, 0));
 
       // Ensure the scroll offset didn't change and there's still no selection or focus.
-      expect(SuperTextFieldInspector.findScrollOffset()!, 0);
+      expect(SuperTextFieldInspector.findScrollOffset(), 0);
       expect(SuperTextFieldInspector.findSelection()!.isValid, isFalse);
       expect(SuperTextFieldInspector.hasFocus(), isFalse);
 
@@ -188,7 +188,7 @@ void main() {
       await tester.pump(kTapTimeout);
     });
 
-    testWidgetsOnIos('single-line drag does nothing with collapsed selection', (tester) async {
+    testWidgetsOnIos("single-line drag does nothing with collapsed selection", (tester) async {
       // Test explanation: I experimented with single-line text fields in a few iOS apps
       // and I found that dragging in an area away from the caret doesn't have any effect.
       // It doesn't scroll the text field, it doesn't move the caret, nothing.
@@ -220,7 +220,7 @@ void main() {
       await tester.drag(find.byType(SuperTextField), const Offset(100, 0));
 
       // Ensure the scroll offset and the selection didn't change.
-      expect(SuperTextFieldInspector.findScrollOffset()!, 0);
+      expect(SuperTextFieldInspector.findScrollOffset(), 0);
       expect(SuperTextFieldInspector.findSelection(), selectionBeforeDrag);
 
       // Pump with enough time to expire the tap recognizer timer.

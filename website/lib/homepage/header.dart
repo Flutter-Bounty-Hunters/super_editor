@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import "package:material_ui/material_ui.dart";
+import "package:url_launcher/url_launcher.dart";
 
 class Header extends StatelessWidget {
-  const Header({required this.displayCollapsedNavigation});
+  const Header({super.key, required this.displayCollapsedNavigation});
   final bool displayCollapsedNavigation;
 
   @override
@@ -23,7 +23,7 @@ class Header extends StatelessWidget {
 
   Widget _buildLogo() {
     return Image.asset(
-      'assets/images/logo.gif',
+      "assets/images/logo.gif",
       width: 188,
       height: 44,
     );
@@ -33,13 +33,13 @@ class Header extends StatelessWidget {
     return const Row(
       children: [
         _Link(
-          url: 'https://github.com/superlistapp/super_editor',
-          child: Text('Github'),
+          url: "https://github.com/superlistapp/super_editor",
+          child: Text("Github"),
         ),
         SizedBox(width: 8),
         _Link(
-          url: 'https://github.com/superlistapp/super_editor/wiki',
-          child: Text('Docs'),
+          url: "https://github.com/superlistapp/super_editor/wiki",
+          child: Text("Docs"),
         ),
         SizedBox(width: 16),
         _DownloadButton(),
@@ -50,6 +50,7 @@ class Header extends StatelessWidget {
 
 class DrawerLayout extends StatefulWidget {
   const DrawerLayout({
+    super.key,
     required this.isNavigationCollapsed,
     required this.child,
   });
@@ -58,11 +59,11 @@ class DrawerLayout extends StatefulWidget {
   final Widget child;
 
   @override
-  _DrawerLayoutState createState() => _DrawerLayoutState();
+  State<DrawerLayout> createState() => _DrawerLayoutState();
 }
 
 class _DrawerLayoutState extends State<DrawerLayout> {
-  bool _open = false;
+  var _open = false;
 
   void _toggle() {
     setState(() {
@@ -72,7 +73,7 @@ class _DrawerLayoutState extends State<DrawerLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
 
     if (!widget.isNavigationCollapsed) {
       _open = false;
@@ -117,7 +118,7 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                   Align(
                     alignment: Alignment.topLeft,
                     child: Image.asset(
-                      'assets/images/logo_light_bg.gif',
+                      "assets/images/logo_light_bg.gif",
                       width: 188,
                       height: 44,
                     ),
@@ -126,13 +127,13 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                     children: [
                       SizedBox(height: 16),
                       _Link(
-                        url: 'https://github.com/superlistapp/super_editor',
-                        child: Text('Github'),
+                        url: "https://github.com/superlistapp/super_editor",
+                        child: Text("Github"),
                       ),
                       SizedBox(height: 8),
                       _Link(
-                        url: 'https://github.com/superlistapp/super_editor/wiki',
-                        child: Text('Docs'),
+                        url: "https://github.com/superlistapp/super_editor/wiki",
+                        child: Text("Docs"),
                       ),
                       SizedBox(height: 16),
                       _DownloadButton(),
@@ -168,11 +169,11 @@ class _Link extends StatelessWidget {
     return TextButton(
       onPressed: () => launchUrl(Uri.parse(url)),
       style: ButtonStyle(
-        foregroundColor: MaterialStateProperty.all(Colors.white),
-        minimumSize: MaterialStateProperty.all(const Size(72, 48)),
-        textStyle: MaterialStateProperty.all(
+        foregroundColor: WidgetStateProperty.all(Colors.white),
+        minimumSize: WidgetStateProperty.all(const Size(72, 48)),
+        textStyle: WidgetStateProperty.all(
           const TextStyle(
-            fontFamily: 'Aeonik',
+            fontFamily: "Aeonik",
             fontSize: 16,
           ),
         ),
@@ -189,13 +190,13 @@ class _DownloadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialButton(
       color: const Color(0xFFFAE74F),
-      onPressed: () => launchUrl(Uri.parse('https://pub.dev/packages/super_editor')),
+      onPressed: () => launchUrl(Uri.parse("https://pub.dev/packages/super_editor")),
       padding: const EdgeInsets.symmetric(horizontal: 32),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(64)),
       height: 52,
       elevation: 0,
       child: const Text(
-        'pub.dev',
+        "pub.dev",
         style: TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 16,

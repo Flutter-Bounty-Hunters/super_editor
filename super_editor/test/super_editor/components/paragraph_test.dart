@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_runners.dart';
+import "../../test_runners.dart";
 
 void main() {
   group("SuperEditor > Paragraph Component >", () {
@@ -28,7 +28,7 @@ void main() {
 
       // Change the paragraph to right-alignment.
       editorContext.editor.execute([
-        ChangeParagraphAlignmentRequest(nodeId: "1", alignment: TextAlign.right),
+        const ChangeParagraphAlignmentRequest(nodeId: "1", alignment: TextAlign.right),
       ]);
       await tester.pump();
 
@@ -376,14 +376,14 @@ void main() {
         await tester.pressEnter();
 
         // Ensure the new paragraph is indented.
-        var newParagraph = SuperEditorInspector.findDocument()!.getNodeAt(1) as ParagraphNode;
+        var newParagraph = SuperEditorInspector.findDocument()!.getNodeAt(1)! as ParagraphNode;
         expect(newParagraph.indent, 1);
 
         // Press Enter again to reset the indent.
         await tester.pressEnter();
 
         // Ensure the new paragraph is no longer indented.
-        newParagraph = SuperEditorInspector.findDocument()!.getNodeAt(1) as ParagraphNode;
+        newParagraph = SuperEditorInspector.findDocument()!.getNodeAt(1)! as ParagraphNode;
         expect(newParagraph.indent, 0);
       });
 

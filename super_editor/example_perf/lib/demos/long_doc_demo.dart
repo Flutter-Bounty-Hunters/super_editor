@@ -1,6 +1,6 @@
-import 'package:example_perf/documents/frankenstein.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_perf/documents/frankenstein.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class LongDocDemo extends StatefulWidget {
   const LongDocDemo({super.key});

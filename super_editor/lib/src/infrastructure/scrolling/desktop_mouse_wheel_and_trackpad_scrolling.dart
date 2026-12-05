@@ -1,7 +1,7 @@
-import 'dart:collection';
+import "dart:collection";
 
-import 'package:flutter/widgets.dart';
-import 'package:flutter/gestures.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/widgets.dart";
 
 /// A widget that scrolls a given [controller], either vertically or horizontally, when the user
 /// interacts with the widget via a trackpad or a mouse wheel, but only when no other scrollable
@@ -222,7 +222,7 @@ class _DeferredOwnershipTrackpadAndMouseWheelScrollerState
 /// use [SingleAxisTrackpadAndWheelScroller] or [VerticalTrackpadAndWheelScroller]. Or, build
 /// your own with a [_DeferredOwnershipTrackpadAndMouseWheelScroller].
 class GlobalScrollLock {
-  static final GlobalScrollLock instance = GlobalScrollLock._();
+  static final instance = GlobalScrollLock._();
 
   GlobalScrollLock._();
 
@@ -291,7 +291,7 @@ class DeferToTrackpadsAndMouseWheelsScrollBehavior extends ScrollBehavior {
 }
 
 class _DeferToTrackpadsAndMouseWheelsScrollPhysics extends ScrollPhysics {
-  const _DeferToTrackpadsAndMouseWheelsScrollPhysics({ScrollPhysics? parent}) : super(parent: parent);
+  const _DeferToTrackpadsAndMouseWheelsScrollPhysics({super.parent});
 
   @override
   _DeferToTrackpadsAndMouseWheelsScrollPhysics applyTo(ScrollPhysics? ancestor) {

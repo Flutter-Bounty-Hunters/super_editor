@@ -1,8 +1,8 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter/widgets.dart';
+import "package:flutter/widgets.dart";
 
-import 'text_layout.dart';
+import "package:super_text_layout/src/text_layout.dart";
 
 // The default width of a selection highlight box when a given
 // text area is empty.
@@ -10,11 +10,11 @@ const _defaultEmptySelectionHighlightWidth = 20.0;
 
 class TextLayoutSelectionHighlight extends StatelessWidget {
   const TextLayoutSelectionHighlight({
-    Key? key,
+    super.key,
     required this.textLayout,
     required this.style,
     required this.selection,
-  }) : super(key: key);
+  });
 
   final TextLayout? textLayout;
   final SelectionHighlightStyle style;
@@ -35,11 +35,11 @@ class TextLayoutSelectionHighlight extends StatelessWidget {
 
 class TextLayoutEmptyHighlight extends StatelessWidget {
   const TextLayoutEmptyHighlight({
-    Key? key,
+    super.key,
     required this.textLayout,
     required this.style,
     this.highlightWidth = _defaultEmptySelectionHighlightWidth,
-  }) : super(key: key);
+  });
 
   final TextLayout? textLayout;
   final SelectionHighlightStyle style;

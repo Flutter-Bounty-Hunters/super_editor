@@ -1,17 +1,18 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/flutter/text_selection.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/flutter/text_selection.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 
-final _log = iosTextFieldLog;
+final logging.Logger _log = iosTextFieldLog;
 
 /// iOS text field touch interaction surface.
 ///
@@ -38,10 +39,10 @@ final _log = iosTextFieldLog;
 class IOSTextFieldTouchInteractor extends StatefulWidget {
   /// {@macro ios_use_selection_heuristics}
   @visibleForTesting
-  static bool useIosSelectionHeuristics = true;
+  static var useIosSelectionHeuristics = true;
 
   const IOSTextFieldTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     this.tapHandlers = const [],
     required this.textFieldLayerLink,
@@ -54,7 +55,7 @@ class IOSTextFieldTouchInteractor extends StatefulWidget {
     required this.handleColor,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// [FocusNode] for the text field that contains this [IOSTextFieldInteractor].
   ///
@@ -115,10 +116,10 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   final _textViewportOffsetLink = LayerLink();
 
   // Whether the user is dragging a collapsed selection.
-  bool _isDraggingCaret = false;
+  var _isDraggingCaret = false;
 
   // The latest offset during a user's drag gesture.
-  Offset? _globalDragOffset;
+  late Offset _globalDragOffset;
   Offset? _dragOffset;
 
   TextSelection? _selectionBeforeTap;
@@ -203,7 +204,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onTapUp(TapUpDetails details) {
-    _log.fine('User released a tap');
+    _log.fine("User released a tap");
 
     final textOffset = _globalOffsetToTextOffset(details.globalPosition);
 
@@ -318,7 +319,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onDoubleTapDown(TapDownDetails details) {
-    _log.fine('Double tap');
+    _log.fine("Double tap");
 
     final textOffset = _globalOffsetToTextOffset(details.globalPosition);
 
@@ -446,7 +447,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onPanStart(DragStartDetails details) {
-    _log.fine('_onPanStart()');
+    _log.fine("_onPanStart()");
 
     final globalCaretRect = widget.getGlobalCaretRect();
     if (globalCaretRect == null) {
@@ -475,7 +476,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
-    _log.fine('_onPanUpdate handle mode');
+    _log.fine("_onPanUpdate handle mode");
     if (!_isDraggingCaret) {
       return;
     }
@@ -485,29 +486,29 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
         offset: _globalOffsetToTextPosition(details.globalPosition).offset,
       );
 
-      _globalDragOffset = _globalDragOffset! + details.delta;
+      _globalDragOffset = _globalDragOffset + details.delta;
       _dragOffset = _dragOffset! + details.delta;
 
       widget.textScrollController.updateAutoScrollingForTouchOffset(
         userInteractionOffsetInViewport: _dragOffset!,
       );
 
-      widget.editingOverlayController.showMagnifier(_globalDragOffset!);
+      widget.editingOverlayController.showMagnifier(_globalDragOffset);
     });
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _log.fine('_onPanEnd()');
+    _log.fine("_onPanEnd()");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel()');
+    _log.fine("_onPanCancel()");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
 
     if (_isDraggingCaret) {
@@ -537,7 +538,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       // after the current layout pass.
       onNextFrame((_) {
         widget.textController.selection = TextSelection.collapsed(
-          offset: _globalOffsetToTextPosition(_globalDragOffset!).offset,
+          offset: _globalOffsetToTextPosition(_globalDragOffset).offset,
         );
       });
     }
@@ -546,7 +547,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   /// Converts a screen-level offset to an offset relative to the top-left
   /// corner of the text within this text field.
   Offset _globalOffsetToTextOffset(Offset globalOffset) {
-    final textBox = widget.selectableTextKey.currentContext!.findRenderObject() as RenderBox;
+    final textBox = widget.selectableTextKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(globalOffset);
   }
 
@@ -568,9 +569,9 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       return const TextPosition(offset: -1);
     }
 
-    final globalOffset = (context.findRenderObject() as RenderBox).localToGlobal(localOffset);
+    final globalOffset = (context.findRenderObject()! as RenderBox).localToGlobal(localOffset);
     final textOffset =
-        (widget.selectableTextKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.selectableTextKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
     return _textLayout.getPositionNearestToOffset(textOffset);
   }
 
@@ -586,7 +587,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       link: _textViewportOffsetLink,
       child: GestureDetector(
         onTap: () {
-          _log.fine('Intercepting single tap');
+          _log.fine("Intercepting single tap");
           // This GestureDetector is here to prevent taps from going further
           // up the tree. There must be an issue with the custom gesture detector
           // used below that's allowing taps to bubble up even if handled.
@@ -597,7 +598,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
           // TODO: fix the custom gesture detector in the RawGestureDetector.
         },
         onDoubleTap: () {
-          _log.fine('Intercepting double tap');
+          _log.fine("Intercepting double tap");
           // no-op
         },
         child: DecoratedBox(
@@ -619,7 +620,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   }
 
   Widget _buildTapAndDragDetector() {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return Positioned(
       left: 0,
       top: 0,
@@ -629,7 +630,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
         behavior: HitTestBehavior.translucent,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-            () => TapSequenceGestureRecognizer(),
+            TapSequenceGestureRecognizer.new,
             (TapSequenceGestureRecognizer recognizer) {
               recognizer
                 ..onTapDown = _onTapDown
@@ -645,7 +646,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
             },
           ),
           PanGestureRecognizer: GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
-            () => PanGestureRecognizer(),
+            PanGestureRecognizer.new,
             (PanGestureRecognizer recognizer) {
               recognizer
                 ..onStart = widget.focusNode.hasFocus ? _onPanStart : null
@@ -704,7 +705,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     final textBoxes = _textLayout.getBoxesForSelection(widget.textController.selection);
 
     Rect boundingBox = textBoxes.first.toRect();
-    for (int i = 1; i < textBoxes.length; i += 1) {
+    for (var i = 1; i < textBoxes.length; i += 1) {
       boundingBox = boundingBox.expandToInclude(textBoxes[i].toRect());
     }
     _toolbarFocusSelectionRect.value = boundingBox;

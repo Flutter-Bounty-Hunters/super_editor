@@ -1,19 +1,18 @@
-import 'package:attributed_text/attributed_text.dart' show AttributedText;
-import 'package:super_editor/src/chat/attachments/attachment_list_editing.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/composer/composer_reactions.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/tasks.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-
-import 'package:super_editor/src/default_editor/common_editor_operations.dart';
-import 'package:super_editor/src/default_editor/default_document_editor_reactions.dart';
+import "package:attributed_text/attributed_text.dart" show AttributedText;
+import "package:super_editor/src/chat/attachments/attachment_list_editing.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/common_editor_operations.dart";
+import "package:super_editor/src/default_editor/composer/composer_reactions.dart";
+import "package:super_editor/src/default_editor/default_document_editor_reactions.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/tasks.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 Editor createDefaultDocumentEditor({
   MutableDocument? document,
@@ -35,7 +34,7 @@ Editor createDefaultDocumentEditor({
   return editor;
 }
 
-final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
+final List<dynamic> defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
   (editor, request) => request is ChangeSelectionRequest
       ? ChangeSelectionCommand(
           request.newSelection,
@@ -64,7 +63,7 @@ final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
       ? RemoveComposerPreferenceStylesCommand(request.stylesToRemove)
       : null,
 
-  //--- Start text insertion ---
+  // --- Start text insertion ---
   (editor, request) => request is InsertStyledTextAtCaretRequest //
       ? InsertStyledTextAtCaretCommand(request.text, createdAt: request.createdAt)
       : null,
@@ -157,7 +156,7 @@ final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
   (editor, request) => request is InsertNewlineAtCaretRequest //
       ? DefaultInsertNewlineAtCaretCommand(request.newNodeId)
       : null,
-  //---- End text insertion ----
+  // ---- End text insertion ----
 
   (editor, request) => request is PasteStructuredContentEditorRequest
       ? PasteStructuredContentEditorCommand(
@@ -375,11 +374,11 @@ final defaultRequestHandlers = List.unmodifiable(<EditRequestHandler>[
       : null,
 ]);
 
-final defaultEditorReactions = List.unmodifiable([
+final List<dynamic> defaultEditorReactions = List.unmodifiable([
   UpdateComposerTextStylesReaction(),
   const LinkifyReaction(),
 
-  //---- Start Content Conversions ----
+  // ---- Start Content Conversions ----
   HeaderConversionReaction(),
   const UnorderedListItemConversionReaction(),
   const OrderedListItemConversionReaction(),
@@ -387,7 +386,7 @@ final defaultEditorReactions = List.unmodifiable([
   const HorizontalRuleConversionReaction(),
   const ImageUrlConversionReaction(),
   const DashConversionReaction(),
-  //---- End Content Conversions ---
+  // ---- End Content Conversions ---
 
   UpdateSubTaskIndentAfterTaskDeletionReaction(),
 ]);

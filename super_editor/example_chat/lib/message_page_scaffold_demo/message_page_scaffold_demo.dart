@@ -1,7 +1,7 @@
-import 'package:example_chat/message_page_scaffold_demo/demo_chaos_monkey_message_page.dart';
-import 'package:example_chat/message_page_scaffold_demo/demo_super_editor_message_page.dart';
-import 'package:example_chat/message_page_scaffold_demo/demo_textfield_message_page.dart';
-import 'package:material_ui/material_ui.dart';
+import "package:example_chat/message_page_scaffold_demo/demo_chaos_monkey_message_page.dart";
+import "package:example_chat/message_page_scaffold_demo/demo_super_editor_message_page.dart";
+import "package:example_chat/message_page_scaffold_demo/demo_textfield_message_page.dart";
+import "package:material_ui/material_ui.dart";
 
 class MessagePageScaffoldDemo extends StatefulWidget {
   const MessagePageScaffoldDemo({super.key});
@@ -11,7 +11,7 @@ class MessagePageScaffoldDemo extends StatefulWidget {
 }
 
 class _MessagePageScaffoldDemoState extends State<MessagePageScaffoldDemo> {
-  var _demo = _Demo.superEditor;
+  _Demo _demo = _Demo.superEditor;
 
   void _showChaosMonkeyDemo() {
     setState(() {
@@ -81,9 +81,9 @@ class _MessagePageScaffoldDemoState extends State<MessagePageScaffoldDemo> {
 
   Widget _buildDemo() {
     return switch (_demo) {
-      _Demo.chaosMonkey => ChaosMonkeyMessagePageDemo(),
-      _Demo.textfield => TextFieldMessagePageDemo(),
-      _Demo.superEditor => SuperEditorMessagePageDemo(),
+      _Demo.chaosMonkey => const ChaosMonkeyMessagePageDemo(),
+      _Demo.textfield => const TextFieldMessagePageDemo(),
+      _Demo.superEditor => const SuperEditorMessagePageDemo(),
     };
   }
 }

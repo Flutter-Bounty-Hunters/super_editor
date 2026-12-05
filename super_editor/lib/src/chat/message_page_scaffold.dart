@@ -1,13 +1,13 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/physics.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter/physics.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A scaffold for a chat experience in which a conversation thread is
 /// displayed, with a message editor mounted to the bottom of the chat area.
@@ -139,7 +139,7 @@ class MessagePageController with ChangeNotifier {
       !isDragging;
 
   MessagePageSheetCollapsedMode get collapsedMode => _collapsedMode;
-  var _collapsedMode = MessagePageSheetCollapsedMode.preview;
+  MessagePageSheetCollapsedMode _collapsedMode = MessagePageSheetCollapsedMode.preview;
   set collapsedMode(MessagePageSheetCollapsedMode newMode) {
     if (newMode == _collapsedMode) {
       return;
@@ -160,7 +160,7 @@ class MessagePageController with ChangeNotifier {
       !isDragging;
 
   bool get isSliding => _isSliding;
-  bool _isSliding = false;
+  var _isSliding = false;
   set isSliding(bool newValue) {
     if (newValue == _isSliding) {
       return;
@@ -230,7 +230,7 @@ class MessagePageController with ChangeNotifier {
   void onDragStart(double desiredGlobalTopY) {
     assert(
       _dragMode == MessagePageDragMode.idle,
-      'You called onDragStart() while a drag is in progress. You need to end one drag before starting another.',
+      "You called onDragStart() while a drag is in progress. You need to end one drag before starting another.",
     );
 
     _dragMode = MessagePageDragMode.dragging;
@@ -242,7 +242,7 @@ class MessagePageController with ChangeNotifier {
   void onDragUpdate(double desiredGlobalTopY) {
     assert(
       _dragMode == MessagePageDragMode.dragging,
-      'You must call onDragStart() before calling onDragUpdate()',
+      "You must call onDragStart() before calling onDragUpdate()",
     );
     if (desiredGlobalTopY == _desiredGlobalTopY) {
       return;
@@ -256,7 +256,7 @@ class MessagePageController with ChangeNotifier {
   void onDragEnd() {
     assert(
       _dragMode == MessagePageDragMode.dragging,
-      'You must call onDragStart() before calling onDragEnd()',
+      "You must call onDragStart() before calling onDragEnd()",
     );
 
     _dragMode = MessagePageDragMode.idle;
@@ -272,41 +272,41 @@ class MessagePageController with ChangeNotifier {
 }
 
 enum MessagePageSheetHeightPolicy {
-  minimumHeight('minimum'),
-  intrinsicHeight('intrinsic');
+  minimumHeight("minimum"),
+  intrinsicHeight("intrinsic");
 
-  const MessagePageSheetHeightPolicy(this.name);
+  MessagePageSheetHeightPolicy(this.name);
 
   final String name;
 }
 
 enum MessagePageSheetCollapsedMode {
   /// The bottom sheet should be explicitly sized with a preview of its content.
-  preview('preview'),
+  preview("preview"),
 
   /// The bottom sheet should be sized intrinsically, clamped by a minimum and
   /// maximum height.
-  intrinsic('intrinsic');
+  intrinsic("intrinsic");
 
-  const MessagePageSheetCollapsedMode(this.name);
+  MessagePageSheetCollapsedMode(this.name);
 
   final String name;
 }
 
 enum MessagePageSheetMode {
-  collapsed('collapsed'),
-  expanded('expanded');
+  collapsed("collapsed"),
+  expanded("expanded");
 
-  const MessagePageSheetMode(this.name);
+  MessagePageSheetMode(this.name);
 
   final String name;
 }
 
 enum MessagePageDragMode {
-  idle('idle'),
-  dragging('dragging');
+  idle("idle"),
+  dragging("dragging");
 
-  const MessagePageDragMode(this.name);
+  MessagePageDragMode(this.name);
 
   final String name;
 }
@@ -326,7 +326,7 @@ class MessagePageElement extends RenderObjectElement {
 
   @override
   void mount(Element? parent, Object? newSlot) {
-    messagePageElementLog.info('MessagePageElement - mounting');
+    messagePageElementLog.info("MessagePageElement - mounting");
     super.mount(parent, newSlot);
 
     _content = inflateWidget(
@@ -342,7 +342,7 @@ class MessagePageElement extends RenderObjectElement {
 
   @override
   void activate() {
-    messagePageElementLog.info('MessagePageElement - activating');
+    messagePageElementLog.info("MessagePageElement - activating");
     _didActivateSinceLastBuild = false;
     super.activate();
   }
@@ -352,17 +352,17 @@ class MessagePageElement extends RenderObjectElement {
 
   @override
   void deactivate() {
-    messagePageElementLog.info('MessagePageElement - deactivating');
+    messagePageElementLog.info("MessagePageElement - deactivating");
     _didDeactivateSinceLastBuild = false;
     super.deactivate();
   }
 
   // Whether this `Element` has been built since the last time `deactivate()` was run.
-  bool _didDeactivateSinceLastBuild = false;
+  var _didDeactivateSinceLastBuild = false;
 
   @override
   void unmount() {
-    messagePageElementLog.info('MessagePageElement - unmounting');
+    messagePageElementLog.info("MessagePageElement - unmounting");
     super.unmount();
   }
 
@@ -396,7 +396,7 @@ class MessagePageElement extends RenderObjectElement {
   }
 
   void buildContent(double bottomSpacing) {
-    messagePageElementLog.info('MessagePageElement ($hashCode) - (re)building content');
+    messagePageElementLog.info("MessagePageElement ($hashCode) - (re)building content");
     widget.controller?.debugMostRecentBottomSpacing.value = bottomSpacing;
 
     owner!.buildScope(this, () {
@@ -448,7 +448,7 @@ class MessagePageElement extends RenderObjectElement {
   void insertRenderObjectChild(RenderObject child, Object? slot) {
     assert(
       _isChatScaffoldSlot(slot!),
-      'Invalid ChatScaffold child slot: $slot',
+      "Invalid ChatScaffold child slot: $slot",
     );
 
     renderObject.insertChild(child, slot!);
@@ -462,27 +462,27 @@ class MessagePageElement extends RenderObjectElement {
   ) {
     assert(
       child.parent == renderObject,
-      'Render object protocol violation - tried to move a render object within a parent that already owns it.',
+      "Render object protocol violation - tried to move a render object within a parent that already owns it.",
     );
     assert(
       oldSlot != null,
-      'Render object protocol violation - tried to move a render object with a null oldSlot',
+      "Render object protocol violation - tried to move a render object with a null oldSlot",
     );
     assert(
       newSlot != null,
-      'Render object protocol violation - tried to move a render object with a null newSlot',
+      "Render object protocol violation - tried to move a render object with a null newSlot",
     );
     assert(
       _isChatScaffoldSlot(oldSlot!),
-      'Invalid ChatScaffold child slot: $oldSlot',
+      "Invalid ChatScaffold child slot: $oldSlot",
     );
     assert(
       _isChatScaffoldSlot(newSlot!),
-      'Invalid ChatScaffold child slot: $newSlot',
+      "Invalid ChatScaffold child slot: $newSlot",
     );
     assert(
       child is RenderBox,
-      'Expected RenderBox child but was given: ${child.runtimeType}',
+      "Expected RenderBox child but was given: ${child.runtimeType}",
     );
 
     if (child is! RenderBox) {
@@ -500,19 +500,19 @@ class MessagePageElement extends RenderObjectElement {
   void removeRenderObjectChild(RenderObject child, Object? slot) {
     assert(
       child is RenderBox,
-      'Invalid child type (${child.runtimeType}), expected RenderBox',
+      "Invalid child type (${child.runtimeType}), expected RenderBox",
     );
     assert(
       child.parent == renderObject,
-      'Render object protocol violation - tried to remove render object that is not owned by this parent',
+      "Render object protocol violation - tried to remove render object that is not owned by this parent",
     );
     assert(
       slot != null,
-      'Render object protocol violation - tried to remove a render object for a null slot',
+      "Render object protocol violation - tried to remove a render object for a null slot",
     );
     assert(
       _isChatScaffoldSlot(slot!),
-      'Invalid ChatScaffold child slot: $slot',
+      "Invalid ChatScaffold child slot: $slot",
     );
 
     renderObject.removeChild(child, slot!);
@@ -644,7 +644,6 @@ class RenderMessagePageScaffold extends RenderBox {
     return BottomSheetMode.intrinsic;
   }
 
-  // ignore: avoid_setters_without_getters
   set controller(MessagePageController controller) {
     if (controller == _controller) {
       return;
@@ -659,7 +658,7 @@ class RenderMessagePageScaffold extends RenderBox {
   MessagePageDragMode _currentDragMode = MessagePageDragMode.idle;
   double? _currentDesiredGlobalTopY;
   double? _desiredDragHeight;
-  bool _isExpandingOrCollapsing = false;
+  var _isExpandingOrCollapsing = false;
   double _animatedHeight = 300;
   double _animatedVelocity = 0;
 
@@ -806,17 +805,18 @@ class RenderMessagePageScaffold extends RenderBox {
 
     _ticker.stop();
 
-    messagePageLayoutLog.info('Creating expand/collapse simulation:');
-    messagePageLayoutLog.info(
-      ' - Desired sheet mode: ${_controller.desiredSheetMode}',
-    );
-    messagePageLayoutLog.info(' - Minimized height: $minimizedHeight');
-    messagePageLayoutLog.info(' - Expanded height: $_expandedHeight');
-    messagePageLayoutLog.info(
-      ' - Drag height on release: $_desiredDragHeight',
-    );
-    messagePageLayoutLog.info(' - Final height: $_simulationGoalHeight');
-    messagePageLayoutLog.info(' - Initial velocity: $velocity');
+    messagePageLayoutLog
+      ..info("Creating expand/collapse simulation:")
+      ..info(
+        " - Desired sheet mode: ${_controller.desiredSheetMode}",
+      )
+      ..info(" - Minimized height: $minimizedHeight")
+      ..info(" - Expanded height: $_expandedHeight")
+      ..info(
+        " - Drag height on release: $_desiredDragHeight",
+      )
+      ..info(" - Final height: $_simulationGoalHeight")
+      ..info(" - Initial velocity: $velocity");
 
     _simulation = SpringSimulation(
       const SpringDescription(
@@ -852,7 +852,6 @@ class RenderMessagePageScaffold extends RenderBox {
   ///
   /// If the user drags higher than this point, the editor will remain at a
   /// height that preserves this gap.
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumTopGap(double newValue) {
     if (newValue == _bottomSheetMinimumTopGap) {
       return;
@@ -866,7 +865,6 @@ class RenderMessagePageScaffold extends RenderBox {
 
   double _bottomSheetMinimumTopGap;
 
-  // ignore: avoid_setters_without_getters
   set bottomSheetMinimumHeight(double newValue) {
     if (newValue == _bottomSheetMinimumHeight) {
       return;
@@ -912,10 +910,10 @@ class RenderMessagePageScaffold extends RenderBox {
   /// This is set to `true` when `markNeedsLayout` is called and it's
   /// set to `false` after laying out the content.
   bool get bottomSheetNeedsLayout => _bottomSheetNeedsLayout;
-  bool _bottomSheetNeedsLayout = true;
+  var _bottomSheetNeedsLayout = true;
 
   /// Whether we are at the middle of a [performLayout] call.
-  bool _runningLayout = false;
+  var _runningLayout = false;
 
   @override
   void attach(PipelineOwner owner) {
@@ -984,10 +982,10 @@ class RenderMessagePageScaffold extends RenderBox {
     final childDiagnostics = <DiagnosticsNode>[];
 
     if (_content != null) {
-      childDiagnostics.add(_content!.toDiagnosticsNode(name: 'content'));
+      childDiagnostics.add(_content!.toDiagnosticsNode(name: "content"));
     }
     if (_bottomSheet != null) {
-      childDiagnostics.add(_bottomSheet!.toDiagnosticsNode(name: 'message_editor'));
+      childDiagnostics.add(_bottomSheet!.toDiagnosticsNode(name: "message_editor"));
     }
 
     return childDiagnostics;
@@ -996,7 +994,7 @@ class RenderMessagePageScaffold extends RenderBox {
   void insertChild(RenderObject child, Object slot) {
     assert(
       _isChatScaffoldSlot(slot),
-      'Render object protocol violation - tried to insert child for invalid slot ($slot)',
+      "Render object protocol violation - tried to insert child for invalid slot ($slot)",
     );
 
     if (slot == _contentSlot) {
@@ -1011,7 +1009,7 @@ class RenderMessagePageScaffold extends RenderBox {
   void removeChild(RenderObject child, Object slot) {
     assert(
       _isChatScaffoldSlot(slot),
-      'Render object protocol violation - tried to remove a child for an invalid slot ($slot)',
+      "Render object protocol violation - tried to remove a child for an invalid slot ($slot)",
     );
 
     if (slot == _contentSlot) {
@@ -1035,10 +1033,10 @@ class RenderMessagePageScaffold extends RenderBox {
 
   @override
   void performLayout() {
-    messagePageLayoutLog.info('---------- LAYOUT -------------');
-    messagePageLayoutLog.info('Laying out RenderChatScaffold');
     messagePageLayoutLog
-        .info('Sheet mode: ${_controller.desiredSheetMode}, collapsed mode: ${_controller.collapsedMode}');
+      ..info("---------- LAYOUT -------------")
+      ..info("Laying out RenderChatScaffold")
+      ..info("Sheet mode: ${_controller.desiredSheetMode}, collapsed mode: ${_controller.collapsedMode}");
     if (_content == null) {
       size = Size.zero;
       _bottomSheetNeedsLayout = false;
@@ -1060,19 +1058,19 @@ class RenderMessagePageScaffold extends RenderBox {
 
     // Switch back to a real layout pass.
     _overrideSheetMode = null;
-    messagePageLayoutLog.info(
-      ' - Bottom sheet bounded preview height: $_previewHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight',
-    );
-
-    messagePageLayoutLog.info(
-      "Measuring the bottom sheet's intrinsic height",
-    );
+    messagePageLayoutLog
+      ..info(
+        " - Bottom sheet bounded preview height: $_previewHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight",
+      )
+      ..info(
+        "Measuring the bottom sheet's intrinsic height",
+      );
     // Do a throw-away layout pass to get the intrinsic height of the bottom sheet.
     _intrinsicHeight = _calculateBoundedIntrinsicHeight(
       constraints.copyWith(minHeight: 0),
     );
     messagePageLayoutLog.info(
-      ' - Bottom sheet bounded intrinsic height: $_intrinsicHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight',
+      " - Bottom sheet bounded intrinsic height: $_intrinsicHeight, min height: $_bottomSheetMinimumHeight, max height: $_bottomSheetMaximumHeight",
     );
 
     final isDragging = !_isExpandingOrCollapsing && _desiredDragHeight != null;
@@ -1089,7 +1087,7 @@ class RenderMessagePageScaffold extends RenderBox {
     );
 
     if (_isExpandingOrCollapsing) {
-      messagePageLayoutLog.info('>>>>>>>> Expanding or collapsing animation');
+      messagePageLayoutLog.info(">>>>>>>> Expanding or collapsing animation");
       // We may have started animating with the keyboard up and since then it
       // has closed, or vis-a-versa. Check for any changes in our destination
       // height. If it's changed, recreate the simulation to stop at the new
@@ -1122,16 +1120,17 @@ class RenderMessagePageScaffold extends RenderBox {
         parentUsesSize: true,
       );
     } else if (isDragging) {
-      messagePageLayoutLog.info('>>>>>>>> User dragging');
-      messagePageLayoutLog.info(
-        ' - drag height: $_desiredDragHeight, minimized height: $minimizedHeight',
-      );
+      messagePageLayoutLog
+        ..info(">>>>>>>> User dragging")
+        ..info(
+          " - drag height: $_desiredDragHeight, minimized height: $minimizedHeight",
+        );
 
       final minimumHeight = min(minimizedHeight, _bottomSheetCollapsedMaximumHeight);
 
       final strictHeight = _desiredDragHeight!.clamp(minimumHeight, _bottomSheetMaximumHeight);
 
-      messagePageLayoutLog.info(' - bounded drag height: $strictHeight');
+      messagePageLayoutLog.info(" - bounded drag height: $strictHeight");
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
           minHeight: max(strictHeight - 1, 0),
@@ -1141,10 +1140,11 @@ class RenderMessagePageScaffold extends RenderBox {
         parentUsesSize: true,
       );
     } else if (_controller.desiredSheetMode == MessagePageSheetMode.expanded) {
-      messagePageLayoutLog.info('>>>>>>>> Stationary expanded');
-      messagePageLayoutLog.info(
-        'Running layout and forcing editor height to the max: $_expandedHeight',
-      );
+      messagePageLayoutLog
+        ..info(">>>>>>>> Stationary expanded")
+        ..info(
+          "Running layout and forcing editor height to the max: $_expandedHeight",
+        );
 
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
@@ -1155,8 +1155,9 @@ class RenderMessagePageScaffold extends RenderBox {
         parentUsesSize: true,
       );
     } else {
-      messagePageLayoutLog.info('>>>>>>>> Minimized');
-      messagePageLayoutLog.info('Running standard editor layout with constraints: $bottomSheetConstraints');
+      messagePageLayoutLog
+        ..info(">>>>>>>> Minimized")
+        ..info("Running standard editor layout with constraints: $bottomSheetConstraints");
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
           minHeight: 0,
@@ -1168,31 +1169,34 @@ class RenderMessagePageScaffold extends RenderBox {
 
     (_bottomSheet!.parentData! as BoxParentData).offset = Offset(0, size.height - _bottomSheet!.size.height);
     _bottomSheetNeedsLayout = false;
-    messagePageLayoutLog.info('Bottom sheet height: ${_bottomSheet!.size.height}');
+    messagePageLayoutLog.info("Bottom sheet height: ${_bottomSheet!.size.height}");
 
     // Now that we know the size of the message editor, build the content based
     // on the bottom spacing needed to push above the editor.
     final bottomSpacing = _bottomSheet!.size.height;
-    messagePageLayoutLog.info('');
-    messagePageLayoutLog.info('Building chat scaffold content');
+    messagePageLayoutLog
+      ..info("")
+      ..info("Building chat scaffold content");
     invokeLayoutCallback((constraints) {
       _element!.buildContent(bottomSpacing);
     });
-    messagePageLayoutLog.info('Laying out chat scaffold content');
+    messagePageLayoutLog.info("Laying out chat scaffold content");
     _content!.layout(constraints, parentUsesSize: true);
-    messagePageLayoutLog.info('Content layout size: ${_content!.size}');
+    messagePageLayoutLog.info("Content layout size: ${_content!.size}");
 
     _runningLayout = false;
-    messagePageLayoutLog.info('Done laying out RenderChatScaffold');
-    messagePageLayoutLog.info('---------- END LAYOUT ---------');
+    messagePageLayoutLog
+      ..info("Done laying out RenderChatScaffold")
+      ..info("---------- END LAYOUT ---------");
   }
 
   double _calculateBoundedIntrinsicHeight(BoxConstraints constraints) {
-    messagePageLayoutLog.info('Running dry layout on bottom sheet content to find the intrinsic height...');
-    messagePageLayoutLog.info(' - Bottom sheet constraints: $constraints');
-    messagePageLayoutLog.info(' - Controller desired sheet mode: ${_controller.collapsedMode}');
+    messagePageLayoutLog
+      ..info("Running dry layout on bottom sheet content to find the intrinsic height...")
+      ..info(" - Bottom sheet constraints: $constraints")
+      ..info(" - Controller desired sheet mode: ${_controller.collapsedMode}");
     _overrideSheetMode = BottomSheetMode.intrinsic;
-    messagePageLayoutLog.info(' - Override sheet mode: $_overrideSheetMode');
+    messagePageLayoutLog.info(" - Override sheet mode: $_overrideSheetMode");
 
     final bottomSheetHeight = _bottomSheet!
         .computeDryLayout(
@@ -1201,17 +1205,18 @@ class RenderMessagePageScaffold extends RenderBox {
         .height;
 
     _overrideSheetMode = null;
-    messagePageLayoutLog.info(" - Child's self-chosen height is: $bottomSheetHeight");
-    messagePageLayoutLog.info(
-      " - Clamping child's height within [$_bottomSheetMinimumHeight, $_bottomSheetMaximumHeight]",
-    );
+    messagePageLayoutLog
+      ..info(" - Child's self-chosen height is: $bottomSheetHeight")
+      ..info(
+        " - Clamping child's height within [$_bottomSheetMinimumHeight, $_bottomSheetMaximumHeight]",
+      );
 
     final boundedIntrinsicHeight = bottomSheetHeight.clamp(
       _bottomSheetMinimumHeight,
       _bottomSheetMaximumHeight,
     );
     messagePageLayoutLog.info(
-      ' - Bottom sheet intrinsic bounded height: $boundedIntrinsicHeight',
+      " - Bottom sheet intrinsic bounded height: $boundedIntrinsicHeight",
     );
     return boundedIntrinsicHeight;
   }
@@ -1256,22 +1261,22 @@ class RenderMessagePageScaffold extends RenderBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    messagePagePaintLog.info('---------- PAINT ------------');
+    messagePagePaintLog.info("---------- PAINT ------------");
     if (_content != null) {
-      messagePagePaintLog.info('Painting content');
+      messagePagePaintLog.info("Painting content");
       context.paintChild(_content!, offset);
     }
 
     if (_bottomSheet != null) {
       messagePagePaintLog.info(
-        'Painting message editor - y-offset: ${size.height - _bottomSheet!.size.height}',
+        "Painting message editor - y-offset: ${size.height - _bottomSheet!.size.height}",
       );
       context.paintChild(
         _bottomSheet!,
         offset + (_bottomSheet!.parentData! as BoxParentData).offset,
       );
     }
-    messagePagePaintLog.info('---------- END PAINT ------------');
+    messagePagePaintLog.info("---------- END PAINT ------------");
   }
 
   @override
@@ -1282,8 +1287,8 @@ class RenderMessagePageScaffold extends RenderBox {
 
 bool _isChatScaffoldSlot(Object slot) => slot == _contentSlot || slot == _bottomSheetSlot;
 
-const _contentSlot = 'content';
-const _bottomSheetSlot = 'bottom_sheet';
+const _contentSlot = "content";
+const _bottomSheetSlot = "bottom_sheet";
 
 /// Widget that switches its child constraints between a [previewHeight],
 /// intrinsic height, and filled height.
@@ -1327,7 +1332,6 @@ class RenderMessageEditorHeight extends RenderBox
   });
 
   double _previewHeight;
-  // ignore: avoid_setters_without_getters
   set previewHeight(double newValue) {
     if (newValue == _previewHeight) {
       return;
@@ -1370,11 +1374,12 @@ class RenderMessageEditorHeight extends RenderBox
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    messageEditorHeightLog.info('MessageEditorHeight - computeDryLayout()');
-    messageEditorHeightLog.info(' - Constraints: $constraints');
+    messageEditorHeightLog
+      ..info("MessageEditorHeight - computeDryLayout()")
+      ..info(" - Constraints: $constraints");
 
     final ancestorChatScaffold = _findAncestorMessagePageScaffold();
-    messageEditorHeightLog.info(' - Ancestor chat scaffold: $ancestorChatScaffold');
+    messageEditorHeightLog.info(" - Ancestor chat scaffold: $ancestorChatScaffold");
 
     final heightMode = ancestorChatScaffold?.bottomSheetMode;
     if (heightMode == null) {
@@ -1385,13 +1390,13 @@ class RenderMessageEditorHeight extends RenderBox
     }
 
     messageEditorHeightLog.info(
-      ' - Bottom sheet mode from chat scaffold: $heightMode',
+      " - Bottom sheet mode from chat scaffold: $heightMode",
     );
 
     switch (heightMode) {
       case BottomSheetMode.preview:
         // Preview mode imposes a specific height on the bottom sheet.
-        messageEditorHeightLog.info(' - Desired bottom sheet preview height: $_previewHeight');
+        messageEditorHeightLog.info(" - Desired bottom sheet preview height: $_previewHeight");
 
         // We want to be a specific height. Get as close as we can.
         final constrainedHeight = constraints.constrainDimensions(
@@ -1399,7 +1404,7 @@ class RenderMessageEditorHeight extends RenderBox
           _previewHeight,
         );
 
-        messageEditorHeightLog.info(' - Constrained bottom sheet preview height: $constrainedHeight');
+        messageEditorHeightLog.info(" - Constrained bottom sheet preview height: $constrainedHeight");
         return constrainedHeight;
       case BottomSheetMode.dragging:
       case BottomSheetMode.settling:
@@ -1415,11 +1420,12 @@ class RenderMessageEditorHeight extends RenderBox
 
   @override
   void performLayout() {
-    messageEditorHeightLog.info('MessageEditorHeight - performLayout()');
-    messageEditorHeightLog.info(' - Constraints: $constraints');
+    messageEditorHeightLog
+      ..info("MessageEditorHeight - performLayout()")
+      ..info(" - Constraints: $constraints");
 
     final ancestorChatScaffold = _findAncestorMessagePageScaffold();
-    messageEditorHeightLog.info(' - Ancestor chat scaffold: $ancestorChatScaffold');
+    messageEditorHeightLog.info(" - Ancestor chat scaffold: $ancestorChatScaffold");
 
     final heightMode = ancestorChatScaffold?.bottomSheetMode;
     if (heightMode == null) {
@@ -1427,18 +1433,18 @@ class RenderMessageEditorHeight extends RenderBox
         " - Couldn't find an ancestor chat scaffold. Deferring to natural layout.",
       );
       size = _doIntrinsicLayout(constraints, doDryLayout: false);
-      messageEditorHeightLog.info(' - Our reported size: $size');
+      messageEditorHeightLog.info(" - Our reported size: $size");
       return;
     }
 
     messageEditorHeightLog.info(
-      ' - Bottom sheet mode from chat scaffold: $heightMode',
+      " - Bottom sheet mode from chat scaffold: $heightMode",
     );
 
     switch (heightMode) {
       case BottomSheetMode.preview:
         // Preview mode imposes a specific height on the bottom sheet.
-        messageEditorHeightLog.info(' - Forcing bottom sheet to preview height: $_previewHeight');
+        messageEditorHeightLog.info(" - Forcing bottom sheet to preview height: $_previewHeight");
 
         // We want to be a specific height. Get as close as we can.
         size = constraints.constrainDimensions(
@@ -1446,7 +1452,7 @@ class RenderMessageEditorHeight extends RenderBox
           _previewHeight,
         );
         messageEditorHeightLog.info(
-          ' - Constraints constrained to preview height: $_previewHeight',
+          " - Constraints constrained to preview height: $_previewHeight",
         );
         child?.layout(
           constraints.copyWith(
@@ -1458,7 +1464,7 @@ class RenderMessageEditorHeight extends RenderBox
         );
 
         messageEditorHeightLog.info(
-          ' - Child preview height: ${child?.size.height}',
+          " - Child preview height: ${child?.size.height}",
         );
         return;
       case BottomSheetMode.dragging:
@@ -1466,16 +1472,16 @@ class RenderMessageEditorHeight extends RenderBox
       case BottomSheetMode.expanded:
         // Whether dragging, animating, or fully expanded, these conditions
         // want to stipulate exactly how tall the bottom sheet should be.
-        messageEditorHeightLog.info(' - Mode $heightMode - Filling available height');
+        messageEditorHeightLog.info(" - Mode $heightMode - Filling available height");
         if (!constraints.hasBoundedHeight) {
-          messageEditorHeightLog.info('   - No bounded height was provided. Deferring to child');
+          messageEditorHeightLog.info("   - No bounded height was provided. Deferring to child");
           size = _doIntrinsicLayout(constraints);
-          messageEditorHeightLog.info(' - Our reported size: $size');
+          messageEditorHeightLog.info(" - Our reported size: $size");
           return;
         }
 
         messageEditorHeightLog.info(
-          ' - Using our given bounded height: ${constraints.maxHeight}',
+          " - Using our given bounded height: ${constraints.maxHeight}",
         );
         // The available height is bounded. Fill it.
         size = constraints.biggest;
@@ -1488,12 +1494,12 @@ class RenderMessageEditorHeight extends RenderBox
           parentUsesSize: true,
         );
         messageEditorHeightLog.info(
-          ' - Child filled height: ${child?.size.height}',
+          " - Child filled height: ${child?.size.height}",
         );
         return;
       case BottomSheetMode.intrinsic:
         size = _doIntrinsicLayout(constraints);
-        messageEditorHeightLog.info(' - Our reported size: $size');
+        messageEditorHeightLog.info(" - Our reported size: $size");
         return;
     }
   }
@@ -1502,14 +1508,14 @@ class RenderMessageEditorHeight extends RenderBox
     BoxConstraints constraints, {
     bool doDryLayout = false,
   }) {
-    messageEditorHeightLog.info(' - Measuring child intrinsic height. Constraints: $constraints');
+    messageEditorHeightLog.info(" - Measuring child intrinsic height. Constraints: $constraints");
 
     final child = this.child;
     if (child == null) {
       return constraints.constrain(Size(constraints.constrainWidth(), 0));
     }
 
-    var childConstraints = constraints.copyWith(
+    final childConstraints = constraints.copyWith(
       minWidth: constraints.maxWidth,
       minHeight: 0,
       maxHeight: constraints.maxHeight,
@@ -1523,7 +1529,7 @@ class RenderMessageEditorHeight extends RenderBox
       intrinsicSize = child.size;
     }
 
-    messageEditorHeightLog.info(' - Child intrinsic height: ${intrinsicSize.height}');
+    messageEditorHeightLog.info(" - Child intrinsic height: ${intrinsicSize.height}");
     return constraints.constrain(intrinsicSize);
   }
 

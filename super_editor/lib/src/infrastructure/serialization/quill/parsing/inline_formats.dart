@@ -1,11 +1,11 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/painting.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/infrastructure/serialization/quill/content/formatting.dart";
 
 /// An inline Quill Delta format that applies a color to text.
 class ColorDeltaFormat extends FilterByNameInlineDeltaFormat {
@@ -146,7 +146,7 @@ abstract class FilterByNameInlineDeltaFormat implements InlineDeltaFormat {
       return null;
     }
 
-    return createAttribution(operation.attributes![name]);
+    return createAttribution(operation.attributes![name] as String);
   }
 
   @protected
@@ -191,6 +191,7 @@ abstract interface class InlineEmbedFormat {
   bool insert(Editor editor, DocumentComposer composer, Map<String, dynamic> embed);
 }
 
+@immutable
 class InlineEmbed {
   const InlineEmbed(this.text, this.data);
 

@@ -1,18 +1,18 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import '../../test_runners.dart';
+import "../../test_runners.dart";
 
 void main() {
-  group('List items', () {
-    group('node conversion', () {
+  group("List items", () {
+    group("node conversion", () {
       testWidgetsOnArbitraryDesktop("applies styles when unordered list item is converted to and from a paragraph",
           (WidgetTester tester) async {
         final testContext = await _pumpUnorderedList(
@@ -34,7 +34,7 @@ void main() {
         // Convert the list item to a paragraph.
         testContext.findEditContext().commonOps.convertToParagraph(
           newMetadata: {
-            'blockType': const NamedAttribution("paragraph"),
+            "blockType": const NamedAttribution("paragraph"),
           },
         );
         await tester.pumpAndSettle();
@@ -78,7 +78,7 @@ void main() {
         // Convert the list item to a paragraph.
         testContext.findEditContext().commonOps.convertToParagraph(
           newMetadata: {
-            'blockType': const NamedAttribution("paragraph"),
+            "blockType": const NamedAttribution("paragraph"),
           },
         );
         await tester.pumpAndSettle();
@@ -102,7 +102,7 @@ void main() {
       });
     });
 
-    group('newlines >', () {
+    group("newlines >", () {
       testWidgetsOnAllPlatforms("does nothing when caret is in non-deletable task", (tester) async {
         await tester
             .createDocument()
@@ -219,8 +219,8 @@ void main() {
       });
     });
 
-    group('unordered list', () {
-      testWidgetsOnDesktop('updates caret position when indenting', (tester) async {
+    group("unordered list", () {
+      testWidgetsOnDesktop("updates caret position when indenting", (tester) async {
         await _pumpOrderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -262,7 +262,7 @@ void main() {
         expect(caretOffsetAfterIndent.dx, moreOrLessEquals(firstCharacterRectAfterIndent.left, epsilon: 5));
       });
 
-      testWidgetsOnDesktop('updates caret position when unindenting', (tester) async {
+      testWidgetsOnDesktop("updates caret position when unindenting", (tester) async {
         await _pumpUnorderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -307,7 +307,7 @@ void main() {
         expect(caretOffsetAfterUnIndent.dx, moreOrLessEquals(firstCharacterRectAfterUnIndent.left, epsilon: 5));
       });
 
-      testWidgetsOnDesktop('unindents with SHIFT + TAB', (tester) async {
+      testWidgetsOnDesktop("unindents with SHIFT + TAB", (tester) async {
         await _pumpUnorderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -328,7 +328,7 @@ void main() {
         expect(doc.last.asListItem.indent, 0);
       });
 
-      testWidgetsOnDesktopAndWeb('unindents with BACKSPACE with caret at beginning of list item', (tester) async {
+      testWidgetsOnDesktopAndWeb("unindents with BACKSPACE with caret at beginning of list item", (tester) async {
         await _pumpUnorderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -349,7 +349,7 @@ void main() {
       testWidgetsOnAllPlatforms("inserts new item on ENTER at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* Item 1')
+            .fromMarkdown("* Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -359,10 +359,10 @@ void main() {
 
         // Type at the end of the list item to generate a composing region,
         // simulating the Samsung keyboard.
-        await tester.typeImeText('2');
+        await tester.typeImeText("2");
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. Item 12',
+            oldText: ". Item 12",
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
@@ -397,7 +397,7 @@ void main() {
       testWidgetsOnAndroid("inserts new item upon new line insertion at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* Item 1')
+            .fromMarkdown("* Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -407,10 +407,10 @@ void main() {
 
         // Type at the end of the list item to generate a composing region,
         // simulating the Samsung keyboard.
-        await tester.typeImeText('2');
+        await tester.typeImeText("2");
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. Item 12',
+            oldText: ". Item 12",
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
@@ -445,7 +445,7 @@ void main() {
       testWidgetsOnWebAndroid("inserts new item upon new line insertion at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* Item 1')
+            .fromMarkdown("* Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -455,10 +455,10 @@ void main() {
 
         // Type at the end of the list item to generate a composing region,
         // simulating the Samsung keyboard.
-        await tester.typeImeText('2');
+        await tester.typeImeText("2");
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. Item 12',
+            oldText: ". Item 12",
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
@@ -493,7 +493,7 @@ void main() {
       testWidgetsOnMobile("inserts new item upon new line input action at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* Item 1')
+            .fromMarkdown("* Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -503,10 +503,10 @@ void main() {
 
         // Type at the end of the list item to generate a composing region,
         // simulating the Samsung keyboard.
-        await tester.typeImeText('2');
+        await tester.typeImeText("2");
         await tester.ime.sendDeltas(const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. Item 12',
+            oldText: ". Item 12",
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
@@ -541,7 +541,7 @@ void main() {
       testWidgetsOnAllPlatforms("splits list item into two on ENTER in middle of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* List Item')
+            .fromMarkdown("* List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -575,7 +575,7 @@ void main() {
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* List Item')
+            .fromMarkdown("* List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -609,7 +609,7 @@ void main() {
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* List Item')
+            .fromMarkdown("* List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -643,7 +643,7 @@ void main() {
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('* List Item')
+            .fromMarkdown("* List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -674,8 +674,8 @@ void main() {
       });
     });
 
-    group('ordered list', () {
-      testWidgetsOnArbitraryDesktop('keeps sequence for items split by unordered list', (tester) async {
+    group("ordered list", () {
+      testWidgetsOnArbitraryDesktop("keeps sequence for items split by unordered list", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("""
@@ -692,22 +692,22 @@ void main() {
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ListItemNode>());
-        expect((context.document.getNodeAt(1) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(1)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(3), isA<ListItemNode>());
-        expect((context.document.getNodeAt(3) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(3)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(4), isA<ListItemNode>());
-        expect((context.document.getNodeAt(4) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(4)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(5), isA<ListItemNode>());
-        expect((context.document.getNodeAt(5) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(5)! as ListItemNode).type, ListItemType.unordered);
 
         // Ensure the sequence was kept.
         final firstOrderedItem = tester.widget<OrderedListItemComponent>(
@@ -727,7 +727,7 @@ void main() {
         expect(secondOrderedItem.listIndex, 2);
       });
 
-      testWidgetsOnArbitraryDesktop('keeps sequence for items split by ordered list items with higher indentation',
+      testWidgetsOnArbitraryDesktop("keeps sequence for items split by ordered list items with higher indentation",
           (tester) async {
         final context = await tester //
             .createDocument()
@@ -744,9 +744,9 @@ void main() {
         expect(context.document.nodeCount, 6);
 
         // Ensure the nodes have the correct type.
-        for (int i = 0; i < 6; i++) {
+        for (var i = 0; i < 6; i++) {
           expect(context.document.getNodeAt(i), isA<ListItemNode>());
-          expect((context.document.getNodeAt(i) as ListItemNode).type, ListItemType.ordered);
+          expect((context.document.getNodeAt(i)! as ListItemNode).type, ListItemType.ordered);
         }
 
         // Ensure the sequence was kept.
@@ -758,7 +758,7 @@ void main() {
         expect(SuperEditorInspector.findListItemOrdinal(context.document.getNodeAt(5)!.id), 1);
       });
 
-      testWidgetsOnArbitraryDesktop('restarts item order when separated by an unordered item', (tester) async {
+      testWidgetsOnArbitraryDesktop("restarts item order when separated by an unordered item", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("""
@@ -774,22 +774,22 @@ void main() {
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ListItemNode>());
-        expect((context.document.getNodeAt(1) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(1)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(3), isA<ListItemNode>());
-        expect((context.document.getNodeAt(3) as ListItemNode).type, ListItemType.unordered);
+        expect((context.document.getNodeAt(3)! as ListItemNode).type, ListItemType.unordered);
 
         expect(context.document.getNodeAt(4), isA<ListItemNode>());
-        expect((context.document.getNodeAt(4) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(4)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(5), isA<ListItemNode>());
-        expect((context.document.getNodeAt(5) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(5)! as ListItemNode).type, ListItemType.ordered);
 
         // Ensure the sequence restarted after the unordered items.
         expect(SuperEditorInspector.findListItemOrdinal(context.document.getNodeAt(0)!.id), 1);
@@ -798,7 +798,7 @@ void main() {
         expect(SuperEditorInspector.findListItemOrdinal(context.document.getNodeAt(5)!.id), 2);
       });
 
-      testWidgetsOnArbitraryDesktop('does not keep sequence for items split by paragraphs', (tester) async {
+      testWidgetsOnArbitraryDesktop("does not keep sequence for items split by paragraphs", (tester) async {
         final context = await tester //
             .createDocument()
             .fromMarkdown("""
@@ -813,12 +813,12 @@ A paragraph
 
         // Ensure the nodes have the correct type.
         expect(context.document.getNodeAt(0), isA<ListItemNode>());
-        expect((context.document.getNodeAt(0) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(0)! as ListItemNode).type, ListItemType.ordered);
 
         expect(context.document.getNodeAt(1), isA<ParagraphNode>());
 
         expect(context.document.getNodeAt(2), isA<ListItemNode>());
-        expect((context.document.getNodeAt(2) as ListItemNode).type, ListItemType.ordered);
+        expect((context.document.getNodeAt(2)! as ListItemNode).type, ListItemType.ordered);
 
         // Ensure the sequence reset when reaching the second list item.
         final firstOrderedItem = tester.widget<OrderedListItemComponent>(
@@ -838,7 +838,7 @@ A paragraph
         expect(secondOrderedItem.listIndex, 1);
       });
 
-      testWidgetsOnArbitraryDesktop('updates caret position when indenting', (tester) async {
+      testWidgetsOnArbitraryDesktop("updates caret position when indenting", (tester) async {
         await _pumpOrderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -880,7 +880,7 @@ A paragraph
         expect(caretOffsetAfterIndent.dx, moreOrLessEquals(firstCharacterRectAfterIndent.left, epsilon: 5));
       });
 
-      testWidgetsOnArbitraryDesktop('updates caret position when unindenting', (tester) async {
+      testWidgetsOnArbitraryDesktop("updates caret position when unindenting", (tester) async {
         await _pumpOrderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -925,7 +925,7 @@ A paragraph
         expect(caretOffsetAfterUnIndent.dx, moreOrLessEquals(firstCharacterRectAfterUnIndent.left, epsilon: 5));
       });
 
-      testWidgetsOnDesktop('unindents with SHIFT + TAB', (tester) async {
+      testWidgetsOnDesktop("unindents with SHIFT + TAB", (tester) async {
         await _pumpOrderedListWithTextField(tester);
 
         final doc = SuperEditorInspector.findDocument()!;
@@ -949,7 +949,7 @@ A paragraph
       testWidgetsOnAllPlatforms("inserts new item on ENTER at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. Item 1')
+            .fromMarkdown("1. Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -986,7 +986,7 @@ A paragraph
       testWidgetsOnAndroid("inserts new item upon new line insertion at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. Item 1')
+            .fromMarkdown("1. Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1023,7 +1023,7 @@ A paragraph
       testWidgetsOnWebAndroid("inserts new item upon new line insertion at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. Item 1')
+            .fromMarkdown("1. Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1060,7 +1060,7 @@ A paragraph
       testWidgetsOnMobile("inserts new item upon new line input action at end of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. Item 1')
+            .fromMarkdown("1. Item 1")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1097,7 +1097,7 @@ A paragraph
       testWidgetsOnAllPlatforms("splits list item into two on ENTER in middle of existing item", (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. List Item')
+            .fromMarkdown("1. List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1131,7 +1131,7 @@ A paragraph
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. List Item')
+            .fromMarkdown("1. List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1165,7 +1165,7 @@ A paragraph
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. List Item')
+            .fromMarkdown("1. List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1199,7 +1199,7 @@ A paragraph
           (tester) async {
         final context = await tester //
             .createDocument()
-            .fromMarkdown('1. List Item')
+            .fromMarkdown("1. List Item")
             .pump();
 
         final document = context.findEditContext().document;
@@ -1241,11 +1241,11 @@ Future<TestDocumentContext> _pumpUnorderedList(
   WidgetTester tester, {
   Stylesheet? styleSheet,
 }) async {
-  const markdown = '''
+  const markdown = """
  * list item 1
  * list item 2
    * list item 2.1
-   * list item 2.2''';
+   * list item 2.2""";
 
   return await tester //
       .createDocument()
@@ -1263,11 +1263,11 @@ Future<TestDocumentContext> _pumpUnorderedListWithTextField(
   WidgetTester tester, {
   Stylesheet? styleSheet,
 }) async {
-  const markdown = '''
+  const markdown = """
  * list item 1
  * list item 2
    * list item 2.1
-   * list item 2.2''';
+   * list item 2.2""";
 
   return await tester //
       .createDocument()
@@ -1299,11 +1299,11 @@ Future<TestDocumentContext> _pumpOrderedList(
   WidgetTester tester, {
   Stylesheet? styleSheet,
 }) async {
-  const markdown = '''
+  const markdown = """
  1. list item 1
  1. list item 2
     1. list item 2.1
-    1. list item 2.2''';
+    1. list item 2.2""";
 
   return await tester //
       .createDocument()
@@ -1321,11 +1321,11 @@ Future<TestDocumentContext> _pumpOrderedListWithTextField(
   WidgetTester tester, {
   Stylesheet? styleSheet,
 }) async {
-  const markdown = '''
+  const markdown = """
  1. list item 1
  1. list item 2
     1. list item 2.1
-    1. list item 2.2''';
+    1. list item 2.2""";
 
   return await tester //
       .createDocument()

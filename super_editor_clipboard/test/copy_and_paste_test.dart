@@ -1,11 +1,15 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/src/foundation/basic_types.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_clipboard/super_clipboard.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor_clipboard/super_editor_clipboard.dart';
-import 'package:super_native_extensions/raw_clipboard.dart' show DataReaderItem;
+// The HTML fixtures are split into adjacent strings at tag boundaries. Whitespace between
+// the pieces would change the HTML under test.
+// ignore_for_file: missing_whitespace_between_adjacent_strings
+
+import "package:flutter/foundation.dart";
+import "package:flutter/src/foundation/basic_types.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_clipboard/super_clipboard.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor_clipboard/super_editor_clipboard.dart";
+import "package:super_native_extensions/raw_clipboard.dart" show DataReaderItem;
 
 void main() {
   group("Max > Super Editor > copy and paste >", () {
@@ -16,21 +20,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 0),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, html);
@@ -49,7 +52,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 13),
@@ -64,21 +67,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefgh"))],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 4),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 4),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, html);
@@ -100,7 +102,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 17),
@@ -115,21 +117,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 0),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, html);
@@ -148,7 +149,7 @@ void main() {
         );
         expect(
           editor.composer.selection,
-          DocumentSelection.collapsed(
+          const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "1",
               nodePosition: TextNodePosition(offset: 13),
@@ -163,21 +164,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 0),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, html);
@@ -208,7 +208,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.getNodeAt(2)!.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -220,21 +220,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefgh"))],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 4),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 4),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, html);
@@ -265,7 +264,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.getNodeAt(2)!.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -276,24 +275,23 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 0),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
-        editor.pasteHtml(editor, '<meta charset=\'utf-8\'>$_tableHtml');
+        editor.pasteHtml(editor, "<meta charset='utf-8'>$_tableHtml");
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -319,7 +317,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 0),
+              nodePosition: const TextNodePosition(offset: 0),
             ),
           ),
         );
@@ -330,24 +328,23 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefgh"))],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 4),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 4),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
-        editor.pasteHtml(editor, '<meta charset=\'utf-8\'>$_tableHtml');
+        editor.pasteHtml(editor, "<meta charset='utf-8'>$_tableHtml");
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -374,7 +371,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 0),
+              nodePosition: const TextNodePosition(offset: 0),
             ),
           ),
         );
@@ -385,21 +382,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefgh"))],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 4),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 4),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Paste the HTML.
         editor.pasteHtml(editor, _mixedContent);
@@ -429,7 +425,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: editor.document.last.id,
-              nodePosition: TextNodePosition(offset: 5),
+              nodePosition: const TextNodePosition(offset: 5),
             ),
           ),
         );
@@ -444,21 +440,20 @@ void main() {
         document: MutableDocument(
           nodes: [ParagraphNode(id: "1", text: AttributedText())],
         ),
-      );
-
-      // Place the caret so we know where to paste.
-      editor.execute([
-        ChangeSelectionRequest(
-          DocumentSelection.collapsed(
-            position: DocumentPosition(
-              nodeId: "1",
-              nodePosition: TextNodePosition(offset: 0),
+      )
+        // Place the caret so we know where to paste.
+        ..execute([
+          const ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: "1",
+                nodePosition: TextNodePosition(offset: 0),
+              ),
             ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
           ),
-          SelectionChangeType.placeCaret,
-          SelectionReason.userInteraction,
-        ),
-      ]);
+        ]);
 
       // Setup fake clipboard with a URL in plain text.
       final fakeClipboard = _FakeClipboard(_FakeClipboardReader({
@@ -469,7 +464,7 @@ void main() {
 
       await pasteIntoEditorFromNativeClipboard(editor, testClipboard: fakeClipboard);
 
-      final urlAttribution = LinkAttribution("https://google.com");
+      const urlAttribution = LinkAttribution("https://google.com");
       expect(
         editor.document,
         documentEquivalentTo(
@@ -481,8 +476,8 @@ void main() {
                   "https://google.com",
                   AttributedSpans(
                     attributions: [
-                      SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
-                      SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
+                      const SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
+                      const SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
                     ],
                   ),
                 ),
@@ -499,21 +494,20 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
-                nodeId: "1",
-                nodePosition: TextNodePosition(offset: 0),
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
               ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
 
         // Setup fake clipboard with a URL in plain text.
         final fakeClipboard = _FakeClipboard(_FakeClipboardReader({
@@ -524,7 +518,7 @@ void main() {
 
         await pasteIntoEditorFromNativeClipboard(editor, testClipboard: fakeClipboard);
 
-        final urlAttribution = LinkAttribution("https://google.com");
+        const urlAttribution = LinkAttribution("https://google.com");
         expect(
           editor.document,
           documentEquivalentTo(
@@ -536,8 +530,8 @@ void main() {
                     "Hello, https://google.com world",
                     AttributedSpans(
                       attributions: [
-                        SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
-                        SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
+                        const SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
+                        const SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
                       ],
                     ),
                   ),
@@ -551,21 +545,21 @@ void main() {
   });
 }
 
-const _mixedContent = '<meta charset=\'utf-8\'>'
-    '<p>Before<p>$_tableHtml<p>After</p>';
+const _mixedContent = "<meta charset='utf-8'>"
+    "<p>Before<p>$_tableHtml<p>After</p>";
 
-const _tableHtml = '<table><thead><tr>'
+const _tableHtml = "<table><thead><tr>"
     '<th style="text-align:center">BMI Category</th>'
     '<th style="text-align:center">BMI Range (kg/m²)</th>'
-    '</tr></thead>'
-    '<tbody>'
-    '<tr><td>Underweight</td><td>< 18.5</td></tr>'
-    '<tr><td>Normal weight</td><td>18.5 - 24.9</td></tr>'
-    '<tr><td>Overweight</td><td>25.0 - 29.9</td></tr>'
-    '<tr><td>Obesity (Class I)</td><td>30.0 - 34.9</td></tr>'
-    '<tr><td>Obesity (Class II)</td><td>35.0 - 39.9</td></tr>'
-    '<tr><td>Obesity (Class III)</td><td>≥ 40.0</td></tr>'
-    '</tbody></table>';
+    "</tr></thead>"
+    "<tbody>"
+    "<tr><td>Underweight</td><td>< 18.5</td></tr>"
+    "<tr><td>Normal weight</td><td>18.5 - 24.9</td></tr>"
+    "<tr><td>Overweight</td><td>25.0 - 29.9</td></tr>"
+    "<tr><td>Obesity (Class I)</td><td>30.0 - 34.9</td></tr>"
+    "<tr><td>Obesity (Class II)</td><td>35.0 - 39.9</td></tr>"
+    "<tr><td>Obesity (Class III)</td><td>≥ 40.0</td></tr>"
+    "</tbody></table>";
 
 final _tableCells = [
   [
@@ -574,7 +568,7 @@ final _tableCells = [
       text: AttributedText("BMI Category"),
       metadata: const {
         NodeMetadata.blockType: tableHeaderAttribution,
-        'textAlign': "center",
+        "textAlign": "center",
       },
     ),
     TextNode(
@@ -582,7 +576,7 @@ final _tableCells = [
       text: AttributedText("BMI Range (kg/m²)"),
       metadata: const {
         NodeMetadata.blockType: tableHeaderAttribution,
-        'textAlign': "center",
+        "textAlign": "center",
       },
     ),
   ],
@@ -756,7 +750,7 @@ class _FakeUrlTextReaderItem implements ClipboardDataReader {
 
   @override
   Future<T?> readValue<T extends Object>(ValueFormat<T> format) async {
-    return format.codec.decode(_SimpleProvider(_uri), "text/uri-list");
+    return await format.codec.decode(_SimpleProvider(_uri), "text/uri-list");
   }
 
   @override
@@ -826,7 +820,7 @@ class _FakePlainTextReaderItem implements ClipboardDataReader {
 
   @override
   Future<T?> readValue<T extends Object>(ValueFormat<T> format) async {
-    return format.codec.decode(_SimpleProvider(_plainText), "public.utf8-plain-text");
+    return await format.codec.decode(_SimpleProvider(_plainText), "public.utf8-plain-text");
   }
 
   @override
@@ -880,9 +874,9 @@ class _FakePlainTextReaderItem implements ClipboardDataReader {
 }
 
 class _SimpleProvider extends PlatformDataProvider {
-  final Object data;
-
   _SimpleProvider(this.data);
+
+  final Object data;
 
   @override
   List<PlatformFormat> getAllFormats() => [];

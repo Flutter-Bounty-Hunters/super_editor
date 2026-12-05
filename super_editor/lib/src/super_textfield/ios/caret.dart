@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// An iOS-style blinking caret.
 ///
@@ -10,14 +10,14 @@ import 'package:super_text_layout/super_text_layout.dart';
 /// then paints a blinking caret at that location.
 class IOSTextFieldCaret extends StatefulWidget {
   const IOSTextFieldCaret({
-    Key? key,
+    super.key,
     required this.textLayout,
     required this.isTextEmpty,
     required this.selection,
     required this.caretColor,
     this.caretWidth = 2.0,
     this.caretBorderRadius = BorderRadius.zero,
-  }) : super(key: key);
+  });
 
   final TextLayout textLayout;
   final bool isTextEmpty;
@@ -46,12 +46,14 @@ class _IOSTextFieldCaretState extends State<IOSTextFieldCaret> with SingleTicker
   void didUpdateWidget(IOSTextFieldCaret oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selection != oldWidget.selection) {
-      if (widget.selection.extent.offset >= 0) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.selection == oldWidget.selection) {
+      return;
+    }
+
+    if (widget.selection.extent.offset >= 0) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 
@@ -126,7 +128,7 @@ class _IOSCursorPainter extends CustomPainter {
     caretHeight = caretHeight > 0 ? caretHeight : textLayout.getHeightForCaret(textPosition) ?? 0;
     caretHeight = caretHeight > 0 ? caretHeight : textLayout.getLineHeightAtPosition(textPosition);
 
-    Offset caretOffset = isTextEmpty ? Offset.zero : textLayout.getOffsetAtPosition(textPosition);
+    final Offset caretOffset = isTextEmpty ? Offset.zero : textLayout.getOffsetAtPosition(textPosition);
 
     if (borderRadius == BorderRadius.zero) {
       canvas.drawRect(

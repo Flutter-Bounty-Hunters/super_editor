@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class FeatherCodeComponentBuilder implements ComponentBuilder {
   const FeatherCodeComponentBuilder();
@@ -9,27 +9,23 @@ class FeatherCodeComponentBuilder implements ComponentBuilder {
     if (node is! ParagraphNode) {
       return null;
     }
-    if (node.getMetadataValue('blockType') != codeAttribution) {
+    if (node.getMetadataValue("blockType") != codeAttribution) {
       return null;
     }
 
-    final textDirection = getParagraphDirection(node.text.text);
+    final textDirection = getParagraphDirection(node.text.toPlainText(includePlaceholders: false));
 
     TextAlign textAlign = (textDirection == TextDirection.ltr) ? TextAlign.left : TextAlign.right;
-    final textAlignName = node.getMetadataValue('textAlign');
+    final textAlignName = node.getMetadataValue("textAlign");
     switch (textAlignName) {
-      case 'left':
+      case "left":
         textAlign = TextAlign.left;
-        break;
-      case 'center':
+      case "center":
         textAlign = TextAlign.center;
-        break;
-      case 'right':
+      case "right":
         textAlign = TextAlign.right;
-        break;
-      case 'justify':
+      case "justify":
         textAlign = TextAlign.justify;
-        break;
     }
 
     return CodeBlockComponentViewModel(
@@ -123,8 +119,8 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
   @override
   void applyStyles(Map<String, dynamic> styles) {
     super.applyStyles(styles);
-    backgroundColor = styles[Styles.backgroundColor] ?? Colors.transparent;
-    borderRadius = styles[Styles.borderRadius] ?? BorderRadius.zero;
+    backgroundColor = (styles[Styles.backgroundColor] ?? Colors.transparent) as Color;
+    borderRadius = (styles[Styles.borderRadius] ?? BorderRadius.zero) as BorderRadius;
   }
 
   @override
@@ -151,6 +147,7 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -169,6 +166,7 @@ class CodeBlockComponentViewModel extends SingleColumnLayoutComponentViewModel w
           showComposingRegionUnderline == other.showComposingRegionUnderline;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^

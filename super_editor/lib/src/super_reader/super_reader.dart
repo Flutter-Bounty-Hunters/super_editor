@@ -1,53 +1,54 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_debug_paint.dart';
-import 'package:super_editor/src/core/document_interaction.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/blockquote.dart';
-import 'package:super_editor/src/default_editor/document_scrollable.dart';
-import 'package:super_editor/src/default_editor/horizontal_rule.dart';
-import 'package:super_editor/src/default_editor/image.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_per_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_shylesheet.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_styler_user_selection.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/default_editor/unknown_component.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/documents/document_scaffold.dart';
-import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
-import 'package:super_editor/src/infrastructure/documents/document_selection.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/links.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/toolbar.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/text_input.dart';
-import 'package:super_editor/src/super_reader/read_only_document_android_touch_interactor.dart';
-import 'package:super_editor/src/super_reader/read_only_document_ios_touch_interactor.dart';
-import 'package:super_editor/src/super_reader/read_only_document_keyboard_interactor.dart';
-import 'package:super_editor/src/super_reader/read_only_document_mouse_interactor.dart';
-import 'package:super_editor/src/super_reader/reader_context.dart';
-import 'package:super_editor/src/super_reader/tasks.dart';
+import "dart:async";
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_debug_paint.dart";
+import "package:super_editor/src/core/document_interaction.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/blockquote.dart";
+import "package:super_editor/src/default_editor/document_scrollable.dart";
+import "package:super_editor/src/default_editor/horizontal_rule.dart";
+import "package:super_editor/src/default_editor/image.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_per_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_shylesheet.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_styler_user_selection.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/default_editor/unknown_component.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/documents/document_scaffold.dart";
+import "package:super_editor/src/infrastructure/documents/document_scroller.dart";
+import "package:super_editor/src/infrastructure/documents/document_selection.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/links.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/toolbar.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/text_input.dart";
+import "package:super_editor/src/super_reader/read_only_document_android_touch_interactor.dart";
+import "package:super_editor/src/super_reader/read_only_document_ios_touch_interactor.dart";
+import "package:super_editor/src/super_reader/read_only_document_keyboard_interactor.dart";
+import "package:super_editor/src/super_reader/read_only_document_mouse_interactor.dart";
+import "package:super_editor/src/super_reader/reader_context.dart";
+import "package:super_editor/src/super_reader/tasks.dart";
 
 class SuperReader extends StatefulWidget {
   SuperReader({
-    Key? key,
+    super.key,
     this.focusNode,
     this.autofocus = false,
     this.tapRegionGroupId,
@@ -67,7 +68,9 @@ class SuperReader extends StatefulWidget {
     this.overlayController,
     this.androidHandleColor,
     this.androidToolbarBuilder,
+    @Deprecated("To configure handle color, surround SuperEditor with an IosEditorControlsScope, instead")
     this.iOSHandleColor,
+    @Deprecated("To configure a toolbar builder, surround SuperEditor with an IosEditorControlsScope, instead")
     this.iOSToolbarBuilder,
     this.createOverlayControlsClipper,
     this.debugPaint = const DebugPaintConfig(),
@@ -77,8 +80,7 @@ class SuperReader extends StatefulWidget {
         keyboardActions = keyboardActions ?? superReaderDefaultKeyboardActions,
         componentBuilders = componentBuilders != null
             ? [...componentBuilders, const UnknownComponentBuilder()]
-            : [...readOnlyDefaultComponentBuilders, const UnknownComponentBuilder()],
-        super(key: key);
+            : [...readOnlyDefaultComponentBuilders, const UnknownComponentBuilder()];
 
   final FocusNode? focusNode;
 
@@ -253,7 +255,7 @@ class SuperReaderState extends State<SuperReader> {
   // GlobalKey for the iOS editor controls context so that the context data doesn't
   // continuously replace itself every time we rebuild. We want to retain the same
   // controls because they're shared throughout a number of disconnected widgets.
-  final _iosControlsContextKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _iosControlsContextKey = GlobalKey();
   final _iosControlsController = SuperReaderIosControlsController();
 
   @override
@@ -311,7 +313,7 @@ class SuperReaderState extends State<SuperReader> {
   void _createReaderContext() {
     _readerContext = SuperReaderContext(
       editor: widget.editor,
-      getDocumentLayout: () => _docLayoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => _docLayoutKey.currentState! as DocumentLayout,
       scroller: _scroller,
     );
 
@@ -372,7 +374,10 @@ class SuperReaderState extends State<SuperReader> {
         return DocumentGestureMode.android;
       case TargetPlatform.iOS:
         return DocumentGestureMode.iOS;
-      default:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
         return DocumentGestureMode.mouse;
     }
   }
@@ -436,12 +441,11 @@ class SuperReaderState extends State<SuperReader> {
     required Widget child,
   }) {
     switch (_gestureMode) {
-      // case DocumentGestureMode.mouse:
       // TODO: create context for mouse mode (#1533)
-      // case DocumentGestureMode.android:
+      case DocumentGestureMode.mouse:
       // TODO: create context for Android (#1509)
+      case DocumentGestureMode.android:
       case DocumentGestureMode.iOS:
-      default:
         return SuperReaderIosControlsScope(
           key: _iosControlsContextKey,
           controller: _iosControlsController,
@@ -590,13 +594,13 @@ class DefaultIosReaderToolbar extends StatelessWidget {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    Clipboard.setData(ClipboardData(text: textToCopy));
+    unawaited(Clipboard.setData(ClipboardData(text: textToCopy)));
   }
 }
 
 /// Default list of document overlays that are displayed on top of the document
 /// layout in a [SuperReader].
-const defaultSuperReaderDocumentOverlayBuilders = [
+const List<SuperReaderDocumentLayerBuilder> defaultSuperReaderDocumentOverlayBuilders = [
   // Adds a Leader around the document selection at a focal point for the
   // iOS floating toolbar.
   SuperReaderIosToolbarFocalPointDocumentLayerBuilder(),
@@ -610,10 +614,7 @@ const defaultSuperReaderDocumentOverlayBuilders = [
 class _SelectionLeadersDocumentLayerBuilder implements SuperReaderDocumentLayerBuilder {
   const _SelectionLeadersDocumentLayerBuilder({
     required this.links,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.showDebugLeaderBounds = false,
   });
 
@@ -640,10 +641,6 @@ class _SelectionLeadersDocumentLayerBuilder implements SuperReaderDocumentLayerB
 /// iOS floating toolbar.
 class SuperReaderIosToolbarFocalPointDocumentLayerBuilder implements SuperReaderDocumentLayerBuilder {
   const SuperReaderIosToolbarFocalPointDocumentLayerBuilder({
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
     this.showDebugLeaderBounds = false,
   });
 
@@ -695,7 +692,7 @@ class SuperReaderLaunchLinkTapHandler extends ContentTapDelegate {
     final link = _getLinkAtPosition(tapPosition);
     if (link != null) {
       // The user tapped on a link. Launch it.
-      UrlLauncher.instance.launchUrl(link);
+      unawaited(UrlLauncher.instance.launchUrl(link));
       return TapHandlingInstruction.halt;
     } else {
       // The user didn't tap on a link.
@@ -868,7 +865,7 @@ TextStyle readOnlyDefaultInlineTextStyler(Set<Attribution> attributions, TextSty
 
 /// Creates [TextStyles] for the standard [SuperReader].
 TextStyle readOnlyDefaultStyleBuilder(Set<Attribution> attributions) {
-  TextStyle newStyle = const TextStyle();
+  var newStyle = const TextStyle();
 
   for (final attribution in attributions) {
     if (attribution == boldAttribution) {

@@ -1,13 +1,13 @@
-import 'package:example/demos/supertextfield/_emojis_demo.dart';
-import 'package:example/demos/supertextfield/_expanding_multi_line_demo.dart';
-import 'package:example/demos/supertextfield/_interactive_demo.dart';
-import 'package:example/demos/supertextfield/textfield_inside_single_child_scroll_view_demo.dart';
-import 'package:example/demos/supertextfield/textfield_inside_slivers_demo.dart';
-import 'package:example/demos/supertextfield/_single_line_demo.dart';
-import 'package:example/demos/supertextfield/_static_multi_line_demo.dart';
-import 'package:example/demos/supertextfield/_textfield_demo_screen.dart';
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/supertextfield/_emojis_demo.dart";
+import "package:example/demos/supertextfield/_expanding_multi_line_demo.dart";
+import "package:example/demos/supertextfield/_interactive_demo.dart";
+import "package:example/demos/supertextfield/_single_line_demo.dart";
+import "package:example/demos/supertextfield/_static_multi_line_demo.dart";
+import "package:example/demos/supertextfield/_textfield_demo_screen.dart";
+import "package:example/demos/supertextfield/textfield_inside_single_child_scroll_view_demo.dart";
+import "package:example/demos/supertextfield/textfield_inside_slivers_demo.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_editor/super_editor.dart";
 
 // TODO: demos:
 //   - Single line: typing more than can fit on a single line
@@ -21,6 +21,8 @@ import 'package:super_editor/super_editor.dart';
 
 /// Demo of a variety of [SuperTextField]
 class TextFieldDemo extends StatefulWidget {
+  const TextFieldDemo({super.key});
+
   @override
   State<TextFieldDemo> createState() => _TextFieldDemoState();
 }
@@ -32,7 +34,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
   void initState() {
     super.initState();
 
-    _demoBuilder = (_) => InteractiveTextFieldDemo();
+    _demoBuilder = (_) => const InteractiveTextFieldDemo();
   }
 
   @override
@@ -40,61 +42,61 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
     return TextFieldDemoScreen(
       menuItems: [
         DemoMenuItem(
-          label: 'Interactive demo',
+          label: "Interactive demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => InteractiveTextFieldDemo();
+              _demoBuilder = (_) => const InteractiveTextFieldDemo();
             });
           },
         ),
         DemoMenuItem(
-          label: 'Single-line demo',
+          label: "Single-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => SingleLineTextFieldDemo();
+              _demoBuilder = (_) => const SingleLineTextFieldDemo();
             });
           },
         ),
         DemoMenuItem(
-          label: 'Static multi-line demo',
+          label: "Static multi-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => StaticMultiLineTextFieldDemo();
+              _demoBuilder = (_) => const StaticMultiLineTextFieldDemo();
             });
           },
         ),
         DemoMenuItem(
-          label: 'Expanding multi-line demo',
+          label: "Expanding multi-line demo",
           onPressed: () {
             setState(() {
-              _demoBuilder = (_) => ExpandingMultiLineTextFieldDemo();
+              _demoBuilder = (_) => const ExpandingMultiLineTextFieldDemo();
             });
           },
         ),
         DemoMenuItem(
-          label: 'Backspace emojis',
+          label: "Backspace emojis",
           onPressed: () {
             setState(() {
               _demoBuilder = (_) => const EmojisTextFieldDemo(
-                    key: ValueKey('backspace'),
+                    key: ValueKey("backspace"),
                     direction: TextAffinity.upstream,
                   );
             });
           },
         ),
         DemoMenuItem(
-          label: 'Delete emojis',
+          label: "Delete emojis",
           onPressed: () {
             setState(() {
               _demoBuilder = (_) => const EmojisTextFieldDemo(
-                    key: ValueKey('delete'),
+                    key: ValueKey("delete"),
                     direction: TextAffinity.downstream,
                   );
             });
           },
         ),
         DemoMenuItem(
-          label: 'TextField inside slivers',
+          label: "TextField inside slivers",
           onPressed: () {
             setState(() {
               _demoBuilder = (_) => const TextFieldInsideSliversDemo();
@@ -102,7 +104,7 @@ class _TextFieldDemoState extends State<TextFieldDemo> {
           },
         ),
         DemoMenuItem(
-          label: 'TextField inside SingleChildScrollView',
+          label: "TextField inside SingleChildScrollView",
           onPressed: () {
             setState(() {
               _demoBuilder = (_) => const TextFieldInsideSingleChildScrollViewDemo();

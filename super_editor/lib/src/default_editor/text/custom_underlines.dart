@@ -1,11 +1,11 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// A style phase that inspects [TextComponentViewModel]s, finds text with
 /// [CustomUnderlineAttribution]s and adds underline configurations to that

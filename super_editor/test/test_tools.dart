@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/infrastructure/links.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/infrastructure/links.dart";
 
 /// A [UrlLauncher] that logs each attempt to launch a URL, but doesn't
 /// attempt to actually launch the URLs.
@@ -53,7 +53,7 @@ extension DragExtensions on WidgetTester {
   }) async {
     final dragPerFrame = Offset(delta.dx / frameCount, delta.dy / frameCount);
 
-    for (int i = 0; i < frameCount; i += 1) {
+    for (var i = 0; i < frameCount; i += 1) {
       await dragGesture.moveBy(dragPerFrame);
       await pump();
     }
@@ -91,7 +91,7 @@ class EquivalentSelectionMatcher extends Matcher {
   Description describeMismatch(
     covariant Object target,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
     final mismatchReason = _calculateMismatchReason(target, matchState);
@@ -119,12 +119,12 @@ class EquivalentSelectionMatcher extends Matcher {
 
     if (!target.base.nodePosition.isEquivalentTo(expectedSelection.base.nodePosition)) {
       // The base node positions aren't the same.
-      return 'The selection starts at the correct node, but at a wrong position.\nExpected: $expectedSelection\nActual: $target';
+      return "The selection starts at the correct node, but at a wrong position.\nExpected: $expectedSelection\nActual: $target";
     }
 
     if (!target.extent.nodePosition.isEquivalentTo(expectedSelection.extent.nodePosition)) {
       // The extent node positions aren't the same.
-      return 'The selection ends at the correct node, but at a wrong position.\nExpected: $expectedSelection\nActual: $target';
+      return "The selection ends at the correct node, but at a wrong position.\nExpected: $expectedSelection\nActual: $target";
     }
 
     return null;

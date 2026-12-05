@@ -1,22 +1,22 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:characters/characters.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_hardware_keyboard/document_physical_keyboard.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tokenizing/tags.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:characters/characters.dart";
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_hardware_keyboard/document_physical_keyboard.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tokenizing/tags.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
 
 /// A plugin that adds support for action tags, which are tags that represent
 /// a user's desire for an action, and then disappear after entry.
@@ -154,7 +154,7 @@ class SubmitComposingActionTagCommand extends EditCommand {
       return;
     }
 
-    final textNode = document.getNodeById(extent.nodeId) as TextNode;
+    final textNode = document.getNodeById(extent.nodeId)! as TextNode;
 
     final tagAroundPosition = _findTagUpstream(
       // TODO: deal with these tag rules in requests and commands, should the user really pass them?
@@ -171,21 +171,22 @@ class SubmitComposingActionTagCommand extends EditCommand {
 
     context.composingActionTag.value = null;
 
-    executor.executeCommand(
-      DeleteContentCommand(
-        documentRange: DocumentSelection(
-          base: tagAroundPosition.indexedTag.start,
-          extent: tagAroundPosition.indexedTag.end,
+    executor
+      ..executeCommand(
+        DeleteContentCommand(
+          documentRange: DocumentSelection(
+            base: tagAroundPosition.indexedTag.start,
+            extent: tagAroundPosition.indexedTag.end,
+          ),
         ),
-      ),
-    );
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        DocumentSelection.collapsed(position: tagAroundPosition.indexedTag.start),
-        SelectionChangeType.deleteContent,
-        SelectionReason.userInteraction,
-      ),
-    );
+      )
+      ..executeCommand(
+        ChangeSelectionCommand(
+          DocumentSelection.collapsed(position: tagAroundPosition.indexedTag.start),
+          SelectionChangeType.deleteContent,
+          SelectionReason.userInteraction,
+        ),
+      );
   }
 }
 
@@ -196,6 +197,7 @@ class SubmitComposingActionTagCommand extends EditCommand {
 /// the text, which will also remove any related UI, such as a suggested user popover.
 ///
 /// This request doesn't change the user's selection.
+@immutable
 class CancelComposingActionTagRequest implements EditRequest {
   const CancelComposingActionTagRequest(this.tagRule);
 
@@ -245,7 +247,7 @@ class CancelComposingActionTagCommand extends EditCommand {
     TextNode? textNode;
 
     if (extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       composingToken = _findTagUpstream(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -263,24 +265,25 @@ class CancelComposingActionTagCommand extends EditCommand {
     }
 
     // Remove the composing attribution.
-    executor.executeCommand(
-      RemoveTextAttributionsCommand(
-        documentRange: textNode!.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.endOffset,
+    executor
+      ..executeCommand(
+        RemoveTextAttributionsCommand(
+          documentRange: textNode!.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.endOffset,
+          ),
+          attributions: {actionTagComposingAttribution},
         ),
-        attributions: {actionTagComposingAttribution},
-      ),
-    );
-    executor.executeCommand(
-      AddTextAttributionsCommand(
-        documentRange: textNode.selectionBetween(
-          composingToken.indexedTag.startOffset,
-          composingToken.indexedTag.startOffset + 1,
+      )
+      ..executeCommand(
+        AddTextAttributionsCommand(
+          documentRange: textNode.selectionBetween(
+            composingToken.indexedTag.startOffset,
+            composingToken.indexedTag.startOffset + 1,
+          ),
+          attributions: {actionTagCancelledAttribution},
         ),
-        attributions: {actionTagCancelledAttribution},
-      ),
-    );
+      );
   }
 }
 
@@ -321,7 +324,7 @@ class ActionTagComposingReaction extends EditReaction {
     TextNode? textNode;
 
     if (extent.nodePosition is TextNodePosition) {
-      textNode = document.getNodeById(selection.extent.nodeId) as TextNode;
+      textNode = document.getNodeById(selection.extent.nodeId)! as TextNode;
       tagAroundPosition = _findTagUpstream(
         tagRule: _tagRule,
         nodeId: textNode.id,
@@ -522,12 +525,14 @@ TagAroundPosition? _findTagUpstream({
       return null;
     }
 
-    if (tagRule.isTrigger(currentCharacter)) {
-      // The character we are reading is the trigger.
-      // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any further upstream
-      iteratorUpstream.moveBack();
-      break;
+    if (!tagRule.isTrigger(currentCharacter)) {
+      continue;
     }
+
+    // The character we are reading is the trigger.
+    // We move the iteratorUpstream one last time to include the trigger in the tokenRange and stop looking any further upstream
+    iteratorUpstream.moveBack();
+    break;
   }
 
   final tokenStartOffset = splitIndex - iteratorUpstream.stringAfterLength;
@@ -572,8 +577,8 @@ class ComposingActionTag with ChangeNotifier implements Editable {
     _onChange();
   }
 
-  bool _isInATransaction = false;
-  bool _didChange = false;
+  var _isInATransaction = false;
+  var _didChange = false;
 
   @override
   void onTransactionStart() {

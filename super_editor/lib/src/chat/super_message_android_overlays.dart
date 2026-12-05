@@ -1,34 +1,35 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show Colors, Theme;
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:super_editor/src/chat/super_message.dart';
-import 'package:super_editor/src/chat/super_message_android_touch_interactor.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_android.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/android_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/drag_handle_selection.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/android/toolbar.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
+import "dart:async";
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart" show Colors, Theme;
+import "package:overlord/follow_the_leader.dart";
+import "package:super_editor/src/chat/super_message.dart";
+import "package:super_editor/src/chat/super_message_android_touch_interactor.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_android.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/documents/document_layers.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/platforms/android/android_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/android/drag_handle_selection.dart";
+import "package:super_editor/src/infrastructure/platforms/android/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/android/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/android/toolbar.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
 
 /// Adds and removes an Android-style editor controls overlay, as dictated by an ancestor
 /// [SuperMessageAndroidControlsScope].
@@ -63,10 +64,10 @@ class SuperMessageAndroidControlsOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageAndroidControlsOverlayManager> {
-  final _boundsKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _boundsKey = GlobalKey();
   final _overlayController = OverlayPortalController();
 
-  SuperMessageAndroidControlsController? _controlsController;
+  late SuperMessageAndroidControlsController _controlsController;
   late FollowerAligner _toolbarAligner;
 
   // The type of handle that the user started dragging, e.g., upstream or downstream.
@@ -140,10 +141,10 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
   }
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   void _onSelectionChange() {
     final selection = widget.editor.composer.selection;
@@ -152,13 +153,13 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
     }
 
     if (selection.isCollapsed &&
-        _controlsController!.shouldShowExpandedHandles.value == true &&
+        _controlsController.shouldShowExpandedHandles.value &&
         _dragHandleType == null) {
       // The selection is collapsed, but the expanded handles are visible and the user isn't dragging a handle.
       // This can happen when the selection is expanded, and the user deletes the selected text. The only situation
       // where the expanded handles should be visible when the selection is collapsed is when the selection
       // collapses while the user is dragging an expanded handle, which isn't the case here. Hide the handles.
-      _controlsController!
+      _controlsController
         ..hideExpandedHandles()
         ..hideMagnifier()
         ..hideToolbar();
@@ -170,7 +171,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
       widget.editor.execute([
         ChangeSelectionRequest(newSelection, changeType, SelectionReason.userInteraction),
       ]);
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 
@@ -211,7 +212,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
     )..onHandlePanStart(details, selection, handleType);
 
     // Update the controls for handle dragging.
-    _controlsController!
+    _controlsController
       ..showMagnifier()
       ..hideToolbar();
   }
@@ -248,19 +249,19 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
     _magnifierFocalPoint.value = null;
 
     // Start blinking the caret again, and hide the magnifier.
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
 
     if (widget.editor.composer.selection?.isCollapsed == true &&
         const [HandleType.upstream, HandleType.downstream].contains(handleType)) {
       // The user dragged an expanded handle until the selection collapsed and then released the handle.
       // While the user was dragging, the expanded handles were displayed.
       // Show the collapsed.
-      _controlsController!.hideExpandedHandles();
+      _controlsController.hideExpandedHandles();
     }
 
     if (widget.editor.composer.selection?.isCollapsed == false) {
       // The selection is expanded, show the toolbar.
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
   }
 
@@ -314,18 +315,18 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
   }
 
   List<Widget> _buildExpandedHandles() {
-    if (_controlsController!.expandedHandlesBuilder != null) {
+    if (_controlsController.expandedHandlesBuilder != null) {
       return [
         ValueListenableBuilder(
-          valueListenable: _controlsController!.shouldShowExpandedHandles,
+          valueListenable: _controlsController.shouldShowExpandedHandles,
           builder: (context, shouldShow, child) {
-            return _controlsController!.expandedHandlesBuilder!(
+            return _controlsController.expandedHandlesBuilder!(
               context,
               upstreamHandleKey: DocumentKeys.upstreamHandle,
-              upstreamFocalPoint: _controlsController!.upstreamHandleFocalPoint,
+              upstreamFocalPoint: _controlsController.upstreamHandleFocalPoint,
               upstreamGestureDelegate: _upstreamHandleGesturesDelegate,
               downstreamHandleKey: DocumentKeys.downstreamHandle,
-              downstreamFocalPoint: _controlsController!.downstreamHandleFocalPoint,
+              downstreamFocalPoint: _controlsController.downstreamHandleFocalPoint,
               downstreamGestureDelegate: _downstreamHandleGesturesDelegate,
               shouldShow: shouldShow,
             );
@@ -334,17 +335,17 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
       ];
     }
 
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return [
       ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowExpandedHandles,
+        valueListenable: _controlsController.shouldShowExpandedHandles,
         builder: (context, shouldShow, child) {
           if (!shouldShow) {
             return const SizedBox();
           }
 
           return Follower.withOffset(
-            link: _controlsController!.upstreamHandleFocalPoint,
+            link: _controlsController.upstreamHandleFocalPoint,
             leaderAnchor: Alignment.bottomLeft,
             followerAnchor: Alignment.topRight,
             showWhenUnlinked: false,
@@ -354,7 +355,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
             child: RawGestureDetector(
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {
@@ -376,21 +377,21 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
               child: AndroidSelectionHandle(
                 key: DocumentKeys.upstreamHandle,
                 handleType: HandleType.upstream,
-                color: _controlsController!.controlsColor ?? Theme.of(context).primaryColor,
+                color: _controlsController.controlsColor ?? Theme.of(context).primaryColor,
               ),
             ),
           );
         },
       ),
       ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowExpandedHandles,
+        valueListenable: _controlsController.shouldShowExpandedHandles,
         builder: (context, shouldShow, child) {
           if (!shouldShow) {
             return const SizedBox();
           }
 
           return Follower.withOffset(
-            link: _controlsController!.downstreamHandleFocalPoint,
+            link: _controlsController.downstreamHandleFocalPoint,
             leaderAnchor: Alignment.bottomRight,
             followerAnchor: Alignment.topLeft,
             showWhenUnlinked: false,
@@ -400,7 +401,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
             child: RawGestureDetector(
               gestures: <Type, GestureRecognizerFactory>{
                 EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                  () => EagerPanGestureRecognizer(),
+                  EagerPanGestureRecognizer.new,
                   (EagerPanGestureRecognizer instance) {
                     instance
                       ..shouldAccept = () {
@@ -422,7 +423,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
               child: AndroidSelectionHandle(
                 key: DocumentKeys.downstreamHandle,
                 handleType: HandleType.downstream,
-                color: _controlsController!.controlsColor ?? Theme.of(context).primaryColor,
+                color: _controlsController.controlsColor ?? Theme.of(context).primaryColor,
               ),
             ),
           );
@@ -433,24 +434,24 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
 
   Widget _buildToolbar() {
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowToolbar,
+      valueListenable: _controlsController.shouldShowToolbar,
       builder: (context, shouldShow, child) {
         return shouldShow ? child! : const SizedBox();
       },
       child: Follower.withAligner(
-        link: _controlsController!.toolbarFocalPoint,
+        link: _controlsController.toolbarFocalPoint,
         aligner: _toolbarAligner,
         boundary: const ScreenFollowerBoundary(),
         showDebugPaint: false,
-        child: _toolbarBuilder(context, DocumentKeys.mobileToolbar, _controlsController!.toolbarFocalPoint),
+        child: _toolbarBuilder(context, DocumentKeys.mobileToolbar, _controlsController.toolbarFocalPoint),
       ),
     );
   }
 
   DocumentFloatingToolbarBuilder get _toolbarBuilder {
-    return _controlsController!.toolbarBuilder ?? //
+    return _controlsController.toolbarBuilder ?? //
         widget.defaultToolbarBuilder ??
-        (_, __, ___) => const SizedBox();
+        (_, _, _) => const SizedBox();
   }
 
   Widget _buildMagnifierFocalPoint() {
@@ -467,7 +468,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
           width: 1,
           height: 1,
           child: Leader(
-            link: _controlsController!.magnifierFocalPoint,
+            link: _controlsController.magnifierFocalPoint,
           ),
         );
       },
@@ -476,19 +477,19 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
 
   Widget _buildMagnifier() {
     return ValueListenableBuilder(
-      valueListenable: _controlsController!.shouldShowMagnifier,
+      valueListenable: _controlsController.shouldShowMagnifier,
       builder: (context, shouldShow, child) {
-        return _controlsController!.magnifierBuilder != null //
-            ? _controlsController!.magnifierBuilder!(
+        return _controlsController.magnifierBuilder != null //
+            ? _controlsController.magnifierBuilder!(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShow,
               )
             : _buildDefaultMagnifier(
                 context,
                 DocumentKeys.magnifier,
-                _controlsController!.magnifierFocalPoint,
+                _controlsController.magnifierFocalPoint,
                 shouldShow,
               );
       },
@@ -502,7 +503,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
 
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     return Follower.withOffset(
-      link: _controlsController!.magnifierFocalPoint,
+      link: _controlsController.magnifierFocalPoint,
       offset: Offset(0, -54 * devicePixelRatio),
       leaderAnchor: Alignment.center,
       followerAnchor: Alignment.center,
@@ -773,10 +774,10 @@ class SuperMessageAndroidControlsDocumentLayerState
       return DocumentSelectionLayout(
         upstream: documentLayout.getRectForPosition(
           widget.document.selectUpstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         downstream: documentLayout.getRectForPosition(
           widget.document.selectDownstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         expandedSelectionBounds: documentLayout.getRectForSelection(
           selection.base,
           selection.extent,
@@ -866,7 +867,7 @@ class DefaultAndroidSuperMessageToolbar extends StatelessWidget {
       document: editor.document,
       documentSelection: editor.composer.selection!,
     );
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
 
     messageControlsController.hideToolbar();
   }
@@ -908,7 +909,7 @@ class DefaultAndroidSuperMessageToolbar extends StatelessWidget {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 
@@ -943,7 +944,7 @@ class DefaultAndroidSuperMessageToolbar extends StatelessWidget {
         );
       }
 
-      final nodeContent = selectedNode.copyContent(nodeSelection);
+      final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
       if (nodeContent != null) {
         buffer.write(nodeContent);
         if (i < selectedNodes.length - 1) {

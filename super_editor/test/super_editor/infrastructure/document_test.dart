@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("Document", () {
@@ -8,17 +8,17 @@ void main() {
         test("equivalent TextNodes are equal", () {
           expect(
             TextNode(
-              id: '1',
+              id: "1",
               text: AttributedText(
-                'a',
+                "a",
                 AttributedSpans(),
               ),
             ),
             equals(
               TextNode(
-                id: '1',
+                id: "1",
                 text: AttributedText(
-                  'a',
+                  "a",
                   AttributedSpans(),
                 ),
               ),
@@ -29,16 +29,16 @@ void main() {
         test("different TextNodes are not equal", () {
           expect(
             TextNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'a',
+                    "a",
                     AttributedSpans(),
                   ),
                 ) ==
                 TextNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'b',
+                    "b",
                     AttributedSpans(),
                   ),
                 ),
@@ -49,17 +49,17 @@ void main() {
         test("equivalent ParagraphNodes are equal", () {
           expect(
             ParagraphNode(
-              id: '1',
+              id: "1",
               text: AttributedText(
-                'a',
+                "a",
                 AttributedSpans(),
               ),
             ),
             equals(
               ParagraphNode(
-                id: '1',
+                id: "1",
                 text: AttributedText(
-                  'a',
+                  "a",
                   AttributedSpans(),
                 ),
               ),
@@ -70,16 +70,16 @@ void main() {
         test("different ParagraphNodes are not equal", () {
           expect(
             ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'a',
+                    "a",
                     AttributedSpans(),
                   ),
                 ) ==
                 ParagraphNode(
-                  id: '1',
+                  id: "1",
                   text: AttributedText(
-                    'b',
+                    "b",
                     AttributedSpans(),
                   ),
                 ),
@@ -89,63 +89,63 @@ void main() {
 
         test("equivalent ListItemNodes are equal", () {
           expect(
-            ListItemNode(id: '1', itemType: ListItemType.ordered, text: AttributedText('abcdefghij')),
+            ListItemNode(id: "1", itemType: ListItemType.ordered, text: AttributedText("abcdefghij")),
             equals(
-              ListItemNode(id: '1', itemType: ListItemType.ordered, text: AttributedText('abcdefghij')),
+              ListItemNode(id: "1", itemType: ListItemType.ordered, text: AttributedText("abcdefghij")),
             ),
           );
 
           expect(
-            ListItemNode(id: '1', itemType: ListItemType.unordered, text: AttributedText('abcdefghij')),
+            ListItemNode(id: "1", itemType: ListItemType.unordered, text: AttributedText("abcdefghij")),
             equals(
-              ListItemNode(id: '1', itemType: ListItemType.unordered, text: AttributedText('abcdefghij')),
+              ListItemNode(id: "1", itemType: ListItemType.unordered, text: AttributedText("abcdefghij")),
             ),
           );
         });
 
         test("different ListItemNodes are not equal", () {
           expect(
-            ListItemNode(id: '1', itemType: ListItemType.ordered, text: AttributedText('abcdefghij')) ==
-                ListItemNode(id: '2', itemType: ListItemType.unordered, text: AttributedText('abcdefghij')),
+            ListItemNode(id: "1", itemType: ListItemType.ordered, text: AttributedText("abcdefghij")) ==
+                ListItemNode(id: "2", itemType: ListItemType.unordered, text: AttributedText("abcdefghij")),
             isFalse,
           );
 
           expect(
-            ListItemNode(id: '1', itemType: ListItemType.unordered, text: AttributedText('abcdefghij')) ==
-                ListItemNode(id: '2', itemType: ListItemType.ordered, text: AttributedText('abcdefghij')),
+            ListItemNode(id: "1", itemType: ListItemType.unordered, text: AttributedText("abcdefghij")) ==
+                ListItemNode(id: "2", itemType: ListItemType.ordered, text: AttributedText("abcdefghij")),
             isFalse,
           );
         });
 
         test("equivalent HorizontalRuleNodes are equal", () {
           expect(
-            HorizontalRuleNode(id: '1'),
+            HorizontalRuleNode(id: "1"),
             equals(
-              HorizontalRuleNode(id: '1'),
+              HorizontalRuleNode(id: "1"),
             ),
           );
         });
 
         test("different HorizontalRuleNodes are not equal", () {
           expect(
-            HorizontalRuleNode(id: '1') == HorizontalRuleNode(id: '2'),
+            HorizontalRuleNode(id: "1") == HorizontalRuleNode(id: "2"),
             isFalse,
           );
         });
 
         test("equivalent ImageNodes are equal", () {
           expect(
-            ImageNode(id: '1', imageUrl: 'https://thisisnotreal.com'),
+            ImageNode(id: "1", imageUrl: "https://thisisnotreal.com"),
             equals(
-              ImageNode(id: '1', imageUrl: 'https://thisisnotreal.com'),
+              ImageNode(id: "1", imageUrl: "https://thisisnotreal.com"),
             ),
           );
         });
 
         test("different ImageNodes are not equal", () {
           expect(
-            ImageNode(id: '1', imageUrl: 'https://thisisnotreal1.com') ==
-                ImageNode(id: '1', imageUrl: 'https://thisisnotreal2.com'),
+            ImageNode(id: "1", imageUrl: "https://thisisnotreal1.com") ==
+                ImageNode(id: "1", imageUrl: "https://thisisnotreal2.com"),
             isFalse,
           );
         });

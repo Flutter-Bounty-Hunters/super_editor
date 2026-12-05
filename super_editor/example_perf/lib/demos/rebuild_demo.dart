@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
-import 'package:super_editor/super_editor.dart';
+import "package:super_editor/super_editor.dart";
 
 /// Example of a task component whose height is animated.
 class RebuildCountDemo extends StatefulWidget {
@@ -98,10 +98,7 @@ class _AnimatedTaskComponent extends StatefulWidget {
   const _AnimatedTaskComponent({
     super.key,
     required this.viewModel,
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
+    // ignore: unused_element_parameter
     this.showDebugPaint = false,
   });
 
@@ -114,15 +111,15 @@ class _AnimatedTaskComponent extends StatefulWidget {
 
 class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     with ProxyDocumentComponent<_AnimatedTaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
-  int _counter = 0;
+  var _counter = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +130,7 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Rebuild count $_counter'),
+            Text("Rebuild count $_counter"),
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 4),
               child: Checkbox(
@@ -191,5 +188,5 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     );
   }
 
-  final _animatedSizeKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _animatedSizeKey = GlobalKey();
 }

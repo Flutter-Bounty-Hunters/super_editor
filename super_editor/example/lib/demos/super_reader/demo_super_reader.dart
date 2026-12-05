@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/super_reader/example_document.dart';
+import "dart:async";
+import "package:example/demos/super_reader/example_document.dart";
+import "package:flutter/services.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class SuperReaderDemo extends StatefulWidget {
-  const SuperReaderDemo({Key? key}) : super(key: key);
+  const SuperReaderDemo({super.key});
 
   @override
   State<SuperReaderDemo> createState() => _SuperReaderDemoState();
@@ -51,7 +52,7 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
     );
     // TODO: figure out a general approach for asynchronous behaviors that
     //       need to be carried out in response to user input.
-    _saveToClipboard(textToCopy);
+    unawaited(_saveToClipboard(textToCopy));
   }
 
   String _textInSelection({
@@ -64,7 +65,7 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
     );
 
     final buffer = StringBuffer();
-    for (int i = 0; i < selectedNodes.length; ++i) {
+    for (var i = 0; i < selectedNodes.length; ++i) {
       final selectedNode = selectedNodes[i];
       dynamic nodeSelection;
 
@@ -99,7 +100,7 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
         );
       }
 
-      final nodeContent = selectedNode.copyContent(nodeSelection);
+      final nodeContent = selectedNode.copyContent(nodeSelection as NodeSelection);
       if (nodeContent != null) {
         buffer.write(nodeContent);
         if (i < selectedNodes.length - 1) {
@@ -158,9 +159,9 @@ class _SuperReaderDemoState extends State<SuperReaderDemo> {
     );
   }
 
-  Widget _buildToolbar(context, mobileToolbarKey, focalPoint) {
+  Widget _buildToolbar(BuildContext context, Key mobileToolbarKey, LeaderLink focalPoint) {
     return IOSTextEditingFloatingToolbar(
-      key: mobileToolbarKey,
+      key: mobileToolbarKey as Key?,
       focalPoint: focalPoint,
       onCopyPressed: _copy,
     );

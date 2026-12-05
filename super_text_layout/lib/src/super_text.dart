@@ -1,9 +1,8 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout_logging.dart';
-
-import 'text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/src/text_layout.dart";
+import "package:super_text_layout/super_text_layout_logging.dart";
 
 /// Displays text with a visual layer above the text, and a visual layer
 /// beneath the text, which can be used to add text decorations, like
@@ -23,7 +22,7 @@ import 'text_layout.dart';
 /// unnecessary repaints between your layers and the text content.
 class SuperText extends StatefulWidget {
   const SuperText({
-    Key? key,
+    super.key,
     required this.richText,
     this.textAlign = TextAlign.left,
     this.textDirection = TextDirection.ltr,
@@ -33,7 +32,7 @@ class SuperText extends StatefulWidget {
     this.layerBeneathBuilder,
     this.layerAboveBuilder,
     this.debugTrackTextBuilds = false,
-  }) : super(key: key);
+  });
 
   /// The text to display in this [SuperText] widget.
   final InlineSpan richText;
@@ -74,11 +73,11 @@ class SuperText extends StatefulWidget {
 
 @visibleForTesting
 class SuperTextState extends ProseTextState<SuperText> with ProseTextBlock {
-  final _textLayoutKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textLayoutKey = GlobalKey();
   @override
   ProseTextLayout get textLayout => RenderSuperTextLayout.textLayoutFrom(_textLayoutKey)!;
 
-  int _textBuildCount = 0;
+  var _textBuildCount = 0;
   @visibleForTesting
   int get textBuildCount => _textBuildCount;
 
@@ -148,13 +147,10 @@ class SuperTextAnalytics extends InheritedWidget {
   }
 
   const SuperTextAnalytics({
-    Key? key,
+    super.key,
     this.trackBuilds = false,
-    required Widget child,
-  }) : super(
-          key: key,
-          child: child,
-        );
+    required super.child,
+  });
 
   final bool trackBuilds;
 
@@ -166,12 +162,12 @@ class SuperTextAnalytics extends InheritedWidget {
 
 class _SuperTextLayout extends MultiChildRenderObjectWidget {
   _SuperTextLayout({
-    Key? key,
+    super.key,
     required this.state,
     required LayoutAwareRichText text,
     required Widget foreground,
     required Widget background,
-  }) : super(key: key, children: [background, text, foreground]);
+  }) : super(children: [background, text, foreground]);
 
   final SuperTextState state;
 
@@ -320,6 +316,7 @@ class LayoutAwareRichText extends RichText {
 
   @override
   RenderLayoutAwareParagraph createRenderObject(BuildContext context) {
+    // ignore: prefer_asserts_with_message
     assert(textDirection != null || debugCheckHasDirectionality(context));
     return RenderLayoutAwareParagraph(
       text,
@@ -339,6 +336,7 @@ class LayoutAwareRichText extends RichText {
 
   @override
   void updateRenderObject(BuildContext context, RenderLayoutAwareParagraph renderObject) {
+    // ignore: prefer_asserts_with_message
     assert(textDirection != null || debugCheckHasDirectionality(context));
     renderObject
       ..text = text
@@ -361,34 +359,20 @@ class LayoutAwareRichText extends RichText {
 /// when the layout is marked invalid.
 class RenderLayoutAwareParagraph extends RenderParagraph {
   RenderLayoutAwareParagraph(
-    InlineSpan text, {
-    TextAlign textAlign = TextAlign.start,
-    required TextDirection textDirection,
-    bool softWrap = true,
-    TextOverflow overflow = TextOverflow.clip,
-    TextScaler textScaler = TextScaler.noScaling,
-    int? maxLines,
-    Locale? locale,
-    StrutStyle? strutStyle,
-    TextWidthBasis textWidthBasis = TextWidthBasis.parent,
-    TextHeightBehavior? textHeightBehavior,
-    List<RenderBox>? children,
+    super.text, {
+    super.textAlign,
+    required super.textDirection,
+    super.softWrap,
+    super.overflow,
+    super.textScaler = TextScaler.noScaling,
+    super.maxLines,
+    super.locale,
+    super.strutStyle,
+    super.textWidthBasis,
+    super.textHeightBehavior,
+    super.children,
     VoidCallback? onMarkNeedsLayout,
-  })  : _onMarkNeedsLayout = onMarkNeedsLayout,
-        super(
-          text,
-          textAlign: textAlign,
-          textDirection: textDirection,
-          softWrap: softWrap,
-          overflow: overflow,
-          textScaler: textScaler,
-          maxLines: maxLines,
-          locale: locale,
-          strutStyle: strutStyle,
-          textWidthBasis: textWidthBasis,
-          textHeightBehavior: textHeightBehavior,
-          children: children,
-        );
+  })  : _onMarkNeedsLayout = onMarkNeedsLayout;
 
   VoidCallback? get onMarkNeedsLayout => _onMarkNeedsLayout;
   VoidCallback? _onMarkNeedsLayout;
@@ -414,7 +398,7 @@ class RenderLayoutAwareParagraph extends RenderParagraph {
   }
 
   bool get needsLayout => _needsLayout;
-  bool _needsLayout = true;
+  var _needsLayout = true;
 
   @override
   void markNeedsLayout() {

@@ -1,8 +1,8 @@
-import 'package:super_editor/super_editor.dart';
+import "package:super_editor/super_editor.dart";
 
 List<DocumentNode> frankNodes() {
   return frank
-      .split('\n')
+      .split("\n")
       .where((line) => line.isNotEmpty)
       .map(
         (line) => ParagraphNode(id: Editor.createNodeId(), text: AttributedText(line)),
@@ -16,7 +16,7 @@ Document createInitialDocument() {
   );
 }
 
-const frank = '''
+const frank = """
 Letter 1
 
 To Mrs. Saville, England.
@@ -1594,4 +1594,4 @@ I was at first touched by the expressions of his misery; yet, when I called to m
 
 He sprang from the cabin-window as he said this, upon the ice raft which lay close to the vessel. He was soon borne away by the waves and lost in darkness and distance.
 
-''';
+""";

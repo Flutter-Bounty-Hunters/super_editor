@@ -1,13 +1,12 @@
-import 'dart:typed_data' show Uint8List;
+import "dart:typed_data" show Uint8List;
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/layout_single_column/selection_aware_viewmodel.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
 
 /// [DocumentNode] that represents an image at a URL.
 @immutable
@@ -16,7 +15,7 @@ class ImageNode extends BlockNode {
     required this.id,
     required this.imageUrl,
     this.expectedBitmapSize,
-    this.altText = '',
+    this.altText = "",
     super.metadata,
   }) {
     initAddToMetadata({NodeMetadata.blockType: const NamedAttribution("image")});
@@ -46,7 +45,7 @@ class ImageNode extends BlockNode {
   @override
   String? copyContent(dynamic selection) {
     if (selection is! UpstreamDownstreamNodeSelection) {
-      throw Exception('ImageNode can only copy content from a UpstreamDownstreamNodeSelection.');
+      throw Exception("ImageNode can only copy content from a UpstreamDownstreamNodeSelection.");
     }
 
     return !selection.isCollapsed ? imageUrl : null;
@@ -116,7 +115,7 @@ class ImageComponentBuilder implements ComponentBuilder {
 
     return ImageComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       imageUrl: node.imageUrl,
       expectedSize: node.expectedBitmapSize,
       selectionColor: const Color(0x00000000),
@@ -176,6 +175,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -188,6 +188,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
           selectionColor == other.selectionColor;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^
@@ -200,7 +201,7 @@ class ImageComponentViewModel extends SingleColumnLayoutComponentViewModel with 
 /// Displays an image in a document.
 class ImageComponent extends StatelessWidget {
   const ImageComponent({
-    Key? key,
+    super.key,
     required this.componentKey,
     required this.imageUrl,
     this.expectedSize,
@@ -208,7 +209,7 @@ class ImageComponent extends StatelessWidget {
     this.selection,
     this.opacity = 1.0,
     this.imageBuilder,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final String imageUrl;
@@ -278,6 +279,7 @@ class ImageComponent extends StatelessWidget {
 }
 
 /// The expected size of a piece of content, such as an image that's loading.
+@immutable
 class ExpectedSize {
   const ExpectedSize(this.width, this.height);
 
@@ -315,7 +317,7 @@ class BitmapImageComponentBuilder implements ComponentBuilder {
 
     return BitmapImageComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       imageData: node.imageData,
       expectedSize: node.expectedBitmapSize,
       selectionColor: const Color(0x00000000),
@@ -377,6 +379,7 @@ class BitmapImageComponentViewModel extends SingleColumnLayoutComponentViewModel
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -389,6 +392,7 @@ class BitmapImageComponentViewModel extends SingleColumnLayoutComponentViewModel
           imageData.isSameAs(other.imageData);
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^
       nodeId.hashCode ^
@@ -469,7 +473,7 @@ class BitmapImageNode extends BlockNode {
     required this.id,
     required this.imageData,
     this.expectedBitmapSize,
-    this.altText = '',
+    this.altText = "",
     super.metadata,
   }) {
     initAddToMetadata({NodeMetadata.blockType: const NamedAttribution("image")});

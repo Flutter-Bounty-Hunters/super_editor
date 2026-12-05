@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class DocumentStylesDemo extends StatefulWidget {
-  const DocumentStylesDemo({Key? key}) : super(key: key);
+  const DocumentStylesDemo({super.key});
 
   @override
   State<DocumentStylesDemo> createState() => _DocumentStylesDemoState();
@@ -147,42 +147,42 @@ MutableDocument _createSampleDocument() {
     nodes: [
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 1'),
-        metadata: const {'blockType': header1Attribution},
+        text: AttributedText("Header 1"),
+        metadata: const {"blockType": header1Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 2'),
-        metadata: const {'blockType': header2Attribution},
+        text: AttributedText("Header 2"),
+        metadata: const {"blockType": header2Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 3'),
-        metadata: const {'blockType': header3Attribution},
+        text: AttributedText("Header 3"),
+        metadata: const {"blockType": header3Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 4'),
-        metadata: const {'blockType': header4Attribution},
+        text: AttributedText("Header 4"),
+        metadata: const {"blockType": header4Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 5'),
-        metadata: const {'blockType': header5Attribution},
+        text: AttributedText("Header 5"),
+        metadata: const {"blockType": header5Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Header 6'),
-        metadata: const {'blockType': header6Attribution},
+        text: AttributedText("Header 6"),
+        metadata: const {"blockType": header6Attribution},
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('This is a paragraph of regular text'),
+        text: AttributedText("This is a paragraph of regular text"),
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('This is a blockquote'),
-        metadata: const {'blockType': blockquoteAttribution},
+        text: AttributedText("This is a blockquote"),
+        metadata: const {"blockType": blockquoteAttribution},
       ),
     ],
   );

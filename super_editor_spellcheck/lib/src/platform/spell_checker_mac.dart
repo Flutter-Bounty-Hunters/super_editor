@@ -1,10 +1,10 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:super_editor_spellcheck/src/platform/messages.g.dart';
+import "package:super_editor_spellcheck/src/platform/messages.g.dart";
 
 /// Plugin to check spelling errors in text using the native macOS spell checker.
 class SuperEditorSpellCheckerMacPlugin {
-  final SpellCheckMac _spellCheckApi = SpellCheckMac();
+  final _spellCheckApi = SpellCheckMac();
 
   /// {@macro mac_spell_checker_available_languages}
   Future<List<String>> availableLanguages() async {

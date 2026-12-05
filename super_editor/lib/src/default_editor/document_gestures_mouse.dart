@@ -1,27 +1,26 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/document_scrollable.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/documents/document_selection.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
-
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
+import "package:collection/collection.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/document_scrollable.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/documents/document_selection.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
 
 /// Governs mouse gesture interaction with a document, such as scrolling
 /// a document with a scroll wheel, tapping to place a caret, and
@@ -44,7 +43,7 @@ import 'package:super_editor/src/infrastructure/document_gestures_interaction_ov
 /// [DocumentMouseInteractor] auto-scrolls the editor to make the selection region visible.
 class DocumentMouseInteractor extends StatefulWidget {
   const DocumentMouseInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.editor,
     required this.document,
@@ -56,7 +55,7 @@ class DocumentMouseInteractor extends StatefulWidget {
     required this.fillViewport,
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 
@@ -104,7 +103,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
   // can change size and position during selection.
   DocumentPosition? _dragSelectionBase;
   Offset? _dragEndGlobal;
-  bool _expandSelectionDuringDrag = false;
+  var _expandSelectionDuringDrag = false;
   // When selecting by word, this is the initial word's upstream position.
   DocumentPosition? _wordSelectionUpstream;
   // When selecting by word, this is the initial word's downstream position.
@@ -146,7 +145,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
       _previousSelection = widget.selectionNotifier.value;
     }
     if (widget.selectionChanges != oldWidget.selectionChanges) {
-      _selectionSubscription.cancel();
+      unawaited(_selectionSubscription.cancel());
       _selectionSubscription = widget.selectionChanges.listen(_onSelectionChange);
     }
     if (widget.autoScroller != oldWidget.autoScroller) {
@@ -182,7 +181,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
     if (widget.focusNode == null) {
       _focusNode.dispose();
     }
-    _selectionSubscription.cancel();
+    unawaited(_selectionSubscription.cancel());
     widget.autoScroller
       ..removeListener(_updateDragSelection)
       ..removeListener(_updateMouseCursorAtLatestOffset);
@@ -365,7 +364,7 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
     }
 
     _selectionType = SelectionType.word;
-    bool didSelectContent = false;
+    var didSelectContent = false;
 
     if (docPosition != null) {
       didSelectContent = _selectWordAt(
@@ -628,10 +627,10 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
         _getDocOffsetFromGlobalOffset(_dragStartGlobal!) + Offset(0, widget.autoScroller.deltaWhileAutoScrolling);
     final dragEndInDoc = _getDocOffsetFromGlobalOffset(_dragEndGlobal!);
     editorGesturesLog.finest(
-      '''
+      """
 Updating drag selection:
  - drag start in doc: $dragStartInDoc
- - drag end in doc: $dragEndInDoc''',
+ - drag end in doc: $dragEndInDoc""",
     );
 
     _selectRegion(
@@ -657,7 +656,7 @@ Updating drag selection:
     bool expandSelection = false,
   }) {
     editorGesturesLog.info("Selecting region with selection mode: $selectionType");
-    DocumentSelection? selection = documentLayout.getDocumentSelectionInRegion(
+    final DocumentSelection? selection = documentLayout.getDocumentSelectionInRegion(
       baseOffsetInDocument,
       extentOffsetInDocument,
     );
@@ -832,12 +831,12 @@ Updating drag selection:
   Widget _buildGestureInput({
     required Widget child,
   }) {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return RawGestureDetector(
       behavior: HitTestBehavior.translucent,
       gestures: <Type, GestureRecognizerFactory>{
         TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-          () => TapSequenceGestureRecognizer(),
+          TapSequenceGestureRecognizer.new,
           (TapSequenceGestureRecognizer recognizer) {
             recognizer
               ..onTapUp = _onTapUp
@@ -872,11 +871,11 @@ Updating drag selection:
 class DragRectanglePainter extends CustomPainter {
   DragRectanglePainter({
     this.selectionRect,
-    Listenable? repaint,
-  }) : super(repaint: repaint);
+    super.repaint,
+  });
 
   final Rect? selectionRect;
-  final Paint _selectionPaint = Paint()
+  final _selectionPaint = Paint()
     ..color = const Color(0xFFFF0000)
     ..style = PaintingStyle.stroke;
 

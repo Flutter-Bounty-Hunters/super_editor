@@ -1,8 +1,8 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/rendering.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Displays a task + chat UI.
 ///
@@ -21,12 +21,14 @@ import 'package:super_editor/super_editor.dart';
 ///
 /// The layout is implemented with a [CustomScrollView] and relevant `Sliver`s.
 class TaskAndChatWithCustomScrollViewDemo extends StatefulWidget {
+  const TaskAndChatWithCustomScrollViewDemo({super.key});
+
   @override
   State<TaskAndChatWithCustomScrollViewDemo> createState() => _TaskAndChatWithCustomScrollViewDemoState();
 }
 
 class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCustomScrollViewDemo> {
-  final _scrollViewportKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _scrollViewportKey = GlobalKey();
 
   late MutableDocument _doc;
   late MutableDocumentComposer _composer;
@@ -39,9 +41,9 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
     _doc = MutableDocument(
       nodes: [
         ParagraphNode(
-          id: '1234',
+          id: "1234",
           text: AttributedText(
-            'Notice that when this document is short enough, the messages are pushed to the bottom of the viewport.\n\nTry adding more content to see things scroll.',
+            "Notice that when this document is short enough, the messages are pushed to the bottom of the viewport.\n\nTry adding more content to see things scroll.",
           ),
         )
       ],
@@ -115,7 +117,7 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Task and chat scrolling',
+            "Task and chat scrolling",
             style: TextStyle(
               color: Color(0xFF444444),
               fontSize: 20,
@@ -159,7 +161,7 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const Text(
-            'This is the start of your conversation',
+            "This is the start of your conversation",
             style: TextStyle(
               color: Color(0xFF444444),
               fontSize: 12,
@@ -167,18 +169,18 @@ class _TaskAndChatWithCustomScrollViewDemoState extends State<TaskAndChatWithCus
             ),
           ),
           const Text(
-            'Yesterday at 23:49',
+            "Yesterday at 23:49",
             style: TextStyle(
               color: Color(0xFF888888),
               fontSize: 10,
             ),
           ),
           const SizedBox(height: 16),
-          _buildMessage('Message input is mounted to bottom.'),
+          _buildMessage("Message input is mounted to bottom."),
           const SizedBox(height: 16),
-          _buildMessage('Messages are pushed down when space is available.'),
+          _buildMessage("Messages are pushed down when space is available."),
           const SizedBox(height: 16),
-          _buildMessage('When the task content is longer, the messages are pushed down.'),
+          _buildMessage("When the task content is longer, the messages are pushed down."),
         ],
       ),
     );
@@ -238,9 +240,9 @@ class SliverStickToBottom extends SingleChildRenderObjectWidget {
   /// Creates a sliver that positions its child at the bottom of the screen or
   /// scrolls it off screen if there's not enough space
   const SliverStickToBottom({
-    required Widget child,
-    Key? key,
-  }) : super(key: key, child: child);
+    required Widget super.child,
+    super.key,
+  });
 
   @override
   RenderSliverStickToBottom createRenderObject(BuildContext context) => RenderSliverStickToBottom();
@@ -250,8 +252,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
   /// Creates a [RenderSliver] that wraps a [RenderBox] will be aligned at the
   /// bottom or scrolled off screen
   RenderSliverStickToBottom({
-    RenderBox? child,
-  }) : super(child: child);
+    super.child,
+  });
 
   @override
   void performLayout() {
@@ -264,10 +266,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
     switch (constraints.axis) {
       case Axis.horizontal:
         childExtent = child!.size.width;
-        break;
       case Axis.vertical:
         childExtent = child!.size.height;
-        break;
     }
     final paintedChildSize = calculatePaintOffset(
       constraints,
@@ -280,8 +280,8 @@ class RenderSliverStickToBottom extends RenderSliverSingleBoxAdapter {
       to: childExtent,
     );
 
-    assert(paintedChildSize.isFinite);
-    assert(paintedChildSize >= 0.0);
+    assert(paintedChildSize.isFinite, "The painted child size must be finite, but it was $paintedChildSize");
+    assert(paintedChildSize >= 0.0, "The painted child size must be non-negative, but it was $paintedChildSize");
     geometry = SliverGeometry(
       paintOrigin: max(0, constraints.remainingPaintExtent - childExtent),
       scrollExtent: childExtent,

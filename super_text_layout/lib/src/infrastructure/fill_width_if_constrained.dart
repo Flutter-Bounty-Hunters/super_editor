@@ -1,5 +1,5 @@
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import "package:flutter/rendering.dart";
+import "package:flutter/widgets.dart";
 
 /// Forces [child] to take up all available width when the
 /// incoming width constraint is bounded, otherwise the [child]
@@ -9,9 +9,9 @@ import 'package:flutter/widgets.dart';
 /// widget and use the standard widget.
 class FillWidthIfConstrained extends SingleChildRenderObjectWidget {
   const FillWidthIfConstrained({
-    Key? key,
-    required Widget child,
-  }) : super(key: key, child: child);
+    super.key,
+    required Widget super.child,
+  });
 
   @override
   RenderObject createRenderObject(BuildContext context) {

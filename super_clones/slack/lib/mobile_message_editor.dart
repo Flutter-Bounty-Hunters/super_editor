@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:slack/styles.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:slack/styles.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An input field where users can compose rich text messages.
 class MobileMessageEditor extends StatefulWidget {
@@ -20,13 +20,13 @@ class MobileMessageEditor extends StatefulWidget {
 }
 
 class _MobileMessageEditorState extends State<MobileMessageEditor> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
   final _panelFocusNode = FocusNode();
   final _editorFocusNode = FocusNode();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
   late Editor _editor;
 
   /// The message being composed.
@@ -36,7 +36,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
       nodes: [
         ParagraphNode(
           id: Editor.createNodeId(),
-          text: AttributedText(''),
+          text: AttributedText(""),
         ),
       ],
     );
@@ -152,7 +152,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
   Widget build(BuildContext context) {
     return DecoratedBox(
       key: _editorSheetKey,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(32),
@@ -196,31 +196,29 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
   }
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle touch events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 48,
-              height: 3,
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(3),
-              ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle touch events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 48,
+            height: 3,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -256,12 +254,12 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
   /// This panel contains a hint text, an add button and the microphone button.
   Widget _buildNonFocusedBottomPanel() {
     return GestureDetector(
-      onTap: () => _panelFocusNode.requestFocus(),
+      onTap: _panelFocusNode.requestFocus,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5.0),
         child: Row(
           children: [
-            _AddButton(),
+            const _AddButton(),
             Expanded(
               child: Text(
                 widget.hintText,
@@ -306,9 +304,9 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -359,8 +357,8 @@ class _ChatEditorState extends State<_ChatEditor> {
         focusNode: widget.editorFocusNode,
         editor: widget.editor,
         isImeConnected: _isImeConnected,
-        imePolicies: SuperEditorImePolicies(),
-        selectionPolicies: SuperEditorSelectionPolicies(),
+        imePolicies: const SuperEditorImePolicies(),
+        selectionPolicies: const SuperEditorSelectionPolicies(),
         shrinkWrap: false,
         stylesheet: messageEditorStylesheet,
         componentBuilders: [
@@ -375,7 +373,7 @@ class _ChatEditorState extends State<_ChatEditor> {
   }
 }
 
-TextStyle _hintTextStyleBuilder(context) => TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       fontSize: 14,
       color: Colors.grey,
     );
@@ -408,23 +406,24 @@ class _SlackMobileEditorToolbarState extends State<_SlackMobileEditorToolbar> {
           color: backgroundColor,
           child: Row(
             children: [
-              _AddButton(),
+              const _AddButton(),
               IconButton(onPressed: () {}, icon: const Icon(Icons.format_size)),
               IconButton(onPressed: () {}, icon: const Icon(Icons.emoji_emotions_outlined)),
               IconButton(onPressed: () {}, icon: const Icon(Icons.alternate_email)),
-              Spacer(),
-              widget.onSendMessage != null
-                  ? CircleAvatar(
-                      backgroundColor: Colors.green,
-                      child: IconButton(
-                        onPressed: widget.onSendMessage,
-                        icon: const Icon(Icons.send),
-                      ),
-                    )
-                  : IconButton(
-                      onPressed: null,
-                      icon: const Icon(Icons.send),
-                    ),
+              const Spacer(),
+              if (widget.onSendMessage != null)
+                CircleAvatar(
+                  backgroundColor: Colors.green,
+                  child: IconButton(
+                    onPressed: widget.onSendMessage,
+                    icon: const Icon(Icons.send),
+                  ),
+                )
+              else
+                const IconButton(
+                  onPressed: null,
+                  icon: Icon(Icons.send),
+                ),
               const SizedBox(width: 10),
             ],
           ),
@@ -442,9 +441,9 @@ class _AddButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: () {},
       style: ElevatedButton.styleFrom(
-        shape: CircleBorder(),
-        padding: EdgeInsets.all(6),
-        backgroundColor: Color(0xFF22242A),
+        shape: const CircleBorder(),
+        padding: const EdgeInsets.all(6),
+        backgroundColor: const Color(0xFF22242A),
       ),
       child: Icon(
         Icons.add,

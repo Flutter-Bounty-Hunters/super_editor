@@ -1,14 +1,14 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/infrastructure/text_input.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/infrastructure/text_input.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
-import '../test_tools.dart';
+import "../test_tools.dart";
 
 void main() {
   group("SuperTextField > scrolling >", () {
@@ -56,7 +56,7 @@ void main() {
         // Type characters to the right, well beyond the right edge of the
         // viewport. Ensure that the caret remains visible at all times.
         const textToType = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna.";
-        for (int i = 0; i < textToType.length; i += 1) {
+        for (var i = 0; i < textToType.length; i += 1) {
           await tester.typeImeText(textToType[i]);
           await tester.pump();
 
@@ -88,7 +88,7 @@ void main() {
         // Move the caret to the right a large number of times, such that it's
         // guaranteed to push beyond the right edge of the viewport. Ensure that
         // the caret remains visible at all times.
-        for (int i = 0; i < 100; i += 1) {
+        for (var i = 0; i < 100; i += 1) {
           await tester.pressRightArrow();
           await tester.pump();
 
@@ -200,29 +200,23 @@ Future<void> _pumpSingleLineTextField(
         body: Center(
           child: SizedBox(
             width: width ?? 400,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: SuperTextField(
-                        textController: controller,
-                        hintBuilder: _createHintBuilder("Hint text..."),
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                        minLines: 1,
-                        maxLines: 1,
-                        inputSource: TextInputSource.ime,
-                      ),
-                    ),
-                    if (showClearIcon) //
-                      const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: Icon(Icons.clear, size: 16),
-                      ),
-                  ],
+                Expanded(
+                  child: SuperTextField(
+                    textController: controller,
+                    hintBuilder: _createHintBuilder("Hint text..."),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                    minLines: 1,
+                    maxLines: 1,
+                    inputSource: TextInputSource.ime,
+                  ),
                 ),
+                if (showClearIcon) //
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: Icon(Icons.clear, size: 16),
+                  ),
               ],
             ),
           ),

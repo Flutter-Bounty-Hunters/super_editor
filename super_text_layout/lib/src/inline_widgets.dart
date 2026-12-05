@@ -1,5 +1,8 @@
+import "package:flutter/foundation.dart";
+
 /// A placeholder to be given to an `AttributedText`, and later replaced
 /// within an inline network image.
+@immutable
 class InlineNetworkImagePlaceholder {
   const InlineNetworkImagePlaceholder(this.url);
 
@@ -16,6 +19,7 @@ class InlineNetworkImagePlaceholder {
 
 /// A placeholder to be given to an `AttributedText`, and later replaced
 /// within an inline asset image.
+@immutable
 class InlineAssetImagePlaceholder {
   const InlineAssetImagePlaceholder(this.assetPath);
 

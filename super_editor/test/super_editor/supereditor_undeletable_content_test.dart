@@ -1,25 +1,25 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../test_tools.dart';
+import "../test_tools.dart";
 
 void main() {
-  group('SuperEditor > undeletable content > prevents deletion > ', () {
+  group("SuperEditor > undeletable content > prevents deletion > ", () {
     // Instead of only testing a single arbitrary desktop, the desktop tests run for all desktop
     // platforms because on mac the backspace is handled by selectors and on the other platforms
     // it is handled by the keyboard handlers. See `MacOsSelectors` for more information.
-    group('with collapsed selection > ', () {
-      group('with backspace', () {
-        testWidgetsOnDesktop('at the downstream edge of the node', (tester) async {
+    group("with collapsed selection > ", () {
+      group("with backspace", () {
+        testWidgetsOnDesktop("at the downstream edge of the node", (tester) async {
           await _pumpHrThenParagraphTestApp(tester);
 
           const hrDownstreamEdgePosition = DocumentPosition(
-            nodeId: 'hr',
+            nodeId: "hr",
             nodePosition: UpstreamDownstreamNodePosition.downstream(),
           );
 
@@ -41,8 +41,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(
@@ -53,24 +53,24 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('at the beginning of the downstream node', (tester) async {
+        testWidgetsOnDesktop("at the beginning of the downstream node", (tester) async {
           await _pumpParagraphThenHrThenParagraphTestApp(tester);
 
           // Place the caret at the beginning of the second paragraph.
-          await tester.placeCaretInParagraph('2', 0);
+          await tester.placeCaretInParagraph("2", 0);
 
           // Press backspace trying to delete the horizontal rule.
           await tester.pressBackspace();
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the two paragraphs were merged.
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'Paragraph 1Paragraph 2',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "Paragraph 1Paragraph 2",
           );
 
           // Ensure the caret moved to the end of existing test of the first paragraph.
@@ -79,7 +79,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -88,12 +88,12 @@ void main() {
         });
       });
 
-      group('with delete', () {
-        testWidgetsOnDesktop('at the upstream edge of the node', (tester) async {
+      group("with delete", () {
+        testWidgetsOnDesktop("at the upstream edge of the node", (tester) async {
           await _pumpParagraphThenHrTestApp(tester);
 
           const hrUpstreamEdgePosition = DocumentPosition(
-            nodeId: 'hr',
+            nodeId: "hr",
             nodePosition: UpstreamDownstreamNodePosition.upstream(),
           );
 
@@ -115,8 +115,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(
@@ -127,24 +127,24 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('at the end of the upstream node', (tester) async {
+        testWidgetsOnDesktop("at the end of the upstream node", (tester) async {
           await _pumpParagraphThenHrThenParagraphTestApp(tester);
 
           // Place the caret at the end of the first paragraph.
-          await tester.placeCaretInParagraph('1', 11);
+          await tester.placeCaretInParagraph("1", 11);
 
           // Press backspace trying to delete the horizontal rule.
           await tester.pressDelete();
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the two paragraphs were merged.
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'Paragraph 1Paragraph 2',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "Paragraph 1Paragraph 2",
           );
 
           // Ensure the caret stayed where it was.
@@ -153,7 +153,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -162,12 +162,12 @@ void main() {
         });
       });
 
-      group('with backspace in software keyboard', () {
-        testWidgetsOnMobile('at the downstream edge of the node', (tester) async {
+      group("with backspace in software keyboard", () {
+        testWidgetsOnMobile("at the downstream edge of the node", (tester) async {
           await _pumpHrThenParagraphTestApp(tester);
 
           const hrDownstreamPosition = DocumentPosition(
-            nodeId: 'hr',
+            nodeId: "hr",
             nodePosition: UpstreamDownstreamNodePosition.downstream(),
           );
 
@@ -188,22 +188,22 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~',
+              oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~',
+              oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection was kept where it was.
           expect(
@@ -216,9 +216,9 @@ void main() {
       });
     });
 
-    group('with expanded selection > ', () {
-      group('with backspace', () {
-        testWidgetsOnDesktop('for downstream selection', (tester) async {
+    group("with expanded selection > ", () {
+      group("with backspace", () {
+        testWidgetsOnDesktop("for downstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -227,11 +227,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -248,14 +248,14 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -263,7 +263,7 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('for upstream selection', (tester) async {
+        testWidgetsOnDesktop("for upstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -272,11 +272,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -293,11 +293,11 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnAllPlatforms('when multiple deletable and undeletable nodes are selected', (tester) async {
+        testWidgetsOnAllPlatforms("when multiple deletable and undeletable nodes are selected", (tester) async {
           final testContext = await _pumpMultipleDeletableAndUndeletableNodesTestApp(tester);
 
           // Select from "Para>graph 1" to "Paragraph <3".
@@ -305,11 +305,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '3',
+                  nodeId: "3",
                   nodePosition: TextNodePosition(offset: 10),
                 ),
               ),
@@ -326,28 +326,28 @@ void main() {
           // of the selection.
           final document = SuperEditorInspector.findDocument()!;
           expect(document.nodeCount, 4);
-          expect(SuperEditorInspector.findTextInComponent('1'), AttributedText('Para3'));
+          expect(SuperEditorInspector.findTextInComponent("1"), AttributedText("Para3"));
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the undeletable content was not deleted.
-          expect(document.getNodeById('hr1'), isNotNull);
-          expect(document.getNodeById('hr1'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr1"), isNotNull);
+          expect(document.getNodeById("hr1"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr2'), isNotNull);
-          expect(document.getNodeById('hr2'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr2"), isNotNull);
+          expect(document.getNodeById("hr2"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr3'), isNotNull);
-          expect(document.getNodeById('hr3'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr3"), isNotNull);
+          expect(document.getNodeById("hr3"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at upstream edge and ends at a downstream deletable node',
+        testWidgetsOnDesktop("when selection starts at upstream edge and ends at a downstream deletable node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -356,11 +356,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -376,25 +376,25 @@ void main() {
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'graph 1',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "graph 1",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at downstream edge and ends at an upstream deletable node',
+        testWidgetsOnDesktop("when selection starts at downstream edge and ends at an upstream deletable node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -403,11 +403,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -423,25 +423,25 @@ void main() {
           // Ensure that the deletable content was deleted and selection moved to the upstream edge
           // of the selection
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'Para',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "Para",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at an upstream deletable node and ends at the downstream edge',
+        testWidgetsOnDesktop("when selection starts at an upstream deletable node and ends at the downstream edge",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -450,11 +450,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -469,23 +469,23 @@ void main() {
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'Para');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Para");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at a downstream deletable node and ends at the upstream edge',
+        testWidgetsOnDesktop("when selection starts at a downstream deletable node and ends at the upstream edge",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -494,11 +494,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -513,34 +513,34 @@ void main() {
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'graph 1');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "graph 1");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
         testWidgetsOnDesktop(
-            'when selection starts at the dowstream edge and ends at the beginning of the downstream node',
+            "when selection starts at the dowstream edge and ends at the beginning of the downstream node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
           const selection = DocumentSelection(
             base: DocumentPosition(
-              nodeId: 'hr',
+              nodeId: "hr",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
           );
@@ -560,25 +560,25 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(SuperEditorInspector.findDocumentSelection(), selection);
         });
 
         testWidgetsOnDesktop(
-            'when selection starts at the upstream edge and ends at the beginning of the downstream node',
+            "when selection starts at the upstream edge and ends at the beginning of the downstream node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
           const selection = DocumentSelection(
             base: DocumentPosition(
-              nodeId: 'hr',
+              nodeId: "hr",
               nodePosition: UpstreamDownstreamNodePosition.upstream(),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 0),
             ),
           );
@@ -598,14 +598,14 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(SuperEditorInspector.findDocumentSelection(), selection);
         });
 
-        testWidgetsOnDesktop('when selection starts at upstream edge and ends at the end of the upstream node',
+        testWidgetsOnDesktop("when selection starts at upstream edge and ends at the end of the upstream node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -614,11 +614,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -633,8 +633,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection moved to the end of the upstream node.
           expect(
@@ -642,7 +642,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -650,7 +650,7 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when selection starts at downstream edge and ends at the end of the upstream node',
+        testWidgetsOnDesktop("when selection starts at downstream edge and ends at the end of the upstream node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -659,11 +659,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -678,8 +678,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection moved to the end of the upstream node.
           expect(
@@ -687,7 +687,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 11),
                 ),
               ),
@@ -695,19 +695,19 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and starts with a non-deletable node',
+        testWidgetsOnDesktop("when the whole document is selected and starts with a non-deletable node",
             (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
                   ],
                 ),
@@ -729,11 +729,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 17),
               ),
             ),
@@ -749,7 +749,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -763,17 +763,17 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and ends with a non-deletable node', (tester) async {
+        testWidgetsOnDesktop("when the whole document is selected and ends with a non-deletable node", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('This is some text'),
+                      id: "1",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -795,11 +795,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -815,7 +815,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -829,21 +829,21 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and starts and ends with non-deletable nodes',
+        testWidgetsOnDesktop("when the whole document is selected and starts and ends with non-deletable nodes",
             (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -865,11 +865,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -886,7 +886,7 @@ void main() {
           expect(document.getNodeAt(0), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(2), isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -900,19 +900,19 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when all nodes are non-deletable', (tester) async {
+        testWidgetsOnDesktop("when all nodes are non-deletable", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -940,11 +940,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -966,35 +966,35 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
           );
         });
 
-        testWidgetsOnDesktop('when all nodes in selection are non-deletable and document contains deletable nodes',
+        testWidgetsOnDesktop("when all nodes in selection are non-deletable and document contains deletable nodes",
             (tester) async {
           final testContext = await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    ParagraphNode(id: '1', text: AttributedText()),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    ParagraphNode(id: "1", text: AttributedText()),
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '4', metadata: const {
+                    HorizontalRuleNode(id: "4", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    ParagraphNode(id: '5', text: AttributedText()),
+                    ParagraphNode(id: "5", text: AttributedText()),
                   ],
                 ),
               )
@@ -1013,11 +1013,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '4',
+                  nodeId: "4",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -1045,11 +1045,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '4',
+                nodeId: "4",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -1057,8 +1057,8 @@ void main() {
         });
       });
 
-      group('with delete', () {
-        testWidgetsOnDesktop('for downstream selection', (tester) async {
+      group("with delete", () {
+        testWidgetsOnDesktop("for downstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -1067,11 +1067,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -1088,11 +1088,11 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('for upstream selection', (tester) async {
+        testWidgetsOnDesktop("for upstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -1101,11 +1101,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -1122,11 +1122,11 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when multiple deletable and undeletable nodes are selected', (tester) async {
+        testWidgetsOnDesktop("when multiple deletable and undeletable nodes are selected", (tester) async {
           final testContext = await _pumpMultipleDeletableAndUndeletableNodesTestApp(tester);
 
           // Select from "Para>graph 1" to "Paragraph <3".
@@ -1134,11 +1134,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '3',
+                  nodeId: "3",
                   nodePosition: TextNodePosition(offset: 10),
                 ),
               ),
@@ -1155,28 +1155,28 @@ void main() {
           // of the first deletable node.
           final document = SuperEditorInspector.findDocument()!;
           expect(document.nodeCount, 4);
-          expect(SuperEditorInspector.findTextInComponent('1'), AttributedText('Para3'));
+          expect(SuperEditorInspector.findTextInComponent("1"), AttributedText("Para3"));
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the undeletable content was not deleted.
-          expect(document.getNodeById('hr1'), isNotNull);
-          expect(document.getNodeById('hr1'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr1"), isNotNull);
+          expect(document.getNodeById("hr1"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr2'), isNotNull);
-          expect(document.getNodeById('hr2'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr2"), isNotNull);
+          expect(document.getNodeById("hr2"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr3'), isNotNull);
-          expect(document.getNodeById('hr3'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr3"), isNotNull);
+          expect(document.getNodeById("hr3"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at upstream edge and ends at a downstream deletable node',
+        testWidgetsOnDesktop("when selection starts at upstream edge and ends at a downstream deletable node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -1185,11 +1185,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1205,25 +1205,25 @@ void main() {
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'graph 1',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "graph 1",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at downstream edge and ends at an upstream deletable node',
+        testWidgetsOnDesktop("when selection starts at downstream edge and ends at an upstream deletable node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -1232,11 +1232,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -1252,25 +1252,25 @@ void main() {
           // Ensure that the deletable content was deleted and selection moved to the upstream edge
           // of the selection
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'Para',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "Para",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at an upstream deletable node and ends at the downstream edge',
+        testWidgetsOnDesktop("when selection starts at an upstream deletable node and ends at the downstream edge",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -1279,11 +1279,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -1298,23 +1298,23 @@ void main() {
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'Para');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Para");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnDesktop('when selection starts at a downstream deletable node and ends at the upstream edge',
+        testWidgetsOnDesktop("when selection starts at a downstream deletable node and ends at the upstream edge",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -1323,11 +1323,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -1342,24 +1342,24 @@ void main() {
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'graph 1');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "graph 1");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
         testWidgetsOnDesktop(
-            'when selection starts at downstream edge and ends at the beginning of the downstream node',
+            "when selection starts at downstream edge and ends at the beginning of the downstream node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -1368,11 +1368,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
               ),
@@ -1387,8 +1387,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection moved to the beginning of the downstream node.
           expect(
@@ -1396,7 +1396,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
               ),
@@ -1404,7 +1404,7 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when selection starts at upstream edge and ends at the beginning of the downstream node',
+        testWidgetsOnDesktop("when selection starts at upstream edge and ends at the beginning of the downstream node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -1413,11 +1413,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
               ),
@@ -1432,8 +1432,8 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection moved to the beginning of the downstream node.
           expect(
@@ -1441,7 +1441,7 @@ void main() {
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
                 position: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 0),
                 ),
               ),
@@ -1449,17 +1449,17 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when selection starts at upstream edge and ends at the end of the upstream node',
+        testWidgetsOnDesktop("when selection starts at upstream edge and ends at the end of the upstream node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           const selection = DocumentSelection(
             base: DocumentPosition(
-              nodeId: 'hr',
+              nodeId: "hr",
               nodePosition: UpstreamDownstreamNodePosition.upstream(),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
           );
@@ -1479,24 +1479,24 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(SuperEditorInspector.findDocumentSelection(), selection);
         });
 
-        testWidgetsOnDesktop('when selection starts at downstream edge and ends at the end of the upstream node',
+        testWidgetsOnDesktop("when selection starts at downstream edge and ends at the end of the upstream node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           const selection = DocumentSelection(
             base: DocumentPosition(
-              nodeId: 'hr',
+              nodeId: "hr",
               nodePosition: UpstreamDownstreamNodePosition.downstream(),
             ),
             extent: DocumentPosition(
-              nodeId: '1',
+              nodeId: "1",
               nodePosition: TextNodePosition(offset: 11),
             ),
           );
@@ -1516,26 +1516,26 @@ void main() {
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
 
           // Ensure the selection didn't change.
           expect(SuperEditorInspector.findDocumentSelection(), selection);
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and starts with a non-deletable node',
+        testWidgetsOnDesktop("when the whole document is selected and starts with a non-deletable node",
             (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
                   ],
                 ),
@@ -1557,11 +1557,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: TextNodePosition(offset: 17),
               ),
             ),
@@ -1577,7 +1577,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -1591,17 +1591,17 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and ends with a non-deletable node', (tester) async {
+        testWidgetsOnDesktop("when the whole document is selected and ends with a non-deletable node", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('This is some text'),
+                      id: "1",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -1623,11 +1623,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -1643,7 +1643,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -1657,21 +1657,21 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and starts and ends with non-deletable nodes',
+        testWidgetsOnDesktop("when the whole document is selected and starts and ends with non-deletable nodes",
             (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -1693,11 +1693,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -1714,7 +1714,7 @@ void main() {
           expect(document.getNodeAt(0), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(2), isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -1728,19 +1728,19 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when all nodes are non-deletable', (tester) async {
+        testWidgetsOnDesktop("when all nodes are non-deletable", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -1768,11 +1768,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -1794,35 +1794,35 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
           );
         });
 
-        testWidgetsOnDesktop('when all nodes in selection are non-deletable and document contains deletable nodes',
+        testWidgetsOnDesktop("when all nodes in selection are non-deletable and document contains deletable nodes",
             (tester) async {
           final testContext = await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    ParagraphNode(id: '1', text: AttributedText()),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    ParagraphNode(id: "1", text: AttributedText()),
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '4', metadata: const {
+                    HorizontalRuleNode(id: "4", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    ParagraphNode(id: '5', text: AttributedText()),
+                    ParagraphNode(id: "5", text: AttributedText()),
                   ],
                 ),
               )
@@ -1841,11 +1841,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '4',
+                  nodeId: "4",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -1873,11 +1873,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '4',
+                nodeId: "4",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -1885,8 +1885,8 @@ void main() {
         });
       });
 
-      group('when typing', () {
-        testWidgetsOnDesktop('with multiple nodes selected', (tester) async {
+      group("when typing", () {
+        testWidgetsOnDesktop("with multiple nodes selected", (tester) async {
           final testContext = await _pumpMultipleDeletableAndUndeletableNodesTestApp(tester);
 
           // Select from "Para>graph 1" to "Paragraph <3".
@@ -1894,11 +1894,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '3',
+                  nodeId: "3",
                   nodePosition: TextNodePosition(offset: 10),
                 ),
               ),
@@ -1909,36 +1909,36 @@ void main() {
           await tester.pump();
 
           // Type a character to replace the selected nodes.
-          await tester.typeImeText('X');
+          await tester.typeImeText("X");
 
           // Ensure that the deletable content was deleted and the text was inserted at the upstream
           // edge of the selection.
           final document = SuperEditorInspector.findDocument()!;
           expect(document.nodeCount, 4);
-          expect(SuperEditorInspector.findTextInComponent('1'), AttributedText('ParaX3'));
+          expect(SuperEditorInspector.findTextInComponent("1"), AttributedText("ParaX3"));
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
               ),
             ),
           );
 
           // Ensure that the undeletable content was not deleted.
-          expect(document.getNodeById('hr1'), isNotNull);
-          expect(document.getNodeById('hr1'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr1"), isNotNull);
+          expect(document.getNodeById("hr1"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr2'), isNotNull);
-          expect(document.getNodeById('hr2'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr2"), isNotNull);
+          expect(document.getNodeById("hr2"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr3'), isNotNull);
-          expect(document.getNodeById('hr3'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr3"), isNotNull);
+          expect(document.getNodeById("hr3"), isA<HorizontalRuleNode>());
         });
       });
 
-      group('with backspace in software keyboard', () {
-        testWidgetsOnMobile('for downstream selection', (tester) async {
+      group("with backspace in software keyboard", () {
+        testWidgetsOnMobile("for downstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -1947,11 +1947,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -1966,25 +1966,25 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~',
+              oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~',
+              oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('for upstream selection', (tester) async {
+        testWidgetsOnMobile("for upstream selection", (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
           // Select the whole hr. Use a command instead of a user gesture to have
@@ -1993,11 +1993,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -2012,25 +2012,25 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~',
+              oldText: ". ~",
               selection: TextSelection(baseOffset: 2, extentOffset: 3),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~',
+              oldText: ". ~",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 3),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when multiple deletable and undeletable nodes are selected', (tester) async {
+        testWidgetsOnMobile("when multiple deletable and undeletable nodes are selected", (tester) async {
           final testContext = await _pumpMultipleDeletableAndUndeletableNodesTestApp(tester);
 
           // Select from "Para>graph 1" to "Paragraph <3".
@@ -2038,11 +2038,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '3',
+                  nodeId: "3",
                   nodePosition: TextNodePosition(offset: 10),
                 ),
               ),
@@ -2057,15 +2057,15 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3',
+              oldText: ". Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3",
               selection: TextSelection(baseOffset: 6, extentOffset: 42),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3',
+              oldText: ". Paragraph 1\n~\n~\nParagraph 2\n~\nParagraph 3",
               deletedRange: TextSelection(baseOffset: 6, extentOffset: 42),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
@@ -2073,28 +2073,28 @@ void main() {
           // of the first deletable node.
           final document = SuperEditorInspector.findDocument()!;
           expect(document.nodeCount, 4);
-          expect(SuperEditorInspector.findTextInComponent('1'), AttributedText('Para3'));
+          expect(SuperEditorInspector.findTextInComponent("1"), AttributedText("Para3"));
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the undeletable content was not deleted.
-          expect(document.getNodeById('hr1'), isNotNull);
-          expect(document.getNodeById('hr1'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr1"), isNotNull);
+          expect(document.getNodeById("hr1"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr2'), isNotNull);
-          expect(document.getNodeById('hr2'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr2"), isNotNull);
+          expect(document.getNodeById("hr2"), isA<HorizontalRuleNode>());
 
-          expect(document.getNodeById('hr3'), isNotNull);
-          expect(document.getNodeById('hr3'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr3"), isNotNull);
+          expect(document.getNodeById("hr3"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when selection starts at upstream edge and ends at a downstream deletable node',
+        testWidgetsOnMobile("when selection starts at upstream edge and ends at a downstream deletable node",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -2103,11 +2103,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -2122,40 +2122,40 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\nParagraph 1',
+              oldText: ". ~\nParagraph 1",
               selection: TextSelection(baseOffset: 2, extentOffset: 8),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\nParagraph 1',
+              oldText: ". ~\nParagraph 1",
               deletedRange: TextSelection(baseOffset: 2, extentOffset: 8),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'graph 1',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "graph 1",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when selection starts at downstream edge and ends at an upstream deletable node',
+        testWidgetsOnMobile("when selection starts at downstream edge and ends at an upstream deletable node",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -2164,11 +2164,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
               ),
@@ -2183,40 +2183,40 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. Paragraph 1\n~',
+              oldText: ". Paragraph 1\n~",
               selection: TextSelection(baseOffset: 15, extentOffset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. Paragraph 1\n~',
+              oldText: ". Paragraph 1\n~",
               deletedRange: TextSelection(baseOffset: 15, extentOffset: 6),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the deletable content was deleted and selection moved to the upstream edge
           // of the selection
           expect(
-            SuperEditorInspector.findTextInComponent('1').toPlainText(),
-            'Para',
+            SuperEditorInspector.findTextInComponent("1").toPlainText(),
+            "Para",
           );
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when selection starts at an upstream deletable node and ends at the downstream edge',
+        testWidgetsOnMobile("when selection starts at an upstream deletable node and ends at the downstream edge",
             (tester) async {
           final testContext = await _pumpParagraphThenHrTestApp(tester);
 
@@ -2225,11 +2225,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -2244,37 +2244,37 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. Paragraph 1\n~',
+              oldText: ". Paragraph 1\n~",
               selection: TextSelection(baseOffset: 6, extentOffset: 15),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. Paragraph 1\n~',
+              oldText: ". Paragraph 1\n~",
               deletedRange: TextSelection(baseOffset: 6, extentOffset: 15),
               selection: TextSelection.collapsed(offset: 6),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'Para');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Para");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 4)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when selection starts at a downstream deletable node and ends at the upstream edge',
+        testWidgetsOnMobile("when selection starts at a downstream deletable node and ends at the upstream edge",
             (tester) async {
           final testContext = await _pumpHrThenParagraphTestApp(tester);
 
@@ -2283,11 +2283,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '1',
+                  nodeId: "1",
                   nodePosition: TextNodePosition(offset: 4),
                 ),
                 extent: DocumentPosition(
-                  nodeId: 'hr',
+                  nodeId: "hr",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
               ),
@@ -2302,48 +2302,48 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\nParagraph 1',
+              oldText: ". ~\nParagraph 1",
               selection: TextSelection(baseOffset: 8, extentOffset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\nParagraph 1',
+              oldText: ". ~\nParagraph 1",
               deletedRange: TextSelection(baseOffset: 8, extentOffset: 2),
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ], getter: imeClientGetter);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
-          expect(SuperEditorInspector.findTextInComponent('1').toPlainText(), 'graph 1');
+          expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "graph 1");
           expect(
             SuperEditorInspector.findDocumentSelection(),
             selectionEquivalentTo(
               const DocumentSelection.collapsed(
-                position: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+                position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
               ),
             ),
           );
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
-          expect(document.getNodeById('hr'), isNotNull);
-          expect(document.getNodeById('hr'), isA<HorizontalRuleNode>());
+          expect(document.getNodeById("hr"), isNotNull);
+          expect(document.getNodeById("hr"), isA<HorizontalRuleNode>());
         });
 
-        testWidgetsOnMobile('when the whole document is selected and starts with a non-deletable node', (tester) async {
+        testWidgetsOnMobile("when the whole document is selected and starts with a non-deletable node", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
                   ],
                 ),
@@ -2365,12 +2365,12 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\nThis is some text',
+              oldText: ". ~\nThis is some text",
               selection: TextSelection(baseOffset: 0, extentOffset: 21),
               composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\nThis is some text',
+              oldText: ". ~\nThis is some text",
               deletedRange: TextSelection(baseOffset: 0, extentOffset: 21),
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
@@ -2384,7 +2384,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -2398,17 +2398,17 @@ void main() {
           );
         });
 
-        testWidgetsOnMobile('when the whole document is selected and ends with a non-deletable node', (tester) async {
+        testWidgetsOnMobile("when the whole document is selected and ends with a non-deletable node", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
                     ParagraphNode(
-                      id: '1',
-                      text: AttributedText('This is some text'),
+                      id: "1",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -2432,12 +2432,12 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. This is some text\n~',
+              oldText: ". This is some text\n~",
               selection: TextSelection(baseOffset: 0, extentOffset: 21),
               composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. This is some text\n~',
+              oldText: ". This is some text\n~",
               deletedRange: TextSelection(baseOffset: 0, extentOffset: 21),
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
@@ -2451,7 +2451,7 @@ void main() {
           expect(document.nodeCount, equals(2));
           expect(document.first, isA<HorizontalRuleNode>());
           expect(document.last, isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -2465,21 +2465,21 @@ void main() {
           );
         });
 
-        testWidgetsOnDesktop('when the whole document is selected and starts and ends with non-deletable nodes',
+        testWidgetsOnDesktop("when the whole document is selected and starts and ends with non-deletable nodes",
             (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                     ParagraphNode(
-                      id: '2',
-                      text: AttributedText('This is some text'),
+                      id: "2",
+                      text: AttributedText("This is some text"),
                     ),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -2501,11 +2501,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -2516,12 +2516,12 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\nThis is some text\n~',
+              oldText: ". ~\nThis is some text\n~",
               selection: TextSelection(baseOffset: 0, extentOffset: 23),
               composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\nThis is some text\n~',
+              oldText: ". ~\nThis is some text\n~",
               deletedRange: TextSelection(baseOffset: 0, extentOffset: 23),
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
@@ -2536,7 +2536,7 @@ void main() {
           expect(document.getNodeAt(0), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
           expect(document.getNodeAt(2), isA<ParagraphNode>());
-          expect((document.last as TextNode).text.toPlainText(), equals(''));
+          expect((document.last as TextNode).text.toPlainText(), equals(""));
 
           // Ensure the caret was placed at the beginning of the newly inserted paragraph.
           expect(
@@ -2550,19 +2550,19 @@ void main() {
           );
         });
 
-        testWidgetsOnMobile('when all nodes are non-deletable', (tester) async {
+        testWidgetsOnMobile("when all nodes are non-deletable", (tester) async {
           await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    HorizontalRuleNode(id: '1', metadata: const {
+                    HorizontalRuleNode(id: "1", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
                   ],
@@ -2590,12 +2590,12 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\n~\n~',
+              oldText: ". ~\n~\n~",
               selection: TextSelection(baseOffset: 0, extentOffset: 7),
               composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\n~\n~',
+              oldText: ". ~\n~\n~",
               deletedRange: TextSelection(baseOffset: 0, extentOffset: 7),
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
@@ -2615,35 +2615,35 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '1',
+                nodeId: "1",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '3',
+                nodeId: "3",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
           );
         });
 
-        testWidgetsOnDesktop('when all nodes in selection are non-deletable and document contains deletable nodes',
+        testWidgetsOnDesktop("when all nodes in selection are non-deletable and document contains deletable nodes",
             (tester) async {
           final testContext = await tester //
               .createDocument()
               .withCustomContent(
                 MutableDocument(
                   nodes: [
-                    ParagraphNode(id: '1', text: AttributedText()),
-                    HorizontalRuleNode(id: '2', metadata: const {
+                    ParagraphNode(id: "1", text: AttributedText()),
+                    HorizontalRuleNode(id: "2", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '3', metadata: const {
+                    HorizontalRuleNode(id: "3", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    HorizontalRuleNode(id: '4', metadata: const {
+                    HorizontalRuleNode(id: "4", metadata: const {
                       NodeMetadata.isDeletable: false,
                     }),
-                    ParagraphNode(id: '5', text: AttributedText()),
+                    ParagraphNode(id: "5", text: AttributedText()),
                   ],
                 ),
               )
@@ -2662,11 +2662,11 @@ void main() {
             const ChangeSelectionRequest(
               DocumentSelection(
                 base: DocumentPosition(
-                  nodeId: '2',
+                  nodeId: "2",
                   nodePosition: UpstreamDownstreamNodePosition.upstream(),
                 ),
                 extent: DocumentPosition(
-                  nodeId: '4',
+                  nodeId: "4",
                   nodePosition: UpstreamDownstreamNodePosition.downstream(),
                 ),
               ),
@@ -2681,12 +2681,12 @@ void main() {
           // in the IME.
           await tester.ime.sendDeltas([
             const TextEditingDeltaNonTextUpdate(
-              oldText: '. ~\n~\n~',
+              oldText: ". ~\n~\n~",
               selection: TextSelection(baseOffset: 0, extentOffset: 7),
               composing: TextRange.empty,
             ),
             const TextEditingDeltaDeletion(
-              oldText: '. ~\n~\n~',
+              oldText: ". ~\n~\n~",
               deletedRange: TextSelection(baseOffset: 0, extentOffset: 7),
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
@@ -2708,11 +2708,11 @@ void main() {
             SuperEditorInspector.findDocumentSelection(),
             const DocumentSelection(
               base: DocumentPosition(
-                nodeId: '2',
+                nodeId: "2",
                 nodePosition: UpstreamDownstreamNodePosition.upstream(),
               ),
               extent: DocumentPosition(
-                nodeId: '4',
+                nodeId: "4",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -2731,10 +2731,10 @@ Future<TestDocumentContext> _pumpParagraphThenHrTestApp(WidgetTester tester) asy
         MutableDocument(
           nodes: [
             ParagraphNode(
-              id: '1',
-              text: AttributedText('Paragraph 1'),
+              id: "1",
+              text: AttributedText("Paragraph 1"),
             ),
-            HorizontalRuleNode(id: 'hr', metadata: const {
+            HorizontalRuleNode(id: "hr", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
           ],
@@ -2752,12 +2752,12 @@ Future<TestDocumentContext> _pumpHrThenParagraphTestApp(WidgetTester tester) asy
       .withCustomContent(
         MutableDocument(
           nodes: [
-            HorizontalRuleNode(id: 'hr', metadata: const {
+            HorizontalRuleNode(id: "hr", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
             ParagraphNode(
-              id: '1',
-              text: AttributedText('Paragraph 1'),
+              id: "1",
+              text: AttributedText("Paragraph 1"),
             ),
           ],
         ),
@@ -2778,15 +2778,15 @@ Future<TestDocumentContext> _pumpParagraphThenHrThenParagraphTestApp(WidgetTeste
         MutableDocument(
           nodes: [
             ParagraphNode(
-              id: '1',
-              text: AttributedText('Paragraph 1'),
+              id: "1",
+              text: AttributedText("Paragraph 1"),
             ),
-            HorizontalRuleNode(id: 'hr', metadata: const {
+            HorizontalRuleNode(id: "hr", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
             ParagraphNode(
-              id: '2',
-              text: AttributedText('Paragraph 2'),
+              id: "2",
+              text: AttributedText("Paragraph 2"),
             ),
           ],
         ),
@@ -2812,25 +2812,25 @@ Future<TestDocumentContext> _pumpMultipleDeletableAndUndeletableNodesTestApp(Wid
         MutableDocument(
           nodes: [
             ParagraphNode(
-              id: '1',
-              text: AttributedText('Paragraph 1'),
+              id: "1",
+              text: AttributedText("Paragraph 1"),
             ),
-            HorizontalRuleNode(id: 'hr1', metadata: const {
+            HorizontalRuleNode(id: "hr1", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
-            HorizontalRuleNode(id: 'hr2', metadata: const {
+            HorizontalRuleNode(id: "hr2", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
             ParagraphNode(
-              id: '2',
-              text: AttributedText('Paragraph 2'),
+              id: "2",
+              text: AttributedText("Paragraph 2"),
             ),
-            HorizontalRuleNode(id: 'hr3', metadata: const {
+            HorizontalRuleNode(id: "hr3", metadata: const {
               NodeMetadata.isDeletable: false,
             }),
             ParagraphNode(
-              id: '3',
-              text: AttributedText('Paragraph 3'),
+              id: "3",
+              text: AttributedText("Paragraph 3"),
             ),
           ],
         ),
@@ -2867,9 +2867,8 @@ class _UnselectableHrComponentBuilder implements ComponentBuilder {
 
 class _UnselectableHorizontalRuleComponent extends StatelessWidget {
   const _UnselectableHorizontalRuleComponent({
-    Key? key,
     required this.componentKey,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
 

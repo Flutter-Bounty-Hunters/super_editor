@@ -1,10 +1,11 @@
-import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/supertextfield/_robot.dart';
+import "package:example/demos/supertextfield/_robot.dart";
+import "package:example/demos/supertextfield/demo_text_styles.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class StaticMultiLineTextFieldDemo extends StatefulWidget {
+  const StaticMultiLineTextFieldDemo({super.key});
+
   @override
   State<StaticMultiLineTextFieldDemo> createState() => _StaticMultiLineTextFieldDemoState();
 }
@@ -47,11 +48,11 @@ class _StaticMultiLineTextFieldDemoState extends State<StaticMultiLineTextFieldD
       ..selection = const TextSelection.collapsed(offset: 0)
       ..text = AttributedText();
     _demoRobot
-      ..typeText(AttributedText('Hello World!'))
+      ..typeText(AttributedText("Hello World!"))
       ..pause(const Duration(milliseconds: 500))
-      ..typeText(AttributedText('\n\nThis is a robot typing'))
+      ..typeText(AttributedText("\n\nThis is a robot typing"))
       ..pause(const Duration(milliseconds: 500))
-      ..typeText(AttributedText('\nsome text into a SuperTextField.'))
+      ..typeText(AttributedText("\nsome text into a SuperTextField."))
       ..start();
   }
 
@@ -94,7 +95,7 @@ class _StaticMultiLineTextFieldDemoState extends State<StaticMultiLineTextFieldD
                     },
                     hintBuilder: (context) {
                       return const Text(
-                        'enter some text',
+                        "enter some text",
                         style: TextStyle(
                           color: Colors.grey,
                         ),
@@ -110,7 +111,7 @@ class _StaticMultiLineTextFieldDemoState extends State<StaticMultiLineTextFieldD
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _restartDemo,
-                child: const Text('Restart Demo'),
+                child: const Text("Restart Demo"),
               ),
             ],
           ),

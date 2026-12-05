@@ -1,8 +1,9 @@
-import 'dart:math';
+import "dart:async";
+import "dart:math";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor, which uses `SuperEditor` for writing messages.
@@ -127,7 +128,7 @@ class _ChatThread extends StatelessWidget {
             child: ListTile(
               title: Text("Item $index"),
               onTap: () {
-                Navigator.of(context).push(
+                unawaited(Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) {
                       return Scaffold(
@@ -138,7 +139,7 @@ class _ChatThread extends StatelessWidget {
                       );
                     },
                   ),
-                );
+                ));
               },
             ),
           ),
@@ -163,14 +164,14 @@ class _EditorBottomSheet extends StatefulWidget {
 }
 
 class _EditorBottomSheetState extends State<_EditorBottomSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
   late final Editor _editor;
 
-  final _hasSelection = ValueNotifier(false);
+  final ValueNotifier<bool> _hasSelection = ValueNotifier(false);
 
   @override
   void initState() {
@@ -311,34 +312,32 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle tough events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 32,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(3),
-              ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle tough events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -363,14 +362,14 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   final _editorFocusNode = FocusNode();
 
   final _previewModePlugin = ChatPreviewModePlugin();
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -503,8 +502,9 @@ class _ChatEditorState extends State<_ChatEditor> {
                     _keyboardPanelController.showKeyboardPanel(_Panel.thePanel);
                   } else {
                     // This line is here to debug an issue in ClickUp
-                    _keyboardPanelController.hideKeyboardPanel();
-                    _keyboardPanelController.showSoftwareKeyboard();
+                    _keyboardPanelController
+                      ..hideKeyboardPanel()
+                      ..showSoftwareKeyboard();
                   }
                 },
                 child: const Icon(Icons.add),
@@ -645,7 +645,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => const TextStyle(
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
       color: Colors.grey,
     );
 

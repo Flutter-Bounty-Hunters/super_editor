@@ -1,17 +1,17 @@
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
-  group('SuperTextField', () {
-    group('with IME input source', () {
-      group('inserts character', () {
-        testWidgetsOnAllPlatforms('in empty text', (tester) async {
+  group("SuperTextField", () {
+    group("with IME input source", () {
+      group("inserts character", () {
+        testWidgetsOnAllPlatforms("in empty text", (tester) async {
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
@@ -21,11 +21,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnAllPlatforms('in middle of text', (tester) async {
+        testWidgetsOnAllPlatforms("in middle of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('--><--'),
+              text: AttributedText("--><--"),
             ),
           );
           await tester.placeCaretInSuperTextField(3);
@@ -36,11 +36,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnAllPlatforms('at end of text', (tester) async {
+        testWidgetsOnAllPlatforms("at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('-->'),
+              text: AttributedText("-->"),
             ),
           );
           await tester.placeCaretInSuperTextField(3);
@@ -51,11 +51,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnAllPlatforms('and replaces selected text', (tester) async {
+        testWidgetsOnAllPlatforms("and replaces selected text", (tester) async {
           // TODO: We create the controller outside the pump so that we can explicitly set its selection
           //  because we don't support gesture selection on mobile, yet.
           final controller = AttributedTextEditingController(
-            text: AttributedText('-->REPLACE<--'),
+            text: AttributedText("-->REPLACE<--"),
           );
           await _pumpSuperTextField(
             tester,
@@ -71,13 +71,13 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
-        testWidgetsOnAllPlatforms('and clears composing region after text changes', (tester) async {
+        testWidgetsOnAllPlatforms("and clears composing region after text changes", (tester) async {
           final controller = ImeAttributedTextEditingController();
           await _pumpSuperTextField(tester, controller);
 
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
           int? composingBase;
           int? composingExtent;
 
@@ -85,22 +85,23 @@ void main() {
           tester
               .interceptChannel(SystemChannels.textInput.name) //
               .interceptMethod(
-            'TextInput.setEditingState',
+            "TextInput.setEditingState",
             (methodCall) {
-              if (methodCall.method == 'TextInput.setEditingState') {
+              if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
-                composingBase = methodCall.arguments["composingBase"];
-                composingExtent = methodCall.arguments["composingExtent"];
+                final arguments = methodCall.arguments as Map<Object?, Object?>;
+                composingBase = arguments["composingBase"] as int?;
+                composingExtent = arguments["composingExtent"] as int?;
               }
               return null;
             },
           );
 
           // Type "a".
-          await tester.ime.typeText('a', getter: imeClientGetter);
+          await tester.ime.typeText("a", getter: imeClientGetter);
 
           // Manually set the value to "b" to send the value to the IME.
-          controller.text = AttributedText('b');
+          controller.text = AttributedText("b");
 
           // Ensure we send the value back to the IME.
           expect(sentToPlatform, true);
@@ -110,20 +111,20 @@ void main() {
           expect(composingExtent, -1);
         });
 
-        testWidgetsOnAllPlatforms('and don\'t send editing value back to IME if matches the expected value',
+        testWidgetsOnAllPlatforms("and don't send editing value back to IME if matches the expected value",
             (tester) async {
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform.
           tester
               .interceptChannel(SystemChannels.textInput.name) //
               .interceptMethod(
-            'TextInput.setEditingState',
+            "TextInput.setEditingState",
             (methodCall) {
-              if (methodCall.method == 'TextInput.setEditingState') {
+              if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
               }
               return null;
@@ -132,10 +133,10 @@ void main() {
 
           // Type "a".
           // The IME now sees "a" as the editing value.
-          await tester.ime.typeText('a', getter: imeClientGetter);
+          await tester.ime.typeText("a", getter: imeClientGetter);
 
           // Ensure that after the insertion our value is also "a".
-          expect(SuperTextFieldInspector.findText().toPlainText(), 'a');
+          expect(SuperTextFieldInspector.findText().toPlainText(), "a");
 
           // Ensure we don't send the value back to the OS.
           //
@@ -143,7 +144,7 @@ void main() {
           expect(sentToPlatform, false);
         });
 
-        testWidgetsOnAllPlatforms('and send editing value back to IME if it doesn\'t match the expected value',
+        testWidgetsOnAllPlatforms("and send editing value back to IME if it doesn't match the expected value",
             (tester) async {
           final controller = ImeAttributedTextEditingController(
             controller: _ObscuringTextController(),
@@ -152,15 +153,15 @@ void main() {
 
           await tester.placeCaretInSuperTextField(0);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform.
           tester
               .interceptChannel(SystemChannels.textInput.name) //
               .interceptMethod(
-            'TextInput.setEditingState',
+            "TextInput.setEditingState",
             (methodCall) {
-              if (methodCall.method == 'TextInput.setEditingState') {
+              if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
               }
               return null;
@@ -180,11 +181,11 @@ void main() {
         });
 
         testWidgetsOnAllPlatforms(
-            'and don\'t send editing value back to the IME on replacements if matches the expected value',
+            "and don't send editing value back to the IME on replacements if matches the expected value",
             (tester) async {
           final controller = ImeAttributedTextEditingController(
             controller: AttributedTextEditingController(
-              text: AttributedText('-->REPLACE'),
+              text: AttributedText("-->REPLACE"),
             ),
           );
 
@@ -193,16 +194,16 @@ void main() {
           // Select the word REPLACE.
           await tester.doubleTapAtSuperTextField(3);
 
-          bool sentToPlatform = false;
+          var sentToPlatform = false;
 
           // Intercept the setEditingState message sent to the platform to check if we sent the value
           // back to the IME.
           tester
               .interceptChannel(SystemChannels.textInput.name) //
               .interceptMethod(
-            'TextInput.setEditingState',
+            "TextInput.setEditingState",
             (methodCall) {
-              if (methodCall.method == 'TextInput.setEditingState') {
+              if (methodCall.method == "TextInput.setEditingState") {
                 sentToPlatform = true;
               }
               return null;
@@ -212,8 +213,8 @@ void main() {
           // Simulate the IME sending a replacement with a non-empty composing region.
           await tester.ime.sendDeltas([
             const TextEditingDeltaReplacement(
-              oldText: '-->REPLACE',
-              replacementText: 'a',
+              oldText: "-->REPLACE",
+              replacementText: "a",
               replacedRange: TextRange(start: 3, end: 10),
               selection: TextSelection.collapsed(offset: 4),
               composing: TextRange(start: 3, end: 4),
@@ -227,12 +228,12 @@ void main() {
         });
       });
 
-      group('inserts line', () {
-        testWidgetsOnDesktop('when ENTER is pressed in middle of text', (tester) async {
+      group("inserts line", () {
+        testWidgetsOnDesktop("when ENTER is pressed in middle of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(8);
@@ -243,11 +244,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
         });
 
-        testWidgetsOnDesktop('when ENTER is pressed at beginning of text', (tester) async {
+        testWidgetsOnDesktop("when ENTER is pressed at beginning of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -258,11 +259,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnDesktop('when ENTER is pressed at end of text', (tester) async {
+        testWidgetsOnDesktop("when ENTER is pressed at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(17);
@@ -274,11 +275,11 @@ void main() {
         });
 
         // TODO: Merge this with the testWidgetsOnMac below when Flutter supports numpad enter on windows
-        testWidgetsOnLinux('when NUMPAD ENTER is pressed in middle of text', (tester) async {
+        testWidgetsOnLinux("when NUMPAD ENTER is pressed in middle of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(8);
@@ -289,11 +290,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
         });
 
-        testWidgetsOnMac('when NUMPAD ENTER is pressed in middle of tex', (tester) async {
+        testWidgetsOnMac("when NUMPAD ENTER is pressed in middle of tex", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(8);
@@ -305,11 +306,11 @@ void main() {
         });
 
         // TODO: Merge this with the testWidgetsOnMac below when Flutter supports numpad enter on windows
-        testWidgetsOnLinux('when NUMPAD ENTER is pressed at beginning of text', (tester) async {
+        testWidgetsOnLinux("when NUMPAD ENTER is pressed at beginning of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -320,11 +321,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnMac('when NUMPAD ENTER is pressed at beginning of text', (tester) async {
+        testWidgetsOnMac("when NUMPAD ENTER is pressed at beginning of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(0);
@@ -336,11 +337,11 @@ void main() {
         });
 
         // TODO: Merge this with the testWidgetsOnMac below when Flutter supports numpad enter on windows
-        testWidgetsOnLinux('when NUMPAD ENTER is pressed at end of text', (tester) async {
+        testWidgetsOnLinux("when NUMPAD ENTER is pressed at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(17);
@@ -351,11 +352,11 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 18));
         });
 
-        testWidgetsOnMac('when NUMPAD ENTER is pressed at end of text', (tester) async {
+        testWidgetsOnMac("when NUMPAD ENTER is pressed at end of text", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
-              text: AttributedText('this is some text'),
+              text: AttributedText("this is some text"),
             ),
           );
           await tester.placeCaretInSuperTextField(17);
@@ -367,8 +368,8 @@ void main() {
         });
       });
 
-      group('delete text', () {
-        testWidgetsOnAllPlatforms('BACKSPACE does nothing when text is empty', (tester) async {
+      group("delete text", () {
+        testWidgetsOnAllPlatforms("BACKSPACE does nothing when text is empty", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -383,7 +384,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
         });
 
-        testWidgetsOnAllPlatforms('BACKSPACE deletes the previous character', (tester) async {
+        testWidgetsOnAllPlatforms("BACKSPACE deletes the previous character", (tester) async {
           await _pumpSuperTextField(
             tester,
             AttributedTextEditingController(
@@ -398,7 +399,7 @@ void main() {
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
         });
 
-        testWidgetsOnAllPlatforms('BACKSPACE deletes selection when selection is expanded', (tester) async {
+        testWidgetsOnAllPlatforms("BACKSPACE deletes selection when selection is expanded", (tester) async {
           // TODO: We create the controller outside the pump so that we can explicitly set its selection
           //  because we don't support gesture selection on mobile, yet.
           final controller = AttributedTextEditingController(
@@ -420,7 +421,7 @@ void main() {
         });
       });
 
-      testWidgetsOnAllPlatforms('clears composing region after selection changes', (tester) async {
+      testWidgetsOnAllPlatforms("clears composing region after selection changes", (tester) async {
         final controller = ImeAttributedTextEditingController();
         await _pumpSuperTextField(tester, controller);
 
@@ -428,7 +429,7 @@ void main() {
         await tester.placeCaretInSuperTextField(0);
 
         // Type something to have some text to tap on.
-        await tester.typeImeText('Composing: ');
+        await tester.typeImeText("Composing: ");
 
         // Ensure we don't have a composing region.
         expect(controller.composingRegion, TextRange.empty);
@@ -437,7 +438,7 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaInsertion(
-              oldText: 'Composing: ',
+              oldText: "Composing: ",
               textInserted: "あs",
               insertionOffset: 11,
               selection: TextSelection.collapsed(offset: 13),
@@ -458,10 +459,11 @@ void main() {
         tester
             .interceptChannel(SystemChannels.textInput.name) //
             .interceptMethod(
-          'TextInput.setEditingState',
+          "TextInput.setEditingState",
           (methodCall) {
-            composingBase = methodCall.arguments["composingBase"];
-            composingExtent = methodCall.arguments["composingExtent"];
+            final arguments = methodCall.arguments as Map<Object?, Object?>;
+            composingBase = arguments["composingBase"] as int?;
+            composingExtent = arguments["composingExtent"] as int?;
             return null;
           },
         );
@@ -477,7 +479,7 @@ void main() {
         expect(controller.composingRegion, TextRange.empty);
       });
 
-      testWidgetsOnAllPlatforms('clears composing region after losing focus', (tester) async {
+      testWidgetsOnAllPlatforms("clears composing region after losing focus", (tester) async {
         final controller = ImeAttributedTextEditingController();
         final focusNode = FocusNode();
 
@@ -491,7 +493,7 @@ void main() {
         await tester.placeCaretInSuperTextField(0);
 
         // Type something to have some text to tap on.
-        await tester.typeImeText('Composing: ');
+        await tester.typeImeText("Composing: ");
 
         // Ensure we don't have a composing region.
         expect(controller.composingRegion, TextRange.empty);
@@ -500,7 +502,7 @@ void main() {
         await tester.ime.sendDeltas(
           [
             const TextEditingDeltaInsertion(
-              oldText: 'Composing: ',
+              oldText: "Composing: ",
               textInserted: "あs",
               insertionOffset: 11,
               selection: TextSelection.collapsed(offset: 13),
@@ -522,10 +524,11 @@ void main() {
       });
     });
 
-    testWidgetsOnMobile('configures the software keyboard action button', (tester) async {
+    testWidgetsOnMobile("configures the software keyboard action button", (tester) async {
       await tester.pumpWidget(
         _buildScaffold(
           child: const SuperTextField(
+            // ignore: deprecated_member_use_from_same_package
             textInputAction: TextInputAction.next,
           ),
         ),
@@ -537,9 +540,9 @@ void main() {
       // Intercept messages sent to the platform.
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(SystemChannels.textInput.name, (message) async {
         final methodCall = const JSONMethodCodec().decodeMethodCall(message);
-        if (methodCall.method == 'TextInput.setClient') {
-          final params = methodCall.arguments[1] as Map;
-          inputAction = params['inputAction'];
+        if (methodCall.method == "TextInput.setClient") {
+          final params = (methodCall.arguments as List<Object?>)[1]! as Map;
+          inputAction = params["inputAction"] as String?;
         }
         return null;
       });
@@ -548,10 +551,10 @@ void main() {
       await tester.placeCaretInSuperTextField(0);
 
       // Ensure the given TextInputAction was applied.
-      expect(inputAction, 'TextInputAction.next');
+      expect(inputAction, "TextInputAction.next");
     });
 
-    testWidgetsOnAllPlatforms('disconnects from IME when disposed', (tester) async {
+    testWidgetsOnAllPlatforms("disconnects from IME when disposed", (tester) async {
       final controller = ImeAttributedTextEditingController();
       await _pumpSuperTextField(tester, controller);
 
@@ -568,7 +571,7 @@ void main() {
       expect(controller.isAttachedToIme, isFalse);
     });
 
-    testWidgetsOnAllPlatforms('applies custom IME configuration', (tester) async {
+    testWidgetsOnAllPlatforms("applies custom IME configuration", (tester) async {
       // Pump a SuperTextField with an IME configuration with values
       // that differ from the defaults.
       await tester.pumpWidget(
@@ -599,17 +602,17 @@ void main() {
       tester
           .interceptChannel(SystemChannels.textInput.name) //
           .interceptMethod(
-        'TextInput.setClient',
+        "TextInput.setClient",
         (methodCall) {
-          final params = methodCall.arguments[1] as Map;
-          inputAction = params['inputAction'];
-          autocorrect = params['autocorrect'];
-          enableSuggestions = params['enableSuggestions'];
-          keyboardAppearance = params['keyboardAppearance'];
-          enableDeltaModel = params['enableDeltaModel'];
+          final params = (methodCall.arguments as List<Object?>)[1]! as Map;
+          inputAction = params["inputAction"] as String?;
+          autocorrect = params["autocorrect"] as bool?;
+          enableSuggestions = params["enableSuggestions"] as bool?;
+          keyboardAppearance = params["keyboardAppearance"] as String?;
+          enableDeltaModel = params["enableDeltaModel"] as bool?;
 
-          final inputTypeConfig = params['inputType'] as Map;
-          inputType = inputTypeConfig['name'];
+          final inputTypeConfig = params["inputType"] as Map;
+          inputType = inputTypeConfig["name"] as String?;
 
           return null;
         },
@@ -619,15 +622,15 @@ void main() {
       await tester.placeCaretInSuperTextField(0);
 
       // Ensure we use the values from the configuration.
-      expect(inputAction, 'TextInputAction.search');
-      expect(inputType, 'TextInputType.number');
+      expect(inputAction, "TextInputAction.search");
+      expect(inputType, "TextInputType.number");
       expect(autocorrect, false);
       expect(enableSuggestions, false);
       expect(enableDeltaModel, true);
-      expect(keyboardAppearance, 'Brightness.dark');
+      expect(keyboardAppearance, "Brightness.dark");
     });
 
-    testWidgetsOnAllPlatforms('applies viewId when attaching to the IME', (tester) async {
+    testWidgetsOnAllPlatforms("applies viewId when attaching to the IME", (tester) async {
       await _pumpEmptySuperTextField(tester);
 
       // Intercept the messages sent to the platform to check if
@@ -636,10 +639,10 @@ void main() {
       tester
           .interceptChannel(SystemChannels.textInput.name) //
           .interceptMethod(
-        'TextInput.setClient',
+        "TextInput.setClient",
         (methodCall) {
           final textInputConfig = (methodCall.arguments as List<dynamic>)[1] as Map;
-          viewId = textInputConfig['viewId'];
+          viewId = textInputConfig["viewId"] as int?;
           return null;
         },
       );
@@ -651,15 +654,15 @@ void main() {
       expect(viewId, isNotNull);
     });
 
-    group('on iPhone 15 (iOS 17.5)', () {
-      testWidgetsOnIos('ignores keyboard autocorrections when pressing the action button', (tester) async {
+    group("on iPhone 15 (iOS 17.5)", () {
+      testWidgetsOnIos("ignores keyboard autocorrections when pressing the action button", (tester) async {
         await _pumpEmptySuperTextField(tester);
 
         // Place the caret at the start of the text field.
         await tester.placeCaretInSuperTextField(0);
 
         // Type some text.
-        await tester.typeImeText('run tom');
+        await tester.typeImeText("run tom");
 
         // Press the "Done" button.
         await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -667,22 +670,22 @@ void main() {
         // Simulate the IME sending a delta replacing "tom" with "Tom".
         await tester.ime.sendDeltas([
           const TextEditingDeltaReplacement(
-            oldText: '. run tom',
-            replacementText: 'Tom',
+            oldText: ". run tom",
+            replacementText: "Tom",
             replacedRange: TextRange(start: 6, end: 9),
             selection: TextSelection.collapsed(offset: 9),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ], getter: imeClientGetter);
         await tester.pump();
 
         // Ensure the correction was ignored.
-        expect(SuperTextFieldInspector.findText().toPlainText(), 'run tom');
+        expect(SuperTextFieldInspector.findText().toPlainText(), "run tom");
       });
     });
   });
 
-  testWidgetsOnAllPlatforms('updates IME configuration when it changes', (tester) async {
+  testWidgetsOnAllPlatforms("updates IME configuration when it changes", (tester) async {
     final brightnessNotifier = ValueNotifier(Brightness.dark);
 
     // Pump a SuperTextField with an IME configuration with values
@@ -722,18 +725,18 @@ void main() {
     tester
         .interceptChannel(SystemChannels.textInput.name) //
         .interceptMethod(
-      'TextInput.setClient',
+      "TextInput.setClient",
       (methodCall) {
-        final params = methodCall.arguments[1] as Map;
-        inputAction = params['inputAction'];
-        autocorrect = params['autocorrect'];
-        enableSuggestions = params['enableSuggestions'];
-        keyboardAppearance = params['keyboardAppearance'];
-        enableDeltaModel = params['enableDeltaModel'];
-        textCapitalization = params['textCapitalization'];
+        final params = (methodCall.arguments as List<Object?>)[1]! as Map;
+        inputAction = params["inputAction"] as String?;
+        autocorrect = params["autocorrect"] as bool?;
+        enableSuggestions = params["enableSuggestions"] as bool?;
+        keyboardAppearance = params["keyboardAppearance"] as String?;
+        enableDeltaModel = params["enableDeltaModel"] as bool?;
+        textCapitalization = params["textCapitalization"] as String?;
 
-        final inputTypeConfig = params['inputType'] as Map;
-        inputType = inputTypeConfig['name'];
+        final inputTypeConfig = params["inputType"] as Map;
+        inputType = inputTypeConfig["name"] as String?;
 
         return null;
       },
@@ -743,13 +746,13 @@ void main() {
     await tester.placeCaretInSuperTextField(0);
 
     // Ensure we use the values from the configuration.
-    expect(inputAction, 'TextInputAction.search');
-    expect(inputType, 'TextInputType.number');
+    expect(inputAction, "TextInputAction.search");
+    expect(inputType, "TextInputType.number");
     expect(autocorrect, false);
     expect(enableSuggestions, false);
     expect(enableDeltaModel, true);
-    expect(textCapitalization, 'TextCapitalization.characters');
-    expect(keyboardAppearance, 'Brightness.dark');
+    expect(textCapitalization, "TextCapitalization.characters");
+    expect(keyboardAppearance, "Brightness.dark");
 
     // Change the brightness to rebuild the widget
     // and re-attach to the IME.
@@ -758,18 +761,18 @@ void main() {
 
     // Ensure we use the values from the configuration,
     // updating only the keyboard appearance.
-    expect(inputAction, 'TextInputAction.search');
-    expect(inputType, 'TextInputType.number');
+    expect(inputAction, "TextInputAction.search");
+    expect(inputType, "TextInputType.number");
     expect(autocorrect, false);
     expect(enableSuggestions, false);
     expect(enableDeltaModel, true);
-    expect(textCapitalization, 'TextCapitalization.characters');
-    expect(keyboardAppearance, 'Brightness.light');
+    expect(textCapitalization, "TextCapitalization.characters");
+    expect(keyboardAppearance, "Brightness.light");
   });
 
-  testWidgetsOnAllPlatforms('doesn\'t re-attach to IME if the configuration doesn\'t change', (tester) async {
+  testWidgetsOnAllPlatforms("doesn't re-attach to IME if the configuration doesn't change", (tester) async {
     // Keeps track of how many times TextInput.setClient was called.
-    int imeConnectionCount = 0;
+    var imeConnectionCount = 0;
 
     // Explicitly avoid using const to ensure that we have two
     // TextInputConfiguration instances with the same values.
@@ -815,7 +818,7 @@ void main() {
     tester
         .interceptChannel(SystemChannels.textInput.name) //
         .interceptMethod(
-      'TextInput.setClient',
+      "TextInput.setClient",
       (methodCall) {
         imeConnectionCount += 1;
         return null;
@@ -833,10 +836,10 @@ void main() {
     expect(imeConnectionCount, 1);
   });
 
-  group('SuperTextField on some bad Android software keyboards', () {
-    testWidgetsOnAndroid('handles BACKSPACE key event instead of deletion for a collapsed selection', (tester) async {
+  group("SuperTextField on some bad Android software keyboards", () {
+    testWidgetsOnAndroid("handles BACKSPACE key event instead of deletion for a collapsed selection", (tester) async {
       final controller = AttributedTextEditingController(
-        text: AttributedText('This is a text'),
+        text: AttributedText("This is a text"),
       );
       await _pumpScaffoldForBuggyKeyboards(tester, controller: controller);
 
@@ -853,12 +856,12 @@ void main() {
       await tester.pressBackspace();
 
       // Ensure text is deleted
-      expect(controller.text.toPlainText(), 'Thi is a text');
+      expect(controller.text.toPlainText(), "Thi is a text");
     });
 
-    testWidgetsOnAndroid('handles BACKSPACE key event instead of deletion for a expanded selection', (tester) async {
+    testWidgetsOnAndroid("handles BACKSPACE key event instead of deletion for a expanded selection", (tester) async {
       final controller = AttributedTextEditingController(
-        text: AttributedText('This is a text'),
+        text: AttributedText("This is a text"),
       );
       await _pumpScaffoldForBuggyKeyboards(tester, controller: controller);
 
@@ -877,7 +880,7 @@ void main() {
       await tester.pressBackspace();
 
       // Ensure text is deleted
-      expect(controller.text.toPlainText(), 'This is a');
+      expect(controller.text.toPlainText(), "This is a");
     });
   });
 }
@@ -888,12 +891,12 @@ void main() {
 // (18)enough to be (31 - upstream)
 // (31)multiline in the (48 - upstream)
 // (48)available space(63)
-const _multilineLayoutText = 'this text is long enough to be multiline in the available space';
+const _multilineLayoutText = "this text is long enough to be multiline in the available space";
 
 Future<void> _pumpEmptySuperTextField(WidgetTester tester) async {
   await _pumpSuperTextField(
     tester,
-    AttributedTextEditingController(text: AttributedText('')),
+    AttributedTextEditingController(text: AttributedText("")),
   );
 }
 
@@ -980,9 +983,7 @@ Widget _buildScaffold({
 /// Used to modify the text when we receive deltas from the IME, causing us to send the editing value
 /// back to the IME.
 class _ObscuringTextController extends AttributedTextEditingController {
-  _ObscuringTextController({
-    AttributedText? text,
-  }) : super(text: text);
+  _ObscuringTextController();
 
   @override
   void insertAtCaret({
@@ -998,7 +999,7 @@ class _ObscuringTextController extends AttributedTextEditingController {
     );
 
     // Replace everything but the last char with *.
-    final updatedText = (''.padLeft(textAfterInsertion.length - 1, '*')) +
+    final updatedText = ("".padLeft(textAfterInsertion.length - 1, "*")) +
         textAfterInsertion.toPlainText().substring(textAfterInsertion.length - 1);
 
     final updatedSelection = _moveSelectionForInsertion(

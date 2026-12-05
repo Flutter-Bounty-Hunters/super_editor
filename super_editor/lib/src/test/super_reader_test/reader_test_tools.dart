@@ -1,13 +1,13 @@
-import 'dart:math';
-import 'dart:ui' as ui;
+import "dart:math";
+import "dart:ui" as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/super_reader_test/super_reader_inspector.dart';
-import 'package:super_editor/src/test/flutter_extensions/test_documents.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:text_table/text_table.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/test/flutter_extensions/test_documents.dart";
+import "package:super_editor/src/test/super_reader_test/super_reader_inspector.dart";
+import "package:super_editor/super_editor.dart";
+import "package:text_table/text_table.dart";
 
 /// Extensions on [WidgetTester] that configure and pump [SuperReader]
 /// document editors.
@@ -16,6 +16,8 @@ extension DocumentTester on WidgetTester {
   ///
   /// Use the returned [TestDocumentSelector] to continue configuring the
   /// [SuperReader].
+  // `createDocument()` starts a builder, not a type conversion, so `to...()` would misname it.
+  // ignore: use_to_and_as_if_applicable
   TestDocumentSelector createDocument() {
     return TestDocumentSelector(this);
   }
@@ -95,9 +97,9 @@ class TestDocumentConfigurator {
   List<ComponentBuilder>? _componentBuilders;
   WidgetTreeBuilder? _widgetTreeBuilder;
   ScrollController? _scrollController;
-  bool _insideCustomScrollView = false;
+  var _insideCustomScrollView = false;
   FocusNode? _focusNode;
-  bool _autoFocus = false;
+  var _autoFocus = false;
   String? _tapRegionGroupId;
   DocumentSelection? _selection;
   WidgetBuilder? _androidToolbarBuilder;
@@ -178,8 +180,7 @@ class TestDocumentConfigurator {
       case TargetPlatform.linux:
       case TargetPlatform.macOS:
       case TargetPlatform.windows:
-        return DocumentGestureMode.mouse;
-      default:
+      case null:
         return DocumentGestureMode.mouse;
     }
   }
@@ -251,17 +252,19 @@ class TestDocumentConfigurator {
   /// a [TestDocumentContext], which includes the artifacts connected to the widget
   /// tree, e.g., the [DocumentEditor], [DocumentComposer], etc.
   Future<TestDocumentContext> pump() async {
-    assert(_document != null);
+    assert(_document != null, "A document must be configured before calling pump()");
 
     final layoutKey = GlobalKey();
     final documentContext = SuperReaderContext(
       editor: createDefaultDocumentEditor(
+        // Null check promotes _document for the uses below.
+        // ignore: unnecessary_null_checks
         document: _document!,
         composer: MutableDocumentComposer(
           initialSelection: _selection,
         ),
       ),
-      getDocumentLayout: () => layoutKey.currentState as DocumentLayout,
+      getDocumentLayout: () => layoutKey.currentState! as DocumentLayout,
       scroller: DocumentScroller(),
     );
     final testContext = TestDocumentContext._(
@@ -383,12 +386,12 @@ class DocumentEqualsMarkdownMatcher extends Matcher {
 
   @override
   Description describeMismatch(
-    covariant Object target,
+    covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
-    final mismatchReason = _calculateMismatchReason(target, matchState);
+    final mismatchReason = _calculateMismatchReason(item, matchState);
     if (mismatchReason != null) {
       mismatchDescription.add(mismatchReason);
     }
@@ -448,12 +451,12 @@ class EquivalentDocumentMatcher extends Matcher {
 
   @override
   Description describeMismatch(
-    covariant Object target,
+    covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
-    final mismatchReason = _calculateMismatchReason(target, matchState);
+    final mismatchReason = _calculateMismatchReason(item, matchState);
     if (mismatchReason != null) {
       mismatchDescription.add(mismatchReason);
     }
@@ -482,8 +485,8 @@ class EquivalentDocumentMatcher extends Matcher {
     }
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.nodeCount != actualDocument.nodeCount) {
       messages.add("expected ${_expectedDocument.nodeCount} document nodes but found ${actualDocument.nodeCount}");
@@ -494,7 +497,7 @@ class EquivalentDocumentMatcher extends Matcher {
 
     final maxNodeCount = max(_expectedDocument.nodeCount, actualDocument.nodeCount);
     final nodeComparisons = List.generate(maxNodeCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxNodeCount; i += 1) {
+    for (var i = 0; i < maxNodeCount; i += 1) {
       if (i < _expectedDocument.nodeCount && i < actualDocument.nodeCount) {
         nodeComparisons[i][0] = _expectedDocument.getNodeAt(i)!.runtimeType.toString();
         nodeComparisons[i][1] = actualDocument.getNodeAt(i)!.runtimeType.toString();
@@ -517,13 +520,13 @@ class EquivalentDocumentMatcher extends Matcher {
       }
     }
 
-    if (nodeCountMismatch || nodeTypeOrContentMismatch) {
-      String messagesList = messages.join(", ");
-      messagesList += "\n";
-      messagesList += const TableRenderer().render(nodeComparisons, columns: ["Expected", "Actual", "Difference"]);
-      return messagesList;
+    if (!nodeCountMismatch && !nodeTypeOrContentMismatch) {
+      return null;
     }
 
-    return null;
+    String messagesList = messages.join(", ");
+    messagesList += "\n";
+    messagesList += const TableRenderer().render(nodeComparisons, columns: ["Expected", "Actual", "Difference"]);
+    return messagesList;
   }
 }

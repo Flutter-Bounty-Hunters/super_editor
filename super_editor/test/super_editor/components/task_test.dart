@@ -1,15 +1,15 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/test/ime.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_inspector.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/src/test/super_editor_test/tasks_test_tools.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/test/ime.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_inspector.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/src/test/super_editor_test/tasks_test_tools.dart";
+import "package:super_editor/super_editor.dart";
 
-import '../../test_runners.dart';
+import "../../test_runners.dart";
 
 void main() {
   group("SuperEditor task component", () {
@@ -64,7 +64,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -96,7 +96,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -131,7 +131,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -163,7 +163,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.
@@ -195,7 +195,7 @@ void main() {
             TaskNode(id: "1", text: AttributedText("This is a task"), isComplete: false),
           ],
         );
-        final task = document.getNodeAt(0) as TaskNode;
+        final task = document.getNodeAt(0)! as TaskNode;
         await _pumpScaffold(tester, document: document);
 
         // Place the caret at the end of the task.

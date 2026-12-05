@@ -1,8 +1,14 @@
+import "package:meta/meta.dart";
+
 /// A range of characters in a string of text, based on Flutter's `TextRange`.
 ///
 /// This was copied from Flutter so that attributed_text could be distributed
 /// as a Dart package, instead of a Flutter package.
+@immutable
 class SpanRange {
+  /// A span range that contains nothing and is not in the text.
+  static const empty = SpanRange(-1, -1);
+
   /// Creates a span range.
   ///
   /// The [start] and [end] arguments must not be null. Both the [start] and
@@ -16,19 +22,16 @@ class SpanRange {
   const SpanRange(
     this.start,
     this.end,
-  )   : assert(start >= -1),
-        assert(end >= -1);
+  )   : assert(start >= -1, "SpanRange start must be >= -1, but it was $start"),
+        assert(end >= -1, "SpanRange end must be >= -1, but it was $end");
 
   /// A span range that starts and ends at offset.
   ///
   /// The [offset] argument must be non-null and greater than or equal to -1.
   const SpanRange.collapsed(int offset)
-      : assert(offset >= -1),
+      : assert(offset >= -1, "SpanRange offset must be >= -1, but it was $offset"),
         start = offset,
         end = offset;
-
-  /// A span range that contains nothing and is not in the text.
-  static const SpanRange empty = SpanRange(-1, -1);
 
   /// The index of the first character in the range.
   ///
@@ -51,25 +54,27 @@ class SpanRange {
 
   /// The text before this range.
   String textBefore(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(0, start);
   }
 
   /// The text after this range.
   String textAfter(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(end);
   }
 
   /// The text inside this range.
   String textInside(String text) {
-    assert(isNormalized);
+    assert(isNormalized, "SpanRange must be normalized (end >= start), but it was $this");
     return text.substring(start, end);
   }
 
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) return true;
+    if (identical(this, other)) {
+      return true;
+    }
     return other is SpanRange && other.start == start && other.end == end;
   }
 
@@ -77,5 +82,5 @@ class SpanRange {
   int get hashCode => start.hashCode ^ end.hashCode;
 
   @override
-  String toString() => 'SpanRange(start: $start, end: $end)';
+  String toString() => "SpanRange(start: $start, end: $end)";
 }

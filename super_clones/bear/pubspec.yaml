@@ -8,10 +8,10 @@ environment:
   sdk: ^3.6.0
 
 dependencies:
+  cupertino_icons: ^1.0.6
   flutter:
     sdk: flutter
-
-  cupertino_icons: ^1.0.6
+  material_ui: ^1.12.0
   super_editor:
     path: ../../super_editor
 
@@ -22,9 +22,9 @@ dependency_overrides:
     path: ../../super_text_layout
 
 dev_dependencies:
+  flutter_lints: ^3.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true

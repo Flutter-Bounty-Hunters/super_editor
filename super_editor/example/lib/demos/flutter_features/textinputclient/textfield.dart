@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
 class FlutterTextFieldDemo extends StatefulWidget {
+  const FlutterTextFieldDemo({super.key});
+
   @override
   State<FlutterTextFieldDemo> createState() => _FlutterTextFieldDemoState();
 }
@@ -9,7 +11,7 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
   final _screenFocusNode = FocusNode();
   final _textController = TextEditingController(
     text:
-        'This is a regular TextField, which implements TextInputClient internally. Sed vestibulum ex ac mauris euismod consequat. Sed eu ipsum interdum, feugiat tortor sit amet, suscipit quam. Morbi lacus lectus, gravida ut odio ac, porta rhoncus metus. Curabitur nulla ante, pulvinar a aliquet id, imperdiet placerat justo. Mauris tristique aliquam tincidunt. Quisque eu aliquam risus. Quisque scelerisque ac massa eu aliquet.',
+        "This is a regular TextField, which implements TextInputClient internally. Sed vestibulum ex ac mauris euismod consequat. Sed eu ipsum interdum, feugiat tortor sit amet, suscipit quam. Morbi lacus lectus, gravida ut odio ac, porta rhoncus metus. Curabitur nulla ante, pulvinar a aliquet id, imperdiet placerat justo. Mauris tristique aliquam tincidunt. Quisque eu aliquam risus. Quisque scelerisque ac massa eu aliquet.",
   );
 
   _TextFieldSizeMode _sizeMode = _TextFieldSizeMode.short;
@@ -18,9 +20,7 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GestureDetector(
-        onTap: () {
-          _screenFocusNode.requestFocus();
-        },
+        onTap: _screenFocusNode.requestFocus,
         behavior: HitTestBehavior.translucent,
         child: Focus(
           focusNode: _screenFocusNode,
@@ -29,12 +29,7 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 48),
                 child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildTextField(),
-                    ],
-                  ),
+                  child: _buildTextField(),
                 ),
               ),
             ),
@@ -50,15 +45,15 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.short_text),
-            label: 'Single Line',
+            label: "Single Line",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.wrap_text_rounded),
-            label: 'Short',
+            label: "Short",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.wrap_text_rounded),
-            label: 'Tall',
+            label: "Tall",
           ),
         ],
         onTap: (int newIndex) {
@@ -83,10 +78,8 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
       case _TextFieldSizeMode.singleLine:
         minLines = 1;
         maxLines = 1;
-        break;
       case _TextFieldSizeMode.short:
         maxLines = 5;
-        break;
       case _TextFieldSizeMode.tall:
         // no-op
         break;

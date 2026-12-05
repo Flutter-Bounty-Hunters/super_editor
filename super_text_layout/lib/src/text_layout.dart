@@ -1,7 +1,7 @@
-import 'dart:ui';
-import 'package:flutter/widgets.dart';
+import "dart:ui";
+import "package:flutter/widgets.dart";
 
-import 'super_text.dart';
+import "package:super_text_layout/src/super_text.dart";
 
 /// Contract to interrogate the layout of a blob of text.
 abstract class TextLayout {
@@ -162,17 +162,17 @@ typedef TextExpansion = TextSelection Function(String text, TextPosition startin
 TextSelection paragraphExpansionFilter(String text, TextPosition startingPosition, TextAffinity affinity) {
   // If the given position falls directly on a newline then return
   // just the newline character as the paragraph selection.
-  if (startingPosition.offset < text.length && text[startingPosition.offset] == '\n') {
+  if (startingPosition.offset < text.length && text[startingPosition.offset] == "\n") {
     return TextSelection.collapsed(offset: startingPosition.offset);
   }
 
   int start = startingPosition.offset;
   int end = startingPosition.offset;
 
-  while (start > 0 && text[start - 1] != '\n') {
+  while (start > 0 && text[start - 1] != "\n") {
     start -= 1;
   }
-  while (end < text.length && text[end] != '\n') {
+  while (end < text.length && text[end] != "\n") {
     end += 1;
   }
 
@@ -306,7 +306,7 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
     // See https://github.com/superlistapp/super_editor/issues/2323 for more details.
     if (_plainText.isNotEmpty && //
         position.offset == _textLength &&
-        _plainText[_textLength - 1] == ' ') {
+        _plainText[_textLength - 1] == " ") {
       // The given position sits at the end of the text and the last character is a space. Use the upstream
       // character caret height instead of the one computed for given position (which is smaller than
       // it should be, due to the bug). Since the position sits after the last character, the upstream
@@ -498,7 +498,7 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
       return false;
     }
 
-    List<TextBox> boxes = _renderParagraph.getBoxesForSelection(
+    final List<TextBox> boxes = _renderParagraph.getBoxesForSelection(
       TextSelection(
         baseOffset: 0,
         extentOffset: _textLength,

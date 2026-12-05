@@ -1,7 +1,7 @@
-import 'package:example/demos/example_editor/_example_document.dart';
-import 'package:example/l10n/localizations.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/example_editor/_example_document.dart";
+import "package:example/l10n/localizations.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A demo of a [SuperEditor] experience.
 ///
@@ -32,8 +32,8 @@ void main() {
         body: _Demo(),
       ),
       supportedLocales: [
-        Locale('en', ''),
-        Locale('es', ''),
+        Locale("en", ""),
+        Locale("es", ""),
       ],
       localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
@@ -139,7 +139,7 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
     super.dispose();
   }
 
-  void _onEditorChange(changes) {
+  void _onEditorChange(List<EditEvent> changes) {
     setState(() {
       // Build the latest list of changes.
     });

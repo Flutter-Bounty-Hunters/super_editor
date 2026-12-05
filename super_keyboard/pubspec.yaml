@@ -18,25 +18,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.6.0
-
-  plugin_platform_interface: ^2.0.2
-  # For accessing Activity lifecycle within the Android plugin implementation.
-  # References:
-  #  * https://api.flutter.dev/javadoc/io/flutter/embedding/engine/plugins/activity/ActivityPluginBinding.html#getLifecycle()
-  #  * https://github.com/flutter/plugins/tree/master_archive/packages/flutter_plugin_android_lifecycle
   flutter_plugin_android_lifecycle: ^2.0.27
-
-  logging: ^1.3.0
-
-  # So that we can expose test tools to apps.
   flutter_test:
     sdk: flutter
   flutter_test_runners: ^0.0.4
+  logging: ^1.3.0
+  material_ui: ^1.6.0
+  plugin_platform_interface: ^2.0.2
 
 dev_dependencies:
   flutter_lints: ^4.0.0
-
   flutter_test_goldens: 0.0.5
 
 flutter:

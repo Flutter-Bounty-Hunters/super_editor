@@ -1,1 +1,1 @@
-export '_scrolling_minimap.dart';
+export "_scrolling_minimap.dart";

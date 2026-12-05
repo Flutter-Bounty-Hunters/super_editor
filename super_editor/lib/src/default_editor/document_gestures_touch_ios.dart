@@ -1,41 +1,40 @@
-import 'dart:async';
-import 'dart:ui';
+import "dart:async";
+import "dart:ui";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_selection.dart';
-import 'package:super_editor/src/infrastructure/flutter/build_context.dart';
-import 'package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart';
-import 'package:super_editor/src/infrastructure/flutter/empty_box.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/floating_cursor.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/signal_notifier.dart';
-import 'package:super_editor/src/infrastructure/sliver_hybrid_stack.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-
-import 'package:super_editor/src/infrastructure/document_gestures.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/document_gestures.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/documents/document_selection.dart";
+import "package:super_editor/src/infrastructure/flutter/build_context.dart";
+import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
+import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/floating_cursor.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_heuristics.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/signal_notifier.dart";
+import "package:super_editor/src/infrastructure/sliver_hybrid_stack.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
 
 /// An [InheritedWidget] that provides shared access to a [SuperEditorIosControlsController],
 /// which coordinates the state of iOS controls like the caret, handles, magnifier, etc.
@@ -174,7 +173,7 @@ class SuperEditorIosControlsController {
   /// Reports the [HandleType] of the handle being dragged by the user.
   ///
   /// If no drag handle is being dragged, this value is `null`.
-  final ValueNotifier<HandleType?> handleBeingDragged = ValueNotifier<HandleType?>(null);
+  final handleBeingDragged = ValueNotifier<HandleType?>(null);
 
   /// Controls the iOS floating cursor.
   late final FloatingCursorController floatingCursorController;
@@ -259,7 +258,7 @@ class SuperEditorIosControlsController {
 /// other widgets.
 class IosDocumentTouchInteractor extends StatefulWidget {
   const IosDocumentTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.editor,
     required this.document,
@@ -276,7 +275,7 @@ class IosDocumentTouchInteractor extends StatefulWidget {
     this.dragAutoScrollBoundary = const AxisOffset.symmetric(54),
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 
@@ -340,15 +339,15 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   SuperEditorIosControlsController? _controlsController;
   late FloatingCursorListener _floatingCursorListener;
 
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
-  double? _dragStartScrollOffset;
+  late double _dragStartScrollOffset;
   Offset? _globalDragOffset;
 
   /// The [Offset] of the magnifier's focal point in the [DocumentLayout] coordinate space.
   final _magnifierFocalPointInDocumentSpace = ValueNotifier<Offset?>(null);
-  Offset? _dragEndInInteractor;
+  late Offset _dragEndInInteractor;
   DragMode? _dragMode;
 
   // TODO: HandleType is the wrong type here, we need collapsed/base/extent,
@@ -360,13 +359,13 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
   /// Whether the user is holding a long-press, which places the caret under
   /// their finger and magnifies it, as iOS does in editable text.
-  bool _isLongPressInProgress = false;
+  var _isLongPressInProgress = false;
 
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;
   ViewPadding? _lastInsets;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {
@@ -576,7 +575,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   }
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   /// Converts the given [interactorOffset] from the [DocumentInteractor]'s coordinate
   /// space to the [DocumentLayout]'s coordinate space.
@@ -604,6 +603,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   void _onTapDown(TapDownDetails details) {
     _globalTapDownOffset = details.globalPosition;
     _tapDownLongPressTimer?.cancel();
+    // Honor the deprecated Superlist flag until it's removed.
+    // ignore: deprecated_member_use_from_same_package
     if (!disableLongPressSelectionForSuperlist) {
       _tapDownLongPressTimer = Timer(kLongPressTimeout, _onLongPressDown);
     }
@@ -844,7 +845,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       return docPosition;
     }
 
-    final text = (widget.document.getNodeById(docPosition.nodeId) as TextNode).text;
+    final text = (widget.document.getNodeById(docPosition.nodeId)! as TextNode).text;
     final tapOffset = (docPosition.nodePosition as TextNodePosition).offset;
     if (tapOffset == text.length) {
       return docPosition;
@@ -1152,12 +1153,12 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
     _globalDragOffset = details.globalPosition;
 
     _dragEndInInteractor = interactorBox.globalToLocal(details.globalPosition);
-    final dragEndInViewport = _interactorOffsetToViewportOffset(_dragEndInInteractor!);
+    final dragEndInViewport = _interactorOffsetToViewportOffset(_dragEndInInteractor);
 
     if (_isLongPressInProgress) {
       // Move the caret with the finger.
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final scrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
         _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
       );
@@ -1177,8 +1178,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-    final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+    final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+    final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final docDragPosition = _docLayout
         .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
     if (docDragPosition == null) {
@@ -1324,7 +1325,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       return;
     }
 
-    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor!);
+    final dragEndInDoc = _interactorOffsetToDocumentOffset(_dragEndInInteractor);
     final dragPosition = _docLayout.getDocumentPositionNearestToOffset(dragEndInDoc);
     editorGesturesLog.info("Selecting new position during drag: $dragPosition");
 
@@ -1340,17 +1341,14 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
         basePosition = dragPosition;
         extentPosition = dragPosition;
         changeType = SelectionChangeType.placeCaret;
-        break;
       case HandleType.upstream:
         basePosition = dragPosition;
         extentPosition = widget.selection.value!.extent;
         changeType = SelectionChangeType.expandSelection;
-        break;
       case HandleType.downstream:
         basePosition = widget.selection.value!.base;
         extentPosition = dragPosition;
         changeType = SelectionChangeType.expandSelection;
-        break;
     }
 
     widget.editor.execute([
@@ -1460,8 +1458,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       final tapDownDocumentOffset = _interactorOffsetToDocumentOffset(interactorOffset);
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(tapDownDocumentOffset);
     } else {
-      final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
-      final dragScrollDelta = _dragStartScrollOffset! - scrollPosition.pixels;
+      final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+      final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
       docPositionToMagnify = _docLayout
           .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
     }
@@ -1488,7 +1486,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
     } else {
       // User is long-press dragging, which is why there's no drag handle type.
       // In this case, the start drag offset is wherever the user touched.
-      _startDragPositionOffset = _dragStartInDoc!;
+      _startDragPositionOffset = _dragStartInDoc;
     }
 
     // We need to record the scroll offset at the beginning of
@@ -1514,7 +1512,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       }
     }
 
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     // PanGestureRecognizer is above contents to have first pass at gestures, but it only accepts
     // gestures that are over caret or handles or when a long press is in progress.
     // TapGestureRecognizer is below contents so that it doesn't interferes with buttons and other
@@ -1527,7 +1525,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
           behavior: HitTestBehavior.opaque,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-              () => TapSequenceGestureRecognizer(),
+              TapSequenceGestureRecognizer.new,
               (TapSequenceGestureRecognizer recognizer) {
                 recognizer
                   ..onTapDown = _onTapDown
@@ -1547,7 +1545,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
             EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-              () => EagerPanGestureRecognizer(),
+              EagerPanGestureRecognizer.new,
               (EagerPanGestureRecognizer instance) {
                 instance
                   ..shouldAccept = () {
@@ -1646,8 +1644,8 @@ class SuperEditorIosToolbarOverlayManager extends StatefulWidget {
 
 @visibleForTesting
 class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolbarOverlayManager> {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
-  SuperEditorIosControlsController? _controlsController;
+  final _overlayPortalController = OverlayPortalController();
+  late SuperEditorIosControlsController _controlsController;
 
   @override
   void didChangeDependencies() {
@@ -1664,7 +1662,7 @@ class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolb
   }
 
   @visibleForTesting
-  bool get wantsToDisplayToolbar => _controlsController!.shouldShowToolbar.value;
+  bool get wantsToDisplayToolbar => _controlsController.shouldShowToolbar.value;
 
   @override
   Widget build(BuildContext context) {
@@ -1684,11 +1682,11 @@ class SuperEditorIosToolbarOverlayManagerState extends State<SuperEditorIosToolb
     return TapRegion(
       groupId: widget.tapRegionGroupId,
       child: IosFloatingToolbarOverlay(
-        shouldShowToolbar: _controlsController!.shouldShowToolbar,
-        toolbarFocalPoint: _controlsController!.toolbarFocalPoint,
+        shouldShowToolbar: _controlsController.shouldShowToolbar,
+        toolbarFocalPoint: _controlsController.toolbarFocalPoint,
         floatingToolbarBuilder:
-            _controlsController!.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, __, ___) => const SizedBox(),
-        createOverlayControlsClipper: _controlsController!.createOverlayControlsClipper,
+            _controlsController.toolbarBuilder ?? widget.defaultToolbarBuilder ?? (_, _, _) => const SizedBox(),
+        createOverlayControlsClipper: _controlsController.createOverlayControlsClipper,
         showDebugPaint: false,
       ),
     );
@@ -1712,11 +1710,11 @@ class SuperEditorIosMagnifierOverlayManager extends StatefulWidget {
 @visibleForTesting
 class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMagnifierOverlayManager>
     with SingleTickerProviderStateMixin {
-  final OverlayPortalController _overlayPortalController = OverlayPortalController();
-  SuperEditorIosControlsController? _controlsController;
+  final _overlayPortalController = OverlayPortalController();
+  late SuperEditorIosControlsController _controlsController;
 
   @visibleForTesting
-  bool get wantsToDisplayMagnifier => _controlsController!.shouldShowMagnifier.value;
+  bool get wantsToDisplayMagnifier => _controlsController.shouldShowMagnifier.value;
 
   @override
   void didChangeDependencies() {
@@ -1753,19 +1751,19 @@ class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMag
     // via the LeaderLink.
     return IgnorePointer(
       child: ValueListenableBuilder(
-        valueListenable: _controlsController!.shouldShowMagnifier,
+        valueListenable: _controlsController.shouldShowMagnifier,
         builder: (context, shouldShowMagnifier, child) {
-          return _controlsController!.magnifierBuilder != null //
-              ? _controlsController!.magnifierBuilder!(
+          return _controlsController.magnifierBuilder != null //
+              ? _controlsController.magnifierBuilder!(
                   context,
                   DocumentKeys.magnifier,
-                  _controlsController!.magnifierFocalPoint,
+                  _controlsController.magnifierFocalPoint,
                   shouldShowMagnifier,
                 )
               : _buildDefaultMagnifier(
                   context,
                   DocumentKeys.magnifier,
-                  _controlsController!.magnifierFocalPoint,
+                  _controlsController.magnifierFocalPoint,
                   shouldShowMagnifier,
                 );
         },
@@ -1788,7 +1786,7 @@ class SuperEditorIosMagnifierOverlayManagerState extends State<SuperEditorIosMag
       // above the focal point and leave a few pixels between the bottom of the magnifier
       // and the focal point. This value was chosen empirically.
       offsetFromFocalPoint: Offset(0, (-defaultIosMagnifierSize.height / 2) - 20),
-      handleColor: _controlsController!.handleColor,
+      handleColor: _controlsController.handleColor,
     );
   }
 }
@@ -1909,7 +1907,7 @@ class _EditorFloatingCursorState extends State<EditorFloatingCursor> {
     final verticalCenterOfCaret = nearestPositionRect.center;
     final initialFloatingCursorOffsetInDocument = verticalCenterOfCaret + const Offset(-1, 0);
     _initialFloatingCursorOffsetInViewport = _documentOffsetToViewportOffset(initialFloatingCursorOffsetInDocument);
-    _floatingCursorFocalPointInViewport = _initialFloatingCursorOffsetInViewport!;
+    _floatingCursorFocalPointInViewport = _initialFloatingCursorOffsetInViewport;
     _floatingCursorFocalPointInDocument = _viewportOffsetToDocumentOffset(_floatingCursorFocalPointInViewport!);
 
     _controlsContext!.hideToolbar();
@@ -1981,7 +1979,7 @@ class _EditorFloatingCursorState extends State<EditorFloatingCursor> {
           distance.dx.abs() <= FloatingCursorPolicies.maximumDistanceToBeNearText;
     } else {
       final nearestComponent = _docLayout.getComponentByNodeId(nearestDocumentPosition.nodeId)!;
-      _floatingCursorHeight = (nearestComponent.context.findRenderObject() as RenderBox).size.height;
+      _floatingCursorHeight = (nearestComponent.context.findRenderObject()! as RenderBox).size.height;
       _controlsContext!.floatingCursorController.isNearText.value = false;
     }
 
@@ -2085,10 +2083,6 @@ class _EditorFloatingCursorState extends State<EditorFloatingCursor> {
 /// iOS floating toolbar.
 class SuperEditorIosToolbarFocalPointDocumentLayerBuilder implements SuperEditorLayerBuilder {
   const SuperEditorIosToolbarFocalPointDocumentLayerBuilder({
-    // TODO(srawlins): `unused_element`, when reporting a parameter, is being
-    // renamed to `unused_element_parameter`. For now, ignore each; when the SDK
-    // constraint is >= 3.6.0, just ignore `unused_element_parameter`.
-    // ignore: unused_element, unused_element_parameter
     this.showDebugLeaderBounds = false,
   });
 
@@ -2161,7 +2155,7 @@ class SuperEditorIosHandlesDocumentLayerBuilder implements SuperEditorLayerBuild
 
 const defaultIosMagnifierEnterAnimationDuration = Duration(milliseconds: 180);
 const defaultIosMagnifierExitAnimationDuration = Duration(milliseconds: 150);
-const defaultIosMagnifierAnimationCurve = Curves.easeInOut;
+const Cubic defaultIosMagnifierAnimationCurve = Curves.easeInOut;
 const defaultIosMagnifierSize = Size(133, 96);
 
 /// The diameter of the small circle that appears on the top and bottom of

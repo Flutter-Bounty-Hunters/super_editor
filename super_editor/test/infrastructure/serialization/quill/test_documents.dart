@@ -1,10 +1,10 @@
-import 'package:flutter/painting.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/painting.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A Quill Delta document that uses every type of standard editor styles.
 ///
 /// This is the Quill version of [createAllTextStylesSuperEditorDocument].
-const allTextStylesDeltaDocument = [
+const List<Map<String, Object>> allTextStylesDeltaDocument = [
   {"insert": "All Text Styles"},
   {
     "attributes": {"header": 1},

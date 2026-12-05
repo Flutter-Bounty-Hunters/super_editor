@@ -1,6 +1,6 @@
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
 
 /// Creates an [Editor] that's configured for a nominal chat use-case.
 ///
@@ -41,10 +41,10 @@ Editor createDefaultChatEditor({
   return editor;
 }
 
-final defaultChatRequestHandlers = [
+final List<dynamic> defaultChatRequestHandlers = [
   ...defaultRequestHandlers,
 ];
 
-final defaultChatEditorReactions = [
+final List<dynamic> defaultChatEditorReactions = [
   ...defaultEditorReactions,
 ];

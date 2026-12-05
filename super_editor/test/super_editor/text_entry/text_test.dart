@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
 Future<void> main() async {
   // Replace the default test binding with our fake so we can override the
@@ -11,16 +11,16 @@ Future<void> main() async {
   //
   // This affects all the tests in this file, and can't be reset, so only tests
   // that use this binding are in this test file.
-  final FakeServicesBinding fakeServicesBinding = FakeServicesBinding();
+  final fakeServicesBinding = FakeServicesBinding();
 
-  group('text.dart', () {
-    group('ToggleTextAttributionsCommand', () {
-      test('it toggles selected text and nothing more', () {
+  group("text.dart", () {
+    group("ToggleTextAttributionsCommand", () {
+      test("it toggles selected text and nothing more", () {
         final document = MutableDocument(
           nodes: [
             ParagraphNode(
-              id: 'paragraph',
-              text: AttributedText(' make me bold '),
+              id: "paragraph",
+              text: AttributedText(" make me bold "),
             )
           ],
         );
@@ -30,11 +30,11 @@ Future<void> main() async {
         final request = ToggleTextAttributionsRequest(
           documentRange: const DocumentSelection(
             base: DocumentPosition(
-              nodeId: 'paragraph',
+              nodeId: "paragraph",
               nodePosition: TextNodePosition(offset: 1),
             ),
             extent: DocumentPosition(
-              nodeId: 'paragraph',
+              nodeId: "paragraph",
               // IMPORTANT: we want to end the bold at the 'd' character but
               // the TextPosition indexes the ' ' after the 'd'. This is because
               // TextPosition references the character after the selection, not
@@ -56,16 +56,16 @@ Future<void> main() async {
       });
     });
 
-    group('TextComposable text entry', () {
-      test('it does nothing when meta is pressed', () {
+    group("TextComposable text entry", () {
+      test("it does nothing when meta is pressed", () {
         // Make sure we're using our fake binding so we can override keyboard
         // modifier state.
-        assert(ServicesBinding.instance == fakeServicesBinding);
+        assert(ServicesBinding.instance == fakeServicesBinding, "This test requires the fake ServicesBinding");
 
         // Activate the fake binding.
         fakeServicesBinding.activate();
         // Ensure we deactivate the fake binding when we're done.
-        addTearDown(() => fakeServicesBinding.deactivate());
+        addTearDown(fakeServicesBinding.deactivate);
 
         final editContext = _createEditContext();
 
@@ -99,11 +99,11 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      test('it does nothing when nothing is selected', () async {
+      test("it does nothing when nothing is selected", () {
         final editContext = _createEditContext();
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -116,14 +116,14 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      test('it does nothing when the selection is not collapsed', () {
+      test("it does nothing when the selection is not collapsed", () {
         final editContext = _createEditContext();
 
         // Add a paragraph to the document.
         (editContext.document as MutableDocument).add(
           ParagraphNode(
-            id: 'paragraph',
-            text: AttributedText('This is some text'),
+            id: "paragraph",
+            text: AttributedText("This is some text"),
           ),
         );
 
@@ -132,11 +132,11 @@ Future<void> main() async {
           const ChangeSelectionRequest(
             DocumentSelection(
               base: DocumentPosition(
-                nodeId: 'paragraph',
+                nodeId: "paragraph",
                 nodePosition: TextNodePosition(offset: 0),
               ),
               extent: DocumentPosition(
-                nodeId: 'paragraph',
+                nodeId: "paragraph",
                 nodePosition: TextNodePosition(offset: 1),
               ),
             ),
@@ -146,7 +146,7 @@ Future<void> main() async {
         ]);
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -159,12 +159,12 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      test('it does nothing when a non-text node is selected', () {
+      test("it does nothing when a non-text node is selected", () {
         final editContext = _createEditContext();
 
         // Add a non-text node to the document.
         (editContext.document as MutableDocument).add(
-          HorizontalRuleNode(id: 'horizontal_rule'),
+          HorizontalRuleNode(id: "horizontal_rule"),
         );
 
         // Select the horizontal rule node.
@@ -172,7 +172,7 @@ Future<void> main() async {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: 'horizontal_rule',
+                nodeId: "horizontal_rule",
                 nodePosition: UpstreamDownstreamNodePosition.downstream(),
               ),
             ),
@@ -182,7 +182,7 @@ Future<void> main() async {
         ]);
 
         // Try to type a character.
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
             logicalKey: LogicalKeyboardKey.keyA,
@@ -195,14 +195,14 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      testWidgets('it does nothing when the key doesn\'t have a character', (WidgetTester tester) async {
+      testWidgets("it does nothing when the key doesn't have a character", (WidgetTester tester) async {
         final editContext = _createEditContext();
 
         // Add a paragraph to the document.
         (editContext.document as MutableDocument).add(
           ParagraphNode(
-            id: 'paragraph',
-            text: AttributedText('This is some text'),
+            id: "paragraph",
+            text: AttributedText("This is some text"),
           ),
         );
 
@@ -211,7 +211,7 @@ Future<void> main() async {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: 'paragraph',
+                nodeId: "paragraph",
                 nodePosition: TextNodePosition(offset: 0),
               ),
             ),
@@ -238,7 +238,7 @@ Future<void> main() async {
         result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
-            character: '', // Empirically, pressing enter sends '' as the character instead of null
+            character: "", // Empirically, pressing enter sends '' as the character instead of null
             logicalKey: LogicalKeyboardKey.enter,
             physicalKey: PhysicalKeyboardKey.enter,
             timeStamp: Duration.zero,
@@ -249,14 +249,14 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.continueExecution);
       });
 
-      test('it inserts an English character', () {
+      test("it inserts an English character", () {
         final editContext = _createEditContext();
 
         // Add a paragraph to the document.
         (editContext.document as MutableDocument).add(
           ParagraphNode(
-            id: 'paragraph',
-            text: AttributedText('This is some text'),
+            id: "paragraph",
+            text: AttributedText("This is some text"),
           ),
         );
 
@@ -265,7 +265,7 @@ Future<void> main() async {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: 'paragraph',
+                nodeId: "paragraph",
                 nodePosition: TextNodePosition(offset: 0),
               ),
             ),
@@ -275,10 +275,10 @@ Future<void> main() async {
         ]);
 
         // Press the "a" key
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
-            character: 'a',
+            character: "a",
             logicalKey: LogicalKeyboardKey.keyA,
             physicalKey: PhysicalKeyboardKey.keyA,
             timeStamp: Duration.zero,
@@ -289,18 +289,18 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.haltExecution);
         expect(
           (editContext.document.first as TextNode).text.toPlainText(),
-          'aThis is some text',
+          "aThis is some text",
         );
       });
 
-      testWidgets('it inserts a non-English character', (WidgetTester tester) async {
+      testWidgets("it inserts a non-English character", (WidgetTester tester) async {
         final editContext = _createEditContext();
 
         // Add a paragraph to the document.
         (editContext.document as MutableDocument).add(
           ParagraphNode(
-            id: 'paragraph',
-            text: AttributedText('This is some text'),
+            id: "paragraph",
+            text: AttributedText("This is some text"),
           ),
         );
 
@@ -309,7 +309,7 @@ Future<void> main() async {
           const ChangeSelectionRequest(
             DocumentSelection.collapsed(
               position: DocumentPosition(
-                nodeId: 'paragraph',
+                nodeId: "paragraph",
                 nodePosition: TextNodePosition(offset: 0),
               ),
             ),
@@ -319,10 +319,10 @@ Future<void> main() async {
         ]);
 
         // Type a non-English character
-        var result = anyCharacterToInsertInTextContent(
+        final result = anyCharacterToInsertInTextContent(
           editContext: editContext,
           keyEvent: const KeyDownEvent(
-            character: 'ß',
+            character: "ß",
             logicalKey: LogicalKeyboardKey.keyA,
             physicalKey: PhysicalKeyboardKey.keyA,
             timeStamp: Duration.zero,
@@ -333,17 +333,17 @@ Future<void> main() async {
         expect(result, ExecutionInstruction.haltExecution);
         expect(
           (editContext.document.first as TextNode).text.toPlainText(),
-          'ßThis is some text',
+          "ßThis is some text",
         );
       });
     });
 
-    group('TextNode', () {
-      group('computeSelection', () {
-        test('throws if passed other types of NodePosition', () {
+    group("TextNode", () {
+      group("computeSelection", () {
+        test("throws if passed other types of NodePosition", () {
           final node = TextNode(
-            id: 'text node',
-            text: AttributedText('text'),
+            id: "text node",
+            text: AttributedText("text"),
           );
           expect(
             () => node.computeSelection(
@@ -354,10 +354,10 @@ Future<void> main() async {
           );
         });
 
-        test('preserves the affinity of extent', () {
+        test("preserves the affinity of extent", () {
           final node = TextNode(
-            id: 'text node',
-            text: AttributedText('text'),
+            id: "text node",
+            text: AttributedText("text"),
           );
 
           final selectionWithUpstream = node.computeSelection(
@@ -387,9 +387,9 @@ Future<void> main() async {
       });
     });
 
-    group('TextNodeSelection', () {
-      group('get base', () {
-        test('preserves affinity', () {
+    group("TextNodeSelection", () {
+      group("get base", () {
+        test("preserves affinity", () {
           const selectionWithUpstream = TextNodeSelection.collapsed(offset: 0, affinity: TextAffinity.upstream);
           expect(selectionWithUpstream.base.affinity, TextAffinity.upstream);
 
@@ -398,8 +398,8 @@ Future<void> main() async {
         });
       });
 
-      group('get extent', () {
-        test('preserves affinity', () {
+      group("get extent", () {
+        test("preserves affinity", () {
           const selectionWithUpstream = TextNodeSelection.collapsed(offset: 0, affinity: TextAffinity.upstream);
           expect(selectionWithUpstream.extent.affinity, TextAffinity.upstream);
 

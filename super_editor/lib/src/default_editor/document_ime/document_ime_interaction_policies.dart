@@ -1,18 +1,18 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 
 /// Widget that opens and closes an [imeConnection] based on the [focusNode] gaining
 /// and losing primary focus.
 class ImeFocusPolicy extends StatefulWidget {
   const ImeFocusPolicy({
-    Key? key,
+    super.key,
     this.focusNode,
     required this.inputId,
     required this.imeClientFactory,
@@ -22,7 +22,7 @@ class ImeFocusPolicy extends StatefulWidget {
     this.openImeOnNonPrimaryFocusGain = true,
     this.closeImeOnNonPrimaryFocusLost = true,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// The document editor's [FocusNode], which is watched for changes based
   /// on this widget's [closeImeOnPrimaryFocusLost] policy.
@@ -117,7 +117,7 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
       didTakeOwnership = true;
     }
 
-    bool shouldOpenIme = false;
+    var shouldOpenIme = false;
     if (_focusNode.hasPrimaryFocus &&
         widget.openImeOnPrimaryFocusGain &&
         (!SuperIme.instance.isInputAttachedToOS(widget.inputId) || didTakeOwnership)) {
@@ -146,10 +146,10 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
           widget.imeConfiguration,
           showKeyboard: true,
         );
-      }, debugLabel: 'Open IME Connection on Primary Focus Change');
+      }, debugLabel: "Open IME Connection on Primary Focus Change");
     }
 
-    bool shouldCloseIme = false;
+    var shouldCloseIme = false;
     if (!_focusNode.hasPrimaryFocus && widget.closeImeOnPrimaryFocusLost && SuperIme.instance.isOwner(widget.inputId)) {
       editorPoliciesLog
           .info("[${widget.runtimeType}] - Document editor lost primary focus. Closing the IME connection.");
@@ -183,7 +183,7 @@ class _ImeFocusPolicyState extends State<ImeFocusPolicy> {
 /// This widget can automatically remove the document selection when the editor loses focus.
 class DocumentSelectionOpenAndCloseImePolicy extends StatefulWidget {
   const DocumentSelectionOpenAndCloseImePolicy({
-    Key? key,
+    super.key,
     required this.focusNode,
     this.isEnabled = true,
     required this.editor,
@@ -196,7 +196,7 @@ class DocumentSelectionOpenAndCloseImePolicy extends StatefulWidget {
     this.clearSelectionWhenEditorLosesFocus = true,
     this.clearSelectionWhenImeConnectionCloses = true,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// The document editor's [FocusNode].
   ///
@@ -275,7 +275,7 @@ class DocumentSelectionOpenAndCloseImePolicy extends StatefulWidget {
 }
 
 class _DocumentSelectionOpenAndCloseImePolicyState extends State<DocumentSelectionOpenAndCloseImePolicy> {
-  bool _wasAttached = false;
+  var _wasAttached = false;
 
   @override
   void initState() {
@@ -387,7 +387,7 @@ class _DocumentSelectionOpenAndCloseImePolicyState extends State<DocumentSelecti
             widget.imeConfiguration,
             showKeyboard: true,
           );
-        }, debugLabel: 'Open IME Connection on Selection Change');
+        }, debugLabel: "Open IME Connection on Selection Change");
       } else {
         SuperIme.instance.getImeConnectionForOwner(widget.inputId)!.show();
       }

@@ -1,14 +1,14 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/default_document_editor.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/default_document_editor.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
 
 void main() {
   group("Super Editor > IME ownership >", () {
@@ -51,7 +51,7 @@ void main() {
           tester,
           SuperEditor(
             // We use a GlobalKey to force Flutter to throw away the tree and replace it.
-            key: GlobalKey(debugLabel: 'first-editor-tree'),
+            key: GlobalKey(debugLabel: "first-editor-tree"),
             focusNode: focusNode,
             editor: editor,
             inputRole: "Chat",
@@ -77,7 +77,7 @@ void main() {
           tester,
           SuperEditor(
             // We use a GlobalKey to force Flutter to throw away the tree and replace it.
-            key: GlobalKey(debugLabel: 'second-editor-tree'),
+            key: GlobalKey(debugLabel: "second-editor-tree"),
             focusNode: focusNode,
             editor: editor,
             inputRole: "Chat",
@@ -205,7 +205,7 @@ void main() {
   });
 }
 
-final _roleVariant = ValueVariant({null, "Chat"});
+final ValueVariant<String?> _roleVariant = ValueVariant({null, "Chat"});
 
 Future<void> _pumpScaffold(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
@@ -227,9 +227,7 @@ FutureOr<List<FlutterErrorDetails>> _captureFlutterErrors(FutureOr<void> Functio
   final errors = <FlutterErrorDetails>[];
 
   final originalOnError = FlutterError.onError;
-  FlutterError.onError = (FlutterErrorDetails details) {
-    errors.add(details);
-  };
+  FlutterError.onError = errors.add;
 
   await test();
 

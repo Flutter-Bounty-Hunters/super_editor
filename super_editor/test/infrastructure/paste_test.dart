@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_test_tools.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_test_tools.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   group("Paste >", () {
@@ -10,18 +10,17 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(
-              nodes: [
-                ParagraphNode(id: "2", text: AttributedText("Hello, World!")),
-              ],
+        )
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(
+                nodes: [
+                  ParagraphNode(id: "2", text: AttributedText("Hello, World!")),
+                ],
+              ),
+              pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
             ),
-            pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
-          ),
-        ]);
+          ]);
 
         expect(
           editor.document,
@@ -46,18 +45,17 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefghi"))],
           ),
-        );
-
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(
-              nodes: [
-                ParagraphNode(id: "2", text: AttributedText("Hello, World!")),
-              ],
+        )
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(
+                nodes: [
+                  ParagraphNode(id: "2", text: AttributedText("Hello, World!")),
+                ],
+              ),
+              pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
             ),
-            pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
-          ),
-        ]);
+          ]);
 
         expect(
           editor.document,
@@ -82,34 +80,32 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          const ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 0),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
+            ),
+          ])
+          // Paste a table.
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(nodes: [
+                _table,
+              ]),
+              pastePosition: const DocumentPosition(
                 nodeId: "1",
                 nodePosition: TextNodePosition(offset: 0),
               ),
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
-
-        // Paste a table.
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(nodes: [
-              _table,
-            ]),
-            pastePosition: const DocumentPosition(
-              nodeId: "1",
-              nodePosition: TextNodePosition(offset: 0),
-            ),
-          ),
-        ]);
+          ]);
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -140,34 +136,32 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefgh"))],
           ),
-        );
-
-        // Place the caret so we know where to paste.
-        editor.execute([
-          const ChangeSelectionRequest(
-            DocumentSelection.collapsed(
-              position: DocumentPosition(
+        )
+          // Place the caret so we know where to paste.
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: "1",
+                  nodePosition: TextNodePosition(offset: 4),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
+            ),
+          ])
+          // Paste a table.
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(nodes: [
+                _table,
+              ]),
+              pastePosition: const DocumentPosition(
                 nodeId: "1",
                 nodePosition: TextNodePosition(offset: 4),
               ),
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
-
-        // Paste a table.
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(nodes: [
-              _table,
-            ]),
-            pastePosition: const DocumentPosition(
-              nodeId: "1",
-              nodePosition: TextNodePosition(offset: 4),
-            ),
-          ),
-        ]);
+          ]);
 
         // Ensure the HTML was turned into the expected document, with the
         // expected selection.
@@ -199,20 +193,19 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText())],
           ),
-        );
-
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(
-              nodes: [
-                ParagraphNode(id: "2", text: AttributedText("One")),
-                ParagraphNode(id: "3", text: AttributedText("Two")),
-                ParagraphNode(id: "4", text: AttributedText("Three")),
-              ],
+        )
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(
+                nodes: [
+                  ParagraphNode(id: "2", text: AttributedText("One")),
+                  ParagraphNode(id: "3", text: AttributedText("Two")),
+                  ParagraphNode(id: "4", text: AttributedText("Three")),
+                ],
+              ),
+              pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
             ),
-            pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
-          ),
-        ]);
+          ]);
 
         expect(
           editor.document,
@@ -239,20 +232,19 @@ void main() {
           document: MutableDocument(
             nodes: [ParagraphNode(id: "1", text: AttributedText("abcdefghi"))],
           ),
-        );
-
-        editor.execute([
-          PasteStructuredContentEditorRequest(
-            content: MutableDocument(
-              nodes: [
-                ParagraphNode(id: "2", text: AttributedText("One")),
-                ParagraphNode(id: "3", text: AttributedText("Two")),
-                ParagraphNode(id: "4", text: AttributedText("Three")),
-              ],
+        )
+          ..execute([
+            PasteStructuredContentEditorRequest(
+              content: MutableDocument(
+                nodes: [
+                  ParagraphNode(id: "2", text: AttributedText("One")),
+                  ParagraphNode(id: "3", text: AttributedText("Two")),
+                  ParagraphNode(id: "4", text: AttributedText("Three")),
+                ],
+              ),
+              pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
             ),
-            pastePosition: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
-          ),
-        ]);
+          ]);
 
         expect(
           editor.document,
