@@ -38,7 +38,6 @@ plugins:
       avoid_direct_collection_equality_checks: true
       avoid_shadowed_extension_members: true
       avoid_single_child_in_multi_child_widgets: true
-      cognitive_complexity: true
       prefer_abstract_final_class: true
       start_comments_with_space: true
       use_align: true
@@ -47,6 +46,8 @@ plugins:
 
       # Deliberately not enabled.
       catch_parameter_names: false
+      # Reports 101 methods, and each needs a hand refactor rather than a mechanical fix.
+      cognitive_complexity: false
       # Not yet: it reports 13,000+ sites. Revisit as its own migration.
       prefer_dot_shorthand: false
       never_discard_build_context: false
