@@ -246,6 +246,73 @@ void main() {
           // Release the gesture so the test system doesn't complain.
           await gesture.up();
         });
+
+        testWidgetsOnIos("shows the toolbar and hides the magnifier when a drag ends", (tester) async {
+          await tester
+              .createDocument()
+              // "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod...",
+              .withSingleParagraph()
+              .withiOSToolbarBuilder((context, mobileToolbarKey, focalPoint) =>
+                  IOSTextEditingFloatingToolbar(key: mobileToolbarKey, focalPoint: focalPoint))
+              .pump();
+
+          // Long press on the middle of "do|lor".
+          final gesture = await tester.longPressDownInParagraph("1", 14);
+          await tester.pumpAndSettle();
+
+          // Drag downstream to select more words.
+          for (var i = 0; i < 10; i += 1) {
+            await gesture.moveBy(const Offset(8, 0));
+            await tester.pump();
+          }
+
+          // Ensure the magnifier is visible, but the toolbar isn't.
+          expect(find.byType(IOSRoundedRectangleMagnifyingGlass), findsOne);
+          expect(find.byType(IOSTextEditingFloatingToolbar), findsNothing);
+
+          // Release the long-press drag.
+          await gesture.up();
+          await tester.pumpAndSettle();
+
+          // Ensure the magnifier is gone, and the toolbar is visible.
+          expect(find.byType(IOSRoundedRectangleMagnifyingGlass), findsNothing);
+          expect(find.byType(IOSTextEditingFloatingToolbar), findsOne);
+        });
+
+        testWidgetsOnIos("lets the user scroll after a drag ends", (tester) async {
+          final scrollController = ScrollController();
+
+          await tester //
+              .createDocument()
+              .withLongTextContent()
+              .withScrollController(scrollController)
+              .pump();
+
+          // Long press on the middle of "do|lor".
+          final longPressGesture = await tester.longPressDownInParagraph("1", 14);
+          await tester.pumpAndSettle();
+
+          // Drag downstream to select more words, and then release.
+          for (var i = 0; i < 10; i += 1) {
+            await longPressGesture.moveBy(const Offset(8, 0));
+            await tester.pump();
+          }
+          await longPressGesture.up();
+          await tester.pumpAndSettle();
+
+          // Drag up, away from the selection.
+          final scrollGesture = await tester.startGesture(tester.getCenter(find.byType(SuperReader)));
+          for (var i = 0; i < 10; i += 1) {
+            await scrollGesture.moveBy(const Offset(0, -10));
+            await tester.pump();
+          }
+          await scrollGesture.up();
+          await tester.pumpAndSettle();
+
+          // Ensure the drag scrolled the reader, rather than being treated as
+          // a continuation of the finished long-press drag.
+          expect(scrollController.offset, greaterThan(0.0));
+        });
       });
 
       group("horizontal drag", () {
