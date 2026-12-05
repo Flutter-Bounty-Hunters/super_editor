@@ -1,13 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperEditor', () {
+  group("SuperEditor", () {
     testWidgets("re-runs its presenter when the stylesheet changes", (tester) async {
       // Configure and render a document.
       final testDocumentContext = await tester //
@@ -29,14 +29,14 @@ void main() {
       expect(SuperEditorInspector.findParagraphStyle("1")!.color, Colors.white);
     });
 
-    testWidgetsOnArbitraryDesktop('changes visual text style when attributions change', (tester) async {
+    testWidgetsOnArbitraryDesktop("changes visual text style when attributions change", (tester) async {
       final testContext = await tester
           .createDocument() //
           .withSingleParagraph()
           .pump();
 
       // Double tap to select the first word.
-      await tester.doubleTapInParagraph('1', 0);
+      await tester.doubleTapInParagraph("1", 0);
 
       // Apply italic to the word.
       testContext.findEditContext().commonOps.toggleAttributionsOnSelection({italicsAttribution});
@@ -49,7 +49,7 @@ void main() {
       );
     });
 
-    testWidgetsOnArbitraryDesktop('changes visual text style when style rule changes', (tester) async {
+    testWidgetsOnArbitraryDesktop("changes visual text style when style rule changes", (tester) async {
       final testContext = await tester //
           .createDocument()
           .withTwoEmptyParagraphs()
@@ -75,7 +75,7 @@ void main() {
       expect(SuperEditorInspector.findParagraphStyle(firstParagraphId)!.color, Colors.blue);
     });
 
-    testWidgetsOnArbitraryDesktop('retains visual text style when combining a list item with a paragraph',
+    testWidgetsOnArbitraryDesktop("retains visual text style when combining a list item with a paragraph",
         (tester) async {
       await tester //
           .createDocument()
@@ -147,8 +147,8 @@ A paragraph
       );
     });
 
-    testWidgetsOnArbitraryDesktop('rebuilds only changed nodes', (tester) async {
-      int componentChangedCount = 0;
+    testWidgetsOnArbitraryDesktop("rebuilds only changed nodes", (tester) async {
+      var componentChangedCount = 0;
 
       await tester
           .createDocument() //
@@ -157,8 +157,7 @@ A paragraph
 
       await tester.placeCaretInParagraph(SuperEditorInspector.findDocument()!.last.id, 0);
 
-      final presenter = tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter;
-      presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
+      tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
         onViewModelChange: ({
           required addedComponents,
           required movedComponents,
@@ -176,25 +175,24 @@ A paragraph
       ));
 
       // Type text, changing only one node.
-      await tester.typeKeyboardText('a');
+      await tester.typeKeyboardText("a");
 
       // Ensure only the changed component was marked as dirty.
       expect(componentChangedCount, 1);
     });
 
-    testWidgetsOnArbitraryDesktop('rebuilds moved nodes', (tester) async {
-      int componentAddedCount = 0;
-      int componentMoveCount = 0;
-      int componentChangedCount = 0;
-      int componentRemovedCount = 0;
+    testWidgetsOnArbitraryDesktop("rebuilds moved nodes", (tester) async {
+      var componentAddedCount = 0;
+      var componentMoveCount = 0;
+      var componentChangedCount = 0;
+      var componentRemovedCount = 0;
 
       final testContext = await tester
           .createDocument() //
           .withLongTextContent()
           .pump();
 
-      final presenter = tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter;
-      presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
+      tester.state<SuperEditorState>(find.byType(SuperEditor)).presenter.addChangeListener(SingleColumnLayoutPresenterChangeListener(
         onViewModelChange: ({
           required addedComponents,
           required movedComponents,

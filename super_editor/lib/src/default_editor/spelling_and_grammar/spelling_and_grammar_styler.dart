@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A [SingleColumnLayoutStylePhase] that applies spelling and grammar error
 /// underlines to [TextNode]s in the document that have reported errors.
@@ -38,7 +38,7 @@ class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
   ///
   /// On mobile platforms, when the suggestions popover is opened, the selected text uses a different
   /// highlight color.
-  bool _overrideSelectionColor = false;
+  var _overrideSelectionColor = false;
 
   /// The color to use for the selection highlight [overrideSelectionColor] is called.
   final Color? selectionHighlightColor;
@@ -150,6 +150,7 @@ class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
 /// Each error refers to the node with the error, the text range in the node that
 /// constitutes the error, the type of error, the text with the error, and (possibly)
 /// suggested corrections for that error.
+@immutable
 class TextError {
   const TextError.spelling({
     required this.nodeId,

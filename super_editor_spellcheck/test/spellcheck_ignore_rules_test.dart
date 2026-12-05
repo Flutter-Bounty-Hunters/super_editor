@@ -1,17 +1,17 @@
-import 'dart:collection';
+import "dart:collection";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor_spellcheck/super_editor_spellcheck.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor_spellcheck/super_editor_spellcheck.dart";
 
 void main() {
-  group('SuperEditor spellcheck >', () {
-    group('ignore rules >', () {
-      testWidgetsOnArbitraryDesktop('ignores by block type', (tester) async {
+  group("SuperEditor spellcheck >", () {
+    group("ignore rules >", () {
+      testWidgetsOnArbitraryDesktop("ignores by block type", (tester) async {
         final spellCheckerService = _FakeSpellChecker();
 
         await _pumpTestApp(
@@ -21,13 +21,13 @@ void main() {
               ParagraphNode(
                 id: "1",
                 text: AttributedText(
-                  'This is a paragraph',
+                  "This is a paragraph",
                 ),
               ),
               ParagraphNode(
                 id: "2",
                 text: AttributedText(
-                  'This is a code block',
+                  "This is a code block",
                 ),
                 metadata: const {
                   NodeMetadata.blockType: codeAttribution,
@@ -36,13 +36,13 @@ void main() {
               ParagraphNode(
                 id: "3",
                 text: AttributedText(
-                  'This is another paragraph',
+                  "This is another paragraph",
                 ),
               ),
               ParagraphNode(
                 id: "4",
                 text: AttributedText(
-                  'This is a blockquote',
+                  "This is a blockquote",
                 ),
                 metadata: const {
                   NodeMetadata.blockType: blockquoteAttribution,
@@ -60,12 +60,12 @@ void main() {
         // Ensure the spell checker service was queried for the paragraphs but
         // not for the code block or blockquote.
         expect(spellCheckerService.queriedTexts, [
-          'This is a paragraph',
-          'This is another paragraph',
+          "This is a paragraph",
+          "This is another paragraph",
         ]);
       });
 
-      testWidgetsOnArbitraryDesktop('ignores by pattern', (tester) async {
+      testWidgetsOnArbitraryDesktop("ignores by pattern", (tester) async {
         final spellCheckerService = _FakeSpellChecker();
 
         await _pumpTestApp(
@@ -75,24 +75,24 @@ void main() {
               ParagraphNode(
                 id: Editor.createNodeId(),
                 text: AttributedText(
-                  'An user @mention and @another one',
+                  "An user @mention and @another one",
                 ),
               ),
             ],
           ),
           ignoreRules: [
             // Ignores user mentions, like "@mention".
-            SpellingIgnoreRules.byPattern(RegExp(r'@\w+')),
+            SpellingIgnoreRules.byPattern(RegExp(r"@\w+")),
           ],
           spellCheckerService: spellCheckerService,
         );
 
         // Ensure the spell checker service was queried without the text
         // that matches the pattern.
-        expect(spellCheckerService.queriedTexts, ['An user          and          one']);
+        expect(spellCheckerService.queriedTexts, ["An user          and          one"]);
       });
 
-      testWidgetsOnArbitraryDesktop('ignores by attribution', (tester) async {
+      testWidgetsOnArbitraryDesktop("ignores by attribution", (tester) async {
         final spellCheckerService = _FakeSpellChecker();
 
         await _pumpTestApp(
@@ -102,7 +102,7 @@ void main() {
               ParagraphNode(
                 id: Editor.createNodeId(),
                 text: AttributedText(
-                  'A bold text and another bold text',
+                  "A bold text and another bold text",
                   AttributedSpans(
                     attributions: [
                       // First "bold" word.
@@ -141,10 +141,10 @@ void main() {
 
         // Ensure the spell checker service was queried without the text
         // that contains the bold attribution.
-        expect(spellCheckerService.queriedTexts, ['A      text and another      text']);
+        expect(spellCheckerService.queriedTexts, ["A      text and another      text"]);
       });
 
-      testWidgetsOnArbitraryDesktop('ignores by attribution filter', (tester) async {
+      testWidgetsOnArbitraryDesktop("ignores by attribution filter", (tester) async {
         final spellCheckerService = _FakeSpellChecker();
 
         await _pumpTestApp(
@@ -154,28 +154,28 @@ void main() {
               ParagraphNode(
                 id: Editor.createNodeId(),
                 text: AttributedText(
-                  'A link and another link',
+                  "A link and another link",
                   AttributedSpans(
                     attributions: [
                       // First link.
                       const SpanMarker(
-                        attribution: LinkAttribution('https://www.google.com'),
+                        attribution: LinkAttribution("https://www.google.com"),
                         offset: 2,
                         markerType: SpanMarkerType.start,
                       ),
                       const SpanMarker(
-                        attribution: LinkAttribution('https://www.google.com'),
+                        attribution: LinkAttribution("https://www.google.com"),
                         offset: 5,
                         markerType: SpanMarkerType.end,
                       ),
                       // Second link.
                       const SpanMarker(
-                        attribution: LinkAttribution('https://www.youtube.com'),
+                        attribution: LinkAttribution("https://www.youtube.com"),
                         offset: 19,
                         markerType: SpanMarkerType.start,
                       ),
                       const SpanMarker(
-                        attribution: LinkAttribution('https://www.youtube.com'),
+                        attribution: LinkAttribution("https://www.youtube.com"),
                         offset: 22,
                         markerType: SpanMarkerType.end,
                       ),
@@ -193,10 +193,10 @@ void main() {
 
         // Ensure the spell checker service was queried without the text
         // that contains the link attribution.
-        expect(spellCheckerService.queriedTexts, ['A      and another     ']);
+        expect(spellCheckerService.queriedTexts, ["A      and another     "]);
       });
 
-      testWidgetsOnArbitraryDesktop('allows overlapping rules', (tester) async {
+      testWidgetsOnArbitraryDesktop("allows overlapping rules", (tester) async {
         final spellCheckerService = _FakeSpellChecker();
 
         await _pumpTestApp(
@@ -206,7 +206,7 @@ void main() {
               ParagraphNode(
                 id: Editor.createNodeId(),
                 text: AttributedText(
-                  'The first text and the second text',
+                  "The first text and the second text",
                 ),
               ),
             ],
@@ -228,11 +228,11 @@ void main() {
 
         // Ensure the spell checker service was queried without the text
         // of the overlapping ranges.
-        expect(spellCheckerService.queriedTexts, ['The first                     text']);
+        expect(spellCheckerService.queriedTexts, ["The first                     text"]);
       });
 
       testWidgetsOnArbitraryDesktop(
-        'does not run spell check when converting from paragraph to ignored block type (no delay)',
+        "does not run spell check when converting from paragraph to ignored block type (no delay)",
         (tester) async {
           final spellCheckerService = _FakeSpellChecker();
 
@@ -242,7 +242,7 @@ void main() {
               nodes: [
                 ParagraphNode(
                   id: "1",
-                  text: AttributedText(''),
+                  text: AttributedText(""),
                 ),
               ],
             ),
@@ -261,12 +261,12 @@ void main() {
 
           // Ensure one spell check was run.
           expect(spellCheckerService.queriedTexts, [
-            'H',
+            "H",
           ]);
 
           // Convert paragraph to blockquote.
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: blockquoteAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: blockquoteAttribution),
           ]);
           await tester.pump();
 
@@ -275,12 +275,12 @@ void main() {
 
           // Ensure no additional spell checks were run.
           expect(spellCheckerService.queriedTexts, [
-            'H',
+            "H",
           ]);
 
           // Convert back to a paragraph.
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: paragraphAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: paragraphAttribution),
           ]);
           await tester.pump();
 
@@ -290,16 +290,16 @@ void main() {
           // Ensure spell check was run after conversion, and after typing new text.
           expect(spellCheckerService.queriedTexts, [
             // In original paragraph.
-            'H',
+            "H",
             // After converting from blockquote back to paragraph.
-            'Hl',
+            "Hl",
             // After inserting 'l' in paragraph that was converted from blockquote.
-            'Hll',
+            "Hll",
           ]);
 
           // Convert paragraph to a code block
           editor.execute([
-            ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: codeAttribution),
+            const ChangeParagraphBlockTypeRequest(nodeId: "1", blockType: codeAttribution),
           ]);
           await tester.pump();
 
@@ -309,17 +309,17 @@ void main() {
           // Ensure no further spell checks were run upon conversion or new text typed.
           expect(spellCheckerService.queriedTexts, [
             // In original paragraph.
-            'H',
+            "H",
             // After converting from blockquote back to paragraph.
-            'Hl',
+            "Hl",
             // After inserting 'l' in paragraph that was converted from blockquote.
-            'Hll',
+            "Hll",
           ]);
         },
       );
 
       testWidgetsOnArbitraryDesktop(
-        'does not run spell check when converting from paragraph to ignored block type (with delay)',
+        "does not run spell check when converting from paragraph to ignored block type (with delay)",
         (tester) async {
           final testClock = SpellcheckClock.forTesting(tester);
           final spellCheckerService = _FakeSpellChecker();
@@ -330,7 +330,7 @@ void main() {
               nodes: [
                 ParagraphNode(
                   id: "1",
-                  text: AttributedText(''),
+                  text: AttributedText(""),
                 ),
               ],
             ),

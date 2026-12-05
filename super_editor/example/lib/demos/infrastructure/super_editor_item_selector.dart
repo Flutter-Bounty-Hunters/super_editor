@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected item, and upon tap, displays a
 /// popover list of available text options, from which the user can select a different
@@ -85,10 +85,10 @@ class SuperEditorDemoTextItemSelector extends StatefulWidget {
 
 class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextItemSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -117,7 +117,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
           items: widget.items,
           itemBuilder: _buildPopoverListItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
         ),
       ),
     );
@@ -126,7 +126,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
   Widget _buildButton(BuildContext context) {
     return SuperEditorPopoverButton(
       padding: const EdgeInsets.only(left: 16.0, right: 24),
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
       child: widget.id == null //
           ? const SizedBox()
           : Text(
@@ -166,6 +166,7 @@ class _SuperEditorDemoTextItemSelectorState extends State<SuperEditorDemoTextIte
 /// An option that is displayed as text by a [SuperEditorDemoTextItemSelector].
 ///
 /// Two [SuperEditorDemoTextItem]s are considered to be equal if they have the same [id].
+@immutable
 class SuperEditorDemoTextItem {
   const SuperEditorDemoTextItem({
     required this.id,
@@ -268,10 +269,10 @@ class SuperEditorDemoIconItemSelector extends StatefulWidget {
 
 class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconItemSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the popover list.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -293,7 +294,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
           items: widget.items,
           itemBuilder: _buildItem,
           onItemSelected: _onItemSelected,
-          onCancel: () => _popoverController.close(),
+          onCancel: _popoverController.close,
           focusNode: _popoverFocusNode,
         ),
       ),
@@ -319,7 +320,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
 
   Widget _buildButton(BuildContext context) {
     return SuperEditorPopoverButton(
-      onTap: () => _popoverController.open(),
+      onTap: _popoverController.open,
       padding: const EdgeInsets.only(left: 8.0, right: 24),
       child: widget.value == null //
           ? const SizedBox()
@@ -336,6 +337,7 @@ class _SuperEditorDemoIconItemSelectorState extends State<SuperEditorDemoIconIte
 /// An option that is displayed as an icon by a [SuperEditorDemoIconItemSelector].
 ///
 /// Two [SuperEditorDemoIconItem]s are considered to be equal if they have the same [id].
+@immutable
 class SuperEditorDemoIconItem {
   const SuperEditorDemoIconItem({
     required this.id,

@@ -1,30 +1,27 @@
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html';
-
-import 'package:flutter/material.dart';
-import 'package:website/shims/dart_ui.dart' as ui;
+import "package:flutter/material.dart";
+import "package:web/web.dart" as web;
+import "package:website/shims/dart_ui.dart" as ui;
 
 class EditorVideoShowcase extends StatefulWidget {
-  const EditorVideoShowcase({required this.url, required this.isCompact});
+  const EditorVideoShowcase({super.key, required this.url, required this.isCompact});
   final String url;
   final bool isCompact;
 
   @override
-  _EditorVideoShowcaseState createState() => _EditorVideoShowcaseState();
+  State<EditorVideoShowcase> createState() => _EditorVideoShowcaseState();
 }
 
 class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {
   @override
   void initState() {
     super.initState();
-    ui.platformViewRegistry.registerViewFactory('youtube-video', (viewId) {
-      return IFrameElement()
-        ..width = '560'
-        ..height = '315'
-        // ignore: unsafe_html
+    ui.platformViewRegistry.registerViewFactory("youtube-video", (viewId) {
+      return web.HTMLIFrameElement()
+        ..width = "560"
+        ..height = "315"
         ..src = widget.url
         ..title = "YouTube video player"
-        ..style.border = 'none';
+        ..style.border = "none";
     });
   }
 
@@ -37,7 +34,7 @@ class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),
             child: SelectableText(
-              'See it in action',
+              "See it in action",
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 38,
@@ -56,7 +53,7 @@ class _EditorVideoShowcaseState extends State<EditorVideoShowcase> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(30),
-              child: const HtmlElementView(viewType: 'youtube-video'),
+              child: const HtmlElementView(viewType: "youtube-video"),
             ),
           ),
         ],

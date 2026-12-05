@@ -8,36 +8,31 @@ environment:
   sdk: ">=3.6.0 <4.0.0"
 
 dependencies:
+  cupertino_icons: ^1.0.2
   flutter:
     sdk: flutter
-
+  flutter_svg: ^2.1.0
+  follow_the_leader: ^0.5.1
+  intl: ^0.20.2
+  markdown: ^7.2.1
+  overlord: ^0.4.2
   super_editor:
     git:
       url: https://github.com/superlistapp/super_editor.git
       path: super_editor
-  follow_the_leader: ^0.5.1
-  overlord: ^0.4.2
-  markdown: ^7.2.1
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  flutter_svg: ^2.1.0
-  intl: ^0.20.2
 
 dependency_overrides:
+  attributed_text:
+    path: ../../attributed_text
   super_editor:
     path: ../../super_editor
   super_text_layout:
     path: ../../super_text_layout
-  attributed_text:
-    path: ../../attributed_text
 
 dev_dependencies:
+  flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
-
-  flutter_lints: ^5.0.0
 
 flutter:
   # The following line ensures that the Material Icons font is

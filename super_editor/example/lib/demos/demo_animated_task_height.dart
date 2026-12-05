@@ -1,8 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Example of a task component whose height is animated.
 class AnimatedTaskHeightDemo extends StatefulWidget {
+  const AnimatedTaskHeightDemo({super.key});
+
   @override
   State<AnimatedTaskHeightDemo> createState() => _AnimatedTaskHeightDemoState();
 }
@@ -49,7 +51,7 @@ class _AnimatedTaskHeightDemoState extends State<AnimatedTaskHeightDemo> {
 
   @override
   Widget build(BuildContext context) {
-    print("Building the entire demo");
+    debugPrint("Building the entire demo");
     return SuperEditor(
       editor: _docEditor,
       stylesheet: defaultStylesheet.copyWith(
@@ -94,11 +96,11 @@ class AnimatedTaskComponentBuilder implements ComponentBuilder {
 
 class _AnimatedTaskComponent extends StatefulWidget {
   const _AnimatedTaskComponent({
-    Key? key,
+    super.key,
     required this.viewModel,
-    // ignore: unused_element
+    // ignore: unused_element_parameter
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final TaskComponentViewModel viewModel;
   final bool showDebugPaint;
@@ -109,13 +111,13 @@ class _AnimatedTaskComponent extends StatefulWidget {
 
 class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     with ProxyDocumentComponent<_AnimatedTaskComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   @override
   Widget build(BuildContext context) {
@@ -182,5 +184,5 @@ class _AnimatedTaskComponentState extends State<_AnimatedTaskComponent>
     );
   }
 
-  final _animatedSizeKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _animatedSizeKey = GlobalKey();
 }

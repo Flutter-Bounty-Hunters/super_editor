@@ -1,13 +1,14 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/infrastructure/flutter/scrollbar.dart';
+import "dart:async";
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
 
 // All values eyeballed.
-const double _kScrollbarMinLength = 36.0;
-const double _kScrollbarMinOverscrollLength = 8.0;
-const Duration _kScrollbarTimeToFade = Duration(milliseconds: 1200);
-const Duration _kScrollbarFadeDuration = Duration(milliseconds: 250);
-const Duration _kScrollbarResizeDuration = Duration(milliseconds: 100);
+const _kScrollbarMinLength = 36.0;
+const _kScrollbarMinOverscrollLength = 8.0;
+const _kScrollbarTimeToFade = Duration(milliseconds: 1200);
+const _kScrollbarFadeDuration = Duration(milliseconds: 250);
+const _kScrollbarResizeDuration = Duration(milliseconds: 100);
 
 // Extracted from iOS 13.1 beta using Debug View Hierarchy.
 const Color _kScrollbarColor = CupertinoDynamicColor.withBrightness(
@@ -19,8 +20,8 @@ const Color _kScrollbarColor = CupertinoDynamicColor.withBrightness(
 // top edge of the scrollable, measured when the vertical scrollbar overscrolls
 // to the top.
 // TODO(LongCatIsLooong): fix https://github.com/flutter/flutter/issues/32175
-const double _kScrollbarMainAxisMargin = 3.0;
-const double _kScrollbarCrossAxisMargin = 3.0;
+const _kScrollbarMainAxisMargin = 3.0;
+const _kScrollbarCrossAxisMargin = 3.0;
 
 /// A copy of Flutter [CupertinoScrollBar] with a configurable [ScrollPhysics].
 ///
@@ -31,6 +32,20 @@ const double _kScrollbarCrossAxisMargin = 3.0;
 /// By using this widget, an app can use [NeverScrollableScrollPhysics], for example,
 /// to prevent scrolling by drag, and still let users interact with the scrollbar.
 class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics {
+  /// Default value for [thickness] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
+  static const double defaultThickness = 3;
+
+  /// Default value for [thicknessWhileDragging] if it's not specified in
+  /// [CupertinoScrollbarWithCustomPhysics].
+  static const defaultThicknessWhileDragging = 8.0;
+
+  /// Default value for [radius] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
+  static const defaultRadius = Radius.circular(1.5);
+
+  /// Default value for [radiusWhileDragging] if it's not specified in
+  /// [CupertinoScrollbarWithCustomPhysics].
+  static const defaultRadiusWhileDragging = Radius.circular(4.0);
+
   /// Creates an iOS style scrollbar that wraps the given [child].
   ///
   /// The [child] should be a source of [ScrollNotification] notifications,
@@ -47,8 +62,8 @@ class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics 
     this.radiusWhileDragging = defaultRadiusWhileDragging,
     ScrollNotificationPredicate? notificationPredicate,
     super.scrollbarOrientation,
-  })  : assert(thickness < double.infinity),
-        assert(thicknessWhileDragging < double.infinity),
+  })  : assert(thickness < double.infinity, "thickness must be finite, but it was $thickness"),
+        assert(thicknessWhileDragging < double.infinity, "thicknessWhileDragging must be finite, but it was $thicknessWhileDragging"),
         super(
           thumbVisibility: thumbVisibility ?? false,
           fadeDuration: _kScrollbarFadeDuration,
@@ -56,20 +71,6 @@ class CupertinoScrollbarWithCustomPhysics extends RawScrollbarWithCustomPhysics 
           pressDuration: const Duration(milliseconds: 100),
           notificationPredicate: notificationPredicate ?? defaultScrollNotificationPredicate,
         );
-
-  /// Default value for [thickness] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
-  static const double defaultThickness = 3;
-
-  /// Default value for [thicknessWhileDragging] if it's not specified in
-  /// [CupertinoScrollbarWithCustomPhysics].
-  static const double defaultThicknessWhileDragging = 8.0;
-
-  /// Default value for [radius] if it's not specified in [CupertinoScrollbarWithCustomPhysics].
-  static const Radius defaultRadius = Radius.circular(1.5);
-
-  /// Default value for [radiusWhileDragging] if it's not specified in
-  /// [CupertinoScrollbarWithCustomPhysics].
-  static const Radius defaultRadiusWhileDragging = Radius.circular(4.0);
 
   /// The thickness of the scrollbar when it's being dragged by the user.
   ///
@@ -109,9 +110,7 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
       vsync: this,
       duration: _kScrollbarResizeDuration,
     );
-    _thicknessAnimationController.addListener(() {
-      updateScrollbarPainter();
-    });
+    _thicknessAnimationController.addListener(updateScrollbarPainter);
   }
 
   @override
@@ -129,7 +128,7 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
       ..scrollbarOrientation = widget.scrollbarOrientation;
   }
 
-  double _pressStartAxisPosition = 0.0;
+  var _pressStartAxisPosition = 0.0;
 
   // Long press event callbacks handle the gesture where the user long presses
   // on the scrollbar thumb and then drags the scrollbar without releasing.
@@ -155,9 +154,9 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
       return;
     }
     super.handleThumbPress();
-    _thicknessAnimationController.forward().then<void>(
+    unawaited(_thicknessAnimationController.forward().then<void>(
           (_) => HapticFeedback.mediumImpact(),
-        );
+        ));
   }
 
   @override
@@ -171,11 +170,11 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
     switch (direction) {
       case Axis.vertical:
         if (velocity.pixelsPerSecond.dy.abs() < 10 && (localPosition.dy - _pressStartAxisPosition).abs() > 0) {
-          HapticFeedback.mediumImpact();
+          unawaited(HapticFeedback.mediumImpact());
         }
       case Axis.horizontal:
         if (velocity.pixelsPerSecond.dx.abs() < 10 && (localPosition.dx - _pressStartAxisPosition).abs() > 0) {
-          HapticFeedback.mediumImpact();
+          unawaited(HapticFeedback.mediumImpact());
         }
     }
   }

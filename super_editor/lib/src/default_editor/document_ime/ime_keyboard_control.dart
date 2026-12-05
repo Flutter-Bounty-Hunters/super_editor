@@ -1,7 +1,8 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Widget that opens and closes the software keyboard, when requested.
 ///
@@ -13,13 +14,13 @@ import 'package:super_editor/src/infrastructure/_logging.dart';
 /// to establish that connection, if it doesn't exist already.
 class SoftwareKeyboardOpener extends StatefulWidget {
   const SoftwareKeyboardOpener({
-    Key? key,
+    super.key,
     required this.controller,
     required this.inputId,
     required this.createImeClient,
     required this.createImeConfiguration,
     required this.child,
-  }) : super(key: key);
+  });
 
   final SoftwareKeyboardController? controller;
 
@@ -100,7 +101,7 @@ class _SoftwareKeyboardOpenerState extends State<SoftwareKeyboardOpener> impleme
         return;
       }
 
-      SystemChannels.textInput.invokeListMethod("TextInput.hide");
+      unawaited(SystemChannels.textInput.invokeListMethod("TextInput.hide"));
     });
   }
 
@@ -150,7 +151,7 @@ class SoftwareKeyboardController {
 
   /// Whether the delegate is currently connected to the platform IME.
   bool get isConnectedToIme {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     return _delegate?.isConnectedToIme ?? false;
   }
 
@@ -161,18 +162,18 @@ class SoftwareKeyboardController {
   void open({
     required int viewId,
   }) {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.open(viewId: viewId);
   }
 
   void hide() {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.hide();
   }
 
   /// Closes the software keyboard.
   void close() {
-    assert(hasDelegate);
+    assert(hasDelegate, "SoftwareKeyboardController isn't attached to a delegate");
     _delegate?.close();
   }
 }

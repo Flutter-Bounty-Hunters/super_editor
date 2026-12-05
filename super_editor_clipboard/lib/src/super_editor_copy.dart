@@ -1,6 +1,7 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor_clipboard/src/document_copy.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/document_copy.dart";
 
 /// [SuperEditor] shortcut to copy the document as rich text when
 /// `CMD + C` (Mac) or `CTRL + C` (Windows/Linux) is pressed.
@@ -23,9 +24,9 @@ ExecutionInstruction copyAsRichTextWhenCmdCOrCtrlCIsPressed({
     return ExecutionInstruction.haltExecution;
   }
 
-  editContext.document.copyAsRichTextWithPlainTextFallback(
-    selection: editContext.composer.selection!,
-  );
+  unawaited(editContext.document.copyAsRichTextWithPlainTextFallback(
+    selection: editContext.composer.selection,
+  ));
 
   return ExecutionInstruction.haltExecution;
 }

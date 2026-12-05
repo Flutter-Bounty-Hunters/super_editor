@@ -1,22 +1,21 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_android.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_android.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/documents/document_layers.dart";
+import "package:super_editor/src/infrastructure/documents/selection_leader_document_layer.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// A document layer that positions a leader widget around the user's selection,
 /// as a focal point for an Android-style toolbar display.
@@ -25,12 +24,12 @@ import 'package:super_text_layout/super_text_layout.dart';
 /// [SuperEditorAndroidControlsScope].
 class AndroidToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulWidget {
   const AndroidToolbarFocalPointDocumentLayer({
-    Key? key,
+    super.key,
     required this.document,
     required this.selection,
     required this.toolbarFocalPointLink,
     this.showDebugLeaderBounds = false,
-  }) : super(key: key);
+  });
 
   /// The editor's [Document], which is used to find the start and end of
   /// the user's expanded selection.
@@ -49,7 +48,7 @@ class AndroidToolbarFocalPointDocumentLayer extends DocumentLayoutLayerStatefulW
   final bool showDebugLeaderBounds;
 
   @override
-  DocumentLayoutLayerState<ContentLayerStatefulWidget, Rect> createState() =>
+  DocumentLayoutLayerState<AndroidToolbarFocalPointDocumentLayer, Rect> createState() =>
       _AndroidToolbarFocalPointDocumentLayerState();
 }
 
@@ -394,10 +393,10 @@ class AndroidControlsDocumentLayerState
       return DocumentSelectionLayout(
         upstream: documentLayout.getRectForPosition(
           widget.document.selectUpstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         downstream: documentLayout.getRectForPosition(
           widget.document.selectDownstreamPosition(selection.base, selection.extent),
-        )!,
+        ),
         expandedSelectionBounds: documentLayout.getRectForSelection(
           selection.base,
           selection.extent,
@@ -516,7 +515,7 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
     Offset? top,
     double? height,
   }) {
-    bool changed = false;
+    var changed = false;
     if (top != null) {
       _caretTop = top;
       changed = true;
@@ -553,7 +552,7 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
   ///
   /// When this is `true`, the handles MAY be shown, assuming all other necessary
   /// conditions are met, e.g., there's a selection.
-  bool _allowedToShowHandles = true;
+  var _allowedToShowHandles = true;
 
   /// Whether a collapsed handle should be displayed.
   bool get shouldDisplayCollapsedHandle => _allowedToShowHandles && _collapsedHandleOffset != null;
@@ -595,13 +594,13 @@ class AndroidDocumentGestureEditingController extends GestureEditingController {
     }
   }
 
-  final Duration _collapsedHandleAutoHideDuration = const Duration(seconds: 4);
+  final _collapsedHandleAutoHideDuration = const Duration(seconds: 4);
   Timer? _collapsedHandleAutoHideTimer;
 
   /// Whether the collapsed handle should be faded out for the purpose of
   /// auto-hiding while the user is inactive.
   bool get isCollapsedHandleAutoHidden => _isCollapsedHandleAutoHidden;
-  bool _isCollapsedHandleAutoHidden = false;
+  var _isCollapsedHandleAutoHidden = false;
 
   /// Starts a countdown that, if reached, fades out the collapsed drag handle.
   void startCollapsedHandleAutoHideCountdown() {

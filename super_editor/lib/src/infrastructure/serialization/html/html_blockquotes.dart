@@ -1,8 +1,8 @@
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart';
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/serialization/html/html_inline_text_styles.dart";
 
 String? defaultBlockquoteToHtmlSerializer(
   Document document,
@@ -32,5 +32,5 @@ String? defaultBlockquoteToHtmlSerializer(
     start: textSelection?.start,
     end: textSelection?.end,
   );
-  return '<blockquote>$content</blockquote>';
+  return "<blockquote>$content</blockquote>";
 }

@@ -1,13 +1,13 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('IME input >', () {
-    group('typing characters near a link', () {
-      testWidgetsOnMobile('does not expand the link when inserting before the link', (tester) async {
+  group("IME input >", () {
+    group("typing characters near a link", () {
+      testWidgetsOnMobile("does not expand the link when inserting before the link", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -15,7 +15,7 @@ void main() {
             .pump();
 
         // Place the caret at the start of the link.
-        await tester.placeCaretInParagraph('1', 0);
+        await tester.placeCaretInParagraph("1", 0);
 
         // Type characters before the link using the IME
         await tester.ime.typeText("Go to ", getter: imeClientGetter);
@@ -27,7 +27,7 @@ void main() {
         );
       });
 
-      testWidgetsOnMobile('does not expand the link when inserting after the link', (tester) async {
+      testWidgetsOnMobile("does not expand the link when inserting after the link", (tester) async {
         // Configure and render a document.
         await tester //
             .createDocument()
@@ -35,7 +35,7 @@ void main() {
             .pump();
 
         // Place the caret at the end of the link.
-        await tester.placeCaretInParagraph('1', 18);
+        await tester.placeCaretInParagraph("1", 18);
 
         // Type characters after the link using the IME
         await tester.ime.typeText(" to learn anything", getter: imeClientGetter);
@@ -60,12 +60,12 @@ MutableDocument _singleParagraphWithLinkDoc() {
           AttributedSpans(
             attributions: [
               SpanMarker(
-                attribution: LinkAttribution.fromUri(Uri.parse('https://google.com')),
+                attribution: LinkAttribution.fromUri(Uri.parse("https://google.com")),
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
               SpanMarker(
-                attribution: LinkAttribution.fromUri(Uri.parse('https://google.com')),
+                attribution: LinkAttribution.fromUri(Uri.parse("https://google.com")),
                 offset: 17,
                 markerType: SpanMarkerType.end,
               ),

@@ -1,28 +1,27 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/blocks/indentation.dart';
-import 'package:super_editor/src/default_editor/box_component.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text/custom_underlines.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/attributed_text_styles.dart';
-import 'package:super_editor/src/infrastructure/composable_text.dart';
-import 'package:super_editor/src/infrastructure/key_event_extensions.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_text_layout/super_text_layout.dart';
-
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/blocks/indentation.dart";
+import "package:super_editor/src/default_editor/box_component.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text/custom_underlines.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/infrastructure/composable_text.dart";
+import "package:super_editor/src/infrastructure/key_event_extensions.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 @immutable
 class ParagraphNode extends TextNode {
@@ -46,14 +45,14 @@ class ParagraphNode extends TextNode {
     return position is TextNodePosition && position.offset > 0 && position.offset <= text.length;
   }
 
-  (DocumentNode firstPart, DocumentNode secondPart) splitAt(nodePosition, {required String newId}) {
+  (DocumentNode firstPart, DocumentNode secondPart) splitAt(NodePosition nodePosition, {required String newId}) {
     if (!canSplitAt(nodePosition)) {
       throw Exception("Can't split paragraph ($id) at $nodePosition");
     }
 
     return (
       copyParagraphWith(
-        text: text.copyText(0, nodePosition.offset),
+        text: text.copyText(0, (nodePosition as TextNodePosition).offset),
       ),
       copyParagraphWith(
         id: newId,
@@ -132,26 +131,22 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     final textDirection = getParagraphDirection(node.text.toPlainText());
 
     TextAlign textAlign = (textDirection == TextDirection.ltr) ? TextAlign.left : TextAlign.right;
-    final textAlignName = node.getMetadataValue('textAlign');
+    final textAlignName = node.getMetadataValue("textAlign");
     switch (textAlignName) {
-      case 'left':
+      case "left":
         textAlign = TextAlign.left;
-        break;
-      case 'center':
+      case "center":
         textAlign = TextAlign.center;
-        break;
-      case 'right':
+      case "right":
         textAlign = TextAlign.right;
-        break;
-      case 'justify':
+      case "justify":
         textAlign = TextAlign.justify;
-        break;
     }
 
     return ParagraphComponentViewModel(
       nodeId: node.id,
-      createdAt: node.metadata[NodeMetadata.createdAt],
-      blockType: node.getMetadataValue(NodeMetadata.blockType),
+      createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
+      blockType: node.getMetadataValue(NodeMetadata.blockType) as Attribution?,
       indent: node.indent,
       indentCalculator: defaultParagraphIndentCalculator,
       text: node.text,
@@ -172,11 +167,12 @@ class ParagraphComponentBuilder implements ComponentBuilder {
     editorLayoutLog.fine("Building paragraph component for node: ${componentViewModel.nodeId}");
 
     if (componentViewModel.selection != null) {
-      editorLayoutLog.finer(' - painting a text selection:');
-      editorLayoutLog.finer('   base: ${componentViewModel.selection!.base}');
-      editorLayoutLog.finer('   extent: ${componentViewModel.selection!.extent}');
+      editorLayoutLog
+        ..finer(" - painting a text selection:")
+        ..finer("   base: ${componentViewModel.selection!.base}")
+        ..finer("   extent: ${componentViewModel.selection!.extent}");
     } else {
-      editorLayoutLog.finer(' - not painting any text selection');
+      editorLayoutLog.finer(" - not painting any text selection");
     }
 
     return ParagraphComponent(
@@ -277,19 +273,18 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
   }
 
   @override
-  ParagraphComponentViewModel internalCopy(ParagraphComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as ParagraphComponentViewModel;
-
-    copy
+  ParagraphComponentViewModel internalCopy(ParagraphComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as ParagraphComponentViewModel
       ..blockType = blockType
-      ..indent = indent
-      ..indentCalculator = indentCalculator
-      ..textScaler = textScaler;
+        ..indent = indent
+        ..indentCalculator = indentCalculator
+        ..textScaler = textScaler;
 
     return copy;
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -301,6 +296,7 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
           textScaler == other.textScaler;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode =>
       super.hashCode ^ textViewModelHashCode ^ blockType.hashCode ^ indent.hashCode ^ textScaler.hashCode;
 }
@@ -371,7 +367,7 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       underlines: componentViewModel.createUnderlines(),
       metadata: {
         if (componentViewModel.blockType != null) //
-          'blockType': componentViewModel.blockType,
+          "blockType": componentViewModel.blockType,
       },
     );
   }
@@ -472,18 +468,17 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
   }
 
   @override
-  HintComponentViewModel internalCopy(HintComponentViewModel viewModel) {
-    final copy = super.internalCopy(viewModel) as HintComponentViewModel;
-
-    copy
+  HintComponentViewModel internalCopy(HintComponentViewModel subclassInstance) {
+    final copy = super.internalCopy(subclassInstance) as HintComponentViewModel
       ..blockType = blockType
-      ..indent = indent
-      ..hintText = hintText;
+        ..indent = indent
+        ..hintText = hintText;
 
     return copy;
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -495,6 +490,7 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
           hintText == hintText;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ textViewModelHashCode ^ blockType.hashCode ^ indent.hashCode ^ hintText.hashCode;
 }
 
@@ -506,10 +502,10 @@ double defaultParagraphIndentCalculator(TextStyle textStyle, int indent) {
 /// A document component that displays a paragraph.
 class ParagraphComponent extends StatefulWidget {
   const ParagraphComponent({
-    Key? key,
+    super.key,
     required this.viewModel,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   final ParagraphComponentViewModel viewModel;
   final bool showDebugPaint;
@@ -520,13 +516,13 @@ class ParagraphComponent extends StatefulWidget {
 
 class _ParagraphComponentState extends State<ParagraphComponent>
     with ProxyDocumentComponent<ParagraphComponent>, ProxyTextComposable {
-  final _textKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _textKey = GlobalKey();
 
   @override
   GlobalKey<State<StatefulWidget>> get childDocumentComponentKey => _textKey;
 
   @override
-  TextComposable get childTextComposable => childDocumentComponentKey.currentState as TextComposable;
+  TextComposable get childTextComposable => childDocumentComponentKey.currentState! as TextComposable;
 
   @override
   Widget build(BuildContext context) {
@@ -556,7 +552,7 @@ class _ParagraphComponentState extends State<ParagraphComponent>
               inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
               metadata: widget.viewModel.blockType != null
                   ? {
-                      'blockType': widget.viewModel.blockType,
+                      "blockType": widget.viewModel.blockType,
                     }
                   : {},
               textSelection: widget.viewModel.selection,
@@ -572,8 +568,9 @@ class _ParagraphComponentState extends State<ParagraphComponent>
   }
 }
 
+@immutable
 class ChangeParagraphAlignmentRequest implements EditRequest {
-  ChangeParagraphAlignmentRequest({
+  const ChangeParagraphAlignmentRequest({
     required this.nodeId,
     required this.alignment,
   });
@@ -615,18 +612,14 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
     switch (alignment) {
       case TextAlign.left:
       case TextAlign.start:
-        alignmentName = 'left';
-        break;
+        alignmentName = "left";
       case TextAlign.center:
-        alignmentName = 'center';
-        break;
+        alignmentName = "center";
       case TextAlign.right:
       case TextAlign.end:
-        alignmentName = 'right';
-        break;
+        alignmentName = "right";
       case TextAlign.justify:
-        alignmentName = 'justify';
-        break;
+        alignmentName = "justify";
     }
 
     document.replaceNodeById(
@@ -647,8 +640,9 @@ class ChangeParagraphAlignmentCommand extends EditCommand {
   }
 }
 
+@immutable
 class ChangeParagraphBlockTypeRequest implements EditRequest {
-  ChangeParagraphBlockTypeRequest({
+  const ChangeParagraphBlockTypeRequest({
     required this.nodeId,
     required this.blockType,
   });
@@ -709,7 +703,7 @@ class CombineParagraphsRequest implements EditRequest {
   CombineParagraphsRequest({
     required this.firstNodeId,
     required this.secondNodeId,
-  }) : assert(firstNodeId != secondNodeId);
+  }) : assert(firstNodeId != secondNodeId, "Can't combine a paragraph with itself ($firstNodeId)");
 
   final String firstNodeId;
   final String secondNodeId;
@@ -726,7 +720,7 @@ class CombineParagraphsCommand extends EditCommand {
   CombineParagraphsCommand({
     required this.firstNodeId,
     required this.secondNodeId,
-  }) : assert(firstNodeId != secondNodeId);
+  }) : assert(firstNodeId != secondNodeId, "Can't combine a paragraph with itself ($firstNodeId)");
 
   final String firstNodeId;
   final String secondNodeId;
@@ -736,18 +730,19 @@ class CombineParagraphsCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing CombineParagraphsCommand');
-    editorDocLog.info(' - merging "$firstNodeId" <- "$secondNodeId"');
+    editorDocLog
+      ..info("Executing CombineParagraphsCommand")
+      ..info(' - merging "$firstNodeId" <- "$secondNodeId"');
     final document = context.document;
     final secondNode = document.getNodeById(secondNodeId);
     if (secondNode is! TextNode) {
-      editorDocLog.info('WARNING: Cannot merge node of type: $secondNode into node above.');
+      editorDocLog.info("WARNING: Cannot merge node of type: $secondNode into node above.");
       return;
     }
 
     DocumentNode? nodeAbove = document.getNodeBefore(secondNode);
     if (nodeAbove == null) {
-      editorDocLog.info('At top of document. Cannot merge with node above.');
+      editorDocLog.info("At top of document. Cannot merge with node above.");
       return;
     }
 
@@ -768,11 +763,11 @@ class CombineParagraphsCommand extends EditCommand {
     }
 
     if (nodeAbove == null) {
-      editorDocLog.info('The specified `firstNodeId` is not the node before `secondNodeId`.');
+      editorDocLog.info("The specified `firstNodeId` is not the node before `secondNodeId`.");
       return;
     }
     if (nodeAbove is! TextNode) {
-      editorDocLog.info('Cannot merge ParagraphNode into node of type: $nodeAbove');
+      editorDocLog.info("Cannot merge ParagraphNode into node of type: $nodeAbove");
       return;
     }
 
@@ -803,9 +798,9 @@ class CombineParagraphsCommand extends EditCommand {
       );
     }
 
-    bool didRemove = document.deleteNode(secondNode.id);
+    final bool didRemove = document.deleteNode(secondNode.id);
     if (!didRemove) {
-      editorDocLog.info('ERROR: Failed to delete the currently selected node from the document.');
+      editorDocLog.info("ERROR: Failed to delete the currently selected node from the document.");
     }
 
     executor.logChanges([
@@ -847,7 +842,7 @@ bool defaultAttributionsToExtendToNewParagraph(Attribution attribution) {
   return _defaultAttributionsToExtend.contains(attribution);
 }
 
-final _defaultAttributionsToExtend = {
+final Set<NamedAttribution> _defaultAttributionsToExtend = {
   boldAttribution,
   italicsAttribution,
   underlineAttribution,
@@ -879,21 +874,22 @@ class SplitParagraphCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing SplitParagraphCommand');
+    editorDocLog.info("Executing SplitParagraphCommand");
 
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! ParagraphNode) {
-      editorDocLog.info('WARNING: Cannot split paragraph for node of type: $node.');
+      editorDocLog.info("WARNING: Cannot split paragraph for node of type: $node.");
       return;
     }
 
     final text = node.text;
     final startText = text.copyText(0, splitPosition.offset);
     final endText = text.copyText(splitPosition.offset);
-    editorDocLog.info('Splitting paragraph:');
-    editorDocLog.info(' - start text: "${startText.toPlainText()}"');
-    editorDocLog.info(' - end text: "${endText.toPlainText()}"');
+    editorDocLog
+      ..info("Splitting paragraph:")
+      ..info(' - start text: "${startText.toPlainText()}"')
+      ..info(' - end text: "${endText.toPlainText()}"');
 
     if (splitPosition.offset == text.length) {
       // The paragraph was split at the very end, the user is creating a new,
@@ -919,7 +915,7 @@ class SplitParagraphCommand extends EditCommand {
     }
 
     // Change the current nodes content to just the text before the caret.
-    editorDocLog.info(' - changing the original paragraph text due to split');
+    editorDocLog.info(" - changing the original paragraph text due to split");
     final updatedNode = node.copyParagraphWith(text: startText);
     document.replaceNodeById(
       node.id,
@@ -937,13 +933,13 @@ class SplitParagraphCommand extends EditCommand {
     );
 
     // Insert the new node after the current node.
-    editorDocLog.info(' - inserting new node in document');
+    editorDocLog.info(" - inserting new node in document");
     document.insertNodeAfter(
       existingNodeId: updatedNode.id,
       newNode: newNode,
     );
 
-    editorDocLog.info(' - inserted new node: ${newNode.id} after old one: ${node.id}');
+    editorDocLog.info(" - inserted new node: ${newNode.id} after old one: ${node.id}");
 
     // Move the caret to the new node.
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
@@ -956,8 +952,9 @@ class SplitParagraphCommand extends EditCommand {
       ),
     );
 
-    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
-    composer.setComposingRegion(null);
+    composer
+      ..setSelectionWithReason(newSelection, SelectionReason.userInteraction)
+      ..setComposingRegion(null);
 
     final documentChanges = [
       DocumentEdit(
@@ -1190,7 +1187,7 @@ ExecutionInstruction anyCharacterToInsertInParagraph({
   }
 
   var character = keyEvent.character;
-  if (character == null || character == '') {
+  if (character == null || character == "") {
     return ExecutionInstruction.continueExecution;
   }
 
@@ -1201,13 +1198,13 @@ ExecutionInstruction anyCharacterToInsertInParagraph({
   // On web, keys like shift and alt are sending their full name
   // as a character, e.g., "Shift" and "Alt". This check prevents
   // those keys from inserting their name into content.
-  if (isKeyEventCharacterBlacklisted(character) && character != 'Tab') {
+  if (isKeyEventCharacterBlacklisted(character) && character != "Tab") {
     return ExecutionInstruction.continueExecution;
   }
 
   // The web reports a tab as "Tab". Intercept it and translate it to a space.
-  if (character == 'Tab') {
-    character = ' ';
+  if (character == "Tab") {
+    character = " ";
   }
 
   final didInsertCharacter = editContext.commonOps.insertCharacter(character);
@@ -1227,16 +1224,17 @@ class DeleteParagraphCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    editorDocLog.info('Executing DeleteParagraphCommand');
-    editorDocLog.info(' - deleting "$nodeId"');
+    editorDocLog
+      ..info("Executing DeleteParagraphCommand")
+      ..info(' - deleting "$nodeId"');
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! TextNode) {
-      editorDocLog.shout('WARNING: Cannot delete node of type: $node.');
+      editorDocLog.shout("WARNING: Cannot delete node of type: $node.");
       return;
     }
 
-    bool didRemove = document.deleteNode(node.id);
+    final bool didRemove = document.deleteNode(node.id);
     if (!didRemove) {
       editorDocLog.shout('ERROR: Failed to delete node "$node" from the document.');
     }

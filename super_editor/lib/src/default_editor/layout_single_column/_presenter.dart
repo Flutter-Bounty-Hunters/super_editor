@@ -1,10 +1,10 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/styles.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/styles.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Information that is provided to a [ComponentBuilder] to
 /// construct an appropriate [DocumentComponent] widget.
@@ -66,7 +66,7 @@ class SingleColumnLayoutPresenter {
   final List<ComponentBuilder> _componentBuilders;
   final List<SingleColumnLayoutStylePhase> _pipeline;
   final List<SingleColumnLayoutViewModel?> _phaseViewModels = [];
-  int _earliestDirtyPhase = 0;
+  var _earliestDirtyPhase = 0;
 
   bool get isDirty => _earliestDirtyPhase < _pipeline.length;
 
@@ -99,7 +99,7 @@ class SingleColumnLayoutPresenter {
 
   void _assemblePipeline() {
     // Add all the phases that were provided by the client.
-    for (int i = 0; i < _pipeline.length; i += 1) {
+    for (var i = 0; i < _pipeline.length; i += 1) {
       // Create an empty placeholder for cached view models for this phase.
       _phaseViewModels.add(null);
 
@@ -222,7 +222,7 @@ class SingleColumnLayoutPresenter {
     final changeMap = <String, int>{};
 
     // Catalog the components in the previous view model.
-    for (int i = 0; i < oldViewModel.componentViewModels.length; i += 1) {
+    for (var i = 0; i < oldViewModel.componentViewModels.length; i += 1) {
       final oldComponent = oldViewModel.componentViewModels[i];
       final nodeId = oldComponent.nodeId;
 
@@ -233,7 +233,7 @@ class SingleColumnLayoutPresenter {
     }
 
     // Accumulate all changes that we can find between the old view model and the new one.
-    for (int i = 0; i < newViewModel.componentViewModels.length; i += 1) {
+    for (var i = 0; i < newViewModel.componentViewModels.length; i += 1) {
       final newComponent = newViewModel.componentViewModels[i];
       final nodeId = newComponent.nodeId;
 
@@ -279,24 +279,19 @@ class SingleColumnLayoutPresenter {
       switch (entry.value) {
         case -1:
           removedComponents.add(entry.key);
-          break;
         case 0:
           // Component was unchanged. Do nothing.
           break;
         case 1:
           changedComponents.add(entry.key);
-          break;
         case 2:
           movedComponents.add(entry.key);
-          break;
         case 3:
           addedComponents.add(entry.key);
-          break;
         default:
           if (kDebugMode) {
             throw Exception("Unknown component change value: ${entry.value}");
           }
-          break;
       }
     }
 
@@ -306,11 +301,12 @@ class SingleColumnLayoutPresenter {
       return;
     }
 
-    editorLayoutLog.fine("Notifying layout presenter listeners of changes:");
-    editorLayoutLog.fine(" - added: $addedComponents");
-    editorLayoutLog.fine(" - added: $movedComponents");
-    editorLayoutLog.fine(" - changed: $changedComponents");
-    editorLayoutLog.fine(" - removed: $removedComponents");
+    editorLayoutLog
+      ..fine("Notifying layout presenter listeners of changes:")
+      ..fine(" - added: $addedComponents")
+      ..fine(" - added: $movedComponents")
+      ..fine(" - changed: $changedComponents")
+      ..fine(" - removed: $removedComponents");
     for (final listener in _listeners.toList()) {
       listener.onViewModelChange(
         addedComponents: addedComponents,
@@ -472,14 +468,15 @@ abstract class SingleColumnLayoutComponentViewModel {
   double opacity;
 
   void applyStyles(Map<String, dynamic> styles) {
-    maxWidth = styles[Styles.maxWidth] ?? double.infinity;
+    maxWidth = (styles[Styles.maxWidth] ?? double.infinity) as double?;
     padding = (styles[Styles.padding] as CascadingPadding?)?.toEdgeInsets() ?? EdgeInsets.zero;
-    opacity = styles[Styles.opacity] ?? 1.0;
+    opacity = (styles[Styles.opacity] ?? 1.0) as double;
   }
 
   SingleColumnLayoutComponentViewModel copy();
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is SingleColumnLayoutComponentViewModel &&
@@ -491,5 +488,6 @@ abstract class SingleColumnLayoutComponentViewModel {
           opacity == other.opacity;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => nodeId.hashCode ^ createdAt.hashCode ^ maxWidth.hashCode ^ padding.hashCode ^ opacity.hashCode;
 }

@@ -1,9 +1,9 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:collection/collection.dart';
-import 'package:dart_quill_delta/dart_quill_delta.dart';
-import 'package:matcher/matcher.dart';
-import 'package:text_table/text_table.dart';
+import "package:collection/collection.dart";
+import "package:dart_quill_delta/dart_quill_delta.dart";
+import "package:matcher/matcher.dart";
+import "package:text_table/text_table.dart";
 
 /// Creates a [Matcher] that compares an actual Quill [Delta] document
 /// to the given [expectedDocument].
@@ -28,7 +28,7 @@ class EquivalentQuillDocumentMatcher extends Matcher {
   Description describeMismatch(
     covariant Object item,
     Description mismatchDescription,
-    Map matchState,
+    Map<dynamic, dynamic> matchState,
     bool verbose,
   ) {
     final mismatchReason = _calculateMismatchReason(item, matchState);
@@ -48,8 +48,8 @@ class EquivalentQuillDocumentMatcher extends Matcher {
     final actualDocument = target;
 
     final messages = <String>[];
-    bool nodeCountMismatch = false;
-    bool nodeTypeOrContentMismatch = false;
+    var nodeCountMismatch = false;
+    var nodeTypeOrContentMismatch = false;
 
     if (_expectedDocument.operations.length != actualDocument.operations.length) {
       messages.add(
@@ -61,7 +61,7 @@ class EquivalentQuillDocumentMatcher extends Matcher {
 
     final maxOpCount = max(_expectedDocument.operations.length, actualDocument.operations.length);
     final opComparisons = List.generate(maxOpCount, (index) => ["", "", " "]);
-    for (int i = 0; i < maxOpCount; i += 1) {
+    for (var i = 0; i < maxOpCount; i += 1) {
       if (i < _expectedDocument.operations.length && i < actualDocument.operations.length) {
         opComparisons[i][0] = _expectedDocument.operations[i].describe();
         opComparisons[i][1] = actualDocument.operations[i].describe();
@@ -93,14 +93,14 @@ class EquivalentQuillDocumentMatcher extends Matcher {
       }
     }
 
-    if (nodeCountMismatch || nodeTypeOrContentMismatch) {
-      String messagesList = messages.join(", ");
-      messagesList += "\n";
-      messagesList += const TableRenderer().render(opComparisons, columns: ["Expected", "Actual", "Difference"]);
-      return messagesList;
+    if (!nodeCountMismatch && !nodeTypeOrContentMismatch) {
+      return null;
     }
 
-    return null;
+    String messagesList = messages.join(", ");
+    messagesList += "\n";
+    messagesList += const TableRenderer().render(opComparisons, columns: ["Expected", "Actual", "Difference"]);
+    return messagesList;
   }
 }
 

@@ -1,13 +1,14 @@
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/common_editor_operations.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart';
+import "dart:async";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/common_editor_operations.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/serialization/markdown/markdown_to_document_parsing.dart";
 
 /// A [SuperEditor] keyboard action that pastes clipboard content into the document,
 /// interpreting the clipboard content as Markdown.
@@ -26,11 +27,11 @@ ExecutionInstruction pasteMarkdownOnCmdAndCtrlV({
     return ExecutionInstruction.continueExecution;
   }
 
-  pasteMarkdown(
+  unawaited(pasteMarkdown(
     editor: editContext.editor,
     document: editContext.document,
     composer: editContext.composer,
-  );
+  ));
 
   return ExecutionInstruction.haltExecution;
 }
@@ -71,7 +72,7 @@ Future<void> pasteMarkdown({
     ]);
   }
 
-  final markdownToPaste = (await Clipboard.getData('text/plain'))?.text ?? '';
+  final markdownToPaste = (await Clipboard.getData("text/plain"))?.text ?? "";
   final deserializedMarkdown = deserializeMarkdownToDocument(markdownToPaste);
 
   // Paste the structured content into the document.

@@ -1,12 +1,12 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/editor.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/multi_node_editing.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/multi_node_editing.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A [SuperEditorPlugin] that finds inline Markdown syntax immediately upstream from the
 /// caret and converts it into attributions.
@@ -80,7 +80,7 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
   final List<UpstreamMarkdownInlineSyntax> _parsers;
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (changeList.whereType<DocumentEdit>().isEmpty) {
       // No edits means no Markdown insertions. Nothing for this plugin to do.
       return;
@@ -90,8 +90,8 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
       return;
     }
 
-    final document = editContext.find<MutableDocument>(Editor.documentKey);
-    final composer = editContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final document = editorContext.find<MutableDocument>(Editor.documentKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
     final selection = composer.selection;
     if (selection == null) {
       // No selection, so no caret for us to search upstream.
@@ -148,7 +148,7 @@ class MarkdownInlineUpstreamSyntaxReaction extends EditReaction {
     Document document,
     DocumentPosition caretPosition,
   ) {
-    final editedNode = document.getNodeById(caretPosition.nodeId) as TextNode;
+    final editedNode = document.getNodeById(caretPosition.nodeId)! as TextNode;
     final caretOffset = (caretPosition.nodePosition as TextNodePosition).offset;
     final inlineParser = _UpstreamInlineMarkdownParser(
       _parsers,
@@ -338,7 +338,7 @@ class _UpstreamInlineMarkdownParser {
       return null;
     }
 
-    final markdownLinkRegex = RegExp(r'\[([\w\s\d]+)]\(((?:|https?://)[\w\d./?=#]+)\)');
+    final markdownLinkRegex = RegExp(r"\[([\w\s\d]+)]\(((?:|https?://)[\w\d./?=#]+)\)");
     final matches = markdownLinkRegex.allMatches(attributedText.toPlainText());
     if (matches.isEmpty) {
       // Didn't find any links.
@@ -347,32 +347,34 @@ class _UpstreamInlineMarkdownParser {
 
     // Found some links. See if any of them are immediately upstream.
     for (final match in matches) {
-      if (match.end - 1 == endOfTokenOffset) {
-        // We found a Markdown link immediately upstream. Return it.
-        final linkName = match.group(1)!;
-        final linkUrl = match.group(2)!;
-        final linkAttribution = LinkAttribution(linkUrl);
-
-        return _InlineMarkdownRun(
-          AttributedText(
-            "$linkName ", // Explicitly add the trailing space so the caret stays after the space.
-            AttributedSpans(attributions: [
-              SpanMarker(
-                attribution: linkAttribution,
-                offset: 0,
-                markerType: SpanMarkerType.start,
-              ),
-              SpanMarker(
-                attribution: linkAttribution,
-                offset: linkName.length - 1,
-                markerType: SpanMarkerType.end,
-              ),
-            ]),
-          ),
-          match.start,
-          match.end + 1, // +1 to include the space after the link so the caret stays in same place.
-        );
+      if (match.end - 1 != endOfTokenOffset) {
+        continue;
       }
+
+      // We found a Markdown link immediately upstream. Return it.
+      final linkName = match.group(1)!;
+      final linkUrl = match.group(2)!;
+      final linkAttribution = LinkAttribution(linkUrl);
+
+      return _InlineMarkdownRun(
+        AttributedText(
+          "$linkName ", // Explicitly add the trailing space so the caret stays after the space.
+          AttributedSpans(attributions: [
+            SpanMarker(
+              attribution: linkAttribution,
+              offset: 0,
+              markerType: SpanMarkerType.start,
+            ),
+            SpanMarker(
+              attribution: linkAttribution,
+              offset: linkName.length - 1,
+              markerType: SpanMarkerType.end,
+            ),
+          ]),
+        ),
+        match.start,
+        match.end + 1, // +1 to include the space after the link so the caret stays in same place.
+      );
     }
 
     // We found links, but none of them are immediately upstream.
@@ -509,8 +511,8 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   static const _done = 3;
 
   StyleUpstreamMarkdownToken(this._triggerCharacter, this._maxSyntaxLength, this._triggerIndex)
-      : assert(_triggerCharacter.length == 1),
-        assert(possibleStartCharacters.contains(_triggerCharacter)),
+      : assert(_triggerCharacter.length == 1, "The trigger must be a single character, but it was '$_triggerCharacter'"),
+        assert(possibleStartCharacters.contains(_triggerCharacter), "'$_triggerCharacter' isn't a possible start character"),
         _closingSyntax = _triggerCharacter {
     if (_maxSyntaxLength == 1) {
       // Only one closing character is allowed, so we start off already looking
@@ -529,20 +531,20 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   final String _triggerCharacter;
   final int _triggerIndex;
   final int _maxSyntaxLength;
-  String _allParsedText = "";
+  var _allParsedText = "";
   late int _currentIndex;
 
   String _closingSyntax;
-  String _openingSyntax = "";
+  var _openingSyntax = "";
   late int _phase = _lookingForCloseSyntax;
 
   @override
   bool get isValid => _isValid;
-  bool _isValid = true;
+  var _isValid = true;
 
   @override
   bool get isComplete => _isComplete;
-  bool _isComplete = false;
+  var _isComplete = false;
 
   @override
   void prependCharacter(String character) {
@@ -598,12 +600,12 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
   AttributedText calculateFinalText(AttributedText existingText) {
     if (!_isComplete) {
       throw Exception(
-        "Can't calculate inline Markdown text for a parser whose content is incomplete: '${_allParsedText.toString()}'.",
+        "Can't calculate inline Markdown text for a parser whose content is incomplete: '$_allParsedText'.",
       );
     }
     if (!_isValid) {
       throw Exception(
-          "Can't calculate inline Markdown text for a parser whose content is invalid: '${_allParsedText.toString()}'.");
+          "Can't calculate inline Markdown text for a parser whose content is invalid: '$_allParsedText'.");
     }
 
     final newStyles = <Attribution>{};

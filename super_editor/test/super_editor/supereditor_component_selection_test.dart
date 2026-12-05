@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import 'test_documents.dart';
+import "test_documents.dart";
 
 /// This test suite illustrates the difference between interacting with
 /// selectable non-text nodes and un-selectable non-text nodes.
@@ -168,9 +168,9 @@ void main() {
           .createDocument()
           .withCustomContent(
             MutableDocument(nodes: [
-              ParagraphNode(id: '1', text: AttributedText('Paragraph 1')),
-              _ButtonNode(id: '2'),
-              ParagraphNode(id: '3', text: AttributedText('Paragraph 3')),
+              ParagraphNode(id: "1", text: AttributedText("Paragraph 1")),
+              _ButtonNode(id: "2"),
+              ParagraphNode(id: "3", text: AttributedText("Paragraph 3")),
             ]),
           )
           .withAddedComponents(
@@ -183,7 +183,7 @@ void main() {
 
       // Drag to select all content.
       await tester.dragSelectDocumentFromPositionByOffset(
-        from: const DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
+        from: const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
         delta: const Offset(0, 100),
       );
 
@@ -617,9 +617,8 @@ class _UnselectableHrComponentBuilder implements ComponentBuilder {
 
 class _UnselectableHorizontalRuleComponent extends StatelessWidget {
   const _UnselectableHorizontalRuleComponent({
-    Key? key,
     required this.componentKey,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
 
@@ -649,7 +648,7 @@ class _ButtonNode extends BlockNode {
   final String id;
 
   @override
-  String? copyContent(dynamic selection) => '';
+  String? copyContent(dynamic selection) => "";
 
   @override
   _ButtonNode copyWithAddedMetadata(Map<String, dynamic> newProperties) {
@@ -678,12 +677,12 @@ class _ButtonNode extends BlockNode {
 
 class _ButtonViewModel extends SingleColumnLayoutComponentViewModel with SelectionAwareViewModelMixin {
   _ButtonViewModel({
-    required String nodeId,
-    double? maxWidth,
-    EdgeInsetsGeometry padding = EdgeInsets.zero,
+    required super.nodeId,
+    super.maxWidth,
+    super.padding = EdgeInsets.zero,
     DocumentNodeSelection? selection,
     Color selectionColor = Colors.transparent,
-  }) : super(nodeId: nodeId, createdAt: null, maxWidth: maxWidth, padding: padding) {
+  }) : super(createdAt: null) {
     this.selection = selection;
     this.selectionColor = selectionColor;
   }
@@ -700,6 +699,7 @@ class _ButtonViewModel extends SingleColumnLayoutComponentViewModel with Selecti
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -710,16 +710,16 @@ class _ButtonViewModel extends SingleColumnLayoutComponentViewModel with Selecti
           selectionColor == other.selectionColor;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => super.hashCode ^ nodeId.hashCode ^ selection.hashCode ^ selectionColor.hashCode;
 }
 
 class _ButtonComponent extends StatelessWidget {
   const _ButtonComponent({
-    Key? key,
     required this.componentKey,
     this.selectionColor = Colors.blue,
     this.selection,
-  }) : super(key: key);
+  });
 
   final GlobalKey componentKey;
   final Color selectionColor;
@@ -742,7 +742,7 @@ class _ButtonComponent extends StatelessWidget {
         Center(
           child: ElevatedButton(
             onPressed: () {},
-            child: const Text('My Button'),
+            child: const Text("My Button"),
           ),
         ),
       ],
@@ -777,7 +777,7 @@ class _ButtonComponentBuilder implements ComponentBuilder {
   }
 }
 
-final _testStylesheet = defaultStylesheet.copyWith(
+final Stylesheet _testStylesheet = defaultStylesheet.copyWith(
   addRulesAfter: [
     StyleRule(BlockSelector.all, (doc, node) {
       return {

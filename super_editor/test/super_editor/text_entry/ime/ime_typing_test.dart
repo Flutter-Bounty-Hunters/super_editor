@@ -1,17 +1,17 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../../test_runners.dart';
+import "../../../test_runners.dart";
 
 void main() {
-  group('IME input > typing >', () {
-    group('types characters >', () {
-      testWidgetsOnAllPlatforms('at the beginning of existing text', (tester) async {
+  group("IME input > typing >", () {
+    group("types characters >", () {
+      testWidgetsOnAllPlatforms("at the beginning of existing text", (tester) async {
         final document = MutableDocument(
           nodes: [
             ParagraphNode(id: "1", text: AttributedText("<- text here")),
@@ -34,7 +34,7 @@ void main() {
         expect((document.first as ParagraphNode).text.toPlainText(), "Hello<- text here");
       });
 
-      testWidgetsOnAllPlatforms('in the middle of existing text', (tester) async {
+      testWidgetsOnAllPlatforms("in the middle of existing text", (tester) async {
         final document = MutableDocument(
           nodes: [
             ParagraphNode(id: "1", text: AttributedText("text here -><---")),
@@ -57,7 +57,7 @@ void main() {
         expect((document.first as ParagraphNode).text.toPlainText(), "text here ->Hello<---");
       });
 
-      testWidgetsOnAllPlatforms('at the end of existing text', (tester) async {
+      testWidgetsOnAllPlatforms("at the end of existing text", (tester) async {
         final document = MutableDocument(
           nodes: [
             ParagraphNode(id: "1", text: AttributedText("text here ->")),
@@ -80,7 +80,7 @@ void main() {
         expect((document.first as ParagraphNode).text.toPlainText(), "text here ->Hello");
       });
 
-      test('can handle an auto-inserted period', () {
+      test("can handle an auto-inserted period", () {
         // On iOS, adding 2 spaces causes the two spaces to be replaced by a
         // period and a space. This test applies the same type and order of deltas
         // that were observed on iOS.
@@ -107,51 +107,49 @@ void main() {
           editor: editor,
           document: document,
           composer: composer,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
         );
-        final softwareKeyboardHandler = TextDeltasDocumentEditor(
+        (TextDeltasDocumentEditor(
           editor: editor,
           document: document,
-          documentLayoutResolver: () => FakeDocumentLayout(),
+          documentLayoutResolver: FakeDocumentLayout.new,
           selection: composer.selectionNotifier,
           composerPreferences: composer.preferences,
           composingRegion: composer.composingRegion,
           commonOps: commonOps,
           onPerformAction: (_) {},
-        );
-
-        softwareKeyboardHandler.applyDeltas([
+        )
+          ..applyDeltas([
+            const TextEditingDeltaInsertion(
+              textInserted: " ",
+              insertionOffset: 20,
+              selection: TextSelection.collapsed(offset: 21),
+              composing: TextRange.empty,
+              oldText: ". This is a sentence",
+            ),
+          ])
+          ..applyDeltas([
+            const TextEditingDeltaReplacement(
+              oldText: ". This is a sentence ",
+              replacementText: ".",
+              replacedRange: TextRange(start: 20, end: 21),
+              selection: TextSelection.collapsed(offset: 21),
+              composing: TextRange.empty,
+            ),
+          ])).applyDeltas([
           const TextEditingDeltaInsertion(
-            textInserted: ' ',
-            insertionOffset: 20,
-            selection: TextSelection.collapsed(offset: 21),
-            composing: TextRange(start: -1, end: -1),
-            oldText: '. This is a sentence',
-          ),
-        ]);
-        softwareKeyboardHandler.applyDeltas([
-          const TextEditingDeltaReplacement(
-            oldText: '. This is a sentence ',
-            replacementText: '.',
-            replacedRange: TextRange(start: 20, end: 21),
-            selection: TextSelection.collapsed(offset: 21),
-            composing: TextRange(start: -1, end: -1),
-          ),
-        ]);
-        softwareKeyboardHandler.applyDeltas([
-          const TextEditingDeltaInsertion(
-            textInserted: ' ',
+            textInserted: " ",
             insertionOffset: 21,
             selection: TextSelection.collapsed(offset: 22),
-            composing: TextRange(start: -1, end: -1),
-            oldText: '. This is a sentence.',
+            composing: TextRange.empty,
+            oldText: ". This is a sentence.",
           ),
         ]);
 
         expect((document.first as ParagraphNode).text.toPlainText(), "This is a sentence. ");
       });
 
-      testWidgets('can type compound character in an empty paragraph', (tester) async {
+      testWidgets("can type compound character in an empty paragraph", (tester) async {
         final editContext = await tester //
             .createDocument()
             .withTwoEmptyParagraphs()
@@ -175,7 +173,7 @@ void main() {
         // characters.
         expect(deltaClient.currentTextEditingValue!.text, ". ");
         expect(deltaClient.currentTextEditingValue!.selection, const TextSelection.collapsed(offset: 2));
-        expect(deltaClient.currentTextEditingValue!.composing, const TextRange(start: -1, end: -1));
+        expect(deltaClient.currentTextEditingValue!.composing, TextRange.empty);
 
         // Insert the "opt+u" character.
         deltaClient.updateEditingValueWithDeltas([
@@ -203,7 +201,7 @@ void main() {
             replacementText: "ü",
             replacedRange: TextRange(start: 2, end: 3),
             selection: TextSelection.collapsed(offset: 3),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ]);
 
@@ -219,15 +217,15 @@ void main() {
       });
     });
 
-    group('deletion >', () {
-      testWidgetsOnWebDesktop('merges paragraphs backspace at the beginning of a paragraph', (tester) async {
+    group("deletion >", () {
+      testWidgetsOnWebDesktop("merges paragraphs backspace at the beginning of a paragraph", (tester) async {
         await tester //
             .createDocument()
-            .fromMarkdown('''
+            .fromMarkdown("""
 Paragraph one
 
 Paragraph two
-''')
+""")
             .withInputSource(TextInputSource.ime)
             .pump();
 
@@ -241,15 +239,15 @@ Paragraph two
         await tester.ime.sendDeltas(
           const [
             TextEditingDeltaNonTextUpdate(
-              oldText: '. Paragraph two',
+              oldText: ". Paragraph two",
               selection: TextSelection.collapsed(offset: 2),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
             TextEditingDeltaDeletion(
-              oldText: '. Paragraph two',
+              oldText: ". Paragraph two",
               deletedRange: TextRange(start: 1, end: 2),
               selection: TextSelection.collapsed(offset: 1),
-              composing: TextRange(start: -1, end: -1),
+              composing: TextRange.empty,
             ),
           ],
           getter: imeClientGetter,
@@ -258,7 +256,7 @@ Paragraph two
         // Ensure the paragraph was merged.
         expect(
           (doc.getNodeAt(0)! as ParagraphNode).text.toPlainText(),
-          'Paragraph oneParagraph two',
+          "Paragraph oneParagraph two",
         );
       });
     });

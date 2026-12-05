@@ -1,20 +1,20 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/super_reader/super_reader.dart';
-import 'package:super_editor/super_reader_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/super_reader/super_reader.dart";
+import "package:super_editor/super_reader_test.dart";
 
-import '../test_tools.dart';
+import "../test_tools.dart";
 
 void main() {
-  group('SuperReader gestures', () {
-    testWidgetsOnDesktop('scrolls the content when dragging the scrollbar (downstream)', (tester) async {
+  group("SuperReader gestures", () {
+    testWidgetsOnDesktop("scrolls the content when dragging the scrollbar (downstream)", (tester) async {
       final scrollController = ScrollController();
       await tester //
           .createDocument()
@@ -27,12 +27,12 @@ void main() {
       expect(scrollController.position.pixels, 0.0);
 
       // Double tap to select "Lorem".
-      await tester.doubleTapInParagraph('1', 0);
+      await tester.doubleTapInParagraph("1", 0);
       expect(
         SuperReaderInspector.findDocumentSelection(),
         selectionEquivalentTo(const DocumentSelection(
-          base: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
-          extent: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+          base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+          extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
         )),
       );
 
@@ -64,13 +64,13 @@ void main() {
       expect(
         SuperReaderInspector.findDocumentSelection(),
         selectionEquivalentTo(const DocumentSelection(
-          base: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
-          extent: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+          base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+          extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
         )),
       );
     });
 
-    testWidgetsOnDesktop('scrolls the content when dragging the scrollbar (upstream)', (tester) async {
+    testWidgetsOnDesktop("scrolls the content when dragging the scrollbar (upstream)", (tester) async {
       final scrollController = ScrollController();
       await tester //
           .createDocument()
@@ -80,12 +80,12 @@ void main() {
           .pump();
 
       // Double tap to select "Lorem".
-      await tester.doubleTapInParagraph('1', 0);
+      await tester.doubleTapInParagraph("1", 0);
       expect(
         SuperReaderInspector.findDocumentSelection(),
         selectionEquivalentTo(const DocumentSelection(
-          base: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
-          extent: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+          base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+          extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
         )),
       );
 
@@ -122,8 +122,8 @@ void main() {
         SuperReaderInspector.findDocumentSelection(),
         selectionEquivalentTo(
           const DocumentSelection(
-            base: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 0)),
-            extent: DocumentPosition(nodeId: '1', nodePosition: TextNodePosition(offset: 5)),
+            base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+            extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 5)),
           ),
         ),
       );

@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:flutter/widgets.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 class SuperKeyboardAndroidBuilder extends StatefulWidget {
   const SuperKeyboardAndroidBuilder({
@@ -59,21 +59,18 @@ class _SuperKeyboardAndroidBuilderState extends State<SuperKeyboardAndroidBuilde
 }
 
 class SuperKeyboardAndroid {
-  static SuperKeyboardAndroid? _instance;
-  static SuperKeyboardAndroid get instance {
-    _instance ??= SuperKeyboardAndroid._();
-    return _instance!;
-  }
+  // Static fields are initialized lazily, on first access.
+  static final instance = SuperKeyboardAndroid._();
 
-  SuperKeyboardAndroid._() {
-    assert(
-      defaultTargetPlatform == TargetPlatform.android,
-      "You shouldn't initialize SuperKeyboardAndroid when not on an Android platform. Current: $defaultTargetPlatform",
-    );
+  SuperKeyboardAndroid._()
+      : assert(
+          defaultTargetPlatform == TargetPlatform.android,
+          "You shouldn't initialize SuperKeyboardAndroid when not on an Android platform. Current: $defaultTargetPlatform",
+        ) {
     _methodChannel.setMethodCallHandler(_onPlatformMessage);
   }
 
-  final _methodChannel = const MethodChannel('super_keyboard_android');
+  final _methodChannel = const MethodChannel("super_keyboard_android");
 
   /// Enable platform-side logging, e.g., Android logs.
   ///
@@ -102,41 +99,38 @@ class SuperKeyboardAndroid {
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.opening,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardOpening();
         }
-        break;
       case "keyboardOpened":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.open,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardOpen();
         }
-        break;
       case "keyboardClosing":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
             keyboardState: KeyboardState.closing,
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardClosing();
         }
-        break;
       case "keyboardClosed":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
@@ -144,41 +138,38 @@ class SuperKeyboardAndroid {
             // Just in case the height got out of sync, perhaps due to Activity
             // lifecycle changes, explicitly set the keyboard height to zero.
             keyboardHeight: 0,
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
 
         for (final listener in _listeners) {
           listener.onKeyboardClosed();
         }
-        break;
       case "onProgress":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
-        break;
       case "metricsUpdate":
         _geometry.value = _geometry.value.updateWith(
           MobileWindowGeometry(
-            keyboardHeight: (message.arguments["keyboardHeight"] as num?)?.toDouble(),
-            bottomPadding: (message.arguments["bottomPadding"] as num?)?.toDouble(),
+            keyboardHeight: _doubleArgument(message, "keyboardHeight"),
+            bottomPadding: _doubleArgument(message, "bottomPadding"),
           ),
         );
-        break;
       case "log":
         _printAndroidLog(message);
-        break;
       default:
         SKLog.android.warning("Unknown Android plugin platform message: $message");
     }
   }
 
   void _printAndroidLog(MethodCall channelMessage) {
-    final level = channelMessage.arguments["level"] as String?;
-    final logMessage = "SK Android: ${channelMessage.arguments["message"] ?? "EMPTY MESSAGE"}";
+    final arguments = channelMessage.arguments as Map<Object?, Object?>;
+    final level = arguments["level"] as String?;
+    final logMessage = "SK Android: ${arguments["message"] ?? "EMPTY MESSAGE"}";
     switch (level) {
       case "v":
         SKLog.android.finer(logMessage);
@@ -200,3 +191,8 @@ abstract interface class SuperKeyboardAndroidListener {
   void onKeyboardClosing();
   void onKeyboardClosed();
 }
+
+/// Returns the [key] argument of the platform [message] as a `double`, or `null` if
+/// the argument is missing.
+double? _doubleArgument(MethodCall message, String key) =>
+    ((message.arguments as Map<Object?, Object?>)[key] as num?)?.toDouble();

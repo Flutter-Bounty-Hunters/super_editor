@@ -1,6 +1,6 @@
-import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class SpellingErrorDecorationsDemo extends StatefulWidget {
   const SpellingErrorDecorationsDemo({super.key});
@@ -188,7 +188,7 @@ class SpellingErrorParagraphComponentBuilder implements ComponentBuilder {
       return null;
     }
 
-    print("Creating paragraph view model with style: $underlineStyle");
+    debugPrint("Creating paragraph view model with style: $underlineStyle");
     return viewModel
       ..spellingErrorUnderlineStyle = underlineStyle
       ..spellingErrors = (node as TextNode)

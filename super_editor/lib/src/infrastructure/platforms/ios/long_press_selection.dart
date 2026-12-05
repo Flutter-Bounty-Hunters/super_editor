@@ -1,11 +1,11 @@
-import 'package:flutter/rendering.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/selection_upstream_downstream.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:flutter/rendering.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/selection_upstream_downstream.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// A strategy for selecting text during a long-press drag gesture, similar to
 /// how iOS selects text during a long-press drag.
@@ -74,8 +74,9 @@ class IosLongPressSelectionStrategy {
   /// Clients should call this method whenever a long-press gesture pans, after
   /// initially calling [onLongPressStart].
   void onLongPressDragUpdate(Offset fingerDocumentOffset, DocumentPosition? fingerDocumentPosition) {
-    longPressSelectionLog.finer("--------------------------------------------");
-    longPressSelectionLog.fine("Long press drag update");
+    longPressSelectionLog
+      ..finer("--------------------------------------------")
+      ..fine("Long press drag update");
 
     if (fingerDocumentPosition == null) {
       return;

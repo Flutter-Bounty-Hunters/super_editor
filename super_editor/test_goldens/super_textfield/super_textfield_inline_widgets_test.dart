@@ -1,169 +1,169 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_test.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_test.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 Future<void> main() async {
   await loadAppFonts();
 
-  group('SuperTextField > inline widgets >', () {
-    group('single line >', () {
+  group("SuperTextField > inline widgets >", () {
+    group("single line >", () {
       testGoldensOnMac(
-        'displays caret at upstream side of inline widget',
+        "displays caret at upstream side of inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(tester);
 
           // Place the caret at the upstream side of the inline widget.
           await tester.placeCaretInSuperTextField(7);
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_caret_upstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_caret_upstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays caret at downstream side of inline widget',
+        "displays caret at downstream side of inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(tester);
 
           // Place the caret at the downstream side of the inline widget.
           await tester.placeCaretInSuperTextField(8);
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_caret_downstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_caret_downstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box when selecting inline widget',
+        "displays selection box when selecting inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 7, extentOffset: 8),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_selection_box_single');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_selection_box_single");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box upstream near inline widget',
+        "displays selection box upstream near inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 0, extentOffset: 7),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_selection_box_upstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_selection_box_upstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box downstream near inline widget',
+        "displays selection box downstream near inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 8, extentOffset: 14),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_selection_box_downstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_selection_box_downstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box when selecting over inline widget',
+        "displays selection box when selecting over inline widget",
         (tester) async {
           await _pumpSingleLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 0, extentOffset: 14),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_single_line_selection_box_over');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_single_line_selection_box_over");
         },
         windowSize: goldenSizeSmall,
       );
     });
 
-    group('multi line >', () {
+    group("multi line >", () {
       testGoldensOnMac(
-        'displays caret at upstream side of inline widget',
+        "displays caret at upstream side of inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(tester);
 
           // Place the caret at the upstream side of the inline widget.
           await tester.placeCaretInSuperTextField(27);
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_caret_upstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_caret_upstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays caret at downstream side of inline widget',
+        "displays caret at downstream side of inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(tester);
 
           // Place the caret at the downstream side of the inline widget.
           await tester.placeCaretInSuperTextField(28);
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_caret_downstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_caret_downstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box when selecting inline widget',
+        "displays selection box when selecting inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 27, extentOffset: 28),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_selection_box_single');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_selection_box_single");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box upstream near inline widget',
+        "displays selection box upstream near inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 0, extentOffset: 27),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_selection_box_upstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_selection_box_upstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box downstream near inline widget',
+        "displays selection box downstream near inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 28, extentOffset: 53),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_selection_box_downstream');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_selection_box_downstream");
         },
         windowSize: goldenSizeSmall,
       );
 
       testGoldensOnMac(
-        'displays selection box when selecting over inline widget',
+        "displays selection box when selecting over inline widget",
         (tester) async {
           await _pumpMultiLineTestApp(
             tester,
             initialSelection: const TextSelection(baseOffset: 0, extentOffset: 53),
           );
 
-          await screenMatchesGolden(tester, 'super-text-field_inline_widgets_multi_line_selection_box_over');
+          await screenMatchesGolden(tester, "super-text-field_inline_widgets_multi_line_selection_box_over");
         },
         windowSize: goldenSizeSmall,
       );
@@ -179,10 +179,10 @@ Future<void> _pumpSingleLineTestApp(
 }) async {
   final controller = AttributedTextEditingController(
     text: AttributedText(
-      'before  after',
+      "before  after",
       null,
       {
-        7: const _NamedPlaceHolder('1'),
+        7: const _NamedPlaceHolder("1"),
       },
     ),
     selection: initialSelection,
@@ -198,10 +198,10 @@ Future<void> _pumpMultiLineTestApp(
 }) async {
   final controller = AttributedTextEditingController(
     text: AttributedText(
-      'first line of text \nbefore  after\nthird line of text',
+      "first line of text \nbefore  after\nthird line of text",
       null,
       {
-        27: const _NamedPlaceHolder('1'),
+        27: const _NamedPlaceHolder("1"),
       },
     ),
     selection: initialSelection,
@@ -228,7 +228,7 @@ Future<void> _pumpTestApp(
                 textController: controller,
                 textStyleBuilder: (attributions) => const TextStyle(
                   // Use Roboto so that goldens show real text.
-                  fontFamily: 'Roboto',
+                  fontFamily: "Roboto",
                   fontSize: 18,
                   color: Colors.black,
                 ),
@@ -251,7 +251,7 @@ Widget? _boxPlaceHolderBuilder(BuildContext context, TextStyle textStyle, Object
   }
 
   return KeyedSubtree(
-    key: ValueKey('placeholder-${placeholder.name}'),
+    key: ValueKey("placeholder-${placeholder.name}"),
     child: LineHeight(
       style: textStyle,
       child: const SizedBox(
@@ -265,6 +265,7 @@ Widget? _boxPlaceHolderBuilder(BuildContext context, TextStyle textStyle, Object
 }
 
 // A placeholder that is identified by a name.
+@immutable
 class _NamedPlaceHolder {
   const _NamedPlaceHolder(this.name);
 

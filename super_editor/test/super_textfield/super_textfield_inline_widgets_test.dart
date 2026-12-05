@@ -1,21 +1,21 @@
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('SuperTextField > inline widgets >', () {
-    testWidgetsOnAllPlatforms('renders single inline widget at beginning of the text', (tester) async {
+  group("SuperTextField > inline widgets >", () {
+    testWidgetsOnAllPlatforms("renders single inline widget at beginning of the text", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'Hello',
+          "Hello",
           null,
           {
-            0: const _NamedPlaceHolder('1'),
+            0: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -24,25 +24,25 @@ void main() {
 
       // Ensure the widget was rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
       // Ensure the inline widget was rendered at the beginning of the textfield.
-      final inlineWidgetRect = tester.getRect(find.byPlaceholderName('1'));
+      final inlineWidgetRect = tester.getRect(find.byPlaceholderName("1"));
       expect(
         inlineWidgetRect.left,
         tester.getTopLeft(find.byType(SuperTextField)).dx,
       );
     });
 
-    testWidgetsOnAllPlatforms('renders single inline widget at middle of the text', (tester) async {
+    testWidgetsOnAllPlatforms("renders single inline widget at middle of the text", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'inline',
+          "inline",
           null,
           {
-            3: const _NamedPlaceHolder('1'),
+            3: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -51,7 +51,7 @@ void main() {
 
       // Ensure the inline widget was rendered between characters at offsets
       // 2 and 3 of the original string.
-      final inlineWidgetRect = tester.getRect(find.byPlaceholderName('1'));
+      final inlineWidgetRect = tester.getRect(find.byPlaceholderName("1"));
       final (beforeInlineWidget, afterInlineWidget) = _getOffsetsAroundPosition(
         tester,
         const TextPosition(offset: 3),
@@ -60,13 +60,13 @@ void main() {
       expect(inlineWidgetRect.left, lessThan(afterInlineWidget.dx));
     });
 
-    testWidgetsOnAllPlatforms('renders single inline widget at end of the text', (tester) async {
+    testWidgetsOnAllPlatforms("renders single inline widget at end of the text", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'Hello',
+          "Hello",
           null,
           {
-            5: const _NamedPlaceHolder('1'),
+            5: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -75,26 +75,26 @@ void main() {
 
       // Ensure the widget was rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
       // Ensure the inline widget was rendered after the last character.
-      final inlineWidgetRect = tester.getRect(find.byPlaceholderName('1'));
+      final inlineWidgetRect = tester.getRect(find.byPlaceholderName("1"));
       expect(
         inlineWidgetRect.left,
         greaterThan(_getOffsetAtPosition(tester, const TextPosition(offset: 4)).dx),
       );
     });
 
-    testWidgetsOnAllPlatforms('renders multiple inline widgets', (tester) async {
+    testWidgetsOnAllPlatforms("renders multiple inline widgets", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'Hello',
+          "Hello",
           null,
           {
-            0: const _NamedPlaceHolder('1'),
-            6: const _NamedPlaceHolder('2'),
+            0: const _NamedPlaceHolder("1"),
+            6: const _NamedPlaceHolder("2"),
           },
         ),
       );
@@ -103,12 +103,12 @@ void main() {
 
       // Ensure the first widget was rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
       // Ensure the first inline widget was rendered at the beginning of the textfield.
-      final firstInlineWidgetRect = tester.getRect(find.byPlaceholderName('1'));
+      final firstInlineWidgetRect = tester.getRect(find.byPlaceholderName("1"));
       expect(
         firstInlineWidgetRect.left,
         tester.getTopLeft(find.byType(SuperTextField)).dx,
@@ -116,25 +116,25 @@ void main() {
 
       // Ensure the second widget was rendered.
       expect(
-        find.byPlaceholderName('2'),
+        find.byPlaceholderName("2"),
         findsOneWidget,
       );
 
       // Ensure the second inline widget was rendered at the end of the textfield.
-      final secondInlineWidgetRect = tester.getRect(find.byPlaceholderName('2'));
+      final secondInlineWidgetRect = tester.getRect(find.byPlaceholderName("2"));
       expect(
         secondInlineWidgetRect.left,
         _getOffsetAtPosition(tester, const TextPosition(offset: 6)).dx,
       );
     });
 
-    testWidgetsOnAllPlatforms('places caret when tapping on inline widget', (tester) async {
+    testWidgetsOnAllPlatforms("places caret when tapping on inline widget", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'inline',
+          "inline",
           null,
           {
-            3: const _NamedPlaceHolder('1'),
+            3: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -142,7 +142,7 @@ void main() {
       await _pumpTestApp(tester, controller: controller);
 
       // Tap on the inline widget.
-      await tester.tapAt(tester.getTopLeft(find.byPlaceholderName('1')));
+      await tester.tapAt(tester.getTopLeft(find.byPlaceholderName("1")));
       await tester.pump(kDoubleTapTimeout);
 
       // Ensure the caret is placed just before the inline widget.
@@ -152,13 +152,13 @@ void main() {
       );
     });
 
-    testWidgetsOnDesktop('navigates using arrow keys', (tester) async {
+    testWidgetsOnDesktop("navigates using arrow keys", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'inline',
+          "inline",
           null,
           {
-            3: const _NamedPlaceHolder('1'),
+            3: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -194,13 +194,13 @@ void main() {
       );
     });
 
-    testWidgetsOnDesktop('deletes inline widget with backspace', (tester) async {
+    testWidgetsOnDesktop("deletes inline widget with backspace", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'inline',
+          "inline",
           null,
           {
-            3: const _NamedPlaceHolder('1'),
+            3: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -209,7 +209,7 @@ void main() {
 
       // Ensure the widget is present.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
@@ -221,24 +221,24 @@ void main() {
 
       // Ensure the widget was not rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsNothing,
       );
 
       // Ensure the original text remains unmodified.
       expect(
         SuperTextFieldInspector.findText().toPlainText(),
-        'inline',
+        "inline",
       );
     });
 
-    testWidgetsOnDesktop('deletes inline widget with delete', (tester) async {
+    testWidgetsOnDesktop("deletes inline widget with delete", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'inline',
+          "inline",
           null,
           {
-            3: const _NamedPlaceHolder('1'),
+            3: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -247,7 +247,7 @@ void main() {
 
       // Ensure the widget is present.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
@@ -259,24 +259,24 @@ void main() {
 
       // Ensure the widget was not rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsNothing,
       );
 
       // Ensure the original text remains unmodified.
       expect(
         SuperTextFieldInspector.findText().toPlainText(),
-        'inline',
+        "inline",
       );
     });
 
-    testWidgetsOnDesktop('deletes inline widget inside expanded selection', (tester) async {
+    testWidgetsOnDesktop("deletes inline widget inside expanded selection", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'before inline after',
+          "before inline after",
           null,
           {
-            10: const _NamedPlaceHolder('1'),
+            10: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -285,7 +285,7 @@ void main() {
 
       // Ensure the widget is present.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsOneWidget,
       );
 
@@ -307,28 +307,28 @@ void main() {
 
       // Ensure the widget was not rendered.
       expect(
-        find.byPlaceholderName('1'),
+        find.byPlaceholderName("1"),
         findsNothing,
       );
 
       // Ensure the text was updated.
       expect(
         SuperTextFieldInspector.findText().toPlainText(),
-        'before  after',
+        "before  after",
       );
     });
 
-    testWidgetsOnAllPlatforms('selects inline widget upon double tap', (tester) async {
+    testWidgetsOnAllPlatforms("selects inline widget upon double tap", (tester) async {
       // This test ensures that SuperTextField does not crash upon double tap
       // when there is an inline widget in the text.
       // See https://github.com/superlistapp/super_editor/issues/2611 for more details.
 
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          '< inline',
+          "< inline",
           null,
           {
-            0: const _NamedPlaceHolder('1'),
+            0: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -336,7 +336,7 @@ void main() {
       await _pumpTestApp(tester, controller: controller);
 
       // Double tap at the inline widget.
-      final inlineWidgetCenter = tester.getCenter(find.byPlaceholderName('1'));
+      final inlineWidgetCenter = tester.getCenter(find.byPlaceholderName("1"));
       await tester.tapAt(inlineWidgetCenter);
       await tester.pump(kDoubleTapMinTime);
       await tester.tapAt(inlineWidgetCenter);
@@ -350,13 +350,13 @@ void main() {
       );
     });
 
-    testWidgetsOnAllPlatforms('does not invalidate layout when selection changes', (tester) async {
+    testWidgetsOnAllPlatforms("does not invalidate layout when selection changes", (tester) async {
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'Hello',
+          "Hello",
           null,
           {
-            5: const _NamedPlaceHolder('1'),
+            5: const _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -367,14 +367,13 @@ void main() {
       await tester.placeCaretInSuperTextField(0);
 
       // Keep track of whether of not the layout was invalidated.
-      bool wasLayoutInvalidated = false;
+      var wasLayoutInvalidated = false;
 
-      final renderParagraph = find
+      (find
           .byType(LayoutAwareRichText) //
           .evaluate()
           .first
-          .findRenderObject() as RenderLayoutAwareParagraph;
-      renderParagraph.onMarkNeedsLayout = () {
+          .findRenderObject()! as RenderLayoutAwareParagraph).onMarkNeedsLayout = () {
         wasLayoutInvalidated = true;
       };
 
@@ -417,7 +416,7 @@ Widget? _boxPlaceHolderBuilder(BuildContext context, TextStyle textStyle, Object
   }
 
   return KeyedSubtree(
-    key: ValueKey('placeholder-${placeholder.name}'),
+    key: ValueKey("placeholder-${placeholder.name}"),
     child: LineHeight(
       style: textStyle,
       child: const SizedBox(
@@ -457,6 +456,7 @@ Offset _getOffsetAtPosition(WidgetTester tester, TextPosition textPosition) {
 }
 
 /// A placeholder that is identified by a name.
+@immutable
 class _NamedPlaceHolder {
   const _NamedPlaceHolder(this.name);
 
@@ -473,6 +473,6 @@ class _NamedPlaceHolder {
 extension _WidgetForPlaceholderFinder on CommonFinders {
   /// Finds a widget that represents a placeholder with the given name.
   Finder byPlaceholderName(String name) {
-    return byKey(ValueKey('placeholder-$name'));
+    return byKey(ValueKey("placeholder-$name"));
   }
 }

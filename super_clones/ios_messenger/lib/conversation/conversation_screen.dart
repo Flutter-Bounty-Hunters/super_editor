@@ -1,10 +1,10 @@
-import 'dart:math';
-import 'dart:ui';
+import "dart:math";
+import "dart:ui";
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A chat experience, which includes a simulated list of comments, as well as
 /// a bottom-mounted message editor, which uses `SuperEditor` for writing messages.
@@ -54,14 +54,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   //   it up for no reason.
                   child: Stack(
                     children: [
-                      Positioned.fill(child: ColoredBox(color: Colors.black)),
+                      const Positioned.fill(child: ColoredBox(color: Colors.black)),
                       Positioned.fill(child: _ChatThread(bottomSheetHeight: bottomSpacing)),
                     ],
                   ),
                 );
               },
               bottomSheetBuilder: (messageContext) {
-                return _MessageComposer();
+                return const _MessageComposer();
 
                 // return _EditorBottomSheet(
                 //   messagePageController: _messagePageController,
@@ -94,7 +94,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     IconButton(
-                      icon: Icon(Icons.chevron_left),
+                      icon: const Icon(Icons.chevron_left),
                       iconSize: 40,
                       color: Colors.blueAccent,
                       onPressed: () {},
@@ -107,18 +107,18 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           Container(
                             width: 48,
                             height: 48,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
+                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.grey),
                           ),
                           const SizedBox(height: 4),
-                          Text("Jason", style: TextStyle(color: Colors.white, fontSize: 12)),
-                          Text("Orlando, FL", style: TextStyle(color: Colors.grey, fontSize: 10)),
+                          const Text("Jason", style: TextStyle(color: Colors.white, fontSize: 12)),
+                          const Text("Orlando, FL", style: TextStyle(color: Colors.grey, fontSize: 10)),
                         ],
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 4, right: 8),
                       child: IconButton(
-                        icon: Icon(Icons.video_camera_back_outlined),
+                        icon: const Icon(Icons.video_camera_back_outlined),
                         iconSize: 30,
                         color: Colors.blueAccent,
                         onPressed: () {},
@@ -147,7 +147,7 @@ class _ChatThread extends StatefulWidget {
 }
 
 class _ChatThreadState extends State<_ChatThread> {
-  final _conversation = _createConversation();
+  final List<_Message> _conversation = _createConversation();
 
   @override
   Widget build(BuildContext context) {
@@ -170,8 +170,8 @@ class _ChatThreadState extends State<_ChatThread> {
           child: Align(
             alignment: message.sender == _Actor.me ? Alignment.bottomRight : Alignment.bottomLeft,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 300),
-              child: Container(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: DecoratedBox(
                 decoration: ShapeDecoration(
                   shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(20)),
                   color: message.sender == _Actor.me ? Colors.blueAccent.shade200 : Colors.grey.shade900,
@@ -239,12 +239,12 @@ class _MessageComposerState extends State<_MessageComposer> {
                         contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                         hintText: "iMessage",
                         hintStyle: TextStyle(color: Colors.grey.shade600),
-                        suffixIcon: Padding(
-                          padding: const EdgeInsets.only(right: 6.0),
+                        suffixIcon: const Padding(
+                          padding: EdgeInsets.only(right: 6.0),
                           child: Icon(Icons.mic, size: 20),
                         ),
                         suffixIconColor: Colors.grey.shade600,
-                        suffixIconConstraints: BoxConstraints(maxHeight: 32),
+                        suffixIconConstraints: const BoxConstraints(maxHeight: 32),
                       ),
                       cursorColor: Colors.blueAccent.shade200,
                       cursorWidth: 2,
@@ -272,14 +272,14 @@ class _EditorBottomSheet extends StatefulWidget {
 }
 
 class _EditorBottomSheetState extends State<_EditorBottomSheet> {
-  final _dragIndicatorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _dragIndicatorKey = GlobalKey();
 
   final _scrollController = ScrollController();
 
-  final _editorSheetKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorSheetKey = GlobalKey();
   late final Editor _editor;
 
-  final _hasSelection = ValueNotifier(false);
+  final ValueNotifier<bool> _hasSelection = ValueNotifier(false);
 
   @override
   void initState() {
@@ -365,7 +365,7 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
       key: _editorSheetKey,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.5),
-        border: Border(top: BorderSide(color: Colors.grey)),
+        border: const Border(top: BorderSide(color: Colors.grey)),
       ),
       child: KeyboardScaffoldSafeArea(
         child: Column(
@@ -400,31 +400,29 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
 
   // FIXME: Keyboard keeps closing without a bunch of global keys. Either
   //        document why, or figure out how to operate without all the keys.
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle tough events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 32,
-              height: 5,
-              decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(3)),
-            ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle tough events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(3)),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -447,12 +445,12 @@ class _ChatEditor extends StatefulWidget {
 }
 
 class _ChatEditorState extends State<_ChatEditor> {
-  final _editorKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _editorKey = GlobalKey();
   final _editorFocusNode = FocusNode();
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
   late final SoftwareKeyboardController _softwareKeyboardController;
-  final _isImeConnected = ValueNotifier(false);
+  final ValueNotifier<bool> _isImeConnected = ValueNotifier(false);
 
   @override
   void initState() {
@@ -533,19 +531,19 @@ class _ChatEditorState extends State<_ChatEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Spacer(),
+              const Spacer(),
               GestureDetector(
                 onTap: () {
                   _softwareKeyboardController.close();
                 },
-                child: Icon(Icons.keyboard_hide_outlined),
+                child: const Icon(Icons.keyboard_hide_outlined),
               ),
             ],
           ),
         );
       },
       keyboardPanelBuilder: (BuildContext context, _Panel? openPanel) {
-        return SizedBox();
+        return const SizedBox();
       },
       contentBuilder: (BuildContext context, _Panel? openPanel) {
         return SuperEditorFocusOnTap(
@@ -559,12 +557,12 @@ class _ChatEditorState extends State<_ChatEditor> {
               editor: widget.editor,
               softwareKeyboardController: _softwareKeyboardController,
               isImeConnected: _isImeConnected,
-              imePolicies: SuperEditorImePolicies(),
-              selectionPolicies: SuperEditorSelectionPolicies(),
+              imePolicies: const SuperEditorImePolicies(),
+              selectionPolicies: const SuperEditorSelectionPolicies(),
               shrinkWrap: false,
               stylesheet: _chatStylesheet,
-              componentBuilders: [
-                const HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
+              componentBuilders: const [
+                HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
                 ...defaultComponentBuilders,
               ],
             ),
@@ -608,7 +606,7 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(context) => TextStyle(color: Colors.grey);
+TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(color: Colors.grey);
 
 // FIXME: This widget is required because of the current shrink wrap behavior
 //        of Super Editor. If we set `shrinkWrap` to `false` then the bottom
@@ -677,6 +675,9 @@ class SuperEditorFocusOnTap extends StatelessWidget {
   }
 }
 
+// The keyboard panel scaffold needs a panel type, but this screen never opens a panel. Dart
+// doesn't allow an empty enum, so the enum has one unused value.
+// ignore: unused_field
 enum _Panel { thePanel }
 
 List<_Message> _createConversation() {

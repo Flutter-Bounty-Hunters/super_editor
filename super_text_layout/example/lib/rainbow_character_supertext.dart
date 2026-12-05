@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/material.dart";
+import "package:flutter/scheduler.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Displays the given [text] with rainbow colors behind every character.
 class CharacterRainbowSuperText extends StatefulWidget {
@@ -48,7 +48,7 @@ class _CharacterRainbowSuperTextState extends State<CharacterRainbowSuperText> w
               final characterColors = <Color>[];
 
               final textLength = widget.text.toPlainText().length;
-              for (int i = 0; i < textLength; i += 1) {
+              for (var i = 0; i < textLength; i += 1) {
                 // Get the bounding rectangle for the character
                 characterRects.add(textLayout.getCharacterBox(TextPosition(offset: i))?.toRect() ??
                     Rect.fromLTRB(0, 0, 0, textLayout.estimatedLineHeight));

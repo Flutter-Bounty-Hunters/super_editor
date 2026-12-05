@@ -1,13 +1,13 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
-import '../../test_tools.dart';
+import "../../test_tools.dart";
 
 void main() {
   group("Super Editor > Components > attachment list >", () {
@@ -15,7 +15,7 @@ void main() {
       testWidgetsOnAllPlatforms("places caret on tap", (tester) async {
         await _pumpWithList(tester);
 
-        await tester.placeCaretInComponent("2", const AttachmentListNodePosition(0));
+        await tester.placeCaretInComponent("2", AttachmentListNodePosition.start);
         expect(
           SuperEditorInspector.findDocumentSelection(),
           _caretAt("2", 0),
@@ -54,7 +54,7 @@ void main() {
         await tester.doubleTapBetweenDocumentPositions(
           const DocumentPosition(
             nodeId: "2",
-            nodePosition: AttachmentListNodePosition(0),
+            nodePosition: AttachmentListNodePosition.start,
           ),
           const DocumentPosition(
             nodeId: "2",
@@ -70,7 +70,7 @@ void main() {
             const DocumentSelection(
               base: DocumentPosition(
                 nodeId: "2",
-                nodePosition: AttachmentListNodePosition(0),
+                nodePosition: AttachmentListNodePosition.start,
               ),
               extent: DocumentPosition(
                 nodeId: "2",
@@ -144,14 +144,14 @@ void main() {
       testWidgetsOnAllPlatforms("moves caret left/right with arrow keys", (tester) async {
         await _pumpWithList(tester);
 
-        await tester.placeCaretInComponent("2", const AttachmentListNodePosition(0));
+        await tester.placeCaretInComponent("2", AttachmentListNodePosition.start);
         expect(
           SuperEditorInspector.findDocumentSelection(),
           _caretAt("2", 0),
         );
 
         // Move caret, attachment by attachment, all the way to the right.
-        for (int i = 1; i <= 4; i += 1) {
+        for (var i = 1; i <= 4; i += 1) {
           await tester.pressRightArrow();
 
           expect(
@@ -161,7 +161,7 @@ void main() {
         }
 
         // Move caret, attachment by attachment, all the way back to the left.
-        for (int i = 3; i >= 0; i -= 1) {
+        for (var i = 3; i >= 0; i -= 1) {
           await tester.pressLeftArrow();
 
           expect(
@@ -310,7 +310,7 @@ void main() {
         await _pumpWithList(tester);
 
         // Place caret at start of list.
-        await tester.placeCaretInComponent("2", const AttachmentListNodePosition(0));
+        await tester.placeCaretInComponent("2", AttachmentListNodePosition.start);
 
         // Press enter to insert paragraph before list.
         await tester.pressEnter();
@@ -387,7 +387,7 @@ void main() {
           DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: secondList.id,
-              nodePosition: const AttachmentListNodePosition(0),
+              nodePosition: AttachmentListNodePosition.start,
             ),
           ),
         );
@@ -398,7 +398,7 @@ void main() {
         await _pumpWithList(tester, document: _twoLists);
 
         // Place caret at beginning of second list.
-        await tester.placeCaretInComponent("3", const AttachmentListNodePosition(0));
+        await tester.placeCaretInComponent("3", AttachmentListNodePosition.start);
 
         // Press backspace to merge the two lists into one.
         await _pressBackspaceAdaptive(tester);
@@ -453,7 +453,7 @@ void main() {
         await _pumpWithList(tester, document: _twoSplitLists);
 
         // Place caret at beginning of 2nd list.
-        await tester.placeCaretInComponent("4", const AttachmentListNodePosition(0));
+        await tester.placeCaretInComponent("4", AttachmentListNodePosition.start);
 
         // Backspace up into empty paragraph, which should delete the paragraph.
         await tester.pressBackspace();
@@ -492,7 +492,7 @@ void main() {
           const DocumentSelection.collapsed(
             position: DocumentPosition(
               nodeId: "4",
-              nodePosition: AttachmentListNodePosition(0),
+              nodePosition: AttachmentListNodePosition.start,
             ),
           ),
         );
@@ -672,6 +672,7 @@ MutableDocument get _twoSplitLists => MutableDocument(
       ],
     );
 
+@immutable
 class _FakeAttachment {
   const _FakeAttachment(this.id);
 

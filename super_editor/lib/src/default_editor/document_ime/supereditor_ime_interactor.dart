@@ -1,29 +1,28 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/default_editor/debug_visualization.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/default_editor/document_ime/shared_ime.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/actions.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/ime_input_owner.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
-import 'package:super_editor/src/infrastructure/render_sliver_ext.dart';
-
-import 'package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_delta_editing.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_ime_communication.dart';
-import 'package:super_editor/src/default_editor/document_ime/document_ime_interaction_policies.dart';
-import 'package:super_editor/src/default_editor/document_ime/ime_decoration.dart';
-import 'package:super_editor/src/default_editor/document_ime/ime_keyboard_control.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/default_editor/debug_visualization.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/default_editor/document_hardware_keyboard/document_input_keyboard.dart";
+import "package:super_editor/src/default_editor/document_ime/document_delta_editing.dart";
+import "package:super_editor/src/default_editor/document_ime/document_ime_communication.dart";
+import "package:super_editor/src/default_editor/document_ime/document_ime_interaction_policies.dart";
+import "package:super_editor/src/default_editor/document_ime/ime_decoration.dart";
+import "package:super_editor/src/default_editor/document_ime/ime_keyboard_control.dart";
+import "package:super_editor/src/default_editor/document_ime/shared_ime.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/actions.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
 
 /// [SuperEditor] interactor that edits a document based on IME input
 /// from the operating system.
@@ -36,7 +35,7 @@ import 'package:super_editor/src/default_editor/document_ime/ime_keyboard_contro
 //       proxyInputClient.addClient(myFocusedClient).
 class SuperEditorImeInteractor extends StatefulWidget {
   const SuperEditorImeInteractor({
-    Key? key,
+    super.key,
     this.focusNode,
     this.autofocus = false,
     required this.editContext,
@@ -53,7 +52,7 @@ class SuperEditorImeInteractor extends StatefulWidget {
     this.floatingCursorController,
     this.log,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode? focusNode;
 
@@ -161,7 +160,7 @@ class SuperEditorImeInteractor extends StatefulWidget {
 
 @visibleForTesting
 class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> implements ImeInputOwner {
-  static bool _willCheckUniqueInputsNextFrame = false;
+  static var _willCheckUniqueInputsNextFrame = false;
 
   static final _registeredInputsThisFrame = <(SuperImeInputId inputId, StackTrace stacktrace)>[];
 
@@ -171,7 +170,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
   /// At the end of the frame, if 2+ inputs registered with the same [SuperImeInputId.role],
   /// an exception is thrown, which includes the stack traces for each of those registrations,
   /// so that developers can debug why it happened.
-  static _registerInput(SuperImeInputId inputId) {
+  static void _registerInput(SuperImeInputId inputId) {
     if (!kDebugMode) {
       return;
     }
@@ -259,7 +258,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
   @override
   void initState() {
     super.initState();
-    _focusNode = (widget.focusNode ?? FocusNode());
+    _focusNode = widget.focusNode ?? FocusNode();
 
     _myImeId = SuperImeInputId(role: widget.inputRole, instance: this);
     _registerInput(_myImeId);
@@ -521,7 +520,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
 
       (size, transform) = sizeAndTransform;
     } else {
-      final renderSliver = context.findRenderObject() as RenderSliver;
+      final renderSliver = context.findRenderObject()! as RenderSliver;
 
       size = renderSliver.size;
       transform = renderSliver.getTransformTo(null);
@@ -579,7 +578,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     }
 
     if (selectedComponent == null) {
-      editorImeLog.warning('A selection exists but no component for node ${selection.extent.nodeId} was found');
+      editorImeLog.warning("A selection exists but no component for node ${selection.extent.nodeId} was found");
       return;
     }
 
@@ -617,7 +616,7 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
       return null;
     }
 
-    final renderSliver = context.findRenderObject() as RenderSliver;
+    final renderSliver = context.findRenderObject()! as RenderSliver;
 
     // The value returned from getRectForPosition is in the document's layout coordinates.
     // As the document layout is scrollable, this rect might be outside of the viewport height.
@@ -649,11 +648,11 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     }
 
     if (selectedComponent == null) {
-      editorImeLog.warning('A selection exists but no component for node ${selection.extent.nodeId} was found');
+      editorImeLog.warning("A selection exists but no component for node ${selection.extent.nodeId} was found");
       return null;
     }
 
-    final renderBox = selectedComponent.context.findRenderObject() as RenderBox;
+    final renderBox = selectedComponent.context.findRenderObject()! as RenderBox;
     return (renderBox.size, renderBox.getTransformTo(null));
   }
 
@@ -848,7 +847,7 @@ void insertNewLine(SuperEditorContext context) {
 }
 
 void deleteWordBackward(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretUpstream(
     expand: true,
@@ -861,7 +860,7 @@ void deleteWordBackward(SuperEditorContext context) {
 }
 
 void deleteWordForward(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretDownstream(
     expand: true,
@@ -874,7 +873,7 @@ void deleteWordForward(SuperEditorContext context) {
 }
 
 void deleteToBeginningOfLine(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretUpstream(
     expand: true,
@@ -887,7 +886,7 @@ void deleteToBeginningOfLine(SuperEditorContext context) {
 }
 
 void deleteToEndOfLine(SuperEditorContext context) {
-  bool didMove = false;
+  var didMove = false;
 
   didMove = context.commonOps.moveCaretDownstream(
     expand: true,
@@ -948,6 +947,7 @@ void scrollPageDown(SuperEditorContext context) {
 /// A collection of policies that dictate how a [SuperEditor]'s focus, selection, and
 /// IME should interact, such as opening the software keyboard whenever [SuperEditor]'s
 /// selection changes ([openKeyboardOnSelectionChange]).
+@immutable
 class SuperEditorImePolicies {
   const SuperEditorImePolicies({
     this.openKeyboardOnGainPrimaryFocus = true,
@@ -1023,6 +1023,7 @@ class SuperEditorImePolicies {
 }
 
 /// Input Method Engine (IME) configuration for document text input.
+@immutable
 class SuperEditorImeConfiguration {
   const SuperEditorImeConfiguration({
     this.enableAutocorrect = true,

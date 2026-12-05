@@ -1,21 +1,21 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:meta/meta.dart';
-import 'package:super_editor/src/super_textfield/metrics.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:meta/meta.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 const screenSizeWithoutKeyboard = Size(400, 800);
 const screenSizeWithKeyboard = Size(400, 300);
 
 void main() {
-  group('SuperTextField', () {
-    group('on mobile with an ancestor Scrollable', () {
-      _testWidgetsOnMobileWithKeyboard('auto scrolls when focused in single-line', (tester, keyboardToggle) async {
+  group("SuperTextField", () {
+    group("on mobile with an ancestor Scrollable", () {
+      _testWidgetsOnMobileWithKeyboard("auto scrolls when focused in single-line", (tester, keyboardToggle) async {
         await _pumpTestApp(
           tester,
-          text: 'Single line SuperTextField',
+          text: "Single line SuperTextField",
           lineCount: 1,
         );
 
@@ -40,10 +40,10 @@ void main() {
         expect(selectionOffset.dy.floor(), greaterThanOrEqualTo(0));
       });
 
-      _testWidgetsOnMobileWithKeyboard('auto scrolls when focused in single-line', (tester, keyboardToggle) async {
+      _testWidgetsOnMobileWithKeyboard("auto scrolls when focused in single-line", (tester, keyboardToggle) async {
         await _pumpTestApp(
           tester,
-          text: 'Single line SuperTextField',
+          text: "Single line SuperTextField",
           lineCount: 1,
         );
 
@@ -68,10 +68,10 @@ void main() {
         expect(selectionOffset.dy.floor(), greaterThanOrEqualTo(0));
       });
 
-      _testWidgetsOnMobileWithKeyboard('auto scrolls when focused in multi-line', (tester, keyboardToggle) async {
+      _testWidgetsOnMobileWithKeyboard("auto scrolls when focused in multi-line", (tester, keyboardToggle) async {
         await _pumpTestApp(
           tester,
-          text: 'This is\na multiline\nSuperTextField',
+          text: "This is\na multiline\nSuperTextField",
           lineCount: 3,
         );
 
@@ -96,10 +96,10 @@ void main() {
         expect(selectionOffset.dy.floor(), greaterThanOrEqualTo(0));
       });
 
-      _testWidgetsOnMobileWithKeyboard('doest not auto scroll when not focused', (tester, keyboardToggle) async {
+      _testWidgetsOnMobileWithKeyboard("doest not auto scroll when not focused", (tester, keyboardToggle) async {
         await _pumpTestApp(
           tester,
-          text: 'Single line SuperTextField',
+          text: "Single line SuperTextField",
           lineCount: 1,
         );
 
@@ -117,9 +117,9 @@ void main() {
       });
     });
 
-    testWidgetsOnAllPlatforms('auto scroll doesn\'t crash when text is empty', (tester) async {
+    testWidgetsOnAllPlatforms("auto scroll doesn't crash when text is empty", (tester) async {
       final controller = AttributedTextEditingController(
-        text: AttributedText('Text before'),
+        text: AttributedText("Text before"),
       );
 
       await _pumpScaffold(
@@ -223,7 +223,7 @@ class _KeyboardToggle {
     required this.tester,
     required this.sizeWithoutKeyboard,
     required this.sizeWithKeyboard,
-    // ignore: unused_element
+    // ignore: unused_element_parameter
     this.frameCount = 60,
   });
 
@@ -233,12 +233,12 @@ class _KeyboardToggle {
   final int frameCount;
 
   Future<void> open() async {
-    double resizedWidth = 0.0;
-    double resizedHeight = 0.0;
-    double totalWidthResize = sizeWithoutKeyboard.width - sizeWithKeyboard.width;
-    double totalHeightResize = sizeWithoutKeyboard.height - sizeWithKeyboard.height;
-    double widthShrinkPerFrame = totalWidthResize / frameCount;
-    double heightShrinkPerFrame = totalHeightResize / frameCount;
+    var resizedWidth = 0.0;
+    var resizedHeight = 0.0;
+    final double totalWidthResize = sizeWithoutKeyboard.width - sizeWithKeyboard.width;
+    final double totalHeightResize = sizeWithoutKeyboard.height - sizeWithKeyboard.height;
+    final double widthShrinkPerFrame = totalWidthResize / frameCount;
+    final double heightShrinkPerFrame = totalHeightResize / frameCount;
     for (var i = 0; i < frameCount; i++) {
       resizedWidth += widthShrinkPerFrame;
       resizedHeight += heightShrinkPerFrame;
@@ -251,6 +251,6 @@ class _KeyboardToggle {
 
 Offset _findGlobalCaretOffset(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
-  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter as CaretPainter;
+  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
   return tester.getTopLeft(customPaint) + caretPainter.offset!;
 }

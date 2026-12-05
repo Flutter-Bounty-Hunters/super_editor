@@ -1,0 +1,10 @@
+# Dart tool caches and build output.
+.dart_tool/
+build/
+
+# Miscellaneous
+.DS_Store
+
+# IntelliJ related
+*.iml
+.idea/

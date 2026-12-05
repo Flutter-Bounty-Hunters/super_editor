@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/super_text_field.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/super_text_field.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// Tap handler that can (optionally) respond to single, double, and triple taps, as well as dictate the cursor
 /// appearance on desktop.

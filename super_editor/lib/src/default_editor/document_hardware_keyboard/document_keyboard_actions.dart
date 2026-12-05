@@ -1,19 +1,19 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/animation.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/core/edit_context.dart';
-import 'package:super_editor/src/default_editor/attributions.dart';
-import 'package:super_editor/src/default_editor/paragraph.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/keyboard.dart';
-import 'package:super_editor/src/infrastructure/platforms/platform.dart';
+import "package:flutter/animation.dart";
+import "package:flutter/foundation.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/edit_context.dart";
+import "package:super_editor/src/default_editor/attributions.dart";
+import "package:super_editor/src/default_editor/paragraph.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/infrastructure/platforms/platform.dart";
 
 /// Scrolls up by the viewport height, or as high as possible,
 /// when the user presses the Page Up key.
@@ -395,7 +395,7 @@ ExecutionInstruction anyCharacterOrDestructiveKeyToDeleteSelection({
   final isDestructiveKey =
       keyEvent.logicalKey == LogicalKeyboardKey.backspace || keyEvent.logicalKey == LogicalKeyboardKey.delete;
   final isCharacterKey =
-      keyEvent.character != null && keyEvent.character != '' && !isKeyEventCharacterBlacklisted(keyEvent.character);
+      keyEvent.character != null && keyEvent.character != "" && !isKeyEventCharacterBlacklisted(keyEvent.character);
 
   final shouldDeleteSelection = isDestructiveKey || isCharacterKey;
   if (!shouldDeleteSelection) {
@@ -456,7 +456,7 @@ ExecutionInstruction mergeNodeWithNextWhenDeleteIsPressed({
     return ExecutionInstruction.continueExecution;
   }
 
-  final nextNode = editContext.document.getNodeAfter(node);
+  final nextNode = editContext.document.getNodeAfterById(node.id);
   if (nextNode == null) {
     return ExecutionInstruction.continueExecution;
   }
@@ -521,7 +521,7 @@ ExecutionInstruction moveUpAndDownWithArrowKeys({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.arrowUp) {
     if (CurrentPlatform.isApple && HardwareKeyboard.instance.isAltPressed) {
       didMove = editContext.commonOps.moveCaretUpstream(
@@ -579,7 +579,7 @@ ExecutionInstruction moveLeftAndRightWithArrowKeys({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   MovementModifier? movementModifier;
   if ((defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux) &&
       HardwareKeyboard.instance.isControlPressed) {
@@ -745,7 +745,7 @@ ExecutionInstruction moveToLineStartOrEndWithCtrlAOrE({
   if (!HardwareKeyboard.instance.isControlPressed) {
     return ExecutionInstruction.continueExecution;
   }
-  bool didMove = false;
+  var didMove = false;
 
   if (keyEvent.logicalKey == LogicalKeyboardKey.keyA) {
     didMove = editContext.commonOps.moveCaretUpstream(
@@ -776,7 +776,7 @@ ExecutionInstruction moveToLineStartWithHome({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.home) {
     didMove = editContext.commonOps.moveCaretUpstream(
       expand: HardwareKeyboard.instance.isShiftPressed,
@@ -799,7 +799,7 @@ ExecutionInstruction moveToLineEndWithEnd({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
   if (keyEvent.logicalKey == LogicalKeyboardKey.end) {
     didMove = editContext.commonOps.moveCaretDownstream(
       expand: HardwareKeyboard.instance.isShiftPressed,
@@ -828,7 +828,7 @@ ExecutionInstruction deleteToStartOfLineWithCmdBackspaceOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -861,7 +861,7 @@ ExecutionInstruction deleteToEndOfLineWithCmdDeleteOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,
@@ -894,7 +894,7 @@ ExecutionInstruction deleteWordUpstreamWithAltBackspaceOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -927,7 +927,7 @@ ExecutionInstruction deleteWordUpstreamWithControlBackspaceOnWindowsAndLinux({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretUpstream(
     expand: true,
@@ -960,7 +960,7 @@ ExecutionInstruction deleteWordDownstreamWithAltDeleteOnMac({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,
@@ -993,7 +993,7 @@ ExecutionInstruction deleteWordDownstreamWithControlDeleteOnWindowsAndLinux({
     return ExecutionInstruction.continueExecution;
   }
 
-  bool didMove = false;
+  var didMove = false;
 
   didMove = editContext.commonOps.moveCaretDownstream(
     expand: true,

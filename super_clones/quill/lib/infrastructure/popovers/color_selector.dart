@@ -1,8 +1,8 @@
-import 'package:feather/infrastructure/popovers/selectable_grid.dart';
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/infrastructure/popovers/selectable_grid.dart";
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 /// A selection control, which displays a button with the selected color, and upon tap, displays a
 /// color picker with the available colors, from which the user can select a different color.
@@ -70,10 +70,10 @@ class ColorSelector extends StatefulWidget {
 
 class _ColorSelectorState extends State<ColorSelector> {
   /// Shows and hides the popover.
-  final PopoverController _popoverController = PopoverController();
+  final _popoverController = PopoverController();
 
   /// The [FocusNode] of the color picker.
-  final FocusNode _popoverFocusNode = FocusNode();
+  final _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -92,7 +92,8 @@ class _ColorSelectorState extends State<ColorSelector> {
   /// Returns [Colors.white] if [background] is a dark color and [Colors.black] otherwise.
   Color _getColorForCheckIcon(Color background) {
     // Adapted from https://stackoverflow.com/questions/3942878/how-to-decide-font-color-in-white-or-black-depending-on-background-color/3943023#3943023.
-    final intensity = (0.299 * background.red) + (0.587 * background.green) + (0.114 * background.blue);
+    // Channels are 0.0 to 1.0, so scale to 0 to 255 to compare against the threshold.
+    final intensity = 255 * ((0.299 * background.r) + (0.587 * background.g) + (0.114 * background.b));
     return intensity > 130 ? Colors.black : Colors.white;
   }
 
@@ -132,7 +133,7 @@ class _ColorSelectorState extends State<ColorSelector> {
 
   Widget _buildButton(BuildContext context) {
     return TextButton(
-      onPressed: () => _popoverController.open(),
+      onPressed: _popoverController.open,
       style: defaultToolbarButtonStyle,
       child: widget.colorButtonBuilder(context, widget.selectedColor),
     );
@@ -158,7 +159,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         label: const SizedBox(
           width: double.infinity,
           child: Text(
-            'None',
+            "None",
             textAlign: TextAlign.left,
           ),
         ),
@@ -169,7 +170,7 @@ class _ColorSelectorState extends State<ColorSelector> {
   Widget _buildColorGrid() {
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: (widget.colors.length / widget.columnCount * 20),
+        maxHeight: widget.colors.length / widget.columnCount * 20,
         maxWidth: 243,
       ),
       child: SelectableGrid<Color>(
@@ -178,7 +179,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         items: widget.colors,
         itemBuilder: _buildPopoverGridItem,
         onItemSelected: _onItemSelected,
-        onCancel: () => _popoverController.close(),
+        onCancel: _popoverController.close,
         columnCount: widget.columnCount,
         mainAxisExtent: 18,
       ),
@@ -234,7 +235,7 @@ class _ColorSelectorState extends State<ColorSelector> {
         child: const SizedBox(
           width: double.infinity,
           child: Text(
-            'Custom Colors',
+            "Custom Colors",
             textAlign: TextAlign.left,
           ),
         ),
@@ -261,7 +262,7 @@ class _ColorSelectorState extends State<ColorSelector> {
   }
 }
 
-const defaultColors = [
+const List<Color> defaultColors = [
   Colors.black,
   Color(0xFF434343),
   Color(0xFF666666),

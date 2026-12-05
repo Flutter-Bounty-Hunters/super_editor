@@ -1,13 +1,13 @@
-import 'dart:collection';
-import 'dart:math';
+import "dart:collection";
+import "dart:math";
 
-import 'package:feather/editor/blockquote_component.dart';
-import 'package:feather/editor/code_component.dart';
-import 'package:feather/editor/toolbar.dart';
-import 'package:feather/theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:feather/editor/blockquote_component.dart";
+import "package:feather/editor/code_component.dart";
+import "package:feather/editor/toolbar.dart";
+import "package:feather/theme.dart";
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
 
 class FeatherEditor extends StatefulWidget {
   const FeatherEditor({
@@ -129,7 +129,7 @@ class ClearSelectedStylesCommand extends EditCommand {
           newNode: ParagraphNode(
             id: selectedNode.id,
             text: selectedNode.text,
-            metadata: {}, // <-- empty metadata clears all block styles.
+            metadata: const {}, // <-- empty metadata clears all block styles.
           ),
         ),
       );
@@ -144,6 +144,7 @@ class ClearSelectedStylesCommand extends EditCommand {
   }
 }
 
+@immutable
 class ClearTextAttributionsRequest implements EditRequest {
   const ClearTextAttributionsRequest(this.documentRange);
 
@@ -183,8 +184,8 @@ class ClearTextAttributionsCommand extends EditCommand {
         continue;
       }
 
-      int startOffset = -1;
-      int endOffset = -1;
+      var startOffset = -1;
+      var endOffset = -1;
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
@@ -225,22 +226,26 @@ class ClearTextAttributionsCommand extends EditCommand {
         range: range,
         resizeSpansToFitInRange: true,
       );
-      for (final span in spans) {
-        document.replaceNode(
-          oldNode: node,
-          newNode: node.copyTextNodeWith(
-            text: AttributedText(
-              node.text.text,
-              node.text.spans.copy()
-                ..removeAttribution(
-                  attributionToRemove: span.attribution,
-                  start: span.start,
-                  end: span.end,
-                ),
-            ),
-          ),
-        );
+      if (spans.isEmpty) {
+        continue;
+      }
 
+      final remainingSpans = node.text.spans.copy();
+      for (final span in spans) {
+        remainingSpans.removeAttribution(
+          attributionToRemove: span.attribution,
+          start: span.start,
+          end: span.end,
+        );
+      }
+      document.replaceNodeById(
+        node.id,
+        node.copyTextNodeWith(
+          text: AttributedText(node.text.toPlainText(includePlaceholders: false), remainingSpans),
+        ),
+      );
+
+      for (final span in spans) {
         executor.logChanges([
           DocumentEdit(
             AttributionChangeEvent(
@@ -256,6 +261,7 @@ class ClearTextAttributionsCommand extends EditCommand {
   }
 }
 
+@immutable
 class ToggleInlineFormatRequest implements EditRequest {
   const ToggleInlineFormatRequest(this.inlineFormat);
 
@@ -297,6 +303,7 @@ class ToggleInlineFormatCommand extends EditCommand {
   }
 }
 
+@immutable
 class ToggleTextBlockFormatRequest implements EditRequest {
   const ToggleTextBlockFormatRequest(this.blockFormat);
 
@@ -458,6 +465,7 @@ class ToggleTextBlockFormatCommand extends EditCommand {
   }
 }
 
+@immutable
 class ConvertTextBlockToFormatRequest implements EditRequest {
   const ConvertTextBlockToFormatRequest(this.blockFormat);
 

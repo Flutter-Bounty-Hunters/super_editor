@@ -1,6 +1,6 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
 
 /// Creates the desired [TextStyle] given the [attributions] associated
 /// with a span of text.
@@ -28,7 +28,7 @@ extension ComputeTextSpan on AttributedText {
   ) {
     if (isEmpty) {
       // There is no text and therefore no attributions.
-      return TextSpan(text: '', style: styleBuilder({}));
+      return TextSpan(text: "", style: styleBuilder({}));
     }
 
     final inlineSpans = <InlineSpan>[];
@@ -104,14 +104,15 @@ extension ComputeTextSpan on AttributedText {
   /// attribution and constructs [TextStyle]s accordingly.
   @Deprecated("Use computeInlineSpan() instead, which adds support for inline widgets.")
   TextSpan computeTextSpan(AttributionStyleBuilder styleBuilder) {
-    attributionsLog.fine('text length: ${text.length}');
-    attributionsLog.fine('attributions used to compute spans:');
-    attributionsLog.fine(spans.toString());
+    attributionsLog
+      ..fine("text length: ${text.length}")
+      ..fine("attributions used to compute spans:")
+      ..fine(spans.toString());
 
     if (text.isEmpty) {
       // There is no text and therefore no attributions.
-      attributionsLog.fine('text is empty. Returning empty TextSpan.');
-      return TextSpan(text: '', style: styleBuilder({}));
+      attributionsLog.fine("text is empty. Returning empty TextSpan.");
+      return TextSpan(text: "", style: styleBuilder({}));
     }
 
     final collapsedSpans = spans.collapseSpans(contentLength: text.length);
@@ -158,9 +159,9 @@ typedef InlineWidgetBuilder = Widget? Function(
 /// the build pipeline will already mark the layout as dirty.
 class _LayoutOptimizedWidgetSpan extends WidgetSpan {
   const _LayoutOptimizedWidgetSpan({
-    required Widget child,
-    required PlaceholderAlignment alignment,
-  }) : super(child: child, alignment: alignment);
+    required super.child,
+    required super.alignment,
+  });
 
   @override
   RenderComparison compareTo(InlineSpan other) {

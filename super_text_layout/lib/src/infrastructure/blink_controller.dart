@@ -1,7 +1,7 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/scheduler.dart";
 
 /// Controls the visibility of something that blinks.
 ///
@@ -13,7 +13,7 @@ class BlinkController with ChangeNotifier {
   // to be used by tests to disable animations so that pumpAndSettle() doesn't
   // time out.
   @visibleForTesting
-  static bool indeterminateAnimationsEnabled = true;
+  static var indeterminateAnimationsEnabled = true;
 
   BlinkController({
     required TickerProvider tickerProvider,
@@ -55,7 +55,7 @@ class BlinkController with ChangeNotifier {
   bool get isBlinking =>
       (_ticker != null || _timer != null) && (_ticker != null ? _ticker!.isTicking : _timer?.isActive ?? false);
 
-  bool _isBlinkingEnabled = true;
+  var _isBlinkingEnabled = true;
   set isBlinkingEnabled(bool newValue) {
     if (newValue == _isBlinkingEnabled) {
       return;
@@ -68,7 +68,7 @@ class BlinkController with ChangeNotifier {
     notifyListeners();
   }
 
-  bool _isVisible = true;
+  var _isVisible = true;
   double get opacity => _isVisible ? 1.0 : 0.0;
 
   void startBlinking() {

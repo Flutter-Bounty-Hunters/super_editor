@@ -1,22 +1,22 @@
-import 'dart:math';
+import "dart:math";
 
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_listenable_builder.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/toolbar_position_delegate.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/magnifier.dart';
-import 'package:super_editor/src/super_textfield/super_textfield.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:logging/logging.dart" as logging;
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/magnifier.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/selection_handles.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/toolbar_position_delegate.dart";
+import "package:super_editor/src/super_textfield/metrics.dart";
+import "package:super_editor/src/super_textfield/super_textfield.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
-import 'package:super_editor/src/super_textfield/metrics.dart';
-
-final _log = iosTextFieldLog;
+final logging.Logger _log = iosTextFieldLog;
 
 /// Overlay editing controls for an iOS-style text field.
 ///
@@ -29,7 +29,7 @@ final _log = iosTextFieldLog;
 /// iOS-style toolbar, magnifier, and expanded selection handles.
 class IOSEditingControls extends StatefulWidget {
   const IOSEditingControls({
-    Key? key,
+    super.key,
     required this.editingController,
     required this.textScrollController,
     required this.textFieldKey,
@@ -40,7 +40,7 @@ class IOSEditingControls extends StatefulWidget {
     required this.handleColor,
     required this.popoverToolbarBuilder,
     this.showDebugPaint = false,
-  }) : super(key: key);
+  });
 
   /// Controller that determines whether the toolbar,
   /// magnifier, and/or selection handles are visible in
@@ -102,13 +102,13 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   // somehow getting switched out, or assigned to a different widget, and
   // that was somehow disrupting the callback series. For now, these keys
   // seem to solve the problem.
-  final _upstreamHandleKey = GlobalKey();
-  final _downstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _upstreamHandleKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _downstreamHandleKey = GlobalKey();
 
-  bool _isDraggingBase = false;
-  bool _isDraggingExtent = false;
-  Offset? _globalDragOffset;
-  Offset? _localDragOffset;
+  var _isDraggingBase = false;
+  var _isDraggingExtent = false;
+  late Offset _globalDragOffset;
+  late Offset _localDragOffset;
   @override
   void initState() {
     super.initState();
@@ -155,7 +155,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onBasePanStart(DragStartDetails details) {
-    _log.fine('_onBasePanStart');
+    _log.fine("_onBasePanStart");
 
     _onHandleDragStart(details);
 
@@ -165,30 +165,30 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
       _globalDragOffset = details.globalPosition;
       // We map global to local instead of using  details.localPosition because
       // this drag event started in a handle, not within this overall widget.
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
   void _onExtentPanStart(DragStartDetails details) {
-    _log.fine('_onExtentPanStart');
+    _log.fine("_onExtentPanStart");
 
     _onHandleDragStart(details);
 
     setState(() {
       _isDraggingBase = false;
       _isDraggingExtent = true;
-      _localDragOffset = (context.findRenderObject() as RenderBox).globalToLocal(details.globalPosition);
+      _localDragOffset = (context.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition);
     });
   }
 
   void _onHandleDragStart(DragStartDetails details) {
-    _log.fine('_onHandleDragStart()');
+    _log.fine("_onHandleDragStart()");
 
     widget.editingController.hideToolbar();
 
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport:
-          (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(details.globalPosition),
+          (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition),
     );
     widget.textScrollController.addListener(_updateSelectionForNewDragHandleLocation);
 
@@ -205,18 +205,18 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
     widget.textScrollController.updateAutoScrollingForTouchOffset(
       userInteractionOffsetInViewport:
-          (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(details.globalPosition),
+          (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(details.globalPosition),
     );
 
     setState(() {
-      _localDragOffset = _localDragOffset! + details.delta;
-      widget.editingController.showMagnifier(_localDragOffset!);
+      _localDragOffset = _localDragOffset + details.delta;
+      widget.editingController.showMagnifier(_localDragOffset);
     });
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final textBox = (widget.textContentKey.currentContext!.findRenderObject() as RenderBox);
-    final textOffset = textBox.globalToLocal(_globalDragOffset!);
+    final textBox = widget.textContentKey.currentContext!.findRenderObject()! as RenderBox;
+    final textOffset = textBox.globalToLocal(_globalDragOffset);
     final textLayout = _textLayout;
     if (_isDraggingBase) {
       widget.editingController.textController.selection = widget.editingController.textController.selection.copyWith(
@@ -230,17 +230,17 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   }
 
   void _onPanEnd(DragEndDetails details) {
-    _log.fine('_onPanEnd');
+    _log.fine("_onPanEnd");
     _onHandleDragEnd();
   }
 
   void _onPanCancel() {
-    _log.fine('_onPanCancel');
+    _log.fine("_onPanCancel");
     _onHandleDragEnd();
   }
 
   void _onHandleDragEnd() {
-    _log.fine('_onHandleDragEnd()');
+    _log.fine("_onHandleDragEnd()");
     widget.textScrollController.stopScrolling();
     widget.textScrollController.removeListener(_updateSelectionForNewDragHandleLocation);
 
@@ -264,14 +264,14 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
   Offset _textPositionToViewportOffset(TextPosition position) {
     final textOffset = _textLayout.getOffsetAtPosition(position);
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textOffsetToViewportOffset(Offset textOffset) {
     final globalOffset =
-        (widget.textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(textOffset);
-    return (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).globalToLocal(globalOffset);
+        (widget.textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(textOffset);
+    return (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).globalToLocal(globalOffset);
   }
 
   Offset _textPositionToTextOffset(TextPosition position) {
@@ -327,7 +327,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     } else {
       final selectionBoxes = _textLayout.getBoxesForSelection(widget.editingController.textController.selection);
       Rect selectionBounds = selectionBoxes.first.toRect();
-      for (int i = 1; i < selectionBoxes.length; ++i) {
+      for (var i = 1; i < selectionBoxes.length; ++i) {
         selectionBounds = selectionBounds.expandToInclude(selectionBoxes[i].toRect());
       }
       final selectionTopInText = selectionBounds.topCenter;
@@ -353,7 +353,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     // The selection might end below the visible area in a scrollable
     // text field. In that case, we don't want the toolbar to sit more
     // than [gapBetweenToolbarAndContent] below the text field.
-    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox).size.height;
+    final viewportHeight = (widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox).size.height;
     toolbarTopAnchor = Offset(
       toolbarTopAnchor.dx,
       min(
@@ -362,7 +362,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
       ),
     );
 
-    final textFieldRenderBox = (widget.textFieldKey.currentContext!.findRenderObject() as RenderBox);
+    final textFieldRenderBox = widget.textFieldKey.currentContext!.findRenderObject()! as RenderBox;
 
     final textFieldGlobalOffset = textFieldRenderBox.localToGlobal(Offset.zero);
 
@@ -409,7 +409,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
 
   List<Widget> _buildDraggableOverlayHandles() {
     if (widget.editingController.textController.selection.extentOffset < 0) {
-      _log.finer('Not building expanded handles because there is no selection');
+      _log.finer("Not building expanded handles because there is no selection");
       // There is no selection. Draw nothing.
       return [];
     }
@@ -464,7 +464,7 @@ class _IOSEditingControlsState extends State<IOSEditingControls>
     }
 
     if (upstreamLineHeight == 0 || downstreamLineHeight == 0) {
-      _log.finer('Not building expanded handles because the text layout reported a zero line-height');
+      _log.finer("Not building expanded handles because the text layout reported a zero line-height");
       // A line height of zero indicates that the text isn't laid out yet.
       // Schedule a rebuild to give the text a frame to layout.
       _scheduleRebuildBecauseTextIsNotLaidOutYet();
@@ -648,7 +648,7 @@ class IOSEditingOverlayController with ChangeNotifier {
   final LeaderLink _magnifierFocalPoint;
 
   bool get isMagnifierVisible => overlayController.shouldDisplayMagnifier;
-  final ValueNotifier<bool> _shouldShowMagnifier = ValueNotifier<bool>(false);
+  final _shouldShowMagnifier = ValueNotifier<bool>(false);
   ValueListenable<bool> get shouldShowMagnifier => _shouldShowMagnifier;
 
   void showMagnifier(Offset globalOffset) {
@@ -659,7 +659,7 @@ class IOSEditingOverlayController with ChangeNotifier {
     overlayController.hideMagnifier();
   }
 
-  bool _areSelectionHandlesVisible = false;
+  var _areSelectionHandlesVisible = false;
   bool get areSelectionHandlesVisible => _areSelectionHandlesVisible;
 
   void showSelectionHandles() {

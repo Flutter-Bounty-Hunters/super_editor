@@ -1,8 +1,8 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 void main() {
   runApp(const SuperKeyboardDemoApp());
@@ -18,15 +18,15 @@ class SuperKeyboardDemoApp extends StatefulWidget {
 class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
   final _textFieldFocusNode = FocusNode(debugLabel: "demo-textfield");
 
-  bool _closeOnOutsideTap = true;
-  bool _isFlutterLoggingEnabled = false;
-  bool _isPlatformLoggingEnabled = false;
+  var _closeOnOutsideTap = true;
+  var _isFlutterLoggingEnabled = false;
+  var _isPlatformLoggingEnabled = false;
 
   @override
   void initState() {
     super.initState();
 
-    initSuperKeyboard();
+    unawaited(initSuperKeyboard());
   }
 
   Future<void> initSuperKeyboard() async {
@@ -122,7 +122,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
                             return const SizedBox();
                           }
 
-                          return SizedBox(height: value.keyboardHeight! / MediaQuery.of(context).devicePixelRatio);
+                          return SizedBox(height: value.keyboardHeight! / MediaQuery.devicePixelRatioOf(context));
                         },
                       ),
                     ],
@@ -171,7 +171,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Close keyboard on outside tap'),
+          child: Text("Close keyboard on outside tap"),
         ),
         Switch(
           value: _closeOnOutsideTap,
@@ -190,7 +190,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Enable flutter logs'),
+          child: Text("Enable flutter logs"),
         ),
         Switch(
           value: _isFlutterLoggingEnabled,
@@ -215,14 +215,14 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
       spacing: 8,
       children: [
         const Expanded(
-          child: Text('Enable platform logs'),
+          child: Text("Enable platform logs"),
         ),
         Switch(
           value: _isPlatformLoggingEnabled,
           onChanged: (newValue) {
             setState(() {
               _isPlatformLoggingEnabled = newValue;
-              SuperKeyboard.instance.enablePlatformLogging(_isPlatformLoggingEnabled);
+              unawaited(SuperKeyboard.instance.enablePlatformLogging(_isPlatformLoggingEnabled));
             });
           },
         ),

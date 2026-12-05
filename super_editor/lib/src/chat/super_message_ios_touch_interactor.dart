@@ -1,25 +1,25 @@
-import 'dart:async';
+import "dart:async";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_composer.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/document_gestures_touch_ios.dart';
-import 'package:super_editor/src/default_editor/text_tools.dart';
-import 'package:super_editor/src/document_operations/selection_operations.dart';
-import 'package:super_editor/src/infrastructure/_logging.dart';
-import 'package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart';
-import 'package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart';
-import 'package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart';
-import 'package:super_editor/src/infrastructure/multi_tap_gesture.dart';
-import 'package:super_editor/src/infrastructure/platforms/ios/long_press_selection.dart';
-import 'package:super_editor/src/infrastructure/platforms/mobile_documents.dart';
-import 'package:super_editor/src/infrastructure/document_context.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/document_gestures_touch_ios.dart";
+import "package:super_editor/src/default_editor/text_tools.dart";
+import "package:super_editor/src/document_operations/selection_operations.dart";
+import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:super_editor/src/infrastructure/document_context.dart";
+import "package:super_editor/src/infrastructure/document_gestures_interaction_overrides.dart";
+import "package:super_editor/src/infrastructure/flutter/eager_pan_gesture_recognizer.dart";
+import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
+import "package:super_editor/src/infrastructure/multi_tap_gesture.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/long_press_selection.dart";
+import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
 
 /// An [InheritedWidget] that provides shared access to a [SuperMessageIosControlsController],
 /// which coordinates the state of iOS controls like drag handles, magnifier, and toolbar.
@@ -180,7 +180,7 @@ class SuperMessageIosControlsController {
 /// selection, or double/triple tap to select content.
 class SuperMessageIosTouchInteractor extends StatefulWidget {
   const SuperMessageIosTouchInteractor({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.messageContext,
     required this.documentKey,
@@ -188,7 +188,7 @@ class SuperMessageIosTouchInteractor extends StatefulWidget {
     this.contentTapHandlers = const [],
     this.showDebugPaint = false,
     required this.child,
-  }) : super(key: key);
+  });
 
   final FocusNode focusNode;
 
@@ -214,9 +214,9 @@ class SuperMessageIosTouchInteractor extends StatefulWidget {
 
 class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInteractor>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
-  SuperMessageIosControlsController? _controlsController;
+  late SuperMessageIosControlsController _controlsController;
 
-  Offset? _globalStartDragOffset;
+  late Offset _globalStartDragOffset;
   Offset? _dragStartInDoc;
   Offset? _startDragPositionOffset;
   Offset? _globalDragOffset;
@@ -233,7 +233,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   bool get _isLongPressInProgress => _longPressStrategy != null;
   IosLongPressSelectionStrategy? _longPressStrategy;
 
-  final _interactor = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
 
   @override
   void initState() {
@@ -288,7 +288,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _onDocumentChange(_) {
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     onNextFrame((_) {
       // The user may have changed the type of node, e.g., paragraph to
@@ -309,7 +309,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     final newSelection = widget.messageContext.composer.selection;
 
     if (newSelection == null) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     }
   }
 
@@ -318,7 +318,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   DocumentLayout get _docLayout => widget.getDocumentLayout();
 
   /// Returns the render box for the interactor gesture detector.
-  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject() as RenderBox;
+  RenderBox get interactorBox => _interactor.currentContext!.findRenderObject()! as RenderBox;
 
   /// Converts the given [interactorOffset] from the [DocumentInteractor]'s coordinate
   /// space to the [DocumentLayout]'s coordinate space.
@@ -328,7 +328,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   Offset _globalOffsetToDocumentOffset(Offset globalOffset) {
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     final docOffset = myBox.globalToLocal(globalOffset);
     return docOffset;
   }
@@ -374,7 +374,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     }
 
     _placeFocalPointNearTouchOffset();
-    _controlsController!
+    _controlsController
       ..hideToolbar()
       ..showMagnifier();
 
@@ -385,7 +385,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     // Stop waiting for a long-press to start.
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
 
     readerGesturesLog.info("Tap down on document");
     final docOffset = _globalOffsetToDocumentOffset(details.globalPosition);
@@ -395,7 +395,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     if (selection != null &&
         !selection.isCollapsed &&
         (_isOverBaseHandle(docOffset) || _isOverExtentHandle(docOffset))) {
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
@@ -421,12 +421,12 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
         !selection.isCollapsed &&
         widget.messageContext.document.doesSelectionContainPosition(selection, docPosition)) {
       // The user tapped on an expanded selection. Toggle the toolbar.
-      _controlsController!.toggleToolbar();
+      _controlsController.toggleToolbar();
       return;
     }
 
     _clearSelection();
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     widget.focusNode.requestFocus();
   }
@@ -488,9 +488,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
 
     final newSelection = widget.messageContext.composer.selection;
     if (newSelection == null || newSelection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -534,9 +534,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
 
     final selection = widget.messageContext.composer.selection;
     if (selection == null || selection.isCollapsed) {
-      _controlsController!.hideToolbar();
+      _controlsController.hideToolbar();
     } else {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     }
 
     widget.focusNode.requestFocus();
@@ -549,7 +549,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _onPanStart(DragStartDetails details) {
-    final myBox = context.findRenderObject() as RenderBox;
+    final myBox = context.findRenderObject()! as RenderBox;
     final docOffset = myBox.globalToLocal(details.globalPosition);
 
     // Stop waiting for a long-press to start, if a long press isn't already in-progress.
@@ -576,7 +576,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       _dragHandleType = HandleType.downstream;
     }
 
-    _controlsController!.hideToolbar();
+    _controlsController.hideToolbar();
 
     _updateDragStartLocation(details.globalPosition);
   }
@@ -617,7 +617,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     _globalDragOffset = details.globalPosition;
 
     if (_isLongPressInProgress) {
-      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+      final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
       final fingerDocumentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(details.globalPosition);
       final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
         _startDragPositionOffset! + fingerDragDelta,
@@ -627,13 +627,13 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       _updateSelectionForNewDragHandleLocation();
     }
 
-    _controlsController!.showMagnifier();
+    _controlsController.showMagnifier();
 
     _placeFocalPointNearTouchOffset();
   }
 
   void _updateSelectionForNewDragHandleLocation() {
-    final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+    final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
     final docDragPosition = _docLayout.getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta);
 
     if (docDragPosition == null) {
@@ -686,9 +686,9 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
   }
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
-    _controlsController!.hideMagnifier();
+    _controlsController.hideMagnifier();
     if (!widget.messageContext.composer.selection!.isCollapsed) {
-      _controlsController!.showToolbar();
+      _controlsController.showToolbar();
     } else {
       // Read-only documents don't support collapsed selections.
       _clearSelection();
@@ -708,7 +708,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
       final documentOffset = _docLayout.getDocumentOffsetFromAncestorOffset(_globalTapDownOffset!);
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(documentOffset);
     } else {
-      final docDragDelta = _globalDragOffset! - _globalStartDragOffset!;
+      final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
       docPositionToMagnify = _docLayout.getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta);
     }
 
@@ -734,7 +734,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
     } else {
       // User is long-press dragging, which is why there's no drag handle type.
       // In this case, the start drag offset is wherever the user touched.
-      _startDragPositionOffset = _dragStartInDoc!;
+      _startDragPositionOffset = _dragStartInDoc;
     }
   }
 
@@ -760,7 +760,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
 
   @override
   Widget build(BuildContext context) {
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     // PanGestureRecognizer is above contents to have first pass at gestures, but it only accepts
     // gestures that are over caret or handles or when a long press is in progress.
     // TapGestureRecognizer is below contents so that it doesn't interferes with buttons and other
@@ -773,7 +773,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
             behavior: HitTestBehavior.opaque,
             gestures: <Type, GestureRecognizerFactory>{
               TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
-                () => TapSequenceGestureRecognizer(),
+                TapSequenceGestureRecognizer.new,
                 (TapSequenceGestureRecognizer recognizer) {
                   recognizer
                     ..onTapDown = _onTapDown
@@ -795,7 +795,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
             behavior: HitTestBehavior.translucent,
             gestures: <Type, GestureRecognizerFactory>{
               EagerPanGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerPanGestureRecognizer>(
-                () => EagerPanGestureRecognizer(),
+                EagerPanGestureRecognizer.new,
                 (EagerPanGestureRecognizer instance) {
                   instance
                     ..shouldAccept = () {
@@ -842,7 +842,7 @@ class _SuperMessageIosTouchInteractorState extends State<SuperMessageIosTouchInt
           left: magnifierOffset.dx,
           top: magnifierOffset.dy,
           child: Leader(
-            link: _controlsController!.magnifierFocalPoint,
+            link: _controlsController.magnifierFocalPoint,
             child: const SizedBox(width: 1, height: 1),
           ),
         );

@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// An Android-style blinking caret.
 ///
@@ -10,7 +10,7 @@ import 'package:super_text_layout/super_text_layout.dart';
 /// then paints a blinking caret at that location.
 class AndroidTextFieldCaret extends StatefulWidget {
   const AndroidTextFieldCaret({
-    Key? key,
+    super.key,
     required this.textLayout,
     required this.isTextEmpty,
     required this.emptyTextCaretHeight,
@@ -18,7 +18,7 @@ class AndroidTextFieldCaret extends StatefulWidget {
     required this.caretColor,
     this.caretWidth = 2.0,
     this.caretBorderRadius = BorderRadius.zero,
-  }) : super(key: key);
+  });
 
   /// The laid-out text upon which the caret is painted.
   final TextLayout textLayout;
@@ -62,12 +62,14 @@ class _AndroidTextFieldCaretState extends State<AndroidTextFieldCaret> with Sing
   void didUpdateWidget(AndroidTextFieldCaret oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selection != oldWidget.selection) {
-      if (widget.selection.extent.offset >= 0) {
-        _caretBlinkController.jumpToOpaque();
-      } else {
-        _caretBlinkController.stopBlinking();
-      }
+    if (widget.selection == oldWidget.selection) {
+      return;
+    }
+
+    if (widget.selection.extent.offset >= 0) {
+      _caretBlinkController.jumpToOpaque();
+    } else {
+      _caretBlinkController.stopBlinking();
     }
   }
 
@@ -140,7 +142,7 @@ class AndroidCursorPainter extends CustomPainter {
   }) {
     caretPaint.color = caretColor.withValues(alpha: blinkController.opacity);
 
-    double caretHeight = textLayout.getHeightForCaret(selection.extent) ?? emptyTextCaretHeight;
+    final double caretHeight = textLayout.getHeightForCaret(selection.extent) ?? emptyTextCaretHeight;
     final caretOffset = textLayout.getOffsetAtPosition(selection.extent);
 
     if (borderRadius == BorderRadius.zero) {

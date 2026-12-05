@@ -1,12 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-
-import 'package:super_editor/src/test/super_reader_test/reader_test_tools.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/test/super_reader_test/reader_test_tools.dart";
 
 void main() {
-  group('SuperReader > routes >', () {
-    testWidgetsOnAllPlatforms('can be used with a route with a delegated transition on top', (tester) async {
+  group("SuperReader > routes >", () {
+    testWidgetsOnAllPlatforms("can be used with a route with a delegated transition on top", (tester) async {
       await tester //
           .createDocument()
           .withSingleParagraph()
@@ -20,7 +19,7 @@ void main() {
                     ),
                     Builder(builder: (context) {
                       return ElevatedButton(
-                        child: const Text('delegatedTransition'),
+                        child: const Text("delegatedTransition"),
                         onPressed: () {
                           Navigator.of(context).push(_TestRoute());
                         },
@@ -68,7 +67,7 @@ class _TestRoute extends ModalRoute<void> {
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     return const Center(
-      child: Text('Hello'),
+      child: Text("Hello"),
     );
   }
 

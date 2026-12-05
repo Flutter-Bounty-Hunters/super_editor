@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document_debug_paint.dart';
-import 'package:super_editor/src/default_editor/document_scrollable.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_layout.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/_presenter.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/content_layers_for_slivers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_scroller.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document_debug_paint.dart";
+import "package:super_editor/src/default_editor/document_scrollable.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_layout.dart";
+import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
+import "package:super_editor/src/infrastructure/content_layers_for_slivers.dart";
+import "package:super_editor/src/infrastructure/documents/document_scroller.dart";
 
 /// A scaffold that combines pieces to create a scrolling single-column document, with
 /// gestures placed beneath the document.
@@ -86,10 +86,10 @@ class DocumentScaffold<ContextType> extends StatefulWidget {
   final bool shrinkWrap;
 
   @override
-  State<DocumentScaffold> createState() => _DocumentScaffoldState();
+  State<DocumentScaffold<ContextType>> createState() => _DocumentScaffoldState<ContextType>();
 }
 
-class _DocumentScaffoldState extends State<DocumentScaffold> {
+class _DocumentScaffoldState<ContextType> extends State<DocumentScaffold<ContextType>> {
   @override
   Widget build(BuildContext context) {
     var child = _buildGestureSystem(

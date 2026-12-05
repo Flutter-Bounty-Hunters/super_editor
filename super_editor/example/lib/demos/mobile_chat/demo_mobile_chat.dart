@@ -1,7 +1,7 @@
-import 'package:example/demos/mobile_chat/giphy_keyboard_panel.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_keyboard/super_keyboard.dart';
+import "package:example/demos/mobile_chat/giphy_keyboard_panel.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_keyboard/super_keyboard.dart";
 
 /// A UI with a chat message editor at the bottom, and a fake chat conversation
 /// behind it.
@@ -29,13 +29,13 @@ class MobileChatDemo extends StatefulWidget {
 }
 
 class _MobileChatDemoState extends State<MobileChatDemo> {
-  final FocusNode _screenFocusNode = FocusNode();
+  final _screenFocusNode = FocusNode();
 
-  final FocusNode _editorFocusNode = FocusNode();
+  final _editorFocusNode = FocusNode();
   late final Editor _editor;
 
   late final KeyboardPanelController<_Panel> _keyboardPanelController;
-  final SoftwareKeyboardController _softwareKeyboardController = SoftwareKeyboardController();
+  final _softwareKeyboardController = SoftwareKeyboardController();
 
   final _imeConnectionNotifier = ValueNotifier<bool>(false);
 
@@ -232,7 +232,7 @@ class _MobileChatDemoState extends State<MobileChatDemo> {
               return GiphyKeyboardPanel(
                 editor: _editor,
               );
-            default:
+            case null:
               return const SizedBox();
           }
         },
@@ -308,56 +308,50 @@ class _MobileChatDemoState extends State<MobileChatDemo> {
   }
 
   Widget _buildKeyboardToolbar(BuildContext context, _Panel? openPanel) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            width: double.infinity,
-            height: 54,
-            color: Colors.grey.shade100,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                const SizedBox(width: 24),
-                const Spacer(),
-                _PanelButton(
-                  icon: Icons.text_fields,
-                  isActive: _keyboardPanelController.openPanel == _Panel.panel1,
-                  onPressed: () => _togglePanel(_Panel.panel1),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.align_horizontal_left,
-                  isActive: _keyboardPanelController.openPanel == _Panel.panel2,
-                  onPressed: () => _togglePanel(_Panel.panel2),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.account_circle,
-                  onPressed: () => _showBottomSheetWithOptions(context),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.gif_box_outlined,
-                  onPressed: () => _togglePanel(_Panel.giphy),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () {
-                    _keyboardPanelController.closeKeyboardAndPanel();
-
-                    // We need to explicitly unfocus so that the caret doesn't
-                    // keep blinking in the editor.
-                    _editorFocusNode.unfocus();
-                  },
-                  child: const Icon(Icons.keyboard_hide),
-                ),
-                const SizedBox(width: 24),
-              ],
-            ),
+    return Container(
+      width: double.infinity,
+      height: 54,
+      color: Colors.grey.shade100,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          const SizedBox(width: 24),
+          const Spacer(),
+          _PanelButton(
+            icon: Icons.text_fields,
+            isActive: _keyboardPanelController.openPanel == _Panel.panel1,
+            onPressed: () => _togglePanel(_Panel.panel1),
           ),
-        ),
-      ],
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.align_horizontal_left,
+            isActive: _keyboardPanelController.openPanel == _Panel.panel2,
+            onPressed: () => _togglePanel(_Panel.panel2),
+          ),
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.account_circle,
+            onPressed: () => _showBottomSheetWithOptions(context),
+          ),
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.gif_box_outlined,
+            onPressed: () => _togglePanel(_Panel.giphy),
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: () {
+              _keyboardPanelController.closeKeyboardAndPanel();
+
+              // We need to explicitly unfocus so that the caret doesn't
+              // keep blinking in the editor.
+              _editorFocusNode.unfocus();
+            },
+            child: const Icon(Icons.keyboard_hide),
+          ),
+          const SizedBox(width: 24),
+        ],
+      ),
     );
   }
 
@@ -404,7 +398,7 @@ class _TapToFocusEditor extends ContentTapDelegate {
   );
 
   final FocusNode editorFocusNode;
-  final KeyboardPanelController keyboardPanelController;
+  final KeyboardPanelController<_Panel> keyboardPanelController;
 
   @override
   TapHandlingInstruction onTap(DocumentTapDetails details) {
@@ -442,7 +436,7 @@ class _PanelButton extends StatelessWidget {
       onTap: onPressed,
       child: AspectRatio(
         aspectRatio: 1.0,
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(4),
             color: isActive ? Colors.grey : Colors.transparent,
@@ -497,7 +491,7 @@ Stylesheet get _chatStylesheet => defaultStylesheet.copyWith(
     );
 
 Future<void> _showBottomSheetWithOptions(BuildContext context) async {
-  return showModalBottomSheet(
+  return await showModalBottomSheet(
     context: context,
     builder: (sheetContext) {
       return const _BottomSheetWithoutButtonOptions();

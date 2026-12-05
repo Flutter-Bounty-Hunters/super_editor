@@ -1,22 +1,22 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/blinking_caret.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/blinking_caret.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor', () {
-    group('floating cursor', () {
-      testWidgetsOnIos('hides caret when over text', (tester) async {
+  group("SuperEditor", () {
+    group("floating cursor", () {
+      testWidgetsOnIos("hides caret when over text", (tester) async {
         // Pump a SuperEditor which displays the content in a single line.
         await tester //
             .createDocument()
-            .fromMarkdown('This is a paragraph')
+            .fromMarkdown("This is a paragraph")
             .withEditorSize(const Size(500, 500))
             .pump();
 
@@ -62,11 +62,11 @@ void main() {
         expect(_caretFinder(), findsOneWidget);
       });
 
-      testWidgetsOnIos('hides caret when near text', (tester) async {
+      testWidgetsOnIos("hides caret when near text", (tester) async {
         // Pump a SuperEditor which displays the content in a single line.
         await tester //
             .createDocument()
-            .fromMarkdown('This is a paragraph')
+            .fromMarkdown("This is a paragraph")
             .withEditorSize(const Size(500, 500))
             .pump();
 
@@ -95,11 +95,11 @@ void main() {
         expect(_caretFinder(), findsOneWidget);
       });
 
-      testWidgetsOnIos('shows grey caret when far from text', (tester) async {
+      testWidgetsOnIos("shows grey caret when far from text", (tester) async {
         // Pump a SuperEditor which displays the content in a single line.
         await tester //
             .createDocument()
-            .fromMarkdown('This is a paragraph')
+            .fromMarkdown("This is a paragraph")
             .withEditorSize(const Size(500, 500))
             .pump();
 
@@ -134,10 +134,10 @@ void main() {
         expect(caret.color, ThemeData().primaryColor);
       });
 
-      testWidgetsOnIos('collapses an expanded selection', (tester) async {
+      testWidgetsOnIos("collapses an expanded selection", (tester) async {
         final testContext = await tester //
             .createDocument()
-            .fromMarkdown('This is a paragraph')
+            .fromMarkdown("This is a paragraph")
             .pump();
 
         final nodeId = testContext.document.first.id;
@@ -176,13 +176,13 @@ void main() {
         );
       });
 
-      testWidgetsOnIos('moves selection between paragraphs', (tester) async {
+      testWidgetsOnIos("moves selection between paragraphs", (tester) async {
         final testContext = await tester //
             .createDocument()
-            .fromMarkdown('''
+            .fromMarkdown("""
 This is the first paragraph
 
-Second paragraph''') //
+Second paragraph""") //
             .pump();
 
         // Place the caret at the end of the first paragraph.
@@ -201,7 +201,7 @@ Second paragraph''') //
         // smaller than the selection offset reported in the delta.
         await tester.ime.sendDeltas([
           const TextEditingDeltaNonTextUpdate(
-            oldText: 'This is the first paragraph',
+            oldText: "This is the first paragraph",
             selection: TextSelection.collapsed(offset: 27),
             composing: TextRange.empty,
           )

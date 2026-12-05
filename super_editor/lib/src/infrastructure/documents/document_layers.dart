@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
 
 /// A [ContentLayerStatelessWidget] that expects a content layer [Element] that
 /// implements [DocumentLayout].
@@ -32,14 +32,14 @@ abstract class DocumentLayoutLayerStatelessWidget extends ContentLayerStatelessW
 /// implements [DocumentLayout].
 ///
 /// {@macro document_layout_layer}
-abstract class DocumentLayoutLayerStatefulWidget extends ContentLayerStatefulWidget {
+abstract class DocumentLayoutLayerStatefulWidget extends ContentLayerStatefulWidget<Object?> {
   const DocumentLayoutLayerStatefulWidget({super.key});
 
   @override
-  DocumentLayoutLayerState<ContentLayerStatefulWidget, dynamic> createState();
+  DocumentLayoutLayerState<ContentLayerStatefulWidget<Object?>, dynamic> createState();
 }
 
-abstract class DocumentLayoutLayerState<WidgetType extends ContentLayerStatefulWidget, LayoutDataType>
+abstract class DocumentLayoutLayerState<WidgetType extends ContentLayerStatefulWidget<Object?>, LayoutDataType>
     extends ContentLayerState<WidgetType, LayoutDataType> {
   @override
   LayoutDataType? computeLayoutData(Element? contentElement, RenderObject? contentLayout) {

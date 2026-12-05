@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
+import "package:flutter/material.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
 
-import 'test_tools.dart';
-import 'test_tools_goldens.dart';
+import "test_tools.dart";
+import "test_tools_goldens.dart";
 
 void main() {
   group("SuperText", () {
@@ -49,7 +49,7 @@ void main() {
           final characterColors = <Color>[];
 
           final textLength = threeLineTextSpan.toPlainText().length;
-          for (int i = 0; i < textLength; i += 1) {
+          for (var i = 0; i < textLength; i += 1) {
             // Get the bounding rectangle for the character
             characterRects.add(textLayout.getCharacterBox(TextPosition(offset: i))!.toRect());
             // Select a color for this character
@@ -76,7 +76,7 @@ void main() {
           final characterRects = <Rect>[];
 
           final textLength = threeLineTextSpan.toPlainText().length;
-          for (int i = 0; i < textLength; i += 1) {
+          for (var i = 0; i < textLength; i += 1) {
             // Get the bounding rectangle for the character
             characterRects.add(textLayout.getCharacterBox(TextPosition(offset: i))!.toRect());
           }

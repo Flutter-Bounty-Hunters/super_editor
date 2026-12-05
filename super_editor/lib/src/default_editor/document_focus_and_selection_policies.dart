@@ -1,13 +1,13 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:flutter/foundation.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Widget that applies policies to an editor's focus and selection, such as placing the
 /// caret at the end of a document when the editor receives focus, and clearing the
 /// selection when the editor loses focus.
 class EditorSelectionAndFocusPolicy extends StatefulWidget {
   const EditorSelectionAndFocusPolicy({
-    Key? key,
+    super.key,
     required this.focusNode,
     required this.editor,
     required this.document,
@@ -18,7 +18,7 @@ class EditorSelectionAndFocusPolicy extends StatefulWidget {
     this.restorePreviousSelectionOnGainFocus = true,
     this.clearSelectionWhenEditorLosesFocus = true,
     required this.child,
-  }) : super(key: key);
+  });
 
   /// Returns whether or not we can access the document layout, which is needed for [placeCaretAtEndOfDocumentOnGainFocus].
   ///
@@ -77,7 +77,7 @@ class EditorSelectionAndFocusPolicy extends StatefulWidget {
 }
 
 class _EditorSelectionAndFocusPolicyState extends State<EditorSelectionAndFocusPolicy> {
-  bool _wasFocused = false;
+  var _wasFocused = false;
   DocumentSelection? _previousSelection;
 
   @override
@@ -209,7 +209,7 @@ class _EditorSelectionAndFocusPolicyState extends State<EditorSelectionAndFocusP
           return;
         }
 
-        DocumentPosition? position = widget.getDocumentLayout().findLastSelectablePosition();
+        final DocumentPosition? position = widget.getDocumentLayout().findLastSelectablePosition();
         if (position != null) {
           widget.editor.execute([
             ChangeSelectionRequest(

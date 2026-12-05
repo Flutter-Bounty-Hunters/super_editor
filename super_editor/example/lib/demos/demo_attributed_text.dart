@@ -1,8 +1,10 @@
-import 'package:material_ui/material_ui.dart' hide SelectableText;
-import 'package:super_editor/super_editor.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:super_editor/super_editor.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 class AttributedTextDemo extends StatefulWidget {
+  const AttributedTextDemo({super.key});
+
   @override
   State<AttributedTextDemo> createState() => _AttributedTextDemoState();
 }
@@ -21,8 +23,8 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
   }
 
   void _computeStyledText() {
-    AttributedText text = AttributedText(
-      'This is some text styled with AttributedText',
+    final text = AttributedText(
+      "This is some text styled with AttributedText",
     );
 
     for (final range in _boldRanges) {
@@ -39,7 +41,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
       _richText = text.computeInlineSpan(
         context,
         (Set<Attribution> attributions) {
-          TextStyle newStyle = const TextStyle(
+          var newStyle = const TextStyle(
             color: Colors.black,
             fontSize: 30,
           );
@@ -76,7 +78,7 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
           const Padding(
             padding: EdgeInsets.only(left: 20.0),
             child: Text(
-              'AttributedText',
+              "AttributedText",
               style: TextStyle(
                 color: Color(0xFF888888),
                 fontSize: 32,
@@ -87,7 +89,8 @@ class _AttributedTextDemoState extends State<AttributedTextDemo> {
           const Padding(
             padding: EdgeInsets.only(left: 20.0),
             child: Text(
-              '''AttributedText is a data structure that supports an arbitrary number of 
+              '''
+AttributedText is a data structure that supports an arbitrary number of 
 "attribution spans". These attributions can be anything, and mean anything.
 
 AttributedText easily facilitates the creation of a TextSpan based on its attributions. 
@@ -114,19 +117,19 @@ Try it yourself by adding and removing attributions to characters in a string...
             children: [
               TableRow(
                 children: [
-                  _buildRowTitle('Bold'),
+                  _buildRowTitle("Bold"),
                   _buildCellSelector(_boldRanges),
                 ],
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Italics'),
+                  _buildRowTitle("Italics"),
                   _buildCellSelector(_italicsRanges),
                 ],
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Strikethrough'),
+                  _buildRowTitle("Strikethrough"),
                   _buildCellSelector(_strikethroughRanges),
                 ],
               ),
@@ -138,9 +141,9 @@ Try it yourself by adding and removing attributions to characters in a string...
               ),
               TableRow(
                 children: [
-                  _buildRowTitle('Attributed Text'),
+                  _buildRowTitle("Attributed Text"),
                   SuperTextWithSelection.single(
-                    richText: _richText ?? const TextSpan(text: 'error'),
+                    richText: _richText ?? const TextSpan(text: "error"),
                   )
                 ],
               ),
@@ -175,12 +178,12 @@ Try it yourself by adding and removing attributions to characters in a string...
 
 class TextRangeSelector extends StatefulWidget {
   const TextRangeSelector({
-    Key? key,
+    super.key,
     required this.cellCount,
     this.cellWidth = 10,
     this.cellHeight = 10,
     this.onRangesChange,
-  }) : super(key: key);
+  });
 
   final int cellCount;
   final double cellWidth;
@@ -215,19 +218,19 @@ class _TextRangeSelectorState extends State<TextRangeSelector> {
 
   void _onPanStart(DragStartDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
-    _selectionMode = _selectedCells[selectedCellIndex] ? 'deselect' : 'select';
+    _selectionMode = _selectedCells[selectedCellIndex] ? "deselect" : "select";
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
     final selectedCellIndex = _getCellIndexFromLocalOffset(details.localPosition);
     setState(() {
-      _selectedCells[selectedCellIndex] = _selectionMode == 'select';
+      _selectedCells[selectedCellIndex] = _selectionMode == "select";
       _reportSelectedRanges();
     });
   }
 
   int _getCellIndexFromLocalOffset(Offset localOffset) {
-    return ((localOffset.dx / widget.cellWidth).floor()).clamp(0.0, widget.cellCount - 1).toInt();
+    return (localOffset.dx / widget.cellWidth).floor().clamp(0.0, widget.cellCount - 1).toInt();
   }
 
   void _reportSelectedRanges() {
@@ -236,8 +239,8 @@ class _TextRangeSelectorState extends State<TextRangeSelector> {
     }
 
     final ranges = <SpanRange>[];
-    int rangeStart = -1;
-    for (int i = 0; i < _selectedCells.length; ++i) {
+    var rangeStart = -1;
+    for (var i = 0; i < _selectedCells.length; ++i) {
       if (_selectedCells[i]) {
         if (rangeStart < 0) {
           rangeStart = i;

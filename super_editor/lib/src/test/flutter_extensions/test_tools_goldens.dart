@@ -1,11 +1,11 @@
-import 'dart:io';
-import 'dart:ui';
+import "dart:io";
+import "dart:ui";
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:golden_toolkit/golden_toolkit.dart';
-import 'package:meta/meta.dart';
-import 'package:path/path.dart' as path;
+import "package:flutter/foundation.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:golden_toolkit/golden_toolkit.dart";
+import "package:meta/meta.dart";
+import "package:path/path.dart" as path;
 
 /// Runs one golden test for every platform, e.g., Android, iOS, Web, Mac, Windows, Linux.
 ///
@@ -49,7 +49,7 @@ void testGoldensOnAndroid(
   bool skip = false,
   Size? windowSize,
 }) {
-  testGoldens('$description (on Android)', (tester) async {
+  testGoldens("$description (on Android)", (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
 
     // Adjust the size of the golden window/image as desired.
@@ -72,7 +72,7 @@ void testGoldensOniOS(
   bool skip = false,
   Size? windowSize,
 }) {
-  testGoldens('$description (on iOS)', (tester) async {
+  testGoldens("$description (on iOS)", (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
     // Adjust the size of the golden window/image as desired.
@@ -198,7 +198,7 @@ MatchesGoldenFile matchesGoldenFileWithPixelAllowance(Object key, int maxPixelMi
   } else if (key is String) {
     return MatchesGoldenFileWithPixelAllowance.forStringPath(key, maxPixelMismatchCount, version);
   }
-  throw ArgumentError('Unexpected type for golden file: ${key.runtimeType}');
+  throw ArgumentError("Unexpected type for golden file: ${key.runtimeType}");
 }
 
 /// A special version of [MatchesGoldenFile] that allows a specified number of

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
 /// A grid where the user can navigate between its items and select one of them.
 ///
@@ -38,6 +38,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// This method is called for each item in [items], to build its visual representation.
   ///
   /// The provided `onTap` must be called when the item is tapped.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final SelectableGridItemBuilder<GridItemType> itemBuilder;
 
   /// How many columns the grid must have.
@@ -51,6 +53,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// The activation can be performed by:
   ///    1. Pressing UP ARROW or DOWN ARROW.
   ///    2. Pressing LEFT ARROW or RIGHT ARROW.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<GridItemType?>? onItemActivated;
 
   /// Called when the user selects an item on the grid.
@@ -58,6 +62,8 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
   /// The selection can be performed by:
   ///    1. Tapping on an item in the grid.
   ///    2. Pressing ENTER when the grid has an active item.
+  // Read through `widget`, whose type argument matches the callback, so calls are safe.
+  // ignore: unsafe_variance
   final ValueChanged<GridItemType?> onItemSelected;
 
   /// Called when the user presses ESCAPE.
@@ -69,7 +75,7 @@ class SelectableGrid<GridItemType> extends StatefulWidget {
 
 class _SelectableGridState<GridItemType> extends State<SelectableGrid<GridItemType>>
     with SingleTickerProviderStateMixin {
-  final ScrollController _scrollController = ScrollController();
+  final _scrollController = ScrollController();
 
   /// Holds keys to each item on the grid.
   ///
@@ -99,7 +105,7 @@ class _SelectableGridState<GridItemType> extends State<SelectableGrid<GridItemTy
       return;
     }
 
-    int selectedItemIndex = widget.items.indexOf(selectedItem);
+    final int selectedItemIndex = widget.items.indexOf(selectedItem);
     if (selectedItemIndex < 0) {
       // A selected item was provided, but it isn't included in the list of items.
       _activeIndex = null;
@@ -239,7 +245,7 @@ class _SelectableGridState<GridItemType> extends State<SelectableGrid<GridItemTy
   Widget build(BuildContext context) {
     _itemKeys.clear();
 
-    for (int i = 0; i < widget.items.length; i++) {
+    for (var i = 0; i < widget.items.length; i++) {
       _itemKeys.add(GlobalKey());
     }
     return Focus(

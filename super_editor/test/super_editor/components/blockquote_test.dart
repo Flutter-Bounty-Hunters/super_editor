@@ -1,14 +1,14 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 void main() {
-  group('Super Editor > Blockquote >', () {
+  group("Super Editor > Blockquote >", () {
     testWidgets("applies the textStyle from SuperEditor's styleSheet", (WidgetTester tester) async {
       await tester
           .createDocument() //
@@ -107,9 +107,9 @@ void main() {
 MutableDocument _singleBlockquoteDoc() => MutableDocument(
       nodes: [
         ParagraphNode(
-          id: '1',
+          id: "1",
           text: AttributedText("This is a blockquote."),
-          metadata: const {'blockType': blockquoteAttribution},
+          metadata: const {"blockType": blockquoteAttribution},
         )
       ],
     );

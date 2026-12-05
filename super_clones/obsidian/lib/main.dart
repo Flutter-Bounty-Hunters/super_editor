@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:macos_window_utils/macos_window_utils.dart';
-import 'package:super_editor_obsidian/sidebar.dart';
-import 'package:super_editor_obsidian/tabbed_editor.dart';
-import 'package:tab_kit/tab_kit.dart';
+import "package:flutter/material.dart";
+import "package:macos_window_utils/macos_window_utils.dart";
+import "package:super_editor_obsidian/sidebar.dart";
+import "package:super_editor_obsidian/tabbed_editor.dart";
+import "package:tab_kit/tab_kit.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,13 +16,13 @@ Future<void> _configureMacWindow() async {
   await WindowManipulator.initialize();
 
   // Let us display our tabs at the top of the window.
-  WindowManipulator.makeTitlebarTransparent();
-  WindowManipulator.hideTitle();
-  WindowManipulator.enableFullSizeContentView();
+  await WindowManipulator.makeTitlebarTransparent();
+  await WindowManipulator.hideTitle();
+  await WindowManipulator.enableFullSizeContentView();
 
   // Make the toolbar taller, to match our tab height.
-  WindowManipulator.addToolbar();
-  WindowManipulator.setToolbarStyle(toolbarStyle: NSWindowToolbarStyle.unifiedCompact);
+  await WindowManipulator.addToolbar();
+  await WindowManipulator.setToolbarStyle(toolbarStyle: NSWindowToolbarStyle.unifiedCompact);
 }
 
 class MyApp extends StatelessWidget {
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: "Flutter Demo",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           brightness: Brightness.dark,
@@ -39,15 +39,13 @@ class MyApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const MyHomePage(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+  const MyHomePage({super.key});
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();

@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
 class TextFieldDemoScreen extends StatelessWidget {
   const TextFieldDemoScreen({
-    Key? key,
+    super.key,
     this.menuItems = const [],
     this.child,
-  }) : super(key: key);
+  });
 
   final List<DemoMenuItem> menuItems;
   final Widget? child;
@@ -31,7 +31,7 @@ class TextFieldDemoScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(height: 16),
-                    _buildTitle('SuperTextField'),
+                    _buildTitle("SuperTextField"),
                     const SizedBox(height: 24),
                     for (final menuItem in menuItems) ...[
                       _buildButton(

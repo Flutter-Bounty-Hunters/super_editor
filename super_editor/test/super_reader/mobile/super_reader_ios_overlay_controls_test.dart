@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/src/test/super_editor_test/supereditor_robot.dart';
-import 'package:super_editor/src/test/super_reader_test/super_reader_inspector.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/src/test/super_editor_test/supereditor_robot.dart";
+import "package:super_editor/src/test/super_reader_test/reader_test_tools.dart";
+import "package:super_editor/src/test/super_reader_test/super_reader_inspector.dart";
 
-import '../../test_runners.dart';
-import 'package:super_editor/src/test/super_reader_test/reader_test_tools.dart';
+import "../../test_runners.dart";
 
 void main() {
   group("SuperReader > iOS > overlay controls >", () {

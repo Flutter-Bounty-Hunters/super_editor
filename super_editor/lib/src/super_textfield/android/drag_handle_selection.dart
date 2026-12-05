@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:super_editor/src/infrastructure/touch_controls.dart';
-import 'package:super_text_layout/super_text_layout.dart';
+import "package:flutter/widgets.dart";
+import "package:super_editor/src/infrastructure/touch_controls.dart";
+import "package:super_text_layout/super_text_layout.dart";
 
 /// A strategy for selecting text while the user is dragging a drag handle,
 /// similar to how the Android OS selects text during a handle drag.
@@ -32,10 +32,10 @@ class AndroidDocumentDragHandleSelectionStrategy {
   final ProseTextLayout _textLayout;
   final void Function(TextSelection) _select;
 
-  TextSelection? _lastSelection;
+  late TextSelection _lastSelection;
 
   /// The last position pointed by the drag handle.
-  TextPosition? _lastFocalPosition;
+  late TextPosition _lastFocalPosition;
 
   /// Whether the user is dragging upstream or downstream.
   TextAffinity? _currentDragDirection;
@@ -67,7 +67,7 @@ class AndroidDocumentDragHandleSelectionStrategy {
     final globalOffsetInMiddleOfLine = _getGlobalOffsetOfMiddleOfLine(initialSelection.base);
     final touchHandleOffsetFromLineOfText = globalOffsetInMiddleOfLine - details.globalPosition;
 
-    final textBox = (_textContentKey.currentContext!.findRenderObject() as RenderBox);
+    final textBox = _textContentKey.currentContext!.findRenderObject()! as RenderBox;
     final textOffset = textBox.globalToLocal(details.globalPosition + touchHandleOffsetFromLineOfText);
 
     _dragHandleType = handleType;
@@ -86,12 +86,12 @@ class AndroidDocumentDragHandleSelectionStrategy {
     if (_dragHandleType == HandleType.collapsed) {
       // A collapsed handle always produces a collapsed selection.
       _lastSelection = TextSelection.collapsed(offset: nearestPosition.offset);
-      _select(_lastSelection!);
+      _select(_lastSelection);
       return;
     }
 
     final nearestPositionTextOffset = nearestPosition.offset;
-    final previousNearestPositioTextOffset = _lastFocalPosition!.offset;
+    final previousNearestPositioTextOffset = _lastFocalPosition.offset;
 
     final didFocalPointMoveDownstream = nearestPositionTextOffset > previousNearestPositioTextOffset;
     final didFocalPointMoveUpstream = nearestPositionTextOffset < previousNearestPositioTextOffset;
@@ -123,7 +123,7 @@ class AndroidDocumentDragHandleSelectionStrategy {
       }
 
       // Invert the drag handle type if the selection has upstream affinity.
-      final newEffectiveHandleType = _lastSelection!.baseOffset < _lastSelection!.extentOffset
+      final newEffectiveHandleType = _lastSelection.baseOffset < _lastSelection.extentOffset
           ? _dragHandleType!
           : (_dragHandleType == HandleType.upstream ? HandleType.downstream : HandleType.upstream);
 
@@ -148,26 +148,26 @@ class AndroidDocumentDragHandleSelectionStrategy {
         : TextSelection.collapsed(offset: nearestPosition.offset);
 
     if (rangeToExpandSelection.isValid) {
-      _lastSelection = _lastSelection!.copyWith(
+      _lastSelection = _lastSelection.copyWith(
         baseOffset: _dragHandleType == HandleType.upstream //
             ? rangeToExpandSelection.baseOffset
-            : _lastSelection!.baseOffset,
+            : _lastSelection.baseOffset,
         extentOffset: _dragHandleType == HandleType.downstream
             ? rangeToExpandSelection.extentOffset
-            : _lastSelection!.extentOffset,
+            : _lastSelection.extentOffset,
       );
-      _select(_lastSelection!);
+      _select(_lastSelection);
     }
 
     if (rangeToExpandSelection.isValid) {
-      _lastSelection = _lastSelection!.copyWith(
+      _lastSelection = _lastSelection.copyWith(
         baseOffset:
-            _dragHandleType == HandleType.upstream ? rangeToExpandSelection.baseOffset : _lastSelection!.baseOffset,
+            _dragHandleType == HandleType.upstream ? rangeToExpandSelection.baseOffset : _lastSelection.baseOffset,
         extentOffset: _dragHandleType == HandleType.downstream
             ? rangeToExpandSelection.extentOffset
-            : _lastSelection!.extentOffset,
+            : _lastSelection.extentOffset,
       );
-      _select(_lastSelection!);
+      _select(_lastSelection);
     }
   }
 
@@ -177,7 +177,7 @@ class AndroidDocumentDragHandleSelectionStrategy {
     final extentOffsetInText = textLayout.getOffsetAtPosition(position);
     final extentLineHeight = textLayout.getCharacterBox(position)?.toRect().height ?? textLayout.estimatedLineHeight;
     final extentGlobalOffset =
-        (_textContentKey.currentContext!.findRenderObject() as RenderBox).localToGlobal(extentOffsetInText);
+        (_textContentKey.currentContext!.findRenderObject()! as RenderBox).localToGlobal(extentOffsetInText);
 
     return extentGlobalOffset + Offset(0, extentLineHeight / 2);
   }

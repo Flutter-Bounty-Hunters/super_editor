@@ -1,18 +1,18 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:material_ui/material_ui.dart' show TextOverflow;
-import 'package:flutter/widgets.dart' show FocusNode, EdgeInsets;
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart';
-import 'package:super_editor/src/default_editor/list_items.dart';
-import 'package:super_editor/src/default_editor/super_editor.dart';
-import 'package:super_editor/src/default_editor/text.dart';
+import "package:flutter/widgets.dart" show EdgeInsets, FocusNode;
+import "package:material_ui/material_ui.dart" show TextOverflow;
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
+import "package:super_editor/src/default_editor/list_items.dart";
+import "package:super_editor/src/default_editor/super_editor.dart";
+import "package:super_editor/src/default_editor/text.dart";
 
 /// A [SuperEditorPlugin] that adds the concept of a "preview mode", intended for chat use-cases,
 /// where a user might open a chat screen with a draft message, and only the beginning of the
 /// message should be displayed.
 class ChatPreviewModePlugin extends SuperEditorPlugin {
-  static const defaultPreviewAdjusters = [
+  static const List<PreviewComponentViewModelAdjuster> defaultPreviewAdjusters = [
     shortenPreviewText,
     adjustListItemPadding,
   ];
@@ -76,7 +76,7 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
 
   set _isInPreviewMode(bool newValue) => _previewStylePhase.isInPreviewMode = newValue;
 
-  bool _isModeLocked = false;
+  var _isModeLocked = false;
 
   /// Sets this plugin to "preview mode", regardless of the current focus state, and
   /// keeps it there until [unlockDisplayMode] is called.
@@ -99,7 +99,7 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
     _syncPreviewModeWithFocus();
   }
 
-  bool _hasFocus = false;
+  var _hasFocus = false;
 
   @override
   void onFocusChange(FocusNode editorFocusNode) {

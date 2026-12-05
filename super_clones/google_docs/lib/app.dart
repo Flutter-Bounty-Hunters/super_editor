@@ -1,9 +1,9 @@
-import 'package:example_docs/app_menu.dart';
-import 'package:example_docs/editor.dart';
-import 'package:example_docs/theme.dart';
-import 'package:example_docs/toolbar.dart';
-import 'package:flutter/material.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example_docs/app_menu.dart";
+import "package:example_docs/editor.dart";
+import "package:example_docs/theme.dart";
+import "package:example_docs/toolbar.dart";
+import "package:flutter/material.dart";
+import "package:super_editor/super_editor.dart";
 
 class DocsApp extends StatelessWidget {
   const DocsApp({super.key});
@@ -11,7 +11,7 @@ class DocsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Docs',
+      title: "Flutter Docs",
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -32,12 +32,12 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  final FocusNode _editorFocusNode = FocusNode();
+  final _editorFocusNode = FocusNode();
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
   late Editor _editor;
 
-  int _zoomLevel = 100;
+  var _zoomLevel = 100;
 
   @override
   void initState() {
@@ -208,7 +208,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText("Welcome to a Super Editor version of Docs!"),
-        metadata: {
+        metadata: const {
           "blockType": header1Attribution,
         },
       ),

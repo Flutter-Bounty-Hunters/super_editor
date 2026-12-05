@@ -1,12 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
-import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
+import "package:flutter/foundation.dart";
+import "package:flutter/scheduler.dart";
+import "package:flutter/widgets.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/infrastructure/documents/document_layers.dart";
 
 /// A document layer that positions leader widgets at the user's selection bounds.
 ///
@@ -18,12 +17,12 @@ import 'package:super_editor/src/infrastructure/documents/document_layers.dart';
 /// When no selection exists, no leaders are built in the layer's widget tree.
 class SelectionLeadersDocumentLayer extends DocumentLayoutLayerStatefulWidget {
   const SelectionLeadersDocumentLayer({
-    Key? key,
+    super.key,
     required this.document,
     required this.selection,
     required this.links,
     this.showDebugLeaderBounds = false,
-  }) : super(key: key);
+  });
 
   /// The editor's [Document], which is used to find the start and end of
   /// the user's expanded selection.
@@ -40,7 +39,7 @@ class SelectionLeadersDocumentLayer extends DocumentLayoutLayerStatefulWidget {
   final bool showDebugLeaderBounds;
 
   @override
-  DocumentLayoutLayerState<ContentLayerStatefulWidget, DocumentSelectionLayout> createState() =>
+  DocumentLayoutLayerState<SelectionLeadersDocumentLayer, DocumentSelectionLayout> createState() =>
       _SelectionLeadersDocumentLayerState();
 }
 
@@ -99,16 +98,16 @@ class _SelectionLeadersDocumentLayerState
 
     if (documentSelection.isCollapsed) {
       return DocumentSelectionLayout(
-        caret: documentLayout.getRectForPosition(documentSelection.extent)!,
+        caret: documentLayout.getRectForPosition(documentSelection.extent),
       );
     } else {
       return DocumentSelectionLayout(
         upstream: documentLayout.getRectForPosition(
           widget.document.selectUpstreamPosition(documentSelection.base, documentSelection.extent),
-        )!,
+        ),
         downstream: documentLayout.getRectForPosition(
           widget.document.selectDownstreamPosition(documentSelection.base, documentSelection.extent),
-        )!,
+        ),
         expandedSelectionBounds: documentLayout.getRectForSelection(
           documentSelection.base,
           documentSelection.extent,

@@ -1,9 +1,9 @@
-import 'package:example/demos/in_the_lab/in_the_lab_scaffold.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:follow_the_leader/follow_the_leader.dart';
-import 'package:overlord/follow_the_leader.dart';
-import 'package:overlord/overlord.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
+import "package:follow_the_leader/follow_the_leader.dart";
+import "package:material_ui/material_ui.dart";
+import "package:overlord/follow_the_leader.dart";
+import "package:overlord/overlord.dart";
+import "package:super_editor/super_editor.dart";
 
 class SelectedTextColorsDemo extends StatefulWidget {
   const SelectedTextColorsDemo({super.key});
@@ -18,13 +18,13 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
   late final Editor _editor;
 
   final _regularTextColorLeaderLink = LeaderLink();
-  Color _regularTextColor = const Color(0xFFCCCCCC);
+  var _regularTextColor = const Color(0xFFCCCCCC);
 
   final _selectionHighlightColorLeaderLink = LeaderLink();
-  Color _selectionHighlightColor = const Color(0xFFACCEF7);
+  var _selectionHighlightColor = const Color(0xFFACCEF7);
 
   final _selectedTextColorLeaderLink = LeaderLink();
-  Color _selectedTextColor = const Color(0xFF000000);
+  var _selectedTextColor = const Color(0xFF000000);
 
   LeaderLink? _activeColorSelectorLink;
 
@@ -198,11 +198,11 @@ class _SelectedTextColorsDemoState extends State<SelectedTextColorsDemo> {
 
 class ColorPickerPopoverModal extends StatelessWidget {
   const ColorPickerPopoverModal({
-    Key? key,
+    super.key,
     required this.leaderLink,
     required this.onTapOutside,
     required this.onColorSelected,
-  }) : super(key: key);
+  });
 
   final LeaderLink leaderLink;
 

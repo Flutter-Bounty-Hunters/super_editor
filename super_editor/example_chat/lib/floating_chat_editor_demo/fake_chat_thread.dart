@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import "package:material_ui/material_ui.dart";
 
 /// A simulated chat conversation thread, which is simulated as a bottom-aligned
 /// list of tiles.

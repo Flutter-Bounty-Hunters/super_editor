@@ -1,10 +1,10 @@
-import 'package:attributed_text/attributed_text.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/src/core/document.dart';
-import 'package:super_editor/src/core/document_layout.dart';
-import 'package:super_editor/src/core/document_selection.dart';
-import 'package:super_editor/src/default_editor/text.dart';
-import 'package:super_editor/src/infrastructure/content_layers.dart';
+import "package:attributed_text/attributed_text.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/document_layout.dart";
+import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/infrastructure/content_layers.dart";
 
 /// Places invisible widgets around runs of attributed text.
 ///
@@ -15,14 +15,14 @@ import 'package:super_editor/src/infrastructure/content_layers.dart';
 /// as wide and tall as the attributed text run. If text is laid out across
 /// multiple lines, the [builder] widget is made as wide and as tall as the
 /// bounding box which includes all lines of that text.
-class AttributionBounds extends ContentLayerStatefulWidget {
+class AttributionBounds extends ContentLayerStatefulWidget<List<AttributionBoundsLayout>> {
   const AttributionBounds({
-    Key? key,
+    super.key,
     required this.document,
     required this.layout,
     required this.selector,
     required this.builder,
-  }) : super(key: key);
+  });
 
   final Document document;
   final DocumentLayout layout;
@@ -30,7 +30,7 @@ class AttributionBounds extends ContentLayerStatefulWidget {
   final AttributionBoundsBuilder builder;
 
   @override
-  ContentLayerState<ContentLayerStatefulWidget, List<AttributionBoundsLayout>> createState() =>
+  ContentLayerState<AttributionBounds, List<AttributionBoundsLayout>> createState() =>
       _AttributionBoundsState();
 }
 

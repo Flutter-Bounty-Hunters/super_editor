@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// Demo of an [SuperEditor] widget that can lose focus to a nearby
 /// [TextField] to ensure that the [SuperEditor] correctly removes
 /// its caret.
 class LoseFocusDemo extends StatefulWidget {
+  const LoseFocusDemo({super.key});
+
   @override
   State<LoseFocusDemo> createState() => _LoseFocusDemoState();
 }
@@ -58,7 +60,7 @@ class _LoseFocusDemoState extends State<LoseFocusDemo> {
       padding: EdgeInsets.symmetric(horizontal: 48.0),
       child: TextField(
         decoration: InputDecoration(
-          hintText: 'tap to give focus to this TextField',
+          hintText: "tap to give focus to this TextField",
         ),
       ),
     );
@@ -70,15 +72,15 @@ MutableDocument _createDocument1() {
     nodes: [
       ParagraphNode(
         id: Editor.createNodeId(),
-        text: AttributedText('Document #1'),
+        text: AttributedText("Document #1"),
         metadata: const {
-          'blockType': header1Attribution,
+          "blockType": header1Attribution,
         },
       ),
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.',
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sed sagittis urna. Aenean mattis ante justo, quis sollicitudin metus interdum id. Aenean ornare urna ac enim consequat mollis. In aliquet convallis efficitur. Phasellus convallis purus in fringilla scelerisque. Ut ac orci a turpis egestas lobortis. Morbi aliquam dapibus sem, vitae sodales arcu ultrices eu. Duis vulputate mauris quam, eleifend pulvinar quam blandit eget.",
         ),
       ),
     ],

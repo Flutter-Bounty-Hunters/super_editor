@@ -1,9 +1,12 @@
-import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:super_editor/super_editor.dart';
+import "dart:async";
+import "package:example/demos/supertextfield/demo_text_styles.dart";
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class InteractiveTextFieldDemo extends StatefulWidget {
+  const InteractiveTextFieldDemo({super.key});
+
   @override
   State<InteractiveTextFieldDemo> createState() => _InteractiveTextFieldDemoState();
 }
@@ -13,7 +16,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
 
   final _textFieldController = AttributedTextEditingController(
     text: AttributedText(
-      'Super Editor is an open source text editor for Flutter projects.',
+      "Super Editor is an open source text editor for Flutter projects.",
       AttributedSpans(
         attributions: [
           const SpanMarker(attribution: brandAttribution, offset: 0, markerType: SpanMarkerType.start),
@@ -49,7 +52,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
     }
 
     final overlay = Overlay.of(context);
-    final overlayBox = overlay.context.findRenderObject() as RenderBox;
+    final overlayBox = overlay.context.findRenderObject()! as RenderBox;
 
     _popupOffset = overlayBox.globalToLocal(details.globalOffset);
 
@@ -90,6 +93,8 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                   _SuperTextFieldRightClickListener(rightClickHandler: _onRightClick),
                 ],
                 decorationBuilder: (context, child) {
+                  // A Container, not a DecoratedBox, so the child is inset by the border width.
+                  // ignore: use_decorated_box
                   return Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
@@ -103,7 +108,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                 },
                 hintBuilder: (context) {
                   return const Text(
-                    'enter some text',
+                    "enter some text",
                     style: TextStyle(
                       color: Colors.grey,
                     ),
@@ -135,7 +140,7 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
             Positioned(
               left: _popupOffset.dx,
               top: _popupOffset.dy,
-              child: Container(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4),
@@ -147,20 +152,16 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                     ),
                   ],
                 ),
-                child: Column(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(
-                          text: _textFieldController.selection.textInside(
-                            _textFieldController.text.toPlainText(includePlaceholders: false),
-                          ),
-                        ));
-                        _closePopup();
-                      },
-                      child: const Text('Copy'),
-                    ),
-                  ],
+                child: TextButton(
+                  onPressed: () {
+                    unawaited(Clipboard.setData(ClipboardData(
+                      text: _textFieldController.selection.textInside(
+                        _textFieldController.text.toPlainText(includePlaceholders: false),
+                      ),
+                    )));
+                    _closePopup();
+                  },
+                  child: const Text("Copy"),
                 ),
               ),
             ),

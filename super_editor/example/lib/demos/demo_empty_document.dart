@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// An empty document.
 ///
@@ -10,6 +10,8 @@ import 'package:super_editor/super_editor.dart';
 ///
 /// This demo can also be used to quickly hack experiments and tests.
 class EmptyDocumentDemo extends StatefulWidget {
+  const EmptyDocumentDemo({super.key});
+
   @override
   State<EmptyDocumentDemo> createState() => _EmptyDocumentDemoState();
 }

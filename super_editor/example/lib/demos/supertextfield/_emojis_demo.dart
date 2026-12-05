@@ -1,14 +1,13 @@
-import 'package:example/demos/supertextfield/demo_text_styles.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:super_editor/super_editor.dart';
-
-import 'package:example/demos/supertextfield/_robot.dart';
+import "package:example/demos/supertextfield/_robot.dart";
+import "package:example/demos/supertextfield/demo_text_styles.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 class EmojisTextFieldDemo extends StatefulWidget {
   const EmojisTextFieldDemo({
-    Key? key,
+    super.key,
     required this.direction,
-  }) : super(key: key);
+  });
 
   final TextAffinity direction;
 
@@ -50,7 +49,7 @@ class _EmojisTextFieldDemoState extends State<EmojisTextFieldDemo> with TickerPr
   void _startDemo() {
     _textFieldController
       ..selection = const TextSelection.collapsed(offset: 0)
-      ..text = AttributedText('turtle 🐢 bomb 💣 skull ☠');
+      ..text = AttributedText("turtle 🐢 bomb 💣 skull ☠");
 
     if (widget.direction == TextAffinity.upstream) {
       // simulate pressing backspace
@@ -100,6 +99,8 @@ class _EmojisTextFieldDemoState extends State<EmojisTextFieldDemo> with TickerPr
                     focusNode: _focusNode,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decorationBuilder: (context, child) {
+                      // A Container, not a DecoratedBox, so the child is inset by the border width.
+                      // ignore: use_decorated_box
                       return Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
@@ -113,7 +114,7 @@ class _EmojisTextFieldDemoState extends State<EmojisTextFieldDemo> with TickerPr
                     },
                     hintBuilder: (context) {
                       return const Text(
-                        'enter some text',
+                        "enter some text",
                         style: TextStyle(
                           color: Colors.grey,
                         ),
@@ -129,7 +130,7 @@ class _EmojisTextFieldDemoState extends State<EmojisTextFieldDemo> with TickerPr
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _restartDemo,
-                child: const Text('Restart Demo'),
+                child: const Text("Restart Demo"),
               ),
             ],
           ),

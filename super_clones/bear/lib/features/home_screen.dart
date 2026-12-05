@@ -1,5 +1,5 @@
-import 'package:bear/infrastructure/editor/editor.dart';
-import 'package:flutter/material.dart';
+import "package:bear/infrastructure/editor/editor.dart";
+import "package:flutter/material.dart";
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,6 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEditor() {
-    return TextEditor();
+    return const TextEditor();
   }
 }

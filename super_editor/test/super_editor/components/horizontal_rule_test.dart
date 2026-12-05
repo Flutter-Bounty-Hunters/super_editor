@@ -1,21 +1,21 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
-  group('SuperEditor horizontal rule component', () {
-    testWidgetsOnAllPlatforms('inserts a paragraph when typing at the end', (tester) async {
+  group("SuperEditor horizontal rule component", () {
+    testWidgetsOnAllPlatforms("inserts a paragraph when typing at the end", (tester) async {
       final testContext = await tester
           .createDocument() //
-          .fromMarkdown('''
+          .fromMarkdown("""
 Paragraph 1
 
 ---
 
 Paragraph 2
-''')
+""")
           .withInputSource(TextInputSource.ime)
           .pump();
 
@@ -27,13 +27,13 @@ Paragraph 2
       await tester.pressLeftArrow();
 
       // Type at the end of the horizontal rule
-      await tester.typeImeText('new paragraph');
+      await tester.typeImeText("new paragraph");
 
       // Ensure that the new text was inserted in a new paragraph after the horizontal rule.
       expect(document.nodeCount, 4);
       final insertedNode = document.getNodeAt(2)!;
       expect(insertedNode, isA<ParagraphNode>());
-      expect((insertedNode as ParagraphNode).text.toPlainText(), 'new paragraph');
+      expect((insertedNode as ParagraphNode).text.toPlainText(), "new paragraph");
       expect(
         SuperEditorInspector.findDocumentSelection(),
         DocumentSelection.collapsed(
@@ -45,16 +45,16 @@ Paragraph 2
       );
     });
 
-    testWidgetsOnAllPlatforms('inserts a paragraph when typing at the beginning', (tester) async {
+    testWidgetsOnAllPlatforms("inserts a paragraph when typing at the beginning", (tester) async {
       final testContext = await tester
           .createDocument() //
-          .fromMarkdown('''
+          .fromMarkdown("""
 Paragraph 1
 
 ---
 
 Paragraph 2
-''')
+""")
           .withInputSource(TextInputSource.ime)
           .pump();
 
@@ -66,13 +66,13 @@ Paragraph 2
       await tester.pressRightArrow();
 
       // Type at the beginning of the horizontal rule
-      await tester.typeImeText('new paragraph');
+      await tester.typeImeText("new paragraph");
 
       // Ensure that the new text was inserted in a new paragraph before the horizontal rule.
       expect(document.nodeCount, 4);
       final insertedNode = document.getNodeAt(1)!;
       expect(insertedNode, isA<ParagraphNode>());
-      expect((insertedNode as ParagraphNode).text.toPlainText(), 'new paragraph');
+      expect((insertedNode as ParagraphNode).text.toPlainText(), "new paragraph");
       expect(
         SuperEditorInspector.findDocumentSelection(),
         DocumentSelection.collapsed(

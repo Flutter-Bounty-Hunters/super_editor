@@ -1,17 +1,17 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
-import 'package:super_editor/super_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
+import "package:super_editor/super_test.dart";
 
 void main() {
-  group('IME input >', () {
-    testWidgetsOnAllPlatforms('allows apps to handle performAction in their own way', (tester) async {
+  group("IME input >", () {
+    testWidgetsOnAllPlatforms("allows apps to handle performAction in their own way", (tester) async {
       final document = singleParagraphEmptyDoc();
 
-      int performActionCount = 0;
+      var performActionCount = 0;
       TextInputAction? performedAction;
       final imeOverrides = _TestImeOverrides(
         (action) {
@@ -51,7 +51,7 @@ void main() {
       expect(document.nodeCount, 1);
     });
 
-    testWidgetsOnAndroid('allows app to handle newline action', (tester) async {
+    testWidgetsOnAndroid("allows app to handle newline action", (tester) async {
       // On Android, when the user presses an action button configured as TextInputAction.newline,
       // instead of dispatching the action, the OS sends an insertion delta of '\n'.
       //
@@ -60,7 +60,7 @@ void main() {
 
       final document = singleParagraphEmptyDoc();
 
-      int performActionCount = 0;
+      var performActionCount = 0;
       TextInputAction? performedAction;
       final imeOverrides = _TestImeOverrides(
         (action) {
@@ -80,7 +80,7 @@ void main() {
       await tester.placeCaretInParagraph("1", 0);
 
       // Simulate the user pressing an action button that generates an insertion of a new line.
-      await tester.typeImeText('\n');
+      await tester.typeImeText("\n");
 
       // Ensure that our override got the performAction call.
       expect(performActionCount, 1);
@@ -91,14 +91,14 @@ void main() {
       expect(document.nodeCount, 1);
     });
 
-    testWidgetsOnMac('allows apps to handle selectors in their own way', (tester) async {
-      bool customHandlerCalled = false;
+    testWidgetsOnMac("allows apps to handle selectors in their own way", (tester) async {
+      var customHandlerCalled = false;
 
       await tester //
           .createDocument()
           .withCustomContent(
             MutableDocument(
-              nodes: [ParagraphNode(id: '1', text: AttributedText('First paragraph'))],
+              nodes: [ParagraphNode(id: "1", text: AttributedText("First paragraph"))],
             ),
           )
           .withInputSource(TextInputSource.ime)
@@ -122,14 +122,14 @@ void main() {
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(offset: 0),
           ),
         ),
       );
     });
 
-    testWidgetsOnAllPlatforms('applies list of deltas the way some IMEs report them', (tester) async {
+    testWidgetsOnAllPlatforms("applies list of deltas the way some IMEs report them", (tester) async {
       // This test simulates an auto-correction scenario,
       // where the IME sends multiple insertion deltas at once.
 
@@ -140,19 +140,19 @@ void main() {
           .pump();
 
       // Place caret at the start of the document.
-      await tester.placeCaretInParagraph('1', 0);
+      await tester.placeCaretInParagraph("1", 0);
 
       // Send initial delta, insertion of 'Goi'.
       await tester.ime.sendDeltas(
         const [
           TextEditingDeltaNonTextUpdate(
-            oldText: '. ',
+            oldText: ". ",
             selection: TextSelection.collapsed(offset: 2),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
           TextEditingDeltaInsertion(
-            oldText: '. ',
-            textInserted: 'Goi',
+            oldText: ". ",
+            textInserted: "Goi",
             insertionOffset: 2,
             selection: TextSelection.collapsed(offset: 5),
             composing: TextRange(start: 2, end: 5),
@@ -166,35 +166,35 @@ void main() {
         const [
           // This delta represents the '.' typed by the user.
           TextEditingDeltaInsertion(
-            oldText: '. Goi',
-            textInserted: '.',
+            oldText: ". Goi",
+            textInserted: ".",
             insertionOffset: 3,
             selection: TextSelection.collapsed(offset: 6),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
           // Deltas generated by the auto-correction.
           // First, delete everything.
           TextEditingDeltaDeletion(
-            oldText: '. Goi.',
+            oldText: ". Goi.",
             deletedRange: TextRange(start: 2, end: 6),
             selection: TextSelection.collapsed(offset: 2),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
           // Insert the auto-corrected word.
           TextEditingDeltaInsertion(
-            oldText: '. ',
-            textInserted: 'Going',
+            oldText: ". ",
+            textInserted: "Going",
             insertionOffset: 2,
             selection: TextSelection.collapsed(offset: 7),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
           // Insert the '.' typed.
           TextEditingDeltaInsertion(
-            oldText: '. Going',
-            textInserted: '.',
+            oldText: ". Going",
+            textInserted: ".",
             insertionOffset: 7,
             selection: TextSelection.collapsed(offset: 8),
-            composing: TextRange(start: -1, end: -1),
+            composing: TextRange.empty,
           ),
         ],
         getter: imeClientGetter,
@@ -202,8 +202,8 @@ void main() {
 
       // Ensure the text was inserted.
       expect(
-        SuperEditorInspector.findTextInComponent('1').toPlainText(),
-        'Going.',
+        SuperEditorInspector.findTextInComponent("1").toPlainText(),
+        "Going.",
       );
     });
   });

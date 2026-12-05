@@ -1,10 +1,10 @@
-import 'dart:ui';
+import "dart:ui";
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_editor_test.dart';
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_editor_test.dart";
 
 void main() {
   group("SuperEditor robot", () {
@@ -105,7 +105,7 @@ void main() {
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(
               offset: 1,
               affinity: TextAffinity.downstream,
@@ -125,7 +125,7 @@ void main() {
         SuperEditorInspector.findDocumentSelection(),
         const DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: '1',
+            nodeId: "1",
             nodePosition: TextNodePosition(
               offset: 1,
               affinity: TextAffinity.upstream,
@@ -251,7 +251,7 @@ void main() {
     testWidgetsOnAllPlatforms("performs back to back taps with hardware keyboard", (tester) async {
       final testContext = await tester //
           .createDocument()
-          .fromMarkdown('Hello, world!')
+          .fromMarkdown("Hello, world!")
           .withInputSource(TextInputSource.keyboard)
           .pump();
 
@@ -273,7 +273,7 @@ void main() {
     testWidgetsOnAllPlatforms("performs back to back taps with software keyboard", (tester) async {
       final testContext = await tester //
           .createDocument()
-          .fromMarkdown('Hello, world!')
+          .fromMarkdown("Hello, world!")
           .withInputSource(TextInputSource.ime)
           .pump();
 

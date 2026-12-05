@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_test_robots/flutter_test_robots.dart';
-import 'package:flutter_test_runners/flutter_test_runners.dart';
-import 'package:super_editor/super_editor.dart';
-import 'package:super_editor/super_text_field_test.dart';
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:flutter_test_robots/flutter_test_robots.dart";
+import "package:flutter_test_runners/flutter_test_runners.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+import "package:super_editor/super_text_field_test.dart";
 
 void main() {
   group("SuperTextField caret", () {
@@ -51,7 +51,7 @@ void main() {
       addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
 
       // Interval between each key is pressed.
-      final typingInterval = (flashPeriod ~/ 2);
+      final typingInterval = flashPeriod ~/ 2;
 
       await tester.pumpWidget(
         _buildScaffold(
@@ -172,7 +172,7 @@ void main() {
 
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.',
+          "SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.",
         ),
       );
 
@@ -193,7 +193,7 @@ void main() {
       // This drag event is continued down below so that we can check for caret blinking
       // during a user drag.
       final TestGesture gesture = await tester.dragCaretByDistanceInSuperTextField(const Offset(100, 100));
-      addTearDown(() => gesture.removePointer());
+      addTearDown(gesture.removePointer);
 
       // Check for the caret visibility across 3-4 frames and ensure it doesn't blink.
       // Test in half-flash period intervals as we don't know how much time has passed and
@@ -224,7 +224,7 @@ void main() {
 
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.',
+          "SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.",
         ),
       );
 
@@ -246,7 +246,7 @@ void main() {
       // for caret blinking during a user drag.
       final TestGesture upstreamHandleGesture =
           await tester.dragUpstreamMobileHandleByDistanceInSuperTextField(const Offset(100, 100));
-      addTearDown(() => upstreamHandleGesture.removePointer());
+      addTearDown(upstreamHandleGesture.removePointer);
 
       // Check for the caret visibility across 3-4 frames and ensure it doesn't blink.
       // Test in half-flash period intervals as we don't know how much time has passed and
@@ -281,7 +281,7 @@ void main() {
       // for caret blinking during a user drag.
       final TestGesture downstreamHandleGesture =
           await tester.dragDownstreamMobileHandleByDistanceInSuperTextField(const Offset(100, 100));
-      addTearDown(() => downstreamHandleGesture.removePointer());
+      addTearDown(downstreamHandleGesture.removePointer);
 
       // Check for the caret visibility across 3-4 frames and ensure it doesn't blink.
       // Test in half-flash period intervals as we don't know how much time has passed and
@@ -312,7 +312,7 @@ void main() {
 
       final controller = AttributedTextEditingController(
         text: AttributedText(
-          'SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.',
+          "SuperTextField with a content that spans multiple lines of text to test scrolling with  a scrollbar.",
         ),
       );
 
@@ -334,7 +334,7 @@ void main() {
       // can check for caret blinking during a user drag.
       final TestGesture gesture =
           await tester.dragAndroidCollapsedHandleByDistanceInSuperTextField(const Offset(100, 100));
-      addTearDown(() => gesture.removePointer());
+      addTearDown(gesture.removePointer);
 
       // Check for the caret visibility across 3-4 frames and ensure it doesn't blink.
       // Test in half-flash period intervals as we don't know how much time has passed and
@@ -386,6 +386,6 @@ bool _isCaretPresent(WidgetTester tester) {
 
 bool _isCaretVisible(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
-  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter as CaretPainter;
+  final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
   return caretPainter.blinkController!.opacity == 1.0;
 }
