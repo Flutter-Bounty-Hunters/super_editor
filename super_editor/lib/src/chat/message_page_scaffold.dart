@@ -278,7 +278,7 @@ enum MessagePageSheetHeightPolicy {
   minimumHeight("minimum"),
   intrinsicHeight("intrinsic");
 
-  MessagePageSheetHeightPolicy(this.name);
+  const MessagePageSheetHeightPolicy(this.name);
 
   final String name;
 }
@@ -291,7 +291,7 @@ enum MessagePageSheetCollapsedMode {
   /// maximum height.
   intrinsic("intrinsic");
 
-  MessagePageSheetCollapsedMode(this.name);
+  const MessagePageSheetCollapsedMode(this.name);
 
   final String name;
 }
@@ -300,7 +300,7 @@ enum MessagePageSheetMode {
   collapsed("collapsed"),
   expanded("expanded");
 
-  MessagePageSheetMode(this.name);
+  const MessagePageSheetMode(this.name);
 
   final String name;
 }
@@ -309,7 +309,7 @@ enum MessagePageDragMode {
   idle("idle"),
   dragging("dragging");
 
-  MessagePageDragMode(this.name);
+  const MessagePageDragMode(this.name);
 
   final String name;
 }

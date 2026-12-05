@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart" show Colors, Icons;
 import "package:flutter/services.dart";
@@ -195,7 +197,6 @@ class TestSuperKeyboard implements SuperKeyboard {
       keyboardAnimationTime: keyboardAnimationTime,
     );
 
-    // ignore: invalid_use_of_visible_for_testing_member
     SuperKeyboard.testInstance = _instance;
   }
 
@@ -207,7 +208,6 @@ class TestSuperKeyboard implements SuperKeyboard {
     _instance!.dispose();
     _instance = null;
 
-    // ignore: invalid_use_of_visible_for_testing_member
     SuperKeyboard.testInstance = null;
   }
 
@@ -304,11 +304,11 @@ class TestSuperKeyboard implements SuperKeyboard {
   final ValueNotifier<MobileWindowGeometry> _geometry = ValueNotifier(const MobileWindowGeometry());
 
   void _simulatePlatformOpeningKeyboard() {
-    _keyboardHeightController.forward();
+    unawaited(_keyboardHeightController.forward());
   }
 
   void _simulatePlatformClosingKeyboard() {
-    _keyboardHeightController.reverse();
+    unawaited(_keyboardHeightController.reverse());
   }
 
   void _onKeyboardAnimationStatusChange(AnimationStatus status) {

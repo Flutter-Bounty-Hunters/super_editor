@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
 
@@ -25,7 +27,8 @@ class _RainbowBuilderState extends State<RainbowBuilder> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+    unawaited(_ticker.start());
   }
 
   @override

@@ -79,6 +79,8 @@ class SuperKeyboard {
   ///
   /// These logs are distinct from Flutter-side logs, which are controlled
   /// by [startLogging].
+  // Changing this public parameter to a named one would break callers.
+  // ignore: avoid_positional_boolean_parameters
   Future<void> enablePlatformLogging(bool isEnabled) async {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       SKLog.unified.fine("SuperKeyboard - ${isEnabled ? "Enabling" : "Disabling"} logs for iOS.");

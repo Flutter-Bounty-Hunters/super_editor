@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
 import "package:super_text_layout/super_text_layout.dart";
@@ -23,7 +25,8 @@ class _CharacterRainbowSuperTextState extends State<CharacterRainbowSuperText> w
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+    unawaited(_ticker.start());
   }
 
   @override

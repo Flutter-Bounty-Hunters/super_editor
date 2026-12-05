@@ -80,9 +80,8 @@ class BlinkController with ChangeNotifier {
 
     if (_ticker != null) {
       // We're using a Ticker to blink. Restart it.
-      _ticker!
-        ..stop()
-        ..start();
+      _ticker!.stop();
+      unawaited(_ticker!.start());
     } else {
       // We're using a Timer to blink. Restart it.
       _timer?.cancel();
