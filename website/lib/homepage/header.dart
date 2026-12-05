@@ -73,7 +73,7 @@ class _DrawerLayoutState extends State<DrawerLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
 
     if (!widget.isNavigationCollapsed) {
       _open = false;

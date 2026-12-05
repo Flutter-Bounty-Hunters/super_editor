@@ -1493,7 +1493,7 @@ Future<void> _pumpSuperTextFieldScrollSliverApp(
             // Occupy enough vertical space to push text field slightly across the viewport
             // to introduce scrollable content but small enough to keep it within viewport to be
             // detected in tests.
-            height: MediaQuery.of(context).size.height * 0.95,
+            height: MediaQuery.sizeOf(context).height * 0.95,
             width: double.infinity,
             child: const Placeholder(
               child: Center(
@@ -1520,7 +1520,7 @@ Future<void> _pumpSuperTextFieldScrollSliverApp(
       SliverToBoxAdapter(
         child: Builder(builder: (context) {
           return SizedBox(
-            height: MediaQuery.of(context).size.height,
+            height: MediaQuery.sizeOf(context).height,
             width: double.infinity,
             child: const Placeholder(
               child: Center(

@@ -77,7 +77,7 @@ class _SimpleDeltasInputState extends State<SimpleDeltasInputDemo> with TextInpu
       autocorrect: false,
       enableSuggestions: false,
       inputAction: TextInputAction.done,
-      keyboardAppearance: MediaQuery.of(context).platformBrightness,
+      keyboardAppearance: MediaQuery.platformBrightnessOf(context),
     );
   }
 

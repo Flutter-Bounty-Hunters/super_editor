@@ -335,7 +335,7 @@ class SuperMessageAndroidControlsOverlayManagerState extends State<SuperMessageA
       ];
     }
 
-    final gestureSettings = MediaQuery.maybeOf(context)?.gestureSettings;
+    final gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
     return [
       ValueListenableBuilder(
         valueListenable: _controlsController.shouldShowExpandedHandles,

@@ -122,7 +122,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
                             return const SizedBox();
                           }
 
-                          return SizedBox(height: value.keyboardHeight! / MediaQuery.of(context).devicePixelRatio);
+                          return SizedBox(height: value.keyboardHeight! / MediaQuery.devicePixelRatioOf(context));
                         },
                       ),
                     ],

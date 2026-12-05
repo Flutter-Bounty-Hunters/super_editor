@@ -19,7 +19,7 @@ class _TextFieldInsideSliversDemoState extends State<TextFieldInsideSliversDemo>
           child: SizedBox(
             // Occupy 80% of the vertical space to avoid pushing text field off-screen
             // and to provide a visual clue on text field's position within demo.
-            height: MediaQuery.of(context).size.height * 0.8,
+            height: MediaQuery.sizeOf(context).height * 0.8,
             width: double.infinity,
             child: const Placeholder(
               child: Center(
@@ -57,7 +57,7 @@ class _TextFieldInsideSliversDemoState extends State<TextFieldInsideSliversDemo>
         ),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: MediaQuery.of(context).size.height,
+            height: MediaQuery.sizeOf(context).height,
             width: double.infinity,
             child: const Placeholder(
               child: Center(
