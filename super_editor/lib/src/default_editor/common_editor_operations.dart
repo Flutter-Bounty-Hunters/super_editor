@@ -2482,38 +2482,75 @@ class PasteEditorCommand extends EditCommand {
     final textNode = document.getNode(_pastePosition)! as TextNode;
     final pasteTextOffset = (_pastePosition.nodePosition as TextPosition).offset;
 
+    String? trailingTextNodeId;
     if (parsedContent.length > 1 && pasteTextOffset < textNode.endPosition.offset) {
       // There is more than 1 node of content being pasted. Therefore,
       // new nodes will need to be added, which means that the currently
       // selected text node will be split at the current text offset.
-      // Configure a new node to be added at the end of the pasted content
-      // which contains the trailing text from the currently selected
-      // node.
+      // Move the text after the paste position into a new node, which
+      // ends up after the pasted content.
+      trailingTextNodeId = Editor.createNodeId();
       executor.executeCommand(
         SplitParagraphCommand(
           nodeId: currentNodeWithSelection.id,
           splitPosition: TextPosition(offset: pasteTextOffset),
-          newNodeId: Editor.createNodeId(),
+          newNodeId: trailingTextNodeId,
           replicateExistingMetadata: true,
         ),
       );
     }
 
+    // Where the caret should go after pasting, when the pasted content ends
+    // within existing text, rather than at the end of a node.
+    DocumentPosition? caretPositionWithinText;
+
     if (parsedContent.first is TextNode) {
       // Paste the first piece of attributed content into the existing selected TextNode.
+      final firstText = (parsedContent.first as TextNode).text;
       executor.executeCommand(
         InsertAttributedTextCommand(
           documentPosition: _pastePosition,
-          textToInsert: (parsedContent.first as TextNode).text,
+          textToInsert: firstText,
         ),
+      );
+
+      if (parsedContent.length == 1) {
+        // The first piece of content is all that we're pasting. The caret goes
+        // right after it, which might be in the middle of the selected node.
+        caretPositionWithinText = DocumentPosition(
+          nodeId: _pastePosition.nodeId,
+          nodePosition: TextNodePosition(offset: pasteTextOffset + firstText.length),
+        );
+      }
+    }
+
+    final remainingContent = parsedContent.sublist(1);
+    if (trailingTextNodeId != null && remainingContent.last is TextNode) {
+      // The last piece of pasted content is text, and we split the selected node.
+      // Paste that text at the beginning of the text that followed the paste
+      // position, rather than in a node of its own, so that the pasted content
+      // flows into the existing text, like it does at the start of the paste.
+      final lastText = (remainingContent.removeLast() as TextNode).text;
+      executor.executeCommand(
+        InsertAttributedTextCommand(
+          documentPosition: DocumentPosition(
+            nodeId: trailingTextNodeId,
+            nodePosition: const TextNodePosition(offset: 0),
+          ),
+          textToInsert: lastText,
+        ),
+      );
+      caretPositionWithinText = DocumentPosition(
+        nodeId: trailingTextNodeId,
+        nodePosition: TextNodePosition(offset: lastText.length),
       );
     }
 
     // The first line of pasted text was added to the selected paragraph.
-    // Now, add all remaining pasted nodes to the document..
+    // Now, add all remaining pasted nodes to the document.
     DocumentNode previousNode = document.getNodeById(_pastePosition.nodeId)!;
     // ^ re-query the node where the first paragraph was pasted because nodes are immutable.
-    for (final pastedNode in parsedContent.sublist(1)) {
+    for (final pastedNode in remainingContent) {
       document.insertNodeAfter(
         existingNodeId: previousNode.id,
         newNode: pastedNode,
@@ -2528,17 +2565,16 @@ class PasteEditorCommand extends EditCommand {
     }
 
     // Place the caret at the end of the pasted content.
-    final pastedNode = document.getNodeById(previousNode.id)!;
-    // ^ re-query the node where we pasted content because nodes are immutable.
+    final caretPosition = caretPositionWithinText ??
+        DocumentPosition(
+          nodeId: previousNode.id,
+          nodePosition: document.getNodeById(previousNode.id)!.endPosition,
+          // ^ re-query the node where we pasted content because nodes are immutable.
+        );
 
     executor.executeCommand(
       ChangeSelectionCommand(
-        DocumentSelection.collapsed(
-          position: DocumentPosition(
-            nodeId: pastedNode.id,
-            nodePosition: pastedNode.endPosition,
-          ),
-        ),
+        DocumentSelection.collapsed(position: caretPosition),
         SelectionChangeType.insertContent,
         SelectionReason.userInteraction,
       ),
