@@ -259,6 +259,14 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   Timer? _tapDownLongPressTimer;
   Offset? _globalTapDownOffset;
   bool get _isLongPressInProgress => _longPressStrategy != null;
+
+  /// Whether [_onPanCancel] ended a long-press during the current gesture,
+  /// because the long-press never turned into a drag.
+  ///
+  /// When the user releases a long-press without dragging, [_onPanCancel] runs
+  /// before [_onTapUp]. This flag tells [_onTapUp] that the release ended a
+  /// long-press, rather than being a tap.
+  var _didEndLongPressDuringCurrentGesture = false;
   IosLongPressSelectionStrategy? _longPressStrategy;
 
   final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
@@ -432,6 +440,8 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _onTapDown(TapDownDetails details) {
+    _didEndLongPressDuringCurrentGesture = false;
+
     if (scrollPosition.isScrollingNotifier.value) {
       // The user tapped while the document was scrolling.
       // Cancel the scroll momentum.
@@ -491,6 +501,16 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
     _controlsController.hideMagnifier();
+
+    if (_isLongPressInProgress || _didEndLongPressDuringCurrentGesture) {
+      // The user released a long-press without dragging. This isn't a tap, it's
+      // the end of the long-press, which already selected a word.
+      if (_isLongPressInProgress) {
+        _onLongPressEnd();
+      }
+      _didEndLongPressDuringCurrentGesture = false;
+      return;
+    }
 
     final selection = widget.readerContext.composer.selection;
     if (selection != null &&
@@ -795,6 +815,12 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
     if (_dragMode != null) {
       _onDragSelectionEnd();
+    } else if (_isLongPressInProgress) {
+      // The long-press ended before it turned into a drag, either because the user
+      // released it, or because another gesture took the pointer away. End the
+      // long-press, so that the next drag isn't treated as a continuation of it.
+      _onLongPressEnd();
+      _didEndLongPressDuringCurrentGesture = true;
     }
   }
 
@@ -826,7 +852,15 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
     _controlsController.hideMagnifier();
-    if (!widget.readerContext.composer.selection!.isCollapsed) {
+
+    final selection = widget.readerContext.composer.selection;
+    if (selection == null) {
+      // The selection might be gone, e.g., when the app cleared it while the user
+      // was still pressing.
+      return;
+    }
+
+    if (!selection.isCollapsed) {
       _controlsController.showToolbar();
     } else {
       // Read-only documents don't support collapsed selections.
