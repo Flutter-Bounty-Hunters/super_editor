@@ -1,5 +1,6 @@
 import "dart:async";
 import "dart:io";
+import "dart:ui" show TextRange;
 
 import "package:attributed_text/attributed_text.dart";
 import "package:characters/characters.dart";
@@ -751,16 +752,16 @@ class LinkifyReaction extends EditReaction {
     }
 
     // Try to linkify.
-    final uri = tryToParseUrl(word);
-    if (uri == null) {
+    final url = tryToFindUrlInWord(word);
+    if (url == null) {
       // No link in the word. Fizzle.
       return;
     }
 
     // We found a link. Attribute it.
     text.addAttribution(
-      LinkAttribution.fromUri(uri),
-      SpanRange(wordStartOffset, endOffset - 1),
+      LinkAttribution.fromUri(url.uri),
+      SpanRange(wordStartOffset + url.range.start, wordStartOffset + url.range.end - 1),
     );
   }
 
@@ -998,7 +999,17 @@ class LinkifyReaction extends EditReaction {
 // TODO: Make this private again. It was private, but we have some split linkification between the reaction
 //       and the paste behavior in common_editor_operations. Once we create a way for reactions to identify
 //       paste behaviors, move the paste linkification into the linkify reaction and make this private again.
-Uri? tryToParseUrl(String word) {
+Uri? tryToParseUrl(String word) => tryToFindUrlInWord(word)?.uri;
+
+/// Finds a URL, or an email, within the given [word], returning the parsed [Uri]
+/// along with the [TextRange] of the URL within [word].
+///
+/// For an email, the range covers only the email, plus any "mailto:" prefix, so that
+/// surrounding characters, e.g., the brackets in `<ben@example.com>`, aren't linked.
+/// For any other URL, the range covers the whole [word].
+({Uri uri, TextRange range})? tryToFindUrlInWord(String word) {
+  final wholeWord = TextRange(start: 0, end: word.length);
+
   // First, try extracting emails.
   final extractedEmails = linkify(
     word,
@@ -1013,10 +1024,30 @@ Uri? tryToParseUrl(String word) {
   final int emailCount = extractedEmails.fold(0, (value, element) => element is EmailElement ? value + 1 : value);
   if (emailCount == 1) {
     // Found exactly one email. Create and return a link attribution.
-    final emailElement = extractedEmails.first as EmailElement;
-    return Uri(
+    // The email isn't necessarily the first element, e.g., "<ben@example.com>"
+    // starts with a text element for "<".
+    final emailIndex = extractedEmails.indexWhere((element) => element is EmailElement);
+    final emailElement = extractedEmails[emailIndex] as EmailElement;
+    final uri = Uri(
       scheme: "mailto",
       path: emailElement.emailAddress,
+    );
+
+    // Find the email within the word. The elements before the email are text elements,
+    // which hold the original text, so their lengths add up to the email's start offset.
+    // linkify removes any "mailto:" prefix from the email element, so search for the
+    // email address from that offset, and include anything in between, i.e., "mailto:".
+    final emailStart = extractedEmails.take(emailIndex).fold(0, (offset, element) => offset + element.text.length);
+    final addressStart = word.indexOf(emailElement.emailAddress, emailStart);
+    if (addressStart < 0) {
+      // We couldn't find the email in the word. This shouldn't happen, but if it does,
+      // link the whole word, rather than risk linking the wrong characters.
+      return (uri: uri, range: wholeWord);
+    }
+
+    return (
+      uri: uri,
+      range: TextRange(start: emailStart, end: addressStart + emailElement.emailAddress.length),
     );
   }
 
@@ -1039,11 +1070,11 @@ Uri? tryToParseUrl(String word) {
       final uri = Uri.parse(word);
       if (uri.hasScheme) {
         // URL is fully specified. Return it.
-        return uri;
+        return (uri: uri, range: wholeWord);
       }
 
       // The URL is missing a scheme. Add "https:" and re-parse.
-      return Uri.parse("https://$word");
+      return (uri: Uri.parse("https://$word"), range: wholeWord);
     } catch (exception) {
       // Something went wrong parsing the link. Fizzle.
       return null;
@@ -1052,7 +1083,8 @@ Uri? tryToParseUrl(String word) {
 
   // Third, try directly parsing a non-http URL.
   if (word.contains("://")) {
-    return Uri.tryParse(word);
+    final uri = Uri.tryParse(word);
+    return uri != null ? (uri: uri, range: wholeWord) : null;
   }
 
   // Didn't find a URL in the given text.

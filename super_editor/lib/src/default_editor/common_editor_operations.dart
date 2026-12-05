@@ -2591,21 +2591,21 @@ class PasteEditorCommand extends EditCommand {
     for (final wordBoundary in wordBoundaries) {
       final word = wordBoundary.textInside(pastedText);
 
-      // The word is a single URL. Linkify it.
-      final uri = tryToParseUrl(word);
-      if (uri == null) {
+      // The word contains a single URL. Linkify it.
+      final url = tryToFindUrlInWord(word);
+      if (url == null) {
         // This word isn't a URI.
         continue;
       }
 
-      final startOffset = wordBoundary.start;
+      final startOffset = wordBoundary.start + url.range.start;
       // -1 because TextPosition's offset indexes the character after the
       // selection, not the final character in the selection.
-      final endOffset = wordBoundary.end - 1;
+      final endOffset = wordBoundary.start + url.range.end - 1;
 
       // Add link attribution.
       linkAttributionSpans.addAttribution(
-        newAttribution: LinkAttribution.fromUri(uri),
+        newAttribution: LinkAttribution.fromUri(url.uri),
         start: startOffset,
         end: endOffset,
       );
