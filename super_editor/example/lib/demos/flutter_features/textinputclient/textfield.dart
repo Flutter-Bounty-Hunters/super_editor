@@ -29,12 +29,7 @@ class _FlutterTextFieldDemoState extends State<FlutterTextFieldDemo> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 48),
                 child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildTextField(),
-                    ],
-                  ),
+                  child: _buildTextField(),
                 ),
               ),
             ),

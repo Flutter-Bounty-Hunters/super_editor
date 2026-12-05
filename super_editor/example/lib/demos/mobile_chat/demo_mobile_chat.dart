@@ -308,56 +308,50 @@ class _MobileChatDemoState extends State<MobileChatDemo> {
   }
 
   Widget _buildKeyboardToolbar(BuildContext context, _Panel? openPanel) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            width: double.infinity,
-            height: 54,
-            color: Colors.grey.shade100,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                const SizedBox(width: 24),
-                const Spacer(),
-                _PanelButton(
-                  icon: Icons.text_fields,
-                  isActive: _keyboardPanelController.openPanel == _Panel.panel1,
-                  onPressed: () => _togglePanel(_Panel.panel1),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.align_horizontal_left,
-                  isActive: _keyboardPanelController.openPanel == _Panel.panel2,
-                  onPressed: () => _togglePanel(_Panel.panel2),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.account_circle,
-                  onPressed: () => _showBottomSheetWithOptions(context),
-                ),
-                const SizedBox(width: 16),
-                _PanelButton(
-                  icon: Icons.gif_box_outlined,
-                  onPressed: () => _togglePanel(_Panel.giphy),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () {
-                    _keyboardPanelController.closeKeyboardAndPanel();
-
-                    // We need to explicitly unfocus so that the caret doesn't
-                    // keep blinking in the editor.
-                    _editorFocusNode.unfocus();
-                  },
-                  child: const Icon(Icons.keyboard_hide),
-                ),
-                const SizedBox(width: 24),
-              ],
-            ),
+    return Container(
+      width: double.infinity,
+      height: 54,
+      color: Colors.grey.shade100,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          const SizedBox(width: 24),
+          const Spacer(),
+          _PanelButton(
+            icon: Icons.text_fields,
+            isActive: _keyboardPanelController.openPanel == _Panel.panel1,
+            onPressed: () => _togglePanel(_Panel.panel1),
           ),
-        ),
-      ],
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.align_horizontal_left,
+            isActive: _keyboardPanelController.openPanel == _Panel.panel2,
+            onPressed: () => _togglePanel(_Panel.panel2),
+          ),
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.account_circle,
+            onPressed: () => _showBottomSheetWithOptions(context),
+          ),
+          const SizedBox(width: 16),
+          _PanelButton(
+            icon: Icons.gif_box_outlined,
+            onPressed: () => _togglePanel(_Panel.giphy),
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: () {
+              _keyboardPanelController.closeKeyboardAndPanel();
+
+              // We need to explicitly unfocus so that the caret doesn't
+              // keep blinking in the editor.
+              _editorFocusNode.unfocus();
+            },
+            child: const Icon(Icons.keyboard_hide),
+          ),
+          const SizedBox(width: 24),
+        ],
+      ),
     );
   }
 

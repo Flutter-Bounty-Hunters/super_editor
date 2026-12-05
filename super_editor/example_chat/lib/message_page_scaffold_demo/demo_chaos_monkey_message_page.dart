@@ -196,31 +196,29 @@ class _EditorBottomSheetState extends State<_EditorBottomSheet> {
   }
 
   Widget _buildDragHandle() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onVerticalDragStart: _onVerticalDragStart,
-          onVerticalDragUpdate: _onVerticalDragUpdate,
-          onVerticalDragEnd: _onVerticalDragEnd,
-          onVerticalDragCancel: _onVerticalDragCancel,
-          behavior: HitTestBehavior.opaque,
-          // ^ Opaque to handle tough events in our invisible padding.
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            // ^ Expand the hit area with invisible padding.
-            child: Container(
-              key: _dragIndicatorKey,
-              width: 32,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(3),
-              ),
+    return Center(
+      heightFactor: 1,
+      child: GestureDetector(
+        onVerticalDragStart: _onVerticalDragStart,
+        onVerticalDragUpdate: _onVerticalDragUpdate,
+        onVerticalDragEnd: _onVerticalDragEnd,
+        onVerticalDragCancel: _onVerticalDragCancel,
+        behavior: HitTestBehavior.opaque,
+        // ^ Opaque to handle tough events in our invisible padding.
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          // ^ Expand the hit area with invisible padding.
+          child: Container(
+            key: _dragIndicatorKey,
+            width: 32,
+            height: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

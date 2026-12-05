@@ -940,49 +940,43 @@ class _TestAppWithSingleSafeAreaScope extends StatelessWidget {
         body: KeyboardScaffoldSafeArea(
           // ^ This is the one and only safe area scope in this tree.
           debugLabel: "Root",
-          child: Column(
+          child: Stack(
             children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Container(
-                        key: _chatPageKey,
-                        color: Colors.blue,
+              Positioned.fill(
+                child: Container(
+                  key: _chatPageKey,
+                  color: Colors.blue,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Builder(builder: (context) {
+                  return KeyboardPanelScaffold(
+                    controller: keyboardPanelController,
+                    isImeConnected: imeConnectionNotifier,
+                    contentBuilder: (context, isKeyboardPanelVisible) => ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 250),
+                      child: ColoredBox(
+                        color: Colors.yellow,
+                        child: superEditor,
                       ),
                     ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: Builder(builder: (context) {
-                        return KeyboardPanelScaffold(
-                          controller: keyboardPanelController,
-                          isImeConnected: imeConnectionNotifier,
-                          contentBuilder: (context, isKeyboardPanelVisible) => ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 250),
-                            child: ColoredBox(
-                              color: Colors.yellow,
-                              child: superEditor,
-                            ),
-                          ),
-                          toolbarBuilder: (context, isKeyboardPanelVisible) => Container(
-                            key: _aboveKeyboardToolbarKey,
-                            height: 54,
-                            color: Colors.green,
-                          ),
-                          fallbackPanelHeight: _keyboardPanelHeight,
-                          keyboardPanelBuilder: (context, panel) => const SizedBox.expand(
-                            child: ColoredBox(
-                              key: _keyboardPanelKey,
-                              color: Colors.red,
-                            ),
-                          ),
-                        );
-                      }),
+                    toolbarBuilder: (context, isKeyboardPanelVisible) => Container(
+                      key: _aboveKeyboardToolbarKey,
+                      height: 54,
+                      color: Colors.green,
                     ),
-                  ],
-                ),
+                    fallbackPanelHeight: _keyboardPanelHeight,
+                    keyboardPanelBuilder: (context, panel) => const SizedBox.expand(
+                      child: ColoredBox(
+                        key: _keyboardPanelKey,
+                        color: Colors.red,
+                      ),
+                    ),
+                  );
+                }),
               ),
             ],
           ),

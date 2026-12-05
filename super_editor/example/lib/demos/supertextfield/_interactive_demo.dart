@@ -152,20 +152,16 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
                     ),
                   ],
                 ),
-                child: Column(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        unawaited(Clipboard.setData(ClipboardData(
-                          text: _textFieldController.selection.textInside(
-                            _textFieldController.text.toPlainText(includePlaceholders: false),
-                          ),
-                        )));
-                        _closePopup();
-                      },
-                      child: const Text("Copy"),
-                    ),
-                  ],
+                child: TextButton(
+                  onPressed: () {
+                    unawaited(Clipboard.setData(ClipboardData(
+                      text: _textFieldController.selection.textInside(
+                        _textFieldController.text.toPlainText(includePlaceholders: false),
+                      ),
+                    )));
+                    _closePopup();
+                  },
+                  child: const Text("Copy"),
                 ),
               ),
             ),

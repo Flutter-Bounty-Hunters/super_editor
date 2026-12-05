@@ -196,17 +196,13 @@ Widget defaultPopoverListItemBuilder(BuildContext context, TextItem item, bool i
         constraints: const BoxConstraints(minHeight: 32),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Row(
-          children: [
-            Text(
-              item.label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 12,
-              ),
-            ),
-          ],
+        child: Text(
+          item.label,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 12,
+          ),
         ),
       ),
     ),

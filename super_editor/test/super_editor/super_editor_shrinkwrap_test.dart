@@ -14,6 +14,8 @@ void main() {
       // This must not fail with infinite height constraints.
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
+          // The Column gives SuperEditor unbounded height, which is what this test is about.
+          // ignore: leancode_lint/avoid_single_child_in_multi_child_widgets
           body: Column(
             children: [
               SuperEditor(

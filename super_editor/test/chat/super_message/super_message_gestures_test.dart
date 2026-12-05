@@ -67,10 +67,8 @@ Future<void> _pumpScaffold(
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: Column(
-            children: [
-              SuperMessage(editor: editor),
-            ],
+          child: Center(
+            child: SuperMessage(editor: editor),
           ),
         ),
       ),

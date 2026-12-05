@@ -200,29 +200,23 @@ Future<void> _pumpSingleLineTextField(
         body: Center(
           child: SizedBox(
             width: width ?? 400,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: SuperTextField(
-                        textController: controller,
-                        hintBuilder: _createHintBuilder("Hint text..."),
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                        minLines: 1,
-                        maxLines: 1,
-                        inputSource: TextInputSource.ime,
-                      ),
-                    ),
-                    if (showClearIcon) //
-                      const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: Icon(Icons.clear, size: 16),
-                      ),
-                  ],
+                Expanded(
+                  child: SuperTextField(
+                    textController: controller,
+                    hintBuilder: _createHintBuilder("Hint text..."),
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                    minLines: 1,
+                    maxLines: 1,
+                    inputSource: TextInputSource.ime,
+                  ),
                 ),
+                if (showClearIcon) //
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: Icon(Icons.clear, size: 16),
+                  ),
               ],
             ),
           ),
