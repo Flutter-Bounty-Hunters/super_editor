@@ -121,8 +121,8 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
 
   override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
     SuperKeyboardLog.v("super_keyboard", "Re-attaching to Activity for config changes")
-    startListeningToActivityLifecycle()
     this.binding = binding
+    startListeningToActivityLifecycle()
   }
 
   override fun onDetachedFromActivity() {
@@ -145,7 +145,8 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
 
   private fun stopListeningToActivityLifecycle() {
     SuperKeyboardLog.v("super_keyboard", "Stopping listening to Activity lifecycle")
-    lifecycle!!.removeObserver(this);
+    lifecycle?.removeObserver(this)
+    lifecycle = null
   }
 
   private fun startListeningForKeyboardChanges(binding: ActivityPluginBinding) {
