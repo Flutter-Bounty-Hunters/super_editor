@@ -14,10 +14,12 @@ void main() {
       const description =
           "A SuperTextField scrolled to the end should have the last line fully visible with space below it";
 
-      // Use a Row as a wrapper to fill the available width.
+      // Fill the available width, and place the text field at the start, at its natural height.
       final builder = GoldenBuilder.column(
-        wrap: (child) => Row(
-          children: [child],
+        wrap: (child) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: child,
         ),
       )
         ..addScenario(
@@ -74,10 +76,12 @@ void main() {
       const description =
           "A SuperTextField scrolled to the beginning should have the first line fully visible with space above it";
 
-      // Use a Row as a wrapper to fill the available width.
+      // Fill the available width, and place the text field at the start, at its natural height.
       final builder = GoldenBuilder.column(
-        wrap: (child) => Row(
-          children: [child],
+        wrap: (child) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: child,
         ),
       )
         ..addScenario(
