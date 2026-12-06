@@ -89,10 +89,12 @@ void main() {
       controller.selection = const TextSelection.collapsed(offset: 45);
       await tester.pumpAndSettle();
 
-      // Ensure the text field has scrolled.
+      // Ensure the text field scrolled to the end. The text is 4 lines tall, and the
+      // text field shows 2 of them, so the text field should be scrolled by exactly 2 lines.
+      final lineHeight = tester.getSize(find.byType(SuperText)).height / 4;
       expect(
         SuperTextFieldInspector.findScrollOffset(),
-        greaterThan(0.0),
+        moreOrLessEquals(lineHeight * 2, epsilon: 0.5),
       );
 
       // Place the caret at the beginning of the text.
@@ -188,7 +190,8 @@ void main() {
       expect(viewportHeight, greaterThanOrEqualTo(totalHeight));
     });
 
-    testWidgetsOnDesktop("stops momentum on tap down with trackpad and doesn't place the caret", (tester) async {
+    testWidgetsOnDesktop("stops momentum when a finger rests on the trackpad and doesn't place the caret",
+        (tester) async {
       // Generate a long text to have enough scrollable content.
       final text = [
         for (int i = 1; i <= 1000; i++) //
@@ -212,38 +215,47 @@ void main() {
       // Ensure the textfield initially has no selection.
       expect(SuperTextFieldInspector.findSelection(), TextRange.empty);
 
-      // Fling scroll the textfield with the trackpad.
+      // Fling scroll the textfield with the trackpad. Give each movement a time stamp,
+      // so that the fling has a velocity, which creates momentum.
       final scrollGesture = await tester.startGesture(
         tester.getCenter(find.byType(SuperTextField)),
         kind: PointerDeviceKind.trackpad,
       );
-      await scrollGesture.moveBy(const Offset(0, -1000));
-      await scrollGesture.up();
-
-      // Pump a few frames of momentum.
-      for (var i = 0; i < 25; i += 1) {
+      for (var i = 1; i <= 5; i += 1) {
+        await scrollGesture.moveBy(const Offset(0, -60), timeStamp: Duration(milliseconds: 16 * i));
         await tester.pump(const Duration(milliseconds: 16));
       }
-      final scrollOffsetInMiddleOfMomentum = SuperTextFieldInspector.findScrollOffset();
 
-      // Ensure the textfield scrolled.
-      expect(scrollOffsetInMiddleOfMomentum, greaterThan(0.0));
+      // Ensure the textfield scrolled by the distance of the drag.
+      expect(SuperTextFieldInspector.findScrollOffset(), moreOrLessEquals(300.0, epsilon: 0.5));
 
-      // Tap down to stop the momentum.
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(SuperTextField)),
-        kind: PointerDeviceKind.trackpad,
-      );
+      await scrollGesture.up(timeStamp: const Duration(milliseconds: 96));
+
+      // Pump a few frames of momentum.
+      for (var i = 0; i < 9; i += 1) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final scrollOffsetBeforeLastFrame = SuperTextFieldInspector.findScrollOffset()!;
+      await tester.pump(const Duration(milliseconds: 16));
+      final scrollOffsetInMiddleOfMomentum = SuperTextFieldInspector.findScrollOffset()!;
+
+      // Ensure the textfield is still scrolling with momentum, by at least a line of
+      // text per frame.
+      expect(scrollOffsetInMiddleOfMomentum - scrollOffsetBeforeLastFrame, greaterThan(20.0));
+
+      // Rest a finger on the trackpad to stop the momentum, which the platform reports
+      // as a scroll inertia cancel event.
+      final trackpad = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(trackpad.addPointer(location: tester.getCenter(find.byType(SuperTextField))));
+      await tester.sendEventToBinding(trackpad.scrollInertiaCancel());
 
       // Let any remaining momentum run (there shouldn't be any).
       await tester.pumpAndSettle();
 
-      // Ensure that the momentum stopped exactly where we tapped.
-      expect(scrollOffsetInMiddleOfMomentum, SuperTextFieldInspector.findScrollOffset());
+      // Ensure that the momentum stopped exactly where the finger came to rest.
+      expect(SuperTextFieldInspector.findScrollOffset(), scrollOffsetInMiddleOfMomentum);
 
-      // Release the pointer.
-      await gesture.up();
-      await tester.pump();
+      await tester.sendEventToBinding(trackpad.removePointer());
 
       // Ensure the selection didn't change.
       expect(SuperTextFieldInspector.findSelection(), TextRange.empty);
@@ -271,6 +283,7 @@ void main() {
       var textTop = tester.getTopRight(find.byType(SuperTextField)).dy;
       var viewportTop = tester.getTopRight(find.byType(SuperText)).dy;
       expect(textTop, moreOrLessEquals(viewportTop));
+      expect(SuperTextFieldInspector.findScrollOffset(), 0.0);
 
       // Scroll down to reveal the last line of text.
       await tester.drag(find.byType(SuperTextField), const Offset(0, -1000.0));
@@ -280,6 +293,10 @@ void main() {
       final textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
       final viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
       expect(textBottom, moreOrLessEquals(viewportBottom));
+      // The text is 3 lines tall, and the text field shows 2 of them, so the text
+      // field should be scrolled by exactly 1 line.
+      final lineHeight = tester.getSize(find.byType(SuperText)).height / 3;
+      expect(SuperTextFieldInspector.findScrollOffset(), moreOrLessEquals(lineHeight, epsilon: 0.5));
 
       // Scroll back up to the top of the text field.
       await tester.drag(find.byType(SuperTextField), const Offset(0, 1000.0));
@@ -289,6 +306,51 @@ void main() {
       textTop = tester.getTopRight(find.byType(SuperTextField)).dy;
       viewportTop = tester.getTopRight(find.byType(SuperText)).dy;
       expect(textTop, moreOrLessEquals(viewportTop));
+      expect(SuperTextFieldInspector.findScrollOffset(), 0.0);
+    });
+
+    testWidgetsOnMobile("multi-line scrolls to reveal the caret when it moves above the viewport after the user scrolls",
+        (tester) async {
+      final controller = AttributedTextEditingController(
+        text: AttributedText(
+          "The first line of text in the field\n"
+          "The second line of text in the field\n"
+          "The third line of text in the field",
+        ),
+      );
+
+      // Pump the widget tree with a SuperTextField with a maxHeight of 2 lines
+      // of text, which should overflow considering there are 3 lines of text.
+      await _pumpTestApp(
+        tester,
+        textController: controller,
+        minLines: 1,
+        maxLines: 2,
+        maxHeight: 40,
+      );
+
+      // Scroll down to reveal the last line of text, which hides the first line.
+      await tester.drag(find.byType(SuperTextField), const Offset(0, -1000.0));
+      await tester.pumpAndSettle();
+
+      // Ensure the text field is scrolled by exactly 1 line. The text is 3 lines
+      // tall, and the text field shows 2 of them.
+      final lineHeight = tester.getSize(find.byType(SuperText)).height / 3;
+      expect(
+        tester.getTopRight(find.byType(SuperText)).dy,
+        moreOrLessEquals(tester.getTopRight(find.byType(SuperTextField)).dy - lineHeight, epsilon: 0.5),
+      );
+      expect(SuperTextFieldInspector.findScrollOffset(), moreOrLessEquals(lineHeight, epsilon: 0.5));
+
+      // Move the caret to the beginning of the first line, which is above the viewport.
+      controller.selection = const TextSelection.collapsed(offset: 0);
+      await tester.pumpAndSettle();
+
+      // Ensure the text field scrolled back to the top to reveal the caret.
+      final textTop = tester.getTopRight(find.byType(SuperTextField)).dy;
+      final viewportTop = tester.getTopRight(find.byType(SuperText)).dy;
+      expect(textTop, moreOrLessEquals(viewportTop));
+      expect(SuperTextFieldInspector.findScrollOffset(), 0.0);
     });
 
     testWidgetsOnDesktop("multi-line is vertically scrollable when text spans more lines than maxLines",
@@ -314,6 +376,7 @@ void main() {
       var textTop = tester.getTopRight(find.byType(SuperTextField)).dy;
       var viewportTop = tester.getTopRight(find.byType(SuperText)).dy;
       expect(textTop, moreOrLessEquals(viewportTop));
+      expect(SuperTextFieldInspector.findScrollOffset(), 0.0);
 
       // Scroll down to reveal the last line of text.
       await tester.drag(
@@ -327,6 +390,10 @@ void main() {
       final textBottom = tester.getBottomRight(find.byType(SuperTextField)).dy;
       final viewportBottom = tester.getBottomRight(find.byType(SuperText)).dy;
       expect(textBottom, moreOrLessEquals(viewportBottom));
+      // The text is 3 lines tall, and the text field shows 2 of them, so the text
+      // field should be scrolled by exactly 1 line.
+      final lineHeight = tester.getSize(find.byType(SuperText)).height / 3;
+      expect(SuperTextFieldInspector.findScrollOffset(), moreOrLessEquals(lineHeight, epsilon: 0.5));
 
       // Scroll back up to the top of the text field.
       await tester.drag(
@@ -340,6 +407,7 @@ void main() {
       textTop = tester.getTopRight(find.byType(SuperTextField)).dy;
       viewportTop = tester.getTopRight(find.byType(SuperText)).dy;
       expect(textTop, moreOrLessEquals(viewportTop));
+      expect(SuperTextFieldInspector.findScrollOffset(), 0.0);
     });
   });
 }
