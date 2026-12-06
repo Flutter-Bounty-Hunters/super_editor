@@ -24,6 +24,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
 
   AndroidKeyboardSnapshot? _androidKeyboardSnapshot;
   IOSKeyboardSnapshot? _iosKeyboardSnapshot;
+  String? _keyboardInfo;
 
   @override
   void initState() {
@@ -118,6 +119,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
                       _buildCloseOnFocusOption(),
                       _buildFlutterLoggingOption(),
                       _buildPlatformLoggingOption(),
+                      _buildKeyboardInfo(),
                       if (defaultTargetPlatform == TargetPlatform.android) //
                         _buildAndroidKeyboardSnapshot(),
                       if (defaultTargetPlatform == TargetPlatform.iOS) //
@@ -139,6 +141,30 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildKeyboardInfo() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () async {
+              final keyboardInfo = await SuperKeyboard.instance.findKeyboardInfo();
+              if (!mounted) {
+                return;
+              }
+              setState(() {
+                _keyboardInfo = keyboardInfo;
+              });
+            },
+            child: const Text("Find Keyboard Info"),
+          ),
+          if (_keyboardInfo != null) //
+            Text(_keyboardInfo!),
+        ],
       ),
     );
   }
