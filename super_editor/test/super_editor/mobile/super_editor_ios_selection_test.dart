@@ -125,9 +125,35 @@ void main() {
           await gesture.up();
           await tester.pumpAndSettle();
 
-          // Ensure that the caret stayed put and the magnifier went away.
+          // Ensure that the caret stayed put, the magnifier went away, and the
+          // toolbar appeared.
           expect(SuperEditorInspector.findDocumentSelection(), _caretAt(33));
           expect(SuperEditorInspector.isMobileMagnifierVisible(), isFalse);
+          expect(SuperEditorInspector.isMobileToolbarVisible(), isTrue);
+        });
+
+        testWidgetsOnIos("shows the toolbar on release when the IME isn't connected", (tester) async {
+          await tester
+              .createDocument()
+              // "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod...",
+              .withSingleParagraph()
+              .withInputSource(TextInputSource.keyboard)
+              .useIosSelectionHeuristics(true)
+              .withiOSToolbarBuilder((context, mobileToolbarKey, focalPoint) =>
+                  IOSTextEditingFloatingToolbar(key: mobileToolbarKey, focalPoint: focalPoint))
+              .pump();
+
+          // Long press on the middle of "conse|ctetur", and release.
+          final gesture = await tester.longPressDownInParagraph("1", 33);
+          await tester.pump();
+          await gesture.up();
+          await tester.pumpAndSettle();
+
+          // Ensure that releasing the long-press showed the toolbar, rather than
+          // being treated as a tap on the caret, which hides the toolbar when the
+          // IME isn't connected.
+          expect(SuperEditorInspector.findDocumentSelection(), _caretAt(33));
+          expect(SuperEditorInspector.isMobileToolbarVisible(), isTrue);
         });
 
         testWidgetsOnIos("does nothing with hack global property", (tester) async {
@@ -385,6 +411,71 @@ void main() {
           // Release the gesture so the test system doesn't complain.
           await gesture.up();
           await tester.pump();
+        });
+
+        testWidgetsOnIos("ends when the press is cancelled", (tester) async {
+          await _pumpAppWithLongText(tester);
+
+          // Long press down on the middle of "conse|ctetur".
+          final longPress = await tester.longPressDownInParagraph("1", 33);
+          await tester.pump();
+
+          // Ensure the long-press placed the caret and shows the magnifier.
+          expect(SuperEditorInspector.findDocumentSelection(), _caretAt(33));
+          expect(SuperEditorInspector.isMobileMagnifierVisible(), isTrue);
+
+          // Cancel the press, instead of releasing it, which is what happens when
+          // another gesture takes the pointer away from the editor.
+          await longPress.cancel();
+          await tester.pumpAndSettle();
+
+          // Ensure the magnifier went away.
+          expect(SuperEditorInspector.isMobileMagnifierVisible(), isFalse);
+
+          // Drag horizontally somewhere else in the document.
+          await tester.pump(kDoubleTapTimeout);
+          final drag = await tester.startGesture(tester.getCenter(find.byType(SuperEditor)));
+          await tester.pump(kTapMinTime);
+          for (var i = 0; i < 5; i += 1) {
+            await drag.moveBy(const Offset(20, 0));
+            await tester.pump();
+          }
+
+          // Ensure the drag wasn't treated as a continuation of the cancelled
+          // long-press, which would move the caret and show the magnifier.
+          expect(SuperEditorInspector.isMobileMagnifierVisible(), isFalse);
+          expect(SuperEditorInspector.findDocumentSelection(), _caretAt(33));
+
+          // Release the gesture so the test system doesn't complain.
+          await drag.up();
+          await tester.pumpAndSettle();
+        });
+
+        testWidgetsOnIos("ends when the press is cancelled after the selection was cleared", (tester) async {
+          final testContext = await tester
+              .createDocument()
+              // "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod...",
+              .withSingleParagraph()
+              .useIosSelectionHeuristics(true)
+              .pump();
+
+          // Long press down on the middle of "conse|ctetur".
+          final longPress = await tester.longPressDownInParagraph("1", 33);
+          await tester.pump();
+          expect(SuperEditorInspector.findDocumentSelection(), _caretAt(33));
+
+          // Clear the selection while the long-press is still in progress, e.g.,
+          // because the app moved focus elsewhere.
+          testContext.editor.execute([const ClearSelectionRequest()]);
+          await tester.pump();
+
+          // Cancel the press.
+          await longPress.cancel();
+          await tester.pumpAndSettle();
+
+          // Ensure the long-press ended without an error, and the magnifier went away.
+          expect(tester.takeException(), isNull);
+          expect(SuperEditorInspector.isMobileMagnifierVisible(), isFalse);
         });
       });
 

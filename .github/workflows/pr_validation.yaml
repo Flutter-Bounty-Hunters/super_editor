@@ -273,6 +273,42 @@ jobs:
       # Run all tests
       - run: flutter test
 
+  test_super_keyboard_android:
+    runs-on: ubuntu-latest
+    env:
+      # Create the test host app outside of the repository, so that it stays
+      # independent of the repository's own Dart packages.
+      HOST_APP_DIR: ${{ github.workspace }}/../super_keyboard_test_host
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Java for Gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # The plugin's Android unit tests need a Flutter app to provide the Flutter
+      # embedding. Create a fresh app that depends on super_keyboard, so that the
+      # app's Android setup always matches what the current Flutter version expects.
+      - run: flutter create --platforms=android --project-name super_keyboard_test_host "$HOST_APP_DIR"
+      - run: flutter pub add super_keyboard --path "$GITHUB_WORKSPACE/super_keyboard"
+        working-directory: ${{ env.HOST_APP_DIR }}
+
+      # Generate the Gradle wrapper and local properties that Gradle needs.
+      - run: flutter build apk --config-only
+        working-directory: ${{ env.HOST_APP_DIR }}
+
+      # Run the plugin's Kotlin unit tests
+      - run: ./gradlew :super_keyboard:testDebugUnitTest
+        working-directory: ${{ env.HOST_APP_DIR }}/android
+
   test_goldens_super_keyboard:
     if: ${{ github.base_ref == 'main' }}
     runs-on: ubuntu-latest

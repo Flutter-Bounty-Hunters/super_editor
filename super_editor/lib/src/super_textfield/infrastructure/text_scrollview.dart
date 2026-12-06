@@ -422,21 +422,33 @@ class _TextScrollViewState extends State<TextScrollView>
   }) {
     return Align(
       alignment: _getAlignment(),
-      child: SingleChildScrollView(
-        key: _textFieldViewportKey,
-        controller: _scrollController,
-        // For single-line text fields, we do not allow horizontal scrolling,
-        // therefor we apply NeverScrollableScrollPhysics. For multi-line text
-        // fields, we pass null to allow the SingleChildScrollView to default
-        // to the appropriate scroll physics based on the host platform.
-        physics: isMultiline ? null : const NeverScrollableScrollPhysics(),
-        scrollDirection: isMultiline ? Axis.vertical : Axis.horizontal,
-        child: Padding(
-          padding: widget.padding ?? EdgeInsets.zero,
-          child: widget.child,
+      child: NotificationListener<ScrollEndNotification>(
+        onNotification: _onScrollEnd,
+        child: SingleChildScrollView(
+          key: _textFieldViewportKey,
+          controller: _scrollController,
+          // For single-line text fields, we do not allow horizontal scrolling,
+          // therefor we apply NeverScrollableScrollPhysics. For multi-line text
+          // fields, we pass null to allow the SingleChildScrollView to default
+          // to the appropriate scroll physics based on the host platform.
+          physics: isMultiline ? null : const NeverScrollableScrollPhysics(),
+          scrollDirection: isMultiline ? Axis.vertical : Axis.horizontal,
+          child: Padding(
+            padding: widget.padding ?? EdgeInsets.zero,
+            child: widget.child,
+          ),
         ),
       ),
     );
+  }
+
+  bool _onScrollEnd(ScrollEndNotification notification) {
+    if (notification.depth == 0) {
+      // The scroll view can scroll without the TextScrollController, e.g., when the
+      // user drags it. Update the TextScrollController with where it stopped.
+      widget.textScrollController._syncScrollOffset(_scrollController.offset);
+    }
+    return false;
   }
 
   /// Paints guides where the auto-scroll regions sit.
@@ -540,6 +552,13 @@ class TextScrollController with ChangeNotifier {
 
     _scrollOffset = newValue;
     notifyListeners();
+  }
+
+  /// Sets [scrollOffset] to [offset], which the scroll view has already scrolled to.
+  ///
+  /// Doesn't notify listeners, because the text is already displayed at [offset].
+  void _syncScrollOffset(double offset) {
+    _scrollOffset = offset;
   }
 
   _AutoScrollDirection? _autoScrollDirection;

@@ -244,6 +244,11 @@ class _UpstreamInlineMarkdownParser {
   final AttributedText attributedText;
   final int caretOffset;
 
+  /// The characters in [attributedText], with each placeholder replaced by
+  /// [AttributedText.placeholderCharacter], so that the character at every offset
+  /// is a `String`.
+  late final String _plainText = attributedText.toPlainText();
+
   final _possibleSyntaxes = <UpstreamMarkdownToken>[];
 
   _InlineMarkdownRun? findMarkdown() {
@@ -266,7 +271,7 @@ class _UpstreamInlineMarkdownParser {
     // Start visiting upstream characters by visiting the first character
     // and checking for possible syntaxes.
     for (final parser in parsers) {
-      final markdownToken = parser.startWith(attributedText[offset] as String, offset);
+      final markdownToken = parser.startWith(_plainText[offset], offset);
       if (markdownToken != null) {
         _possibleSyntaxes.add(markdownToken);
       }
@@ -278,7 +283,7 @@ class _UpstreamInlineMarkdownParser {
 
       // Update all existing possible syntaxes and remove any possible syntaxes
       // that are now invalid due to the new character.
-      _updatePossibleSyntaxes(attributedText[offset] as String, offset);
+      _updatePossibleSyntaxes(_plainText[offset], offset);
 
       // Store any successful parsers on a stack. We keep searching after successful
       // parsing because some parsers are essentially supersets of others, e.g., "*"
@@ -299,7 +304,7 @@ class _UpstreamInlineMarkdownParser {
         //
         // Finding a completed syntax isn't enough. We need to ensure that the
         // immediate upstream character before the syntax doesn't invalidate it.
-        final upstreamCharacter = attributedText[offset - 1] as String;
+        final upstreamCharacter = _plainText[offset - 1];
         successfulParsers.removeWhere((parser) => !parser.canFollowCharacter(upstreamCharacter));
       }
     }
@@ -325,21 +330,21 @@ class _UpstreamInlineMarkdownParser {
       return null;
     }
 
-    final characterAtCaret = attributedText[caretOffset - 1] as String; // -1 because caret sits after character
+    final characterAtCaret = _plainText[caretOffset - 1]; // -1 because caret sits after character
     if (characterAtCaret != " ") {
       // Don't linkify unless the user just inserted a space after the token.
       return null;
     }
 
     final endOfTokenOffset = caretOffset - 2;
-    if (attributedText[endOfTokenOffset] != ")") {
+    if (_plainText[endOfTokenOffset] != ")") {
       // All links end with a ")", therefore we know the upstream token
       // isn't a link. Short-circuit return.
       return null;
     }
 
     final markdownLinkRegex = RegExp(r"\[([\w\s\d]+)]\(((?:|https?://)[\w\d./?=#]+)\)");
-    final matches = markdownLinkRegex.allMatches(attributedText.toPlainText());
+    final matches = markdownLinkRegex.allMatches(_plainText);
     if (matches.isEmpty) {
       // Didn't find any links.
       return null;
