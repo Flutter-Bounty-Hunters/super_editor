@@ -777,6 +777,9 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
         // Rebuilds whenever this particular component view model changes
         // within the overall layout view model.
         _PresenterComponentBuilder(
+          // Key by node so that each component's state, including state above its
+          // GlobalKey, stays with its node when other nodes are inserted, deleted, or moved.
+          key: ValueKey(componentViewModel.nodeId),
           presenter: widget.presenter,
           watchNode: componentViewModel.nodeId,
           builder: (context, newComponentViewModel) {
@@ -890,6 +893,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
 
 class _PresenterComponentBuilder extends StatefulWidget {
   const _PresenterComponentBuilder({
+    super.key,
     required this.presenter,
     required this.watchNode,
     required this.builder,
