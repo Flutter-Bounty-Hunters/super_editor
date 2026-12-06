@@ -4,6 +4,14 @@ import "package:meta/meta.dart";
 ///
 /// This was copied from Flutter so that attributed_text could be distributed
 /// as a Dart package, instead of a Flutter package.
+///
+/// Whether the character at [end] is part of the range depends on the API that
+/// receives or returns the range. Most attributed_text APIs, such as
+/// `AttributedText.addAttribution()`, treat [end] as inclusive. APIs that copy
+/// text, such as `AttributedText.copyTextInRange()` and
+/// `AttributedText.substringInRange()`, as well as [isCollapsed], [textAfter],
+/// and [textInside], treat [end] as exclusive. Check the documentation of the API
+/// that you're using.
 @immutable
 class SpanRange {
   /// A span range that contains nothing and is not in the text.
@@ -13,9 +21,6 @@ class SpanRange {
   ///
   /// The [start] and [end] arguments must not be null. Both the [start] and
   /// [end] must either be greater than or equal to zero or both exactly -1.
-  ///
-  /// The text included in the range includes the character at [start], but not
-  /// the one at [end].
   ///
   /// Instead of creating an empty span range, consider using the [empty]
   /// constant.
@@ -38,7 +43,8 @@ class SpanRange {
   /// If [start] and [end] are both -1, the text range is empty.
   final int start;
 
-  /// The next index after the characters in this range.
+  /// The index of the last character in the range, or the next index after the
+  /// range, depending on the API that uses this range. See [SpanRange] for details.
   ///
   /// If [start] and [end] are both -1, the text range is empty.
   final int end;
