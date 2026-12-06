@@ -232,6 +232,10 @@ class SuperReaderState extends State<SuperReader> {
   final _documentLayoutLink = LayerLink();
   SingleColumnLayoutPresenter? _docLayoutPresenter;
   late SingleColumnStylesheetStyler _docStylesheetStyler;
+
+  /// The enclosing [DefaultTextStyle], which the stylesheet styler applies when the
+  /// stylesheet inherits the default text style.
+  TextStyle? _defaultTextStyle;
   final _customUnderlineStyler = CustomUnderlineStyler();
   late SingleColumnLayoutCustomComponentStyler _docLayoutPerComponentBlockStyler;
   late SingleColumnLayoutSelectionStyler _docLayoutSelectionStyler;
@@ -274,6 +278,15 @@ class SuperReaderState extends State<SuperReader> {
     _createReaderContext();
 
     _createLayoutPresenter();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // The default text style might have changed. Update it in the stylesheet styler.
+    _defaultTextStyle = DefaultTextStyle.of(context).style;
+    _docStylesheetStyler.defaultTextStyle = _defaultTextStyle;
   }
 
   @override
@@ -328,6 +341,7 @@ class SuperReaderState extends State<SuperReader> {
 
     _docStylesheetStyler = SingleColumnStylesheetStyler(
       stylesheet: widget.stylesheet,
+      defaultTextStyle: _defaultTextStyle,
     );
 
     _docLayoutPerComponentBlockStyler = SingleColumnLayoutCustomComponentStyler();

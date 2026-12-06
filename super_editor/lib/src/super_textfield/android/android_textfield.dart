@@ -38,6 +38,7 @@ class SuperAndroidTextField extends StatefulWidget {
     this.textAlign,
     this.textStyleBuilder = defaultTextFieldStyleBuilder,
     this.inlineWidgetBuilders = const [],
+    this.inheritDefaultTextStyle = false,
     this.hintBehavior = HintBehavior.displayHintUntilFocus,
     this.hintBuilder,
     this.minLines,
@@ -79,6 +80,9 @@ class SuperAndroidTextField extends StatefulWidget {
 
   /// {@macro super_text_field_inline_widget_builders}
   final InlineWidgetBuilderChain inlineWidgetBuilders;
+
+  /// {@macro super_text_field_inherit_default_text_style}
+  final bool inheritDefaultTextStyle;
 
   /// Policy for when the hint should be displayed.
   final HintBehavior hintBehavior;
@@ -656,9 +660,20 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
   }
 
   Widget _buildSelectableText() {
+    final defaultTextStyle = widget.inheritDefaultTextStyle ? DefaultTextStyle.of(context).style : null;
     final textSpan = _textEditingController.text.isNotEmpty
-        ? _textEditingController.text.computeInlineSpan(context, widget.textStyleBuilder, widget.inlineWidgetBuilders)
-        : TextSpan(text: "", style: widget.textStyleBuilder({}));
+        ? _textEditingController.text.computeInlineSpan(
+            context,
+            widget.textStyleBuilder,
+            widget.inlineWidgetBuilders,
+            defaultTextStyle: defaultTextStyle,
+          )
+        : TextSpan(
+            text: "",
+            style: defaultTextStyle != null
+                ? defaultTextStyle.merge(widget.textStyleBuilder({}))
+                : widget.textStyleBuilder({}),
+          );
 
     return Directionality(
       textDirection: _textDirection,

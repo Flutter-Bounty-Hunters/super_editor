@@ -43,6 +43,7 @@ class SuperIOSTextField extends StatefulWidget {
     this.tapHandlers = const [],
     this.textController,
     this.textStyleBuilder = defaultTextFieldStyleBuilder,
+    this.inheritDefaultTextStyle = false,
     this.inlineWidgetBuilders = const [],
     this.textAlign = TextAlign.left,
     this.padding,
@@ -88,6 +89,9 @@ class SuperIOSTextField extends StatefulWidget {
 
   /// {@macro super_text_field_inline_widget_builders}
   final InlineWidgetBuilderChain inlineWidgetBuilders;
+
+  /// {@macro super_text_field_inherit_default_text_style}
+  final bool inheritDefaultTextStyle;
 
   /// Padding placed around the text content of this text field, but within the
   /// scrollable viewport.
@@ -651,7 +655,12 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
 
   Widget _buildSelectableText() {
     final textSpan = _textEditingController.text //
-        .computeInlineSpan(context, widget.textStyleBuilder, widget.inlineWidgetBuilders);
+        .computeInlineSpan(
+      context,
+      widget.textStyleBuilder,
+      widget.inlineWidgetBuilders,
+      defaultTextStyle: widget.inheritDefaultTextStyle ? DefaultTextStyle.of(context).style : null,
+    );
 
     CaretStyle caretStyle = widget.caretStyle;
 
