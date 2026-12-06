@@ -259,6 +259,14 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   Timer? _tapDownLongPressTimer;
   Offset? _globalTapDownOffset;
   bool get _isLongPressInProgress => _longPressStrategy != null;
+
+  /// Whether [_onPanCancel] ended a long-press during the current gesture,
+  /// because the long-press never turned into a drag.
+  ///
+  /// When the user releases a long-press without dragging, [_onPanCancel] runs
+  /// before [_onTapUp]. This flag tells [_onTapUp] that the release ended a
+  /// long-press, rather than being a tap.
+  var _didEndLongPressDuringCurrentGesture = false;
   IosLongPressSelectionStrategy? _longPressStrategy;
 
   final GlobalKey<State<StatefulWidget>> _interactor = GlobalKey();
@@ -432,6 +440,8 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _onTapDown(TapDownDetails details) {
+    _didEndLongPressDuringCurrentGesture = false;
+
     if (scrollPosition.isScrollingNotifier.value) {
       // The user tapped while the document was scrolling.
       // Cancel the scroll momentum.
@@ -491,6 +501,16 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
     _controlsController.hideMagnifier();
+
+    if (_isLongPressInProgress || _didEndLongPressDuringCurrentGesture) {
+      // The user released a long-press without dragging. This isn't a tap, it's
+      // the end of the long-press, which already selected a word.
+      if (_isLongPressInProgress) {
+        _onLongPressEnd();
+      }
+      _didEndLongPressDuringCurrentGesture = false;
+      return;
+    }
 
     final selection = widget.readerContext.composer.selection;
     if (selection != null &&
@@ -658,26 +678,28 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     _globalTapDownOffset = null;
     _tapDownLongPressTimer?.cancel();
 
-    // TODO: to help the user drag handles instead of scrolling, try checking touch
-    //       placement during onTapDown, and then pick that up here. I think the little
-    //       bit of slop might be the problem.
-    final selection = widget.readerContext.composer.selection;
-    if (selection == null) {
-      return;
-    }
-
     if (_isLongPressInProgress) {
       _dragMode = DragMode.longPress;
       _dragHandleType = null;
       _longPressStrategy!.onLongPressDragStart();
-    } else if (_isOverBaseHandle(details.localPosition)) {
-      _dragMode = DragMode.base;
-      _dragHandleType = HandleType.upstream;
-    } else if (_isOverExtentHandle(details.localPosition)) {
-      _dragMode = DragMode.extent;
-      _dragHandleType = HandleType.downstream;
     } else {
-      return;
+      // TODO: to help the user drag handles instead of scrolling, try checking touch
+      //       placement during onTapDown, and then pick that up here. I think the little
+      //       bit of slop might be the problem.
+      final selection = widget.readerContext.composer.selection;
+      if (selection == null) {
+        return;
+      }
+
+      if (_isOverBaseHandle(details.localPosition)) {
+        _dragMode = DragMode.base;
+        _dragHandleType = HandleType.upstream;
+      } else if (_isOverExtentHandle(details.localPosition)) {
+        _dragMode = DragMode.extent;
+        _dragHandleType = HandleType.downstream;
+      } else {
+        return;
+      }
     }
 
     _controlsController.hideToolbar();
@@ -720,6 +742,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
+    if (_dragMode == null) {
+      // _onPanStart() rejected this drag, so we don't have any drag state to update.
+      return;
+    }
+
     // The user is dragging a handle. Update the document selection, and
     // auto-scroll, if needed.
     _globalDragOffset = details.globalPosition;
@@ -748,6 +775,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
   }
 
   void _updateSelectionForNewDragHandleLocation() {
+    final selection = widget.readerContext.composer.selection;
+    if (selection == null) {
+      return;
+    }
+
     final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
     final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
     final docDragPosition = _docLayout
@@ -758,11 +790,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
     }
 
     if (_dragHandleType == HandleType.upstream) {
-      _setSelection(widget.readerContext.composer.selection!.copyWith(
+      _setSelection(selection.copyWith(
         base: docDragPosition,
       ));
     } else if (_dragHandleType == HandleType.downstream) {
-      _setSelection(widget.readerContext.composer.selection!.copyWith(
+      _setSelection(selection.copyWith(
         extent: docDragPosition,
       ));
     }
@@ -770,6 +802,12 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
   void _onPanEnd(DragEndDetails details) {
     scrollPosition.removeListener(_onAutoScrollChange);
+
+    if (_dragMode != null) {
+      // The user was dragging a selection change in some way, either with handles
+      // or with a long-press. Finish that interaction.
+      _onDragSelectionEnd();
+    }
   }
 
   void _onPanCancel() {
@@ -777,6 +815,12 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
     if (_dragMode != null) {
       _onDragSelectionEnd();
+    } else if (_isLongPressInProgress) {
+      // The long-press ended before it turned into a drag, either because the user
+      // released it, or because another gesture took the pointer away. End the
+      // long-press, so that the next drag isn't treated as a continuation of it.
+      _onLongPressEnd();
+      _didEndLongPressDuringCurrentGesture = true;
     }
   }
 
@@ -808,7 +852,15 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
     _controlsController.hideMagnifier();
-    if (!widget.readerContext.composer.selection!.isCollapsed) {
+
+    final selection = widget.readerContext.composer.selection;
+    if (selection == null) {
+      // The selection might be gone, e.g., when the app cleared it while the user
+      // was still pressing.
+      return;
+    }
+
+    if (!selection.isCollapsed) {
       _controlsController.showToolbar();
     } else {
       // Read-only documents don't support collapsed selections.
@@ -843,6 +895,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
       return;
     }
 
+    final selection = widget.readerContext.composer.selection;
+    if (selection == null) {
+      return;
+    }
+
     late DocumentPosition basePosition;
     late DocumentPosition extentPosition;
     switch (_dragHandleType!) {
@@ -851,9 +908,9 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
         return;
       case HandleType.upstream:
         basePosition = dragPosition;
-        extentPosition = widget.readerContext.composer.selection!.extent;
+        extentPosition = selection.extent;
       case HandleType.downstream:
-        basePosition = widget.readerContext.composer.selection!.base;
+        basePosition = selection.base;
         extentPosition = dragPosition;
     }
 

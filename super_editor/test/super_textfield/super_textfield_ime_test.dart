@@ -571,6 +571,24 @@ void main() {
       expect(controller.isAttachedToIme, isFalse);
     });
 
+    testWidgetsOnAllPlatforms("stops handling IME actions when disposed", (tester) async {
+      final controller = ImeAttributedTextEditingController();
+      await _pumpSuperTextField(tester, controller);
+
+      // Place the caret to open an IME connection.
+      await tester.placeCaretInSuperTextField(0);
+
+      // Ensure the text field handles the IME's actions.
+      expect(controller.onPerformActionPressed, isNotNull);
+
+      // Pump a different tree to cause the text field to dispose.
+      await tester.pumpWidget(const MaterialApp());
+
+      // Ensure the controller, which outlives the text field, no longer
+      // calls the disposed text field.
+      expect(controller.onPerformActionPressed, isNull);
+    });
+
     testWidgetsOnAllPlatforms("applies custom IME configuration", (tester) async {
       // Pump a SuperTextField with an IME configuration with values
       // that differ from the defaults.

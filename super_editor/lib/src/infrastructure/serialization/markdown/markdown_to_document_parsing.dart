@@ -435,19 +435,24 @@ class _MarkdownToDocument implements md.NodeVisitor {
   }
 
   void _addTask(md.Element element) {
-    var checked = false;
-    if (element.children != null && //
-        element.children!.isNotEmpty &&
-        element.children!.first is md.Element &&
-        (element.children!.first as md.Element).tag == "input") {
-      checked = (element.children!.first as md.Element).attributes["checked"] == "true";
-    }
+    // In a tight list, the task's checkbox and text are children of the list item.
+    // In a loose list, which has blank lines between its items, the checkbox and
+    // text are wrapped in a paragraph within the list item.
+    final listItemChildren = element.children ?? const <md.Node>[];
+    final taskContent = listItemChildren.length == 1 &&
+            listItemChildren.first is md.Element &&
+            (listItemChildren.first as md.Element).tag == "p"
+        ? (listItemChildren.first as md.Element).children ?? const <md.Node>[]
+        : listItemChildren;
+
+    final checkbox = taskContent.whereType<md.Element>().where((node) => node.tag == "input").firstOrNull;
+    final text = taskContent.where((node) => node != checkbox).map((node) => node.textContent).join();
 
     _content.add(
       TaskNode(
         id: Editor.createNodeId(),
-        text: _parseInlineText(element.textContent),
-        isComplete: checked,
+        text: _parseInlineText(text),
+        isComplete: checkbox?.attributes["checked"] == "true",
       ),
     );
   }

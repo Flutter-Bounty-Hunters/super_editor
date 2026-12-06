@@ -606,7 +606,8 @@ void main() {
       expect(SuperEditorInspector.findDocumentSelection(), isNull);
     });
 
-    testWidgetsOnDesktop("stops momentum on tap down with trackpad and doesn't place the caret", (tester) async {
+    testWidgetsOnDesktop("stops momentum when a finger rests on the trackpad and doesn't place the caret",
+        (tester) async {
       final scrollController = ScrollController();
 
       await tester //
@@ -618,40 +619,49 @@ void main() {
       // Ensure the editor initially has no selection.
       expect(SuperEditorInspector.findDocumentSelection(), isNull);
 
-      // Fling scroll the editor with the trackpad.
+      // Fling scroll the editor with the trackpad. Give each movement a time stamp,
+      // so that the fling has a velocity, which creates momentum.
       final scrollGesture = await tester.startGesture(
         tester.getCenter(find.byType(SuperEditor)),
         kind: PointerDeviceKind.trackpad,
       );
-      await scrollGesture.moveBy(const Offset(0, -1000));
-      await scrollGesture.up();
-
-      // Pump a few frames of momentum.
-      for (var i = 0; i < 25; i += 1) {
+      for (var i = 1; i <= 5; i += 1) {
+        await scrollGesture.moveBy(const Offset(0, -60), timeStamp: Duration(milliseconds: 16 * i));
         await tester.pump(const Duration(milliseconds: 16));
       }
+
+      // Ensure the editor scrolled by the distance of the drag.
+      expect(scrollController.offset, moreOrLessEquals(300.0, epsilon: 0.5));
+
+      await scrollGesture.up(timeStamp: const Duration(milliseconds: 96));
+
+      // Pump a few frames of momentum.
+      for (var i = 0; i < 9; i += 1) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final scrollOffsetBeforeLastFrame = scrollController.offset;
+      await tester.pump(const Duration(milliseconds: 16));
       final scrollOffsetInMiddleOfMomentum = scrollController.offset;
 
-      // Ensure the editor scrolled.
-      expect(scrollOffsetInMiddleOfMomentum, greaterThan(0.0));
+      // Ensure the editor is still scrolling with momentum, by at least 20 pixels
+      // per frame.
+      expect(scrollOffsetInMiddleOfMomentum - scrollOffsetBeforeLastFrame, greaterThan(20.0));
 
-      // Tap down to stop the momentum.
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(SuperEditor)),
-        kind: PointerDeviceKind.trackpad,
-      );
+      // Rest a finger on the trackpad to stop the momentum, which the platform reports
+      // as a scroll inertia cancel event.
+      final trackpad = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(trackpad.addPointer(location: tester.getCenter(find.byType(SuperEditor))));
+      await tester.sendEventToBinding(trackpad.scrollInertiaCancel());
 
       // Let any remaining momentum run (there shouldn't be any).
       await tester.pumpAndSettle();
 
-      // Ensure that the momentum stopped exactly where we tapped.
+      // Ensure that the momentum stopped exactly where the finger came to rest.
       expect(scrollController.offset, scrollOffsetInMiddleOfMomentum);
 
-      // Release the pointer.
-      await gesture.up();
-      await tester.pump();
+      await tester.sendEventToBinding(trackpad.removePointer());
 
-      // Ensure that tapping on the editor didn't change the selection.
+      // Ensure that resting a finger on the trackpad didn't change the selection.
       expect(SuperEditorInspector.findDocumentSelection(), isNull);
     });
 
