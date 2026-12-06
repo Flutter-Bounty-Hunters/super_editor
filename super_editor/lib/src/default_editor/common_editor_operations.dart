@@ -725,7 +725,11 @@ class CommonEditorOperations {
       nodePosition: newExtentNodePosition,
     );
 
-    _updateSelectionExtent(position: newExtent, expandSelection: expand);
+    _updateSelectionExtent(
+      position: newExtent,
+      expandSelection: expand,
+      changeType: _selectionChangeTypeForPush(expand: expand),
+    );
 
     return true;
   }
@@ -796,7 +800,11 @@ class CommonEditorOperations {
       nodePosition: newExtentNodePosition,
     );
 
-    _updateSelectionExtent(position: newExtent, expandSelection: expand);
+    _updateSelectionExtent(
+      position: newExtent,
+      expandSelection: expand,
+      changeType: _selectionChangeTypeForPush(expand: expand),
+    );
 
     return true;
   }
@@ -980,16 +988,32 @@ class CommonEditorOperations {
     return true;
   }
 
+  /// Returns the [SelectionChangeType] for pushing the selection extent to a new
+  /// position, e.g., by pressing UP ARROW, when the selection [expand]s, or not.
+  SelectionChangeType _selectionChangeTypeForPush({required bool expand}) {
+    if (expand) {
+      return SelectionChangeType.pushExtent;
+    }
+    return composer.selection!.isCollapsed ? SelectionChangeType.pushCaret : SelectionChangeType.collapseSelection;
+  }
+
+  /// Moves the selection extent to [position], expanding the selection if
+  /// [expandSelection] is `true`, otherwise collapsing the selection at [position].
+  ///
+  /// By default, the selection change is reported as a [SelectionChangeType.expandSelection]
+  /// or a [SelectionChangeType.collapseSelection]. Pass a [changeType] to report a
+  /// different type of change.
   void _updateSelectionExtent({
     required DocumentPosition position,
     required bool expandSelection,
+    SelectionChangeType? changeType,
   }) {
     if (expandSelection) {
       // Selection should be expanded.
       editor.execute([
         ChangeSelectionRequest(
           composer.selection!.expandTo(position),
-          SelectionChangeType.expandSelection,
+          changeType ?? SelectionChangeType.expandSelection,
           SelectionReason.userInteraction,
         ),
         // Since we are moving the caret, we clear the composing region (if any)
@@ -1003,7 +1027,7 @@ class CommonEditorOperations {
       editor.execute([
         ChangeSelectionRequest(
           DocumentSelection.collapsed(position: position),
-          SelectionChangeType.collapseSelection,
+          changeType ?? SelectionChangeType.collapseSelection,
           SelectionReason.userInteraction,
         ),
         // Since we are moving the caret, we clear the composing region (if any)
