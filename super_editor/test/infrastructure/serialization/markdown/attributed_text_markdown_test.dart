@@ -66,5 +66,90 @@ void main() {
         "This is **ove*rla**pping* styles.",
       );
     });
+
+    group("styles that start or end with whitespace >", () {
+      test("places syntax after whitespace at the start of the style", () {
+        expect(
+          _styledText("This is bold text.", {boldAttribution: const SpanRange(7, 11)}).toMarkdown(),
+          "This is **bold** text.",
+        );
+      });
+
+      test("places syntax before whitespace at the end of the style", () {
+        expect(
+          _styledText("This is bold text.", {boldAttribution: const SpanRange(8, 12)}).toMarkdown(),
+          "This is **bold** text.",
+        );
+      });
+
+      test("keeps whitespace between styled words within the style", () {
+        expect(
+          _styledText("This is bold text.", {boldAttribution: const SpanRange(7, 16)}).toMarkdown(),
+          "This is **bold text**.",
+        );
+      });
+
+      test("places syntax around words for multiple styles with the same whitespace", () {
+        expect(
+          _styledText("This is bold text.", {
+            boldAttribution: const SpanRange(7, 12),
+            italicsAttribution: const SpanRange(7, 12),
+          }).toMarkdown(),
+          "This is ***bold*** text.",
+        );
+      });
+
+      test("places syntax around words for multiple styles with different whitespace", () {
+        expect(
+          _styledText("This is bold text.", {
+            boldAttribution: const SpanRange(8, 11),
+            italicsAttribution: const SpanRange(7, 12),
+          }).toMarkdown(),
+          "This is ***bold*** text.",
+        );
+      });
+
+      test("places syntax around words for strikethrough and underline", () {
+        expect(
+          _styledText("This is struck and underlined text.", {
+            strikethroughAttribution: const SpanRange(7, 14),
+            underlineAttribution: const SpanRange(18, 29),
+          }).toMarkdown(),
+          "This is ~struck~ and ¬underlined¬ text.",
+        );
+      });
+
+      test("doesn't add syntax for a style that only covers whitespace", () {
+        expect(
+          _styledText("This is bold text.", {boldAttribution: const SpanRange(12, 12)}).toMarkdown(),
+          "This is bold text.",
+        );
+      });
+
+      test("keeps whitespace within code, because it's part of the code", () {
+        expect(
+          _styledText("This is code text.", {codeAttribution: const SpanRange(7, 12)}).toMarkdown(),
+          "This is` code `text.",
+        );
+      });
+
+      test("produces Markdown that parses back to the same style", () {
+        final markdown = _styledText("This is bold text.", {boldAttribution: const SpanRange(7, 12)}).toMarkdown();
+
+        expect(
+          attributedTextFromMarkdown(markdown).getAttributionSpansByFilter((attribution) => true),
+          {const AttributionSpan(attribution: boldAttribution, start: 8, end: 11)},
+        );
+      });
+    });
   });
+}
+
+/// Returns [text] with each attribution in [styles] applied to its [SpanRange].
+AttributedText _styledText(String text, Map<Attribution, SpanRange> styles) {
+  final attributedText = AttributedText(text);
+  for (final entry in styles.entries) {
+    attributedText.addAttribution(entry.key, entry.value);
+  }
+  return attributedText;
 }

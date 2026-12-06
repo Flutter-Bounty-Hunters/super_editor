@@ -22,12 +22,18 @@ class TextLayoutSelectionHighlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: TextSelectionPainter(
-        textLayout: textLayout,
-        selectionColor: style.color,
-        borderRadius: style.borderRadius,
-        textSelection: selection,
+    // Expand to fill the text layer so that the painter's coordinate space
+    // lines up with the text. Without this, the painter is sized to zero,
+    // and a non-positioned Stack aligns it to the start corner, which is the
+    // top-right corner for RTL text, pushing the highlight beyond the text.
+    return SizedBox.expand(
+      child: CustomPaint(
+        painter: TextSelectionPainter(
+          textLayout: textLayout,
+          selectionColor: style.color,
+          borderRadius: style.borderRadius,
+          textSelection: selection,
+        ),
       ),
     );
   }

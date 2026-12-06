@@ -167,6 +167,26 @@ void main() {
       expect(textBlock.textLayout, isA<TextLayout>());
     });
 
+    group("selection highlight >", () {
+      testWidgets("covers the text in LTR", (tester) async {
+        await _pumpSuperTextWithSelectionHighlight(tester, TextDirection.ltr);
+
+        expect(
+          tester.getRect(find.byType(TextLayoutSelectionHighlight)),
+          tester.getRect(find.byKey(superTextKey)),
+        );
+      });
+
+      testWidgets("covers the text in RTL", (tester) async {
+        await _pumpSuperTextWithSelectionHighlight(tester, TextDirection.rtl);
+
+        expect(
+          tester.getRect(find.byType(TextLayoutSelectionHighlight)),
+          tester.getRect(find.byKey(superTextKey)),
+        );
+      });
+    });
+
     group("text layout >", () {
       // TODO: getOffsetAtPosition()
       // TODO: getLineHeightAtPosition()
@@ -608,6 +628,35 @@ Widget _buildScaffold({
     home: Scaffold(
       body: Center(
         child: child,
+      ),
+    ),
+  );
+}
+
+/// Pumps a [SuperText] with the given [textDirection], displaying a selection
+/// highlight beneath the text, inside a non-positioned [Stack], which is how
+/// apps typically compose text layers.
+Future<void> _pumpSuperTextWithSelectionHighlight(WidgetTester tester, TextDirection textDirection) async {
+  await tester.pumpWidget(
+    buildTestScaffold(
+      child: Directionality(
+        textDirection: textDirection,
+        child: SuperText(
+          key: superTextKey,
+          richText: const TextSpan(text: "مرحبا بالعالم", style: _testTextStyle),
+          textDirection: textDirection,
+          layerBeneathBuilder: (context, textLayout) {
+            return Stack(
+              children: [
+                TextLayoutSelectionHighlight(
+                  textLayout: textLayout,
+                  style: _primaryHighlightStyle,
+                  selection: const TextSelection(baseOffset: 0, extentOffset: 5),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     ),
   );

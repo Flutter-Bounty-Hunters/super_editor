@@ -1,4 +1,4 @@
-import "dart:ui";
+import "dart:math";
 
 import "package:attributed_text/attributed_text.dart";
 import "package:flutter/foundation.dart";
@@ -404,6 +404,15 @@ extension Markdown on AttributedText {
 
 /// Serializes an [AttributedText] into markdown format
 class AttributedTextMarkdownSerializer extends AttributionVisitor {
+  /// Styles whose Markdown syntax must sit directly against non-whitespace text,
+  /// e.g., "**bold**" is bold, but "** bold**" isn't.
+  static final Set<Attribution> _stylesThatCantSurroundWhitespace = {
+    boldAttribution,
+    italicsAttribution,
+    strikethroughAttribution,
+    underlineAttribution,
+  };
+
   /// Serializes style attributions into markdown syntax in a repeatable
   /// order such that opening and closing styles match each other on
   /// the opening and closing ends of a span.
@@ -460,16 +469,73 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
     return "";
   }
 
+  /// Returns a copy of [attributedText] in which each run of a style in
+  /// [_stylesThatCantSurroundWhitespace] excludes whitespace at its start and end,
+  /// so that the Markdown syntax for the style is placed around the styled words.
+  static AttributedText _withoutStylesOnSurroundingWhitespace(AttributedText attributedText) {
+    final text = attributedText.toPlainText();
+    final trimmedText = attributedText.copyText(0);
+
+    for (final style in _stylesThatCantSurroundWhitespace) {
+      for (final run in _findStyleRuns(attributedText, style)) {
+        if (run.end >= text.length) {
+          // The run extends beyond the text, e.g., within an empty paragraph, so
+          // there's no text to trim. Leave the run as-is.
+          continue;
+        }
+
+        var start = run.start;
+        while (start <= run.end && _isWhitespace(text[start])) {
+          start += 1;
+        }
+        var end = run.end;
+        while (end >= start && _isWhitespace(text[end])) {
+          end -= 1;
+        }
+
+        if (start > run.start) {
+          trimmedText.removeAttribution(style, SpanRange(run.start, start - 1));
+        }
+        if (end < run.end) {
+          trimmedText.removeAttribution(style, SpanRange(end + 1, run.end));
+        }
+      }
+    }
+
+    return trimmedText;
+  }
+
+  /// Returns the ranges of text in [attributedText] that have the given [style], with
+  /// adjacent spans of the [style] combined into a single range.
+  static List<SpanRange> _findStyleRuns(AttributedText attributedText, Attribution style) {
+    final spans = attributedText.getAttributionSpansByFilter((attribution) => attribution == style).toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+
+    final runs = <SpanRange>[];
+    for (final span in spans) {
+      if (runs.isNotEmpty && span.start <= runs.last.end + 1) {
+        runs.last = SpanRange(runs.last.start, max(runs.last.end, span.end));
+      } else {
+        runs.add(SpanRange(span.start, span.end));
+      }
+    }
+    return runs;
+  }
+
+  static bool _isWhitespace(String character) => character.trim().isEmpty;
+
   late String _fullText;
   late StringBuffer _buffer;
   late int _bufferCursor;
 
   String serialize(AttributedText attributedText) {
-    _fullText = attributedText.toPlainText();
+    final textToSerialize = _withoutStylesOnSurroundingWhitespace(attributedText);
+
+    _fullText = textToSerialize.toPlainText();
     _buffer = StringBuffer();
     _bufferCursor = 0;
-    if (attributedText.toPlainText().isNotEmpty) {
-      attributedText.visitAttributions(this);
+    if (_fullText.isNotEmpty) {
+      textToSerialize.visitAttributions(this);
     }
     return _buffer.toString();
   }
@@ -728,8 +794,8 @@ class TableBlockNodeSerializer extends NodeTypedDocumentNodeMarkdownSerializer<T
 
     final textAlign = firstDataCell.getMetadataValue("textAlign");
     return switch (textAlign) {
-      TextAlign.center => ":--:",
-      TextAlign.right => "--:",
+      "center" => ":--:",
+      "right" => "--:",
       _ => "---",
     };
   }

@@ -484,11 +484,12 @@ enum SelectionChangeType {
   /// dragging with the mouse.
   placeExtent,
 
-  /// Place the caret based on a desire to move the previous caret position upstream or downstream.
+  /// Place the caret based on a desire to move the previous caret position upstream, downstream,
+  /// up, or down, such as by pressing LEFT ARROW or UP ARROW.
   pushCaret,
 
-  /// Expand/contract a selection by pushing the extent upstream or downstream, such as by pressing
-  /// SHIFT + LEFT ARROW.
+  /// Expand/contract a selection by pushing the extent upstream, downstream, up, or down, such as
+  /// by pressing SHIFT + LEFT ARROW or SHIFT + UP ARROW.
   pushExtent,
 
   /// Expand a caret to an expanded selection, or move the base or extent of an already expanded selection.
