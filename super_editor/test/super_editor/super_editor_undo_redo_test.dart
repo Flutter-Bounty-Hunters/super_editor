@@ -30,6 +30,52 @@ void main() {
       expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "a");
     });
 
+    testWidgetsOnMac("can wrap the default undo and redo keyboard actions", (tester) async {
+      // Apps can wrap the default undo and redo actions, e.g., to log them, which
+      // requires the actions to be exported.
+      var undoCount = 0;
+      var redoCount = 0;
+
+      await tester //
+          .createDocument()
+          .withSingleEmptyParagraph()
+          .enableHistory(true)
+          .withAddedKeyboardActions(
+        prepend: [
+          ({required SuperEditorContext editContext, required KeyEvent keyEvent}) {
+            final instruction = undoWhenCmdZOrCtrlZIsPressed(editContext: editContext, keyEvent: keyEvent);
+            if (instruction == ExecutionInstruction.haltExecution) {
+              undoCount += 1;
+            }
+            return instruction;
+          },
+          ({required SuperEditorContext editContext, required KeyEvent keyEvent}) {
+            final instruction = redoWhenCmdShiftZOrCtrlShiftZIsPressed(editContext: editContext, keyEvent: keyEvent);
+            if (instruction == ExecutionInstruction.haltExecution) {
+              redoCount += 1;
+            }
+            return instruction;
+          },
+        ],
+      ).pump();
+
+      await tester.placeCaretInParagraph("1", 0);
+      await tester.typeImeText("a");
+      expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "a");
+
+      // Ensure the wrapped undo action undoes the typing.
+      await tester.pressCmdZ(tester);
+      await tester.pump();
+      expect(undoCount, 1);
+      expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "");
+
+      // Ensure the wrapped redo action redoes the typing.
+      await tester.pressCmdShiftZ(tester);
+      await tester.pump();
+      expect(redoCount, 1);
+      expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "a");
+    });
+
     group("text insertion >", () {
       testWidgets("insert a word", (tester) async {
         final document = deserializeMarkdownToDocument("Hello  world");
