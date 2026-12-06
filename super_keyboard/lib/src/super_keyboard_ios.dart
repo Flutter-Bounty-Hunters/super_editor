@@ -3,6 +3,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_keyboard/src/keyboard.dart";
 import "package:super_keyboard/src/logging.dart";
+import "package:super_keyboard/src/super_keyboard_ios_snapshot.dart";
 
 class SuperKeyboardIOSBuilder extends StatefulWidget {
   const SuperKeyboardIOSBuilder({
@@ -87,6 +88,15 @@ class SuperKeyboardIOS {
   /// Disable platform-side logging, e.g., iOS logs.
   Future<void> disablePlatformLogging() async {
     await _methodChannel.invokeMethod("stopLogging");
+  }
+
+  /// Collects keyboard-related state that iOS reports through UIKit and the
+  /// GameController framework, all at the same moment.
+  ///
+  /// See [IOSKeyboardSnapshot] for the iOS call that produces each value.
+  Future<IOSKeyboardSnapshot> getKeyboardSnapshot() async {
+    final message = await _methodChannel.invokeMapMethod<Object?, Object?>("getKeyboardSnapshot");
+    return iosKeyboardSnapshotFromPlatform(message!);
   }
 
   ValueListenable<MobileWindowGeometry> get geometry => _geometry;

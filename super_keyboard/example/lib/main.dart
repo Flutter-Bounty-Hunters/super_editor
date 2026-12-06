@@ -23,6 +23,7 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
   var _isPlatformLoggingEnabled = false;
 
   AndroidKeyboardSnapshot? _androidKeyboardSnapshot;
+  IOSKeyboardSnapshot? _iosKeyboardSnapshot;
 
   @override
   void initState() {
@@ -119,6 +120,8 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
                       _buildPlatformLoggingOption(),
                       if (defaultTargetPlatform == TargetPlatform.android) //
                         _buildAndroidKeyboardSnapshot(),
+                      if (defaultTargetPlatform == TargetPlatform.iOS) //
+                        _buildIOSKeyboardSnapshot(),
                       ValueListenableBuilder(
                         valueListenable: SuperKeyboard.instance.mobileGeometry,
                         builder: (context, value, child) {
@@ -175,6 +178,36 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
             Text("Version: ${snapshot.packageInfo?.versionName ?? "???"}"),
             Text("Language: ${snapshot.currentInputMethodSubtype?.languageTag ?? "???"}"),
             Text("Physical keyboards: ${physicalKeyboards.map((keyboard) => keyboard.name).join(", ")}"),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIOSKeyboardSnapshot() {
+    final snapshot = _iosKeyboardSnapshot;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () async {
+              final snapshot = await SuperKeyboardIOS.instance.getKeyboardSnapshot();
+              if (!mounted) {
+                return;
+              }
+              setState(() {
+                _iosKeyboardSnapshot = snapshot;
+              });
+            },
+            child: const Text("Get Keyboard Snapshot"),
+          ),
+          if (snapshot != null) ...[
+            Text("Keyboard language: ${snapshot.textInputMode?.primaryLanguage ?? "???"}"),
+            Text(
+              "Physical keyboard: ${snapshot.coalesced == null ? "None" : snapshot.coalesced!.vendorName ?? "Unknown vendor"}",
+            ),
           ],
         ],
       ),
