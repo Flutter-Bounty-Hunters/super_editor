@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
 import "package:material_ui/material_ui.dart";
@@ -649,7 +651,7 @@ void main() {
 
         // Navigate to screen 2, while simultaneously closing the keyboard (which is what
         // happens when navigating to a new screen without an IME connection).
-        navigatorKey.currentState!.pushNamed("/second");
+        unawaited(navigatorKey.currentState!.pushNamed("/second"));
 
         // CRITICAL: The reason navigation is a problem is because the first pump of a new
         // screen happens before the keyboard starts to close (in a real app). Therefore, we

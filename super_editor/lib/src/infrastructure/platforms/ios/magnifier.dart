@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:ui";
 
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -85,11 +86,11 @@ class _IOSFollowingMagnifierState extends State<IOSFollowingMagnifier> with Sing
 
   void _onWantsToShowMagnifierChanged() {
     if (widget.show) {
-      _animationController.forward();
+      unawaited(_animationController.forward());
     } else {
       // The desire to show the magnifier changed from visible to invisible. Run the exit
       // animation and set the magnifier to invisible when the animation finishes.
-      _animationController.reverse();
+      unawaited(_animationController.reverse());
     }
   }
 

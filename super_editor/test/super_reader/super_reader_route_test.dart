@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
 import "package:material_ui/material_ui.dart";
@@ -21,7 +23,7 @@ void main() {
                       return ElevatedButton(
                         child: const Text("delegatedTransition"),
                         onPressed: () {
-                          Navigator.of(context).push(_TestRoute());
+                          unawaited(Navigator.of(context).push(_TestRoute()));
                         },
                       );
                     }),

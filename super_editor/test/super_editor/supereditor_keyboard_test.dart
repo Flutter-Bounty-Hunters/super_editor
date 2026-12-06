@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_robots/flutter_test_robots.dart";
@@ -776,9 +778,9 @@ void main() {
               ),
             )
             .build();
-        navigationKey.currentState!.push(MaterialPageRoute(builder: (context) {
+        unawaited(navigationKey.currentState!.push(MaterialPageRoute(builder: (context) {
           return superEditorAndContext.widget;
-        }));
+        })));
         await tester.pumpAndSettle(); // navigation transition
 
         // Ensure the first page is no longer visible.

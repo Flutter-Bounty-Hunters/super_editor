@@ -391,10 +391,10 @@ class TagUserReaction extends EditReaction {
   void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     editorStableTagsLog
       ..info("Reacting to possible stable tagging")
-      ..info("Incoming change list:");
-    editorStableTagsLog.info(changeList.map((event) => event.runtimeType).toList());
-    editorStableTagsLog.info(
-        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+      ..info("Incoming change list:")
+      ..info(changeList.map((event) => event.runtimeType).toList())
+      ..info(
+          "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
     final document = editorContext.document;
     _healCancelledTags(requestDispatcher, document, changeList);

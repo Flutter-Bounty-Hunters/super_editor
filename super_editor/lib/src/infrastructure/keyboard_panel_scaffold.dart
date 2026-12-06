@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 
 import "package:flutter/foundation.dart";
@@ -232,8 +233,9 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
 
     widget.controller.detach();
 
-    _panelHeightController.removeListener(_onPanelHeightChange);
-    _panelHeightController.dispose();
+    _panelHeightController
+      ..removeListener(_onPanelHeightChange)
+      ..dispose();
 
     if (_overlayPortalController.isShowing) {
       // WARNING: We can only call `hide()` if `isShowing` is `true`. If we blindly
@@ -438,7 +440,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
         // keyboard.
         _panelHeightController.value = 1.0;
       } else {
-        _panelHeightController.forward();
+        unawaited(_panelHeightController.forward());
       }
 
       _softwareKeyboardController!.hide();
@@ -458,14 +460,14 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
       if (!_wantsToShowSoftwareKeyboard) {
         // We don't want the panel or the keyboard, so animate the panel down.
         // The active panel will be null'ed out when the animation is complete.
-        _panelHeightController.reverse();
+        unawaited(_panelHeightController.reverse());
       } else {
         // We want the keyboard to replace the panel. Wait for keyboard to
         // raise before closing the panel. This is handled elsewhere.
       }
 
       _activePanel = null;
-      _panelHeightController.reverse();
+      unawaited(_panelHeightController.reverse());
 
       // Open the keyboard.
       _softwareKeyboardController!.open(viewId: View.of(context).viewId);
@@ -491,7 +493,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
         _activePanel = null;
       } else {
         // Note: The _activePanel will be null'ed out when the reverse is complete.
-        _panelHeightController.reverse();
+        unawaited(_panelHeightController.reverse());
       }
 
       // Notify delegate listeners.
@@ -507,7 +509,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
     // The user wants to close both the software keyboard and the keyboard panel,
     // but the software keyboard is already closed. Animate the keyboard panel height
     // down to zero.
-    _panelHeightController.reverse();
+    unawaited(_panelHeightController.reverse());
   }
 
   /// Updates our local cache of the current bottom window insets, which we assume reflects
@@ -546,7 +548,7 @@ class _KeyboardPanelScaffoldState<PanelType> extends State<KeyboardPanelScaffold
         if (!wantsToShowKeyboardPanel) {
           // Now that the keyboard is fully closed, and we don't want a panel, close the panel
           // in case it happens to be open.
-          _panelHeightController.reverse();
+          unawaited(_panelHeightController.reverse());
         }
 
         // It was found on the iPad simulator that it was possible to close the minimized keyboard,

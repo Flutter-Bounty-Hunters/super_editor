@@ -1898,20 +1898,20 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
       final newScrollPosition = (widget.scrollController.offset - beyondLeftViewportEdge)
           .clamp(0.0, widget.scrollController.position.maxScrollExtent);
 
-      widget.scrollController.animateTo(
+      unawaited(widget.scrollController.animateTo(
         newScrollPosition,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-      );
+      ));
     } else if (beyondRightViewportEdge > 0) {
       final newScrollPosition = (beyondRightViewportEdge + widget.scrollController.offset)
           .clamp(0.0, widget.scrollController.position.maxScrollExtent);
 
-      widget.scrollController.animateTo(
+      unawaited(widget.scrollController.animateTo(
         newScrollPosition,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-      );
+      ));
     }
   }
 
@@ -1963,20 +1963,20 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
       final newScrollPosition = (widget.scrollController.offset - beyondTopExtent)
           .clamp(0.0, widget.scrollController.position.maxScrollExtent);
 
-      widget.scrollController.animateTo(
+      unawaited(widget.scrollController.animateTo(
         newScrollPosition,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-      );
+      ));
     } else if (beyondBottomExtent > 0) {
       final newScrollPosition = (beyondBottomExtent + widget.scrollController.offset)
           .clamp(0.0, widget.scrollController.position.maxScrollExtent);
 
-      widget.scrollController.animateTo(
+      unawaited(widget.scrollController.animateTo(
         newScrollPosition,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-      );
+      ));
     }
   }
 
@@ -1990,7 +1990,7 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
 
     _scrollToStartOnTick = true;
     _log.finer("Starting Ticker to auto-scroll up");
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void stopScrollingToStart() {
@@ -2022,7 +2022,7 @@ class SuperTextFieldScrollviewState extends State<SuperTextFieldScrollview> with
 
     _scrollToEndOnTick = true;
     _log.finer("Starting Ticker to auto-scroll down");
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void stopScrollingToEnd() {
@@ -3286,11 +3286,11 @@ bool _scrollToBeginningOfDocument({
   }
 
   // Scroll to the top of the ancestor scrollable.
-  ancestorScrollable.animateTo(
+  unawaited(ancestorScrollable.animateTo(
     ancestorScrollable.minScrollExtent,
     duration: const Duration(milliseconds: 150),
     curve: Curves.decelerate,
-  );
+  ));
 
   return true;
 }
@@ -3338,11 +3338,11 @@ bool _scrollToEndOfDocument({
   }
 
   // Scroll to the end of the ancestor scrollable.
-  ancestorScrollable.animateTo(
+  unawaited(ancestorScrollable.animateTo(
     ancestorScrollable.maxScrollExtent,
     duration: const Duration(milliseconds: 150),
     curve: Curves.decelerate,
-  );
+  ));
 
   return true;
 }
@@ -3385,11 +3385,11 @@ bool _scrollPageUp({
   }
 
   // Scroll up ancestor scrollable by viewport height.
-  ancestorScrollable.animateTo(
+  unawaited(ancestorScrollable.animateTo(
     max(ancestorScrollable.pixels - ancestorScrollable.viewportDimension, ancestorScrollable.minScrollExtent),
     duration: const Duration(milliseconds: 150),
     curve: Curves.decelerate,
-  );
+  ));
 
   return true;
 }
@@ -3432,11 +3432,11 @@ bool _scrollPageDown({
   }
 
   // Scroll down ancestor scrollable by viewport height.
-  ancestorScrollable.animateTo(
+  unawaited(ancestorScrollable.animateTo(
     min(ancestorScrollable.pixels + ancestorScrollable.viewportDimension, ancestorScrollable.maxScrollExtent),
     duration: const Duration(milliseconds: 150),
     curve: Curves.decelerate,
-  );
+  ));
 
   return true;
 }

@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:example/demos/mobile_chat/giphy_keyboard_panel.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
@@ -128,7 +130,7 @@ class _MobileChatDemoState extends State<MobileChatDemo> {
         IconButton(
           icon: const Icon(Icons.settings),
           onPressed: () {
-            Navigator.of(context).pushNamed("/second");
+            unawaited(Navigator.of(context).pushNamed("/second"));
           },
         ),
       ],

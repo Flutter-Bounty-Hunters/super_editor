@@ -271,7 +271,7 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
       duration: const Duration(seconds: 3),
     )
       ..addStatusListener(_onAnimationStatusChange);
-    _chaosMonkeyAnimation.forward();
+    unawaited(_chaosMonkeyAnimation.forward());
 
     _onImeConnectionChange();
     _isImeConnected.addListener(_onImeConnectionChange);
@@ -323,11 +323,11 @@ class _ChatEditorState extends State<_ChatEditor> with SingleTickerProviderState
   }
 
   void _startAfterPause() {
-    _chaosMonkeyAnimation.forward();
+    unawaited(_chaosMonkeyAnimation.forward());
   }
 
   void _reverseAfterPause() {
-    _chaosMonkeyAnimation.reverse();
+    unawaited(_chaosMonkeyAnimation.reverse());
   }
 
   void _onMessagePageControllerChange() {

@@ -165,7 +165,7 @@ class _CupertinoScrollbarState extends RawScrollbarWithCustomPhysicsState<Cupert
     if (direction == null) {
       return;
     }
-    _thicknessAnimationController.reverse();
+    unawaited(_thicknessAnimationController.reverse());
     super.handleThumbPressEnd(localPosition, velocity);
     switch (direction) {
       case Axis.vertical:

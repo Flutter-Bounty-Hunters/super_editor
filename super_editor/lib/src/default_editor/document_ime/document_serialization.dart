@@ -70,8 +70,9 @@ class DocumentImeSerializer {
       _prependedPlaceholder = "";
     }
 
-    selectedNodes.clear();
-    selectedNodes.addAll(_doc.getNodesInContentOrder(selection));
+    selectedNodes
+      ..clear()
+      ..addAll(_doc.getNodesInContentOrder(selection));
     for (var i = 0; i < selectedNodes.length; i += 1) {
       // Append a newline character before appending another node's text.
       //

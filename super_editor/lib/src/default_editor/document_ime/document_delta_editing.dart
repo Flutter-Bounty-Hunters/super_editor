@@ -521,8 +521,9 @@ class TextDeltasDocumentEditor {
 
       // After inserting a block level new line, the selection changes to another node.
       // Therefore, we need to update the insertion position.
-      insertionNode = document.getNodeById(selection.value!.extent.nodeId)!;
-      position = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
+      final selectedNode = document.getNodeById(selection.value!.extent.nodeId)!;
+      insertionNode = selectedNode;
+      position = DocumentPosition(nodeId: selectedNode.id, nodePosition: selectedNode.endPosition);
     }
 
     if (insertionNode is! TextNode || position.nodePosition is! TextNodePosition) {

@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 import "dart:ui";
 
@@ -843,7 +844,7 @@ class RenderMessagePageScaffold extends RenderBox {
       -velocity, // Initial velocity.
     );
 
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void _detachFromController() {

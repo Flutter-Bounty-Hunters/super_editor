@@ -644,7 +644,8 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     DocumentComponent? selectedComponent = documentLayout.getComponentByNodeId(selection.extent.nodeId);
     if (selectedComponent is ProxyDocumentComponent) {
       // Use the wrapped component to compute its size and transform.
-      selectedComponent = selectedComponent.childDocumentComponent!;
+      final childComponent = selectedComponent.childDocumentComponent!;
+      selectedComponent = childComponent;
     }
 
     if (selectedComponent == null) {
