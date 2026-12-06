@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 import "dart:ui";
 
@@ -500,11 +501,11 @@ class AutoScrollController with ChangeNotifier {
     }
 
     editorScrollingLog.finest("Animating scroll offset to: $newScrollPosition");
-    scrollPosition.animateTo(
+    unawaited(scrollPosition.animateTo(
       newScrollPosition,
       duration: const Duration(milliseconds: 100),
       curve: Curves.easeOut,
-    );
+    ));
   }
 
   /// Starts auto-scrolling, when necessary.
@@ -536,7 +537,7 @@ class AutoScrollController with ChangeNotifier {
     _autoScrollingStartOffset = _getScrollPosition!().pixels;
     _deltaWhileAutoScrolling = 0;
 
-    _ticker!.start();
+    unawaited(_ticker!.start());
   }
 
   /// Sets the [globalRegion] that should be considered for auto-scrolling.

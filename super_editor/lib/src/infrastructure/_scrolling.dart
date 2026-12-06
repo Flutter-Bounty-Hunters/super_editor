@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:ui";
 
 import "package:flutter/scheduler.dart";
@@ -42,7 +43,7 @@ class AutoScroller {
 
     editorGesturesLog.finest("Starting to auto-scroll up");
     _scrollUpOnTick = true;
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void _scrollUp() {
@@ -81,7 +82,7 @@ class AutoScroller {
 
     editorGesturesLog.finest("Starting to auto-scroll down");
     _scrollDownOnTick = true;
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void _scrollDown() {

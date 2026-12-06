@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 
 import "package:flutter/gestures.dart";
@@ -1096,7 +1097,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       -velocity, // Initial velocity.
     );
 
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void _detachFromPageController() {
@@ -1224,7 +1225,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       // keyboard.
       _panelHeightController.value = 1.0;
     } else {
-      _panelHeightController.forward();
+      unawaited(_panelHeightController.forward());
     }
 
     _pageController.softwareKeyboardController.hide();
@@ -1262,7 +1263,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
       _pageController.softwareKeyboardController.open(viewId: _viewId);
     } else {
       // We're not opening the keyboard, so we need to animate the panel.
-      _panelHeightController.reverse();
+      unawaited(_panelHeightController.reverse());
     }
 
     // TODO: do we need to mark layout? paint?
@@ -1279,7 +1280,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     _wantsToShowSoftwareKeyboard = false;
     _activePanel = null;
     _pageController.softwareKeyboardController.close();
-    _panelHeightController.reverse();
+    unawaited(_panelHeightController.reverse());
 
     // TODO: do we need to mark layout? paint?
 
@@ -1328,7 +1329,7 @@ class _RenderAboveKeyboardPageScaffold<PanelType> extends RenderBox
     // The user wants to close both the software keyboard and the keyboard panel,
     // but the software keyboard is already closed. Animate the keyboard panel height
     // down to zero.
-    _panelHeightController.reverse(from: 1.0);
+    unawaited(_panelHeightController.reverse(from: 1.0));
   }
 
   final _listeners = <VoidCallback>{};

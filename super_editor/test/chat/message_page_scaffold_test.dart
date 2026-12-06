@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
@@ -158,7 +160,7 @@ void main() {
       );
       expect(find.text("Home"), findsOne);
 
-      navigatorKey.currentState!.pushNamed("message-scaffold");
+      unawaited(navigatorKey.currentState!.pushNamed("message-scaffold"));
       await tester.pumpAndSettle();
       expect(find.text("Home"), findsNothing);
 
@@ -178,7 +180,7 @@ void main() {
                   const Text("Launch Bottom Sheet"),
                   ElevatedButton(
                     onPressed: () {
-                      showModalBottomSheet(
+                      unawaited(showModalBottomSheet(
                         context: context,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                         elevation: 24,
@@ -203,7 +205,7 @@ void main() {
                             },
                           );
                         },
-                      );
+                      ));
                     },
                     child: const Text("Open Sheet"),
                   ),

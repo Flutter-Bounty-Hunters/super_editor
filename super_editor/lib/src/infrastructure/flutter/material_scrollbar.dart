@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/gestures.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/flutter/cupertino_scrollbar.dart";
@@ -327,13 +329,13 @@ class _MaterialScrollbarState extends RawScrollbarWithCustomPhysicsState<_Materi
       setState(() {
         _hoverIsActive = true;
       });
-      _hoverAnimationController.forward();
+      unawaited(_hoverAnimationController.forward());
     } else if (_hoverIsActive) {
       // Pointer was, but is no longer over painted scrollbar.
       setState(() {
         _hoverIsActive = false;
       });
-      _hoverAnimationController.reverse();
+      unawaited(_hoverAnimationController.reverse());
     }
   }
 
@@ -343,7 +345,7 @@ class _MaterialScrollbarState extends RawScrollbarWithCustomPhysicsState<_Materi
     setState(() {
       _hoverIsActive = false;
     });
-    _hoverAnimationController.reverse();
+    unawaited(_hoverAnimationController.reverse());
   }
 
   @override

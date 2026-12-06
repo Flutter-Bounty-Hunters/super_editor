@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math";
 import "dart:ui";
 
@@ -362,11 +363,11 @@ class _TextScrollViewState extends State<TextScrollView>
     if (widget.perLineAutoScrollDuration == Duration.zero || !isMultiline) {
       _scrollController.jumpTo(widget.textScrollController.scrollOffset);
     } else {
-      _scrollController.animateTo(
+      unawaited(_scrollController.animateTo(
         widget.textScrollController.scrollOffset,
         duration: widget.perLineAutoScrollDuration,
         curve: Curves.easeOut,
-      );
+      ));
     }
   }
 
@@ -619,7 +620,7 @@ class TextScrollController with ChangeNotifier {
     _autoScrollDirection = _AutoScrollDirection.start;
     _timeOfPreviousAutoScroll = Duration.zero;
     _autoScrollTick(Duration.zero);
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   /// Starts auto-scrolling to the end of the text.
@@ -640,7 +641,7 @@ class TextScrollController with ChangeNotifier {
     _autoScrollDirection = _AutoScrollDirection.end;
     _timeOfPreviousAutoScroll = Duration.zero;
     _autoScrollTick(Duration.zero);
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   /// Stops any auto-scrolling that is currently in progress.

@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/widgets.dart";
 
 /// Scrolling status and controls within a text field.
@@ -35,7 +37,7 @@ class TextFieldScroller {
     required Duration duration,
     Curve curve = Curves.easeInOut,
   }) {
-    _scrollController!.animateTo(to, duration: duration, curve: curve);
+    unawaited(_scrollController!.animateTo(to, duration: duration, curve: curve));
   }
 
   ScrollController? _scrollController;

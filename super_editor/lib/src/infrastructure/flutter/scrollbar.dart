@@ -624,9 +624,9 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       // ignore: prefer_asserts_with_message
       assert(_debugScheduleCheckHasValidScrollPosition());
       _fadeoutTimer?.cancel();
-      _fadeoutAnimationController.animateTo(1.0);
+      unawaited(_fadeoutAnimationController.animateTo(1.0));
     } else {
-      _fadeoutAnimationController.reverse();
+      unawaited(_fadeoutAnimationController.reverse());
     }
   }
 
@@ -693,7 +693,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     if (!showScrollbar) {
       _fadeoutTimer?.cancel();
       _fadeoutTimer = Timer(widget.timeToFade, () {
-        _fadeoutAnimationController.reverse();
+        unawaited(_fadeoutAnimationController.reverse());
         _fadeoutTimer = null;
       });
     }
@@ -738,7 +738,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       return;
     }
     _fadeoutTimer?.cancel();
-    _fadeoutAnimationController.forward();
+    unawaited(_fadeoutAnimationController.forward());
     _startDragScrollbarAxisOffset = localPosition;
     _lastDragUpdateOffset = localPosition;
     _startDragThumbOffset = scrollbarPainter.getThumbScrollOffset();
@@ -822,11 +822,11 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     assert(state != null, "The scrollbar's scroll position has no Scrollable ancestor");
     final double scrollIncrement = ScrollAction.getDirectionalIncrement(state!, intent);
 
-    _cachedController!.position.moveTo(
+    unawaited(_cachedController!.position.moveTo(
       _cachedController!.position.pixels + scrollIncrement,
       duration: const Duration(milliseconds: 100),
       curve: Curves.easeInOut,
-    );
+    ));
   }
 
   // ScrollController takes precedence over ScrollNotification
@@ -861,7 +861,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
     if (showScrollbar) {
       if (_fadeoutAnimationController.status != AnimationStatus.forward &&
           _fadeoutAnimationController.status != AnimationStatus.completed) {
-        _fadeoutAnimationController.forward();
+        unawaited(_fadeoutAnimationController.forward());
       }
     }
 
@@ -882,7 +882,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       // Hide the bar when the Scrollable widget has no space to scroll.
       if (_fadeoutAnimationController.status != AnimationStatus.dismissed &&
           _fadeoutAnimationController.status != AnimationStatus.reverse) {
-        _fadeoutAnimationController.reverse();
+        unawaited(_fadeoutAnimationController.reverse());
       }
 
       if (_shouldUpdatePainter(metrics.axis)) {
@@ -895,7 +895,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       // Any movements always makes the scrollbar start showing up.
       if (_fadeoutAnimationController.status != AnimationStatus.forward &&
           _fadeoutAnimationController.status != AnimationStatus.completed) {
-        _fadeoutAnimationController.forward();
+        unawaited(_fadeoutAnimationController.forward());
       }
 
       _fadeoutTimer?.cancel();
@@ -1008,7 +1008,7 @@ class RawScrollbarWithCustomPhysicsState<T extends RawScrollbarWithCustomPhysics
       _hoverIsActive = true;
       // Bring the scrollbar back into view if it has faded or started to fade
       // away.
-      _fadeoutAnimationController.forward();
+      unawaited(_fadeoutAnimationController.forward());
       _fadeoutTimer?.cancel();
     } else if (_hoverIsActive) {
       // Pointer is not over painted scrollbar.

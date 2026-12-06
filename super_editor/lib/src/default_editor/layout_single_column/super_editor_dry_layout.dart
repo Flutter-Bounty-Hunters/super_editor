@@ -84,12 +84,12 @@ class ViewportWithDryLayout extends Viewport {
   });
 
   /// The cache extent handed to the render object, as [Viewport] works it out:
-  /// [scrollCacheExtent], else the deprecated [cacheExtent] in the units of
-  /// [cacheExtentStyle], else `null`, which is the render object's default.
+  /// [scrollCacheExtent], else the deprecated `cacheExtent` in the units of
+  /// `cacheExtentStyle`, else `null`, which is the render object's default.
   ///
   /// Only a single [ScrollCacheExtent] is handed to the render object, as
-  /// [Viewport] does. A render object that's given a [cacheExtentStyle]
-  /// without a [cacheExtent] fails an assertion.
+  /// [Viewport] does. A render object that's given a `cacheExtentStyle`
+  /// without a `cacheExtent` fails an assertion.
   ScrollCacheExtent? get _effectiveScrollCacheExtent {
     if (scrollCacheExtent case final scrollCacheExtent?) {
       return scrollCacheExtent;

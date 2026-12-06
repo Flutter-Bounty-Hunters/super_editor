@@ -92,7 +92,6 @@ linter:
     - avoid_init_to_null
     - avoid_js_rounded_ints
     - avoid_multiple_declarations_per_line
-    - avoid_positional_boolean_parameters
     - avoid_print
     - avoid_relative_lib_imports
     - avoid_renaming_method_parameters
@@ -283,6 +282,13 @@ linter:
 #   - unnecessary_primary_constructor_body
 #   - unnecessary_this_alias
 #   - use_declaring_parameters
+
+# Rules that are enabled on main, but that Dart 3.12 enforces more strictly than
+# Dart 3.13+. On Dart 3.12 they report existing public APIs that main doesn't
+# report, and changing those APIs would break apps on this branch, so they're
+# turned off here. Restore them once this branch moves to a newer Dart:
+#
+#   - avoid_positional_boolean_parameters
 
 # Rules that were reviewed and intentionally NOT enabled:
 #

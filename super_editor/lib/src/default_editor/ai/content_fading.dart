@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:ui";
 
 import "package:flutter/scheduler.dart";
@@ -140,7 +141,7 @@ class FadeInStyler extends SingleColumnLayoutStylePhase {
       return;
     }
 
-    _ticker.start();
+    unawaited(_ticker.start());
   }
 
   void _onTick(Duration elapsedTime) {

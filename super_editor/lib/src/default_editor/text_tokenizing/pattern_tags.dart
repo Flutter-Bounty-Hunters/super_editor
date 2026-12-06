@@ -218,10 +218,10 @@ class PatternTagReaction extends EditReaction {
 
     editorPatternTagsLog
       ..info("Reacting to possible hash tagging")
-      ..info("Incoming change list:");
-    editorPatternTagsLog.info(changeList.map((event) => event.runtimeType).toList());
-    editorPatternTagsLog.info(
-        "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
+      ..info("Incoming change list:")
+      ..info(changeList.map((event) => event.runtimeType).toList())
+      ..info(
+          "Caret position: ${editorContext.find<MutableDocumentComposer>(Editor.composerKey).selection?.extent.nodePosition}");
 
     _adjustTagAttributionsAroundAlteredTags(editorContext, requestDispatcher, changeList);
 

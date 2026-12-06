@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/widgets.dart";
 
 /// Scrolling status and controls for a document experience.
@@ -45,7 +47,7 @@ class DocumentScroller {
     required Duration duration,
     Curve curve = Curves.easeInOut,
   }) {
-    _scrollPosition!.animateTo(to, duration: duration, curve: curve);
+    unawaited(_scrollPosition!.animateTo(to, duration: duration, curve: curve));
   }
 
   ScrollPosition? _scrollPosition;
