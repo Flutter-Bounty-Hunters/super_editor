@@ -2228,6 +2228,134 @@ void main() {
     });
 
     // TODO: once it's easier to configure task components (#1295), add a test that checks link attributions when inserting a new task
+
+    group("emails surrounded by other characters >", () {
+      testWidgetsOnDesktop("linkifies a pasted email in angle brackets (#2893)", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .withInputSource(TextInputSource.ime)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+
+        // Paste a name and email in the common "Name <email>" format.
+        tester.simulateClipboard();
+        await tester.setSimulatedClipboardContent("ben p <ben@example.com>");
+        if (debugDefaultTargetPlatformOverride == TargetPlatform.macOS) {
+          await tester.pressCmdV();
+        } else {
+          await tester.pressCtlV();
+        }
+
+        // Ensure the paste didn't throw, the text was inserted as-is, and only the email,
+        // without its brackets, was linkified.
+        expect(tester.takeException(), isNull);
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "ben p <ben@example.com>");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is LinkAttribution),
+          {
+            AttributionSpan(
+              attribution: LinkAttribution.fromEmail("ben@example.com"),
+              start: 7,
+              end: 21,
+            ),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("linkifies a typed email in angle brackets (#2893)", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .withInputSource(TextInputSource.ime)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+
+        // Type an email in angle brackets, followed by a space to run the linkify reaction.
+        await tester.typeImeText("<ben@example.com>");
+        await tester.typeImeText(" ");
+
+        // Ensure the reaction didn't throw, the text was inserted as-is, and only the email,
+        // without its brackets, was linkified.
+        expect(tester.takeException(), isNull);
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "<ben@example.com> ");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is LinkAttribution),
+          {
+            AttributionSpan(
+              attribution: LinkAttribution.fromEmail("ben@example.com"),
+              start: 1,
+              end: 15,
+            ),
+          },
+        );
+      });
+    });
+  });
+
+  group("tryToParseUrl >", () {
+    group("emails >", () {
+      test("parses a plain email as a mailto URI", () {
+        expect(tryToParseUrl("ben@example.com"), Uri.parse("mailto:ben@example.com"));
+      });
+
+      test("parses an email followed by trailing characters", () {
+        // The email is the first element that linkify finds, followed by text.
+        expect(tryToParseUrl("ben@example.com>"), Uri.parse("mailto:ben@example.com"));
+        expect(tryToParseUrl("ben@example.com,"), Uri.parse("mailto:ben@example.com"));
+      });
+
+      test("parses an email preceded by other characters (#2893)", () {
+        // The first element that linkify finds is text, not the email.
+        expect(tryToParseUrl("<ben@example.com>"), Uri.parse("mailto:ben@example.com"));
+        expect(tryToParseUrl("(ben@example.com)"), Uri.parse("mailto:ben@example.com"));
+        expect(tryToParseUrl("<ben@example.com"), Uri.parse("mailto:ben@example.com"));
+        expect(tryToParseUrl("email:ben@example.com"), Uri.parse("mailto:ben@example.com"));
+      });
+    });
+
+    group("range of an email within a word >", () {
+      test("covers a plain email", () {
+        expect(tryToFindUrlInWord("ben@example.com")!.range, const TextRange(start: 0, end: 15));
+      });
+
+      test("covers a mailto: prefix", () {
+        expect(tryToFindUrlInWord("mailto:ben@example.com")!.range, const TextRange(start: 0, end: 22));
+      });
+
+      test("excludes surrounding characters", () {
+        expect(tryToFindUrlInWord("<ben@example.com>")!.range, const TextRange(start: 1, end: 16));
+        expect(tryToFindUrlInWord("(ben@example.com)")!.range, const TextRange(start: 1, end: 16));
+        expect(tryToFindUrlInWord("ben@example.com,")!.range, const TextRange(start: 0, end: 15));
+        expect(tryToFindUrlInWord("email:ben@example.com")!.range, const TextRange(start: 6, end: 21));
+        expect(tryToFindUrlInWord("<mailto:ben@example.com>")!.range, const TextRange(start: 1, end: 23));
+      });
+    });
+
+    group("range of a URL within a word >", () {
+      test("covers the whole word", () {
+        expect(tryToFindUrlInWord("https://google.com")!.range, const TextRange(start: 0, end: 18));
+        expect(tryToFindUrlInWord("google.com")!.range, const TextRange(start: 0, end: 10));
+        expect(tryToFindUrlInWord("obsidian://open?vault=my-vault")!.range, const TextRange(start: 0, end: 30));
+      });
+    });
+
+    group("non-emails >", () {
+      test("parses a URL", () {
+        expect(tryToParseUrl("https://google.com"), Uri.parse("https://google.com"));
+        expect(tryToParseUrl("google.com"), Uri.parse("https://google.com"));
+      });
+
+      test("returns null for a word that isn't a URL or an email", () {
+        expect(tryToParseUrl("hello"), isNull);
+        expect(tryToParseUrl("<hello>"), isNull);
+        expect(tryToParseUrl("@"), isNull);
+      });
+    });
   });
 }
 

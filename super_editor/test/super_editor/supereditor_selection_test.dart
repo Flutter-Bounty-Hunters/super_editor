@@ -84,6 +84,123 @@ void main() {
         expect(richText.getSpanForPosition(const TextPosition(offset: 16))!.style!.color, Colors.green);
       });
 
+      testWidgetsOnAllPlatforms("chooses each selected text color based on its original color", (tester) async {
+        final stylesheet = defaultStylesheet.copyWith(
+          selectedTextColorStrategy: _colorMappingSelectedTextColorStrategy,
+        );
+
+        // Pump an editor with a paragraph with the following colors:
+        // Lorem ipsum dolor
+        // gggggg-----------
+        // ------yyyyyy-----
+        // ------------ddddd (the default text color)
+        await tester //
+            .createDocument()
+            .withCustomContent(
+              MutableDocument(
+                nodes: [
+                  ParagraphNode(
+                    id: "1",
+                    text: AttributedText(
+                      "Lorem ipsum dolor",
+                      AttributedSpans(
+                        attributions: [
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.green), offset: 0, markerType: SpanMarkerType.start),
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.green), offset: 5, markerType: SpanMarkerType.end),
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.yellow), offset: 6, markerType: SpanMarkerType.start),
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.yellow), offset: 11, markerType: SpanMarkerType.end),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+            .useStylesheet(stylesheet)
+            .pump();
+
+        // Triple tap to select the whole paragraph.
+        await tester.tripleTapInParagraph("1", 2);
+
+        // Ensure that each span got the selected color for its original color.
+        final richText = SuperEditorInspector.findRichTextInParagraph("1");
+
+        expect(richText.getSpanForPosition(const TextPosition(offset: 0))!.style!.color, Colors.red);
+        expect(richText.getSpanForPosition(const TextPosition(offset: 5))!.style!.color, Colors.red);
+
+        expect(richText.getSpanForPosition(const TextPosition(offset: 6))!.style!.color, Colors.blue);
+        expect(richText.getSpanForPosition(const TextPosition(offset: 11))!.style!.color, Colors.blue);
+
+        expect(richText.getSpanForPosition(const TextPosition(offset: 12))!.style!.color, Colors.white);
+        expect(richText.getSpanForPosition(const TextPosition(offset: 16))!.style!.color, Colors.white);
+      });
+
+      testWidgetsOnAllPlatforms("only changes the color of the selected part of a colored span", (tester) async {
+        final stylesheet = defaultStylesheet.copyWith(
+          selectedTextColorStrategy: _colorMappingSelectedTextColorStrategy,
+        );
+
+        // Pump an editor with a paragraph whose first two words are green.
+        final testContext = await tester //
+            .createDocument()
+            .withCustomContent(
+              MutableDocument(
+                nodes: [
+                  ParagraphNode(
+                    id: "1",
+                    text: AttributedText(
+                      "Lorem ipsum dolor",
+                      AttributedSpans(
+                        attributions: [
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.green), offset: 0, markerType: SpanMarkerType.start),
+                          const SpanMarker(
+                              attribution: ColorAttribution(Colors.green), offset: 10, markerType: SpanMarkerType.end),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+            .useStylesheet(stylesheet)
+            .pump();
+
+        // Select "sum dol", which starts within the green text.
+        testContext.editor.execute([
+          const ChangeSelectionRequest(
+            DocumentSelection(
+              base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 8)),
+              extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 15)),
+            ),
+            SelectionChangeType.expandSelection,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+        await tester.pump();
+
+        final richText = SuperEditorInspector.findRichTextInParagraph("1");
+
+        // Ensure that the unselected green text stayed green.
+        expect(richText.getSpanForPosition(const TextPosition(offset: 7))!.style!.color, Colors.green);
+
+        // Ensure that the selected green text got the selected color for green.
+        expect(richText.getSpanForPosition(const TextPosition(offset: 8))!.style!.color, Colors.red);
+        expect(richText.getSpanForPosition(const TextPosition(offset: 10))!.style!.color, Colors.red);
+
+        // Ensure that the selected text with the default color got the selected color
+        // for the default color.
+        expect(richText.getSpanForPosition(const TextPosition(offset: 11))!.style!.color, Colors.white);
+        expect(richText.getSpanForPosition(const TextPosition(offset: 14))!.style!.color, Colors.white);
+
+        // Ensure that the unselected text kept the default color.
+        expect(richText.getSpanForPosition(const TextPosition(offset: 15))!.style!.color, isNot(Colors.white));
+      });
+
       testWidgetsOnAllPlatforms("does not crash when triple tapping on an empty paragraph", (tester) async {
         // This test is to ensure that the selection color strategy doesn't crash when the paragraph is empty.
         // See https://github.com/superlistapp/super_editor/issues/2253 for more context.
@@ -1292,4 +1409,19 @@ class _UnselectableHorizontalRuleComponent extends StatelessWidget {
 
 Finder _caretFinder() {
   return find.byKey(DocumentKeys.caret);
+}
+
+/// A [SelectedTextColorStrategy] that turns green text red, yellow text blue,
+/// and all other text white.
+Color _colorMappingSelectedTextColorStrategy({
+  required Color originalTextColor,
+  required Color selectionHighlightColor,
+}) {
+  if (originalTextColor == Colors.green) {
+    return Colors.red;
+  }
+  if (originalTextColor == Colors.yellow) {
+    return Colors.blue;
+  }
+  return Colors.white;
 }

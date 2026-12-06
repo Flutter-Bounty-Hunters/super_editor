@@ -281,6 +281,123 @@ void main() {
           expect(SuperEditorInspector.findDocumentSelection(), _selectionInParagraph(nodeId, from: 41, to: 58));
         });
       });
+
+      group("reports selection change type", () {
+        testAllInputsOnDesktop("push caret when UP_ARROW moves the caret", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (_, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 41,
+            inputSource: inputSource,
+          );
+
+          await tester.pressUpArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.pushCaret]);
+        });
+
+        testAllInputsOnDesktop("push caret when DOWN_ARROW moves the caret", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (_, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 12,
+            inputSource: inputSource,
+          );
+
+          await tester.pressDownArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.pushCaret]);
+        });
+
+        testAllInputsOnDesktop("push caret when UP_ARROW moves the caret to the beginning of the document", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (_, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 12,
+            inputSource: inputSource,
+          );
+
+          await tester.pressUpArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.pushCaret]);
+        });
+
+        testAllInputsOnDesktop("push extent when SHIFT + UP_ARROW expands the selection", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (_, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 41,
+            inputSource: inputSource,
+          );
+
+          await tester.pressShiftUpArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.pushExtent]);
+        });
+
+        testAllInputsOnDesktop("push extent when SHIFT + DOWN_ARROW expands the selection", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (_, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 12,
+            inputSource: inputSource,
+          );
+
+          await tester.pressShiftDownArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.pushExtent]);
+        });
+
+        testAllInputsOnDesktop("collapse selection when UP_ARROW collapses an expanded selection", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (nodeId, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 41,
+            inputSource: inputSource,
+          );
+
+          // Expand the selection, and then only collect the change that collapses it.
+          await tester.pressShiftLeftArrow();
+          expect(SuperEditorInspector.findDocumentSelection(), _selectionInParagraph(nodeId, from: 41, to: 40));
+          selectionChanges.clear();
+
+          await tester.pressUpArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.collapseSelection]);
+        });
+
+        testAllInputsOnDesktop("collapse selection when DOWN_ARROW collapses an expanded selection", (
+          tester, {
+          required TextInputSource inputSource,
+        }) async {
+          final (nodeId, selectionChanges) = await _pumpDoubleLineAndCollectSelectionChanges(
+            tester,
+            caretOffset: 12,
+            inputSource: inputSource,
+          );
+
+          // Expand the selection, and then only collect the change that collapses it.
+          await tester.pressShiftRightArrow();
+          expect(SuperEditorInspector.findDocumentSelection(), _selectionInParagraph(nodeId, from: 12, to: 13));
+          selectionChanges.clear();
+
+          await tester.pressDownArrow();
+
+          expect(selectionChanges.map((event) => event.changeType), [SelectionChangeType.collapseSelection]);
+        });
+      });
     });
 
     testWidgetsOnMacWeb("on web moves caret to beginning of line when CMD + LEFT_ARROW is pressed", (tester) async {
@@ -907,6 +1024,32 @@ Future<String> _pumpDoubleLineWithCaret(WidgetTester tester,
   await tester.placeCaretInParagraph(nodeId, offset);
 
   return nodeId;
+}
+
+/// Pumps a [SuperEditor] with the same paragraph as [_pumpDoubleLineWithCaret], places the
+/// caret at [caretOffset], and then collects every [SelectionChangeEvent] that follows.
+///
+/// Returns the paragraph's node ID, and the list that collects the events.
+Future<(String, List<SelectionChangeEvent>)> _pumpDoubleLineAndCollectSelectionChanges(
+  WidgetTester tester, {
+  required int caretOffset,
+  required TextInputSource inputSource,
+}) async {
+  final testContext = await tester //
+      .createDocument()
+      .fromMarkdown("This is the first paragraph.\nThis is the second paragraph.")
+      .withInputSource(inputSource)
+      .pump();
+
+  final nodeId = testContext.findEditContext().document.first.id;
+  await tester.placeCaretInParagraph(nodeId, caretOffset);
+
+  final selectionChanges = <SelectionChangeEvent>[];
+  testContext.editor.addListener(
+    FunctionalEditListener((changeList) => selectionChanges.addAll(changeList.whereType<SelectionChangeEvent>())),
+  );
+
+  return (nodeId, selectionChanges);
 }
 
 /// Pumps a [SuperEditor] configure with IME input, containing 2 unordered list items.

@@ -538,9 +538,17 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
     }
 
     final caretRect = _computeCaretRectInViewportSpace();
-    if (caretRect != null) {
-      SuperIme.instance.getImeConnectionForOwner(_myImeId)!.setCaretRect(caretRect);
+    if (caretRect == null) {
+      return;
     }
+
+    // Some platforms, such as Windows, position IME popovers, like the candidate
+    // window, based on the composing rect, rather than the caret rect. When
+    // there's no composing region, report the caret rect as the composing rect
+    // so that IME popovers appear near the caret.
+    SuperIme.instance.getImeConnectionForOwner(_myImeId)!
+      ..setComposingRect(_computeComposingRectInViewportSpace() ?? caretRect)
+      ..setCaretRect(caretRect);
   }
 
   /// Report our text style to the IME.
@@ -609,23 +617,47 @@ class SuperEditorImeInteractorState extends State<SuperEditorImeInteractor> impl
       return null;
     }
 
-    final docLayout = widget.editContext.documentLayout;
-    final rectInDocLayoutSpace = docLayout.getRectForPosition(selection.extent);
-
+    final rectInDocLayoutSpace = widget.editContext.documentLayout.getRectForPosition(selection.extent);
     if (rectInDocLayoutSpace == null) {
       return null;
     }
 
-    final renderSliver = context.findRenderObject()! as RenderSliver;
+    return _mapDocumentLayoutRectToViewportSpace(rectInDocLayoutSpace);
+  }
 
-    // The value returned from getRectForPosition is in the document's layout coordinates.
-    // As the document layout is scrollable, this rect might be outside of the viewport height.
-    // Map the offset to the editor's viewport coordinates.
-    final caretOffset = renderSliver.globalToLocal(
-      docLayout.getGlobalOffsetFromDocumentOffset(rectInDocLayoutSpace.topLeft),
+  /// Compute the rect that bounds the composing region in the editor's viewport space.
+  ///
+  /// Returns `null` if we don't have a composing region or if we can't get the
+  /// composing region's rect from the document layout.
+  Rect? _computeComposingRectInViewportSpace() {
+    final composingRegion = widget.editContext.composer.composingRegion.value;
+    if (composingRegion == null) {
+      return null;
+    }
+
+    final rectInDocLayoutSpace = widget.editContext.documentLayout.getRectForSelection(
+      composingRegion.start,
+      composingRegion.end,
+    );
+    if (rectInDocLayoutSpace == null) {
+      return null;
+    }
+
+    return _mapDocumentLayoutRectToViewportSpace(rectInDocLayoutSpace);
+  }
+
+  /// Maps the given [rectInDocLayoutSpace] from the document's layout coordinates
+  /// to the editor's viewport coordinates.
+  ///
+  /// As the document layout is scrollable, a rect in the document's layout coordinates
+  /// might be outside of the viewport height.
+  Rect _mapDocumentLayoutRectToViewportSpace(Rect rectInDocLayoutSpace) {
+    final renderSliver = context.findRenderObject()! as RenderSliver;
+    final offsetInViewportSpace = renderSliver.globalToLocal(
+      widget.editContext.documentLayout.getGlobalOffsetFromDocumentOffset(rectInDocLayoutSpace.topLeft),
     );
 
-    return caretOffset & rectInDocLayoutSpace.size;
+    return offsetInViewportSpace & rectInDocLayoutSpace.size;
   }
 
   /// Compute the size and transform of the selected node's visual component

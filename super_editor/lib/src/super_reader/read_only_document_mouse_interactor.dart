@@ -775,7 +775,6 @@ void selectRegion({
       editor.execute([const ClearSelectionRequest()]);
       return;
     }
-    basePosition = baseWordSelection.base;
 
     final extentWordSelection = getWordSelection(
       docPosition: extentPosition,
@@ -785,7 +784,21 @@ void selectRegion({
       editor.execute([const ClearSelectionRequest()]);
       return;
     }
-    extentPosition = extentWordSelection.extent;
+
+    // Anchor the selection at the end of the initial word that's opposite the
+    // drag direction, so that the initial word stays fully selected, and extend
+    // the selection to the far end of the word under the pointer.
+    final dragDirection = editor.document.getAffinityBetween(
+      base: baseWordSelection.start,
+      extent: extentPosition,
+    );
+    if (dragDirection == TextAffinity.downstream) {
+      basePosition = baseWordSelection.start;
+      extentPosition = extentWordSelection.end;
+    } else {
+      basePosition = baseWordSelection.end;
+      extentPosition = extentWordSelection.start;
+    }
   }
 
   final selection = editor.composer.selection;

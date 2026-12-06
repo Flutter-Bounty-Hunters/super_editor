@@ -151,6 +151,72 @@ void main() {
       });
     });
 
+    group("insertPlainText", () {
+      test("inserts text into a paragraph without splitting it", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "1", text: AttributedText("Hello world")),
+        ]);
+        final composer = MutableDocumentComposer(
+          initialSelection: const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 6)),
+          ),
+        );
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+        final commonOps = CommonEditorOperations(
+          editor: editor,
+          document: document,
+          composer: composer,
+          documentLayoutResolver: FakeDocumentLayout.new,
+        );
+
+        // ignore: deprecated_member_use_from_same_package
+        final didInsert = commonOps.insertPlainText("big ");
+
+        expect(didInsert, isTrue);
+        expect(document.nodeCount, 1);
+        expect((document.first as ParagraphNode).text.toPlainText(), "Hello big world");
+        expect(
+          composer.selection,
+          const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 10)),
+          ),
+        );
+      });
+
+      test("inserts text into a new paragraph when the caret sits on a block node", () {
+        final document = MutableDocument(nodes: [
+          HorizontalRuleNode(id: "1"),
+        ]);
+        final composer = MutableDocumentComposer(
+          initialSelection: const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "1", nodePosition: UpstreamDownstreamNodePosition.downstream()),
+          ),
+        );
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+        final commonOps = CommonEditorOperations(
+          editor: editor,
+          document: document,
+          composer: composer,
+          documentLayoutResolver: FakeDocumentLayout.new,
+        );
+
+        // ignore: deprecated_member_use_from_same_package
+        final didInsert = commonOps.insertPlainText("Hello");
+
+        expect(didInsert, isTrue);
+        expect(document.nodeCount, 2);
+        expect(document.first, isA<HorizontalRuleNode>());
+        expect(document.last, isA<ParagraphNode>());
+        expect((document.last as ParagraphNode).text.toPlainText(), "Hello");
+        expect(
+          composer.selection,
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: document.last.id, nodePosition: const TextNodePosition(offset: 5)),
+          ),
+        );
+      });
+    });
+
     group("pasting", () {
       testWidgetsOnMac("splits a link in two when pasting in the middle of a link", (tester) async {
         tester.simulateClipboard();
