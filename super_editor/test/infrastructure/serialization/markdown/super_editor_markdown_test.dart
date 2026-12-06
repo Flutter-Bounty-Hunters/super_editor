@@ -1420,6 +1420,54 @@ Paragraph after the captioned image.""",
         expect(document.getNodeAt(6), isA<ListItemNode>());
       });
 
+      test("unordered list items mixed with task items separated by an empty line", () {
+        const markdown = """
+- list item node
+- another list item node
+
+- [ ] task node
+- [x] completed task node
+""";
+
+        final document = deserializeMarkdownToDocument(markdown);
+
+        expect(document.nodeCount, 4);
+        expect(document.getNodeAt(0), isA<ListItemNode>());
+        expect(document.getNodeAt(1), isA<ListItemNode>());
+        expect(document.getNodeAt(2), isA<TaskNode>());
+        expect((document.getNodeAt(2)! as TaskNode).text.toPlainText(), "task node");
+        expect((document.getNodeAt(2)! as TaskNode).isComplete, isFalse);
+        expect(document.getNodeAt(3), isA<TaskNode>());
+        expect((document.getNodeAt(3)! as TaskNode).text.toPlainText(), "completed task node");
+        expect((document.getNodeAt(3)! as TaskNode).isComplete, isTrue);
+      });
+
+      test("tasks separated by empty lines", () {
+        const markdown = """
+- [x] Task 1
+
+- [ ] Task 2  
+with multiple lines
+
+- [x] Task 3""";
+
+        final document = deserializeMarkdownToDocument(markdown);
+
+        expect(document.nodeCount, 3);
+
+        expect(document.getNodeAt(0), isA<TaskNode>());
+        expect((document.getNodeAt(0)! as TaskNode).text.toPlainText(), "Task 1");
+        expect((document.getNodeAt(0)! as TaskNode).isComplete, isTrue);
+
+        expect(document.getNodeAt(1), isA<TaskNode>());
+        expect((document.getNodeAt(1)! as TaskNode).text.toPlainText(), "Task 2\nwith multiple lines");
+        expect((document.getNodeAt(1)! as TaskNode).isComplete, isFalse);
+
+        expect(document.getNodeAt(2), isA<TaskNode>());
+        expect((document.getNodeAt(2)! as TaskNode).text.toPlainText(), "Task 3");
+        expect((document.getNodeAt(2)! as TaskNode).isComplete, isTrue);
+      });
+
       test("ordered list", () {
         const markdown = """
  1. list item 1

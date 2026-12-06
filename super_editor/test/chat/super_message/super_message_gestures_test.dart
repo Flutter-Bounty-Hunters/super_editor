@@ -52,10 +52,45 @@ void main() {
       expect(testUrlLauncher.urlLaunchLog.length, 2);
       expect(testUrlLauncher.urlLaunchLog.last.toString(), "https://flutter.dev");
     });
+
+    testWidgetsOnDesktop("selects by word when double tap and dragging upstream", (tester) async {
+      // "Lorem |ipsum dolor| sit amet"
+      //        ^        ^  ^
+      //        6       14  17
+      final editor = await _pumpScaffold(
+        tester,
+        document: MutableDocument(
+          nodes: [
+            ParagraphNode(id: "1", text: AttributedText("Lorem ipsum dolor sit amet")),
+          ],
+        ),
+      );
+
+      // Double tap in the middle of "dolor", and hold.
+      final gesture = await tester.doubleTapDownInParagraph("1", 14);
+
+      // Drag upstream into "ipsum".
+      for (var i = 0; i < 10; i += 1) {
+        await gesture.moveBy(const Offset(-10, 0));
+        await tester.pump();
+      }
+
+      // Ensure that "ipsum dolor" is selected, with the base at the end of "dolor".
+      expect(
+        editor.composer.selection,
+        const DocumentSelection(
+          base: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 17)),
+          extent: DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 6)),
+        ),
+      );
+
+      // Release the gesture so the test system doesn't complain.
+      await gesture.up();
+    });
   });
 }
 
-Future<void> _pumpScaffold(
+Future<Editor> _pumpScaffold(
   WidgetTester tester, {
   MutableDocument? document,
 }) async {
@@ -74,4 +109,6 @@ Future<void> _pumpScaffold(
       ),
     ),
   );
+
+  return editor;
 }

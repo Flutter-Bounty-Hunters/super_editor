@@ -130,24 +130,11 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
         ..finer("   - extent: ${textSelection?.extent}");
 
       if (viewModel is TextComponentViewModel) {
-        final componentTextColor = viewModel.textStyleBuilder({}).color;
-
-        final textWithSelectionAttributions = textSelection != null &&
-                !textSelection.isCollapsed &&
-                _selectedTextColorStrategy != null &&
-                componentTextColor != null
-            ? (viewModel.text.copyText(0)
-              ..addAttribution(
-                ColorAttribution(_selectedTextColorStrategy!(
-                  originalTextColor: componentTextColor,
-                  selectionHighlightColor: _selectionStyles.selectionColor,
-                )),
-                SpanRange(textSelection.start, textSelection.end - 1),
-                // The selected range might already have a color attribution. We want to override it
-                // with the selected text color.
-                overwriteConflictingSpans: true,
-              ))
-            : viewModel.text;
+        final selectedTextColorStrategy = _selectedTextColorStrategy;
+        final textWithSelectionAttributions =
+            textSelection != null && !textSelection.isCollapsed && selectedTextColorStrategy != null
+                ? _colorSelectedText(viewModel, textSelection, selectedTextColorStrategy)
+                : viewModel.text;
 
         viewModel
           ..text = textWithSelectionAttributions
@@ -273,6 +260,55 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
         );
       }
     }
+  }
+
+  /// Returns a copy of the [viewModel]'s text, in which the text within the
+  /// [textSelection] is colored with the [selectedTextColorStrategy].
+  ///
+  /// Each selected character is colored based on its original color, which is
+  /// either the color of a [ColorAttribution] on that character, or the
+  /// component's default text color.
+  AttributedText _colorSelectedText(
+    TextComponentViewModel viewModel,
+    TextSelection textSelection,
+    SelectedTextColorStrategy selectedTextColorStrategy,
+  ) {
+    final selectedRange = SpanRange(textSelection.start, textSelection.end - 1);
+    final text = viewModel.text.copyText(0);
+
+    final componentTextColor = viewModel.textStyleBuilder({}).color;
+    if (componentTextColor != null) {
+      // Color all of the selected text based on the component's default text color.
+      // This overrides any color attributions, which we re-color below.
+      text.addAttribution(
+        ColorAttribution(selectedTextColorStrategy(
+          originalTextColor: componentTextColor,
+          selectionHighlightColor: _selectionStyles.selectionColor,
+        )),
+        selectedRange,
+        overwriteConflictingSpans: true,
+      );
+    }
+
+    // Color the selected text that has a color attribution based on that color.
+    final coloredSpans = viewModel.text.getAttributionSpansInRange(
+      attributionFilter: (attribution) => attribution is ColorAttribution,
+      range: selectedRange,
+      // Only re-color the selected part of each span.
+      resizeSpansToFitInRange: true,
+    );
+    for (final span in coloredSpans) {
+      text.addAttribution(
+        ColorAttribution(selectedTextColorStrategy(
+          originalTextColor: (span.attribution as ColorAttribution).color,
+          selectionHighlightColor: _selectionStyles.selectionColor,
+        )),
+        SpanRange(span.start, span.end),
+        overwriteConflictingSpans: true,
+      );
+    }
+
+    return text;
   }
 }
 

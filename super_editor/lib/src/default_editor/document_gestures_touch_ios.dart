@@ -361,6 +361,14 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   /// their finger and magnifies it, as iOS does in editable text.
   var _isLongPressInProgress = false;
 
+  /// Whether [_onPanCancel] ended a long-press during the current gesture,
+  /// because the long-press never turned into a drag.
+  ///
+  /// When the user releases a long-press without dragging, [_onPanCancel] runs
+  /// before [_onTapUp]. This flag tells [_onTapUp] that the release ended a
+  /// long-press, rather than being a tap.
+  var _didEndLongPressDuringCurrentGesture = false;
+
   // Cached view metrics to ignore unnecessary didChangeMetrics calls.
   Size? _lastSize;
   ViewPadding? _lastInsets;
@@ -602,6 +610,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
   void _onTapDown(TapDownDetails details) {
     _globalTapDownOffset = details.globalPosition;
+    _didEndLongPressDuringCurrentGesture = false;
     _tapDownLongPressTimer?.cancel();
     // Honor the deprecated Superlist flag until it's removed.
     // ignore: deprecated_member_use_from_same_package
@@ -709,11 +718,12 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       ..hideMagnifier()
       ..blinkCaret();
 
-    if (_isLongPressInProgress) {
+    if (_isLongPressInProgress || _didEndLongPressDuringCurrentGesture) {
       // The user released a long-press without dragging. The long-press already
       // placed the caret, so this isn't a tap. Offer the editing options at the
       // caret, as iOS does.
       _isLongPressInProgress = false;
+      _didEndLongPressDuringCurrentGesture = false;
       _controlsController!.showToolbar();
       if (widget.openKeyboardOnSelectionChange) {
         widget.openSoftwareKeyboard();
@@ -1269,6 +1279,12 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
     if (_dragMode != null) {
       _onDragSelectionEnd();
+    } else if (_isLongPressInProgress) {
+      // The long-press ended before it turned into a drag, either because the user
+      // released it, or because another gesture took the pointer away. End the
+      // long-press, so that the next drag isn't treated as a continuation of it.
+      _onLongPressEnd();
+      _didEndLongPressDuringCurrentGesture = true;
     }
     _controlsController!.handleBeingDragged.value = null;
   }
@@ -1299,7 +1315,11 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
   void _updateOverlayControlsAfterFinishingDragSelection() {
     _controlsController!.hideMagnifier();
-    if (!widget.selection.value!.isCollapsed) {
+
+    // The selection might be gone, e.g., when the app cleared it while the user
+    // was still pressing.
+    final selection = widget.selection.value;
+    if (selection != null && !selection.isCollapsed) {
       _controlsController!.showToolbar();
     }
   }
