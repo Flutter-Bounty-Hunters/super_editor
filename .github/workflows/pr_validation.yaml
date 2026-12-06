@@ -21,8 +21,6 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
-      # TODO: run static analysis here when we get to zero analysis warnings
-
       # Run all tests
       - run: flutter test
 
@@ -45,8 +43,6 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
-      # TODO: run static analysis here when we get to zero analysis warnings
-
       # Run all tests
       - run: flutter test
 
@@ -68,8 +64,6 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
-
-      # TODO: run static analysis here when we get to zero analysis warnings
 
       # Run all tests
       - run: flutter test
@@ -155,6 +149,36 @@ jobs:
           name: golden-failures
           path: "**/failures/**/*.png"
 
+  analyze_super_editor:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./super_editor
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses. `flutter pub get` only fetches
+      # example/, so fetch the other example apps explicitly.
+      - run: flutter pub get
+      - run: flutter pub get --directory example_chat
+      - run: flutter pub get --directory example_perf
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze test_goldens
+      - run: flutter analyze example
+      - run: flutter analyze example_chat
+      - run: flutter analyze example_perf
+
   analyze_super_editor_clipboard:
     runs-on: ubuntu-latest
     defaults:
@@ -173,8 +197,12 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
-      # Enforce static analysis
-      - run: flutter analyze
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze example
 
   test_super_editor_clipboard:
     runs-on: ubuntu-latest
@@ -215,8 +243,13 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
-      # Enforce static analysis
-      - run: flutter analyze
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze test_goldens
+      - run: flutter analyze example
 
   test_super_keyboard:
     runs-on: ubuntu-latest
@@ -287,8 +320,13 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
-      # Enforce static analysis
-      - run: flutter analyze
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze test_goldens
+      - run: flutter analyze example
 
   test_super_text_layout:
     runs-on: ubuntu-latest

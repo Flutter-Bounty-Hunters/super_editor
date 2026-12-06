@@ -1,4 +1,3 @@
-import "dart:async";
 import "dart:math";
 
 import "package:material_ui/material_ui.dart";
@@ -128,7 +127,7 @@ class _ChatThread extends StatelessWidget {
             child: ListTile(
               title: Text("Item $index"),
               onTap: () {
-                unawaited(Navigator.of(context).push(
+                Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) {
                       return Scaffold(
@@ -139,7 +138,7 @@ class _ChatThread extends StatelessWidget {
                       );
                     },
                   ),
-                ));
+                );
               },
             ),
           ),
