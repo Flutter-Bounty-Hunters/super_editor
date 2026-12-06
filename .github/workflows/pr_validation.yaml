@@ -155,7 +155,7 @@ jobs:
       # Setup Flutter environment
       - uses: subosito/flutter-action@v2
         with:
-          channel: "master"
+          channel: "stable"
 
       # Download all the packages that the app uses. `flutter pub get` only fetches
       # example/, so fetch the other example apps explicitly.
