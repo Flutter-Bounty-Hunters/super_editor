@@ -586,6 +586,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     return CompositedTransformTarget(
       link: _textViewportOffsetLink,
       child: GestureDetector(
+        excludeFromSemantics: true,
         onTap: () {
           _log.fine("Intercepting single tap");
           // This GestureDetector is here to prevent taps from going further
@@ -628,6 +629,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       bottom: 0,
       child: RawGestureDetector(
         behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
             TapSequenceGestureRecognizer.new,
