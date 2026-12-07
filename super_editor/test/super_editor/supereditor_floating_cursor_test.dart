@@ -205,7 +205,7 @@ Second paragraph""") //
             selection: TextSelection.collapsed(offset: 27),
             composing: TextRange.empty,
           )
-        ], getter: imeClientGetter);
+        ]);
         await tester.pump();
 
         // Ensure the selection changed to the end of the second paragraph.

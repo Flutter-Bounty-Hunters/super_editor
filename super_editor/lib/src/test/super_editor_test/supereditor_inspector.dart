@@ -509,6 +509,24 @@ abstract final class SuperEditorInspector {
     return desktopCaretLayer.isCaretVisible;
   }
 
+  /// Returns the current opacity of the caret, between `0.0` and `1.0`.
+  ///
+  /// {@macro supereditor_finder}
+  static double caretOpacity([Finder? superEditorFinder]) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final androidCaretLayerState = _findAndroidControlsLayer(superEditorFinder);
+      return androidCaretLayerState.caretOpacity;
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final iOSCaretLayer = _findIosControlsLayer(superEditorFinder);
+      return iOSCaretLayer.caretOpacity;
+    }
+
+    final desktopCaretLayer = _findDesktopCaretOverlay(superEditorFinder);
+    return desktopCaretLayer.caretOpacity;
+  }
+
   /// Returns the [Duration] to switch the caret between visible and invisible.
   ///
   /// {@macro supereditor_finder}

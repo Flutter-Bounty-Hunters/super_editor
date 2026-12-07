@@ -15,16 +15,42 @@ class BlinkController with ChangeNotifier {
   @visibleForTesting
   static var indeterminateAnimationsEnabled = true;
 
+  /// Creates a [BlinkController] that uses a [Ticker] to switch between visible
+  /// and invisible.
+  ///
+  /// If [animate] is `true`, the [opacity] smoothly fades over [fadeDuration]
+  /// when switching between visible and invisible. If [animate] is `false`, the
+  /// [opacity] snaps between `1.0` and `0.0`.
   BlinkController({
     required TickerProvider tickerProvider,
     Duration flashPeriod = const Duration(milliseconds: 500),
-  }) : _flashPeriod = flashPeriod {
+    bool animate = false,
+    Duration fadeDuration = const Duration(milliseconds: 200),
+  })  : _flashPeriod = flashPeriod,
+        _fadeDuration = fadeDuration,
+        _animate = animate,
+        _useTimer = false {
     _ticker = tickerProvider.createTicker(_onTick);
   }
 
+  /// Creates a [BlinkController] that uses a [Timer] to wait during each
+  /// opaque/transparent hold period.
+  ///
+  /// If [animate] is `true`, [tickerProvider] must be provided. In that mode,
+  /// a [Timer] waits out each [flashPeriod] hold (avoiding continuous frame
+  /// pumping) and a [Ticker] runs only during each [fadeDuration] transition.
   BlinkController.withTimer({
     Duration flashPeriod = const Duration(milliseconds: 500),
-  }) : _flashPeriod = flashPeriod;
+    TickerProvider? tickerProvider,
+    bool animate = false,
+    Duration fadeDuration = const Duration(milliseconds: 200),
+  })  : assert(!animate || tickerProvider != null, "A TickerProvider must be provided when animate is true."),
+        _flashPeriod = flashPeriod,
+        _fadeDuration = fadeDuration,
+        _animate = animate,
+        _useTimer = true {
+    _ticker = tickerProvider?.createTicker(_onTick);
+  }
 
   @override
   void dispose() {
@@ -33,6 +59,8 @@ class BlinkController with ChangeNotifier {
 
     super.dispose();
   }
+
+  final bool _useTimer;
 
   Ticker? _ticker;
   Duration _lastBlinkTime = Duration.zero;
@@ -47,13 +75,44 @@ class BlinkController with ChangeNotifier {
 
   final Duration _flashPeriod;
 
-  /// Duration to switch between visible and invisible.
+  /// Duration to hold the fully visible or fully invisible state before the next blink.
   Duration get flashPeriod => _flashPeriod;
+
+  final Duration _fadeDuration;
+
+  /// Duration of the fade-in or fade-out transition when [animate] is `true`.
+  Duration get fadeDuration => _fadeDuration;
+
+  /// Whether or not the caret should animate its [opacity] when blinking.
+  ///
+  /// If `true`, the caret fades in and out over [fadeDuration]. If `false`,
+  /// the caret snaps between `1.0` and `0.0`.
+  bool get animate => _animate;
+  bool _animate;
+  set animate(bool newValue) {
+    assert(!newValue || _ticker != null, "A TickerProvider must be provided to enable blink animation.");
+    if (newValue == _animate) {
+      return;
+    }
+
+    _animate = newValue;
+    if (!_animate) {
+      _opacity = _isVisible ? 1.0 : 0.0;
+      _isHolding = true;
+
+      if (_useTimer && (_ticker?.isTicking ?? false)) {
+        _ticker!.stop();
+        if (_isBlinkingEnabled) {
+          _timer = Timer(_flashPeriod, _blink);
+        }
+      }
+      notifyListeners();
+    }
+  }
 
   /// Returns `true` if this controller is currently animating a blinking
   /// signal, or `false` if it's not.
-  bool get isBlinking =>
-      (_ticker != null || _timer != null) && (_ticker != null ? _ticker!.isTicking : _timer?.isActive ?? false);
+  bool get isBlinking => (_ticker?.isTicking ?? false) || (_timer?.isActive ?? false);
 
   var _isBlinkingEnabled = true;
   set isBlinkingEnabled(bool newValue) {
@@ -68,8 +127,19 @@ class BlinkController with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the target visibility state is currently visible.
+  ///
+  /// When [animate] is `true`, [isVisible] flips at the start of each fade
+  /// transition, while [opacity] smoothly interpolates toward `1.0` or `0.0`.
+  bool get isVisible => _isVisible;
   var _isVisible = true;
-  double get opacity => _isVisible ? 1.0 : 0.0;
+
+  double get opacity => _opacity;
+  var _opacity = 1.0;
+
+  // In pure-ticker mode with animation enabled, tracks whether we are currently
+  // holding steady for [_flashPeriod] (`true`) or fading over [_fadeDuration] (`false`).
+  var _isHolding = true;
 
   void startBlinking() {
     if (!indeterminateAnimationsEnabled) {
@@ -78,31 +148,31 @@ class BlinkController with ChangeNotifier {
       return;
     }
 
-    if (_ticker != null) {
+    _isHolding = true;
+    _lastBlinkTime = Duration.zero;
+
+    if (_useTimer) {
+      // We're using a Timer for the hold period. Stop any active fade ticker and restart the timer.
+      _ticker?.stop();
+      _timer?.cancel();
+      _timer = Timer(_flashPeriod, _blink);
+    } else {
       // We're using a Ticker to blink. Restart it.
       _ticker!.stop();
       unawaited(_ticker!.start());
-    } else {
-      // We're using a Timer to blink. Restart it.
-      _timer?.cancel();
-      _timer = Timer(_flashPeriod, _blink);
     }
 
-    _lastBlinkTime = Duration.zero;
     notifyListeners();
   }
 
   void stopBlinking() {
     _isVisible = true; // If we're not blinking then we need to be visible
+    _opacity = 1.0;
+    _isHolding = true;
 
-    if (_ticker != null) {
-      // We're using a Ticker to blink. Stop it.
-      _ticker?.stop();
-    } else {
-      // We're using a Timer to blink. Stop it.
-      _timer?.cancel();
-      _timer = null;
-    }
+    _ticker?.stop();
+    _timer?.cancel();
+    _timer = null;
 
     notifyListeners();
   }
@@ -122,18 +192,84 @@ class BlinkController with ChangeNotifier {
   }
 
   void _onTick(Duration elapsedTime) {
-    if (elapsedTime - _lastBlinkTime >= _flashPeriod) {
-      _blink();
-      _lastBlinkTime = elapsedTime;
+    if (_useTimer) {
+      // In timer mode, the ticker only runs during a fade transition.
+      if (_fadeDuration <= Duration.zero) {
+        _opacity = _isVisible ? 1.0 : 0.0;
+        _ticker!.stop();
+        if (_isBlinkingEnabled) {
+          _timer = Timer(_flashPeriod, _blink);
+        }
+        notifyListeners();
+        return;
+      }
+
+      final progress = (elapsedTime.inMicroseconds / _fadeDuration.inMicroseconds).clamp(0.0, 1.0);
+      _opacity = _isVisible ? progress : 1.0 - progress;
+
+      if (elapsedTime >= _fadeDuration) {
+        _opacity = _isVisible ? 1.0 : 0.0;
+        _ticker!.stop();
+        if (_isBlinkingEnabled) {
+          _timer = Timer(_flashPeriod, _blink);
+        }
+      }
+
+      notifyListeners();
+      return;
+    }
+
+    if (!_animate || _fadeDuration <= Duration.zero) {
+      if (elapsedTime - _lastBlinkTime >= _flashPeriod) {
+        _blink();
+        _lastBlinkTime = elapsedTime;
+      }
+      return;
+    }
+
+    if (_isHolding) {
+      if (elapsedTime - _lastBlinkTime >= _flashPeriod) {
+        _isHolding = false;
+        _lastBlinkTime = elapsedTime;
+        _blink();
+      }
+    } else {
+      final fadeElapsed = elapsedTime - _lastBlinkTime;
+      final progress = (fadeElapsed.inMicroseconds / _fadeDuration.inMicroseconds).clamp(0.0, 1.0);
+      _opacity = _isVisible ? progress : 1.0 - progress;
+
+      if (fadeElapsed >= _fadeDuration) {
+        _opacity = _isVisible ? 1.0 : 0.0;
+        _isHolding = true;
+        _lastBlinkTime = elapsedTime;
+      }
+
+      notifyListeners();
     }
   }
 
   void _blink() {
     _isVisible = !_isVisible;
-    notifyListeners();
 
-    if (_timer != null && _isBlinkingEnabled) {
-      _timer = Timer(_flashPeriod, _blink);
+    if (!_animate || _fadeDuration <= Duration.zero) {
+      _opacity = _isVisible ? 1.0 : 0.0;
+      notifyListeners();
+
+      if (_useTimer) {
+        _timer = _isBlinkingEnabled ? Timer(_flashPeriod, _blink) : null;
+      }
+      return;
+    }
+
+    if (_useTimer) {
+      // Hold period finished. Start the fade transition using the ticker.
+      _timer = null;
+      notifyListeners();
+      _ticker!.stop();
+      unawaited(_ticker!.start());
+    } else {
+      // In pure-ticker mode, _onTick drives the fade starting from _lastBlinkTime.
+      notifyListeners();
     }
   }
 }

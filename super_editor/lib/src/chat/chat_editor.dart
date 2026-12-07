@@ -67,7 +67,7 @@ class SuperChatEditor<PanelType> extends StatefulWidget {
           if (componentBuilders != null)
             ...componentBuilders
           else ...[
-            HintComponentBuilder(hint, _hintTextStyleBuilder),
+            HintComponentBuilder.plainText(hint, hintTextStyle: _hintTextStyle),
             ...defaultComponentBuilders,
             TaskComponentBuilder(editor),
           ],
@@ -475,9 +475,9 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
-      color: Colors.grey,
-    );
+const _hintTextStyle = TextStyle(
+  color: Colors.grey,
+);
 
 // FIXME: This widget is required because of the current shrink wrap behavior
 //        of Super Editor. If we set `shrinkWrap` to `false` then the bottom

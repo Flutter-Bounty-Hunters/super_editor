@@ -198,7 +198,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
@@ -721,7 +721,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -787,7 +787,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -857,7 +857,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -932,7 +932,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -1549,7 +1549,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -1615,7 +1615,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -1685,7 +1685,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -1760,7 +1760,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -1976,7 +1976,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
@@ -2022,7 +2022,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the horizontal rule was not deleted.
           final document = SuperEditorInspector.findDocument()!;
@@ -2067,7 +2067,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 6),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the deletable content was deleted and selection moved to upstream edge
           // of the first deletable node.
@@ -2132,7 +2132,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 6),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
@@ -2193,7 +2193,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 6),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the deletable content was deleted and selection moved to the upstream edge
           // of the selection
@@ -2254,7 +2254,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 6),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
@@ -2312,7 +2312,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 2),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure that the deletable content was deleted and selection moved to the beginning
           // of the selected paragraph.
@@ -2357,7 +2357,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Simulate the user pressing backspace. The IME first generates a
@@ -2375,7 +2375,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
 
@@ -2423,7 +2423,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
           await tester.pump();
 
@@ -2442,7 +2442,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
 
@@ -2493,7 +2493,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Ensure everything is selected.
@@ -2526,7 +2526,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
 
@@ -2582,7 +2582,7 @@ void main() {
           if (CurrentPlatform.isApple) {
             await tester.pressCmdA();
           } else {
-            await tester.pressCtlA();
+            await tester.pressCtrlA();
           }
 
           // Simulate the user pressing backspace. The IME first generates a
@@ -2600,7 +2600,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
 
@@ -2691,7 +2691,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 0),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
 

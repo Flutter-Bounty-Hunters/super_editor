@@ -2,8 +2,8 @@
 title: Build an Editor
 ---
 In Super Editor, a document is typically represented by an instance of `MutableDocument`. The
-easiest way to assemble a `MutableDocument` is by [de-serializing Markdown](/guides/markdown/import), or by
-[de-serializing Quill Deltas](/guides/quill/import). However, there are situations where you might 
+easiest way to assemble a `MutableDocument` is by [de-serializing Markdown](/super-editor/guides/markdown/import), or by
+[de-serializing Quill Deltas](/super-editor/guides/quill/import). However, there are situations where you might 
 need to construct a `MutableDocument` directly. This guide shows you how.
 
 ## What is a Document?
@@ -19,8 +19,8 @@ The `MutableDocument` constructor accepts a list of `DocumentNode`s as initial c
 final document = MutableDocument(
   nodes: [
     ParagraphNode(
-      id: Editor.createNodeId(),
-      text: AttributedText(text: "Hello, world!"),
+      id: "node1",
+      text: AttributedText("Hello, world!"),
     ),
   ],
 );
@@ -32,22 +32,27 @@ A `MutableDocument` can be altered after construction.
 You can insert nodes.
 
 ```dart
-document.insertNodeAt(1, ParagraphNode(
-  id: Editor.createNodeId(),
-  text: AttributedText(text: "New paragraph"),
-),);
+document.insertNodeAt(
+  1,
+  ParagraphNode(
+    id: Editor.createNodeId(),
+    text: AttributedText("New paragraph"),
+  ),
+);
 ```
+
+`Editor.createNodeId()` is a convenience method that generates a random UUID string for the node.
 
 You can move nodes.
 
 ```dart
-document.moveNode(nodeId: "node1", targetIndex: 2);
+document.moveNode(nodeId: "node1", targetIndex: 1);
 ```
 
 You can remove nodes.
 
 ```dart
-document.deleteNodeAt(2);
+document.deleteNodeAt(0);
 ```
 
 In general you shouldn't directly alter a `MutableDocument` because the intention of a 

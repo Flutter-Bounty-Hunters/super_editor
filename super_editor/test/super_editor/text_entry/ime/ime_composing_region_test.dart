@@ -39,7 +39,6 @@ void main() {
               composing: TextRange(start: 13, end: 15),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the editor applied a composing region.
@@ -83,7 +82,6 @@ void main() {
               composing: TextRange(start: 13, end: 15),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the editor applied a composing region.
@@ -393,7 +391,6 @@ void main() {
               composing: TextRange(start: 2, end: 3),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the editor applied the composing region.
@@ -431,7 +428,6 @@ void main() {
               composing: TextRange(start: 2, end: 2),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure we still have a composing region in the editor.
@@ -557,7 +553,6 @@ Future<void> _changeImeComposingRegion(WidgetTester tester, TextRange Function(i
         composing: composingRegion(imeValue.selection.extentOffset),
       ),
     ],
-    getter: imeClientGetter,
   );
 }
 

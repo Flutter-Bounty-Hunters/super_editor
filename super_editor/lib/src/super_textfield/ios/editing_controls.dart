@@ -598,6 +598,7 @@ class IOSEditingOverlayController with ChangeNotifier {
   @override
   void dispose() {
     overlayController.removeListener(_overlayControllerChanged);
+    caretDragOffset.dispose();
     super.dispose();
   }
 
@@ -615,6 +616,13 @@ class IOSEditingOverlayController with ChangeNotifier {
   final AttributedTextEditingController textController;
 
   final BlinkController caretBlinkController;
+
+  /// Reports the offset where the user is dragging the caret, in text-layout space.
+  ///
+  /// When non-null, the caret slides smoothly along the x-axis to match this offset
+  /// rather than snapping to discrete character boundaries. If the caret is not being
+  /// dragged, this value is `null`.
+  final caretDragOffset = ValueNotifier<Offset?>(null);
 
   /// Starts the text field caret blinking.
   void startCaretBlinking() {

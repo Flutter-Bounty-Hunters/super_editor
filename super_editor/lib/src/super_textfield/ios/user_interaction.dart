@@ -120,7 +120,9 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
 
   // The latest offset during a user's drag gesture.
   late Offset _globalDragOffset;
+  Offset? _globalPanDownOffset;
   Offset? _dragOffset;
+  double _caretDragInitialDxOffset = 0;
 
   TextSelection? _selectionBeforeTap;
 
@@ -446,6 +448,10 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     }
   }
 
+  void _onPanDown(DragDownDetails details) {
+    _globalPanDownOffset = details.globalPosition;
+  }
+
   void _onPanStart(DragStartDetails details) {
     _log.fine("_onPanStart()");
 
@@ -454,7 +460,8 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       // There's no caret, therefore the user shouldn't be able to drag the caret. Fizzle.
       return;
     }
-    if ((globalCaretRect.center - details.globalPosition).dx.abs() > _closeEnoughToDragCaret) {
+    final panStartComparisonOffset = _globalPanDownOffset ?? details.globalPosition;
+    if ((globalCaretRect.center - panStartComparisonOffset).dx.abs() > _closeEnoughToDragCaret) {
       // There's a caret, but the user's drag offset is far away. Fizzle.
       return;
     }
@@ -464,6 +471,14 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       _isDraggingCaret = true;
       _globalDragOffset = details.globalPosition;
       _dragOffset = details.localPosition;
+
+      final startCaretOffset = _textLayout.getOffsetForCaret(widget.textController.selection.extent);
+      final panDownTextOffset = _globalPanDownOffset != null
+          ? _globalOffsetToTextOffset(_globalPanDownOffset!)
+          : _globalOffsetToTextOffset(details.globalPosition);
+      _caretDragInitialDxOffset = panDownTextOffset.dx - startCaretOffset.dx;
+      widget.editingOverlayController.caretDragOffset.value =
+          _globalOffsetToTextOffset(details.globalPosition) - Offset(_caretDragInitialDxOffset, 0);
 
       // When the user drags, the toolbar should not be visible.
       widget.editingOverlayController.hideToolbar();
@@ -482,8 +497,12 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     }
 
     setState(() {
+      final draggedTextOffset =
+          _globalOffsetToTextOffset(details.globalPosition) - Offset(_caretDragInitialDxOffset, 0);
+      widget.editingOverlayController.caretDragOffset.value = draggedTextOffset;
+
       widget.textController.selection = TextSelection.collapsed(
-        offset: _globalOffsetToTextPosition(details.globalPosition).offset,
+        offset: _textLayout.getPositionNearestToOffset(draggedTextOffset).offset,
       );
 
       _globalDragOffset = _globalDragOffset + details.delta;
@@ -517,6 +536,9 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
 
     setState(() {
       _isDraggingCaret = false;
+      _globalPanDownOffset = null;
+      _caretDragInitialDxOffset = 0;
+      widget.editingOverlayController.caretDragOffset.value = null;
       widget.editingOverlayController.hideMagnifier();
 
       if (!widget.textController.selection.isCollapsed) {
@@ -537,8 +559,13 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       // a post frame callback to lookup the new text selection location
       // after the current layout pass.
       onNextFrame((_) {
+        if (!_isDraggingCaret) {
+          return;
+        }
+        final draggedTextOffset = _globalOffsetToTextOffset(_globalDragOffset) - Offset(_caretDragInitialDxOffset, 0);
+        widget.editingOverlayController.caretDragOffset.value = draggedTextOffset;
         widget.textController.selection = TextSelection.collapsed(
-          offset: _globalOffsetToTextPosition(_globalDragOffset).offset,
+          offset: _textLayout.getPositionNearestToOffset(draggedTextOffset).offset,
         );
       });
     }
@@ -549,14 +576,6 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
   Offset _globalOffsetToTextOffset(Offset globalOffset) {
     final textBox = widget.selectableTextKey.currentContext!.findRenderObject()! as RenderBox;
     return textBox.globalToLocal(globalOffset);
-  }
-
-  /// Converts a screen-level offset to a [TextPosition] that sits at that
-  /// global offset.
-  TextPosition _globalOffsetToTextPosition(Offset globalOffset) {
-    return _textLayout.getPositionNearestToOffset(
-      _globalOffsetToTextOffset(globalOffset),
-    );
   }
 
   /// Returns the [TextPosition] that's nearest to the given [localOffset] within
@@ -586,6 +605,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
     return CompositedTransformTarget(
       link: _textViewportOffsetLink,
       child: GestureDetector(
+        excludeFromSemantics: true,
         onTap: () {
           _log.fine("Intercepting single tap");
           // This GestureDetector is here to prevent taps from going further
@@ -628,6 +648,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
       bottom: 0,
       child: RawGestureDetector(
         behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
         gestures: <Type, GestureRecognizerFactory>{
           TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
             TapSequenceGestureRecognizer.new,
@@ -649,6 +670,7 @@ class IOSTextFieldTouchInteractorState extends State<IOSTextFieldTouchInteractor
             PanGestureRecognizer.new,
             (PanGestureRecognizer recognizer) {
               recognizer
+                ..onDown = widget.focusNode.hasFocus ? _onPanDown : null
                 ..onStart = widget.focusNode.hasFocus ? _onPanStart : null
                 ..onUpdate = widget.focusNode.hasFocus ? _onPanUpdate : null
                 ..onEnd = widget.focusNode.hasFocus || _isDraggingCaret ? _onPanEnd : null

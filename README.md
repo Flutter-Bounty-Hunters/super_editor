@@ -27,12 +27,12 @@ We've been busy at work on core editor improvements like undo/redo, a stable edi
 
 <p align="center">
   <b>A Note on Branches:</b><br>
-Do you use Flutter's <b>stable</b> branch? Be sure to checkout <code>super_editor</code>'s <b><a href="https://github.com/superlistapp/super_editor/commits/stable">stable</a></b> branch, for compatibility.<br>Do you use Flutter's <b>master</b> branch? Be sure to checkout <code>super_editor</code>'s <b><a href="https://github.com/superlistapp/super_editor/commits/main">main</a></b> branch, for compabitility.
+Do you use Flutter's <b>stable</b> branch? Be sure to checkout <code>super_editor</code>'s <b><a href="https://github.com/Flutter-Bounty-Hunters/super_editor/commits/stable">stable</a></b> branch, for compatibility.<br>Do you use Flutter's <b>master</b> branch? Be sure to checkout <code>super_editor</code>'s <b><a href="https://github.com/Flutter-Bounty-Hunters/super_editor/commits/main">main</a></b> branch, for compatibility.
 </p>
 
 <hr>
 
-<p align="center"><img src="https://raw.githubusercontent.com/superlistapp/super_editor/main/super_editor/doc/marketing/readme-header.png" width="500" alt="Super Editor"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Flutter-Bounty-Hunters/super_editor/main/super_editor/doc/marketing/readme-header.png" width="500" alt="Super Editor"></p>
 
 <h2 align="center">Super Editor & Super Text Field</h2>
 
@@ -52,7 +52,7 @@ You might notice that this is a mono-repo, which includes multiple projects. Tha
 </p>
 
 <h2 align="center">Mono-repo Versioning</h2>
-If you have compilation errors when using the GitHub version of super_editor, try overriding dependencies for the other packages in this mono-repo, e.g., super_editor_markdown, super_text_layout, and attributed_text. This project often makes changes to multiple packages within the mono-repo, which requires that you use the latest main or stable version of every package.
+If you have compilation errors when using the GitHub version of super_editor, try overriding dependencies for the other packages in this mono-repo, e.g., `super_text_layout` and `attributed_text`. This project often makes changes to multiple packages within the mono-repo, which requires that you use the latest main or stable version of every package.
 
 You can override your dependencies as follows:
 
@@ -60,22 +60,17 @@ You can override your dependencies as follows:
 dependency_overrides:
   super_editor:
     git:
-      url: https://github.com/superlistapp/super_editor
+      url: https://github.com/Flutter-Bounty-Hunters/super_editor
       path: super_editor
       ref: stable # or "main"
-  super_editor_markdown:
-    git:
-      url: https://github.com/superlistapp/super_editor
-      path: super_editor_markdown
-      ref: stable
   super_text_layout:
     git:
-      url: https://github.com/superlistapp/super_editor
+      url: https://github.com/Flutter-Bounty-Hunters/super_editor
       path: super_text_layout
       ref: stable
   attributed_text:
     git:
-      url: https://github.com/superlistapp/super_editor
+      url: https://github.com/Flutter-Bounty-Hunters/super_editor
       path: attributed_text
       ref: stable
 ```

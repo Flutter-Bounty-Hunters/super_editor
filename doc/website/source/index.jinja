@@ -32,8 +32,8 @@ layout:
         <nav>
           <ul>
             <li><a href="/super-editor/guides">Guides</a></li>
-            <li><a href="https://pub.dev/documentation/super_editor/0.3.0-dev.23/" target="_blank">API Docs</a></li>
-            <li><a href="https://github.com/superlistapp/super_editor" target="_blank">GitHub</a></li>
+            <li><a href="https://pub.dev/documentation/super_editor/{{ package.dev_version }}/" target="_blank">API Docs</a></li>
+            <li><a href="{{ package.github.url }}" target="_blank">GitHub</a></li>
             <li><a href="https://discord.gg/8hna2VD32s" target="_blank">Discord</a></li>
           </ul>
         </nav>
@@ -84,7 +84,7 @@ layout:
             <div class="filename">pubspec.yaml</div>
             <div class="code-sample">
               <div class="line"><span class="highlight">dependencies:</span></div>
-              <div class="line">&nbsp;&nbsp;<span class="highlight">super_editor:</span> 0.3.0-dev.23</div>
+              <div class="line">&nbsp;&nbsp;<span class="highlight">super_editor:</span> {{ package.dev_version }}</div>
             </div>
           </code>
         </div>
@@ -161,7 +161,7 @@ layout:
             <h3>Contributors</h3>
             <p>Thanks to everyone who has helped to build Super Editor!</p>
             <ol style="display: flex; flex-wrap: wrap; justify-content: center; list-style-type: none; margin: 0; margin-top: 32px; padding: 0; text-align: center;">
-              {% set contributors = github.superlistapp.super_editor %}
+              {% set contributors = github[package.github.organization][package.github.name] %}
               {% set contributorCount = 15 %}
               {% for contributor in contributors|take(contributorCount) %}
               <li style="display: inline-block; margin: 0; margin-right: 16px; margin-bottom: 16px; padding: 0;">
@@ -193,7 +193,7 @@ layout:
 
     <script>
       function copyActivationToClipboard() {
-        navigator.clipboard.writeText("super_editor: ^{{ pub.super_editor.version }}");
+        navigator.clipboard.writeText("super_editor: {{ package.dev_version }}");
       }
     </script>
   </body>
