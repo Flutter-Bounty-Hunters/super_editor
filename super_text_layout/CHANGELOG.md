@@ -1,3 +1,8 @@
+## [0.1.23]
+### Dec, 2026
+* [FEATURE]: Add opt-in fade animation support (`animate`, `fadeDuration`, `isVisible`) to `BlinkController`, including optional `tickerProvider` support on `BlinkController.withTimer`.
+* [FIX]: Fix selection highlight painting outside of right-to-left (RTL) text in `TextLayoutSelectionHighlight`.
+
 ## [0.1.22]
 ### Sept, 2026
 * [FIX]: Use text scale factor when measuring height for an empty `SuperText`.
