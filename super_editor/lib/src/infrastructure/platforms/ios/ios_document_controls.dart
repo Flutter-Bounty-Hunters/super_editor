@@ -1044,10 +1044,10 @@ class IosControlsDocumentLayerState
       child: AnimatedOpacity(
         opacity: isVisible ? 1.0 : 0.0,
         duration: _ghostCaretFadeDuration,
-        child: IOSCollapsedHandle(
+        child: Container(
+          width: widget.caretWidth,
+          height: caret.height,
           color: Colors.grey,
-          caretHeight: caret.height,
-          caretWidth: widget.caretWidth,
         ),
       ),
     );

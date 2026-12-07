@@ -1,5 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_goldens/flutter_test_goldens.dart";
+import "package:flutter_test_goldens/golden_bricks.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor/super_editor_test.dart";
@@ -42,7 +43,7 @@ void main() {
                         (doc, docNode) => {
                           Styles.textStyle: const TextStyle(
                             color: Colors.black,
-                            fontFamily: "Roboto",
+                            fontFamily: goldenBricks,
                             fontSize: 24,
                             height: 1.2,
                           ),

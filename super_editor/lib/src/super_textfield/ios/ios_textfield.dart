@@ -746,7 +746,7 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
               children: [
                 IOSDraggableTextFieldCaret(
                   textLayout: textLayout,
-                  style: widget.caretStyle,
+                  style: caretStyle,
                   position: _textEditingController.selection.isCollapsed //
                       ? _textEditingController.selection.extent
                       : null,

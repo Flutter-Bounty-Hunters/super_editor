@@ -47,6 +47,7 @@ Future<void> _pumpTestApp(WidgetTester tester) async {
               color: Colors.yellow,
               child: SuperTextField(
                 textController: controller,
+                inputSource: TextInputSource.ime,
                 maxLines: 10,
                 lineHeight: 16,
               ),
