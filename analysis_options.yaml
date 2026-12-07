@@ -17,10 +17,10 @@ analyzer:
     # it's regenerated, so it can't be held to our lint rules.
     - "**/*.g.dart"
 
-# Custom lint rules for this repo, see super_editor_lints/README.md.
+# Custom lint rules for this repo, see packages/super_editor_lints/README.md.
 plugins:
   super_editor_lints:
-    path: super_editor_lints
+    path: packages/super_editor_lints
     diagnostics:
       prefer_guard_clauses: true
       sort_statics_and_constructors_first: true
