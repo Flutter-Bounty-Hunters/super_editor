@@ -37,7 +37,6 @@ void main() {
                 composing: TextRange(start: 2, end: 32),
               )
             ],
-            getter: imeClientGetter,
           );
 
           // Place the caret at "Before the line break |new line".
@@ -71,7 +70,6 @@ void main() {
                 composing: TextRange(start: 23, end: 26),
               ),
             ],
-            getter: imeClientGetter,
           );
 
           final doc = SuperEditorInspector.findDocument()!;
@@ -138,7 +136,6 @@ Paragraph two
                 composing: TextRange.empty,
               ),
             ],
-            getter: imeClientGetter,
           );
 
           // Ensure the paragraph was merged.
@@ -202,7 +199,7 @@ Paragraph two
               ),
               composing: TextRange.empty,
             )
-          ], getter: imeClientGetter);
+          ]);
 
           expect(
             SuperEditorInspector.findTextInComponent("1").toPlainText(),
@@ -247,7 +244,7 @@ Paragraph two
               ),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           expect(
             SuperEditorInspector.findTextInComponent("1").toPlainText(),
@@ -299,7 +296,7 @@ Paragraph two
               selection: TextSelection.collapsed(offset: 11, affinity: TextAffinity.downstream),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument()!;
           expect(document.length, 2);
@@ -363,7 +360,7 @@ Paragraph two
               ),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           final document = SuperEditorInspector.findDocument();
           expect(document, isNotNull);

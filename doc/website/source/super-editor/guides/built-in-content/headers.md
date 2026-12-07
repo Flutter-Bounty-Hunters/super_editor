@@ -1,9 +1,10 @@
 ---
 title: Headers
+contentRenderers: ["jinja", "markdown"]
 ---
 Super Editor ships with support for six levels of headers.
 
-Headers are implemented with the same objects as [paragraphs](/super-editor/guides/built-in-content/headers),
+Headers are implemented with the same objects as [paragraphs](/super-editor/guides/built-in-content/paragraphs),
 but with a slightly different configuration.
 
 ## Header Node
@@ -17,7 +18,7 @@ final document = MutableDocument(nodes: [
     text: AttributedText("This is a header 1"),
     metadata: {
       NodeMetadata.blockType: header1Attribution,
-    }
+    },
   ),
 ]);
 ```
@@ -32,7 +33,7 @@ The easiest way to make stylistic adjustments to the built-in header presentatio
 is to customize Super Editor's default [stylesheet](/super-editor/guides/styling/style-a-document).
 
 ## References
-* [`ParagraphNode`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphNode-class.html) - node for paragraphs, headers, and blockquotes.
-* [`ParagraphComponentBuilder`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponentBuilder-class.html) - component builder for the visual representation of a paragraph or header.
-* [`ParagraphComponentViewModel`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponentViewModel-class.html) - view model that configures a `ParagraphComponent`.
-* [`ParagraphComponent`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponent-class.html) - the visual presentation of a paragraph or header within a document.
+* [`ParagraphNode`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphNode-class.html) - node for paragraphs, headers, and blockquotes.
+* [`ParagraphComponentBuilder`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponentBuilder-class.html) - component builder for the visual representation of a paragraph or header.
+* [`ParagraphComponentViewModel`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponentViewModel-class.html) - view model that configures a `ParagraphComponent`.
+* [`ParagraphComponent`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponent-class.html) - the visual presentation of a paragraph or header within a document.

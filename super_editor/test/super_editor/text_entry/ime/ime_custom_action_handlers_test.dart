@@ -158,7 +158,6 @@ void main() {
             composing: TextRange(start: 2, end: 5),
           )
         ],
-        getter: imeClientGetter,
       );
 
       // Simulate the auto-correction kicking in during the insertion of a '.'.
@@ -197,7 +196,6 @@ void main() {
             composing: TextRange.empty,
           ),
         ],
-        getter: imeClientGetter,
       );
 
       // Ensure the text was inserted.

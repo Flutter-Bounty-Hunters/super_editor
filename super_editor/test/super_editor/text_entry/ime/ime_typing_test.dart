@@ -250,7 +250,6 @@ Paragraph two
               composing: TextRange.empty,
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the paragraph was merged.

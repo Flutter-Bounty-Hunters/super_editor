@@ -4,7 +4,6 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_robots/flutter_test_robots.dart";
-import "package:super_editor/src/test/ime.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Extensions on [WidgetTester] for interacting with a [SuperEditor] the way
@@ -402,9 +401,14 @@ extension SuperEditorRobot on WidgetTester {
   /// Simulates typing [text], either as keyboard keys, or as insertion deltas of
   /// a software keyboard.
   ///
-  /// Provide an [imeOwnerFinder] if there are multiple [ImeOwner]s in the current
-  /// widget tree.
-  Future<void> typeTextAdaptive(String text, [Finder? imeOwnerFinder]) async {
+  /// The currently focused editor or text field receives the typed text.
+  Future<void> typeTextAdaptive(
+    String text, [
+    @Deprecated(
+      "The focused editor or text field receives the text automatically. Focus the target widget before typing.",
+    )
+    Finder? imeOwnerFinder,
+  ]) async {
     if (!testTextInput.hasAnyClients) {
       // There isn't any IME connections.
       // Type using the hardware keyboard.
@@ -412,16 +416,19 @@ extension SuperEditorRobot on WidgetTester {
       return;
     }
 
-    await ime.typeText(text, getter: () => imeClientGetter(imeOwnerFinder));
+    await ime.typeText(text);
   }
 
-  /// Types the given [text] into a [SuperEditor] by simulating IME text deltas from
-  /// the platform.
-  ///
-  /// Provide an [imeOwnerFinder] if there are multiple [ImeOwner]s in the current
-  /// widget tree.
-  Future<void> typeImeText(String text, [Finder? imeOwnerFinder]) async {
-    await ime.typeText(text, getter: () => imeClientGetter(imeOwnerFinder));
+  /// Types the given [text] into the currently focused editor or text field by
+  /// simulating IME text deltas from the platform.
+  Future<void> typeImeText(
+    String text, [
+    @Deprecated(
+      "The focused editor or text field receives the text automatically. Focus the target widget before typing.",
+    )
+    Finder? imeOwnerFinder,
+  ]) async {
+    await ime.typeText(text);
   }
 
   /// Simulates the user holding the spacebar and starting the floating cursor gesture.

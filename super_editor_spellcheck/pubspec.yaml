@@ -34,7 +34,7 @@ dev_dependencies:
     git:
       url: https://github.com/flutter-bounty-hunters/flutter_test_goldens
       ref: e35c5d0ebb0cbf24bf33090199ec576671ebed26
-  flutter_test_robots: ^0.0.24
+  flutter_test_robots: ^1.2.1
   flutter_test_runners: ^0.0.4
   golden_bricks: ^1.0.0
   pigeon: ^29.0.7

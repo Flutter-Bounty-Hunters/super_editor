@@ -1,36 +1,60 @@
 ---
 title: Add a Popover Toolbar
 ---
-
-# Add a Popover Toolbar
-
-To display a Popover Toolbar, it is recomended to use an `OverlayPortal`. To do that, start by wraping `SuperEditor` with an `OverlayPortal` and give it a toolbar builder:
+To display a Popover Toolbar, it is recommended to use an `OverlayPortal`. To do that, start by wrapping `SuperEditor` with an `OverlayPortal` and giving it a toolbar builder:
 
 ```dart
 class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
   State<MyApp> createState() => MyAppState();
 }
 
 class MyAppState extends State<MyApp> {
   /// Controls the visibility of the toolbar.
   final _popoverToolbarController = OverlayPortalController();
+  late final MutableDocument _document;
+  late final MutableDocumentComposer _composer;
+  late final Editor _editor;
+
+  @override
+  void initState() {
+    super.initState();
+    _document = MutableDocument.empty();
+    _composer = MutableDocumentComposer();
+    _editor = createDefaultDocumentEditor(
+      document: _document,
+      composer: _composer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _editor.dispose();
+    _composer.dispose();
+    _document.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return OverlayPortal(
       controller: _popoverToolbarController,
       overlayChildBuilder: _buildPopoverToolbar,
-      child: SuperEditor(),
+      child: SuperEditor(
+        editor: _editor,
+      ),
     );
   }
 
-  Widget _buildPopoverToolbar() {
+  Widget _buildPopoverToolbar(BuildContext context) {
     return const SizedBox();
   }
 }
 ```
 
-# Showing the toolbar
+## Showing the toolbar
 
 Usually, a Popover Toolbar is displayed when the user selects some content. To do that, listen for selection changes to show or hide the toolbar:
 
@@ -39,6 +63,7 @@ class MyAppState extends State<MyApp> {
   // ...
   late final MutableDocument _document;
   late final MutableDocumentComposer _composer;
+  late final Editor _editor;
   // ...
 
   @override
@@ -48,6 +73,20 @@ class MyAppState extends State<MyApp> {
 
     _composer = MutableDocumentComposer();
     _composer.selectionNotifier.addListener(_hideOrShowToolbar);
+
+    _editor = createDefaultDocumentEditor(
+      document: _document,
+      composer: _composer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _composer.selectionNotifier.removeListener(_hideOrShowToolbar);
+    _editor.dispose();
+    _composer.dispose();
+    _document.dispose();
+    super.dispose();
   }
 
   void _hideOrShowToolbar() {
@@ -73,15 +112,23 @@ class MyAppState extends State<MyApp> {
 }
 ```
 
-# Aligning the toolbar with the content
+## Aligning the toolbar with the content
 
-By default, no alignment is enforced to the toolbar. To align it with the content, and make it follow the content, it is recomended to use the `follow_the_leader` package.
+By default, no alignment is enforced on the toolbar. To align it with the content and make it follow the content, it is recommended to use the `follow_the_leader` package (along with `overlord` for built-in popover aligners such as `CupertinoPopoverToolbarAligner`).
 
-Start by adding `follow_the_leader` to your dependencies in your `pubspec.yaml`.
+Start by adding `follow_the_leader` and `overlord` to your dependencies in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  follow_the_leader: latest_version
+  follow_the_leader: any
+  overlord: any
+```
+
+Import them in your file:
+
+```dart
+import 'package:follow_the_leader/follow_the_leader.dart';
+import 'package:overlord/follow_the_leader.dart';
 ```
 
 Wrap `SuperEditor` with a `KeyedSubtree` widget to delimit the viewport area and assign a `GlobalKey` to it. This is used to prevent the toolbar from going off-screen.
@@ -98,14 +145,16 @@ class MyAppState extends State<MyApp> {
       // ...
       child: KeyedSubtree(
         key: _viewportKey,
-        child: SuperEditor(),
+        child: SuperEditor(
+          editor: _editor,
+        ),
       ),
     );
   }
 }
 ```
 
-Create a `SelectionLayerLinks` instance and pass it to the `SuperEditor`. This object holds the links that make it possible to follow the content.
+Create a `SelectionLayerLinks` instance and pass it to `SuperEditor`. This object holds the links that make it possible to follow the content.
 
 ```dart
 class MyAppState extends State<MyApp> {
@@ -120,6 +169,7 @@ class MyAppState extends State<MyApp> {
       child: KeyedSubtree(
         // ...
         child: SuperEditor(
+          editor: _editor,
           selectionLayerLinks: _selectionLayerLinks,
         ),
       ),
@@ -144,7 +194,6 @@ class MyAppState extends State<MyApp> {
     // to the _viewportKey.
     _screenBoundary = WidgetFollowerBoundary(
       boundaryKey: _viewportKey,
-      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
     );
   }
 }
@@ -162,8 +211,8 @@ class MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     // Place the toolbar above the content by default.
-    _toolbarAligner = CupertinoPopoverToolbarAligner(_viewportKey);
-  };
+    _toolbarAligner = CupertinoPopoverToolbarAligner();
+  }
 
   // ...
 }
@@ -174,7 +223,7 @@ Finally, wrap the toolbar with a `Follower` widget.
 ```dart
 class MyAppState extends State<MyApp> {
   // ...
-  Widget _buildPopoverToolbar() {
+  Widget _buildPopoverToolbar(BuildContext context) {
     return Follower.withAligner(
       // Make the toolbar follow the expanded selection.
       link: _selectionLayerLinks.expandedSelectionBoundsLink,
@@ -199,9 +248,9 @@ class MyAppState extends State<MyApp> {
 }
 ```
 
-# Showing different toolbars depending on the content
+## Showing different toolbars depending on the content
 
-To show different toolbar depending on the content, check the type of the selected node and show/hide the appropriate toolbars.
+To show different toolbars depending on the content, check the type of the selected node and show/hide the appropriate toolbars.
 
 ```dart
 class MyAppState extends State<MyApp> {
@@ -233,8 +282,7 @@ class MyAppState extends State<MyApp> {
 
     if (selectedNode is TextNode) {
       // The selected node is a text node, e.g., a paragraph, a list item,
-      // a task, etc. Show the text toolbar and hide the image toolbar.
-      _imageToolbarController.show();
+      // a task, etc. Show the text toolbar.
       _popoverToolbarController.show();
       return;
     }
@@ -246,21 +294,38 @@ class MyAppState extends State<MyApp> {
 }
 ```
 
-# Sharing the editor focus with the toolbar
+## Sharing the editor focus with the toolbar
 
 In order to make it possible for the user to interact with focusable items in the toolbar, while keeping the editor focused (with non-primary focus), it is necessary to share focus between the editor and the popover toolbar.
 
-To do that, create a `FocusNode` for the popover, and setup focus sharing by using a `SuperEditorPopover` widget.
+To do that, pass a `FocusNode` to `SuperEditor`, create a `FocusNode` for the popover, and set up focus sharing by using a `SuperEditorPopover` widget.
 
 ```dart
 class MyAppState extends State<MyApp> {
   // ...
+  final FocusNode _editorFocusNode = FocusNode();
   final FocusNode _popoverFocusNode = FocusNode();
 
   @override
   void dispose() {
     _popoverFocusNode.dispose();
+    _editorFocusNode.dispose();
     super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OverlayPortal(
+      // ...
+      child: KeyedSubtree(
+        // ...
+        child: SuperEditor(
+          editor: _editor,
+          focusNode: _editorFocusNode,
+          selectionLayerLinks: _selectionLayerLinks,
+        ),
+      ),
+    );
   }
 
   // ...
@@ -269,7 +334,7 @@ class MyAppState extends State<MyApp> {
       popoverFocusNode: _popoverFocusNode,
       editorFocusNode: _editorFocusNode,
       // The toolbar content.
-      child: SizedBox(),
+      child: const SizedBox(),
     );
   }
 }

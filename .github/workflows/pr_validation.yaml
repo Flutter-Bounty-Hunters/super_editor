@@ -281,7 +281,7 @@ jobs:
       # Setup Flutter environment
       - uses: subosito/flutter-action@v2
         with:
-          channel: "master"
+          channel: "stable"
 
       # The plugin's Android unit tests need a Flutter app to provide the Flutter
       # embedding. Create a fresh app that depends on super_keyboard, so that the

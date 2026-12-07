@@ -301,16 +301,108 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
       super.hashCode ^ textViewModelHashCode ^ blockType.hashCode ^ indent.hashCode ^ textScaler.hashCode;
 }
 
-/// A [ComponentBuilder] for rendering hint text in the first node of a document,
-/// when its an empty text node.
-class HintComponentBuilder extends ParagraphComponentBuilder {
-  const HintComponentBuilder(
-    this.hint,
-    this.hintStyleBuilder,
-  );
+/// Returns the style of a hint, given the [attributions] of a span within the hint, which
+/// include the block type of the hint's node, and the [baseStyle] of the node's content
+/// with those [attributions], e.g., the style of a header in a header node.
+///
+/// The returned style is applied on top of the [baseStyle].
+typedef HintTextStyler = TextStyle Function(BuildContext context, Set<Attribution> attributions, TextStyle baseStyle);
 
-  final String hint;
-  final TextStyle Function(BuildContext) hintStyleBuilder;
+/// Returns `true` if the given [node] within the [document] should display a hint while
+/// it's empty.
+typedef ShowHintDelegate = bool Function(Document document, ParagraphNode node);
+
+/// A [ComponentBuilder] that displays hint text in empty [ParagraphNode]s.
+///
+/// By default, a hint is displayed only in the only node of a document. To display hints
+/// in other nodes, e.g., an empty title at the top of a document, provide a `shouldShowHint`
+/// delegate.
+///
+/// The hint is styled on top of the style of the node's content, so that the hint follows
+/// the node's block type, e.g., a hint in a header node is displayed as a header.
+class HintComponentBuilder extends ParagraphComponentBuilder {
+  /// A [ShowHintDelegate] that displays a hint in a node only when it's the only node in
+  /// the document.
+  static bool showHintInOnlyNode(Document document, ParagraphNode node) => document.length == 1;
+
+  @Deprecated("Use HintComponentBuilder.plainText() or HintComponentBuilder.richText() instead")
+  const HintComponentBuilder(
+    String hint,
+    TextStyle Function(BuildContext) hintStyleBuilder,
+  )   : _plainTextHint = hint,
+        _richTextHint = null,
+        _hintTextStyle = null,
+        _hintStyleBuilder = null,
+        _deprecatedHintStyleBuilder = hintStyleBuilder,
+        shouldShowHint = showHintInOnlyNode;
+
+  /// Creates a [HintComponentBuilder] that displays the given plain text [hint].
+  ///
+  /// Provide either a [hintTextStyle], or a [hintStyleBuilder], to style the hint on top of
+  /// the style of the node's content.
+  ///
+  /// The [shouldShowHint] delegate decides which nodes display the hint while they're empty.
+  const HintComponentBuilder.plainText(
+    String hint, {
+    this.shouldShowHint = showHintInOnlyNode,
+    TextStyle? hintTextStyle,
+    HintTextStyler? hintStyleBuilder,
+  })  : assert(hintTextStyle != null || hintStyleBuilder != null, "Provide either a hintTextStyle or a hintStyleBuilder"),
+        assert(hintTextStyle == null || hintStyleBuilder == null, "Provide a hintTextStyle or a hintStyleBuilder, not both"),
+        _plainTextHint = hint,
+        _richTextHint = null,
+        _hintTextStyle = hintTextStyle,
+        _hintStyleBuilder = hintStyleBuilder,
+        _deprecatedHintStyleBuilder = null;
+
+  /// Creates a [HintComponentBuilder] that displays the given [hint], with its attributions,
+  /// e.g., bold or italics.
+  ///
+  /// Provide either a [hintTextStyle], or a [hintStyleBuilder], to style the hint on top of
+  /// the style of the node's content.
+  ///
+  /// The [shouldShowHint] delegate decides which nodes display the hint while they're empty.
+  const HintComponentBuilder.richText(
+    AttributedText hint, {
+    this.shouldShowHint = showHintInOnlyNode,
+    TextStyle? hintTextStyle,
+    HintTextStyler? hintStyleBuilder,
+  })  : assert(hintTextStyle != null || hintStyleBuilder != null, "Provide either a hintTextStyle or a hintStyleBuilder"),
+        assert(hintTextStyle == null || hintStyleBuilder == null, "Provide a hintTextStyle or a hintStyleBuilder, not both"),
+        _plainTextHint = null,
+        _richTextHint = hint,
+        _hintTextStyle = hintTextStyle,
+        _hintStyleBuilder = hintStyleBuilder,
+        _deprecatedHintStyleBuilder = null;
+
+  // Only one of these is non-null, depending on the constructor. The hint is stored as
+  // given, rather than as an AttributedText, so that the constructors can be const.
+  final String? _plainTextHint;
+  final AttributedText? _richTextHint;
+
+  /// The hint that this builder displays.
+  AttributedText get hintText => _richTextHint ?? AttributedText(_plainTextHint);
+
+  /// The plain text of the hint that this builder displays.
+  @Deprecated("Use hintText instead")
+  String get hint => hintText.toPlainText();
+
+  /// Decides which nodes display the hint while they're empty.
+  final ShowHintDelegate shouldShowHint;
+
+  final TextStyle? _hintTextStyle;
+  final HintTextStyler? _hintStyleBuilder;
+  final TextStyle Function(BuildContext)? _deprecatedHintStyleBuilder;
+
+  TextStyle _buildHintStyle(BuildContext context, Set<Attribution> attributions, TextStyle baseStyle) {
+    if (_deprecatedHintStyleBuilder != null) {
+      return _deprecatedHintStyleBuilder(context);
+    }
+    if (_hintStyleBuilder != null) {
+      return _hintStyleBuilder(context, attributions, baseStyle);
+    }
+    return _hintTextStyle ?? const TextStyle();
+  }
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(
@@ -321,24 +413,14 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       return null;
     }
 
-    final nodeIndex = document.getNodeIndexById(
-      node.id,
-    );
-
-    if (nodeIndex > 0) {
-      // This isn't the first node, we don't ever want to show hint text.
-      return null;
-    }
-
-    if (document.length > 1) {
-      // There are more than one nodes in the document, we don't want to show
-      // hint text.
+    if (!shouldShowHint(document, node)) {
+      // This node shouldn't display a hint. Let another builder display it.
       return null;
     }
 
     return HintComponentViewModel.fromParagraphViewModel(
       super.createViewModel(document, node)! as ParagraphComponentViewModel,
-      hintText: hint,
+      hintText: hintText,
     );
   }
 
@@ -358,8 +440,14 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       textStyleBuilder: componentViewModel.textStyleBuilder,
       maxLines: componentViewModel.maxLines,
       overflow: componentViewModel.overflow,
-      hintText: AttributedText(componentViewModel.hintText),
-      hintStyleBuilder: (attributions) => hintStyleBuilder(componentContext.context),
+      hintText: componentViewModel.hintText,
+      // The attributions given to this builder include the node's block type, so the
+      // base style is the style of the node's content, e.g., a header.
+      hintStyleBuilder: (attributions) => _buildHintStyle(
+        componentContext.context,
+        attributions,
+        componentViewModel.textStyleBuilder(attributions),
+      ),
       hintMaxLines: componentViewModel.maxLines,
       hintOverflow: componentViewModel.overflow,
       textSelection: componentViewModel.selection,
@@ -376,7 +464,7 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
 class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with TextComponentViewModel {
   factory HintComponentViewModel.fromParagraphViewModel(
     ParagraphComponentViewModel viewModel, {
-    required String hintText,
+    required AttributedText hintText,
   }) {
     return HintComponentViewModel(
       nodeId: viewModel.nodeId,
@@ -421,7 +509,7 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
     this.highlightWhenEmpty = false,
   });
 
-  String hintText;
+  AttributedText hintText;
 
   Attribution? blockType;
 

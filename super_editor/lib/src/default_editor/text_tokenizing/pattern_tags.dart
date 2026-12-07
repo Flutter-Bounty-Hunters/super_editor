@@ -87,11 +87,16 @@ class PatternTagPlugin extends SuperEditorPlugin {
 
       final tags = <IndexedTag>{};
       for (final tagSpan in tagSpans) {
-        IndexedTag(
-          Tag.fromRaw(node.text.substring(tagSpan.start, tagSpan.end + 1)),
-          node.id,
-          tagSpan.start,
-        );
+        final parsedTag = _tagRule.parseTag(node.text.substring(tagSpan.start, tagSpan.end + 1));
+        if (parsedTag != null) {
+          tags.add(
+            IndexedTag(
+              parsedTag,
+              node.id,
+              tagSpan.start,
+            ),
+          );
+        }
       }
       tagIndex._setTagsInNode(node.id, tags);
     }
@@ -341,7 +346,7 @@ class PatternTagReaction extends EditReaction {
       return;
     }
 
-    final tagAroundCaret = TagFinder.findTagAroundPosition(
+    TagAroundPosition? tagAroundCaret = TagFinder.findTagAroundPosition(
       tagRule: _tagRule,
       nodeId: selectedNode.id,
       text: selectedNode.text,
@@ -349,6 +354,23 @@ class PatternTagReaction extends EditReaction {
       isTokenCandidate: (tokenAttributions) =>
           !tokenAttributions.any((attribution) => attribution is PatternTagAttribution),
     );
+    if (tagAroundCaret == null && caretPosition.offset < selectedNode.text.length) {
+      // If the user just inserted a valid preceding character immediately before an existing
+      // trigger (e.g., "hello|#flutter" -> "hello |#flutter"), check if a tag now starts at caret.
+      final plainText = selectedNode.text.toPlainText();
+      final triggerAfterCaret = _tagRule.extractTriggerFrom(plainText.substring(caretPosition.offset));
+      if (triggerAfterCaret != null &&
+          _tagRule.isValidPrecedingCharacter(TagFinder.precedingCharacterAt(plainText, caretPosition.offset))) {
+        tagAroundCaret = TagFinder.findTagAroundPosition(
+          tagRule: _tagRule,
+          nodeId: selectedNode.id,
+          text: selectedNode.text,
+          expansionPosition: TextNodePosition(offset: caretPosition.offset + triggerAfterCaret.length),
+          isTokenCandidate: (tokenAttributions) =>
+              !tokenAttributions.any((attribution) => attribution is PatternTagAttribution),
+        );
+      }
+    }
     if (tagAroundCaret == null) {
       // There's no tag around the caret.
       editorPatternTagsLog.fine("There's no tag around the caret, fizzling");
@@ -359,10 +381,10 @@ class PatternTagReaction extends EditReaction {
       editorPatternTagsLog.fine("Token doesn't start with triggers (${_tagRule.triggers}), fizzling");
       return;
     }
-    if (tagAroundCaret.indexedTag.tag.raw.length <= 1) {
+    if (tagAroundCaret.indexedTag.tag.token.isEmpty) {
       // The token only contains the trigger, e.g., "#". We require at least one valid character after
-      // the trigger to consider it a hash tag.
-      editorPatternTagsLog.fine("Token has no content after '${tagAroundCaret.indexedTag.tag.raw[0]}', fizzling");
+      // the trigger to consider it a pattern tag.
+      editorPatternTagsLog.fine("Token has no content after '${tagAroundCaret.indexedTag.tag.trigger}', fizzling");
       return;
     }
 
@@ -413,7 +435,7 @@ class PatternTagReaction extends EditReaction {
         .whereType<DocumentEdit>()
         .where((docEdit) => docEdit.change is NodeChangeEvent)
         .map((docEdit) => docEdit.change as NodeChangeEvent)
-        .where((nodeChange) => document.getNodeById(nodeChange.nodeId) != null)
+        .where((nodeChange) => document.getNodeById(nodeChange.nodeId) is TextNode)
         .toList(growable: false);
     if (textEdits.isEmpty) {
       return;
@@ -434,6 +456,7 @@ class PatternTagReaction extends EditReaction {
       return;
     }
 
+    final plainText = node.text.toPlainText();
     final spanRemovals = <SpanRange>{};
     final spanCreations = <SpanRange>{};
 
@@ -443,15 +466,18 @@ class PatternTagReaction extends EditReaction {
       editorPatternTagsLog.finer("Inspecting '$tagContent' at ${patternTag.start} -> ${patternTag.end}");
 
       final tagTriggers = _tagRule.findAllTriggers(tagContent);
-      if (tagTriggers.length == 1) {
-        // There's only one trigger ("#") in this tag, and it's at the beginning. No need
+      if (tagTriggers.length == 1 &&
+          tagTriggers.first.$1 == 0 &&
+          tagContent.length > tagTriggers.first.$2.length &&
+          _tagRule.isValidPrecedingCharacter(TagFinder.precedingCharacterAt(plainText, patternTag.start))) {
+        // There's only one valid trigger at the beginning with non-empty content. No need
         // to split the tag.
         editorPatternTagsLog.finer("No need to split this tag. Moving to next one.");
         continue;
       }
 
-      // This tag either has no trigger, or has multiple triggers ("#") in it. We need to
-      // remove this tag, or split this tag into multiple pieces.
+      // This tag either has no trigger, has an invalid preceding character, or has multiple triggers
+      // in it. We need to remove this tag, or split this tag into multiple pieces.
       editorPatternTagsLog.finer("There are zero triggers, or multiple triggers in this tag. Removing or splitting.");
 
       // Remove the existing attribution, which covers multiple pattern tags.
@@ -459,19 +485,21 @@ class PatternTagReaction extends EditReaction {
       editorPatternTagsLog.finer(
           "Removing multi-tag span: ${patternTag.start} -> ${patternTag.end}, '${node.text.substring(patternTag.start, patternTag.end + 1)}'");
 
-      // Add a new attribution for each individual pattern tag.
-      final allTriggers = _tagRule.findAllTriggers(tagContent);
-      for (var i = 0; i < allTriggers.length; i += 1) {
-        final tagStart = allTriggers[i].$1;
-        final tagEnd = i < allTriggers.length - 1 ? allTriggers[i + 1].$1 - 1 : tagContent.length - 1;
+      // Add a new attribution for each individual valid pattern tag.
+      for (var i = 0; i < tagTriggers.length; i += 1) {
+        final tagStart = tagTriggers[i].$1;
+        final triggerLength = tagTriggers[i].$2.length;
+        final tagEnd = i < tagTriggers.length - 1 ? tagTriggers[i + 1].$1 - 1 : tagContent.length - 1;
+        final absoluteStart = patternTag.start + tagStart;
 
-        if (tagEnd - tagStart > 0) {
-          // There's a trigger, followed by at least one non-trigger character. Therefore, this
+        if ((tagEnd - tagStart + 1) > triggerLength &&
+            _tagRule.isValidPrecedingCharacter(TagFinder.precedingCharacterAt(plainText, absoluteStart))) {
+          // There's a valid trigger followed by at least one non-trigger character. Therefore, this
           // is a legitimate pattern tag. Give it an attribution.
           editorPatternTagsLog.finer(
-              "Adding a split tag span: ${patternTag.start + tagStart} -> ${patternTag.start + tagEnd}, '${node.text.substring(patternTag.start + tagStart, patternTag.start + tagEnd + 1)}'");
+              "Adding a split tag span: $absoluteStart -> ${patternTag.start + tagEnd}, '${node.text.substring(absoluteStart, patternTag.start + tagEnd + 1)}'");
           spanCreations.add(SpanRange(
-            patternTag.start + tagStart,
+            absoluteStart,
             patternTag.start + tagEnd,
           ));
         }
@@ -509,7 +537,8 @@ class PatternTagReaction extends EditReaction {
   }
 
   /// Removes pattern tags that have become invalid, e.g., a hash tag that had content but
-  /// the content was deleted, and now it's just a dangling "#".
+  /// the content was deleted, and now it's just a dangling "#", or a tag whose preceding
+  /// character no longer satisfies [TagRule.validPrecedingCharacters].
   void _removeInvalidTags(
     EditContext editContext,
     RequestDispatcher requestDispatcher,
@@ -518,47 +547,60 @@ class PatternTagReaction extends EditReaction {
     editorPatternTagsLog.fine("Removing invalid tags.");
     final nodesToInspect = <String>{};
     for (final edit in changeList) {
-      // We only care about deleted text, in case the deletion made an existing tag invalid.
       if (edit is! DocumentEdit) {
         continue;
       }
       final change = edit.change;
-      if (change is! TextDeletedEvent) {
-        continue;
-      }
+      if (change is TextDeletedEvent) {
+        if (_tagRule.validPrecedingCharacters != null) {
+          // Deleting text before a tag (e.g., removing a space) can invalidate the tag's
+          // preceding character even when the deleted text itself wasn't attributed.
+          nodesToInspect.add(change.nodeId);
+          continue;
+        }
 
-      // We only care about deleted text when the deleted text contains at least one tag.
-      final tagsInDeletedText = change.deletedText.getAttributionSpansByFilter(
-        (attribution) => attribution is PatternTagAttribution,
-      );
-      if (tagsInDeletedText.isEmpty) {
-        continue;
-      }
+        // Otherwise we only care about deleted text when the deleted text contains at least one tag.
+        final tagsInDeletedText = change.deletedText.getAttributionSpansByFilter(
+          (attribution) => attribution is PatternTagAttribution,
+        );
+        if (tagsInDeletedText.isEmpty) {
+          continue;
+        }
 
-      nodesToInspect.add(change.nodeId);
+        nodesToInspect.add(change.nodeId);
+      } else if (change is TextInsertionEvent && _tagRule.validPrecedingCharacters != null) {
+        // Inserting text right before a tag can invalidate its preceding character.
+        nodesToInspect.add(change.nodeId);
+      }
     }
     editorPatternTagsLog.fine("Found ${nodesToInspect.length} impacted nodes with tags that might be invalid");
 
-    // Inspect every TextNode where a text deletion impacted a tag. If a tag no longer contains
-    // a trigger, or only contains a trigger, remove the attribution.
+    // Inspect every TextNode where an edit may have invalidated a tag. If a tag no longer starts
+    // with a trigger, only contains a trigger, or has an invalid preceding character, remove the attribution.
     final document = editContext.document;
     final removeTagRequests = <EditRequest>{};
     for (final nodeId in nodesToInspect) {
-      final textNode = document.getNodeById(nodeId)! as TextNode;
-      final allTags = textNode.text.getAttributionSpansInRange(
+      final node = document.getNodeById(nodeId);
+      if (node is! TextNode || node.text.isEmpty) {
+        continue;
+      }
+      final plainText = node.text.toPlainText();
+      final allTags = node.text.getAttributionSpansInRange(
         attributionFilter: (attribution) => attribution is PatternTagAttribution,
-        range: SpanRange(0, textNode.text.length - 1),
+        range: SpanRange(0, node.text.length - 1),
       );
 
       for (final tag in allTags) {
-        final tagText = textNode.text.substring(tag.start, tag.end + 1);
-        if (!_tagRule.doesTextStartWithTrigger(tagText) || _tagRule.isTrigger(tagText)) {
-          // Either this text has no trigger, or this text is only a trigger with no value,
-          // neither of which is a tag. Remove the tag attribution.
+        final tagText = node.text.substring(tag.start, tag.end + 1);
+        final hasValidPreceding =
+            _tagRule.isValidPrecedingCharacter(TagFinder.precedingCharacterAt(plainText, tag.start));
+        if (!_tagRule.doesTextStartWithTrigger(tagText) || _tagRule.isTrigger(tagText) || !hasValidPreceding) {
+          // Either this text has no trigger, is only a trigger with no value, or no longer has
+          // a valid preceding character. Remove the tag attribution.
           editorPatternTagsLog.info("Removing tag with value: '$tagText'");
           removeTagRequests.add(
             RemoveTextAttributionsRequest(
-              documentRange: textNode.selectionBetween(
+              documentRange: node.selectionBetween(
                 tag.start,
                 tag.end + 1,
               ),
@@ -611,19 +653,25 @@ class PatternTagReaction extends EditReaction {
 
   Set<IndexedTag> _findAllTagsInNode(Document document, String nodeId) {
     final textNode = document.getNodeById(nodeId)! as TextNode;
-    final allTags = textNode.text
-        .getAttributionSpansInRange(
-          attributionFilter: (attribution) => attribution is PatternTagAttribution,
-          range: SpanRange(0, textNode.text.length - 1),
-        )
-        .map(
-          (span) => IndexedTag(
-            Tag.fromRaw(textNode.text.substring(span.start, span.end + 1)),
+    if (textNode.text.isEmpty) {
+      return {};
+    }
+    final allTags = <IndexedTag>{};
+    for (final span in textNode.text.getAttributionSpansInRange(
+      attributionFilter: (attribution) => attribution is PatternTagAttribution,
+      range: SpanRange(0, textNode.text.length - 1),
+    )) {
+      final parsedTag = _tagRule.parseTag(textNode.text.substring(span.start, span.end + 1));
+      if (parsedTag != null) {
+        allTags.add(
+          IndexedTag(
+            parsedTag,
             textNode.id,
             span.start,
           ),
-        )
-        .toSet();
+        );
+      }
+    }
 
     return allTags;
   }
