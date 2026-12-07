@@ -6,7 +6,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the bear project directory
-        working-directory: ./super_clones/bear
+        working-directory: ./app_clones/bear
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -28,7 +28,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the google_docs project directory
-        working-directory: ./super_clones/google_docs
+        working-directory: ./app_clones/google_docs
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -50,7 +50,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the medium project directory
-        working-directory: ./super_clones/medium
+        working-directory: ./app_clones/medium
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -72,7 +72,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the obsidian project directory
-        working-directory: ./super_clones/obsidian
+        working-directory: ./app_clones/obsidian
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -94,7 +94,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the slack project directory
-        working-directory: ./super_clones/slack
+        working-directory: ./app_clones/slack
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -116,7 +116,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the quill project directory
-        working-directory: ./super_clones/quill
+        working-directory: ./app_clones/quill
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
