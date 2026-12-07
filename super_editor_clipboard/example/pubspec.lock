@@ -715,10 +715,10 @@ packages:
     dependency: transitive
     description:
       name: super_keyboard
-      sha256: b5381ca46cf2cbc8cae79f8304e848f83363a8f47c1851125133c8af87d0f488
+      sha256: "4c0ea22d82b03652a3f405b1d6f88cc2541a70c071bc2133c0b437e27d985b8c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.4.3"
   super_native_extensions:
     dependency: transitive
     description:
@@ -730,10 +730,11 @@ packages:
   super_text_layout:
     dependency: "direct overridden"
     description:
-      path: "../../super_text_layout"
-      relative: true
-    source: path
-    version: "0.1.21"
+      name: super_text_layout
+      sha256: a96f5dfecb87ed499e60f832b692cb2f52f2c614b6839f74bcaa131ab46a6fd9
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.23"
   sync_http:
     dependency: transitive
     description:

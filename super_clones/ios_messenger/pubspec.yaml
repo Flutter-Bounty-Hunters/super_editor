@@ -14,7 +14,7 @@ dependencies:
   material_ui: ^1.12.0
   super_editor:
     path: ../../super_editor/
-  super_keyboard: ^0.4.2
+  super_keyboard: ^0.4.3
 
 dev_dependencies:
   flutter_lints: ^5.0.0
