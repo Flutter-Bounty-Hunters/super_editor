@@ -43,7 +43,7 @@ dependencies:
     git:
       url: https://github.com/superlistapp/super_editor.git
       path: super_editor
-  super_keyboard: ^0.4.0
+  super_keyboard: ^0.4.3
   super_text_layout:
     git:
       url: https://github.com/superlistapp/super_editor.git
