@@ -23,10 +23,10 @@ analyzer:
 # kept below, commented out, so that it can be restored once this branch moves
 # to Dart 3.13 or later.
 #
-# # Custom lint rules for this repo, see super_editor_lints/README.md.
+# # Custom lint rules for this repo, see packages/super_editor_lints/README.md.
 # plugins:
 #   super_editor_lints:
-#     path: super_editor_lints
+#     path: packages/super_editor_lints
 #     diagnostics:
 #       prefer_guard_clauses: true
 #       sort_statics_and_constructors_first: true

@@ -1,0 +1,30 @@
+name: super_editor_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+# super_editor_lints is not a workspace member on this branch. Its analyzer
+# dependency requires a newer Dart SDK than Flutter 3.44.6 provides, and this
+# branch turns analyzer plugins off (see analysis_options.yaml).
+workspace:
+  - packages/attributed_text
+  - packages/super_editor
+  - packages/super_editor/example
+  - packages/super_editor/example_chat
+  - packages/super_editor/example_perf
+  - packages/super_editor_clipboard
+  - packages/super_editor_clipboard/example
+  - packages/super_editor_spellcheck
+  - packages/super_editor_spellcheck/example
+  - packages/super_keyboard
+  - packages/super_keyboard/example
+  - packages/super_text_layout
+  - packages/super_text_layout/example
+  - app_clones/bear
+  - app_clones/google_docs
+  - app_clones/ios_messenger
+  - app_clones/medium
+  - app_clones/obsidian
+  - app_clones/quill
+  - app_clones/slack

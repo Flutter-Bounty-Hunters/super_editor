@@ -6,7 +6,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the super_editor project directory
-        working-directory: ./super_editor
+        working-directory: ./packages/super_editor
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -29,7 +29,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the super_editor project directory
-        working-directory: ./super_editor
+        working-directory: ./packages/super_editor
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -51,7 +51,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the super_editor project directory
-        working-directory: ./super_editor
+        working-directory: ./packages/super_editor
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor
+        working-directory: ./packages/super_editor
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor_spellcheck
+        working-directory: ./packages/super_editor_spellcheck
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -124,7 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor_spellcheck
+        working-directory: ./packages/super_editor_spellcheck
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -153,7 +153,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor
+        working-directory: ./packages/super_editor
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -164,11 +164,9 @@ jobs:
           channel: "stable"
           flutter-version: "3.44.6"
 
-      # Download all the packages that the app uses. `flutter pub get` only fetches
-      # example/, so fetch the other example apps explicitly.
+      # Download all the packages that the app uses. The example apps are members
+      # of the repo's Pub workspace, so this fetches their packages, too.
       - run: flutter pub get
-      - run: flutter pub get --directory example_chat
-      - run: flutter pub get --directory example_perf
 
       # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
       # leancode_lint, silently drop their diagnostics when one run spans more than
@@ -184,7 +182,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor_clipboard
+        working-directory: ./packages/super_editor_clipboard
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -209,7 +207,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_editor_clipboard
+        working-directory: ./packages/super_editor_clipboard
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -230,7 +228,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_keyboard
+        working-directory: ./packages/super_keyboard
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -256,7 +254,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_keyboard
+        working-directory: ./packages/super_keyboard
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -299,7 +297,7 @@ jobs:
       # embedding. Create a fresh app that depends on super_keyboard, so that the
       # app's Android setup always matches what the current Flutter version expects.
       - run: flutter create --platforms=android --project-name super_keyboard_test_host "$HOST_APP_DIR"
-      - run: flutter pub add super_keyboard --path "$GITHUB_WORKSPACE/super_keyboard"
+      - run: flutter pub add super_keyboard --path "$GITHUB_WORKSPACE/packages/super_keyboard"
         working-directory: ${{ env.HOST_APP_DIR }}
 
       # Generate the Gradle wrapper and local properties that Gradle needs.
@@ -315,7 +313,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_keyboard
+        working-directory: ./packages/super_keyboard
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -344,7 +342,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_text_layout
+        working-directory: ./packages/super_text_layout
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -370,7 +368,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_text_layout
+        working-directory: ./packages/super_text_layout
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -392,7 +390,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./super_text_layout
+        working-directory: ./packages/super_text_layout
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -421,16 +419,20 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./attributed_text
+        working-directory: ./packages/attributed_text
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
 
-      # Setup Dart
-      - uses: dart-lang/setup-dart@v1
+      # Setup Flutter environment. attributed_text is a pure Dart package, but it
+      # belongs to the repo's Pub workspace, which also contains Flutter packages.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.44.6"
 
       # Install app dependencies
-      - run: dart pub get
+      - run: flutter pub get
 
       # Enforce static analysis
       - run: dart analyze
@@ -439,16 +441,71 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./attributed_text
+        working-directory: ./packages/attributed_text
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
 
-      # Setup Dart
-      - uses: dart-lang/setup-dart@v1
+      # Setup Flutter environment. attributed_text is a pure Dart package, but it
+      # belongs to the repo's Pub workspace, which also contains Flutter packages.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.44.6"
 
       # Install app dependencies
-      - run: dart pub get
+      - run: flutter pub get
 
       # Run all tests
       - run: dart test
+
+  analyze_super_editor_spellcheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./packages/super_editor_spellcheck
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.44.6"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze test_goldens
+      - run: flutter analyze example
+      - run: flutter analyze pigeon
+
+
+
+  build_docs_websiste:
+    # Run this job only when the PR is targeting the main branch
+    if: ${{ github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./doc/website
+
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Dart environment
+      - uses: dart-lang/setup-dart@v1
+
+      # Download all the packages that the app uses
+      - run: dart pub get
+
+      # Build the static site
+      - run: dart run bin/super_editor_docs.dart

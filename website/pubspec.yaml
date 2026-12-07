@@ -12,15 +12,14 @@ dependencies:
   follow_the_leader: ^0.5.3
   overlord: ^0.4.0
   super_editor:
-    path: ../super_editor
+    path: ../packages/super_editor
   super_text_layout: ^0.1.0
   url_launcher:
   web: ^0.5.0
 
 dependency_overrides:
   super_text_layout:
-    path: ../super_text_layout
-
+    path: ../packages/super_text_layout
 dev_dependencies:
   flutter_test:
     sdk: flutter

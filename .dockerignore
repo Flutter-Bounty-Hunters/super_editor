@@ -1,6 +1,7 @@
-*/example/
-*/build/
-*/.dart_tool/
+# Example apps aren't excluded because they're Pub workspace members, which
+# must be present for the workspace to resolve.
+**/build/
+**/.dart_tool/
 
 # We dont need git history inside the image.
 .git
