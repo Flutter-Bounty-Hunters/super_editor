@@ -1,9 +1,9 @@
-import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:overlord/follow_the_leader.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/in_the_lab/in_the_lab_scaffold.dart";
 
 class SelectedTextColorsDemo extends StatefulWidget {
   const SelectedTextColorsDemo({super.key});

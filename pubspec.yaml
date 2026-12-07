@@ -18,4 +18,5 @@ workspace:
   - packages/super_keyboard
   - packages/super_keyboard/example
   - packages/super_text_layout
+  - packages/super_text_layout/example
 

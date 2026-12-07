@@ -1,8 +1,8 @@
 import "package:cupertino_ui/cupertino_ui.dart";
-import "package:example/l10n/app_localizations.dart";
-import "package:example/l10n/localizations.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:super_editor_example/l10n/app_localizations.dart";
+import "package:super_editor_example/l10n/localizations.dart";
 
 void main() {
   for (final languageCode in ["en", "es"]) {

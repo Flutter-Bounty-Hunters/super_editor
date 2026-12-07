@@ -1,9 +1,10 @@
 import "dart:async";
-import "package:example/demos/super_reader/example_document.dart";
+
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/super_reader/example_document.dart";
 
 class SuperReaderDemo extends StatefulWidget {
   const SuperReaderDemo({super.key});

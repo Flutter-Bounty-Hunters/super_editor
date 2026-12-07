@@ -1,7 +1,7 @@
-import "package:example/demos/supertextfield/_robot.dart";
-import "package:example/demos/supertextfield/demo_text_styles.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/supertextfield/_robot.dart";
+import "package:super_editor_example/demos/supertextfield/demo_text_styles.dart";
 
 class StaticMultiLineTextFieldDemo extends StatefulWidget {
   const StaticMultiLineTextFieldDemo({super.key});

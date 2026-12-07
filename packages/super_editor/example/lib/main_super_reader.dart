@@ -1,5 +1,5 @@
-import "package:example/demos/super_reader/demo_super_reader.dart";
 import "package:material_ui/material_ui.dart";
+import "package:super_editor_example/demos/super_reader/demo_super_reader.dart";
 
 /// A demo of a [SuperReader] experience.
 ///

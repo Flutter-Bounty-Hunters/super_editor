@@ -1,12 +1,12 @@
 import "dart:math";
 
-import "package:example/demos/infrastructure/super_editor_item_selector.dart";
-import "package:example/l10n/app_localizations.dart";
-import "package:example/logging.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:overlord/follow_the_leader.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/infrastructure/super_editor_item_selector.dart";
+import "package:super_editor_example/l10n/app_localizations.dart";
+import "package:super_editor_example/logging.dart";
 
 /// Small toolbar that is intended to display near some selected
 /// text and offer a few text formatting controls.

@@ -1,11 +1,11 @@
 import "dart:math";
 
-import "package:example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart";
 import "package:overlord/follow_the_leader.dart";
 import "package:overlord/overlord.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 
 class ToolbarFollowingContentInLayer extends StatefulWidget {
   const ToolbarFollowingContentInLayer({super.key});

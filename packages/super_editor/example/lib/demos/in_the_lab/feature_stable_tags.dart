@@ -1,9 +1,10 @@
 import "dart:async";
-import "package:example/demos/in_the_lab/in_the_lab_scaffold.dart";
-import "package:example/demos/in_the_lab/popover_list.dart";
+
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:material_ui/material_ui.dart" hide ListenableBuilder;
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/in_the_lab/in_the_lab_scaffold.dart";
+import "package:super_editor_example/demos/in_the_lab/popover_list.dart";
 
 class UserTagsFeatureDemo extends StatefulWidget {
   const UserTagsFeatureDemo({super.key});

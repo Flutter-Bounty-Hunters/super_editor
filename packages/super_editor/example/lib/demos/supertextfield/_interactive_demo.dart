@@ -1,8 +1,9 @@
 import "dart:async";
-import "package:example/demos/supertextfield/demo_text_styles.dart";
+
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/supertextfield/demo_text_styles.dart";
 
 class InteractiveTextFieldDemo extends StatefulWidget {
   const InteractiveTextFieldDemo({super.key});

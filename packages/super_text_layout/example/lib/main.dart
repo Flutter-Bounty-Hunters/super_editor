@@ -1,12 +1,12 @@
 import "dart:async";
 
-import "package:example/rainbow_builder.dart";
-import "package:example/rainbow_character_supertext.dart";
-import "package:example/typing_robot.dart";
-import "package:example/user_label_layer.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_text_layout/super_text_layout.dart";
 import "package:super_text_layout/super_text_layout_logging.dart";
+import "package:super_text_layout_example/rainbow_builder.dart";
+import "package:super_text_layout_example/rainbow_character_supertext.dart";
+import "package:super_text_layout_example/typing_robot.dart";
+import "package:super_text_layout_example/user_label_layer.dart";
 
 void main() {
   initLoggers(
@@ -21,7 +21,7 @@ void main() {
 }
 
 class SuperTextExampleApp extends StatelessWidget {
-  const SuperTextExampleApp({Key? key}) : super(key: key);
+  const SuperTextExampleApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class SuperTextExampleApp extends StatelessWidget {
 }
 
 class SuperTextExampleScreen extends StatefulWidget {
-  const SuperTextExampleScreen({Key? key}) : super(key: key);
+  const SuperTextExampleScreen({super.key});
 
   @override
   State<SuperTextExampleScreen> createState() => _SuperTextExampleScreenState();
@@ -386,7 +386,7 @@ class _SuperTextExampleScreenState extends State<SuperTextExampleScreen> with Ti
 }
 
 class _TypingRobotExample extends StatefulWidget {
-  const _TypingRobotExample({Key? key}) : super(key: key);
+  const _TypingRobotExample();
 
   @override
   _TypingRobotExampleState createState() => _TypingRobotExampleState();

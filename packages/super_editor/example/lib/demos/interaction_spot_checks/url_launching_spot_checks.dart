@@ -1,8 +1,9 @@
 import "dart:async";
-import "package:example/demos/interaction_spot_checks/spot_check_scaffold.dart";
+
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/interaction_spot_checks/spot_check_scaffold.dart";
 
 class UrlLauncherSpotChecks extends StatefulWidget {
   const UrlLauncherSpotChecks({super.key});

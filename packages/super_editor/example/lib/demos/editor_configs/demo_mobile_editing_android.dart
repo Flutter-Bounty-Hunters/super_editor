@@ -1,8 +1,8 @@
 import "dart:io";
 
-import "package:example/demos/editor_configs/keyboard_overlay_clipper.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_example/demos/editor_configs/keyboard_overlay_clipper.dart";
 
 /// Mobile Android document editing demo.
 ///
