@@ -22,8 +22,6 @@ dependency_overrides:
   # overrode this March 27, 2026 until we publish new super_editor, which uses super_keyboard 0.4.0
   super_editor:
     path: ../super_editor
-  super_text_layout:
-    path: ../super_text_layout
 #  super_editor_markdown:
 #    path: ../super_editor_markdown
 #  super_keyboard:
@@ -34,7 +32,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   super_native_extensions: ^0.9.1
-  super_text_layout: ^0.1.19
+  super_text_layout: ^0.1.23
 
 flutter:
   plugin:
