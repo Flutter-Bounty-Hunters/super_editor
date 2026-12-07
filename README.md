@@ -36,7 +36,7 @@ Do you use Flutter's <b>stable</b> branch? Be sure to checkout <code>super_edito
 
 <h2 align="center">Super Editor & Super Text Field</h2>
 
-Please see the [SuperEditor README](super_editor/README.md) about how to use the packages, or run the [sample editor](super_editor/example/README.md).
+Please see the [SuperEditor README](packages/super_editor/README.md) about how to use the packages, or run the [sample editor](packages/super_editor/example/README.md).
 
 A web demo is accessible at [https://superlist.com/SuperEditor](https://superlist.com/SuperEditor/).
 
@@ -46,9 +46,9 @@ A web demo is accessible at [https://superlist.com/SuperEditor](https://superlis
 You might notice that this is a mono-repo, which includes multiple projects. That's because we're not just building an editor. We're building a document editing toolkit. In fact, we're revolutionizing all text layout and editing with Flutter! Check out some of our supporting projects.
 
 <p float="left">
-  <a href="super_editor/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845431-e83699df-5c6c-4e9c-90fc-c12277cc2f48.png" width="300" alt="Super Editor"></a>
-  <a href="super_text_layout/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845454-e7a6e0ec-07f0-4f80-be31-3e5730a72aaf.png" width="300" alt="Super Text Layout"></a>
-  <a href="attributed_text/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845473-268655ac-3fec-47c1-86ab-41a1391aa1e0.png" width="300" alt="Attributed Text"></a>
+  <a href="packages/super_editor/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845431-e83699df-5c6c-4e9c-90fc-c12277cc2f48.png" width="300" alt="Super Editor"></a>
+  <a href="packages/super_text_layout/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845454-e7a6e0ec-07f0-4f80-be31-3e5730a72aaf.png" width="300" alt="Super Text Layout"></a>
+  <a href="packages/attributed_text/README.md"><img src="https://user-images.githubusercontent.com/7259036/170845473-268655ac-3fec-47c1-86ab-41a1391aa1e0.png" width="300" alt="Attributed Text"></a>
 </p>
 
 <h2 align="center">Mono-repo Versioning</h2>
