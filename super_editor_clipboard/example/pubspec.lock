@@ -720,12 +720,13 @@ packages:
     source: hosted
     version: "0.9.1"
   super_text_layout:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../super_text_layout"
-      relative: true
-    source: path
-    version: "0.1.21"
+      name: super_text_layout
+      sha256: a96f5dfecb87ed499e60f832b692cb2f52f2c614b6839f74bcaa131ab46a6fd9
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.23"
   sync_http:
     dependency: transitive
     description:
