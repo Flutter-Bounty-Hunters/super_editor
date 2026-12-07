@@ -52,7 +52,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 16),
             composing: TextRange.collapsed(16),
           )
-        ], getter: imeClientGetter);
+        ]);
         await tester.pump();
 
         expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), "strikethrough");
@@ -78,7 +78,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 7),
             composing: TextRange.collapsed(7),
           )
-        ], getter: imeClientGetter);
+        ]);
         await tester.pump();
 
         expect(SuperEditorInspector.findTextInComponent(nodeId).toPlainText(), "code");

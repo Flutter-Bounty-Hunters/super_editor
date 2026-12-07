@@ -36,7 +36,7 @@ dependencies:
     sdk: flutter
   flutter_test:
     sdk: flutter
-  flutter_test_robots: ^0.0.24
+  flutter_test_robots: ^1.2.1
   follow_the_leader: ^0.5.3
   golden_toolkit: ^0.15.0
   http: ^1.2.2

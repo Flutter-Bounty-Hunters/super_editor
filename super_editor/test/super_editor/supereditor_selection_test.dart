@@ -984,7 +984,7 @@ Second Paragraph
 
       // Type into the text field.
       await tester.placeCaretInSuperTextField(0);
-      await tester.typeImeText("Hello, world", find.byType(SuperTextField));
+      await tester.typeImeText("Hello, world");
 
       // Ensure the text field received the text.
       expect(textFieldController.text.toPlainText(), "Hello, world");
@@ -1273,7 +1273,6 @@ Second Paragraph
             composing: const TextSelection.collapsed(offset: 8),
           )
         ],
-        getter: imeClientGetter,
       );
 
       expect(

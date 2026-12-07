@@ -644,7 +644,7 @@ void main() {
             selection: TextSelection(baseOffset: 9, extentOffset: 9),
             composing: TextRange.empty,
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // Ensure nothing is attributed, because we didn't type any characters
         // after the initial "/".

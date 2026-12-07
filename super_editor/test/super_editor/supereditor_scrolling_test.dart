@@ -321,7 +321,6 @@ void main() {
               composing: TextRange.empty,
             ),
           ],
-          getter: imeClientGetter,
         );
 
         await tester.pump();
