@@ -132,3 +132,26 @@ jobs:
 
       # Build the clone
       - run: flutter build macos --debug
+
+  build_ios_messenger:
+    runs-on: macos-latest
+    defaults:
+      run:
+        # Run everything from within the ios_messenger project directory
+        working-directory: ./app_clones/ios_messenger
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+          architecture: x64
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Build the clone. The iOS Messenger clone only targets mobile, so build it for
+      # the iOS simulator, which doesn't require code signing.
+      - run: flutter build ios --simulator --debug

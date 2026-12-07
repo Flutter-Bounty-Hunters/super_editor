@@ -1,7 +1,7 @@
 name: super_text_layout
 description: Configurable, composable, extensible text display for Flutter.
 version: 0.1.23
-homepage: https://github.com/superlistapp/super_editor
+repository: https://github.com/Flutter-Bounty-Hunters/super_editor/tree/main/packages/super_text_layout
 funding:
   - https://flutterbountyhunters.com
   - https://github.com/sponsors/matthew-carroll

@@ -1,7 +1,7 @@
 name: super_editor
 description: Configurable, composable, extensible text editor and document renderer for Flutter.
 version: 0.3.0-dev.52
-homepage: https://github.com/superlistapp/super_editor
+repository: https://github.com/Flutter-Bounty-Hunters/super_editor/tree/main/packages/super_editor
 funding:
   - https://flutterbountyhunters.com
   - https://github.com/sponsors/matthew-carroll

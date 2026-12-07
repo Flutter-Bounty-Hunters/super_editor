@@ -1,7 +1,7 @@
 name: super_keyboard
 description: "A plugin that reports keyboard visibility and size."
 version: 0.4.3
-homepage: https://github.com/superlistapp/super_editor
+repository: https://github.com/Flutter-Bounty-Hunters/super_editor/tree/main/packages/super_keyboard
 funding:
   - https://flutterbountyhunters.com
   - https://github.com/sponsors/matthew-carroll

@@ -45,7 +45,7 @@ class _DocumentationButton extends StatelessWidget {
       color: const Color(0xFFFAE74F),
       onPressed: () => launchUrl(
         Uri.parse(
-          "https://github.com/superlistapp/super_editor/blob/main/super_editor/README.md",
+          "https://github.com/Flutter-Bounty-Hunters/super_editor/blob/main/packages/super_editor/README.md",
         ),
       ),
       padding: singleColumnLayout

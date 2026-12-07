@@ -1,7 +1,7 @@
 name: super_editor_spellcheck
 description: "A plugin for running spellcheck against arbitrary text."
 version: 0.0.1
-homepage:
+repository: https://github.com/Flutter-Bounty-Hunters/super_editor/tree/main/packages/super_editor_spellcheck
 
 environment:
   sdk: ">=3.6.0 <4.0.0"

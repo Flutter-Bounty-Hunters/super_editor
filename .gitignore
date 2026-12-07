@@ -7,6 +7,5 @@ android_text_example/
 
 .vscode
 
-# Pub workspace
+# Pub workspace. The root pubspec.lock is committed, so it is not ignored.
 /.dart_tool/
-/pubspec.lock
