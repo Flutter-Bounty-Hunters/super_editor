@@ -5,7 +5,6 @@ import "package:flutter_test_robots/flutter_test_robots.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/blinking_caret.dart";
-import "package:super_editor/src/infrastructure/flutter/material_scrollbar.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor/super_editor_test.dart";
 
@@ -1463,7 +1462,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SuperEditor),
-          matching: find.byType(ScrollbarWithCustomPhysics),
+          matching: find.byType(Scrollbar),
         ),
         findsOneWidget,
       );
@@ -1495,7 +1494,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SuperEditor),
-          matching: find.byType(ScrollbarWithCustomPhysics),
+          matching: find.byType(Scrollbar),
         ),
         findsNothing,
       );
