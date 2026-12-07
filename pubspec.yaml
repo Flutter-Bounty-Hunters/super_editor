@@ -1,0 +1,21 @@
+name: super_editor_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+workspace:
+  - packages/attributed_text
+  - packages/super_editor
+  - packages/super_editor/example
+  - packages/super_editor/example_chat
+  - packages/super_editor/example_perf
+  - packages/super_editor_clipboard
+  - packages/super_editor_clipboard/example
+  - packages/super_editor_lints
+  - packages/super_editor_spellcheck
+  - packages/super_editor_spellcheck/example
+  - packages/super_keyboard
+  - packages/super_keyboard/example
+  - packages/super_text_layout
+

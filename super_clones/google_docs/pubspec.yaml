@@ -16,18 +16,16 @@ dependencies:
   material_ui: ^1.12.0
   overlord: ^0.4.2
   super_editor:
-    path: ../../super_editor
+    path: ../../packages/super_editor
   super_text_layout:
-    path: ../../super_text_layout
-
+    path: ../../packages/super_text_layout
 dependency_overrides:
   attributed_text:
-    path: ../../attributed_text
+    path: ../../packages/attributed_text
   super_editor:
-    path: ../../super_editor
+    path: ../../packages/super_editor
   super_text_layout:
-    path: ../../super_text_layout
-
+    path: ../../packages/super_text_layout
 dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_test:

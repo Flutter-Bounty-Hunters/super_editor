@@ -236,10 +236,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_test_robots
-      sha256: "3b00f2081148bde55190997c2772f934ad2f4529cbcfc4ccfa593f8ddc117a28"
+      sha256: "1efc1da47d9be24d7b32866247d9eafc3b6a200bc76f902d698eb86ff314f86f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.24"
+    version: "1.2.1"
   flutter_test_runners:
     dependency: transitive
     description:
@@ -597,7 +597,7 @@ packages:
   super_editor:
     dependency: "direct main"
     description:
-      path: "../../super_editor"
+      path: "../../packages/super_editor"
       relative: true
     source: path
     version: "0.3.0-dev.52"

@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.12.0
   super_editor:
-    path: ../../super_editor/
+    path: ../../packages/super_editor/
   super_keyboard: ^0.4.2
 
 dev_dependencies:

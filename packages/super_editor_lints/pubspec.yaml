@@ -1,0 +1,19 @@
+name: super_editor_lints
+description: Custom lint rules for the super_editor repo, loaded as an analyzer plugin.
+publish_to: none
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+resolution: workspace
+
+dependencies:
+  # The Dart SDK constrains this package for its analysis server (Dart 3.14
+  # requires ^0.3.21), and each release pins an exact analyzer version.
+  analysis_server_plugin: ^0.3.21
+  analyzer: ^14.3.0
+
+dev_dependencies:
+  analyzer_testing: ^0.4.1
+  test: ^1.25.0
+  test_reflective_loader: ^0.2.0

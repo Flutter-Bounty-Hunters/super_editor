@@ -6,3 +6,7 @@ ios_text_example/
 android_text_example/
 
 .vscode
+
+# Pub workspace
+/.dart_tool/
+/pubspec.lock
