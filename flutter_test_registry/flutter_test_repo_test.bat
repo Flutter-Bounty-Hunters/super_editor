@@ -1,5 +1,5 @@
 PUSHD packages\attributed_text
-CALL flutter test || GOTO :END
+CALL dart test || GOTO :END
 POPD
 
 PUSHD packages\super_editor

@@ -34,7 +34,7 @@ enum ExecutionInstruction {
 
 extension PrimaryShortcutKey on KeyEvent {
   bool get isPrimaryShortcutKeyPressed =>
-      (CurrentPlatform.isApple && HardwareKeyboard.instance.isMetaPressed) ||
+      (CurrentPlatform.isApple && HardwareKeyboard.instance.isMetaPressed) || //
       (!CurrentPlatform.isApple && HardwareKeyboard.instance.isControlPressed);
 }
 

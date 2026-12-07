@@ -78,8 +78,7 @@ class MessagePageScaffold extends RenderObjectWidget {
   }
 
   @override
-  void updateRenderObject(
-      BuildContext context, RenderMessagePageScaffold renderObject) {
+  void updateRenderObject(BuildContext context, RenderMessagePageScaffold renderObject) {
     renderObject
       ..bottomSheetMinimumTopGap = bottomSheetMinimumTopGap
       ..bottomSheetMinimumHeight = bottomSheetMinimumHeight
@@ -92,8 +91,7 @@ class MessagePageScaffold extends RenderObjectWidget {
 }
 
 /// Builder that builds the content subtree within a [MessagePageScaffold].
-typedef MessagePageScaffoldContentBuilder = Widget Function(
-    BuildContext context, double bottomSpacing);
+typedef MessagePageScaffoldContentBuilder = Widget Function(BuildContext context, double bottomSpacing);
 
 /// Height sizing policy for a bottom sheet within a [MessagePageScaffold].
 enum BottomSheetMode {
@@ -120,8 +118,7 @@ enum BottomSheetMode {
 /// Controller for a [MessagePageScaffold].
 class MessagePageController with ChangeNotifier {
   MessagePageSheetHeightPolicy get sheetHeightPolicy => _sheetHeightPolicy;
-  MessagePageSheetHeightPolicy _sheetHeightPolicy =
-      MessagePageSheetHeightPolicy.minimumHeight;
+  MessagePageSheetHeightPolicy _sheetHeightPolicy = MessagePageSheetHeightPolicy.minimumHeight;
   set sheetHeightPolicy(MessagePageSheetHeightPolicy policy) {
     if (policy == _sheetHeightPolicy) {
       return;
@@ -132,12 +129,12 @@ class MessagePageController with ChangeNotifier {
   }
 
   bool get isPreview =>
-      _collapsedMode == MessagePageSheetCollapsedMode.preview &&
+      _collapsedMode == MessagePageSheetCollapsedMode.preview && //
       !isSliding &&
       !isDragging;
 
   bool get isIntrinsic =>
-      _collapsedMode == MessagePageSheetCollapsedMode.intrinsic &&
+      _collapsedMode == MessagePageSheetCollapsedMode.intrinsic && //
       !isSliding &&
       !isDragging;
 
@@ -153,12 +150,12 @@ class MessagePageController with ChangeNotifier {
   }
 
   bool get isCollapsed =>
-      _desiredSheetMode == MessagePageSheetMode.collapsed &&
+      _desiredSheetMode == MessagePageSheetMode.collapsed && //
       !isSliding &&
       !isDragging;
 
   bool get isExpanded =>
-      _desiredSheetMode == MessagePageSheetMode.expanded &&
+      _desiredSheetMode == MessagePageSheetMode.expanded && //
       !isSliding &&
       !isDragging;
 
@@ -325,8 +322,7 @@ class MessagePageElement extends RenderObjectElement {
   MessagePageScaffold get widget => super.widget as MessagePageScaffold;
 
   @override
-  RenderMessagePageScaffold get renderObject =>
-      super.renderObject as RenderMessagePageScaffold;
+  RenderMessagePageScaffold get renderObject => super.renderObject as RenderMessagePageScaffold;
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -341,8 +337,7 @@ class MessagePageElement extends RenderObjectElement {
       _contentSlot,
     );
 
-    _bottomSheet =
-        inflateWidget(widget.bottomSheetBuilder(this), _bottomSheetSlot);
+    _bottomSheet = inflateWidget(widget.bottomSheetBuilder(this), _bottomSheetSlot);
   }
 
   @override
@@ -397,8 +392,7 @@ class MessagePageElement extends RenderObjectElement {
     //
     // We don't rebuild our content widget because we only want content to
     // build during layout.
-    updateChild(
-        _bottomSheet, widget.bottomSheetBuilder(this), _bottomSheetSlot);
+    updateChild(_bottomSheet, widget.bottomSheetBuilder(this), _bottomSheetSlot);
   }
 
   void buildContent(double bottomSpacing) {
@@ -434,11 +428,8 @@ class MessagePageElement extends RenderObjectElement {
   void update(MessagePageScaffold newWidget) {
     super.update(newWidget);
 
-    _content =
-        updateChild(_content, widget.contentBuilder(this, 0), _contentSlot) ??
-            _content;
-    _bottomSheet = updateChild(
-        _bottomSheet, widget.bottomSheetBuilder(this), _bottomSheetSlot);
+    _content = updateChild(_content, widget.contentBuilder(this, 0), _contentSlot) ?? _content;
+    _bottomSheet = updateChild(_bottomSheet, widget.bottomSheetBuilder(this), _bottomSheetSlot);
   }
 
   @override
@@ -704,8 +695,7 @@ class RenderMessagePageScaffold extends RenderBox {
       _currentDesiredGlobalTopY = _controller.desiredGlobalTopY;
 
       final pageGlobalBottom = localToGlobal(Offset(0, size.height)).dy;
-      _desiredDragHeight = pageGlobalBottom -
-          max(_currentDesiredGlobalTopY!, _bottomSheetMinimumTopGap);
+      _desiredDragHeight = pageGlobalBottom - max(_currentDesiredGlobalTopY!, _bottomSheetMinimumTopGap);
       _expandedHeight = size.height - _bottomSheetMinimumTopGap;
 
       _velocityTracker.addPosition(
@@ -747,8 +737,7 @@ class RenderMessagePageScaffold extends RenderBox {
 
     _velocityStopwatch.stop();
 
-    final velocity =
-        _velocityTracker.getVelocityEstimate()?.pixelsPerSecond.dy ?? 0;
+    final velocity = _velocityTracker.getVelocityEstimate()?.pixelsPerSecond.dy ?? 0;
 
     _startBottomSheetHeightSimulation(velocity: velocity);
   }
@@ -1144,7 +1133,8 @@ class RenderMessagePageScaffold extends RenderBox {
       messagePageLayoutLog.info(" - bounded drag height: $strictHeight");
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
-          minHeight: strictHeight - 1,
+          minHeight: max(strictHeight - 1, 0),
+          // ^ prevent layout boundary
           maxHeight: strictHeight,
         ),
         parentUsesSize: true,
@@ -1158,7 +1148,7 @@ class RenderMessagePageScaffold extends RenderBox {
 
       _bottomSheet!.layout(
         bottomSheetConstraints.copyWith(
-          minHeight: _expandedHeight - 1,
+          minHeight: max(_expandedHeight - 1, 0),
           // ^ Prevent a layout boundary.
           maxHeight: _expandedHeight,
         ),
@@ -1177,8 +1167,7 @@ class RenderMessagePageScaffold extends RenderBox {
       );
     }
 
-    (_bottomSheet!.parentData! as BoxParentData).offset =
-        Offset(0, size.height - _bottomSheet!.size.height);
+    (_bottomSheet!.parentData! as BoxParentData).offset = Offset(0, size.height - _bottomSheet!.size.height);
     _bottomSheetNeedsLayout = false;
     messagePageLayoutLog.info("Bottom sheet height: ${_bottomSheet!.size.height}");
 
@@ -1296,8 +1285,7 @@ class RenderMessagePageScaffold extends RenderBox {
   }
 }
 
-bool _isChatScaffoldSlot(Object slot) =>
-    slot == _contentSlot || slot == _bottomSheetSlot;
+bool _isChatScaffoldSlot(Object slot) => slot == _contentSlot || slot == _bottomSheetSlot;
 
 const _contentSlot = "content";
 const _bottomSheetSlot = "bottom_sheet";
@@ -1468,7 +1456,8 @@ class RenderMessageEditorHeight extends RenderBox
         );
         child?.layout(
           constraints.copyWith(
-            minHeight: size.height - 1,
+            minHeight: max(size.height - 1, 0),
+            // ^ prevent layout boundary
             maxHeight: size.height,
           ),
           parentUsesSize: true,
@@ -1498,7 +1487,7 @@ class RenderMessageEditorHeight extends RenderBox
         size = constraints.biggest;
         child?.layout(
           constraints.copyWith(
-            minHeight: size.height - 1,
+            minHeight: max(size.height - 1, 0),
             // ^ Prevent a layout boundary.
             maxHeight: size.height,
           ),

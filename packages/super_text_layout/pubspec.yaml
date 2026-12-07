@@ -28,7 +28,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  attributed_text: ^0.4.0
+  attributed_text: ^0.4.1
   collection: ^1.18.0
   flutter:
     sdk: flutter

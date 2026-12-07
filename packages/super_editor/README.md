@@ -29,6 +29,7 @@ We've been busy at work on core editor improvements like undo/redo, a stable edi
 
 `super_editor` was initiated by [Superlist](https://superlist.com) and is being implemented and maintained by the [Flutter Bounty Hunters](https://flutterbountyhunters.com), Superlist, and the contributors.
 
+
 ## Supported Platforms
 
 Super Editor aims to support all platforms. For now, Super Editor supports the following:
@@ -190,5 +191,3 @@ class _MyAppState extends State<MyApp> {
 
 If your app requires deeper customization than `SuperEditor` provides, you can construct your own 
 version of the `SuperEditor` widget by using lower level tools within the `super_editor` package.
-
-See the wiki for more information about how to customize an editor experience.

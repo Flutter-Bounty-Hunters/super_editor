@@ -2756,7 +2756,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2780,7 +2780,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2804,7 +2804,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2813,12 +2813,10 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     }
 
     if (CurrentPlatform.isApple && !HardwareKeyboard.instance.isMetaPressed) {
-      // !HardwareKeyboard.instance.isMetaPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
     if (!CurrentPlatform.isApple && !HardwareKeyboard.instance.isControlPressed) {
-      // !HardwareKeyboard.instance.isControlPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2838,7 +2836,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2847,12 +2845,10 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     }
 
     if (CurrentPlatform.isApple && !HardwareKeyboard.instance.isMetaPressed) {
-      // !HardwareKeyboard.instance.isMetaPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
     if (!CurrentPlatform.isApple && !HardwareKeyboard.instance.isControlPressed) {
-      // !HardwareKeyboard.instance.isControlPressed) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2872,7 +2868,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
@@ -2900,7 +2896,7 @@ abstract final class DefaultSuperTextFieldKeyboardHandlers {
     required SuperTextFieldContext textFieldContext,
     required KeyEvent keyEvent,
   }) {
-    if (keyEvent is! KeyDownEvent && keyEvent is! KeyRepeatEvent) {
+    if (keyEvent is! KeyDownEvent) {
       return TextFieldKeyboardHandlerResult.notHandled;
     }
 
