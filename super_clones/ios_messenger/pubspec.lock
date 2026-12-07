@@ -236,10 +236,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_test_robots
-      sha256: "3b00f2081148bde55190997c2772f934ad2f4529cbcfc4ccfa593f8ddc117a28"
+      sha256: "1efc1da47d9be24d7b32866247d9eafc3b6a200bc76f902d698eb86ff314f86f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.24"
+    version: "1.2.1"
   flutter_test_runners:
     dependency: transitive
     description:
@@ -605,18 +605,18 @@ packages:
     dependency: "direct main"
     description:
       name: super_keyboard
-      sha256: b6a190740cf722f457b650045ebcd42feb76f6935d897a109912041c52b0c102
+      sha256: "4c0ea22d82b03652a3f405b1d6f88cc2541a70c071bc2133c0b437e27d985b8c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.4.3"
   super_text_layout:
     dependency: transitive
     description:
       name: super_text_layout
-      sha256: b429d8975d05e6e5e6823083f20267e4fca6c8fbe9b257897d98cb5d78558dd9
+      sha256: a96f5dfecb87ed499e60f832b692cb2f52f2c614b6839f74bcaa131ab46a6fd9
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.22"
+    version: "0.1.23"
   term_glyph:
     dependency: transitive
     description:
