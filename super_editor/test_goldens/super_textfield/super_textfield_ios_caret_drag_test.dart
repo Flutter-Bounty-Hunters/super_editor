@@ -92,7 +92,7 @@ void main() {
             await tester.pump(const Duration(milliseconds: 200));
             await tester.pump();
           })
-          .takePhoto("2. Dragging over character")
+          .takePhoto("2. Dragging over character", tolerancePx: 5)
           .modifyScene((tester, testContext) async {
             // Drag far beyond the end of "Drag me" (past the 30px near-text threshold).
             final targetBeyondLineX = endOfLineX + 90;

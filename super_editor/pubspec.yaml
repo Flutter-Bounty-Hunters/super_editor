@@ -66,7 +66,7 @@ dependency_overrides:
 dev_dependencies:
   args: ^2.3.1
   flutter_lints: ^2.0.1
-  flutter_test_goldens: ^0.0.11
+  flutter_test_goldens: ^0.1.0
   flutter_test_runners: ^0.0.4
   golden_bricks: ^1.0.0
   golden_runner: ^0.2.0
