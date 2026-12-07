@@ -117,6 +117,7 @@ class SuperEditorIosControlsController {
   SuperEditorIosControlsController({
     this.useIosSelectionHeuristics = true,
     this.handleColor,
+    this.animateCaretBlink = false,
     FloatingCursorController? floatingCursorController,
     this.magnifierBuilder,
     this.toolbarBuilder,
@@ -145,6 +146,12 @@ class SuperEditorIosControlsController {
 
   /// Color of the text selection drag handles on iOS.
   final Color? handleColor;
+
+  /// Whether the iOS caret fades smoothly in and out when blinking.
+  ///
+  /// When `false`, the caret snaps between fully opaque and fully transparent.
+  /// Defaults to `false`.
+  final bool animateCaretBlink;
 
   /// Whether the caret (collapsed handle) should blink right now.
   ValueListenable<bool> get shouldCaretBlink => _shouldCaretBlink;
@@ -2133,6 +2140,7 @@ class SuperEditorIosHandlesDocumentLayerBuilder implements SuperEditorLayerBuild
     this.handleColor,
     this.caretWidth,
     this.handleBallDiameter,
+    this.animateCaretBlink,
   });
 
   final Color? handleColor;
@@ -2141,6 +2149,11 @@ class SuperEditorIosHandlesDocumentLayerBuilder implements SuperEditorLayerBuild
   /// The diameter of the small circle that appears on the top and bottom of
   /// expanded iOS text handles.
   final double? handleBallDiameter;
+
+  /// Whether the iOS caret fades smoothly in and out when blinking.
+  ///
+  /// When `null`, defaults to [SuperEditorIosControlsController.animateCaretBlink].
+  final bool? animateCaretBlink;
 
   @override
   ContentLayerWidget build(BuildContext context, SuperEditorContext editContext) {
@@ -2168,6 +2181,7 @@ class SuperEditorIosHandlesDocumentLayerBuilder implements SuperEditorLayerBuild
       caretWidth: caretWidth ?? 2,
       handleBallDiameter: handleBallDiameter ?? defaultIosHandleBallDiameter,
       shouldCaretBlink: controlsController.shouldCaretBlink,
+      animateCaretBlink: animateCaretBlink ?? controlsController.animateCaretBlink,
       floatingCursorController: controlsController.floatingCursorController,
     );
   }

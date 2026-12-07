@@ -54,6 +54,7 @@ class SuperIOSTextField extends StatefulWidget {
     this.lineHeight,
     required this.caretStyle,
     this.blinkTimingMode = BlinkTimingMode.ticker,
+    this.animateCaretBlink = false,
     required this.selectionColor,
     required this.handlesColor,
     @Deprecated("This will be removed in a future release. Use imeConfiguration instead")
@@ -112,6 +113,12 @@ class SuperIOSTextField extends StatefulWidget {
   ///
   /// `Timer`s are not expected to work in tests.
   final BlinkTimingMode blinkTimingMode;
+
+  /// Whether the caret fades smoothly in and out when blinking.
+  ///
+  /// When `false`, the caret snaps between fully opaque and fully transparent.
+  /// Defaults to `false`.
+  final bool animateCaretBlink;
 
   /// Color of the selection rectangle for selected text.
   final Color selectionColor;
@@ -236,9 +243,15 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
 
     switch (widget.blinkTimingMode) {
       case BlinkTimingMode.ticker:
-        _caretBlinkController = BlinkController(tickerProvider: this);
+        _caretBlinkController = BlinkController(
+          tickerProvider: this,
+          animate: widget.animateCaretBlink,
+        );
       case BlinkTimingMode.timer:
-        _caretBlinkController = BlinkController.withTimer();
+        _caretBlinkController = BlinkController.withTimer(
+          tickerProvider: this,
+          animate: widget.animateCaretBlink,
+        );
     }
 
     _focusNode = (widget.focusNode ?? FocusNode())..addListener(_updateSelectionAndImeConnectionOnFocusChange);
@@ -330,6 +343,10 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
         keyboardAppearance: widget.imeConfiguration!.keyboardAppearance,
         textCapitalization: widget.imeConfiguration!.textCapitalization,
       );
+    }
+
+    if (widget.animateCaretBlink != oldWidget.animateCaretBlink) {
+      _caretBlinkController.animate = widget.animateCaretBlink;
     }
 
     if (widget.showDebugPaint != oldWidget.showDebugPaint) {

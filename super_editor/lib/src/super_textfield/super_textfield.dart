@@ -67,6 +67,7 @@ class SuperTextField extends StatefulWidget {
     this.controlsColor,
     this.caretStyle,
     this.blinkTimingMode = BlinkTimingMode.ticker,
+    this.animateCaretBlink = false,
     this.selectionColor,
     this.minLines,
     this.maxLines = 1,
@@ -148,6 +149,12 @@ class SuperTextField extends StatefulWidget {
   ///
   /// `Timer`s are not expected to work in tests.
   final BlinkTimingMode blinkTimingMode;
+
+  /// Whether the caret fades smoothly in and out when blinking on iOS.
+  ///
+  /// When `false`, the caret snaps between fully opaque and fully transparent.
+  /// Defaults to `false`.
+  final bool animateCaretBlink;
 
   /// The color of selection rectangles that appear around selected text.
   final Color? selectionColor;
@@ -473,6 +480,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             imeConfiguration: widget.imeConfiguration,
             showComposingUnderline: widget.showComposingUnderline ?? true,
             blinkTimingMode: widget.blinkTimingMode,
+            animateCaretBlink: widget.animateCaretBlink,
           ),
         );
     }

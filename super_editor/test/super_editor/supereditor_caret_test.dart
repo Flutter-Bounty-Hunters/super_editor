@@ -401,6 +401,159 @@ void main() {
       // Settle so that the gesture recognizer from the tap finishes.
       await tester.pumpAndSettle();
     });
+
+    group("iOS animated caret blink", () {
+      testWidgetsOnIos("snaps opacity by default", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .pump();
+
+        await tester.tap(find.byType(SuperEditor));
+        await tester.pump();
+
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        final flashPeriod = SuperEditorInspector.caretFlashPeriod();
+
+        // With animateCaretBlink off by default, opacity snaps directly to 0.0 after flashPeriod.
+        await tester.pump(flashPeriod);
+        expect(SuperEditorInspector.caretOpacity(), 0.0);
+
+        // And snaps directly back to 1.0 after another flashPeriod.
+        await tester.pump(flashPeriod);
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        await tester.pumpAndSettle();
+      });
+
+      testWidgetsOnIos("fades opacity when enabled on SuperEditorIosControlsController", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final iosControlsController = SuperEditorIosControlsController(
+          animateCaretBlink: true,
+        );
+        addTearDown(iosControlsController.dispose);
+
+        final editor = createDefaultDocumentEditor(
+          document: MutableDocument.empty("1"),
+          composer: MutableDocumentComposer(),
+        );
+        addTearDown(editor.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SuperEditorIosControlsScope(
+                controller: iosControlsController,
+                child: SuperEditor(
+                  editor: editor,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byType(SuperEditor));
+        await tester.pump();
+
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        final flashPeriod = SuperEditorInspector.caretFlashPeriod();
+        final iosLayerState =
+            (find.byType(IosHandlesDocumentLayer).evaluate().single as StatefulElement).state as IosControlsDocumentLayerState;
+        final fadeDuration = iosLayerState.caretFadeDuration;
+
+        // After flashPeriod, the fade-out begins at opacity 1.0.
+        await tester.pump(flashPeriod);
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        // Halfway through fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(SuperEditorInspector.caretOpacity(), closeTo(0.5, 0.01));
+
+        // End of fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(SuperEditorInspector.caretOpacity(), 0.0);
+
+        // After off-hold flashPeriod, fade-in begins at opacity 0.0.
+        await tester.pump(flashPeriod);
+        expect(SuperEditorInspector.caretOpacity(), 0.0);
+
+        // Halfway through fade-in.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(SuperEditorInspector.caretOpacity(), closeTo(0.5, 0.01));
+
+        // pumpAndSettle finishes the fade-in cleanly without timing out.
+        await tester.pumpAndSettle();
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+      });
+
+      testWidgetsOnIos("respects SuperEditorIosHandlesDocumentLayerBuilder animateCaretBlink override", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final iosControlsController = SuperEditorIosControlsController(
+          animateCaretBlink: false,
+        );
+        addTearDown(iosControlsController.dispose);
+
+        final editor = createDefaultDocumentEditor(
+          document: MutableDocument.empty("1"),
+          composer: MutableDocumentComposer(),
+        );
+        addTearDown(editor.dispose);
+
+        Widget buildApp({required bool builderAnimateCaretBlink}) {
+          return MaterialApp(
+            home: Scaffold(
+              body: SuperEditorIosControlsScope(
+                controller: iosControlsController,
+                child: SuperEditor(
+                  editor: editor,
+                  documentOverlayBuilders: [
+                    const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+                    SuperEditorIosHandlesDocumentLayerBuilder(
+                      animateCaretBlink: builderAnimateCaretBlink,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        // Builder sets animateCaretBlink: true, overriding controller's false.
+        await tester.pumpWidget(buildApp(builderAnimateCaretBlink: true));
+
+        await tester.tap(find.byType(SuperEditor));
+        await tester.pump();
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        final flashPeriod = SuperEditorInspector.caretFlashPeriod();
+        final iosLayerState =
+            (find.byType(IosHandlesDocumentLayer).evaluate().single as StatefulElement).state as IosControlsDocumentLayerState;
+        final fadeDuration = iosLayerState.caretFadeDuration;
+
+        await tester.pump(flashPeriod);
+        await tester.pump(fadeDuration ~/ 2);
+        expect(SuperEditorInspector.caretOpacity(), closeTo(0.5, 0.01));
+
+        // Rebuilding with animateCaretBlink: false mid-fade snaps opacity and disables animation.
+        await tester.pumpWidget(buildApp(builderAnimateCaretBlink: false));
+        expect(SuperEditorInspector.caretOpacity(), 0.0);
+
+        // Next blink snaps directly back to 1.0.
+        await tester.pump(flashPeriod);
+        expect(SuperEditorInspector.caretOpacity(), 1.0);
+
+        await tester.pumpAndSettle();
+      });
+    });
   });
 }
 

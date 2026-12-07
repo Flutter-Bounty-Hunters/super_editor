@@ -359,6 +359,141 @@ void main() {
       // Ensure caret is visible.
       expect(_isCaretVisible(tester), true);
     });
+
+    group("iOS animated caret blink", () {
+      const fadeDuration = Duration(milliseconds: 200);
+
+      testWidgetsOnIos("snaps opacity by default", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.timer,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+      });
+
+      testWidgetsOnIos("fades opacity in ticker mode when animateCaretBlink is true", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.ticker,
+              animateCaretBlink: true,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        // Hold for flashPeriod; fade-out begins.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+
+        // Halfway through fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // End of fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), 0.0);
+
+        // Off-hold finishes; fade-in begins.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+
+        // Halfway through fade-in.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // End of fade-in.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), 1.0);
+      });
+
+      testWidgetsOnIos("fades opacity in timer mode and updates dynamically when animateCaretBlink changes",
+          (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        Widget buildField({required bool animateCaretBlink}) {
+          return _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.timer,
+              animateCaretBlink: animateCaretBlink,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(buildField(animateCaretBlink: true));
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        // Hold finishes and fade-out starts.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+
+        // Halfway through fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // pumpAndSettle completes the fade-out cleanly without timing out.
+        await tester.pumpAndSettle();
+        expect(_caretOpacity(tester), 0.0);
+
+        // Advance to mid fade-in, then disable animateCaretBlink mid-fade.
+        await tester.pump(flashPeriod);
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        await tester.pumpWidget(buildField(animateCaretBlink: false));
+        expect(_caretOpacity(tester), 1.0);
+
+        // Next blink snaps directly to 0.0.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+      });
+    });
   });
 }
 
@@ -385,7 +520,11 @@ bool _isCaretPresent(WidgetTester tester) {
 }
 
 bool _isCaretVisible(WidgetTester tester) {
+  return _caretOpacity(tester) == 1.0;
+}
+
+double _caretOpacity(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
   final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
-  return caretPainter.blinkController!.opacity == 1.0;
+  return caretPainter.blinkController!.opacity;
 }

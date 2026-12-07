@@ -500,6 +500,7 @@ class IosHandlesDocumentLayer extends DocumentLayoutLayerStatefulWidget {
     this.caretWidth = 2,
     this.handleBallDiameter = defaultIosHandleBallDiameter,
     required this.shouldCaretBlink,
+    this.animateCaretBlink = false,
     this.floatingCursorController,
     this.showDebugPaint = false,
   });
@@ -531,6 +532,12 @@ class IosHandlesDocumentLayer extends DocumentLayoutLayerStatefulWidget {
 
   /// Whether the caret should blink, whenever the caret is visible.
   final ValueListenable<bool> shouldCaretBlink;
+
+  /// Whether the caret fades smoothly in and out when blinking.
+  ///
+  /// When `false`, the caret snaps between fully opaque and fully transparent.
+  /// Defaults to `false`.
+  final bool animateCaretBlink;
 
   /// Floating cursor state, used to determine when the floating cursor is active,
   /// during which the regular caret is either hidden, or is displayed as a gray
@@ -569,7 +576,10 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
   @override
   void initState() {
     super.initState();
-    _caretBlinkController = BlinkController.withTimer();
+    _caretBlinkController = BlinkController.withTimer(
+      tickerProvider: this,
+      animate: widget.animateCaretBlink,
+    );
 
     widget.selection.addListener(_onSelectionChange);
     widget.shouldCaretBlink.addListener(_onBlinkModeChange);
@@ -582,6 +592,10 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
   @override
   void didUpdateWidget(IosHandlesDocumentLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.animateCaretBlink != oldWidget.animateCaretBlink) {
+      _caretBlinkController.animate = widget.animateCaretBlink;
+    }
 
     if (widget.selection != oldWidget.selection) {
       oldWidget.selection.removeListener(_onSelectionChange);
@@ -628,7 +642,13 @@ class IosControlsDocumentLayerState extends DocumentLayoutLayerState<IosHandlesD
   bool get isCaretVisible => _caretBlinkController.opacity == 1.0 && isCaretDisplayed;
 
   @visibleForTesting
+  double get caretOpacity => isCaretDisplayed ? _caretBlinkController.opacity : 0.0;
+
+  @visibleForTesting
   Duration get caretFlashPeriod => _caretBlinkController.flashPeriod;
+
+  @visibleForTesting
+  Duration get caretFadeDuration => _caretBlinkController.fadeDuration;
 
   @visibleForTesting
   bool get isUpstreamHandleDisplayed => layoutData?.upstream != null;
