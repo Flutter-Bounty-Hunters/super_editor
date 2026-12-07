@@ -1,3 +1,10 @@
+## [0.4.3]
+### Dec 7, 2026
+* FEATURE: Add `SuperKeyboard.findKeyboardInfo()`, which returns a one-line summary of the device's software and physical keyboards for logs and error reports.
+* FEATURE: Android - Add `SuperKeyboardAndroid.instance.getKeyboardSnapshot()` (`AndroidKeyboardSnapshot`) to report the active software keyboard (IME, version, language) and connected input devices.
+* FEATURE: iOS - Add `SuperKeyboardIOS.instance.getKeyboardSnapshot()` (`IOSKeyboardSnapshot`) to report the active keyboard's language and connected physical keyboard.
+* FIX: Android - Don't crash when reattaching to an `Activity` after a configuration change.
+
 ## [0.4.2]
 ### Oct 28, 2026
 * FIX: iOS - Don't react to other apps' keyboard geometry changes.
