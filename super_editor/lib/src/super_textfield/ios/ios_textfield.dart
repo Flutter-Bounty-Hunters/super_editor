@@ -1,4 +1,5 @@
 import "dart:async";
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:logging/logging.dart" as logging;
@@ -10,6 +11,7 @@ import "package:super_editor/src/infrastructure/flutter/build_context.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 import "package:super_editor/src/infrastructure/flutter/text_input_configuration.dart";
 import "package:super_editor/src/infrastructure/ime_input_owner.dart";
+import "package:super_editor/src/infrastructure/platforms/ios/floating_cursor.dart";
 import "package:super_editor/src/infrastructure/platforms/ios/ios_system_context_menu.dart";
 import "package:super_editor/src/infrastructure/platforms/ios/toolbar.dart";
 import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
@@ -742,13 +744,14 @@ class SuperIOSTextFieldState extends State<SuperIOSTextField>
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                TextLayoutCaret(
+                IOSDraggableTextFieldCaret(
                   textLayout: textLayout,
                   style: widget.caretStyle,
                   position: _textEditingController.selection.isCollapsed //
                       ? _textEditingController.selection.extent
                       : null,
                   blinkController: _caretBlinkController,
+                  caretDragOffset: _editingOverlayController.caretDragOffset,
                 ),
                 IOSFloatingCursor(
                   controller: _floatingCursorController,
@@ -909,5 +912,232 @@ class _IOSSuperTextFieldSystemContextMenuState extends State<IOSSuperTextFieldSy
   Widget build(BuildContext context) {
     assert(IOSSystemContextMenu.isSupported(context), "The iOS system context menu isn't supported on this platform");
     return const SizedBox.shrink();
+  }
+}
+
+/// Displays the caret for [SuperIOSTextField], allowing the caret to glide smoothly
+/// along the x-axis while being dragged, render a subtle drop shadow, fade in a
+/// gray ghost caret at the nearest legal text position when dragged beyond the line,
+/// and animate back to the snapped position on release.
+@visibleForTesting
+class IOSDraggableTextFieldCaret extends StatefulWidget {
+  const IOSDraggableTextFieldCaret({
+    super.key,
+    required this.textLayout,
+    required this.style,
+    required this.position,
+    required this.blinkController,
+    required this.caretDragOffset,
+  });
+
+  final TextLayout textLayout;
+  final CaretStyle style;
+  final TextPosition? position;
+  final BlinkController blinkController;
+  final ValueListenable<Offset?> caretDragOffset;
+
+  @override
+  State<IOSDraggableTextFieldCaret> createState() => IOSDraggableTextFieldCaretState();
+}
+
+@visibleForTesting
+class IOSDraggableTextFieldCaretState extends State<IOSDraggableTextFieldCaret> with SingleTickerProviderStateMixin {
+  static const _caretReleaseAnimationDuration = Duration(milliseconds: 100);
+  static const _ghostCaretFadeDuration = Duration(milliseconds: 150);
+
+  /// The most recent caret offset in text layout space while the user was dragging it.
+  ///
+  /// Retained on release so the primary caret can animate smoothly back to the nearest
+  /// legal text position.
+  Offset? _latestCaretDragOffset;
+
+  late final AnimationController _caretReleaseAnimationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _latestCaretDragOffset = widget.caretDragOffset.value;
+    _caretReleaseAnimationController = AnimationController(
+      duration: _caretReleaseAnimationDuration,
+      vsync: this,
+    )
+      ..addListener(_onCaretAnimationChange)
+      ..addStatusListener(_onCaretAnimationStatusChange);
+
+    widget.caretDragOffset.addListener(_onCaretDragOffsetChange);
+  }
+
+  @override
+  void didUpdateWidget(IOSDraggableTextFieldCaret oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.caretDragOffset != oldWidget.caretDragOffset) {
+      oldWidget.caretDragOffset.removeListener(_onCaretDragOffsetChange);
+      widget.caretDragOffset.addListener(_onCaretDragOffsetChange);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.caretDragOffset.removeListener(_onCaretDragOffsetChange);
+    _caretReleaseAnimationController.dispose();
+    super.dispose();
+  }
+
+  bool get _isCaretPresent => widget.position != null && widget.position!.offset >= 0;
+
+  Offset? get _snappedCaretOffset => _isCaretPresent
+      ? widget.textLayout.getOffsetForCaret(widget.position!).translate(-widget.style.width / 2, 0.0)
+      : null;
+
+  double? get _caretHeight => _isCaretPresent
+      ? widget.textLayout.getHeightForCaret(widget.position!) ??
+          widget.textLayout.getLineHeightAtPosition(widget.position!)
+      : null;
+
+  bool get _isDraggingOrAnimating =>
+      _isCaretPresent &&
+      (widget.caretDragOffset.value != null ||
+          (_caretReleaseAnimationController.isAnimating && _latestCaretDragOffset != null));
+
+  @visibleForTesting
+  Offset? get caretOffset {
+    if (!_isCaretPresent) {
+      return null;
+    }
+
+    final snapped = _snappedCaretOffset!;
+    final dragOffset = widget.caretDragOffset.value;
+    if (dragOffset != null) {
+      return Offset(dragOffset.dx - widget.style.width / 2, snapped.dy);
+    }
+
+    if (_caretReleaseAnimationController.isAnimating && _latestCaretDragOffset != null) {
+      final releaseOffset = Offset(_latestCaretDragOffset!.dx - widget.style.width / 2, snapped.dy);
+      return Offset.lerp(
+        releaseOffset,
+        snapped,
+        Curves.easeInOut.transform(_caretReleaseAnimationController.value),
+      )!;
+    }
+
+    return snapped;
+  }
+
+  @visibleForTesting
+  Offset? get ghostCaretOffset => _snappedCaretOffset;
+
+  @visibleForTesting
+  bool get isGhostCaretVisible {
+    final snapped = _snappedCaretOffset;
+    final dragOffset = widget.caretDragOffset.value;
+    if (snapped == null || dragOffset == null) {
+      return false;
+    }
+
+    final draggedDx = dragOffset.dx - widget.style.width / 2;
+    return (draggedDx - snapped.dx).abs() > FloatingCursorPolicies.maximumDistanceToBeNearText;
+  }
+
+  @visibleForTesting
+  bool get isAnimatingCaretRelease => _caretReleaseAnimationController.isAnimating;
+
+  void _onCaretDragOffsetChange() {
+    final newDragOffset = widget.caretDragOffset.value;
+    if (newDragOffset == null) {
+      if (_latestCaretDragOffset != null) {
+        _caretReleaseAnimationController
+          ..reset()
+          ..forward();
+      }
+      setState(() {});
+      return;
+    }
+
+    if (_caretReleaseAnimationController.isAnimating) {
+      _caretReleaseAnimationController.stop();
+    }
+
+    setState(() {
+      _latestCaretDragOffset = newDragOffset;
+    });
+  }
+
+  void _onCaretAnimationChange() {
+    setState(() {});
+  }
+
+  void _onCaretAnimationStatusChange(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      setState(() {
+        _latestCaretDragOffset = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snappedOffset = _snappedCaretOffset;
+    final height = _caretHeight;
+    final activeCaretOffset = caretOffset;
+    final isDraggingOrAnimating = _isDraggingOrAnimating;
+    final shouldShowGhostCaret = isGhostCaretVisible;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Keep TextLayoutCaret mounted while dragging/animating so its blink controller
+        // and CaretPainter remain attached for listeners and tests.
+        Positioned.fill(
+          child: Opacity(
+            opacity: isDraggingOrAnimating ? 0.0 : 1.0,
+            child: TextLayoutCaret(
+              textLayout: widget.textLayout,
+              style: widget.style,
+              position: widget.position,
+              blinkController: widget.blinkController,
+            ),
+          ),
+        ),
+        if (snappedOffset != null && height != null) ...[
+          Positioned(
+            left: snappedOffset.dx,
+            top: snappedOffset.dy,
+            child: AnimatedOpacity(
+              opacity: shouldShowGhostCaret ? 1.0 : 0.0,
+              duration: _ghostCaretFadeDuration,
+              child: Container(
+                width: widget.style.width,
+                height: height,
+                decoration: BoxDecoration(
+                  color: Colors.grey,
+                  borderRadius: widget.style.borderRadius,
+                ),
+              ),
+            ),
+          ),
+          if (isDraggingOrAnimating && activeCaretOffset != null)
+            Positioned(
+              left: activeCaretOffset.dx,
+              top: activeCaretOffset.dy,
+              child: Container(
+                width: widget.style.width,
+                height: height,
+                decoration: BoxDecoration(
+                  color: widget.style.color,
+                  borderRadius: widget.style.borderRadius,
+                  boxShadow: [
+                    BoxShadow(
+                      blurRadius: 4,
+                      offset: const Offset(0.0, 4.0),
+                      color: Colors.black.withValues(alpha: 0.25),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
   }
 }

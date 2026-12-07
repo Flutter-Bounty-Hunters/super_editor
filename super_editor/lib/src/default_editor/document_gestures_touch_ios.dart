@@ -126,6 +126,7 @@ class SuperEditorIosControlsController {
 
   void dispose() {
     floatingCursorController.dispose();
+    caretDragOffset.dispose();
     _shouldCaretBlink.dispose();
     _shouldShowMagnifier.dispose();
     _shouldShowToolbar.dispose();
@@ -184,6 +185,11 @@ class SuperEditorIosControlsController {
 
   /// Controls the iOS floating cursor.
   late final FloatingCursorController floatingCursorController;
+
+  /// Reports the offset where the caret is being dragged, in document space.
+  ///
+  /// If the caret is not being dragged, this value is `null`.
+  final caretDragOffset = ValueNotifier<Offset?>(null);
 
   /// Whether the iOS magnifier should be displayed right now.
   ValueListenable<bool> get shouldShowMagnifier => _shouldShowMagnifier;
@@ -731,6 +737,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       // caret, as iOS does.
       _isLongPressInProgress = false;
       _didEndLongPressDuringCurrentGesture = false;
+      _controlsController!.caretDragOffset.value = null;
       _controlsController!.showToolbar();
       if (widget.openKeyboardOnSelectionChange) {
         widget.openSoftwareKeyboard();
@@ -1095,6 +1102,10 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
 
     _updateDragStartLocation(details.globalPosition);
 
+    if (_isLongPressInProgress || _dragHandleType == HandleType.collapsed) {
+      _controlsController!.caretDragOffset.value = _startDragPositionOffset;
+    }
+
     widget.dragHandleAutoScroller.value?.startAutoScrollHandleMonitoring();
 
     scrollPosition.addListener(_onAutoScrollChange);
@@ -1176,9 +1187,9 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       // Move the caret with the finger.
       final fingerDragDelta = _globalDragOffset! - _globalStartDragOffset;
       final scrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
-      final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(
-        _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta),
-      );
+      final draggedCaretOffset = _startDragPositionOffset! + fingerDragDelta - Offset(0, scrollDelta);
+      _controlsController!.caretDragOffset.value = draggedCaretOffset;
+      final fingerDocumentPosition = _docLayout.getDocumentPositionNearestToOffset(draggedCaretOffset);
       if (fingerDocumentPosition != null) {
         _selectPosition(fingerDocumentPosition);
       }
@@ -1197,13 +1208,14 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   void _updateSelectionForNewDragHandleLocation() {
     final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
     final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
-    final docDragPosition = _docLayout
-        .getDocumentPositionNearestToOffset(_startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta));
+    final draggedOffset = _startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta);
+    final docDragPosition = _docLayout.getDocumentPositionNearestToOffset(draggedOffset);
     if (docDragPosition == null) {
       return;
     }
 
     if (_dragHandleType == HandleType.collapsed) {
+      _controlsController!.caretDragOffset.value = draggedOffset;
       widget.editor.execute([
         ChangeSelectionRequest(
           DocumentSelection.collapsed(
@@ -1303,6 +1315,8 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       _onHandleDragEnd();
     }
 
+    _controlsController!.caretDragOffset.value = null;
+
     widget.dragHandleAutoScroller.value?.stopAutoScrollHandleMonitoring();
     scrollPosition.removeListener(_onAutoScrollChange);
   }
@@ -1310,6 +1324,7 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
   void _onLongPressEnd() {
     _isLongPressInProgress = false;
     _dragMode = null;
+    _controlsController!.caretDragOffset.value = null;
 
     _updateOverlayControlsAfterFinishingDragSelection();
   }
@@ -1365,6 +1380,14 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
     late SelectionChangeType changeType;
     switch (_dragHandleType!) {
       case HandleType.collapsed:
+        if (_globalDragOffset != null && _startDragPositionOffset != null) {
+          final docDragDelta = _globalDragOffset! - _globalStartDragOffset;
+          final dragScrollDelta = _dragStartScrollOffset - scrollPosition.pixels;
+          _controlsController!.caretDragOffset.value =
+              _startDragPositionOffset! + docDragDelta - Offset(0, dragScrollDelta);
+        } else {
+          _controlsController!.caretDragOffset.value = dragEndInDoc;
+        }
         basePosition = dragPosition;
         extentPosition = dragPosition;
         changeType = SelectionChangeType.placeCaret;
@@ -1495,7 +1518,18 @@ class _IosDocumentTouchInteractorState extends State<IosDocumentTouchInteractor>
       _docLayout.getRectForPosition(docPositionToMagnify!)!.center,
     );
 
-    _magnifierFocalPointInDocumentSpace.value = centerOfContentAtOffset;
+    final caretDragOffset = _controlsController!.caretDragOffset.value;
+    if (_globalTapDownOffset == null && caretDragOffset != null) {
+      // While dragging the caret, the caret slides freely along the x-axis while snapping
+      // vertically to the selected line. Align the magnifier focal point horizontally
+      // with the smoothly dragged caret.
+      _magnifierFocalPointInDocumentSpace.value = Offset(
+        caretDragOffset.dx,
+        centerOfContentAtOffset.dy,
+      );
+    } else {
+      _magnifierFocalPointInDocumentSpace.value = centerOfContentAtOffset;
+    }
   }
 
   void _updateDragStartLocation(Offset globalOffset) {
@@ -2183,6 +2217,7 @@ class SuperEditorIosHandlesDocumentLayerBuilder implements SuperEditorLayerBuild
       shouldCaretBlink: controlsController.shouldCaretBlink,
       animateCaretBlink: animateCaretBlink ?? controlsController.animateCaretBlink,
       floatingCursorController: controlsController.floatingCursorController,
+      caretDragOffset: controlsController.caretDragOffset,
     );
   }
 }

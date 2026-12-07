@@ -494,6 +494,138 @@ void main() {
         expect(_caretOpacity(tester), 0.0);
       });
     });
+
+    group("iOS caret dragging", () {
+      testWidgetsOnIos("glides smoothly over characters and animates back to snapped position on release",
+          (tester) async {
+        final controller = AttributedTextEditingController(
+          text: AttributedText("Hello world"),
+        );
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              textController: controller,
+              textStyleBuilder: (_) => const TextStyle(fontSize: 20),
+            ),
+          ),
+        );
+
+        await tester.placeCaretInSuperTextField(0);
+
+        final draggableCaretState = tester.state<IOSDraggableTextFieldCaretState>(
+          find.byType(IOSDraggableTextFieldCaret),
+        );
+        final textLayout = draggableCaretState.widget.textLayout;
+        final caretWidth = draggableCaretState.widget.style.width;
+
+        final startCaretX = textLayout.getOffsetForCaret(const TextPosition(offset: 0)).dx - caretWidth / 2;
+        final char3X = textLayout.getOffsetForCaret(const TextPosition(offset: 3)).dx - caretWidth / 2;
+        final char4X = textLayout.getOffsetForCaret(const TextPosition(offset: 4)).dx - caretWidth / 2;
+
+        // Target the midpoint between character 3 and character 4 (distance clearly exceeds kTouchSlop).
+        final midCharX = (char3X + char4X) / 2;
+        final dragDeltaX = midCharX - startCaretX;
+
+        final textLayoutCaretState = tester.state<TextLayoutCaretState>(find.byType(TextLayoutCaret));
+        final gesture = await tester.startGesture(textLayoutCaretState.globalCaretGeometry!.center);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Move in two steps so PanGestureRecognizer crosses touch slop and updates to the target offset.
+        await gesture.moveBy(Offset(dragDeltaX / 2, 0));
+        await tester.pump();
+        await gesture.moveBy(Offset(dragDeltaX / 2, 0));
+        await tester.pump();
+
+        // Caret glides smoothly to midCharX rather than snapping to char 3 or char 4.
+        expect(draggableCaretState.caretOffset!.dx, closeTo(midCharX, 0.5));
+        expect(draggableCaretState.caretOffset!.dx, greaterThan(char3X + 0.5));
+        expect(draggableCaretState.caretOffset!.dx, lessThan(char4X - 0.5));
+        expect(draggableCaretState.isGhostCaretVisible, isFalse);
+
+        // Release and verify smooth snap-back animation.
+        final releaseCaretX = draggableCaretState.caretOffset!.dx;
+        await gesture.up();
+        await tester.pump();
+
+        expect(draggableCaretState.isAnimatingCaretRelease, isTrue);
+
+        await tester.pump(const Duration(milliseconds: 50));
+        final snappedFinalX = textLayout.getOffsetForCaret(controller.selection.extent).dx - caretWidth / 2;
+        final midAnimationX = draggableCaretState.caretOffset!.dx;
+        expect(
+          (midAnimationX - snappedFinalX).abs(),
+          lessThan((releaseCaretX - snappedFinalX).abs()),
+        );
+        expect(midAnimationX, isNot(closeTo(snappedFinalX, 0.01)));
+
+        await tester.pumpAndSettle();
+        expect(draggableCaretState.isAnimatingCaretRelease, isFalse);
+        expect(draggableCaretState.caretOffset!.dx, closeTo(snappedFinalX, 0.01));
+      });
+
+      testWidgetsOnIos("fades in a ghost caret when dragged past the end of the line and fades it out when returning",
+          (tester) async {
+        final controller = AttributedTextEditingController(
+          text: AttributedText("Hi"),
+        );
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              textController: controller,
+              textStyleBuilder: (_) => const TextStyle(fontSize: 20),
+            ),
+          ),
+        );
+
+        await tester.placeCaretInSuperTextField(0);
+
+        final draggableCaretState = tester.state<IOSDraggableTextFieldCaretState>(
+          find.byType(IOSDraggableTextFieldCaret),
+        );
+        final textLayout = draggableCaretState.widget.textLayout;
+        final caretWidth = draggableCaretState.widget.style.width;
+
+        final startCaretX = textLayout.getOffsetForCaret(const TextPosition(offset: 0)).dx - caretWidth / 2;
+        final endOfLineX = textLayout.getOffsetForCaret(const TextPosition(offset: 2)).dx - caretWidth / 2;
+
+        final textLayoutCaretState = tester.state<TextLayoutCaretState>(find.byType(TextLayoutCaret));
+        final gesture = await tester.startGesture(textLayoutCaretState.globalCaretGeometry!.center);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Drag far beyond the end of "Hi" (well past the 30px threshold).
+        final beyondLineDeltaX = (endOfLineX - startCaretX) + 80;
+        await gesture.moveBy(Offset(beyondLineDeltaX / 2, 0));
+        await tester.pump();
+        await gesture.moveBy(Offset(beyondLineDeltaX / 2, 0));
+        await tester.pump();
+
+        expect(draggableCaretState.caretOffset!.dx, greaterThan(endOfLineX + 30));
+        expect(draggableCaretState.isGhostCaretVisible, isTrue);
+        expect(draggableCaretState.ghostCaretOffset!.dx, closeTo(endOfLineX, 0.01));
+
+        final ghostAnimatedOpacityFinder = find.descendant(
+          of: find.byType(IOSDraggableTextFieldCaret),
+          matching: find.byType(AnimatedOpacity),
+        );
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 1.0);
+
+        // Drag back near the end of the line (within the 30px threshold).
+        await gesture.moveBy(const Offset(-70, 0));
+        await tester.pump();
+
+        expect(draggableCaretState.isGhostCaretVisible, isFalse);
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 0.0);
+
+        // Release and settle back to the end of the line.
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(draggableCaretState.caretOffset!.dx, closeTo(endOfLineX, 0.01));
+      });
+    });
   });
 }
 

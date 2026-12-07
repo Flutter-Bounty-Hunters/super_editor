@@ -554,6 +554,161 @@ void main() {
         await tester.pumpAndSettle();
       });
     });
+
+    group("iOS caret dragging", () {
+      testWidgetsOnIos("glides smoothly over characters and animates back to snapped position on release",
+          (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(
+              MutableDocument(
+                nodes: [
+                  ParagraphNode(
+                    id: "1",
+                    text: AttributedText("Hello world"),
+                  ),
+                ],
+              ),
+            )
+            .withEditorSize(const Size(400, 400))
+            .pump();
+
+        // Place caret at the beginning of the paragraph.
+        await tester.placeCaretInParagraph("1", 0);
+
+        final documentLayout = SuperEditorInspector.findDocumentLayout();
+        final iosLayerState =
+            (find.byType(IosHandlesDocumentLayer).evaluate().single as StatefulElement).state as IosControlsDocumentLayerState;
+
+        final startCaretRect = documentLayout.getEdgeForPosition(
+          const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+        )!;
+        final char3Rect = documentLayout.getEdgeForPosition(
+          const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 3)),
+        )!;
+        final char4Rect = documentLayout.getEdgeForPosition(
+          const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 4)),
+        )!;
+
+        // Target the exact midpoint of the character between offset 3 and offset 4.
+        // We pick offset 3..4 so the drag delta clearly exceeds touch slop.
+        final midCharX = (char3Rect.left + char4Rect.left) / 2;
+        final dragDeltaX = midCharX - startCaretRect.left;
+
+        final globalCaretStart = documentLayout.getAncestorOffsetFromDocumentOffset(startCaretRect.center);
+        final gesture = await tester.startGesture(globalCaretStart);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Drag to the midpoint of character 3..4.
+        await gesture.moveBy(Offset(dragDeltaX, 0));
+        await tester.pump();
+
+        // The caret glides smoothly to the mid-character x-offset (not snapped to a boundary)
+        // while staying vertically snapped to the line.
+        expect(iosLayerState.caret!.left, closeTo(midCharX, 0.5));
+        expect(iosLayerState.caret!.left, greaterThan(char3Rect.left + 0.5));
+        expect(iosLayerState.caret!.left, lessThan(char4Rect.left - 0.5));
+        expect(iosLayerState.caret!.top, startCaretRect.top);
+        expect(iosLayerState.isGhostCaretVisible, isFalse);
+
+        // Verify a drop shadow is rendered on the dragged caret.
+        final decoratedBox = tester.widget<DecoratedBox>(
+          find.ancestor(
+            of: find.byKey(DocumentKeys.caret),
+            matching: find.byType(DecoratedBox),
+          ).first,
+        );
+        expect((decoratedBox.decoration as BoxDecoration).boxShadow, isNotEmpty);
+
+        // Release the drag and verify the caret smoothly animates back to the snapped position.
+        final releaseCaretX = iosLayerState.caret!.left;
+        await gesture.up();
+        await tester.pump();
+
+        expect(iosLayerState.isAnimatingCaretRelease, isTrue);
+
+        // Halfway through the 100ms release animation, the caret is between releaseCaretX and snappedX.
+        await tester.pump(const Duration(milliseconds: 50));
+        final finalSelection = SuperEditorInspector.findDocumentSelection()!;
+        final snappedFinalRect = documentLayout.getEdgeForPosition(finalSelection.extent)!;
+        final midAnimationX = iosLayerState.caret!.left;
+        expect(
+          (midAnimationX - snappedFinalRect.left).abs(),
+          lessThan((releaseCaretX - snappedFinalRect.left).abs()),
+        );
+        expect(midAnimationX, isNot(closeTo(snappedFinalRect.left, 0.01)));
+
+        // After the animation settles, the caret rests at the exact snapped position.
+        await tester.pumpAndSettle();
+        expect(iosLayerState.isAnimatingCaretRelease, isFalse);
+        expect(iosLayerState.caret!.left, closeTo(snappedFinalRect.left, 0.01));
+      });
+
+      testWidgetsOnIos("fades in a ghost caret when dragged past the end of the line and fades it out when returning",
+          (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(
+              MutableDocument(
+                nodes: [
+                  ParagraphNode(
+                    id: "1",
+                    text: AttributedText("Hi"),
+                  ),
+                ],
+              ),
+            )
+            .withEditorSize(const Size(400, 400))
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+
+        final documentLayout = SuperEditorInspector.findDocumentLayout();
+        final iosLayerState =
+            (find.byType(IosHandlesDocumentLayer).evaluate().single as StatefulElement).state as IosControlsDocumentLayerState;
+
+        final startCaretRect = documentLayout.getEdgeForPosition(
+          const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 0)),
+        )!;
+        final endOfLineRect = documentLayout.getEdgeForPosition(
+          const DocumentPosition(nodeId: "1", nodePosition: TextNodePosition(offset: 2)),
+        )!;
+
+        final globalCaretStart = documentLayout.getAncestorOffsetFromDocumentOffset(startCaretRect.center);
+        final gesture = await tester.startGesture(globalCaretStart);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Drag far beyond the end of "Hi" (exceeding FloatingCursorPolicies.maximumDistanceToBeNearText = 30).
+        final beyondLineDeltaX = (endOfLineRect.left - startCaretRect.left) + 80;
+        await gesture.moveBy(Offset(beyondLineDeltaX, 0));
+        await tester.pump();
+
+        // Primary caret moves beyond the end of the line while the ghost caret fades in at the end of the line.
+        expect(iosLayerState.caret!.left, greaterThan(endOfLineRect.left + 30));
+        expect(iosLayerState.isGhostCaretVisible, isTrue);
+        expect(iosLayerState.ghostCaret!.left, closeTo(endOfLineRect.left, 0.01));
+
+        final ghostAnimatedOpacityFinder = find.descendant(
+          of: find.byType(IosHandlesDocumentLayer),
+          matching: find.byType(AnimatedOpacity),
+        );
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 1.0);
+
+        // Drag back near the end of the line (within the 30px threshold).
+        await gesture.moveBy(const Offset(-70, 0));
+        await tester.pump();
+
+        expect(iosLayerState.isGhostCaretVisible, isFalse);
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 0.0);
+
+        // Release and settle back to the end of the line.
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(iosLayerState.caret!.left, closeTo(endOfLineRect.left, 0.01));
+      });
+    });
   });
 }
 
