@@ -613,10 +613,10 @@ packages:
     dependency: transitive
     description:
       name: super_keyboard
-      sha256: b6a190740cf722f457b650045ebcd42feb76f6935d897a109912041c52b0c102
+      sha256: "4c0ea22d82b03652a3f405b1d6f88cc2541a70c071bc2133c0b437e27d985b8c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.4.3"
   super_text_layout:
     dependency: "direct main"
     description:

@@ -441,6 +441,76 @@ jobs:
       # Run all tests
       - run: dart test
 
+  analyze_super_editor_spellcheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./packages/super_editor_spellcheck
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+      - run: flutter analyze test_goldens
+      - run: flutter analyze example
+      - run: flutter analyze pigeon
+
+  analyze_super_editor_lints:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./packages/super_editor_lints
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory, or nested packages, like example/. Don't combine these.
+      - run: flutter analyze lib
+      - run: flutter analyze test
+
+  test_super_editor_lints:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./packages/super_editor_lints
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment. super_editor_lints is a pure Dart package, but it
+      # belongs to the repo's Pub workspace, which also contains Flutter packages.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Run all tests
+      - run: dart test
+
   build_docs_websiste:
     # Run this job only when the PR is targeting the main branch
     if: ${{ github.base_ref == 'main' }}
