@@ -4,9 +4,10 @@ package:
   title: Super Editor
   description: A document editing toolkit for Flutter
   is_on_pub: true
+  dev_version: 0.3.0-dev.52
   github:
-    url: https://github.com/superlistapp/super_editor
-    organization: superlistapp
+    url: https://github.com/Flutter-Bounty-Hunters/super_editor
+    organization: Flutter-Bounty-Hunters
     name: super_editor
   discord: https://discord.gg/8hna2VD32s
   sponsorship: https://flutterbountyhunters.com
@@ -15,13 +16,13 @@ package:
 github:
   contributors:
     repositories:
-      - { organization: superlistapp, name: super_editor }
+      - { organization: Flutter-Bounty-Hunters, name: super_editor }
 
 navigation:
   items:
     - title: Super Editor
       url: /super-editor/guides
     - title: Super Reader
-      url: /super-reader
+      url: /super-reader/guides
     - title: Super Text Field
-      url: /super-text-field
+      url: /super-text-field/guides

@@ -1,34 +1,28 @@
 ---
 title: Import Markdown Documents
-contentRenderers:
-  - jinja
-  - markdown
 ---
 Super Editor supports parsing of Markdown documents into Super Editor documents.
 
-To get started with parsing Markdown documents, add the Super Editor Markdown package:
-
-```yaml
-dependencies:
-  super_editor: any
-  super_editor_markdown: ^{{ pub.super_editor_markdown.version }}
-```
+Markdown parsing is built directly into the `super_editor` package — no additional package
+is required.
 
 Parse a Markdown document by calling the provided global function:
 
 ```dart
+import 'package:super_editor/super_editor.dart';
+
 final superEditorDocument = deserializeMarkdownToDocument(markdownText);
 ```
 
 ## Custom Parsing
-Super Editor Markdown offers a few options to customize Markdown parsing.
+Super Editor offers a few options to customize Markdown parsing.
 
 ### Pre-Configured Syntax
-Super Editor Markdown has a concept called `MarkdownSyntax`, which represents an entire
+Super Editor has a concept called `MarkdownSyntax`, which represents an entire
 set of syntax preferences. The `deserializeMarkdownToDocument()` function accepts a
 `MarkdownSyntax`.
 
-There are only two options:
+There are two options:
  * `MarkdownSyntax.superEditor`: Standard Markdown syntax, along with a number of custom
    Markdown syntaxes, including paragraph alignment with notation like `:---` for left alignment
    and `:---:` for center alignment.
@@ -39,8 +33,8 @@ syntax, pass that option into `deserializeMarkdownToDocument()`.
 
 ```dart
 final superEditorDocument = deserializeMarkdownToDocument(
-   markdownText,
-   syntax: MarkdownSyntax.normal,
+  markdownText,
+  syntax: MarkdownSyntax.normal,
 );
 ```
 
@@ -57,7 +51,7 @@ Flutter & Dart are > Android
 The parsed output would become:
 
 ```
-Flutter &amp; Dart are gt; Android
+Flutter &amp; Dart are &gt; Android
 ```
 
 Using HTML escape codes ensures that non-HTML text isn't treated as HTML.
@@ -68,31 +62,33 @@ To automatically convert characters to HTML escape codes, pass `true` for `encod
 
 ```dart
 final superEditorDocument = deserializeMarkdownToDocument(
-   markdownText,
-   encodeHtml: true,
+  markdownText,
+  encodeHtml: true,
 );
 ```
 
-### Custom Markdown Blocks.
+### Custom Markdown Blocks
 Markdown is sometimes extended with custom block syntaxes. These are non-standard syntaxes,
 and they're not understood by standard parsers, like the `markdown` package parser. However,
 the `markdown` package parser accepts `BlockSyntax` objects to parse custom Markdown blocks,
-and Super Editor Markdown forwards those `BlockSyntax`s.
+and Super Editor forwards those `BlockSyntax`es.
 
-To parse custom Markdown block syntaxes, pass your `BlockSyntax`s to 
+To parse custom Markdown block syntaxes, pass your `BlockSyntax`es to
 `deserializeMarkdownToDocument()`:
 
 ```dart
 final superEditorDocument = deserializeMarkdownToDocument(
-   markdownText,
-   customBockSyntax: [
-     const TableSyntax(),
-   ],
+  markdownText,
+  customBlockSyntax: [
+    const CalloutBlockSyntax(),
+  ],
 );
 ```
 
+`CalloutBlockSyntax` is an example custom `BlockSyntax` (from `package:markdown`) that you could create.
+
 ### Custom Super Editor Nodes
-When parsing custom Markdown syntaxes, you'll need to tell Super Editor Markdown how to
+When parsing custom Markdown syntaxes, you'll need to tell Super Editor how to
 convert those syntaxes into Super Editor `DocumentNode`s. Also, sometimes you might want
 to deserialize a standard Markdown syntax into a Super Editor configuration that's different
 from how Super Editor handles that syntax by default.
@@ -102,12 +98,12 @@ To customize how Markdown converts into Super Editor documents, provide custom
 
 ```dart
 final superEditorDocument = deserializeMarkdownToDocument(
-   markdownText,
-   customBockSyntax: [
-     const TableSyntax(),
-   ],
-   customElementToNodeConverters: [
-     const MarkdownTableToNodeConverter(),
-   ],
+  markdownText,
+  customBlockSyntax: [
+    const CalloutBlockSyntax(),
+  ],
+  customElementToNodeConverters: [
+    const MarkdownCalloutToNodeConverter(),
+  ],
 );
 ```
