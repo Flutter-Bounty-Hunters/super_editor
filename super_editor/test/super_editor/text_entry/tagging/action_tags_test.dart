@@ -964,6 +964,637 @@ void main() {
           isEmpty,
         );
       });
+
+      testWidgetsOnAllPlatforms("deletes custom trigger and token on submit", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(trigger: "@", excludedCharacters: {" "}),
+        );
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before  after"),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("@assign");
+        expect(plugin.composingActionTag.value?.tag, const Tag("@", "assign"));
+
+        await tester.pressEnter();
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before  after");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: const SpanRange(0, 12),
+          ),
+          isEmpty,
+        );
+      });
+    });
+
+    group("validPrecedingCharacters >", () {
+      testWidgetsOnAllPlatforms("ignores mid-word triggers when whitespace is required", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            excludedCharacters: {" "},
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("origin/main");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "origin/main");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: const SpanRange(0, 10),
+          ),
+          isEmpty,
+        );
+
+        // Submitting when no tag is composing must not delete "/main".
+        await tester.pressEnter();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "origin/main");
+      });
+
+      testWidgetsOnAllPlatforms("activates at start of paragraph and after whitespace", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            excludedCharacters: {" "},
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/first");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "first"));
+        expect(
+          SuperEditorInspector.findTextInComponent("1").getAttributedRange({actionTagComposingAttribution}, 0),
+          const SpanRange(0, 5),
+        );
+
+        await tester.typeImeText(" /second");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "second"));
+        expect(
+          SuperEditorInspector.findTextInComponent("1").getAttributedRange({actionTagComposingAttribution}, 7),
+          const SpanRange(7, 13),
+        );
+      });
+
+      testWidgetsOnDesktop("cancels composing when space before trigger is deleted", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            excludedCharacters: {" "},
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("origin "),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("/main");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "main"));
+
+        // Move caret immediately before "/" ("origin |/main") and press Backspace.
+        // Moving before "/" already cancels composing; re-check there's no active composing tag.
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.pressBackspace();
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "origin/main");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: const SpanRange(0, 10),
+          ),
+          isEmpty,
+        );
+      });
+    });
+
+    group("multi-character and overlapping triggers >", () {
+      testWidgetsOnAllPlatforms("requires full multi-character trigger to start composing and submits full trigger",
+          (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "//",
+            excludedCharacters: {" "},
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before "),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 7);
+
+        // Single "/" should not start composing.
+        await tester.typeImeText("/");
+        expect(plugin.composingActionTag.value, isNull);
+
+        // Second "/" completes "//" trigger.
+        await tester.typeImeText("/todo");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", "todo"));
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before //todo");
+        expect(
+          text.getAttributedRange({actionTagComposingAttribution}, 7),
+          const SpanRange(7, 12),
+        );
+
+        // Submitting deletes the entire "//todo".
+        await tester.pressEnter();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "before ");
+        expect(plugin.composingActionTag.value, isNull);
+      });
+
+      testWidgetsOnAllPlatforms("marks full multi-character trigger cancelled on Escape", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(trigger: "//", excludedCharacters: {" "}),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("//todo");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", "todo"));
+
+        await tester.pressEscape();
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: const SpanRange(0, 5),
+          ),
+          isEmpty,
+        );
+        expect(
+          text.getAttributedRange({actionTagCancelledAttribution}, 0),
+          const SpanRange(0, 1),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("cancels when caret moves inside a multi-character trigger", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(trigger: "//", excludedCharacters: {" "}),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("//todo");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", "todo"));
+
+        // Move caret to "/|/todo" (offset 1, inside the 2-char trigger).
+        await tester.placeCaretInParagraph("1", 1);
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: const SpanRange(0, 5),
+          ),
+          isEmpty,
+        );
+      });
+
+      testWidgetsOnDesktop("cancels cleanly when backspacing second character of multi-character trigger",
+          (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(trigger: "//", excludedCharacters: {" "}),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("//");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", ""));
+
+        // Backspace deletes the second "/".
+        await tester.pressBackspace();
+
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "/");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) =>
+                attribution == actionTagComposingAttribution || attribution == actionTagCancelledAttribution,
+            range: const SpanRange(0, 0),
+          ),
+          isEmpty,
+        );
+
+        // Re-typing "/" restarts composing without being blocked by a stale cancelled attribution.
+        await tester.typeImeText("/note");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "//note");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", "note"));
+        expect(
+          text.getAttributedRange({actionTagComposingAttribution}, 0),
+          const SpanRange(0, 5),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("supports overlapping triggers and upgrades to longer trigger", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule.multiple(
+            {"/", "//"},
+            excludedCharacters: {" "},
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", ""));
+
+        await tester.typeImeText("/cmd");
+        expect(plugin.composingActionTag.value?.tag, const Tag("//", "cmd"));
+
+        await tester.pressEnter();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "");
+        expect(plugin.composingActionTag.value, isNull);
+      });
+    });
+
+    group("spaces during composition >", () {
+      testWidgetsOnAllPlatforms("composes and submits multi-word tag without swallowing downstream text",
+          (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before  after"),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        // Place caret at "before | after".
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("/create new task");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before /create new task after");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "create new task"));
+        expect(
+          text.getAttributedRange({actionTagComposingAttribution}, 7),
+          const SpanRange(7, 22),
+        );
+
+        // Submit removes only "/create new task", leaving "before  after".
+        await tester.pressEnter();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "before  after");
+        expect(plugin.composingActionTag.value, isNull);
+      });
+
+      testWidgetsOnAllPlatforms("does not retroactively activate an earlier stray trigger when spaces are allowed",
+          (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+        );
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("foo /bar baz"),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        // Place caret at end ("foo /bar baz|") and type regular text.
+        await tester.placeCaretInParagraph("1", 12);
+        await tester.typeImeText(" qux");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "foo /bar baz qux");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: SpanRange(0, text.length - 1),
+          ),
+          isEmpty,
+        );
+      });
+
+      testWidgetsOnDesktop("cancels on leading space when cancelOnLeadingSpace is true", (tester) async {
+        final plugin = ActionTagsPlugin(
+          tagRule: TagRule(
+            trigger: "/",
+            validPrecedingCharacters: whitespaceCharacters,
+          ),
+          cancelOnLeadingSpace: true,
+        );
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/ ");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "/ ");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: SpanRange(0, text.length - 1),
+          ),
+          isEmpty,
+        );
+
+        // Typing "/a", backspacing "a", then typing " " also cancels.
+        await tester.typeImeText("/a");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "a"));
+        await tester.pressBackspace();
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", ""));
+        await tester.typeImeText(" ");
+        expect(plugin.composingActionTag.value, isNull);
+
+        // Spaces AFTER non-empty token are still allowed.
+        await tester.typeImeText("/task two");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "task two"));
+      });
+    });
+
+    group("user interactions >", () {
+      testWidgetsOnAllPlatforms("tapping inside, before, and after a composing tag updates or cancels appropriately",
+          (tester) async {
+        final plugin = ActionTagsPlugin();
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before  after"),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        // Compose "/header" at "before | after".
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("/header");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "header"));
+
+        // Tap inside the tag at "before /hea|der after" (offset 11).
+        await tester.placeCaretInParagraph("1", 11);
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "hea"));
+        expect(
+          SuperEditorInspector.findTextInComponent("1").getAttributedRange({actionTagComposingAttribution}, 7),
+          const SpanRange(7, 10),
+        );
+
+        // Tap before trigger at "before |/header after" (offset 7) -> cancels.
+        await tester.placeCaretInParagraph("1", 7);
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          SuperEditorInspector.findTextInComponent("1").getAttributedRange({actionTagCancelledAttribution}, 7),
+          const SpanRange(7, 7),
+        );
+
+        // Compose a new tag at end of paragraph, then tap outside after it -> cancels.
+        await tester.placeCaretInParagraph("1", 20);
+        await tester.typeImeText(" /cmd");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "cmd"));
+
+        await tester.placeCaretInParagraph("1", 0);
+        expect(plugin.composingActionTag.value, isNull);
+      });
+
+      testWidgetsOnDesktop("arrowing left/right inside a composing tag updates token and cancels before trigger",
+          (tester) async {
+        final plugin = ActionTagsPlugin();
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/abc");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "abc"));
+
+        // Left arrow -> "/ab|c"
+        await tester.pressLeftArrow();
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "ab"));
+
+        // Left arrow -> "/a|bc"
+        await tester.pressLeftArrow();
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "a"));
+
+        // Right arrow -> "/ab|c"
+        await tester.pressRightArrow();
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "ab"));
+
+        // Left arrow x2 -> "/|abc"
+        await tester.pressLeftArrow();
+        await tester.pressLeftArrow();
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", ""));
+
+        // Left arrow -> "|/abc" (before trigger) cancels.
+        await tester.pressLeftArrow();
+        expect(plugin.composingActionTag.value, isNull);
+      });
+
+      testWidgetsOnDesktop("inserting, backspacing, and forward-deleting inside a composing tag updates it",
+          (tester) async {
+        final plugin = ActionTagsPlugin();
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/hdr");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "hdr"));
+
+        // Move caret to "/h|dr" and insert "ea" -> "/hea|dr" (composing up to caret: "/hea").
+        await tester.pressLeftArrow();
+        await tester.pressLeftArrow();
+        await tester.typeImeText("ea");
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "/headr");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "hea"));
+
+        // Forward-delete "d" -> "/hea|r".
+        await tester.pressDelete();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "/hear");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "hea"));
+
+        // Backspace "a" -> "/he|r".
+        await tester.pressBackspace();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "/her");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "he"));
+      });
+
+      testWidgetsOnAllPlatforms("cancels composing when selection is cleared (blur)", (tester) async {
+        final plugin = ActionTagsPlugin();
+        final context = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("/task");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "task"));
+
+        // Simulate editor losing focus / clearing selection.
+        context.editor.execute([const ClearSelectionRequest()]);
+        await tester.pump();
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(plugin.composingActionTag.value, isNull);
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagComposingAttribution,
+            range: SpanRange(0, text.length - 1),
+          ),
+          isEmpty,
+        );
+        expect(
+          text.getAttributedRange({actionTagCancelledAttribution}, 0),
+          const SpanRange(0, 0),
+        );
+      });
+
+      testWidgetsOnDesktop("heals cancelled attribution when trigger is deleted so a new tag can be composed",
+          (tester) async {
+        final plugin = ActionTagsPlugin();
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before "),
+              ),
+            ],
+          ),
+          plugin: plugin,
+        );
+
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("/old");
+        await tester.pressEscape();
+
+        // Confirm cancelled attribution is on "/".
+        expect(
+          SuperEditorInspector.findTextInComponent("1").getAttributedRange({actionTagCancelledAttribution}, 7),
+          const SpanRange(7, 7),
+        );
+
+        // Delete "/old" completely.
+        await tester.pressBackspace();
+        await tester.pressBackspace();
+        await tester.pressBackspace();
+        await tester.pressBackspace();
+
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before ");
+        expect(
+          text.getAttributionSpansInRange(
+            attributionFilter: (attribution) => attribution == actionTagCancelledAttribution,
+            range: SpanRange(0, text.length - 1),
+          ),
+          isEmpty,
+        );
+
+        // Typing a new action tag at the same offset composes normally.
+        await tester.typeImeText("/new");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before /new");
+        expect(plugin.composingActionTag.value?.tag, const Tag("/", "new"));
+        expect(
+          text.getAttributedRange({actionTagComposingAttribution}, 7),
+          const SpanRange(7, 10),
+        );
+      });
     });
   });
 
@@ -1044,12 +1675,17 @@ Future<TestDocumentContext> _pumpTestEditor(
   WidgetTester tester,
   MutableDocument document, {
   TagRule? tagRule,
+  bool cancelOnLeadingSpace = false,
   ActionTagsPlugin? plugin,
 }) async {
   assert(tagRule == null || plugin == null,
       "You can provide a custom tagRule, or a custom ActionsTagPlugin, but not both");
 
-  final actionTagPlugin = plugin ?? ActionTagsPlugin(tagRule: tagRule ?? defaultActionTagRule);
+  final actionTagPlugin = plugin ??
+      ActionTagsPlugin(
+        tagRule: tagRule ?? defaultActionTagRule,
+        cancelOnLeadingSpace: cancelOnLeadingSpace,
+      );
 
   return await tester //
       .createDocument()

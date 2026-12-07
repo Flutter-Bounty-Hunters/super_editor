@@ -509,16 +509,507 @@ void main() {
           const SpanRange(0, 7),
         );
       });
+
+      testWidgetsOnAllPlatforms("supports inserting text before, inside, and at end of a tag", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText("before "),
+              ),
+            ],
+          ),
+        );
+
+        await tester.placeCaretInParagraph("1", 7);
+        await tester.typeImeText("#flutter after");
+
+        // Insert right after trigger: "before #|flutter after" -> "before #my|flutter after"
+        await tester.placeCaretInParagraph("1", 8);
+        await tester.typeImeText("my");
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before #myflutter after");
+        expect(
+          text.getAttributedRange({const PatternTagAttribution()}, 7),
+          const SpanRange(7, 16),
+        );
+
+        // Insert in the middle: "before #myflut|ter after" -> "before #myflutX|ter after"
+        await tester.placeCaretInParagraph("1", 14);
+        await tester.typeImeText("X");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before #myflutXter after");
+        expect(
+          text.getAttributedRange({const PatternTagAttribution()}, 7),
+          const SpanRange(7, 17),
+        );
+
+        // Insert at end of tag: "before #myflutXter| after" -> "before #myflutXter2| after"
+        await tester.placeCaretInParagraph("1", 18);
+        await tester.typeImeText("2");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before #myflutXter2 after");
+        expect(
+          text.getAttributedRange({const PatternTagAttribution()}, 7),
+          const SpanRange(7, 18),
+        );
+
+        // Insert space in the middle of tag: "before #my|flutXter2 after" -> shrinks to "#my"
+        await tester.placeCaretInParagraph("1", 10);
+        await tester.typeImeText(" ");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "before #my flutXter2 after");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(
+              attribution: PatternTagAttribution(),
+              start: 7,
+              end: 9,
+            ),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("removes tag when deleting the trigger with backspace or delete", (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("#flutter #dart");
+
+        // Backspace on the first trigger: "#|flutter #dart"
+        await tester.placeCaretInParagraph("1", 1);
+        await tester.pressBackspace();
+
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "flutter #dart");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(
+              attribution: PatternTagAttribution(),
+              start: 8,
+              end: 12,
+            ),
+          },
+        );
+        expect(testContext.editor.context.patternTagIndex.getAllTags().length, 1);
+
+        // Forward Delete on the second trigger: "flutter |#dart"
+        await tester.placeCaretInParagraph("1", 8);
+        await tester.pressDelete();
+
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "flutter dart");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          isEmpty,
+        );
+        expect(testContext.editor.context.patternTagIndex.getAllTags(), isEmpty);
+      });
+
+      testWidgetsOnAllPlatforms("merges following word into tag when deleting separating space", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("#flutter dart");
+
+        // Place caret at "#flutter| dart" and press forward Delete.
+        await tester.placeCaretInParagraph("1", 8);
+        await tester.pressDelete();
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "#flutterdart");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(
+              attribution: PatternTagAttribution(),
+              start: 0,
+              end: 11,
+            ),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("handles expanded selection deletion across trigger and body", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("hi #flutter bye");
+
+        // Select "tter b" (offsets 7..13) and delete -> "hi #fluye"
+        await tester.placeCaretInParagraph("1", 7);
+        for (var i = 0; i < 6; i += 1) {
+          await tester.pressShiftRightArrow();
+        }
+        await tester.pressBackspace();
+
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hi #fluye");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(
+              attribution: PatternTagAttribution(),
+              start: 3,
+              end: 8,
+            ),
+          },
+        );
+
+        // Now select "#fl" (offsets 3..6) and delete -> "hi uye" (no tag)
+        await tester.placeCaretInParagraph("1", 3);
+        for (var i = 0; i < 3; i += 1) {
+          await tester.pressShiftRightArrow();
+        }
+        await tester.pressBackspace();
+
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hi uye");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          isEmpty,
+        );
+      });
+
+      testWidgetsOnAllPlatforms("allows arrow navigation freely through a tag", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("a #go b");
+
+        // Place caret at "a |#go b" (offset 2) and step right through every character.
+        await tester.placeCaretInParagraph("1", 2);
+        for (final expectedOffset in [3, 4, 5, 6]) {
+          await tester.pressRightArrow();
+          expect(
+            SuperEditorInspector.findDocumentSelection(),
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: "1",
+                nodePosition: TextNodePosition(offset: expectedOffset),
+              ),
+            ),
+          );
+        }
+
+        // Step left back through the tag.
+        for (final expectedOffset in [5, 4, 3, 2]) {
+          await tester.pressLeftArrow();
+          expect(
+            SuperEditorInspector.findDocumentSelection(),
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: "1",
+                nodePosition: TextNodePosition(offset: expectedOffset),
+              ),
+            ),
+          );
+        }
+      });
+
+      testWidgetsOnAllPlatforms("indexes pre-existing pattern tags on attach", (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(
+                id: "1",
+                text: AttributedText(
+                  "hello #flutter world",
+                  AttributedSpans(
+                    attributions: [
+                      const SpanMarker(
+                        attribution: PatternTagAttribution(),
+                        offset: 6,
+                        markerType: SpanMarkerType.start,
+                      ),
+                      const SpanMarker(
+                        attribution: PatternTagAttribution(),
+                        offset: 13,
+                        markerType: SpanMarkerType.end,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        expect(
+          testContext.editor.context.patternTagIndex.getAllTags(),
+          {
+            const IndexedTag(Tag("#", "flutter"), "1", 6),
+          },
+        );
+      });
+    });
+
+    group("validPrecedingCharacters >", () {
+      final whitespaceGuardedRule = TagRule(
+        trigger: "#",
+        excludedCharacters: {" ", "."},
+        validPrecedingCharacters: whitespaceCharacters,
+      );
+
+      testWidgetsOnAllPlatforms("ignores trigger in the middle of a word", (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: whitespaceGuardedRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+
+        await tester.typeImeText("contact#flutter");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "contact#flutter");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+        expect(testContext.editor.context.patternTagIndex.getAllTags(), isEmpty);
+      });
+
+      testWidgetsOnAllPlatforms("activates at paragraph start and after whitespace", (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: whitespaceGuardedRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+
+        await tester.typeImeText("#first hello #second");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "#first hello #second");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 0, end: 5),
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 13, end: 19),
+          },
+        );
+        expect(
+          testContext.editor.context.patternTagIndex.getAllTags(),
+          {
+            const IndexedTag(Tag("#", "first"), "1", 0),
+            const IndexedTag(Tag("#", "second"), "1", 13),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("activates when inserting whitespace before a mid-word trigger", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          MutableDocument(
+            nodes: [
+              ParagraphNode(id: "1", text: AttributedText("hello#flutter")),
+            ],
+          ),
+          tagRule: whitespaceGuardedRule,
+        );
+
+        // Place caret at "hello|#flutter" and insert a space.
+        await tester.placeCaretInParagraph("1", 5);
+        await tester.typeImeText(" ");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hello #flutter");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 6, end: 13),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("invalidates tag when deleting whitespace or inserting letter before trigger",
+          (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: whitespaceGuardedRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("hello #flutter");
+
+        // Delete the space before "#flutter" -> "hello#flutter"
+        await tester.placeCaretInParagraph("1", 6);
+        await tester.pressBackspace();
+
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hello#flutter");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+        expect(testContext.editor.context.patternTagIndex.getAllTags(), isEmpty);
+
+        // Re-insert space -> becomes valid again
+        await tester.typeImeText(" ");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hello #flutter");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 6, end: 13),
+          },
+        );
+
+        // Insert a letter immediately before "#" -> "hello x#flutter"
+        await tester.typeImeText("x");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "hello x#flutter");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+        expect(testContext.editor.context.patternTagIndex.getAllTags(), isEmpty);
+      });
+    });
+
+    group("multi-character and overlapping triggers >", () {
+      final wikiTagRule = TagRule(
+        trigger: "[[",
+        excludedCharacters: {" ", "]"},
+      );
+
+      testWidgetsOnAllPlatforms("supports multi-character triggers and removes attribution when deleting back to trigger",
+          (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: wikiTagRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+
+        // Single "[" and bare "[[" should not be attributed.
+        await tester.typeImeText("[[");
+        var text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+
+        // Adding token text creates the tag, stopping before "]".
+        await tester.typeImeText("doc]");
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "[[doc]");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 0, end: 4),
+          },
+        );
+        expect(
+          testContext.editor.context.patternTagIndex.getAllTags(),
+          {
+            const IndexedTag(Tag("[[", "doc"), "1", 0),
+          },
+        );
+
+        // Deleting back to "[[" removes the attribution.
+        await tester.placeCaretInParagraph("1", 5);
+        await tester.pressBackspace();
+        await tester.pressBackspace();
+        await tester.pressBackspace();
+        text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "[[]");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+      });
+
+      testWidgetsOnAllPlatforms("removes attribution when inserting inside a multi-character trigger", (tester) async {
+        await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: wikiTagRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("[[doc");
+
+        // Place caret between the two "[" characters and insert "x" -> "[x[doc"
+        await tester.placeCaretInParagraph("1", 1);
+        await tester.typeImeText("x");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "[x[doc");
+        expect(text.getAttributionSpansByFilter((a) => a is PatternTagAttribution), isEmpty);
+      });
+
+      testWidgetsOnAllPlatforms("prefers longest match with overlapping triggers", (tester) async {
+        final overlappingRule = TagRule.multiple(
+          {"#", "##"},
+          excludedCharacters: {" "},
+        );
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: overlappingRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("#one ##two");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "#one ##two");
+        expect(
+          text.getAttributionSpansByFilter((a) => a is PatternTagAttribution),
+          {
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 0, end: 3),
+            const AttributionSpan(attribution: PatternTagAttribution(), start: 5, end: 9),
+          },
+        );
+        expect(
+          testContext.editor.context.patternTagIndex.getAllTags(),
+          {
+            const IndexedTag(Tag("#", "one"), "1", 0),
+            const IndexedTag(Tag("##", "two"), "1", 5),
+          },
+        );
+      });
+
+      testWidgetsOnAllPlatforms("splits back-to-back multi-character tags", (tester) async {
+        final testContext = await _pumpTestEditor(
+          tester,
+          singleParagraphEmptyDoc(),
+          tagRule: wikiTagRule,
+        );
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("[[one[[two");
+
+        final text = SuperEditorInspector.findTextInComponent("1");
+        expect(text.toPlainText(), "[[one[[two");
+        expect(
+          testContext.editor.context.patternTagIndex.getAllTags(),
+          {
+            const IndexedTag(Tag("[[", "one"), "1", 0),
+            const IndexedTag(Tag("[[", "two"), "1", 5),
+          },
+        );
+      });
     });
   });
 }
 
-Future<TestDocumentContext> _pumpTestEditor(WidgetTester tester, MutableDocument document) async {
+Future<TestDocumentContext> _pumpTestEditor(
+  WidgetTester tester,
+  MutableDocument document, {
+  TagRule? tagRule,
+  PatternTagPlugin? plugin,
+}) async {
+  assert(
+    tagRule == null || plugin == null,
+    "You can provide a custom tagRule, or a custom PatternTagPlugin, but not both",
+  );
+
   return await tester //
       .createDocument()
       .withCustomContent(document)
-      .withPlugin(PatternTagPlugin(
-        tagRule: hashTagRule,
-      ))
+      .withPlugin(
+        plugin ??
+            PatternTagPlugin(
+              tagRule: tagRule ?? hashTagRule,
+            ),
+      )
       .pump();
 }
