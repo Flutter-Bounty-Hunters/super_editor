@@ -1,6 +1,7 @@
 package com.flutterbountyhunters.superkeyboard.super_keyboard
 
 import android.app.Activity
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -34,6 +35,10 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
 
   private var binding: ActivityPluginBinding? = null
 
+  // The application Context, which is available while this plugin is attached to
+  // the Flutter engine.
+  private var applicationContext: Context? = null
+
   // The Activity's lifecycle, which reports things like when the Android
   // app comes into the foreground from the background.
   private var lifecycle: Lifecycle? = null
@@ -59,6 +64,7 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
   override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
     SuperKeyboardLog.d("super_keyboard", "Attached to Flutter engine")
     channel = MethodChannel(flutterPluginBinding.binaryMessenger, "super_keyboard_android")
+    applicationContext = flutterPluginBinding.applicationContext
 
     channel.setMethodCallHandler { call, result ->
       when (call.method) {
@@ -70,6 +76,14 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
         "stopLogging" -> {
           SuperKeyboardLog.disable()
           result.success(null)
+        }
+        "getKeyboardSnapshot" -> {
+          val context = applicationContext
+          if (context == null) {
+            result.error("detached", "Can't get a keyboard snapshot while detached from the Flutter engine.", null)
+          } else {
+            result.success(KeyboardSnapshotCollector.fromContext(context).collect())
+          }
         }
         else -> result.notImplemented()
       }
@@ -135,6 +149,7 @@ class SuperKeyboardPlugin: FlutterPlugin, ActivityAware, DefaultLifecycleObserve
     SuperKeyboardLog.d("super_keyboard", "Detached from Flutter engine")
     SuperKeyboardLog.disable()
     this.binding = null
+    this.applicationContext = null
   }
 
   private fun startListeningToActivityLifecycle() {

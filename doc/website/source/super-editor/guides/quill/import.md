@@ -1,18 +1,10 @@
 ---
 title: Import Quill Delta Documents
-contentRenderers:
-  - jinja
-  - markdown
 ---
-Super Editor supports parsing of Quill Delta documents into Super Editor documents.
+Super Editor supports parsing of [Quill Delta documents](https://quilljs.com/docs/delta/) into Super Editor documents.
 
-To get started with parsing Quill documents, add the Super Editor Quill package:
-
-```yaml
-dependencies:
-  super_editor: any
-  super_editor_quill: ^{{ pub.super_editor_quill.version }}
-```
+Quill Delta parsing is built directly into the `super_editor` package — no additional package
+is required.
 
 A Quill Delta document is a JSON object, which contains a list of `ops`. You can parse
 a full document, or you can parse just a list of `ops`. Global functions are provided
@@ -21,6 +13,8 @@ for both cases.
 Parse a complete Quill Delta document with `parseQuillDeltaDocument()`:
 
 ```dart
+import 'package:super_editor/super_editor.dart';
+
 final quillDocument = getMyQuillDocument();
 
 final superEditorDocument = parseQuillDeltaDocument(quillDocument);
@@ -38,27 +32,27 @@ Both parsing methods produce a `MutableDocument`, which you can then use within
 a logical `Editor`, and then within a visual `SuperEditor` widget.
 
 ## Custom Parsing
-Super Editor Quill supports multiple customizations for document parsing.
+Super Editor supports multiple customizations for Quill Delta document parsing.
 
-### Custom Blocks, Attributes, and Embeds.
+### Custom Blocks, Attributes, and Embeds
 It's common among Quill-based editors to use custom inline attributes, custom
-inline embeds, and custom block formats. Super Editor Quill supports custom
+inline embeds, and custom block formats. Super Editor supports custom
 parsing behaviors within each of the global parsing methods.
 
 Add support for your custom blocks, attributes, and embeds by passing those
-artifacts to the parser methods:
+formats to the parser methods:
 
 ```dart
 final superEditorDocument = parseQuillDeltaDocument(
   quillDocument,
-  blockFormats: {
-    const MyVideoBlockFormat(),
-    ...defaultBlockFormats
-  },
-  inlineFormats: {
+  blockFormats: [
+    const MyCalloutBlockFormat(),
+    ...defaultBlockFormats,
+  ],
+  inlineFormats: [
     const MyUserTagFormat(),
-    ...defaultInlineFormats
-  },
+    ...defaultInlineFormats,
+  ],
   inlineEmbedFormats: [
     const MyMathFormulaFormat(),
   ],
@@ -66,38 +60,48 @@ final superEditorDocument = parseQuillDeltaDocument(
 ```
 
 #### Custom Blocks
-A "block" is a standalone unit within a document, e.g., a paragraph, image, video, etc.
+A "block" is a standalone unit within a document, e.g., a paragraph, image, callout, etc.
 
-To parse a custom block, implement `BlockDeltaFormat`.
+To parse a custom block format, implement `BlockDeltaFormat` (importing `Operation` from
+`package:dart_quill_delta/dart_quill_delta.dart`).
 
-The following example implements a hypothetical video block:
+The following hypothetical example implements a callout block format:
 
 ```dart
-class VideoBlockFormat implements BlockDeltaFormat {
-  const VideoBlockFormat();
+import 'package:dart_quill_delta/dart_quill_delta.dart';
+import 'package:super_editor/super_editor.dart';
+
+class CalloutBlockFormat implements BlockDeltaFormat {
+  const CalloutBlockFormat();
 
   @override
   List<EditRequest>? applyTo(Operation operation, Editor editor) {
-    // Pull out the data based on your custom video Delta format...
-    if (!operation.hasAttribute('video')) {
+    // Pull out the data based on your custom callout Delta format.
+    if (!operation.hasAttribute('callout')) {
       return null;
     }
-    final videoUrl = operation['video'];
-    if (videoUrl is! String) {
+    final calloutType = operation.attributes?['callout'];
+    if (calloutType is! String) {
       return null;
     }
-    
-    // This example assumes that your editor supports a `InsertVideoRequest`.
-    editor.executeRequests([
-      InsertVideoRequest(videoUrl),
-    ]);
+
+    // This example assumes your editor handles a custom `ConvertToCalloutRequest`.
+    return [
+      ConvertToCalloutRequest(
+        nodeId: editor.composer.selection!.extent.nodeId,
+        calloutType: calloutType,
+      ),
+    ];
   }
 }
 ```
 
+For block-level embeds (such as custom media embeds), you can also subclass
+`StandardEmbedBlockDeltaFormat` and pass it via `embedBlockFormats`.
+
 #### Custom Inline Attributes
 Inline attributes are metadata that applies to spans of text. Typically this metadata represents styles,
-such as bold, italic, and underline. These attributes can also mix styling with logical information
+such as bold, italic, and underline. These attributes can also mix styling with logical information,
 such as for links.
 
 To parse a custom inline attribute, implement `InlineDeltaFormat`.
@@ -106,43 +110,37 @@ The following example implements a hypothetical user tag inline style:
 
 ```dart
 class UserTagFormat implements InlineDeltaFormat {
+  const UserTagFormat();
+
   @override
   Attribution? from(Operation operation) {
-    // Pull out the data based on your custom user tag Delta attribute format...
+    // Pull out the data based on your custom user tag Delta attribute format.
     if (!operation.hasAttribute('tag')) {
       return null;
     }
-    final tag = operation['tag'];
+    final tag = operation.attributes?['tag'];
     if (tag is! Map<String, dynamic>) {
       return null;
     }
-    
+
     final userId = tag['userId'];
     final userName = tag['userName'];
     if (userId is! String || userName is! String) {
       return null;
     }
-    
-    // This hypothetical example assumes that your editor supports a
-    // `InsertUserTagRequest`.
-    editor.executeRequests([
-      InsertUserTagRequest(
-        id: userId,
-        name: userName,
-      ),
-    ]);
 
-    return attribution;
+    // Return a custom `Attribution` to apply to this span of text.
+    return UserTagAttribution(
+      id: userId,
+      name: userName,
+    );
   }
 }
 ```
 
 #### Custom Inline Embeds
-Inline embeds are pieces of non-text content that are placed within lines of text. For example,
-a math formula, or a tiny bitmap image.
-
-Currently, Super Editor doesn't support inline widgets. Therefore, the actions that you can take
-with inline embeds, is limited. However, Super Editor Quill supports parsing those embeds.
+Inline embeds are pieces of non-text content that are placed within lines of text, for example,
+a math formula or a tiny bitmap image.
 
 To parse a custom inline embed, implement `InlineEmbedFormat`.
 
@@ -150,34 +148,44 @@ The following hypothetical example parses an inline bitmap image:
 
 ```dart
 class InlineImageFormat implements InlineEmbedFormat {
+  const InlineImageFormat();
+
   @override
   bool insert(Editor editor, DocumentComposer composer, Map<String, dynamic> embed) {
-    // Pull out the data based on your custom Delta inline image format...
+    // Pull out the data based on your custom Delta inline image format.
     final url = embed['image'];
     if (url is! String) {
       return false;
     }
-    
-    // TODO: take whatever action you'd like with the inline image URL.
-    
+
+    // Execute whatever `EditRequest`s your editor uses for this inline embed.
     return true;
   }
 }
 ```
 
 ### Custom Editor
-When Super Editor Quill parses a Quill document, it internally creates an `Editor`, `MutableDocument`,
-and a `MutableDocumentComposer`, which is then used to run every content insertion listed in the Quill
+When Super Editor parses a Quill document, it internally creates an `Editor`, `MutableDocument`,
+and `MutableDocumentComposer`, which are then used to run every content insertion listed in the Quill
 document.
 
 Apps with custom formats might need to take unusual actions to insert those blocks, attributes, and
-inline embeds through an `Editor` and into the `MutableDocument`. For this reason, Super Editor Quill
-allows you to pass your own `Editor`, with custom request handlers and editables, into the global
-parsers.
+inline embeds through an `Editor` and into the `MutableDocument`. For this reason, the global
+parsers allow you to pass your own `Editor`, with custom request handlers and editables. The
+`customEditor`'s document must be empty (a single empty `ParagraphNode`).
 
 ```dart
 final superEditorDocument = MutableDocument.empty();
-final editor = Editor(/* custom config */);
+final editor = Editor(
+  editables: {
+    Editor.documentKey: superEditorDocument,
+    Editor.composerKey: MutableDocumentComposer(),
+  },
+  requestHandlers: [
+    ...defaultRequestHandlers,
+    // Add your custom request handlers here.
+  ],
+);
 
 final quillDocument = getQuillDocument();
 

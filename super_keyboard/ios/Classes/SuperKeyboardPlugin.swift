@@ -21,6 +21,11 @@ public class SuperKeyboardPlugin: NSObject, FlutterPlugin {
 
     channel = FlutterMethodChannel(name: "super_keyboard_ios", binaryMessenger: binaryMessenger)
 
+    // GameController only starts discovering physical keyboards after the app first
+    // asks for one, and discovery takes a moment. Ask now, so that GCKeyboard.coalesced
+    // reports an already-connected keyboard by the time Dart requests a keyboard snapshot.
+    KeyboardSnapshotCollector.startDiscoveringPhysicalKeyboards()
+
     // Register for keyboard notifications
     NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow(_:)), name: UIResponder.keyboardWillShowNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(keyboardDidShow(_:)), name: UIResponder.keyboardDidShowNotification, object: nil)
@@ -42,6 +47,8 @@ public class SuperKeyboardPlugin: NSObject, FlutterPlugin {
     case "stopLogging":
       SuperKeyboardLog.disable()
       result(nil)
+    case "getKeyboardSnapshot":
+      result(KeyboardSnapshotCollector.collect())
     default:
       result(FlutterMethodNotImplemented)
     }

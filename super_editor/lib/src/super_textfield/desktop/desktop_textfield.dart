@@ -27,6 +27,7 @@ import "package:super_editor/src/infrastructure/platforms/platform.dart";
 import "package:super_editor/src/infrastructure/text_input.dart";
 import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_field_scroller.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_field_semantics.dart";
 import "package:super_editor/src/super_textfield/super_textfield.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
@@ -53,6 +54,7 @@ class SuperDesktopTextField extends StatefulWidget {
     this.textController,
     this.textStyleBuilder = defaultTextFieldStyleBuilder,
     this.inlineWidgetBuilders = const [],
+    this.inheritDefaultTextStyle = false,
     this.textAlign = TextAlign.left,
     this.hintBehavior = HintBehavior.displayHintUntilFocus,
     this.hintBuilder,
@@ -97,6 +99,9 @@ class SuperDesktopTextField extends StatefulWidget {
 
   /// {@macro super_text_field_inline_widget_builders}
   final InlineWidgetBuilderChain inlineWidgetBuilders;
+
+  /// {@macro super_text_field_inherit_default_text_style}
+  final bool inheritDefaultTextStyle;
 
   /// Policy for when the hint should be displayed.
   final HintBehavior hintBehavior;
@@ -429,60 +434,67 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
 
     final isMultiline = widget.minLines != 1 || widget.maxLines != 1;
 
-    return TapRegion(
-      groupId: widget.tapRegionGroupId,
-      child: _buildTextInputSystem(
-        isMultiline: isMultiline,
-        // As we handle the scrolling gestures ourselves,
-        // we use NeverScrollableScrollPhysics to prevent SingleChildScrollView
-        // from scrolling. This also prevents the user from interacting
-        // with the scrollbar.
-        // We use a modified version of Flutter's Scrollbar that allows
-        // configuring it with a different scroll physics.
-        //
-        // See https://github.com/superlistapp/super_editor/issues/1628 for more details.
-        child: ScrollbarWithCustomPhysics(
-          controller: _scrollController,
-          physics: ScrollConfiguration.of(context).getScrollPhysics(context),
-          child: SuperTextFieldGestureInteractor(
-            focusNode: _focusNode,
-            textController: _controller,
-            textKey: _textKey,
-            textScrollKey: _textScrollKey,
-            isMultiline: isMultiline,
-            // Forward the deprecated onRightClick callback until it's removed.
-            // ignore: deprecated_member_use_from_same_package
-            onRightClick: widget.onRightClick,
-            tapHandlers: widget.tapHandlers,
-            child: MultiListenableBuilder(
-              listenables: {
-                _focusNode,
-                _controller,
-              },
-              builder: (context) {
-                return _buildDecoration(
-                  child: SuperTextFieldScrollview(
-                    key: _textScrollKey,
-                    textKey: _textKey,
-                    textController: _controller,
-                    textAlign: _textAlign,
-                    scrollController: _scrollController,
-                    viewportHeight: _viewportHeight,
-                    estimatedLineHeight: _getEstimatedLineHeight(),
-                    isMultiline: isMultiline,
-                    child: FillWidthIfConstrained(
-                      child: Padding(
-                        // WARNING: Padding within the text scroll view must be placed here, under
-                        // FillWidthIfConstrained, rather than around it, because FillWidthIfConstrained makes
-                        // decisions about sizing that expects its child to fill all available space in the
-                        // ancestor Scrollable.
-                        padding: widget.padding,
-                        child: _buildSelectableText(),
+    return SuperTextFieldSemantics(
+      textController: _controller,
+      focusNode: _focusNode,
+      isMultiline: (widget.minLines ?? 1) != 1 || widget.maxLines != 1,
+      textLayout: () => textLayout,
+      keyboardType: widget.imeConfiguration?.inputType,
+      child: TapRegion(
+        groupId: widget.tapRegionGroupId,
+        child: _buildTextInputSystem(
+          isMultiline: isMultiline,
+          // As we handle the scrolling gestures ourselves,
+          // we use NeverScrollableScrollPhysics to prevent SingleChildScrollView
+          // from scrolling. This also prevents the user from interacting
+          // with the scrollbar.
+          // We use a modified version of Flutter's Scrollbar that allows
+          // configuring it with a different scroll physics.
+          //
+          // See https://github.com/superlistapp/super_editor/issues/1628 for more details.
+          child: ScrollbarWithCustomPhysics(
+            controller: _scrollController,
+            physics: ScrollConfiguration.of(context).getScrollPhysics(context),
+            child: SuperTextFieldGestureInteractor(
+              focusNode: _focusNode,
+              textController: _controller,
+              textKey: _textKey,
+              textScrollKey: _textScrollKey,
+              isMultiline: isMultiline,
+              // Forward the deprecated onRightClick callback until it's removed.
+              // ignore: deprecated_member_use_from_same_package
+              onRightClick: widget.onRightClick,
+              tapHandlers: widget.tapHandlers,
+              child: MultiListenableBuilder(
+                listenables: {
+                  _focusNode,
+                  _controller,
+                },
+                builder: (context) {
+                  return _buildDecoration(
+                    child: SuperTextFieldScrollview(
+                      key: _textScrollKey,
+                      textKey: _textKey,
+                      textController: _controller,
+                      textAlign: _textAlign,
+                      scrollController: _scrollController,
+                      viewportHeight: _viewportHeight,
+                      estimatedLineHeight: _getEstimatedLineHeight(),
+                      isMultiline: isMultiline,
+                      child: FillWidthIfConstrained(
+                        child: Padding(
+                          // WARNING: Padding within the text scroll view must be placed here, under
+                          // FillWidthIfConstrained, rather than around it, because FillWidthIfConstrained makes
+                          // decisions about sizing that expects its child to fill all available space in the
+                          // ancestor Scrollable.
+                          padding: widget.padding,
+                          child: _buildSelectableText(),
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -533,7 +545,12 @@ class SuperDesktopTextFieldState extends State<SuperDesktopTextField> implements
       textDirection: _textDirection,
       child: SuperText(
         key: _textKey,
-        richText: _controller.text.computeInlineSpan(context, widget.textStyleBuilder, widget.inlineWidgetBuilders),
+        richText: _controller.text.computeInlineSpan(
+          context,
+          widget.textStyleBuilder,
+          widget.inlineWidgetBuilders,
+          defaultTextStyle: widget.inheritDefaultTextStyle ? DefaultTextStyle.of(context).style : null,
+        ),
         textAlign: _textAlign,
         textDirection: _textDirection,
         textScaler: _textScaler,
@@ -1238,11 +1255,13 @@ class _SuperTextFieldGestureInteractorState extends State<SuperTextFieldGestureI
       onPointerSignal: _onPointerSignal,
       onPointerHover: (event) => _cancelScrollMomentum(),
       child: GestureDetector(
+        excludeFromSemantics: true,
         onSecondaryTapDown: _onRightClickDown,
         onSecondaryTapUp: _onRightClickUp,
         onSecondaryTapCancel: _onRightClickCancel,
         child: RawGestureDetector(
           behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
           gestures: <Type, GestureRecognizerFactory>{
             TapSequenceGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapSequenceGestureRecognizer>(
               TapSequenceGestureRecognizer.new,
@@ -1418,6 +1437,7 @@ class _SuperTextFieldKeyboardInteractorState extends State<SuperTextFieldKeyboar
   Widget build(BuildContext context) {
     return Focus(
       focusNode: widget.focusNode,
+      includeSemantics: false,
       onKeyEvent: _onKeyPressed,
       child: widget.child,
     );

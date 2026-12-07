@@ -8,5 +8,5 @@ is created. You can only import a Quill Delta document when creating a new docum
 
 Our team is open to building support for multi-player Quill Deltas, but none of our
 funding clients have required this capability up to this point. If your team is
-interested in funding multi-player Deltas, please reach out to to the
-[Flutter Bounty Hunters](https://flutterbountyhunters.com)
+interested in funding multi-player Deltas, please reach out to the
+[Flutter Bounty Hunters](https://flutterbountyhunters.com).

@@ -2,51 +2,64 @@
 title: Super Reader Quickstart
 contentRenderers: ["jinja", "markdown"]
 ---
-# Super Reader Quickstart
-Super Reader comes with sane defaults to help you get started with a reading experience, quickly. These defaults include support for images, list items, blockquotes, and horizontal rules, as well as selection gestures, and various keyboard shortcuts.
+Super Reader comes with sane defaults to help you get started with a reading experience quickly. These defaults include support for images, list items, blockquotes, and horizontal rules, as well as selection gestures and various keyboard shortcuts.
 
 Drop in the default reader and start viewing documents.
 
-## Add <code>super_editor</code> to your project
+## Add `super_editor` to your project
 
-To use <code>SuperReader</code>, add a dependency in your <code>pubspec.yaml</code>.
+To use `SuperReader`, add a dependency in your `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  super_editor: {{ pub.super_editor.version }}
+  super_editor: {{ package.dev_version }}
 ```
 
 ## Display a reader
 
-A `SuperReader` requires a `Document` to be displayed. Optionally, provide a `ValueNotifier` to change the underlying selection, or to listen for selection changes.
+A `SuperReader` displays a `Document` through an `Editor`. Users cannot edit the document directly through `SuperReader`, but passing an `Editor` lets your app update the document programmatically (for example, streaming AI output or syncing remote changes) and observe or update selection through the `DocumentComposer`.
 
-Initialize the `Document` and the selection notifier.
+Initialize the `MutableDocument`, `MutableDocumentComposer`, and `Editor` in your `State`, and dispose of them when done.
 
 ```dart
 class MyApp extends StatefulWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  final _document = MutableDocument.empty();
-  final _selection = ValueNotifier<DocumentSelection?>(null);
-}
-```
+  late final MutableDocument _document;
+  late final MutableDocumentComposer _composer;
+  late final Editor _editor;
 
-Then, build a `SuperReader` widget and return it from your `build()` method.
+  @override
+  void initState() {
+    super.initState();
+    _document = MutableDocument.empty();
+    _composer = MutableDocumentComposer();
+    _editor = createDefaultDocumentEditor(
+      document: _document,
+      composer: _composer,
+    );
+  }
 
-```dart
-class _MyApp extends State<MyApp> {
-  // ...
+  @override
+  void dispose() {
+    _editor.dispose();
+    _composer.dispose();
+    _document.dispose();
+    super.dispose();
+  }
 
+  @override
   Widget build(BuildContext context) {
     return SuperReader(
-      document: _document,
-      selection: _selection,
+      editor: _editor,
     );
   }
 }
 ```
+
+To observe selection changes in the reader, listen to `_composer.selectionNotifier`.

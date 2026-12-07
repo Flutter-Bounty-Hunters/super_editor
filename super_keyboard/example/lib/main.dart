@@ -22,6 +22,10 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
   var _isFlutterLoggingEnabled = false;
   var _isPlatformLoggingEnabled = false;
 
+  AndroidKeyboardSnapshot? _androidKeyboardSnapshot;
+  IOSKeyboardSnapshot? _iosKeyboardSnapshot;
+  String? _keyboardInfo;
+
   @override
   void initState() {
     super.initState();
@@ -115,6 +119,11 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
                       _buildCloseOnFocusOption(),
                       _buildFlutterLoggingOption(),
                       _buildPlatformLoggingOption(),
+                      _buildKeyboardInfo(),
+                      if (defaultTargetPlatform == TargetPlatform.android) //
+                        _buildAndroidKeyboardSnapshot(),
+                      if (defaultTargetPlatform == TargetPlatform.iOS) //
+                        _buildIOSKeyboardSnapshot(),
                       ValueListenableBuilder(
                         valueListenable: SuperKeyboard.instance.mobileGeometry,
                         builder: (context, value, child) {
@@ -132,6 +141,101 @@ class _SuperKeyboardDemoAppState extends State<SuperKeyboardDemoApp> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildKeyboardInfo() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () async {
+              final keyboardInfo = await SuperKeyboard.instance.findKeyboardInfo();
+              if (!mounted) {
+                return;
+              }
+              setState(() {
+                _keyboardInfo = keyboardInfo;
+              });
+            },
+            child: const Text("Find Keyboard Info"),
+          ),
+          if (_keyboardInfo != null) //
+            Text(_keyboardInfo!),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAndroidKeyboardSnapshot() {
+    final snapshot = _androidKeyboardSnapshot;
+
+    // The active software keyboard is the current input method on Android 14+, and the
+    // default input method on earlier versions.
+    final ime = snapshot?.currentInputMethodInfo;
+    final physicalKeyboards = snapshot?.inputDevices.where(
+          (device) =>
+              !device.isVirtual &&
+              device.supportsSource(AndroidInputDevice.sourceKeyboard) &&
+              device.keyboardType == AndroidInputDevice.keyboardTypeAlphabetic,
+        ) ??
+        const <AndroidInputDevice>[];
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () async {
+              final snapshot = await SuperKeyboardAndroid.instance.getKeyboardSnapshot();
+              if (!mounted) {
+                return;
+              }
+              setState(() {
+                _androidKeyboardSnapshot = snapshot;
+              });
+            },
+            child: const Text("Get Keyboard Snapshot"),
+          ),
+          if (snapshot != null) ...[
+            Text("Keyboard: ${ime?.loadLabel() ?? "???"} (${ime?.id ?? snapshot.defaultInputMethod ?? "???"})"),
+            Text("Version: ${snapshot.packageInfo?.versionName ?? "???"}"),
+            Text("Language: ${snapshot.currentInputMethodSubtype?.languageTag ?? "???"}"),
+            Text("Physical keyboards: ${physicalKeyboards.map((keyboard) => keyboard.name).join(", ")}"),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIOSKeyboardSnapshot() {
+    final snapshot = _iosKeyboardSnapshot;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () async {
+              final snapshot = await SuperKeyboardIOS.instance.getKeyboardSnapshot();
+              if (!mounted) {
+                return;
+              }
+              setState(() {
+                _iosKeyboardSnapshot = snapshot;
+              });
+            },
+            child: const Text("Get Keyboard Snapshot"),
+          ),
+          if (snapshot != null) ...[
+            Text("Keyboard language: ${snapshot.textInputMode?.primaryLanguage ?? "???"}"),
+            Text(
+              "Physical keyboard: ${snapshot.coalesced == null ? "None" : snapshot.coalesced!.vendorName ?? "Unknown vendor"}",
+            ),
+          ],
+        ],
       ),
     );
   }

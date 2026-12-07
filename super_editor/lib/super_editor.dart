@@ -160,3 +160,4 @@ export "src/super_reader/reader_context.dart";
 export "src/super_reader/super_reader.dart";
 export "src/super_reader/tasks.dart";
 export "src/super_textfield/super_textfield.dart";
+export "src/undo_redo.dart";

@@ -15,6 +15,7 @@ A plugin that reports keyboard visibility and size.
   s.source           = { :path => '.' }
   s.source_files = 'Classes/**/*'
   s.dependency 'Flutter'
+  s.frameworks = 'GameController'
   s.platform = :ios, '12.0'
 
   # Flutter.framework does not contain a i386 slice.

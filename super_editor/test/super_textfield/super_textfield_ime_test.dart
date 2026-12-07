@@ -15,7 +15,7 @@ void main() {
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
-          await tester.ime.typeText("f", getter: imeClientGetter);
+          await tester.ime.typeText("f");
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "f");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
@@ -30,7 +30,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(3);
 
-          await tester.ime.typeText("f", getter: imeClientGetter);
+          await tester.ime.typeText("f");
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "-->f<--");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
@@ -45,7 +45,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(3);
 
-          await tester.ime.typeText("f", getter: imeClientGetter);
+          await tester.ime.typeText("f");
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "-->f");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
@@ -62,16 +62,19 @@ void main() {
             controller,
           );
 
+          await tester.placeCaretInSuperTextField(0);
+
           // TODO: switch this to gesture selection when we support that on mobile
           controller.selection = const TextSelection(baseOffset: 3, extentOffset: 10);
 
-          await tester.ime.typeText("f", getter: imeClientGetter);
+          await tester.ime.typeText("f");
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "-->f<--");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 4));
         });
 
         testWidgetsOnAllPlatforms("and clears composing region after text changes", (tester) async {
+          tester.ime.install();
           final controller = ImeAttributedTextEditingController();
           await _pumpSuperTextField(tester, controller);
 
@@ -98,7 +101,7 @@ void main() {
           );
 
           // Type "a".
-          await tester.ime.typeText("a", getter: imeClientGetter);
+          await tester.ime.typeText("a");
 
           // Manually set the value to "b" to send the value to the IME.
           controller.text = AttributedText("b");
@@ -113,6 +116,7 @@ void main() {
 
         testWidgetsOnAllPlatforms("and don't send editing value back to IME if matches the expected value",
             (tester) async {
+          tester.ime.install();
           await _pumpEmptySuperTextField(tester);
           await tester.placeCaretInSuperTextField(0);
 
@@ -133,7 +137,7 @@ void main() {
 
           // Type "a".
           // The IME now sees "a" as the editing value.
-          await tester.ime.typeText("a", getter: imeClientGetter);
+          await tester.ime.typeText("a");
 
           // Ensure that after the insertion our value is also "a".
           expect(SuperTextFieldInspector.findText().toPlainText(), "a");
@@ -146,6 +150,7 @@ void main() {
 
         testWidgetsOnAllPlatforms("and send editing value back to IME if it doesn't match the expected value",
             (tester) async {
+          tester.ime.install();
           final controller = ImeAttributedTextEditingController(
             controller: _ObscuringTextController(),
           );
@@ -169,7 +174,7 @@ void main() {
           );
 
           // Type "ab". Our controller will change the text to "*b" when the second delta is processed.
-          await tester.ime.typeText("ab", getter: imeClientGetter);
+          await tester.ime.typeText("ab");
 
           // We are using a custom controller which changes every character but the last one to "*".
           // After typing "b" the IME thinks the text is "ab". However, for us the text is "*b".
@@ -183,6 +188,7 @@ void main() {
         testWidgetsOnAllPlatforms(
             "and don't send editing value back to the IME on replacements if matches the expected value",
             (tester) async {
+          tester.ime.install();
           final controller = ImeAttributedTextEditingController(
             controller: AttributedTextEditingController(
               text: AttributedText("-->REPLACE"),
@@ -219,7 +225,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 4),
               composing: TextRange(start: 3, end: 4),
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure we send the value back to the IME.
           //
@@ -238,7 +244,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(8);
 
-          await tester.pressEnterAdaptive(getter: imeClientGetter);
+          await tester.pressEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is \nsome text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
@@ -253,7 +259,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(0);
 
-          await tester.pressEnterAdaptive(getter: imeClientGetter);
+          await tester.pressEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "\nthis is some text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
@@ -268,7 +274,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(17);
 
-          await tester.pressEnterAdaptive(getter: imeClientGetter);
+          await tester.pressEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is some text\n");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 18));
@@ -284,7 +290,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(8);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is \nsome text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
@@ -299,7 +305,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(8);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is \nsome text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 9));
@@ -315,7 +321,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(0);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "\nthis is some text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
@@ -330,7 +336,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(0);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "\nthis is some text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
@@ -346,7 +352,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(17);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is some text\n");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 18));
@@ -361,7 +367,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(17);
 
-          await tester.pressNumpadEnterAdaptive(getter: imeClientGetter);
+          await tester.pressNumpadEnterAdaptive();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "this is some text\n");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 18));
@@ -378,7 +384,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(0);
 
-          await tester.ime.backspace(getter: imeClientGetter);
+          await tester.ime.backspace();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
@@ -393,7 +399,7 @@ void main() {
           );
           await tester.placeCaretInSuperTextField(2);
 
-          await tester.ime.backspace(getter: imeClientGetter);
+          await tester.ime.backspace();
 
           expect(SuperTextFieldInspector.findText().toPlainText(), "tis is some text");
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 1));
@@ -410,10 +416,12 @@ void main() {
             controller,
           );
 
+          await tester.placeCaretInSuperTextField(0);
+
           // TODO: switch this to gesture selection when we support that on mobile
           controller.selection = const TextSelection(baseOffset: 0, extentOffset: 10);
 
-          await tester.ime.backspace(getter: imeClientGetter);
+          await tester.ime.backspace();
 
           expect(SuperTextFieldInspector.findSelection(), const TextSelection.collapsed(offset: 0));
           expect(SuperTextFieldInspector.findText().toPlainText(),
@@ -445,7 +453,6 @@ void main() {
               composing: TextRange(start: 11, end: 13),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the textfield applied the composing region.
@@ -509,7 +516,6 @@ void main() {
               composing: TextRange(start: 11, end: 13),
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure the textfield applied the composing region.
@@ -682,11 +688,14 @@ void main() {
         // Type some text.
         await tester.typeImeText("run tom");
 
+        // Retain the client to simulate a late correction after it disconnects.
+        final imeClient = imeClientGetter();
+
         // Press the "Done" button.
         await tester.testTextInput.receiveAction(TextInputAction.done);
 
         // Simulate the IME sending a delta replacing "tom" with "Tom".
-        await tester.ime.sendDeltas([
+        imeClient.updateEditingValueWithDeltas([
           const TextEditingDeltaReplacement(
             oldText: ". run tom",
             replacementText: "Tom",
@@ -694,7 +703,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.empty,
           ),
-        ], getter: imeClientGetter);
+        ]);
         await tester.pump();
 
         // Ensure the correction was ignored.

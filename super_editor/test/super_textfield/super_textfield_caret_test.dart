@@ -359,6 +359,273 @@ void main() {
       // Ensure caret is visible.
       expect(_isCaretVisible(tester), true);
     });
+
+    group("iOS animated caret blink", () {
+      const fadeDuration = Duration(milliseconds: 200);
+
+      testWidgetsOnIos("snaps opacity by default", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.timer,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+      });
+
+      testWidgetsOnIos("fades opacity in ticker mode when animateCaretBlink is true", (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.ticker,
+              animateCaretBlink: true,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        // Hold for flashPeriod; fade-out begins.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+
+        // Halfway through fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // End of fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), 0.0);
+
+        // Off-hold finishes; fade-in begins.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+
+        // Halfway through fade-in.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // End of fade-in.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), 1.0);
+      });
+
+      testWidgetsOnIos("fades opacity in timer mode and updates dynamically when animateCaretBlink changes",
+          (tester) async {
+        BlinkController.indeterminateAnimationsEnabled = true;
+        addTearDown(() => BlinkController.indeterminateAnimationsEnabled = false);
+
+        final controller = AttributedTextEditingController(
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+        final focusNode = FocusNode()..requestFocus();
+        addTearDown(focusNode.dispose);
+
+        Widget buildField({required bool animateCaretBlink}) {
+          return _buildScaffold(
+            child: SuperTextField(
+              focusNode: focusNode,
+              textController: controller,
+              blinkTimingMode: BlinkTimingMode.timer,
+              animateCaretBlink: animateCaretBlink,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(buildField(animateCaretBlink: true));
+        await tester.pump();
+
+        expect(_caretOpacity(tester), 1.0);
+
+        // Hold finishes and fade-out starts.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 1.0);
+
+        // Halfway through fade-out.
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        // pumpAndSettle completes the fade-out cleanly without timing out.
+        await tester.pumpAndSettle();
+        expect(_caretOpacity(tester), 0.0);
+
+        // Advance to mid fade-in, then disable animateCaretBlink mid-fade.
+        await tester.pump(flashPeriod);
+        await tester.pump(fadeDuration ~/ 2);
+        expect(_caretOpacity(tester), closeTo(0.5, 0.01));
+
+        await tester.pumpWidget(buildField(animateCaretBlink: false));
+        expect(_caretOpacity(tester), 1.0);
+
+        // Next blink snaps directly to 0.0.
+        await tester.pump(flashPeriod);
+        expect(_caretOpacity(tester), 0.0);
+      });
+    });
+
+    group("iOS caret dragging", () {
+      testWidgetsOnIos("glides smoothly over characters and animates back to snapped position on release",
+          (tester) async {
+        final controller = AttributedTextEditingController(
+          text: AttributedText("Hello world"),
+        );
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              textController: controller,
+              textStyleBuilder: (_) => const TextStyle(fontSize: 20),
+            ),
+          ),
+        );
+
+        await tester.placeCaretInSuperTextField(0);
+
+        final draggableCaretState = tester.state<IOSDraggableTextFieldCaretState>(
+          find.byType(IOSDraggableTextFieldCaret),
+        );
+        final textLayout = draggableCaretState.widget.textLayout;
+        final caretWidth = draggableCaretState.widget.style.width;
+
+        final startCaretX = textLayout.getOffsetForCaret(const TextPosition(offset: 0)).dx - caretWidth / 2;
+        final char3X = textLayout.getOffsetForCaret(const TextPosition(offset: 3)).dx - caretWidth / 2;
+        final char4X = textLayout.getOffsetForCaret(const TextPosition(offset: 4)).dx - caretWidth / 2;
+
+        // Target the midpoint between character 3 and character 4 (distance clearly exceeds kTouchSlop).
+        final midCharX = (char3X + char4X) / 2;
+        final dragDeltaX = midCharX - startCaretX;
+
+        final textLayoutCaretState = tester.state<TextLayoutCaretState>(find.byType(TextLayoutCaret));
+        final gesture = await tester.startGesture(textLayoutCaretState.globalCaretGeometry!.center);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Move in two steps so PanGestureRecognizer crosses touch slop and updates to the target offset.
+        await gesture.moveBy(Offset(dragDeltaX / 2, 0));
+        await tester.pump();
+        await gesture.moveBy(Offset(dragDeltaX / 2, 0));
+        await tester.pump();
+
+        // Caret glides smoothly to midCharX rather than snapping to char 3 or char 4.
+        expect(draggableCaretState.caretOffset!.dx, closeTo(midCharX, 0.5));
+        expect(draggableCaretState.caretOffset!.dx, greaterThan(char3X + 0.5));
+        expect(draggableCaretState.caretOffset!.dx, lessThan(char4X - 0.5));
+        expect(draggableCaretState.isGhostCaretVisible, isFalse);
+
+        // Release and verify smooth snap-back animation.
+        final releaseCaretX = draggableCaretState.caretOffset!.dx;
+        await gesture.up();
+        await tester.pump();
+
+        expect(draggableCaretState.isAnimatingCaretRelease, isTrue);
+
+        await tester.pump(const Duration(milliseconds: 50));
+        final snappedFinalX = textLayout.getOffsetForCaret(controller.selection.extent).dx - caretWidth / 2;
+        final midAnimationX = draggableCaretState.caretOffset!.dx;
+        expect(
+          (midAnimationX - snappedFinalX).abs(),
+          lessThan((releaseCaretX - snappedFinalX).abs()),
+        );
+        expect(midAnimationX, isNot(closeTo(snappedFinalX, 0.01)));
+
+        await tester.pumpAndSettle();
+        expect(draggableCaretState.isAnimatingCaretRelease, isFalse);
+        expect(draggableCaretState.caretOffset!.dx, closeTo(snappedFinalX, 0.01));
+      });
+
+      testWidgetsOnIos("fades in a ghost caret when dragged past the end of the line and fades it out when returning",
+          (tester) async {
+        final controller = AttributedTextEditingController(
+          text: AttributedText("Hi"),
+        );
+
+        await tester.pumpWidget(
+          _buildScaffold(
+            child: SuperTextField(
+              textController: controller,
+              textStyleBuilder: (_) => const TextStyle(fontSize: 20),
+            ),
+          ),
+        );
+
+        await tester.placeCaretInSuperTextField(0);
+
+        final draggableCaretState = tester.state<IOSDraggableTextFieldCaretState>(
+          find.byType(IOSDraggableTextFieldCaret),
+        );
+        final textLayout = draggableCaretState.widget.textLayout;
+        final caretWidth = draggableCaretState.widget.style.width;
+
+        final startCaretX = textLayout.getOffsetForCaret(const TextPosition(offset: 0)).dx - caretWidth / 2;
+        final endOfLineX = textLayout.getOffsetForCaret(const TextPosition(offset: 2)).dx - caretWidth / 2;
+
+        final textLayoutCaretState = tester.state<TextLayoutCaretState>(find.byType(TextLayoutCaret));
+        final gesture = await tester.startGesture(textLayoutCaretState.globalCaretGeometry!.center);
+        addTearDown(gesture.removePointer);
+        await tester.pump();
+
+        // Drag far beyond the end of "Hi" (well past the 30px threshold).
+        final beyondLineDeltaX = (endOfLineX - startCaretX) + 80;
+        await gesture.moveBy(Offset(beyondLineDeltaX / 2, 0));
+        await tester.pump();
+        await gesture.moveBy(Offset(beyondLineDeltaX / 2, 0));
+        await tester.pump();
+
+        expect(draggableCaretState.caretOffset!.dx, greaterThan(endOfLineX + 30));
+        expect(draggableCaretState.isGhostCaretVisible, isTrue);
+        expect(draggableCaretState.ghostCaretOffset!.dx, closeTo(endOfLineX, 0.01));
+
+        final ghostAnimatedOpacityFinder = find.descendant(
+          of: find.byType(IOSDraggableTextFieldCaret),
+          matching: find.byType(AnimatedOpacity),
+        );
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 1.0);
+
+        // Drag back near the end of the line (within the 30px threshold).
+        await gesture.moveBy(const Offset(-70, 0));
+        await tester.pump();
+
+        expect(draggableCaretState.isGhostCaretVisible, isFalse);
+        expect(tester.widget<AnimatedOpacity>(ghostAnimatedOpacityFinder).opacity, 0.0);
+
+        // Release and settle back to the end of the line.
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(draggableCaretState.caretOffset!.dx, closeTo(endOfLineX, 0.01));
+      });
+    });
   });
 }
 
@@ -385,7 +652,11 @@ bool _isCaretPresent(WidgetTester tester) {
 }
 
 bool _isCaretVisible(WidgetTester tester) {
+  return _caretOpacity(tester) == 1.0;
+}
+
+double _caretOpacity(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
   final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
-  return caretPainter.blinkController!.opacity == 1.0;
+  return caretPainter.blinkController!.opacity;
 }

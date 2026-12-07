@@ -60,12 +60,14 @@ class SuperTextField extends StatefulWidget {
     this.textController,
     this.textAlign,
     this.textStyleBuilder = defaultTextFieldStyleBuilder,
+    this.inheritDefaultTextStyle = false,
     this.inlineWidgetBuilders = const [],
     this.hintBehavior = HintBehavior.displayHintUntilFocus,
     this.hintBuilder,
     this.controlsColor,
     this.caretStyle,
     this.blinkTimingMode = BlinkTimingMode.ticker,
+    this.animateCaretBlink = false,
     this.selectionColor,
     this.minLines,
     this.maxLines = 1,
@@ -115,6 +117,16 @@ class SuperTextField extends StatefulWidget {
   /// {@endtemplate}
   final InlineWidgetBuilderChain inlineWidgetBuilders;
 
+  /// {@template super_text_field_inherit_default_text_style}
+  /// Whether this text field should inherit the enclosing [DefaultTextStyle].
+  ///
+  /// If `true`, the text styles in [textStyleBuilder] will be merged with the
+  /// enclosing [DefaultTextStyle] in the widget tree.
+  ///
+  /// Defaults to `false`.
+  /// {@endtemplate}
+  final bool inheritDefaultTextStyle;
+
   /// Policy for when the hint should be displayed.
   final HintBehavior hintBehavior;
 
@@ -137,6 +149,12 @@ class SuperTextField extends StatefulWidget {
   ///
   /// `Timer`s are not expected to work in tests.
   final BlinkTimingMode blinkTimingMode;
+
+  /// Whether the caret fades smoothly in and out when blinking on iOS.
+  ///
+  /// When `false`, the caret snaps between fully opaque and fully transparent.
+  /// Defaults to `false`.
+  final bool animateCaretBlink;
 
   /// The color of selection rectangles that appear around selected text.
   final Color? selectionColor;
@@ -375,6 +393,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
           textAlign: widget.textAlign,
           textStyleBuilder: widget.textStyleBuilder,
           inlineWidgetBuilders: widget.inlineWidgetBuilders,
+          inheritDefaultTextStyle: widget.inheritDefaultTextStyle,
           hintBehavior: widget.hintBehavior,
           hintBuilder: widget.hintBuilder,
           selectionHighlightStyle: SelectionHighlightStyle(
@@ -411,6 +430,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             textAlign: widget.textAlign,
             textStyleBuilder: widget.textStyleBuilder,
             inlineWidgetBuilders: widget.inlineWidgetBuilders,
+            inheritDefaultTextStyle: widget.inheritDefaultTextStyle,
             hintBehavior: widget.hintBehavior,
             hintBuilder: widget.hintBuilder,
             caretStyle: widget.caretStyle ??
@@ -442,6 +462,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             textAlign: widget.textAlign,
             textStyleBuilder: widget.textStyleBuilder,
             inlineWidgetBuilders: widget.inlineWidgetBuilders,
+            inheritDefaultTextStyle: widget.inheritDefaultTextStyle,
             padding: widget.padding,
             hintBehavior: widget.hintBehavior,
             hintBuilder: widget.hintBuilder,
@@ -459,6 +480,7 @@ class SuperTextFieldState extends State<SuperTextField> implements ImeInputOwner
             imeConfiguration: widget.imeConfiguration,
             showComposingUnderline: widget.showComposingUnderline ?? true,
             blinkTimingMode: widget.blinkTimingMode,
+            animateCaretBlink: widget.animateCaretBlink,
           ),
         );
     }

@@ -1,5 +1,6 @@
 ---
 title: Tasks
+contentRenderers: ["jinja", "markdown"]
 ---
 Super Editor ships with support for tasks.
 
@@ -32,7 +33,7 @@ The easiest way to make stylistic adjustments to the built-in task presentation
 is to customize Super Editor's default [stylesheet](/super-editor/guides/styling/style-a-document).
 
 ## References
-* [`TaskNode`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/TaskNode-class.html) - node for a task.
-* [`TaskComponentBuilder`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/TaskComponentBuilder-class.html) - component builder for the visual representation of a task.
-* [`TaskViewModel`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/TaskComponentViewModel-class.html) - view model that configures an `TaskComponent`.
-* [`TaskComponent`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/TaskComponent-class.html) - the visual presentation of a task within a document.
+* [`TaskNode`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/TaskNode-class.html) - node for a task.
+* [`TaskComponentBuilder`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/TaskComponentBuilder-class.html) - component builder for the visual representation of a task.
+* [`TaskComponentViewModel`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/TaskComponentViewModel-class.html) - view model that configures a `TaskComponent`.
+* [`TaskComponent`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/TaskComponent-class.html) - the visual presentation of a task within a document.
