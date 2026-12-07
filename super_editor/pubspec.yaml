@@ -55,13 +55,13 @@ dependencies:
   url_launcher: ^6.3.1
   uuid: ^4.5.1
 
-#dependency_overrides:
-#  # Override to local mono-repo path so devs can test this repo
-#  # against changes that they're making to other mono-repo packages
+dependency_overrides:
+  # Override to local mono-repo path so devs can test this repo
+  # against changes that they're making to other mono-repo packages
 #  attributed_text:
 #    path: ../attributed_text
-#  super_text_layout:
-#    path: ../super_text_layout
+  super_text_layout:
+    path: ../super_text_layout
 
 dev_dependencies:
   args: ^2.3.1
