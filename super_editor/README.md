@@ -17,14 +17,14 @@ We've been busy at work on core editor improvements like undo/redo, a stable edi
   <br><br>
   We're now starting to publish developer releases of Super Editor so that the community can see what we've been working on.
   <br><br>
-  As a reminder, your project doesn't need to use Pub to use Super Editor. You can depend directly on this GitHub repository. See the repositories top-level README for more details.
+  As a reminder, your project doesn't need to use Pub to use Super Editor. You can depend directly on this GitHub repository. See the repository's top-level README for more details.
 </p>
 
 <br>
 <hr>
 <br>
 
-<img src="https://raw.githubusercontent.com/superlistapp/super_editor/main/super_editor/doc/marketing/readme-header.png" width="100%" alt="Super Editor">
+<img src="https://raw.githubusercontent.com/Flutter-Bounty-Hunters/super_editor/main/super_editor/doc/marketing/readme-header.png" width="100%" alt="Super Editor">
 <br> 
 
 `super_editor` was initiated by [Superlist](https://superlist.com) and is being implemented and maintained by the [Flutter Bounty Hunters](https://flutterbountyhunters.com), Superlist, and the contributors.
@@ -69,78 +69,83 @@ Display a default text editor with the `SuperEditor` widget:
 
 ```dart
 class _MyAppState extends State<MyApp> {
-    void build(context) {
-        // Display a visual, editable document.
-        //
-        // SuperEditor includes default magnifiers and popover toolbars for
-        // iOS and Android, but does not include any popovers on desktop.
-        // You can add your own, if desired.
-        //
-        // The standard editor displays and styles headers, paragraphs,
-        // ordered and unordered lists, images, and horizontal rules. 
-        // Paragraphs know how to display bold, italics, and strikethrough.
-        // Key combinations are provided for bold (cmd+b) and italics (cmd+i).
-        return SuperEditor(
-            document: _document,
-            composer: _composer,
-            editor: _editor,
-        );
-    }
+  @override
+  Widget build(BuildContext context) {
+    // Display a visual, editable document.
+    //
+    // SuperEditor includes default magnifiers and popover toolbars for
+    // iOS and Android, but does not include any popovers on desktop.
+    // You can add your own, if desired.
+    //
+    // The standard editor displays and styles headers, paragraphs,
+    // ordered and unordered lists, tasks, images, and horizontal rules.
+    // Paragraphs know how to display bold, italics, and strikethrough.
+    // Key combinations are provided for bold (cmd+b) and italics (cmd+i).
+    return SuperEditor(
+      editor: _editor,
+    );
+  }
 }
 ```
 
-A `SuperEditor` widget requires a `Document`, which holds the rich text content, a `DocumentComposer`, which holds
-the user's selection and the currently activated styles, and an `Editor`, which applies changes to the
-`Document` and the `Composer`, such as inserting text when the user types.
+A `SuperEditor` widget requires an `Editor`, which applies changes to a `MutableDocument` (holding the rich text content)
+and a `MutableDocumentComposer` (holding the user's selection and currently activated styles), such as inserting text
+when the user types.
 
 ```dart
 class _MyAppState extends State<MyApp> {
-    late final MutableDocument _document;
-    late final MutableComposer _composer;
-    late final Editor _editor;
+  late final MutableDocument _document;
+  late final MutableDocumentComposer _composer;
+  late final Editor _editor;
 
-    @override
-    void initState() {
-      super.initState();
+  @override
+  void initState() {
+    super.initState();
 
-      // A MutableDocument is an in-memory Document. Create the starting
-      // content that you want your editor to display.
-      //
-      // To start with an empty document, create a MutableDocument with a
-      // single ParagraphNode that holds an empty string.
-      _document = MutableDocument(
-        nodes: [
-          ParagraphNode(
-            id: DocumentEditor.createNodeId(),
-            text: AttributedText('This is a header'),
-            metadata: {
-              'blockType': header1Attribution,
-            },
-          ),
-          ParagraphNode(
-            id: DocumentEditor.createNodeId(),
-            text: AttributedText('This is the first paragraph'),
-          ),
-        ],
-      );
+    // A MutableDocument is an in-memory Document. Create the starting
+    // content that you want your editor to display.
+    //
+    // To start with an empty document, use MutableDocument.empty().
+    _document = MutableDocument(
+      nodes: [
+        ParagraphNode(
+          id: Editor.createNodeId(),
+          text: AttributedText('This is a header'),
+          metadata: {
+            NodeMetadata.blockType: header1Attribution,
+          },
+        ),
+        ParagraphNode(
+          id: Editor.createNodeId(),
+          text: AttributedText('This is the first paragraph'),
+        ),
+      ],
+    );
 
-      // A DocumentComposer holds the user's selection. Your editor will likely want
-      // to observe, and possibly change the user's selection. Therefore, you should
-      // hold onto your own DocumentComposer and pass it to your Editor.
-      _composer = MutableDocumentComposer();
-      
-      // With a MutableDocument, create an Editor, which knows how to apply changes 
-      // to the MutableDocument.
-      _editor = createDefaultDocumentEditor(document: _document, composer: _composer);
-    }
+    // A DocumentComposer holds the user's selection. Your editor will likely want
+    // to observe, and possibly change the user's selection. Therefore, you should
+    // hold onto your own DocumentComposer and pass it to your Editor.
+    _composer = MutableDocumentComposer();
 
-    void build(context) {
-        return SuperEditor(
-            document: _document,
-            composer: _composer,
-            editor: _editor,
-        );
-    }
+    // With a MutableDocument and MutableDocumentComposer, create an Editor,
+    // which knows how to apply changes to the document and composer.
+    _editor = createDefaultDocumentEditor(document: _document, composer: _composer);
+  }
+
+  @override
+  void dispose() {
+    _editor.dispose();
+    _composer.dispose();
+    _document.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SuperEditor(
+      editor: _editor,
+    );
+  }
 }
 ```
 
@@ -148,35 +153,39 @@ The `SuperEditor` widget can be customized.
 
 ```dart
 class _MyAppState extends State<MyApp> {
-    void build(context) {
-        return SuperEditor(
-            editor: _myDocumentEditor,
-            selectionStyle: /** INSERT CUSTOMIZATION **/ null,
-            stylesheet: defaultStylesheet.copyWith(
-                addRulesAfter: [
-                    // Add any custom document styles, for example, you might
-                    // apply styles to a custom Task node type.
-                    StyleRule(
-                        const BlockSelector("task"),
-                        (document, node) {
-                            if (node is! TaskNode) {
-                                return {};
-                            }
+  @override
+  Widget build(BuildContext context) {
+    return SuperEditor(
+      editor: _editor,
+      selectionStyle: const SelectionStyles(
+        selectionColor: Color(0xFFACCEF7),
+      ),
+      stylesheet: defaultStylesheet.copyWith(
+        addRulesAfter: [
+          // Add any custom document styles, for example, you might
+          // apply styles to a custom Task node type.
+          StyleRule(
+            const BlockSelector("task"),
+            (document, node) {
+              if (node is! TaskNode) {
+                return {};
+              }
 
-                            return {
-                                Styles.padding: const CascadingPadding.only(top: 24),
-                            };
-                        },
-                    )
-                ],
-            ),
-            componentBuilders: [
-              // Add any of your own custom builders for document
-              // components, e.g., paragraphs, images, list items.
-              ...defaultComponentBuilders,
-            ],
-        );
-    }
+              return {
+                Styles.padding: const CascadingPadding.only(top: 24),
+              };
+            },
+          ),
+        ],
+      ),
+      componentBuilders: [
+        // Add any of your own custom builders for document
+        // components, e.g., paragraphs, images, list items.
+        ...defaultComponentBuilders,
+        TaskComponentBuilder(_editor),
+      ],
+    );
+  }
 }
 ```
 

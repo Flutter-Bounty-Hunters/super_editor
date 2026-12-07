@@ -176,12 +176,16 @@ class _SoftwareKeyboardHeightSimulatorState extends State<SoftwareKeyboardHeight
 class TestSuperKeyboard implements SuperKeyboard {
   static TestSuperKeyboard? _instance;
 
+  /// The summary that [findKeyboardInfo] returns, when no other is given.
+  static const defaultFakeKeyboardInfo = "platform=test";
+
   static void install({
     required String id,
     required TickerProvider vsync,
     KeyboardState initialKeyboardState = KeyboardState.closed,
     double fakeKeyboardHeight = _defaultKeyboardHeight,
     Duration keyboardAnimationTime = const Duration(milliseconds: 600),
+    String fakeKeyboardInfo = defaultFakeKeyboardInfo,
   }) {
     if (_instance != null) {
       forceUninstall();
@@ -193,6 +197,7 @@ class TestSuperKeyboard implements SuperKeyboard {
       initialKeyboardState: initialKeyboardState,
       fakeKeyboardHeight: fakeKeyboardHeight,
       keyboardAnimationTime: keyboardAnimationTime,
+      fakeKeyboardInfo: fakeKeyboardInfo,
     );
 
     // ignore: invalid_use_of_visible_for_testing_member
@@ -225,6 +230,7 @@ class TestSuperKeyboard implements SuperKeyboard {
     KeyboardState initialKeyboardState = KeyboardState.closed,
     this.fakeKeyboardHeight = 400.0,
     Duration keyboardAnimationTime = const Duration(milliseconds: 600),
+    this.fakeKeyboardInfo = defaultFakeKeyboardInfo,
   }) {
     _interceptPlatformChannel();
 
@@ -289,6 +295,12 @@ class TestSuperKeyboard implements SuperKeyboard {
   Future<void> enablePlatformLogging(bool isEnabled) async {
     // no-op
   }
+
+  /// The summary that [findKeyboardInfo] returns.
+  final String fakeKeyboardInfo;
+
+  @override
+  Future<String> findKeyboardInfo() async => fakeKeyboardInfo;
 
   /// An ID for this specific test keyboard instance, which is used primarily to
   /// ensure that one test keyboard doesn't accidentally uninstall some other

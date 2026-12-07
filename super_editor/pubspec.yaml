@@ -36,7 +36,7 @@ dependencies:
     sdk: flutter
   flutter_test:
     sdk: flutter
-  flutter_test_robots: ^0.0.24
+  flutter_test_robots: ^1.2.1
   follow_the_leader: ^0.5.3
   golden_toolkit: ^0.15.0
   http: ^1.2.2
@@ -55,18 +55,18 @@ dependencies:
   url_launcher: ^6.3.1
   uuid: ^4.5.1
 
-#dependency_overrides:
-#  # Override to local mono-repo path so devs can test this repo
-#  # against changes that they're making to other mono-repo packages
+dependency_overrides:
+  # Override to local mono-repo path so devs can test this repo
+  # against changes that they're making to other mono-repo packages
 #  attributed_text:
 #    path: ../attributed_text
-#  super_text_layout:
-#    path: ../super_text_layout
+  super_text_layout:
+    path: ../super_text_layout
 
 dev_dependencies:
   args: ^2.3.1
   flutter_lints: ^2.0.1
-  flutter_test_goldens: ^0.0.11
+  flutter_test_goldens: ^0.1.0
   flutter_test_runners: ^0.0.4
   golden_bricks: ^1.0.0
   golden_runner: ^0.2.0

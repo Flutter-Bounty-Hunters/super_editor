@@ -1,6 +1,7 @@
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
+import "package:super_keyboard/src/super_keyboard_android_snapshot.dart";
 import "package:super_keyboard/super_keyboard.dart";
 
 class SuperKeyboardAndroidBuilder extends StatefulWidget {
@@ -84,6 +85,15 @@ class SuperKeyboardAndroid {
   /// Disable platform-side logging, e.g., Android logs.
   Future<void> disablePlatformLogging() async {
     await _methodChannel.invokeMethod("stopLogging");
+  }
+
+  /// Collects keyboard-related state that Android reports through `InputMethodManager`,
+  /// `InputManager`, `Settings.Secure`, and `PackageManager`, all at the same moment.
+  ///
+  /// See [AndroidKeyboardSnapshot] for the Android call that produces each value.
+  Future<AndroidKeyboardSnapshot> getKeyboardSnapshot() async {
+    final message = await _methodChannel.invokeMapMethod<Object?, Object?>("getKeyboardSnapshot");
+    return androidKeyboardSnapshotFromPlatform(message!);
   }
 
   ValueListenable<MobileWindowGeometry> get geometry => _geometry;

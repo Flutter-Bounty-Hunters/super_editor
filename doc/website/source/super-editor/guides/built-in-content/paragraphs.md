@@ -1,5 +1,6 @@
 ---
 title: Paragraphs
+contentRenderers: ["jinja", "markdown"]
 ---
 Super Editor ships with built-in support for paragraphs, which represent standard
 text in a document.
@@ -29,7 +30,7 @@ The easiest way to make stylistic adjustments to the built-in paragraph presenta
 is to customize Super Editor's default [stylesheet](/super-editor/guides/styling/style-a-document).
 
 ## References
-* [`ParagraphNode`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphNode-class.html) - node for paragraphs, headers, and blockquotes.
-* [`ParagraphComponentBuilder`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponentBuilder-class.html) - component builder for the visual representation of a paragraph.
-* [`ParagraphComponentViewModel`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponentViewModel-class.html) - view model that configures a `ParagraphComponent`.
-* [`ParagraphComponent`](https://pub.dev/documentation/super_editor/0.3.0-dev.23/super_editor/ParagraphComponent-class.html) - the visual presentation of a paragraph within a document.
+* [`ParagraphNode`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphNode-class.html) - node for paragraphs, headers, and blockquotes.
+* [`ParagraphComponentBuilder`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponentBuilder-class.html) - component builder for the visual representation of a paragraph.
+* [`ParagraphComponentViewModel`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponentViewModel-class.html) - view model that configures a `ParagraphComponent`.
+* [`ParagraphComponent`](https://pub.dev/documentation/super_editor/{{ package.dev_version }}/super_editor/ParagraphComponent-class.html) - the visual presentation of a paragraph within a document.

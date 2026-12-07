@@ -263,7 +263,7 @@ class _MobileMessageEditorState extends State<MobileMessageEditor> {
             Expanded(
               child: Text(
                 widget.hintText,
-                style: _hintTextStyleBuilder(context),
+                style: _hintTextStyle,
               ),
             ),
             IconButton(
@@ -362,9 +362,9 @@ class _ChatEditorState extends State<_ChatEditor> {
         shrinkWrap: false,
         stylesheet: messageEditorStylesheet,
         componentBuilders: [
-          HintComponentBuilder(
+          HintComponentBuilder.plainText(
             widget.hintText,
-            _hintTextStyleBuilder,
+            hintTextStyle: _hintTextStyle,
           ),
           ...defaultComponentBuilders,
         ],
@@ -373,10 +373,10 @@ class _ChatEditorState extends State<_ChatEditor> {
   }
 }
 
-TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
-      fontSize: 14,
-      color: Colors.grey,
-    );
+const _hintTextStyle = TextStyle(
+  fontSize: 14,
+  color: Colors.grey,
+);
 
 class _SlackMobileEditorToolbar extends StatefulWidget {
   const _SlackMobileEditorToolbar({

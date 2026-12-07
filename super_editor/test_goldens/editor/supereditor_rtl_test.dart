@@ -23,7 +23,6 @@ void main() {
         // Type the text "Example".
         await tester.ime.typeText(
           "مثال",
-          getter: imeClientGetter,
         );
 
         await screenMatchesGolden(
@@ -53,7 +52,6 @@ void main() {
         // Type the text "Example".
         await tester.ime.typeText(
           "مثال",
-          getter: imeClientGetter,
         );
 
         await screenMatchesGolden(
@@ -83,7 +81,6 @@ void main() {
         // Type the text "Example".
         await tester.ime.typeText(
           "مثال",
-          getter: imeClientGetter,
         );
 
         await screenMatchesGolden(
@@ -113,7 +110,6 @@ void main() {
         // Type the text "Example".
         await tester.ime.typeText(
           "مثال",
-          getter: imeClientGetter,
         );
 
         await screenMatchesGolden(

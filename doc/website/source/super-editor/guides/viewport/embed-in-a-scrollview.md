@@ -34,11 +34,13 @@ Embedding `SuperEditor` as a `Sliver` is trivial - simply treat it like any othe
 `Sliver`.
 
 ```dart
+@override
 Widget build(BuildContext context) {
   return CustomScrollView(
     slivers: [
       CollapsibleHeader(),
       SuperEditor(
+        editor: _editor,
         // ...
       ),
       InfiniteCommentThread(),
@@ -53,12 +55,13 @@ To embed `SuperEditor` in a scrolling experience such as a `ListView`, configure
 to size itself intrinsically.
 
 ```dart
+@override
 Widget build(BuildContext context) {
   return ListView(
     children: [
       Header(),
       SuperEditor(
-        // ...
+        editor: _editor,
         shrinkWrap: true,
         // ...
       ),

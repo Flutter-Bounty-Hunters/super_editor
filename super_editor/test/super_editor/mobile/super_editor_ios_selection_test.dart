@@ -584,7 +584,7 @@ void main() {
             selection: TextSelection(baseOffset: 0, extentOffset: 17),
             composing: TextRange.empty,
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // Ensure that we selected the entire document.
         expect(
@@ -640,7 +640,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 2),
             composing: TextRange.empty,
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // Ensure that the caret stayed in the empty paragraph, rather than selecting the entire document.
         expect(

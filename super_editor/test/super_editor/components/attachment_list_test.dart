@@ -693,7 +693,7 @@ Future<void> _pressBackspaceAdaptive(WidgetTester tester) async {
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:
     case TargetPlatform.iOS:
-      await tester.ime.backspace(getter: imeClientGetter);
+      await tester.ime.backspace();
       return;
     case TargetPlatform.macOS:
     case TargetPlatform.windows:

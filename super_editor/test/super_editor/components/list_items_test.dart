@@ -366,7 +366,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // Press enter to create a new list item.
         await tester.pressEnter();
@@ -414,7 +414,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // On Android, pressing ENTER generates a "\n" insertion.
         await tester.typeImeText("\n");
@@ -462,10 +462,10 @@ void main() {
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // On Android Web, pressing ENTER generates both a "\n" insertion and a newline input action.
-        await tester.pressEnterWithIme(getter: imeClientGetter);
+        await tester.pressEnterWithIme();
 
         // Ensure that a new, empty list item was created.
         expect(document.nodeCount, 2);
@@ -510,7 +510,7 @@ void main() {
             selection: TextSelection.collapsed(offset: 9),
             composing: TextRange.collapsed(9),
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // On iOS, pressing ENTER generates a newline action.
         await tester.testTextInput.receiveAction(TextInputAction.newline);
@@ -618,7 +618,7 @@ void main() {
         await tester.placeCaretInParagraph(document.first.id, 5);
 
         // On Android Web, pressing ENTER generates both a "\n" insertion and a newline input action.
-        await tester.pressEnterWithIme(getter: imeClientGetter);
+        await tester.pressEnterWithIme();
 
         // Ensure that a new item was created with part of the previous item.
         expect(document.nodeCount, 2);
@@ -1032,7 +1032,7 @@ A paragraph
         await tester.placeCaretInParagraph(document.first.id, 6);
 
         // On Android Web, pressing ENTER generates both a "\n" insertion and a newline input action.
-        await tester.pressEnterWithIme(getter: imeClientGetter);
+        await tester.pressEnterWithIme();
 
         // Ensure that a new, empty list item was created.
         expect(document.nodeCount, 2);
@@ -1174,7 +1174,7 @@ A paragraph
         await tester.placeCaretInParagraph(document.first.id, 5);
 
         // On Android Web, pressing ENTER generates both a "\n" insertion and a newline input action.
-        await tester.pressEnterWithIme(getter: imeClientGetter);
+        await tester.pressEnterWithIme();
 
         // Ensure that a new item was created with part of the previous item.
         expect(document.nodeCount, 2);

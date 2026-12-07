@@ -355,7 +355,6 @@ void main() {
               composing: TextRange.empty,
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure that the header became a paragraph.
@@ -391,7 +390,6 @@ void main() {
               composing: TextRange.empty,
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure that the blockquote became a paragraph.
@@ -427,7 +425,6 @@ void main() {
               composing: TextRange.empty,
             ),
           ],
-          getter: imeClientGetter,
         );
 
         // Ensure that the list item became a paragraph.

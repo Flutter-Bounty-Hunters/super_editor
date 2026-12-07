@@ -115,6 +115,9 @@ class CaretDocumentOverlayState extends DocumentLayoutLayerState<CaretDocumentOv
   @visibleForTesting
   bool get isCaretVisible => _blinkController.opacity == 1.0 && !_shouldHideCaretForExpandedSelection;
 
+  @visibleForTesting
+  double get caretOpacity => !_shouldHideCaretForExpandedSelection ? _blinkController.opacity : 0.0;
+
   /// Returns `true` if the selection is currently expanded, and we want to hide the caret when
   /// the selection is expanded.
   ///
