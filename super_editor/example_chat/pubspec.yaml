@@ -17,6 +17,10 @@ dependencies:
     path: ../
   super_keyboard: ^0.4.0
 
+dependency_overrides:
+  super_text_layout:
+    path: ../../super_text_layout
+
 dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_test:

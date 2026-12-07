@@ -444,7 +444,7 @@ void main() {
       expect(SuperEditorInspector.findMobileExpandedDragHandles(), findsNWidgets(2));
 
       // Press backspace to delete the word "Lorem" while the expanded handles are visible.
-      await tester.ime.backspace(getter: imeClientGetter);
+      await tester.ime.backspace();
 
       // Ensure the toolbar and the drag handles were hidden.
       expect(SuperEditorInspector.isMobileToolbarVisible(), isFalse);

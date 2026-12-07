@@ -1408,7 +1408,6 @@ void main() {
                 composing: TextRange.empty,
               ),
             ],
-            getter: imeClientGetter,
           );
 
           // Type text at the end of the paragraph.

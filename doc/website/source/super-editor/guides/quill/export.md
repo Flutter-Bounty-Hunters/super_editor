@@ -1,27 +1,19 @@
 ---
 title: Export Super Editor to Quill Deltas
-contentRenderers:
-  - jinja
-  - markdown
 ---
 Super Editor supports exporting its document to the Quill Delta format. The process
 of going from a Super Editor document to Quill Deltas is known as "serializing" your
 Super Editor document.
 
-To get started with serializing Quill documents, add the Super Editor Quill package:
-
-```yaml
-dependencies:
-  super_editor: any
-  super_editor_quill: ^{{ pub.super_editor_quill.version }}
-```
-
-The `super_editor_quill` package adds an extension method to `MutableDocument`s, which
-serializes the document to Quill Deltas.
+Quill Delta serialization is built directly into the `super_editor` package — no additional
+package is required. `super_editor` provides a `QuillDelta` extension method on `MutableDocument`
+to serialize the document to Quill Deltas.
 
 To serialize your document to Quill Deltas, call `toQuillDeltas()` on your document:
 
 ```dart
+import 'package:super_editor/super_editor.dart';
+
 final MutableDocument mySuperEditorDocument = getMySuperEditorDocument();
 
 final quillDocument = mySuperEditorDocument.toQuillDeltas();
@@ -29,7 +21,7 @@ final quillDocument = mySuperEditorDocument.toQuillDeltas();
 
 ## Custom Blocks, Attributes, and Inline Embeds
 It's common among Quill use-cases to extend the Quill Delta format to include new types of
-blocks, attributes, and inline embeds. Super Editor Quill allows you to provide your own such
+blocks, attributes, and inline embeds. Super Editor allows you to provide your own
 serializers.
 
 Pass your custom serializers to the `toQuillDeltas()` method:
@@ -45,24 +37,27 @@ final quillDocument = mySuperEditorDocument.toQuillDeltas(
 ```
 
 ### Custom Block Serializers
-To serialize a Super Editor `DocumentNode` into a Quill Delta block, implement a
-`DeltaSerializer`.
+To serialize a Super Editor `DocumentNode` into a Quill Delta block, implement
+`DeltaSerializer` (importing `Delta` and `Operation` from `package:dart_quill_delta/dart_quill_delta.dart`).
 
-The following hypothetical example implements a Quill serializer for a video block:
+The following hypothetical example implements a Quill serializer for a callout block:
 
 ```dart
-class VideoBlockSerializer implements DeltaSerializer {
-  const VideoBlockSerializer();
-  
+import 'package:dart_quill_delta/dart_quill_delta.dart';
+import 'package:super_editor/super_editor.dart';
+
+class CalloutBlockSerializer implements DeltaSerializer {
+  const CalloutBlockSerializer();
+
   @override
   bool serialize(DocumentNode node, Delta deltas) {
-    if (node is! VideoNode) {
+    if (node is! CalloutNode) {
       return false;
     }
 
     deltas.operations.add(
       Operation.insert({
-        "video": node.url,
+        'callout': node.calloutType,
       }),
     );
 
@@ -80,13 +75,17 @@ The following hypothetical example extends `TextBlockDeltaSerializer` and adds s
 
 ```dart
 class MyAppParagraphSerializer extends TextBlockDeltaSerializer {
+  const MyAppParagraphSerializer({
+    super.inlineEmbedDeltaSerializers = const [],
+  });
+
   @override
   @protected
   Map<String, dynamic> getInlineAttributesFor(Set<Attribution> superEditorAttributions) {
     // Collect any standard Quill Delta attributes that exist in the current
     // span of text.
-    final inlineAttributes = super.getInlineAttributesFor(superEditorAttribions);
-    
+    final inlineAttributes = super.getInlineAttributesFor(superEditorAttributions);
+
     // This hypothetical example assumes that your editor has the concept
     // of a `UserTagAttribution`.
     final userTag = superEditorAttributions.whereType<UserTagAttribution>().firstOrNull;
@@ -98,16 +97,27 @@ class MyAppParagraphSerializer extends TextBlockDeltaSerializer {
         'userName': userTag.name,
       };
     }
-    
+
     return inlineAttributes;
   }
 }
 ```
 
 ### Custom Inline Embeds
-Currently, Super Editor doesn't support the concept of inline widgets, which means there's no
-structure that would yield inline embeds. Therefore, no support currently exists for serializing
-inline embeds.
+To serialize inline placeholders or attributed inline embeds within text blocks, implement
+`InlineEmbedDeltaSerializer` and pass your serializers via `inlineEmbedDeltaSerializers` on
+`ParagraphDeltaSerializer`, `ListItemDeltaSerializer`, `TaskDeltaSerializer`, or your own
+`TextBlockDeltaSerializer` subclass:
 
-In the future, when Super Editor adjusts the definition of `AttributedText` to support inline
-non-text content, `super_editor_quill` will be updated, accordingly.
+```dart
+final quillDocument = mySuperEditorDocument.toQuillDeltas(
+  serializers: [
+    const ParagraphDeltaSerializer(
+      inlineEmbedDeltaSerializers: [
+        MyInlineEmbedSerializer(),
+      ],
+    ),
+    ...defaultDeltaSerializers,
+  ],
+);
+```

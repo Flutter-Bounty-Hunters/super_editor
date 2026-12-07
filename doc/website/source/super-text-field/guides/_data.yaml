@@ -9,4 +9,4 @@ navigation:
     - title: Getting Started
       items:
         - title: Quickstart
-          url: super-text-field/quickstart
+          url: super-text-field/guides/quickstart

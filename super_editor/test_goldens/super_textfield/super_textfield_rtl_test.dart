@@ -4,7 +4,6 @@ import "package:flutter_test_robots/flutter_test_robots.dart";
 import "package:golden_toolkit/golden_toolkit.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
-import "package:super_editor/super_reader_test.dart";
 import "package:super_editor/super_test.dart";
 import "package:super_editor/super_text_field_test.dart";
 
@@ -21,7 +20,6 @@ void main() {
         // Type the text "Example".
         await tester.ime.typeText(
           "مثال",
-          getter: imeClientGetter,
         );
         await tester.pumpAndSettle();
 
@@ -49,6 +47,7 @@ Future<void> _pumpTestApp(WidgetTester tester) async {
               color: Colors.yellow,
               child: SuperTextField(
                 textController: controller,
+                inputSource: TextInputSource.ime,
                 maxLines: 10,
                 lineHeight: 16,
               ),

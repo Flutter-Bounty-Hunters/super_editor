@@ -15,7 +15,7 @@ void main() {
       await tester //
           .createDocument()
           .withSingleEmptyParagraph()
-          .withAddedComponents([HintComponentBuilder("Hello", (_) => const TextStyle())])
+          .withAddedComponents([const HintComponentBuilder.plainText("Hello", hintTextStyle: TextStyle())])
           .autoFocus(false)
           .pump();
 

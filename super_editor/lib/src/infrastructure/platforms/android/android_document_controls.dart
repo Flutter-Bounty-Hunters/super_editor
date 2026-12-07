@@ -258,6 +258,9 @@ class AndroidControlsDocumentLayerState
   bool get isCaretVisible => _caretBlinkController.opacity == 1.0 && isCaretDisplayed;
 
   @visibleForTesting
+  double get caretOpacity => isCaretDisplayed ? _caretBlinkController.opacity : 0.0;
+
+  @visibleForTesting
   Duration get caretFlashPeriod => _caretBlinkController.flashPeriod;
 
   @visibleForTesting

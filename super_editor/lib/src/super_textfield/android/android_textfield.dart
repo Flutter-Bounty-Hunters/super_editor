@@ -18,6 +18,7 @@ import "package:super_editor/src/super_textfield/android/_user_interaction.dart"
 import "package:super_editor/src/super_textfield/infrastructure/fill_width_if_constrained.dart";
 import "package:super_editor/src/super_textfield/infrastructure/hint_text.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_field_gestures_interaction_overrides.dart";
+import "package:super_editor/src/super_textfield/infrastructure/text_field_semantics.dart";
 import "package:super_editor/src/super_textfield/infrastructure/text_scrollview.dart";
 import "package:super_editor/src/super_textfield/input_method_engine/_ime_text_editing_controller.dart";
 import "package:super_editor/src/super_textfield/metrics.dart";
@@ -37,6 +38,7 @@ class SuperAndroidTextField extends StatefulWidget {
     this.textAlign,
     this.textStyleBuilder = defaultTextFieldStyleBuilder,
     this.inlineWidgetBuilders = const [],
+    this.inheritDefaultTextStyle = false,
     this.hintBehavior = HintBehavior.displayHintUntilFocus,
     this.hintBuilder,
     this.minLines,
@@ -78,6 +80,9 @@ class SuperAndroidTextField extends StatefulWidget {
 
   /// {@macro super_text_field_inline_widget_builders}
   final InlineWidgetBuilderChain inlineWidgetBuilders;
+
+  /// {@macro super_text_field_inherit_default_text_style}
+  final bool inheritDefaultTextStyle;
 
   /// Policy for when the hint should be displayed.
   final HintBehavior hintBehavior;
@@ -593,48 +598,56 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
 
   @override
   Widget build(BuildContext context) {
-    return TapRegion(
-      groupId: widget.tapRegionGroupId,
-      child: Focus(
-        key: _textFieldKey,
-        focusNode: _focusNode,
-        onKeyEvent: _onKeyEventPressed,
-        child: CompositedTransformTarget(
-          link: _textFieldLayerLink,
-          child: AndroidTextFieldTouchInteractor(
-            focusNode: _focusNode,
-            tapHandlers: widget.tapHandlers,
-            textKey: _textContentKey,
-            getGlobalCaretRect: _getGlobalCaretRect,
-            textFieldLayerLink: _textFieldLayerLink,
-            textController: _textEditingController,
-            editingOverlayController: _editingOverlayController,
-            textScrollController: _textScrollController,
-            isMultiline: _isMultiline,
-            handleColor: widget.handlesColor,
-            showDebugPaint: widget.showDebugPaint,
-            child: TextScrollView(
-              key: _scrollKey,
-              textScrollController: _textScrollController,
+    return SuperTextFieldSemantics(
+      textController: _textEditingController,
+      focusNode: _focusNode,
+      isMultiline: _isMultiline,
+      textLayout: () => textLayout,
+      keyboardType: widget.imeConfiguration?.inputType,
+      child: TapRegion(
+        groupId: widget.tapRegionGroupId,
+        child: Focus(
+          key: _textFieldKey,
+          focusNode: _focusNode,
+          includeSemantics: false,
+          onKeyEvent: _onKeyEventPressed,
+          child: CompositedTransformTarget(
+            link: _textFieldLayerLink,
+            child: AndroidTextFieldTouchInteractor(
+              focusNode: _focusNode,
+              tapHandlers: widget.tapHandlers,
               textKey: _textContentKey,
-              textEditingController: _textEditingController,
-              textAlign: _textAlign,
-              minLines: widget.minLines,
-              maxLines: widget.maxLines,
-              lineHeight: widget.lineHeight,
-              padding: EdgeInsets.only(top: widget.padding?.top ?? 0, bottom: widget.padding?.bottom ?? 0),
-              perLineAutoScrollDuration: const Duration(milliseconds: 100),
+              getGlobalCaretRect: _getGlobalCaretRect,
+              textFieldLayerLink: _textFieldLayerLink,
+              textController: _textEditingController,
+              editingOverlayController: _editingOverlayController,
+              textScrollController: _textScrollController,
+              isMultiline: _isMultiline,
+              handleColor: widget.handlesColor,
               showDebugPaint: widget.showDebugPaint,
-              child: FillWidthIfConstrained(
-                child: Padding(
-                  padding: EdgeInsets.only(left: widget.padding?.left ?? 0, right: widget.padding?.right ?? 0),
-                  child: CompositedTransformTarget(
-                    link: _textContentLayerLink,
-                    child: ListenableBuilder(
-                      listenable: _textEditingController,
-                      builder: (context, _) {
-                        return _buildSelectableText();
-                      },
+              child: TextScrollView(
+                key: _scrollKey,
+                textScrollController: _textScrollController,
+                textKey: _textContentKey,
+                textEditingController: _textEditingController,
+                textAlign: _textAlign,
+                minLines: widget.minLines,
+                maxLines: widget.maxLines,
+                lineHeight: widget.lineHeight,
+                padding: EdgeInsets.only(top: widget.padding?.top ?? 0, bottom: widget.padding?.bottom ?? 0),
+                perLineAutoScrollDuration: const Duration(milliseconds: 100),
+                showDebugPaint: widget.showDebugPaint,
+                child: FillWidthIfConstrained(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: widget.padding?.left ?? 0, right: widget.padding?.right ?? 0),
+                    child: CompositedTransformTarget(
+                      link: _textContentLayerLink,
+                      child: ListenableBuilder(
+                        listenable: _textEditingController,
+                        builder: (context, _) {
+                          return _buildSelectableText();
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -647,9 +660,20 @@ class SuperAndroidTextFieldState extends State<SuperAndroidTextField>
   }
 
   Widget _buildSelectableText() {
+    final defaultTextStyle = widget.inheritDefaultTextStyle ? DefaultTextStyle.of(context).style : null;
     final textSpan = _textEditingController.text.isNotEmpty
-        ? _textEditingController.text.computeInlineSpan(context, widget.textStyleBuilder, widget.inlineWidgetBuilders)
-        : TextSpan(text: "", style: widget.textStyleBuilder({}));
+        ? _textEditingController.text.computeInlineSpan(
+            context,
+            widget.textStyleBuilder,
+            widget.inlineWidgetBuilders,
+            defaultTextStyle: defaultTextStyle,
+          )
+        : TextSpan(
+            text: "",
+            style: defaultTextStyle != null
+                ? defaultTextStyle.merge(widget.textStyleBuilder({}))
+                : widget.textStyleBuilder({}),
+          );
 
     return Directionality(
       textDirection: _textDirection,

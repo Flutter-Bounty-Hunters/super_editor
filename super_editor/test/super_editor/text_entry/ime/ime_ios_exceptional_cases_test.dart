@@ -20,7 +20,7 @@ void main() {
         await tester.placeCaretInParagraph("1", 0);
 
         // Create a second empty paragraph.
-        await tester.pressEnterWithIme(getter: imeClientGetter);
+        await tester.pressEnterWithIme();
         expect(SuperEditorInspector.findDocument()!.length, 2);
 
         // Backspace to delete the 2nd empty paragraph. We run this deletion
@@ -42,7 +42,7 @@ void main() {
             ),
             composing: TextRange.empty,
           ),
-        ], getter: imeClientGetter);
+        ]);
 
         // Ensure that we deleted the 2nd paragraph and moved back up to the first.
         final document = SuperEditorInspector.findDocument()!;
@@ -87,7 +87,7 @@ void main() {
               ),
               composing: TextRange(start: 2, end: 3),
             ),
-          ], getter: imeClientGetter);
+          ]);
           await tester.ime.sendDeltas(const [
             TextEditingDeltaInsertion(
               oldText: ". a",
@@ -99,7 +99,7 @@ void main() {
               ),
               composing: TextRange(start: 2, end: 5),
             ),
-          ], getter: imeClientGetter);
+          ]);
           await tester.ime.sendDeltas(const [
             TextEditingDeltaInsertion(
               oldText: ". a a",
@@ -111,7 +111,7 @@ void main() {
               ),
               composing: TextRange(start: 2, end: 7),
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Simulate the user accepting the suggestion from the keyboard.
           //
@@ -192,7 +192,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 7),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
           await tester.ime.sendDeltas([
             const TextEditingDeltaInsertion(
               oldText: ". Fixed",
@@ -201,7 +201,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 8),
               composing: TextRange.empty,
             )
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure the text was replaced and the style was preserved.
           expect(testContext.document, equalsMarkdown("**Fixed** "));
@@ -233,7 +233,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 3, affinity: TextAffinity.downstream),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           // Simulate the user typing "ㅛ" and the IME converting the "ㅅㅛ" to "쇼".
           await tester.ime.sendDeltas(const [
@@ -271,7 +271,7 @@ void main() {
               ),
               composing: TextRange.empty,
             )
-          ], getter: imeClientGetter);
+          ]);
 
           // Ensure text and selection were updated.
           expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "쇼");
@@ -317,7 +317,7 @@ void main() {
               selection: TextSelection.collapsed(offset: 9),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
 
           await tester.ime.sendDeltas([
             const TextEditingDeltaInsertion(
@@ -330,7 +330,7 @@ void main() {
               ),
               composing: TextRange.empty,
             ),
-          ], getter: imeClientGetter);
+          ]);
           await tester.pump();
 
           final document = testContext.document;

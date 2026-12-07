@@ -109,7 +109,6 @@ void main() {
             composing: TextRange.empty,
           ),
         ],
-        getter: imeClientGetter,
       );
 
       // Ensure the last character was deleted.

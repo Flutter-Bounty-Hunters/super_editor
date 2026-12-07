@@ -547,7 +547,7 @@ class _ChatEditorState extends State<_ChatEditor> {
           shrinkWrap: false,
           stylesheet: _chatStylesheet,
           componentBuilders: const [
-            HintComponentBuilder("Send a message...", _hintTextStyleBuilder),
+            HintComponentBuilder.plainText("Send a message...", hintTextStyle: _hintTextStyle),
             ...defaultComponentBuilders,
           ],
           plugins: {
@@ -644,9 +644,9 @@ final _chatStylesheet = Stylesheet(
   inlineWidgetBuilders: defaultInlineWidgetBuilderChain,
 );
 
-TextStyle _hintTextStyleBuilder(BuildContext context) => const TextStyle(
-      color: Colors.grey,
-    );
+const _hintTextStyle = TextStyle(
+  color: Colors.grey,
+);
 
 // FIXME: This widget is required because of the current shrink wrap behavior
 //        of Super Editor. If we set `shrinkWrap` to `false` then the bottom
