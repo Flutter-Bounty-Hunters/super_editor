@@ -1046,9 +1046,8 @@ class IOSDraggableTextFieldCaretState extends State<IOSDraggableTextFieldCaret> 
     final newDragOffset = widget.caretDragOffset.value;
     if (newDragOffset == null) {
       if (_latestCaretDragOffset != null) {
-        _caretReleaseAnimationController
-          ..reset()
-          ..forward();
+        _caretReleaseAnimationController.reset();
+        unawaited(_caretReleaseAnimationController.forward());
       }
       setState(() {});
       return;

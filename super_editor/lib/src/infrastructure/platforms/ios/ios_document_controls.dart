@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/foundation.dart";
 import "package:flutter/rendering.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -721,9 +723,8 @@ class IosControlsDocumentLayerState
       if (_latestCaretDragOffset != null) {
         // The user released the dragged caret. Animate the caret from where the
         // finger released it to the nearest legal document selection position.
-        _caretReleaseAnimationController
-          ..reset()
-          ..forward();
+        _caretReleaseAnimationController.reset();
+        unawaited(_caretReleaseAnimationController.forward());
       }
       setState(() {});
       return;
