@@ -1,12 +1,12 @@
-PUSHD attributed_text
+PUSHD packages\attributed_text
 CALL dart test || GOTO :END
 POPD
 
-PUSHD super_editor
+PUSHD packages\super_editor
 CALL flutter test || GOTO :END
 POPD
 
-PUSHD super_text_layout
+PUSHD packages\super_text_layout
 CALL flutter test || GOTO :END
 POPD
 

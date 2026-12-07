@@ -6,7 +6,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the bear project directory
-        working-directory: ./super_clones/bear
+        working-directory: ./app_clones/bear
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -19,6 +19,9 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
 
       # Build the clone
       - run: flutter build macos --debug
@@ -28,7 +31,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the google_docs project directory
-        working-directory: ./super_clones/google_docs
+        working-directory: ./app_clones/google_docs
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -41,6 +44,9 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
 
       # Build the clone
       - run: flutter build macos --debug
@@ -50,7 +56,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the medium project directory
-        working-directory: ./super_clones/medium
+        working-directory: ./app_clones/medium
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -63,6 +69,9 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
 
       # Build the clone
       - run: flutter build web --debug
@@ -72,7 +81,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the obsidian project directory
-        working-directory: ./super_clones/obsidian
+        working-directory: ./app_clones/obsidian
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -85,6 +94,9 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
 
       # Build the clone
       - run: flutter build macos --debug
@@ -94,7 +106,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the slack project directory
-        working-directory: ./super_clones/slack
+        working-directory: ./app_clones/slack
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -107,6 +119,9 @@ jobs:
 
       # Download all the packages that the app uses
       - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
 
       # Build the clone
       - run: flutter build macos --debug
@@ -116,7 +131,7 @@ jobs:
     defaults:
       run:
         # Run everything from within the quill project directory
-        working-directory: ./super_clones/quill
+        working-directory: ./app_clones/quill
     steps:
       # Checkout the PR branch
       - uses: actions/checkout@v3
@@ -130,5 +145,188 @@ jobs:
       # Download all the packages that the app uses
       - run: flutter pub get
 
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
+
       # Build the clone
       - run: flutter build macos --debug
+
+  build_ios_messenger:
+    runs-on: macos-latest
+    defaults:
+      run:
+        # Run everything from within the ios_messenger project directory
+        working-directory: ./app_clones/ios_messenger
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+          architecture: x64
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Run the clone's tests, if it has any, so that the build fails when a test fails
+      - run: if [ -d test ]; then flutter test; fi
+
+      # Build the clone. The iOS Messenger clone only targets mobile, so build it for
+      # the iOS simulator, which doesn't require code signing.
+      - run: flutter build ios --simulator --debug
+
+  analyze_bear:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/bear
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_google_docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/google_docs
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_ios_messenger:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/ios_messenger
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_medium:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/medium
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_obsidian:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/obsidian
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_quill:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/quill
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
+
+  analyze_slack:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./app_clones/slack
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "master"
+
+      # Download all the packages that the app uses
+      - run: flutter pub get
+
+      # Enforce static analysis, one directory at a time. Analyzer plugins, e.g.,
+      # leancode_lint, silently drop their diagnostics when one run spans more than
+      # one directory. Don't combine these.
+      - run: flutter analyze lib
