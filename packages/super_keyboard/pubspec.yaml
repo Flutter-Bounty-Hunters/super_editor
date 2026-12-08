@@ -12,8 +12,8 @@ topics:
   - editor
 
 environment:
-  sdk: ^3.6.0
-  flutter: '>=3.3.0'
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
 
 resolution: workspace
 

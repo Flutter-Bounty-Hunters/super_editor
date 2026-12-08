@@ -1,3 +1,8 @@
+## Unreleased
+
+* Add Swift Package Manager support while retaining CocoaPods support.
+* Require Flutter 3.41 and Dart 3.11 or later.
+
 ## [0.2.3]
 ### Jan 19, 2026
 * **CHANGED PACKAGE TO A PLUGIN**
