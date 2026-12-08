@@ -28,7 +28,6 @@ dependencies:
   cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
-  flutter_keyboard_visibility: ^6.0.0
   flutter_localizations:
     sdk: flutter
   follow_the_leader: ^0.5.3
