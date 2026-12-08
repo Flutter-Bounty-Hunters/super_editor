@@ -1,0 +1,36 @@
+name: Apple plugin builds
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: super_keyboard
+            platform: ios
+            target: lib/main.dart
+          - package: super_editor_clipboard
+            platform: ios
+            target: lib/main.dart
+          - package: super_editor_spellcheck
+            platform: macos
+            target: lib/main_plugin_sample.dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.44.6"
+      - run: flutter config --enable-swift-package-manager
+      - run: flutter pub get
+      - name: Build iOS simulator example
+        if: matrix.platform == 'ios'
+        working-directory: packages/${{ matrix.package }}/example
+        run: flutter build ios --simulator --debug --no-pub -t ${{ matrix.target }}
+      - name: Build macOS example
+        if: matrix.platform == 'macos'
+        working-directory: packages/${{ matrix.package }}/example
+        run: flutter build macos --debug --no-pub -t ${{ matrix.target }}
