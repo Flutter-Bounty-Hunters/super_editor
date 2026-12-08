@@ -1,3 +1,8 @@
+## Unreleased
+
+* Add Swift Package Manager support while retaining CocoaPods support.
+* Require Flutter 3.41 and Dart 3.11 or later.
+
 ## [0.4.3]
 ### Dec 7, 2026
 * FEATURE: Add `SuperKeyboard.findKeyboardInfo()`, which returns a one-line summary of the device's software and physical keyboards for logs and error reports.

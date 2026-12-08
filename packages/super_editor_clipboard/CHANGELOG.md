@@ -1,3 +1,8 @@
+## Unreleased
+
+* Add Swift Package Manager support while retaining CocoaPods support.
+* Require Flutter 3.41 and Dart 3.11 or later.
+
 ## [0.2.10]
 ### March 28, 2026
 * Adjustment: Updated `super_keyboard` dep to `v0.4.0`.
