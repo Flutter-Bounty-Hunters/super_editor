@@ -1,28 +1,16 @@
 PODS:
   - FlutterMacOS (1.0.0)
-  - super_editor_spellcheck (0.0.1):
-    - FlutterMacOS
-  - url_launcher_macos (0.0.1):
-    - FlutterMacOS
 
 DEPENDENCIES:
   - FlutterMacOS (from `Flutter/ephemeral`)
-  - super_editor_spellcheck (from `Flutter/ephemeral/.symlinks/plugins/super_editor_spellcheck/macos`)
-  - url_launcher_macos (from `Flutter/ephemeral/.symlinks/plugins/url_launcher_macos/macos`)
 
 EXTERNAL SOURCES:
   FlutterMacOS:
     :path: Flutter/ephemeral
-  super_editor_spellcheck:
-    :path: Flutter/ephemeral/.symlinks/plugins/super_editor_spellcheck/macos
-  url_launcher_macos:
-    :path: Flutter/ephemeral/.symlinks/plugins/url_launcher_macos/macos
 
 SPEC CHECKSUMS:
-  FlutterMacOS: 8f6f14fa908a6fb3fba0cd85dbd81ec4b251fb24
-  super_editor_spellcheck: 5063cbc89fc64c395067cf5b25fd56081920949b
-  url_launcher_macos: 5f437abeda8c85500ceb03f5c1938a8c5a705399
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
 
-PODFILE CHECKSUM: 236401fc2c932af29a9fcf0e97baeeb2d750d367
+PODFILE CHECKSUM: f0c21717cb7ee9112f915044c74bfceb5b12e02a
 
-COCOAPODS: 1.14.2
+COCOAPODS: 1.16.2
