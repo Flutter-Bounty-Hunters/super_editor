@@ -1,0 +1,83 @@
+import "package:flutter/foundation.dart";
+import "package:super_editor/super_editor.dart";
+
+/// Bear's custom red-underlined text (`~text~`, `⌘U`).
+///
+/// Rendered with [CustomUnderlineStyler] using Bear Red (`#DA5052`) while keeping
+/// the text glyph color dark (`#444444`).
+const bearUnderlineType = "bear_underline";
+const bearUnderlineAttribution = CustomUnderlineAttribution(bearUnderlineType);
+
+/// Bear's yellow marker highlighter (`==text==`, `⇧⌘M`).
+const bearHighlightAttribution = NamedAttribution("bear_highlight");
+
+/// Bear's inline `#tag` pill (e.g., `#bear`, `#hobby/3D printing#`).
+const bearTagAttribution = NamedAttribution("bear_tag");
+
+/// Bear's inline `[[WikiLink]]` attribution.
+@immutable
+class BearWikiLinkAttribution implements Attribution {
+  const BearWikiLinkAttribution({
+    required this.targetNoteTitle,
+    this.heading,
+  });
+
+  final String targetNoteTitle;
+  final String? heading;
+
+  @override
+  String get id => "bear_wiki_link";
+
+  @override
+  bool canMergeWith(Attribution other) => this == other;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BearWikiLinkAttribution &&
+          targetNoteTitle == other.targetNoteTitle &&
+          heading == other.heading;
+
+  @override
+  int get hashCode => Object.hash(targetNoteTitle, heading);
+}
+
+/// Bear's muted gray revealed Markdown syntax token (`**`, `_`, `~`, `~~`, `==`, `` ` ``)
+/// that appears when the caret enters/adjoins a formatted span and collapses when it leaves.
+@immutable
+class BearMarkdownSyntaxAttribution implements Attribution {
+  const BearMarkdownSyntaxAttribution({
+    required this.forStyleId,
+    required this.isOpening,
+  });
+
+  /// Identifier of the style attribution this syntax token belongs to.
+  final String forStyleId;
+
+  /// `true` for opening delimiter (`**` before text), `false` for closing delimiter.
+  final bool isOpening;
+
+  @override
+  String get id => "bear_markdown_syntax";
+
+  @override
+  bool canMergeWith(Attribution other) => this == other;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BearMarkdownSyntaxAttribution &&
+          forStyleId == other.forStyleId &&
+          isOpening == other.isOpening;
+
+  @override
+  int get hashCode => Object.hash(forStyleId, isOpening);
+}
+
+/// Metadata key storing an optional code language tag (e.g., `py`, `dart`) on a code [ParagraphNode].
+const bearCodeLanguageMetadataKey = "bearCodeLanguage";
+
+/// Regex matching Bear tags: `#multi word#`, `#parent/child#`, or `#single_tag`.
+final bearInlineTagRegExp = RegExp(
+  r"(?:^|(?<=\s))(?:#([^#\n]+?)#|#([A-Za-z0-9_/\-]+))(?=$|[\s.,;:!?)])",
+);

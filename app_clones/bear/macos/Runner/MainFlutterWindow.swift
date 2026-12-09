@@ -13,7 +13,7 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
     
     // Remove the title bar and expand content to fill the entire window.
-    self.setContentSize(NSSize(width: 1000, height: 650))
+    self.setContentSize(NSSize(width: 1280, height: 800))
     self.styleMask.update(with: StyleMask.fullSizeContentView)
     self.titleVisibility = TitleVisibility.hidden
     self.titlebarAppearsTransparent = true

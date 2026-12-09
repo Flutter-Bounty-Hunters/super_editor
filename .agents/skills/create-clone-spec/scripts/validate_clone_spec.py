@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Validates a clone_spec/ dossier for completeness, integrity, and media size hygiene.
+
+Usage:
+  validate_clone_spec.py <path/to/clone_spec> [--max-media-mb 4.0]
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+
+REQUIRED_SPEC_FILES = [
+    "visual_spec.md",
+    "design_tokens.json",
+    "ux_behaviors.md",
+    "content_and_formatting_matrix.md",
+    "feature_tiers.md",
+    "unknowns.md",
+    "sources.md",
+]
+
+REQUIRED_MATRIX_SECTIONS = [
+    "Inline",
+    "Block",
+    "Table",
+    "Embed",
+]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate a clone_spec/ directory.")
+    parser.add_argument("spec_dir", help="Path to app_clones/<clone>/clone_spec")
+    parser.add_argument("--max-media-mb", type=float, default=4.0, help="Warn/fail threshold for total media MB")
+    args = parser.parse_args()
+
+    spec_dir = os.path.abspath(args.spec_dir)
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    manifest_path = os.path.join(spec_dir, "manifest.json")
+    if not os.path.isfile(manifest_path):
+        print(f"FAIL: Missing {manifest_path}")
+        return 1
+
+    try:
+        manifest = json.load(open(manifest_path, encoding="utf-8"))
+    except Exception as e:
+        print(f"FAIL: Invalid JSON in manifest.json: {e}")
+        return 1
+
+    # 1. Check required spec files exist and are non-empty
+    spec_files_map = manifest.get("spec_files", {})
+    for req in REQUIRED_SPEC_FILES:
+        full = os.path.join(spec_dir, req)
+        if not os.path.isfile(full):
+            errors.append(f"Missing required spec file: {req}")
+        elif os.path.getsize(full) < 100:
+            errors.append(f"Spec file appears too small/stubbed ({os.path.getsize(full)} B): {req}")
+        if req not in spec_files_map.values():
+            warnings.append(f"{req} exists but is not registered in manifest.json spec_files")
+
+    # 2. Validate design_tokens.json structure & hex citation discipline
+    tokens_path = os.path.join(spec_dir, "design_tokens.json")
+    if os.path.isfile(tokens_path):
+        try:
+            tokens = json.load(open(tokens_path, encoding="utf-8"))
+            for key in ("target_version", "sampling_method", "themes", "typography", "layout_and_radii"):
+                if key not in tokens:
+                    errors.append(f"design_tokens.json missing required top-level key: '{key}'")
+            raw_tokens = json.dumps(tokens)
+            hex_count = len(re.findall(r"#[0-9A-Fa-f]{6}", raw_tokens))
+            if hex_count < 6:
+                warnings.append(f"design_tokens.json has very few hex tokens ({hex_count}); verify pixel sampling")
+        except Exception as e:
+            errors.append(f"Invalid JSON in design_tokens.json: {e}")
+
+    # 3. Validate content_and_formatting_matrix.md covers all 4 mandatory buckets
+    matrix_path = os.path.join(spec_dir, "content_and_formatting_matrix.md")
+    if os.path.isfile(matrix_path):
+        matrix_text = open(matrix_path, encoding="utf-8").read()
+        for sec in REQUIRED_MATRIX_SECTIONS:
+            if sec.lower() not in matrix_text.lower():
+                errors.append(f"content_and_formatting_matrix.md missing coverage for '{sec}' bucket")
+
+    # 4. Validate media files referenced in manifest.json exist & check size budget
+    media = manifest.get("media", {})
+    screenshots = media.get("screenshots", [])
+    clips = media.get("clips", [])
+    if not screenshots:
+        errors.append("manifest.json lists 0 screenshots; visual specs must be grounded in screenshots")
+
+    total_bytes = 0
+    seen_ids: set[str] = set()
+    for s in screenshots:
+        sid = s.get("id", "<missing>")
+        if sid in seen_ids:
+            errors.append(f"Duplicate screenshot id: {sid}")
+        seen_ids.add(sid)
+        rel = s.get("path", "")
+        full = os.path.join(spec_dir, rel)
+        if not os.path.isfile(full):
+            errors.append(f"Missing screenshot {sid}: {rel}")
+        else:
+            sz = os.path.getsize(full)
+            total_bytes += sz
+            if sz > 600 * 1024:
+                warnings.append(f"Screenshot {sid} ({rel}) is large ({sz // 1024} KB); consider compressing")
+
+    for c in clips:
+        cid = c.get("id", "<missing>")
+        for field in ("path", "filmstrip"):
+            rel = c.get(field, "")
+            if not rel:
+                errors.append(f"Clip {cid} missing '{field}' entry")
+                continue
+            full = os.path.join(spec_dir, rel)
+            if not os.path.isfile(full):
+                errors.append(f"Missing clip {cid} {field}: {rel}")
+            else:
+                sz = os.path.getsize(full)
+                total_bytes += sz
+                if field == "path" and sz > 1500 * 1024:
+                    warnings.append(f"Clip {cid} ({rel}) is large ({sz // 1024} KB); trim or lower bitrate")
+
+    total_mb = total_bytes / (1024 * 1024)
+    if total_mb > args.max_media_mb:
+        warnings.append(f"Total media size ({total_mb:.2f} MB) exceeds {args.max_media_mb:.2f} MB budget")
+
+    # 5. Summary report
+    target = manifest.get("target", {})
+    print(f"Clone Spec: {target.get('app_name', '?')} ({target.get('version', '?')}) [{target.get('platform', '?')}]")
+    print(f"Status: {manifest.get('status', '?')}")
+    print(f"Spec files: {len(spec_files_map)} | Screenshots: {len(screenshots)} | Clips: {len(clips)} | Media: {total_mb:.2f} MB")
+
+    for w in warnings:
+        print(f"WARN: {w}")
+    for e in errors:
+        print(f"ERROR: {e}")
+
+    if errors:
+        print("VALIDATION FAILED")
+        return 1
+
+    print("VALIDATION PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

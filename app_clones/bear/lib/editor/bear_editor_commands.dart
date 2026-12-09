@@ -1,0 +1,490 @@
+import "package:bear/editor/bear_attributions.dart";
+import "package:super_editor/super_editor.dart";
+
+/// Shared editing commands invoked by Bear's bottom Formatting Bar, Heading Gutter Menu,
+/// and macOS Keyboard Shortcuts.
+abstract final class BearEditorCommands {
+  static Attribution headerAttributionForLevel(int level) {
+    return switch (level) {
+      1 => header1Attribution,
+      2 => header2Attribution,
+      3 => header3Attribution,
+      4 => header4Attribution,
+      5 => header5Attribution,
+      6 => header6Attribution,
+      _ => paragraphAttribution,
+    };
+  }
+
+  static int? headingLevelForNode(DocumentNode node) {
+    if (node is! ParagraphNode) {
+      return null;
+    }
+    final blockType = node.getMetadataValue(NodeMetadata.blockType);
+    if (blockType == header1Attribution) {
+      return 1;
+    }
+    if (blockType == header2Attribution) {
+      return 2;
+    }
+    if (blockType == header3Attribution) {
+      return 3;
+    }
+    if (blockType == header4Attribution) {
+      return 4;
+    }
+    if (blockType == header5Attribution) {
+      return 5;
+    }
+    if (blockType == header6Attribution) {
+      return 6;
+    }
+    return null;
+  }
+
+  /// Toggles an inline style attribution (Bold, Italic, Bear Red Underline,
+  /// Strikethrough, Highlight, Inline Code) on the current selection or composer styles.
+  static void toggleInlineAttribution(Editor editor, Attribution attribution) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+
+    if (selection.isCollapsed) {
+      editor.composer.preferences.toggleStyles({attribution});
+      return;
+    }
+
+    editor.execute([
+      ToggleTextAttributionsRequest(
+        documentRange: selection,
+        attributions: {attribution},
+      ),
+    ]);
+  }
+
+  /// Returns `true` if [attribution] is active at the current selection or caret.
+  static bool isInlineAttributionActive(Editor editor, Attribution attribution) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return false;
+    }
+
+    if (selection.isCollapsed) {
+      if (editor.composer.preferences.currentAttributions.contains(attribution)) {
+        return true;
+      }
+      final node = editor.document.getNodeById(selection.extent.nodeId);
+      if (node is TextNode && selection.extent.nodePosition is TextNodePosition) {
+        final offset = (selection.extent.nodePosition as TextNodePosition).offset;
+        if (offset > 0 && offset <= node.text.length) {
+          return node.text.getAllAttributionsAt(offset - 1).contains(attribution);
+        }
+        if (offset < node.text.length) {
+          return node.text.getAllAttributionsAt(offset).contains(attribution);
+        }
+      }
+      return false;
+    }
+
+    final normalized = selection.normalize(editor.document);
+    final node = editor.document.getNodeById(normalized.start.nodeId);
+    if (node is TextNode && normalized.start.nodePosition is TextNodePosition) {
+      final offset = (normalized.start.nodePosition as TextNodePosition).offset;
+      if (offset < node.text.length) {
+        return node.text.getAllAttributionsAt(offset).contains(attribution);
+      }
+    }
+    return false;
+  }
+
+  /// Sets or toggles Heading level (1–6) on the focused node (or a specific [nodeId]).
+  /// If the node is already at [level], toggles back to a regular paragraph.
+  static void setHeadingLevel(Editor editor, int level, {String? nodeId}) {
+    final targetId = nodeId ?? editor.composer.selection?.extent.nodeId;
+    if (targetId == null) {
+      return;
+    }
+
+    final node = editor.document.getNodeById(targetId);
+    if (node == null) {
+      return;
+    }
+
+    final desiredBlockType = headerAttributionForLevel(level);
+
+    if (node is ParagraphNode) {
+      final currentBlockType = node.getMetadataValue(NodeMetadata.blockType);
+      final nextBlockType = currentBlockType == desiredBlockType ? paragraphAttribution : desiredBlockType;
+      editor.execute([
+        ChangeParagraphBlockTypeRequest(
+          nodeId: targetId,
+          blockType: nextBlockType,
+        ),
+      ]);
+      return;
+    }
+
+    if (node is TextNode) {
+      editor.execute([
+        ConvertTextNodeToParagraphRequest(
+          nodeId: targetId,
+          newMetadata: {
+            NodeMetadata.blockType: desiredBlockType,
+          },
+        ),
+      ]);
+    }
+  }
+
+  /// Converts the focused node to a regular paragraph.
+  static void convertToParagraph(Editor editor, {String? nodeId}) {
+    final targetId = nodeId ?? editor.composer.selection?.extent.nodeId;
+    if (targetId == null) {
+      return;
+    }
+    final node = editor.document.getNodeById(targetId);
+    if (node is ParagraphNode) {
+      editor.execute([
+        ChangeParagraphBlockTypeRequest(
+          nodeId: targetId,
+          blockType: paragraphAttribution,
+        ),
+      ]);
+    } else if (node is ListItemNode) {
+      editor.execute([
+        ConvertListItemToParagraphRequest(nodeId: targetId),
+      ]);
+    } else if (node is TaskNode) {
+      editor.execute([
+        ConvertTaskToParagraphRequest(nodeId: targetId),
+      ]);
+    }
+  }
+
+  /// Toggles an unordered or ordered list item on the focused block.
+  static void toggleList(Editor editor, ListItemType type) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final nodeId = selection.extent.nodeId;
+    final node = editor.document.getNodeById(nodeId);
+    if (node == null) {
+      return;
+    }
+
+    if (node is ListItemNode) {
+      if (node.type == type) {
+        editor.execute([
+          ConvertListItemToParagraphRequest(nodeId: nodeId),
+        ]);
+      } else {
+        editor.execute([
+          ChangeListItemTypeRequest(nodeId: nodeId, newType: type),
+        ]);
+      }
+      return;
+    }
+
+    if (node is ParagraphNode) {
+      editor.execute([
+        ConvertParagraphToListItemRequest(nodeId: nodeId, type: type),
+      ]);
+      return;
+    }
+
+    if (node is TaskNode) {
+      editor.execute([
+        ReplaceNodeRequest(
+          existingNodeId: nodeId,
+          newNode: ListItemNode(
+            id: nodeId,
+            itemType: type,
+            indent: node.indent,
+            text: node.text,
+          ),
+        ),
+        ChangeSelectionRequest(
+          selection,
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+    }
+  }
+
+  /// Creates or toggles a Todo ([TaskNode]) on the focused block (`⌘T` or Formatting Bar `[✓]`).
+  static void toggleTodoBlock(Editor editor) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final nodeId = selection.extent.nodeId;
+    final node = editor.document.getNodeById(nodeId);
+    if (node == null) {
+      return;
+    }
+
+    if (node is TaskNode) {
+      editor.execute([
+        ConvertTaskToParagraphRequest(nodeId: nodeId),
+      ]);
+      return;
+    }
+
+    if (node is ParagraphNode) {
+      editor.execute([
+        ConvertParagraphToTaskRequest(nodeId: nodeId),
+      ]);
+      return;
+    }
+
+    if (node is ListItemNode) {
+      editor.execute([
+        ReplaceNodeRequest(
+          existingNodeId: nodeId,
+          newNode: TaskNode(
+            id: nodeId,
+            text: node.text,
+            isComplete: false,
+            indent: node.indent,
+          ),
+        ),
+        ChangeSelectionRequest(
+          selection,
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+    }
+  }
+
+  /// Toggles completion on the focused [TaskNode] (`⌘.`).
+  static void toggleTaskCompletion(Editor editor) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final node = editor.document.getNodeById(selection.extent.nodeId);
+    if (node is TaskNode) {
+      editor.execute([
+        ChangeTaskCompletionRequest(
+          nodeId: node.id,
+          isComplete: !node.isComplete,
+        ),
+      ]);
+    }
+  }
+
+  /// Toggles Blockquote (`⇧⌘T`).
+  static void toggleBlockquote(Editor editor) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final nodeId = selection.extent.nodeId;
+    final node = editor.document.getNodeById(nodeId);
+    if (node is ParagraphNode) {
+      final isQuote = node.getMetadataValue(NodeMetadata.blockType) == blockquoteAttribution;
+      editor.execute([
+        ChangeParagraphBlockTypeRequest(
+          nodeId: nodeId,
+          blockType: isQuote ? paragraphAttribution : blockquoteAttribution,
+        ),
+      ]);
+    } else if (node is TextNode) {
+      editor.execute([
+        ConvertTextNodeToParagraphRequest(
+          nodeId: nodeId,
+          newMetadata: const {NodeMetadata.blockType: blockquoteAttribution},
+        ),
+      ]);
+    }
+  }
+
+  /// Toggles Fenced Code Block (`^⌘C`).
+  static void toggleCodeBlock(Editor editor, {String language = ""}) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final nodeId = selection.extent.nodeId;
+    final node = editor.document.getNodeById(nodeId);
+    if (node is ParagraphNode) {
+      final isCode = node.getMetadataValue(NodeMetadata.blockType) == codeAttribution;
+      if (isCode) {
+        editor.execute([
+          ChangeParagraphBlockTypeRequest(
+            nodeId: nodeId,
+            blockType: paragraphAttribution,
+          ),
+        ]);
+      } else {
+        editor.execute([
+          ReplaceNodeRequest(
+            existingNodeId: nodeId,
+            newNode: ParagraphNode(
+              id: nodeId,
+              text: node.text,
+              metadata: {
+                NodeMetadata.blockType: codeAttribution,
+                if (language.isNotEmpty) bearCodeLanguageMetadataKey: language,
+              },
+            ),
+          ),
+          ChangeSelectionRequest(
+            selection,
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+      }
+    } else if (node is TextNode) {
+      editor.execute([
+        ConvertTextNodeToParagraphRequest(
+          nodeId: nodeId,
+          newMetadata: {
+            NodeMetadata.blockType: codeAttribution,
+            if (language.isNotEmpty) bearCodeLanguageMetadataKey: language,
+          },
+        ),
+      ]);
+    }
+  }
+
+  /// Inserts a Horizontal Line Separator (`⌥⌘S` or `---`) after the focused node.
+  static void insertHorizontalRule(Editor editor) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+    final hrId = Editor.createNodeId();
+    final nextParagraphId = Editor.createNodeId();
+    editor.execute([
+      InsertNodeAfterNodeRequest(
+        existingNodeId: selection.extent.nodeId,
+        newNode: HorizontalRuleNode(id: hrId),
+      ),
+      InsertNodeAfterNodeRequest(
+        existingNodeId: hrId,
+        newNode: ParagraphNode(
+          id: nextParagraphId,
+          text: AttributedText(),
+        ),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: nextParagraphId,
+            nodePosition: const TextNodePosition(offset: 0),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+  }
+
+  /// Applies a [LinkAttribution] to the current selection (or inserts a titled link at the caret).
+  static void applyLink(
+    Editor editor, {
+    required String title,
+    required String url,
+  }) {
+    final selection = editor.composer.selection;
+    if (selection == null) {
+      return;
+    }
+
+    final trimmedUrl = url.trim();
+    final trimmedTitle = title.trim();
+
+    // Clearing URL unlinks the selected range back to plain text (per Bear UX spec).
+    if (trimmedUrl.isEmpty) {
+      if (!selection.isCollapsed) {
+        final node = editor.document.getNodeById(selection.extent.nodeId);
+        if (node is TextNode) {
+          final normalized = selection.normalize(editor.document);
+          final start = (normalized.start.nodePosition as TextNodePosition).offset;
+          final end = (normalized.end.nodePosition as TextNodePosition).offset;
+          final existingLinks = node.text
+              .getAttributionSpansInRange(
+                attributionFilter: (a) => a is LinkAttribution,
+                range: SpanRange(start, (end - 1).clamp(start, node.text.length - 1)),
+              )
+              .map((s) => s.attribution)
+              .toSet();
+          if (existingLinks.isNotEmpty) {
+            editor.execute([
+              RemoveTextAttributionsRequest(
+                documentRange: selection,
+                attributions: existingLinks,
+              ),
+            ]);
+          }
+        }
+      }
+      return;
+    }
+
+    final uri = Uri.tryParse(trimmedUrl.contains("://") ? trimmedUrl : "https://$trimmedUrl");
+    final linkAttr = uri != null ? LinkAttribution.fromUri(uri) : LinkAttribution(trimmedUrl);
+    final label = trimmedTitle.isNotEmpty ? trimmedTitle : trimmedUrl;
+
+    if (selection.isCollapsed) {
+      final styled = AttributedText(
+        label,
+        AttributedSpans(
+          attributions: [
+            SpanMarker(attribution: linkAttr, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: linkAttr, offset: label.length - 1, markerType: SpanMarkerType.end),
+          ],
+        ),
+      );
+      editor.execute([
+        InsertStyledTextAtCaretRequest(styled),
+      ]);
+      return;
+    }
+
+    final normalized = selection.normalize(editor.document);
+    final startNode = editor.document.getNodeById(normalized.start.nodeId);
+    if (startNode is! TextNode || normalized.start.nodeId != normalized.end.nodeId) {
+      editor.execute([
+        AddTextAttributionsRequest(
+          documentRange: selection,
+          attributions: {linkAttr},
+        ),
+      ]);
+      return;
+    }
+
+    final startOffset = (normalized.start.nodePosition as TextNodePosition).offset;
+    final endOffset = (normalized.end.nodePosition as TextNodePosition).offset;
+    final currentText = startNode.text.toPlainText().substring(startOffset, endOffset);
+
+    if (currentText == label) {
+      editor.execute([
+        AddTextAttributionsRequest(
+          documentRange: selection,
+          attributions: {linkAttr},
+        ),
+      ]);
+    } else {
+      final styled = AttributedText(
+        label,
+        AttributedSpans(
+          attributions: [
+            SpanMarker(attribution: linkAttr, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: linkAttr, offset: label.length - 1, markerType: SpanMarkerType.end),
+          ],
+        ),
+      );
+      editor.execute([
+        DeleteContentRequest(documentRange: selection),
+        InsertStyledTextAtCaretRequest(styled),
+      ]);
+    }
+  }
+}

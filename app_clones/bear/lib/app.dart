@@ -1,19 +1,74 @@
+import "package:bear/domain/bear_note.dart";
 import "package:bear/features/home_screen.dart";
+import "package:bear/theme/bear_theme.dart";
+import "package:liquid_glass_widgets/liquid_glass_widgets.dart";
 import "package:material_ui/material_ui.dart";
 
-class DashApp extends StatelessWidget {
-  const DashApp({super.key});
+/// Root widget for the Bear 3.0.7 Super Editor clone.
+class BearApp extends StatefulWidget {
+  const BearApp({
+    super.key,
+    this.initialDarkTheme = false,
+    this.initialNotes,
+    this.initialSelectedNoteId,
+  });
+
+  final bool initialDarkTheme;
+  final List<BearNote>? initialNotes;
+  final String? initialSelectedNoteId;
+
+  @override
+  State<BearApp> createState() => _BearAppState();
+}
+
+class _BearAppState extends State<BearApp> {
+  late bool _isDarkTheme;
+
+  @override
+  void initState() {
+    super.initState();
+    _isDarkTheme = widget.initialDarkTheme;
+  }
+
+  void _toggleTheme() {
+    setState(() {
+      _isDarkTheme = !_isDarkTheme;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Dash",
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
-        useMaterial3: true,
+    final bearTheme = _isDarkTheme ? BearThemeData.dark : BearThemeData.redGraphiteLight;
+
+    return BearTheme(
+      data: bearTheme,
+      child: LiquidGlassWidgets.wrap(
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          title: "Bear",
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            brightness: bearTheme.brightness,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: bearTheme.accent,
+              brightness: bearTheme.brightness,
+            ),
+            fontFamily: BearThemeData.bodyFontFamily,
+            useMaterial3: true,
+          ),
+          home: HomeScreen(
+            isDarkTheme: _isDarkTheme,
+            onToggleTheme: _toggleTheme,
+            initialNotes: widget.initialNotes,
+            initialSelectedNoteId: widget.initialSelectedNoteId,
+          ),
+        ),
       ),
-      home: const HomeScreen(),
-      debugShowCheckedModeBanner: false,
     );
   }
+}
+
+/// Legacy alias retained for compatibility.
+class DashApp extends BearApp {
+  const DashApp({super.key});
 }

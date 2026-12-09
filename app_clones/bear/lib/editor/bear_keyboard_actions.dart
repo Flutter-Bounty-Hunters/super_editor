@@ -1,0 +1,156 @@
+import "package:bear/domain/bear_note.dart";
+import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_editor_commands.dart";
+import "package:flutter/services.dart";
+import "package:super_editor/super_editor.dart";
+
+/// Builds Bear 3.0.7's macOS keyboard action list placed **before** [defaultKeyboardActions]
+/// so every Bear shortcut executes prior to `sendKeyEventToMacOs`.
+List<SuperEditorKeyboardAction> buildBearKeyboardActions({
+  required VoidCallback onNewNote,
+  required VoidCallback onOpenLinkDialog,
+  required ValueChanged<BearPaneMode> onChangePaneMode,
+}) {
+  return [
+    // Pane focus modes: ^1, ^2, ^3
+    ({required editContext, required keyEvent}) {
+      if (keyEvent is! KeyDownEvent) {
+        return ExecutionInstruction.continueExecution;
+      }
+      final kb = HardwareKeyboard.instance;
+      if (!kb.isControlPressed || kb.isMetaPressed || kb.isAltPressed || kb.isShiftPressed) {
+        return ExecutionInstruction.continueExecution;
+      }
+      if (keyEvent.logicalKey == LogicalKeyboardKey.digit1) {
+        onChangePaneMode(BearPaneMode.editorOnly);
+        return ExecutionInstruction.haltExecution;
+      }
+      if (keyEvent.logicalKey == LogicalKeyboardKey.digit2) {
+        onChangePaneMode(BearPaneMode.listAndEditor);
+        return ExecutionInstruction.haltExecution;
+      }
+      if (keyEvent.logicalKey == LogicalKeyboardKey.digit3) {
+        onChangePaneMode(BearPaneMode.allThree);
+        return ExecutionInstruction.haltExecution;
+      }
+      return ExecutionInstruction.continueExecution;
+    },
+
+    // Tab / Shift+Tab list & task indentation (explicitly above sendKeyEventToMacOs)
+    tabToIndentListItem,
+    shiftTabToUnIndentListItem,
+    tabToIndentTask,
+    shiftTabToUnIndentTask,
+
+    // All Bear ⌘-based document formatting shortcuts
+    ({required editContext, required keyEvent}) {
+      if (keyEvent is! KeyDownEvent) {
+        return ExecutionInstruction.continueExecution;
+      }
+
+      final kb = HardwareKeyboard.instance;
+      final isPrimary = kb.isMetaPressed || kb.isControlPressed;
+      if (!isPrimary) {
+        return ExecutionInstruction.continueExecution;
+      }
+
+      final key = keyEvent.logicalKey;
+      final shift = kb.isShiftPressed;
+      final alt = kb.isAltPressed;
+      final ctrl = kb.isControlPressed;
+      final meta = kb.isMetaPressed;
+      final editor = editContext.editor;
+
+      // ⌘N -> New Note
+      if (key == LogicalKeyboardKey.keyN && !shift && !alt && !ctrl) {
+        onNewNote();
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘1 – ⌘6 -> Headings 1..6
+      if (!shift && !alt && !ctrl) {
+        final headingLevel = switch (key) {
+          LogicalKeyboardKey.digit1 => 1,
+          LogicalKeyboardKey.digit2 => 2,
+          LogicalKeyboardKey.digit3 => 3,
+          LogicalKeyboardKey.digit4 => 4,
+          LogicalKeyboardKey.digit5 => 5,
+          LogicalKeyboardKey.digit6 => 6,
+          _ => null,
+        };
+        if (headingLevel != null) {
+          BearEditorCommands.setHeadingLevel(editor, headingLevel);
+          return ExecutionInstruction.haltExecution;
+        }
+      }
+
+      // ⌘U -> Bear Red Underline (~text~); ⇧⌘U -> Strikethrough (~~text~~)
+      if (key == LogicalKeyboardKey.keyU && !alt && !ctrl) {
+        BearEditorCommands.toggleInlineAttribution(
+          editor,
+          shift ? strikethroughAttribution : bearUnderlineAttribution,
+        );
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⇧⌘M -> Highlighter (==text==)
+      if (key == LogicalKeyboardKey.keyM && shift && !alt && !ctrl) {
+        BearEditorCommands.toggleInlineAttribution(editor, bearHighlightAttribution);
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌥⌘C -> Inline Code (`code`); ^⌘C -> Code Block (```)
+      if (key == LogicalKeyboardKey.keyC && !shift) {
+        if (alt && !ctrl) {
+          BearEditorCommands.toggleInlineAttribution(editor, codeAttribution);
+          return ExecutionInstruction.haltExecution;
+        }
+        if (ctrl && meta && !alt) {
+          BearEditorCommands.toggleCodeBlock(editor);
+          return ExecutionInstruction.haltExecution;
+        }
+      }
+
+      // ⌘L -> Unordered List; ⇧⌘L -> Ordered List
+      if (key == LogicalKeyboardKey.keyL && !alt && !ctrl) {
+        BearEditorCommands.toggleList(
+          editor,
+          shift ? ListItemType.ordered : ListItemType.unordered,
+        );
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘T -> Todo; ⇧⌘T -> Blockquote
+      if (key == LogicalKeyboardKey.keyT && !alt && !ctrl) {
+        if (shift) {
+          BearEditorCommands.toggleBlockquote(editor);
+        } else {
+          BearEditorCommands.toggleTodoBlock(editor);
+        }
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘. -> Toggle Todo completion
+      if (key == LogicalKeyboardKey.period && !shift && !alt && !ctrl) {
+        BearEditorCommands.toggleTaskCompletion(editor);
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌥⌘S -> Line Separator (---)
+      if (key == LogicalKeyboardKey.keyS && alt && !shift && !ctrl) {
+        BearEditorCommands.insertHorizontalRule(editor);
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘K -> Insert / Edit Link
+      if (key == LogicalKeyboardKey.keyK && !shift && !alt && !ctrl) {
+        onOpenLinkDialog();
+        return ExecutionInstruction.haltExecution;
+      }
+
+      return ExecutionInstruction.continueExecution;
+    },
+
+    ...defaultKeyboardActions,
+  ];
+}
