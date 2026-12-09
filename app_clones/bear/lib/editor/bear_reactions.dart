@@ -1,5 +1,57 @@
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
+
+/// Converts a Markdown pipe table header row (`| A | B | `) into an editable [BearTableNode].
+class BearPipeTableConversionReaction extends ParagraphPrefixConversionReaction {
+  static final _pipeRowPattern = RegExp(r"^\|([^|\n]+\|){2,}\s+$");
+
+  const BearPipeTableConversionReaction();
+
+  @override
+  RegExp get pattern => _pipeRowPattern;
+
+  @override
+  void onPrefixMatched(
+    EditContext editContext,
+    RequestDispatcher requestDispatcher,
+    List<EditEvent> changeList,
+    ParagraphNode paragraph,
+    String match,
+  ) {
+    final trimmed = paragraph.text.toPlainText().trim();
+    final rawHeaders = trimmed.split("|").map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    if (rawHeaders.length < 2) {
+      return;
+    }
+
+    final tableId = paragraph.id;
+    final afterId = Editor.createNodeId();
+    final table = BearTableNode(
+      id: tableId,
+      rows: [
+        [for (final h in rawHeaders) AttributedText(h)],
+        [for (var i = 0; i < rawHeaders.length; i++) AttributedText()],
+        [for (var i = 0; i < rawHeaders.length; i++) AttributedText()],
+      ],
+    );
+
+    requestDispatcher.execute([
+      ReplaceNodeRequest(existingNodeId: tableId, newNode: table),
+      InsertNodeAfterNodeRequest(
+        existingNodeId: tableId,
+        newNode: ParagraphNode(id: afterId, text: AttributedText()),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: afterId, nodePosition: const TextNodePosition(offset: 0)),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.contentChange,
+      ),
+    ]);
+  }
+}
 
 /// Converts `- [ ] ` or `- [x] ` (or `* [ ] `) at the start of a paragraph into a [TaskNode].
 class BearTodoConversionReaction extends ParagraphPrefixConversionReaction {

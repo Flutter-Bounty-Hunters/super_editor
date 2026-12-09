@@ -2,6 +2,9 @@ import "dart:async";
 
 import "package:bear/editor/bear_attributions.dart";
 import "package:bear/editor/bear_editor_commands.dart";
+import "package:bear/editor/bear_rich_components.dart";
+import "package:bear/editor/bear_rich_nodes.dart";
+import "package:bear/editor/bear_table_component.dart";
 import "package:bear/theme/bear_theme.dart";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
@@ -11,8 +14,17 @@ import "package:super_editor/super_editor.dart";
 List<ComponentBuilder> buildBearComponentBuilders({
   required Editor editor,
   required BearThemeData theme,
+  ValueChanged<BearLinkPreviewNode>? onEditLinkPreview,
 }) {
   return [
+    BearTableComponentBuilder(editor: editor, theme: theme),
+    BearLinkPreviewComponentBuilder(
+      theme: theme,
+      onEditLinkPreview: onEditLinkPreview ?? (_) {},
+    ),
+    BearMediaComponentBuilder(editor: editor, theme: theme),
+    BearPdfAttachmentComponentBuilder(editor: editor, theme: theme),
+    BearFootnoteDefinitionComponentBuilder(editor: editor, theme: theme),
     BearCodeBlockComponentBuilder(theme: theme),
     BearBlockquoteComponentBuilder(theme: theme),
     BearHeadingComponentBuilder(editor: editor, theme: theme),

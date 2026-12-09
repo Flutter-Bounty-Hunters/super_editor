@@ -1,11 +1,13 @@
 import "package:bear/domain/bear_note.dart";
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_rich_nodes.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Builds the initial set of 5 realistic Bear 3.0.7 sample notes so the Note List
-/// and Editor immediately reflect Bear's authentic look and showcase every Tier 1
-/// typography, inline style, list, todo, blockquote, and code block capability.
+/// and Editor immediately reflect Bear's authentic look and showcase Tier 1 typography
+/// alongside Slice 2 tables, link previews, resizable media, animated GIFs, PDF cards,
+/// and footnotes.
 List<BearNote> createInitialBearNotes() {
   final now = DateTime.now();
 
@@ -151,13 +153,14 @@ List<BearNote> createInitialBearNotes() {
           ParagraphNode(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Click inside any bold, italic, underlined, highlighted, struck-out, or inline code phrase to reveal Bear's muted Markdown syntax — then move your caret away to watch it cleanly hide again.",
+              "Click inside any bold, italic, underlined, highlighted, struck-out, or inline code phrase to reveal Bear's muted Markdown syntax — then move your caret away to watch it cleanly hide again.¹",
               bold: ["bold"],
               italics: ["italic"],
               underline: ["underlined"],
               highlights: ["highlighted"],
               strikethrough: ["struck-out"],
               inlineCode: ["inline code"],
+              footnotes: {"¹": 1},
             ),
           ),
           ParagraphNode(
@@ -174,11 +177,22 @@ List<BearNote> createInitialBearNotes() {
               bearCodeLanguageMetadataKey: "py",
             },
           ),
+          BearMediaNode(
+            id: Editor.createNodeId(),
+            caption: "Mini custom spaceship · 0.16mm PLA",
+            artworkKey: "spaceship_print",
+            displayWidth: 420,
+          ),
+          BearFootnoteDefinitionNode(
+            id: Editor.createNodeId(),
+            number: 1,
+            text: AttributedText("Measured with a 0.4 mm brass nozzle at 205°C on a 60°C textured PEI plate."),
+          ),
         ],
       ),
     ),
 
-    // 3. Filament experiments (like S01 third card)
+    // 3. Filament experiments (showcases editable Bear Tables with rich cells & alignments)
     BearNote(
       id: "note-filament-experiments",
       updatedAt: now.subtract(const Duration(hours: 5)),
@@ -197,6 +211,58 @@ List<BearNote> createInitialBearNotes() {
               tags: ["#hobby/3D printing#", "#personal"],
               inlineCode: ["205°C"],
             ),
+          ),
+          ParagraphNode(
+            id: Editor.createNodeId(),
+            text: AttributedText("Profile comparison"),
+            metadata: const {NodeMetadata.blockType: header2Attribution},
+          ),
+          BearTableNode(
+            id: Editor.createNodeId(),
+            columnAlignments: const [
+              TextAlign.left,
+              TextAlign.center,
+              TextAlign.center,
+              TextAlign.left,
+            ],
+            rows: [
+              [
+                AttributedText("Material"),
+                AttributedText("Nozzle"),
+                AttributedText("Bed"),
+                AttributedText("Notes"),
+              ],
+              [
+                _buildTextWithSpans("PLA Matte", bold: ["PLA Matte"]),
+                _buildTextWithSpans("205°C", highlights: ["205°C"]),
+                AttributedText("60°C"),
+                _buildTextWithSpans(
+                  "Crisp bridges; tuned via printables",
+                  links: {"printables": "https://www.printables.com"},
+                ),
+              ],
+              [
+                _buildTextWithSpans("PETG", bold: ["PETG"]),
+                AttributedText("240°C"),
+                AttributedText("80°C"),
+                _buildTextWithSpans(
+                  "Great toughness; dry before printing",
+                  underline: ["dry before printing"],
+                ),
+              ],
+              [
+                _buildTextWithSpans("TPU 95A", bold: ["TPU 95A"]),
+                AttributedText("225°C"),
+                AttributedText("50°C"),
+                AttributedText("Direct drive at 25 mm/s max"),
+              ],
+              [
+                _buildTextWithSpans("ASA", bold: ["ASA"]),
+                AttributedText("260°C"),
+                AttributedText("100°C"),
+                AttributedText("Needs heated enclosure & venting"),
+              ],
+            ],
           ),
           ParagraphNode(
             id: Editor.createNodeId(),
@@ -219,7 +285,7 @@ List<BearNote> createInitialBearNotes() {
       ),
     ),
 
-    // 4. USA National Parks! (like S03 top card)
+    // 4. USA National Parks! (showcases PDF card, Link Preview card, and click-to-play GIF)
     BearNote(
       id: "note-national-parks",
       updatedAt: now.subtract(const Duration(hours: 28)),
@@ -239,6 +305,33 @@ List<BearNote> createInitialBearNotes() {
               tags: ["#life", "#travel plans#"],
               highlights: ["unforgettable trip"],
             ),
+          ),
+          BearPdfAttachmentNode(
+            id: Editor.createNodeId(),
+            fileName: "Security Information",
+            fileSize: "1.4 MB",
+            dateLabel: "26 Sep 2025",
+            previewSummary:
+                "Backcountry permits, bear canister requirements, and offline trail map checklist for Yosemite, Zion, and Bryce Canyon.",
+            previewBullets: const [
+              "Store all food and scented items inside approved canisters",
+              "Carry 2 L of water per person on exposed canyon ridges",
+              "Download offline topographic sheets before entering the valley",
+            ],
+          ),
+          BearLinkPreviewNode(
+            id: Editor.createNodeId(),
+            title: "National Park Service — Official Guide",
+            url: "https://www.nps.gov/yose/index.htm",
+            thumbnailKey: "parks",
+          ),
+          BearMediaNode(
+            id: Editor.createNodeId(),
+            caption: "Red panda enjoying bamboo",
+            artworkKey: "panda_gif",
+            displayWidth: 340,
+            aspectRatio: 16 / 10,
+            isGif: true,
           ),
           ParagraphNode(
             id: Editor.createNodeId(),
@@ -321,6 +414,13 @@ List<BearNote> createInitialBearNotes() {
           ListItemNode.unordered(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
+              "Rich blocks: ⌥⌘T Table, ⇧⌘E Footnote, ⌘K Link / Preview Card, or type :smile for emoji autocomplete.",
+              inlineCode: ["⌥⌘T", "⇧⌘E", "⌘K", ":smile"],
+            ),
+          ),
+          ListItemNode.unordered(
+            id: Editor.createNodeId(),
+            text: _buildTextWithSpans(
               "Pane focus: ^1 Editor only, ^2 Note List + Editor, ^3 All 3 panes.",
               inlineCode: ["^1", "^2", "^3"],
             ),
@@ -351,6 +451,7 @@ AttributedText _buildTextWithSpans(
   List<String> inlineCode = const [],
   List<String> tags = const [],
   Map<String, String> links = const {},
+  Map<String, int> footnotes = const {},
 }) {
   final text = AttributedText(raw);
 
@@ -376,6 +477,16 @@ AttributedText _buildTextWithSpans(
     if (start >= 0) {
       text.addAttribution(
         LinkAttribution.fromUri(Uri.parse(entry.value)),
+        SpanRange(start, start + entry.key.length - 1),
+      );
+    }
+  }
+
+  for (final entry in footnotes.entries) {
+    final start = raw.indexOf(entry.key);
+    if (start >= 0) {
+      text.addAttribution(
+        BearFootnoteRefAttribution(number: entry.value),
         SpanRange(start, start + entry.key.length - 1),
       );
     }

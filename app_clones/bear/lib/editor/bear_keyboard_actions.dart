@@ -10,8 +10,18 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
   required VoidCallback onNewNote,
   required VoidCallback onOpenLinkDialog,
   required ValueChanged<BearPaneMode> onChangePaneMode,
+  bool Function(KeyDownEvent event)? onEmojiPopoverKeyEvent,
 }) {
   return [
+    // Active :emoji autocomplete popover intercepts ArrowUp / ArrowDown / Enter / Tab / Escape
+    if (onEmojiPopoverKeyEvent != null)
+      ({required editContext, required keyEvent}) {
+        if (keyEvent is KeyDownEvent && onEmojiPopoverKeyEvent(keyEvent)) {
+          return ExecutionInstruction.haltExecution;
+        }
+        return ExecutionInstruction.continueExecution;
+      },
+
     // Pane focus modes: ^1, ^2, ^3
     ({required editContext, required keyEvent}) {
       if (keyEvent is! KeyDownEvent) {
@@ -120,13 +130,35 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
         return ExecutionInstruction.haltExecution;
       }
 
-      // ⌘T -> Todo; ⇧⌘T -> Blockquote
-      if (key == LogicalKeyboardKey.keyT && !alt && !ctrl) {
-        if (shift) {
-          BearEditorCommands.toggleBlockquote(editor);
-        } else {
-          BearEditorCommands.toggleTodoBlock(editor);
+      // ⌥⌘T -> Insert Table; ⌘T -> Todo; ⇧⌘T -> Blockquote
+      if (key == LogicalKeyboardKey.keyT && !ctrl) {
+        if (alt && !shift) {
+          BearEditorCommands.insertTable(editor);
+          return ExecutionInstruction.haltExecution;
         }
+        if (!alt) {
+          if (shift) {
+            BearEditorCommands.toggleBlockquote(editor);
+          } else {
+            BearEditorCommands.toggleTodoBlock(editor);
+          }
+          return ExecutionInstruction.haltExecution;
+        }
+      }
+
+      // ⇧⌘E -> Insert Footnote (`[^1]`)
+      if (key == LogicalKeyboardKey.keyE && shift && !alt && !ctrl) {
+        BearEditorCommands.insertFootnote(editor);
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⇧⌘V -> Insert Sample Image
+      if (key == LogicalKeyboardKey.keyV && shift && !alt && !ctrl) {
+        BearEditorCommands.insertMedia(
+          editor,
+          caption: "Grand Canyon National Park",
+          artworkKey: "grand_canyon",
+        );
         return ExecutionInstruction.haltExecution;
       }
 

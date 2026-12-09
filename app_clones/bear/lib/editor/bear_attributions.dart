@@ -74,6 +74,46 @@ class BearMarkdownSyntaxAttribution implements Attribution {
   int get hashCode => Object.hash(forStyleId, isOpening);
 }
 
+/// Bear's inline footnote superscript reference (`[^1]`, `⇧⌘E`, `S19`).
+@immutable
+class BearFootnoteRefAttribution implements Attribution {
+  const BearFootnoteRefAttribution({
+    required this.number,
+  });
+
+  final int number;
+
+  @override
+  String get id => "bear_footnote_ref";
+
+  @override
+  bool canMergeWith(Attribution other) => false;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is BearFootnoteRefAttribution && number == other.number;
+
+  @override
+  int get hashCode => number.hashCode;
+}
+
+/// Converts a positive integer into Unicode superscript digits (e.g., `12` -> `¹²`).
+String bearSuperscriptNumber(int number) {
+  const digits = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+  final chars = number.toString().split("");
+  return chars.map((c) {
+    final idx = int.tryParse(c);
+    return idx != null ? digits[idx] : c;
+  }).join();
+}
+
+/// Block type attributions for Bear Slice 2 rich nodes.
+const bearTableBlockAttribution = NamedAttribution("bearTable");
+const bearLinkPreviewBlockAttribution = NamedAttribution("bearLinkPreview");
+const bearMediaBlockAttribution = NamedAttribution("bearMedia");
+const bearPdfAttachmentBlockAttribution = NamedAttribution("bearPdfAttachment");
+const bearFootnoteBlockAttribution = NamedAttribution("bearFootnote");
+
 /// Metadata key storing an optional code language tag (e.g., `py`, `dart`) on a code [ParagraphNode].
 const bearCodeLanguageMetadataKey = "bearCodeLanguage";
 

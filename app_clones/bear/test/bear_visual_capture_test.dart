@@ -65,6 +65,39 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
       await capture("04_bear_dark_theme.png");
+
+      // Switch back to Light theme for Slice 2 visual proofs
+      await tester.tap(find.byKey(const Key("bear_sidebar_theme_button")));
+      await tester.pump(const Duration(milliseconds: 200));
+      // Close bottom BIU bar so Slice 2 rich blocks have full vertical viewport
+      await tester.tap(find.byKey(const Key("bear_biu_button")));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // 5. Slice 2: Editable Bear Table ("Filament experiments")
+      await tester.tap(find.byKey(const Key("note_card_note-filament-experiments")));
+      await capture("05_bear_slice2_table.png");
+
+      // 6. Slice 2: Compact PDF chip + Link Preview card + Click-to-play GIF ("USA National Parks!")
+      await tester.tap(find.byKey(const Key("note_card_note-national-parks")));
+      await capture("06_bear_slice2_media_pdf_linkpreview.png");
+
+      // 7. Slice 2: Expanded PDF Full-Page Preview + Edit Link Preview Dialog
+      await tester.tap(find.text("Security Information"));
+      await capture("07_bear_slice2_pdf_expanded.png");
+
+      // Collapse PDF back & open Edit Link Preview dialog on Link Preview card
+      await tester.tap(find.text("Security Information"));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byTooltip("Edit Link Preview"));
+      await capture("08_bear_slice2_edit_link_dialog.png");
+
+      // Close dialog, switch to hero note, and scroll down to show resizable image + footnote
+      await tester.tap(find.text("Cancel"));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.drag(find.byKey(const ValueKey("bear_editor_note-3d-printing-journal")), const Offset(0, -650));
+      await capture("09_bear_slice2_media_and_footnote.png");
     },
   );
 }

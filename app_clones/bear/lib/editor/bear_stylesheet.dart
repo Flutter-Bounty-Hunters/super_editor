@@ -187,6 +187,46 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         },
       ),
       StyleRule(
+        const BlockSelector("bearTable"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 14, bottom: 14),
+          };
+        },
+      ),
+      StyleRule(
+        const BlockSelector("bearLinkPreview"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 12, bottom: 12),
+          };
+        },
+      ),
+      StyleRule(
+        const BlockSelector("bearMedia"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 12, bottom: 12),
+          };
+        },
+      ),
+      StyleRule(
+        const BlockSelector("bearPdfAttachment"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 12, bottom: 12),
+          };
+        },
+      ),
+      StyleRule(
+        const BlockSelector("bearFootnote"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 6, bottom: 4),
+          };
+        },
+      ),
+      StyleRule(
         BlockSelector.all.first(),
         (doc, docNode) {
           return {
@@ -224,6 +264,14 @@ TextStyle _bearInlineTextStyler(
       fontWeight: FontWeight.w400,
       fontStyle: FontStyle.normal,
       decoration: TextDecoration.none,
+    );
+  }
+
+  if (attributions.any((a) => a is BearFootnoteRefAttribution)) {
+    return style.copyWith(
+      color: theme.accent,
+      fontWeight: FontWeight.w700,
+      fontSize: (style.fontSize ?? BearThemeData.bodyFontSize) * 0.88,
     );
   }
 

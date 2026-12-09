@@ -14,12 +14,10 @@ class BearFormattingBar extends StatelessWidget {
     super.key,
     required this.editor,
     required this.onOpenLinkDialog,
-    required this.onFeatureComingSoon,
   });
 
   final Editor editor;
   final VoidCallback onOpenLinkDialog;
-  final ValueChanged<String> onFeatureComingSoon;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +161,7 @@ class BearFormattingBar extends StatelessWidget {
                   tooltip: "Insert Table (⌥⌘T)",
                   isActive: false,
                   theme: theme,
-                  onPressed: () => onFeatureComingSoon("Tables (Slice 2)"),
+                  onPressed: () => BearEditorCommands.insertTable(editor),
                   child: Icon(
                     Icons.table_chart_outlined,
                     size: 17,
@@ -171,16 +169,24 @@ class BearFormattingBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                _BarButton(
-                  key: const Key("fmt_photo"),
-                  tooltip: "Insert Photo / File (⇧⌘V)",
-                  isActive: false,
+                _AttachmentsMenuButton(
                   theme: theme,
-                  onPressed: () => onFeatureComingSoon("Images & Attachments (Slice 2)"),
-                  child: Icon(
-                    Icons.photo_library_outlined,
-                    size: 17,
-                    color: theme.formattingBarIcon,
+                  onInsertImage: () => BearEditorCommands.insertMedia(
+                    editor,
+                    caption: "Grand Canyon National Park",
+                    artworkKey: "grand_canyon",
+                  ),
+                  onInsertGif: () => BearEditorCommands.insertMedia(
+                    editor,
+                    caption: "Panda munching",
+                    artworkKey: "panda_gif",
+                    isGif: true,
+                  ),
+                  onInsertPdf: () => BearEditorCommands.insertPdfAttachment(editor),
+                  onInsertLinkPreview: () => BearEditorCommands.insertLinkPreview(
+                    editor,
+                    title: "Bear website",
+                    url: "https://bear.app",
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -194,6 +200,7 @@ class BearFormattingBar extends StatelessWidget {
                   onInlineCode: () => BearEditorCommands.toggleInlineAttribution(editor, codeAttribution),
                   onCodeBlock: () => BearEditorCommands.toggleCodeBlock(editor),
                   onHorizontalRule: () => BearEditorCommands.insertHorizontalRule(editor),
+                  onFootnote: () => BearEditorCommands.insertFootnote(editor),
                 ),
               ],
             ),
@@ -450,6 +457,85 @@ class _ListsDropdownButton extends StatelessWidget {
   }
 }
 
+class _AttachmentsMenuButton extends StatelessWidget {
+  const _AttachmentsMenuButton({
+    required this.theme,
+    required this.onInsertImage,
+    required this.onInsertGif,
+    required this.onInsertPdf,
+    required this.onInsertLinkPreview,
+  });
+
+  final BearThemeData theme;
+  final VoidCallback onInsertImage;
+  final VoidCallback onInsertGif;
+  final VoidCallback onInsertPdf;
+  final VoidCallback onInsertLinkPreview;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      key: const Key("fmt_photo"),
+      tooltip: "Insert Photo / File (⇧⌘V)",
+      padding: EdgeInsets.zero,
+      color: theme.popoverBackground,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: theme.cardBorder),
+      ),
+      onSelected: (value) {
+        switch (value) {
+          case "image":
+            onInsertImage();
+          case "gif":
+            onInsertGif();
+          case "pdf":
+            onInsertPdf();
+          case "link_preview":
+            onInsertLinkPreview();
+        }
+      },
+      itemBuilder: (context) => [
+        _row("image", "Insert Photo", "⇧⌘V", Icons.image_outlined),
+        _row("gif", "Insert Animated GIF", "", Icons.gif_box_outlined),
+        _row("pdf", "Insert PDF Attachment", "", Icons.picture_as_pdf_outlined),
+        const PopupMenuDivider(height: 8),
+        _row("link_preview", "Insert Link Preview Card", "", Icons.web_outlined),
+      ],
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Icon(
+          Icons.photo_library_outlined,
+          size: 17,
+          color: theme.formattingBarIcon,
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _row(String value, String label, String shortcut, IconData icon) {
+    return PopupMenuItem<String>(
+      value: value,
+      height: 32,
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: theme.secondaryText),
+          const SizedBox(width: 8),
+          Text(label, style: TextStyle(fontSize: 13, color: theme.bodyText)),
+          if (shortcut.isNotEmpty) ...[
+            const Spacer(),
+            const SizedBox(width: 14),
+            Text(shortcut, style: TextStyle(fontSize: 12, color: theme.mutedSyntaxText)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _OverflowStylesButton extends StatelessWidget {
   const _OverflowStylesButton({
     required this.theme,
@@ -461,6 +547,7 @@ class _OverflowStylesButton extends StatelessWidget {
     required this.onInlineCode,
     required this.onCodeBlock,
     required this.onHorizontalRule,
+    required this.onFootnote,
   });
 
   final BearThemeData theme;
@@ -472,6 +559,7 @@ class _OverflowStylesButton extends StatelessWidget {
   final VoidCallback onInlineCode;
   final VoidCallback onCodeBlock;
   final VoidCallback onHorizontalRule;
+  final VoidCallback onFootnote;
 
   @override
   Widget build(BuildContext context) {
@@ -498,6 +586,8 @@ class _OverflowStylesButton extends StatelessWidget {
             onCodeBlock();
           case "hr":
             onHorizontalRule();
+          case "footnote":
+            onFootnote();
         }
       },
       itemBuilder: (context) => [
@@ -507,6 +597,7 @@ class _OverflowStylesButton extends StatelessWidget {
         const PopupMenuDivider(height: 8),
         _row("code_block", "Code Block", "^⌘C", Icons.data_object),
         _row("hr", "Line Separator", "⌥⌘S", Icons.horizontal_rule),
+        _row("footnote", "Footnote", "⇧⌘E", Icons.format_list_numbered_rtl),
       ],
       child: SizedBox(
         width: 28,

@@ -1,4 +1,8 @@
+import "dart:ui";
+
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_emoji_autocomplete.dart";
+import "package:bear/editor/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Shared editing commands invoked by Bear's bottom Formatting Bar, Heading Gutter Menu,
@@ -486,5 +490,390 @@ abstract final class BearEditorCommands {
         InsertStyledTextAtCaretRequest(styled),
       ]);
     }
+  }
+
+  /// Inserts an editable [BearTableNode] after the focused node (`⌥⌘T` or Formatting Bar Grid icon).
+  static String insertTable(
+    Editor editor, {
+    int rows = 3,
+    int columns = 3,
+    List<String>? headers,
+  }) {
+    final tableId = Editor.createNodeId();
+    final headerCells = List<AttributedText>.generate(
+      columns,
+      (c) => AttributedText(headers != null && c < headers.length ? headers[c] : "Column ${c + 1}"),
+    );
+    final bodyRows = List<List<AttributedText>>.generate(
+      (rows - 1).clamp(1, 20),
+      (_) => List<AttributedText>.generate(columns, (_) => AttributedText()),
+    );
+    final tableNode = BearTableNode(
+      id: tableId,
+      rows: [headerCells, ...bodyRows],
+      columnAlignments: List<TextAlign>.filled(columns, TextAlign.left),
+    );
+    _insertBlockAfterCaret(editor, tableNode);
+    return tableId;
+  }
+
+  /// Inserts a rich [BearLinkPreviewNode] card (`S16` right).
+  static String insertLinkPreview(
+    Editor editor, {
+    required String title,
+    required String url,
+    String thumbnailKey = "bear_web",
+  }) {
+    final normalizedUrl = url.trim().contains("://") ? url.trim() : "https://${url.trim()}";
+    final resolvedTitle = title.trim().isNotEmpty ? title.trim() : normalizedUrl;
+    final previewId = Editor.createNodeId();
+    _insertBlockAfterCaret(
+      editor,
+      BearLinkPreviewNode(
+        id: previewId,
+        title: resolvedTitle,
+        url: normalizedUrl,
+        thumbnailKey: thumbnailKey,
+      ),
+    );
+    return previewId;
+  }
+
+  /// Updates an existing [BearLinkPreviewNode] in place.
+  static void updateLinkPreview(
+    Editor editor, {
+    required String nodeId,
+    required String title,
+    required String url,
+  }) {
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing is! BearLinkPreviewNode) {
+      return;
+    }
+    final normalizedUrl = url.trim().contains("://") ? url.trim() : "https://${url.trim()}";
+    final resolvedTitle = title.trim().isNotEmpty ? title.trim() : normalizedUrl;
+    editor.execute([
+      ReplaceNodeRequest(
+        existingNodeId: nodeId,
+        newNode: existing.copyWith(title: resolvedTitle, url: normalizedUrl),
+      ),
+    ]);
+  }
+
+  /// Reverts a [BearLinkPreviewNode] back into an inline Bear link paragraph (`Hide Preview`).
+  static void convertLinkPreviewToInlineLink(
+    Editor editor, {
+    required String nodeId,
+    required String title,
+    required String url,
+  }) {
+    final trimmedUrl = url.trim();
+    final trimmedTitle = title.trim();
+    final label = trimmedTitle.isNotEmpty ? trimmedTitle : trimmedUrl;
+    final uri = Uri.tryParse(trimmedUrl.contains("://") ? trimmedUrl : "https://$trimmedUrl");
+    final linkAttr = uri != null ? LinkAttribution.fromUri(uri) : LinkAttribution(trimmedUrl);
+
+    final text = trimmedUrl.isEmpty
+        ? AttributedText(label)
+        : AttributedText(
+            label,
+            AttributedSpans(
+              attributions: [
+                if (label.isNotEmpty) ...[
+                  SpanMarker(attribution: linkAttr, offset: 0, markerType: SpanMarkerType.start),
+                  SpanMarker(attribution: linkAttr, offset: label.length - 1, markerType: SpanMarkerType.end),
+                ],
+              ],
+            ),
+          );
+
+    editor.execute([
+      ReplaceNodeRequest(
+        existingNodeId: nodeId,
+        newNode: ParagraphNode(id: nodeId, text: text),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: label.length)),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+  }
+
+  /// Inserts a resizable [BearMediaNode] (static image or click-to-play GIF) (`S17`).
+  static String insertMedia(
+    Editor editor, {
+    required String caption,
+    required String artworkKey,
+    double displayWidth = 440.0,
+    bool isGif = false,
+  }) {
+    final mediaId = Editor.createNodeId();
+    _insertBlockAfterCaret(
+      editor,
+      BearMediaNode(
+        id: mediaId,
+        caption: caption,
+        artworkKey: artworkKey,
+        displayWidth: displayWidth,
+        isGif: isGif,
+      ),
+    );
+    return mediaId;
+  }
+
+  /// Updates the display width of a [BearMediaNode] after drag-resizing (`S17`).
+  static void updateMediaWidth(
+    Editor editor, {
+    required String nodeId,
+    required double width,
+  }) {
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing is! BearMediaNode) {
+      return;
+    }
+    editor.execute([
+      ReplaceNodeRequest(
+        existingNodeId: nodeId,
+        newNode: existing.copyWith(displayWidth: width),
+      ),
+    ]);
+  }
+
+  /// Inserts a toggleable [BearPdfAttachmentNode] (`S17` right).
+  static String insertPdfAttachment(
+    Editor editor, {
+    String fileName = "Security Information",
+    String fileSize = "1.4 MB",
+    String dateLabel = "26 Sep 2025",
+    String previewSummary = "Important park safety guidelines and trail emergency checklists.",
+    List<String> previewBullets = const [
+      "Always stay on designated trails and carry sufficient water.",
+      "Keep a safe distance from wildlife and pack weather layers.",
+    ],
+    bool isExpandedPreview = false,
+  }) {
+    final pdfId = Editor.createNodeId();
+    _insertBlockAfterCaret(
+      editor,
+      BearPdfAttachmentNode(
+        id: pdfId,
+        fileName: fileName,
+        fileSize: fileSize,
+        dateLabel: dateLabel,
+        previewSummary: previewSummary,
+        previewBullets: previewBullets,
+        isExpandedPreview: isExpandedPreview,
+      ),
+    );
+    return pdfId;
+  }
+
+  /// Toggles a [BearPdfAttachmentNode] between Compact Chip and Full-Page Preview (`S17`).
+  static void togglePdfPreview(Editor editor, String nodeId) {
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing is! BearPdfAttachmentNode) {
+      return;
+    }
+    editor.execute([
+      ReplaceNodeRequest(
+        existingNodeId: nodeId,
+        newNode: existing.copyWith(isExpandedPreview: !existing.isExpandedPreview),
+      ),
+    ]);
+  }
+
+  /// Inserts an auto-incremented Bear Footnote (`⇧⌘E`, `S19`):
+  /// places a red superscript reference numeral at the caret, appends a matching
+  /// [BearFootnoteDefinitionNode] at the bottom of the note, and moves focus there.
+  static int insertFootnote(Editor editor) {
+    var maxNum = 0;
+    for (final node in editor.document) {
+      if (node is BearFootnoteDefinitionNode && node.number > maxNum) {
+        maxNum = node.number;
+      }
+      if (node is TextNode && node.text.isNotEmpty) {
+        final spans = node.text.getAttributionSpansInRange(
+          attributionFilter: (a) => a is BearFootnoteRefAttribution,
+          range: SpanRange(0, node.text.length - 1),
+        );
+        for (final span in spans) {
+          final num = (span.attribution as BearFootnoteRefAttribution).number;
+          if (num > maxNum) {
+            maxNum = num;
+          }
+        }
+      }
+    }
+    final nextNumber = maxNum + 1;
+    final sup = bearSuperscriptNumber(nextNumber);
+    final refAttr = BearFootnoteRefAttribution(number: nextNumber);
+    final styledRef = AttributedText(
+      sup,
+      AttributedSpans(
+        attributions: [
+          SpanMarker(attribution: refAttr, offset: 0, markerType: SpanMarkerType.start),
+          SpanMarker(attribution: refAttr, offset: sup.length - 1, markerType: SpanMarkerType.end),
+        ],
+      ),
+    );
+
+    final defId = Editor.createNodeId();
+    final defNode = BearFootnoteDefinitionNode(
+      id: defId,
+      number: nextNumber,
+      text: AttributedText(),
+    );
+
+    final requests = <EditRequest>[];
+    final selection = editor.composer.selection;
+    if (selection != null && editor.document.getNodeById(selection.extent.nodeId) is TextNode) {
+      requests.add(InsertStyledTextAtCaretRequest(styledRef));
+    }
+
+    final lastNode = editor.document.lastOrNull;
+    if (lastNode != null) {
+      requests.add(
+        InsertNodeAfterNodeRequest(existingNodeId: lastNode.id, newNode: defNode),
+      );
+    } else {
+      requests.add(InsertNodeAtIndexRequest(nodeIndex: 0, newNode: defNode));
+    }
+
+    requests.add(
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: defId, nodePosition: const TextNodePosition(offset: 0)),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    );
+
+    editor.execute(requests);
+    return nextNumber;
+  }
+
+  /// Moves caret to the [BearFootnoteDefinitionNode] matching [number].
+  static void jumpToFootnoteDefinition(Editor editor, int number) {
+    for (final node in editor.document) {
+      if (node is BearFootnoteDefinitionNode && node.number == number) {
+        editor.execute([
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: node.id,
+                nodePosition: TextNodePosition(offset: node.text.length),
+              ),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+        return;
+      }
+    }
+  }
+
+  /// Moves caret back to the inline [BearFootnoteRefAttribution] matching [number].
+  static void jumpToFootnoteReference(Editor editor, int number) {
+    for (final node in editor.document) {
+      if (node is! TextNode || node is BearFootnoteDefinitionNode || node.text.isEmpty) {
+        continue;
+      }
+      final span = node.text
+          .getAttributionSpansInRange(
+            attributionFilter: (a) => a is BearFootnoteRefAttribution && a.number == number,
+            range: SpanRange(0, node.text.length - 1),
+          )
+          .firstOrNull;
+      if (span != null) {
+        editor.execute([
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: node.id,
+                nodePosition: TextNodePosition(offset: span.end + 1),
+              ),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+        return;
+      }
+    }
+  }
+
+  /// Replaces an active `:query` emoji trigger with the selected emoji glyph (`S20`).
+  static void replaceEmojiTrigger(Editor editor, BearEmojiTrigger trigger, BearEmojiEntry entry) {
+    final colonPosition = DocumentPosition(
+      nodeId: trigger.nodeId,
+      nodePosition: TextNodePosition(offset: trigger.colonOffset),
+    );
+    final range = DocumentSelection(
+      base: colonPosition,
+      extent: DocumentPosition(
+        nodeId: trigger.nodeId,
+        nodePosition: TextNodePosition(offset: trigger.endOffset),
+      ),
+    );
+    editor.execute([
+      DeleteContentRequest(documentRange: range),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(position: colonPosition),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+      InsertPlainTextAtCaretRequest(entry.emoji),
+    ]);
+  }
+
+  /// Shared helper to insert a block node cleanly after the focused node (or before footnotes).
+  static void _insertBlockAfterCaret(Editor editor, DocumentNode blockNode) {
+    final selection = editor.composer.selection;
+    final anchorId = selection?.extent.nodeId ?? editor.document.lastOrNull?.id;
+    final trailingParagraphId = Editor.createNodeId();
+
+    if (anchorId == null) {
+      editor.execute([
+        InsertNodeAtIndexRequest(nodeIndex: 0, newNode: blockNode),
+        InsertNodeAtIndexRequest(
+          nodeIndex: 1,
+          newNode: ParagraphNode(id: trailingParagraphId, text: AttributedText()),
+        ),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: trailingParagraphId,
+              nodePosition: const TextNodePosition(offset: 0),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      return;
+    }
+
+    editor.execute([
+      InsertNodeAfterNodeRequest(existingNodeId: anchorId, newNode: blockNode),
+      InsertNodeAfterNodeRequest(
+        existingNodeId: blockNode.id,
+        newNode: ParagraphNode(id: trailingParagraphId, text: AttributedText()),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: trailingParagraphId,
+            nodePosition: const TextNodePosition(offset: 0),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
