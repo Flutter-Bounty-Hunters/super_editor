@@ -13,12 +13,16 @@ class BearTopToolbar extends StatelessWidget {
     required this.isPinned,
     required this.paneMode,
     required this.isDarkTheme,
+    this.isTypewriterMode = false,
     required this.onToggleFormattingBar,
     required this.onToggleInfoPanel,
     required this.onTogglePin,
     required this.onChangePaneMode,
     required this.onToggleTheme,
     required this.onTrashNote,
+    this.onOpenFind,
+    this.onOpenFindReplace,
+    this.onToggleTypewriterMode,
   });
 
   final bool isVisible;
@@ -26,12 +30,16 @@ class BearTopToolbar extends StatelessWidget {
   final bool isPinned;
   final BearPaneMode paneMode;
   final bool isDarkTheme;
+  final bool isTypewriterMode;
   final VoidCallback onToggleFormattingBar;
   final VoidCallback onToggleInfoPanel;
   final VoidCallback onTogglePin;
   final ValueChanged<BearPaneMode> onChangePaneMode;
   final VoidCallback onToggleTheme;
   final VoidCallback onTrashNote;
+  final VoidCallback? onOpenFind;
+  final VoidCallback? onOpenFindReplace;
+  final VoidCallback? onToggleTypewriterMode;
 
   @override
   Widget build(BuildContext context) {
@@ -74,11 +82,15 @@ class BearTopToolbar extends StatelessWidget {
                 isFormattingBarVisible: isFormattingBarVisible,
                 paneMode: paneMode,
                 isDarkTheme: isDarkTheme,
+                isTypewriterMode: isTypewriterMode,
                 onTogglePin: onTogglePin,
                 onToggleFormattingBar: onToggleFormattingBar,
                 onChangePaneMode: onChangePaneMode,
                 onToggleTheme: onToggleTheme,
                 onTrashNote: onTrashNote,
+                onOpenFind: onOpenFind,
+                onOpenFindReplace: onOpenFindReplace,
+                onToggleTypewriterMode: onToggleTypewriterMode,
               ),
             ],
           ),
@@ -222,11 +234,15 @@ class _MoreActionsMenu extends StatelessWidget {
     required this.isFormattingBarVisible,
     required this.paneMode,
     required this.isDarkTheme,
+    required this.isTypewriterMode,
     required this.onTogglePin,
     required this.onToggleFormattingBar,
     required this.onChangePaneMode,
     required this.onToggleTheme,
     required this.onTrashNote,
+    this.onOpenFind,
+    this.onOpenFindReplace,
+    this.onToggleTypewriterMode,
   });
 
   final BearThemeData theme;
@@ -234,11 +250,15 @@ class _MoreActionsMenu extends StatelessWidget {
   final bool isFormattingBarVisible;
   final BearPaneMode paneMode;
   final bool isDarkTheme;
+  final bool isTypewriterMode;
   final VoidCallback onTogglePin;
   final VoidCallback onToggleFormattingBar;
   final ValueChanged<BearPaneMode> onChangePaneMode;
   final VoidCallback onToggleTheme;
   final VoidCallback onTrashNote;
+  final VoidCallback? onOpenFind;
+  final VoidCallback? onOpenFindReplace;
+  final VoidCallback? onToggleTypewriterMode;
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +279,12 @@ class _MoreActionsMenu extends StatelessWidget {
             onTogglePin();
           case "style_bar":
             onToggleFormattingBar();
+          case "find":
+            onOpenFind?.call();
+          case "find_replace":
+            onOpenFindReplace?.call();
+          case "typewriter":
+            onToggleTypewriterMode?.call();
           case "pane_1":
             onChangePaneMode(BearPaneMode.editorOnly);
           case "pane_2":
@@ -278,6 +304,11 @@ class _MoreActionsMenu extends StatelessWidget {
           isFormattingBarVisible ? "Hide Style Bar" : "Show Style Bar",
           Icons.text_format,
         ),
+        if (onOpenFind != null) _shortcutItem("find", "Find in Note", "⌘F", Icons.search),
+        if (onOpenFindReplace != null)
+          _shortcutItem("find_replace", "Find & Replace", "⌥⌘F", Icons.find_replace),
+        if (onToggleTypewriterMode != null)
+          _paneItem("typewriter", "Typewriter Mode", "⌃⌘T", isTypewriterMode),
         const PopupMenuDivider(height: 8),
         _paneItem("pane_1", "Editor Only", "^1", paneMode == BearPaneMode.editorOnly),
         _paneItem("pane_2", "Note List & Editor", "^2", paneMode == BearPaneMode.listAndEditor),
@@ -305,6 +336,29 @@ class _MoreActionsMenu extends StatelessWidget {
     );
   }
 
+  PopupMenuItem<String> _shortcutItem(String value, String label, String shortcut, IconData icon) {
+    return PopupMenuItem<String>(
+      value: value,
+      height: 32,
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: theme.secondaryText),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: theme.bodyText),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(shortcut, style: TextStyle(fontSize: 12, color: theme.mutedSyntaxText)),
+        ],
+      ),
+    );
+  }
+
   PopupMenuItem<String> _item(
     String value,
     String label,
@@ -319,7 +373,14 @@ class _MoreActionsMenu extends StatelessWidget {
         children: [
           Icon(icon, size: 15, color: isDestructive ? theme.accent : theme.secondaryText),
           const SizedBox(width: 8),
-          Text(label, style: TextStyle(fontSize: 13, color: color)),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: color),
+            ),
+          ),
         ],
       ),
     );
@@ -335,8 +396,15 @@ class _MoreActionsMenu extends StatelessWidget {
             width: 18,
             child: active ? Icon(Icons.check, size: 14, color: theme.accent) : null,
           ),
-          Text(label, style: TextStyle(fontSize: 13, color: theme.bodyText)),
-          const Spacer(),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: theme.bodyText),
+            ),
+          ),
+          const SizedBox(width: 10),
           Text(shortcut, style: TextStyle(fontSize: 12, color: theme.mutedSyntaxText)),
         ],
       ),

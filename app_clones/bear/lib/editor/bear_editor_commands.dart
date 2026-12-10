@@ -1,7 +1,10 @@
 import "dart:ui";
 
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_autocomplete_popovers.dart";
+import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_emoji_autocomplete.dart";
+import "package:bear/editor/bear_find_bar.dart";
 import "package:bear/editor/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -829,6 +832,269 @@ abstract final class BearEditorCommands {
       ),
       InsertPlainTextAtCaretRequest(entry.emoji),
     ]);
+  }
+
+  /// Inserts a Bear 3.0.7 Callout block (`07_callouts_all_5.png`) of [type] and focuses it.
+  static String insertCallout(
+    Editor editor,
+    BearCalloutType type, {
+    String initialText = "",
+  }) {
+    final selection = editor.composer.selection;
+    final currentNode = selection != null ? editor.document.getNodeById(selection.extent.nodeId) : null;
+
+    if (currentNode is ParagraphNode &&
+        currentNode.text.isEmpty &&
+        currentNode.getMetadataValue(NodeMetadata.blockType) != header1Attribution) {
+      final callout = BearCalloutNode(
+        id: currentNode.id,
+        calloutType: type,
+        text: AttributedText(initialText),
+      );
+      editor.execute([
+        ReplaceNodeRequest(existingNodeId: currentNode.id, newNode: callout),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: callout.id,
+              nodePosition: TextNodePosition(offset: initialText.length),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      return callout.id;
+    }
+
+    final calloutId = Editor.createNodeId();
+    final callout = BearCalloutNode(
+      id: calloutId,
+      calloutType: type,
+      text: AttributedText(initialText),
+    );
+    final anchorId = selection?.extent.nodeId ?? editor.document.lastOrNull?.id;
+    final trailingParagraphId = Editor.createNodeId();
+
+    if (anchorId == null) {
+      editor.execute([
+        InsertNodeAtIndexRequest(nodeIndex: 0, newNode: callout),
+        InsertNodeAtIndexRequest(
+          nodeIndex: 1,
+          newNode: ParagraphNode(id: trailingParagraphId, text: AttributedText()),
+        ),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: calloutId,
+              nodePosition: TextNodePosition(offset: initialText.length),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      return calloutId;
+    }
+
+    editor.execute([
+      InsertNodeAfterNodeRequest(existingNodeId: anchorId, newNode: callout),
+      InsertNodeAfterNodeRequest(
+        existingNodeId: calloutId,
+        newNode: ParagraphNode(id: trailingParagraphId, text: AttributedText()),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: calloutId,
+            nodePosition: TextNodePosition(offset: initialText.length),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+    return calloutId;
+  }
+
+  /// Replaces an active `#query` tag trigger with a styled Bear inline `#tag` or `#multi word#` (`S12`).
+  static void replaceTagTrigger(Editor editor, BearTagTrigger trigger, String tag) {
+    final formatted = tag.contains(" ") ? "#$tag#" : "#$tag";
+    final fullText = "$formatted ";
+    final styled = AttributedText(
+      fullText,
+      AttributedSpans(
+        attributions: [
+          const SpanMarker(attribution: bearTagAttribution, offset: 0, markerType: SpanMarkerType.start),
+          SpanMarker(
+            attribution: bearTagAttribution,
+            offset: formatted.length - 1,
+            markerType: SpanMarkerType.end,
+          ),
+        ],
+      ),
+    );
+
+    final hashPosition = DocumentPosition(
+      nodeId: trigger.nodeId,
+      nodePosition: TextNodePosition(offset: trigger.hashOffset),
+    );
+    final range = DocumentSelection(
+      base: hashPosition,
+      extent: DocumentPosition(
+        nodeId: trigger.nodeId,
+        nodePosition: TextNodePosition(offset: trigger.endOffset),
+      ),
+    );
+    editor.execute([
+      DeleteContentRequest(documentRange: range),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(position: hashPosition),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+      InsertStyledTextAtCaretRequest(styled),
+    ]);
+  }
+
+  /// Replaces an active `[[query` wikilink trigger with a styled `[[Target]]` Bear wikilink (`S12`).
+  static void replaceWikiLinkTrigger(
+    Editor editor,
+    BearWikiLinkTrigger trigger,
+    BearWikiLinkCandidate candidate,
+  ) {
+    final inner = candidate.fullTarget;
+    final fullText = "[[$inner]]";
+    final wikiAttr = BearWikiLinkAttribution(
+      targetNoteTitle: candidate.noteTitle,
+      heading: candidate.heading,
+    );
+    final styled = AttributedText(
+      fullText,
+      AttributedSpans(
+        attributions: [
+          const SpanMarker(attribution: bearWikiBracketAttribution, offset: 0, markerType: SpanMarkerType.start),
+          const SpanMarker(attribution: bearWikiBracketAttribution, offset: 1, markerType: SpanMarkerType.end),
+          SpanMarker(attribution: wikiAttr, offset: 2, markerType: SpanMarkerType.start),
+          SpanMarker(attribution: wikiAttr, offset: 2 + inner.length - 1, markerType: SpanMarkerType.end),
+          SpanMarker(
+            attribution: bearWikiBracketAttribution,
+            offset: fullText.length - 2,
+            markerType: SpanMarkerType.start,
+          ),
+          SpanMarker(
+            attribution: bearWikiBracketAttribution,
+            offset: fullText.length - 1,
+            markerType: SpanMarkerType.end,
+          ),
+        ],
+      ),
+    );
+
+    final openPosition = DocumentPosition(
+      nodeId: trigger.nodeId,
+      nodePosition: TextNodePosition(offset: trigger.openOffset),
+    );
+    final range = DocumentSelection(
+      base: openPosition,
+      extent: DocumentPosition(
+        nodeId: trigger.nodeId,
+        nodePosition: TextNodePosition(offset: trigger.endOffset),
+      ),
+    );
+    editor.execute([
+      DeleteContentRequest(documentRange: range),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(position: openPosition),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+      InsertStyledTextAtCaretRequest(styled),
+    ]);
+  }
+
+  /// Replaces a single [BearFindMatch] range with [replacement] (`13_find_and_replace_bar.jpg`).
+  static void replaceFindMatch(Editor editor, BearFindMatch match, String replacement) {
+    final node = editor.document.getNodeById(match.nodeId);
+    if (node is! TextNode || match.start < 0 || match.end > node.text.length) {
+      return;
+    }
+    final startPos = DocumentPosition(
+      nodeId: match.nodeId,
+      nodePosition: TextNodePosition(offset: match.start),
+    );
+    final endPos = DocumentPosition(
+      nodeId: match.nodeId,
+      nodePosition: TextNodePosition(offset: match.end),
+    );
+    editor.execute([
+      DeleteContentRequest(documentRange: DocumentSelection(base: startPos, extent: endPos)),
+      if (replacement.isNotEmpty)
+        InsertTextRequest(
+          documentPosition: startPos,
+          textToInsert: replacement,
+          attributions: const {},
+        ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: match.nodeId,
+            nodePosition: TextNodePosition(offset: match.start + replacement.length),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+  }
+
+  /// Replaces all [matches] across the document with [replacement] in a single atomic transaction.
+  static void replaceAllFindMatches(Editor editor, List<BearFindMatch> matches, String replacement) {
+    if (matches.isEmpty) {
+      return;
+    }
+
+    // Group matches by node and replace right-to-left within each node so offsets stay valid.
+    final byNode = <String, List<BearFindMatch>>{};
+    for (final m in matches) {
+      byNode.putIfAbsent(m.nodeId, () => <BearFindMatch>[]).add(m);
+    }
+
+    final requests = <EditRequest>[];
+    for (final entry in byNode.entries) {
+      final node = editor.document.getNodeById(entry.key);
+      if (node is! TextNode) {
+        continue;
+      }
+      final sorted = entry.value.toList()..sort((a, b) => b.start.compareTo(a.start));
+      for (final match in sorted) {
+        if (match.start < 0 || match.end > node.text.length) {
+          continue;
+        }
+        final startPos = DocumentPosition(
+          nodeId: match.nodeId,
+          nodePosition: TextNodePosition(offset: match.start),
+        );
+        final endPos = DocumentPosition(
+          nodeId: match.nodeId,
+          nodePosition: TextNodePosition(offset: match.end),
+        );
+        requests.add(DeleteContentRequest(documentRange: DocumentSelection(base: startPos, extent: endPos)));
+        if (replacement.isNotEmpty) {
+          requests.add(
+            InsertTextRequest(
+              documentPosition: startPos,
+              textToInsert: replacement,
+              attributions: const {},
+            ),
+          );
+        }
+      }
+    }
+
+    if (requests.isNotEmpty) {
+      editor.execute(requests);
+    }
   }
 
   /// Shared helper to insert a block node cleanly after the focused node (or before footnotes).

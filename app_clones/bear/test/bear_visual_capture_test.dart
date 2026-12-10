@@ -6,6 +6,7 @@ import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 /// On-demand visual verification capture test (`1280×800`).
 ///
@@ -98,6 +99,119 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.drag(find.byKey(const ValueKey("bear_editor_note-3d-printing-journal")), const Offset(0, -650));
       await capture("09_bear_slice2_media_and_footnote.png");
+
+      // 10. Slice 3: All 5 Callout blocks ("Callouts" note matching 07_callouts_all_5.png)
+      await tester.tap(find.byKey(const Key("note_card_note-callouts-showcase")));
+      await capture("10_bear_slice3_callouts_all_5.png");
+
+      // 11. Slice 3: 3-Tab Info Panel — Table Of Contents tab ("My 3D printing journal")
+      await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.tap(find.byKey(const Key("bear_info_button")));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key("bear_info_tab_toc")));
+      await capture("11_bear_slice3_info_panel_toc.png");
+
+      // Tap "Print queue" in TOC so the heading is focused and its gutter fold chevron is visible
+      await tester.tap(find.byKey(const Key("bear_toc_item_h2_print_queue")));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // 12. Slice 3: 3-Tab Info Panel — Backlinks tab
+      await tester.tap(find.byKey(const Key("bear_info_tab_backlinks")));
+      await capture("12_bear_slice3_info_panel_backlinks.png");
+
+      // Close info panel
+      await tester.tap(find.byKey(const Key("bear_info_button")));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // 13. Slice 3: Section Folding (`···` pill on folded "Print queue" heading)
+      await tester.tap(find.byKey(const Key("bear_fold_chevron_h2_print_queue")));
+      await capture("13_bear_slice3_section_folding.png");
+
+      // Unfold again before Find & Replace capture
+      await tester.tap(find.byKey(const Key("bear_folded_pill_h2_print_queue")));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // 14. Slice 3: Find & Replace Bar + yellow active & blue inactive match highlights
+      await tester.tap(find.byKey(const Key("bear_more_button")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Find & Replace"));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key("bear_find_input")), "print");
+      await tester.enterText(find.byKey(const Key("bear_replace_input")), "3D print");
+      await capture("14_bear_slice3_find_and_replace.png");
+
+      // Close Find & Replace bar
+      await tester.tap(find.byKey(const Key("bear_find_close")));
+      await tester.pumpAndSettle();
+
+      // 15. Slice 3: Live `[[wikilink]]` Autocomplete Popover anchored directly under the trigger token
+      final superEditor = tester.widget<SuperEditor>(find.byType(SuperEditor));
+      final editor = superEditor.editor;
+      final bodyNode = editor.document.getNodeAt(1)! as ParagraphNode;
+      final originalLength = bodyNode.text.length;
+      const triggerText = " [[My 3D printing journal/";
+      editor.execute([
+        InsertTextRequest(
+          documentPosition: DocumentPosition(
+            nodeId: bodyNode.id,
+            nodePosition: TextNodePosition(offset: originalLength),
+          ),
+          textToInsert: triggerText,
+          attributions: const {},
+        ),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: bodyNode.id,
+              nodePosition: TextNodePosition(offset: originalLength + triggerText.length),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      // Pump twice so DocumentLayout finishes laying out the inserted text before anchoring the popover
+      await tester.pump();
+      await capture("15_bear_slice3_wikilink_autocomplete.png");
+
+      // Clean up temporary trigger text using a fresh lookup so offsets match the mutated node
+      final updatedBody = editor.document.getNodeById(bodyNode.id)! as ParagraphNode;
+      editor.execute([
+        DeleteContentRequest(
+          documentRange: DocumentSelection(
+            base: DocumentPosition(nodeId: bodyNode.id, nodePosition: TextNodePosition(offset: originalLength)),
+            extent: DocumentPosition(
+              nodeId: bodyNode.id,
+              nodePosition: TextNodePosition(offset: updatedBody.text.length),
+            ),
+          ),
+        ),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: bodyNode.id,
+              nodePosition: TextNodePosition(offset: originalLength),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // Reveal the top toolbar via mouse movement after typing (Bear's authentic auto-hide behavior)
+      final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(900, 200));
+      await mouse.moveTo(const Offset(950, 200));
+      await tester.pumpAndSettle();
+
+      // 16. Slice 3: Typewriter Mode active with caret centered vertically
+      await tester.tap(find.byKey(const Key("bear_more_button")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Typewriter Mode"));
+      await tester.pumpAndSettle();
+      await capture("16_bear_slice3_typewriter_mode.png");
     },
   );
 }

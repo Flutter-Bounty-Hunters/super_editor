@@ -4,7 +4,10 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Creates the Bear 3.0.7 [Stylesheet] for the active [BearThemeData].
-Stylesheet buildBearStylesheet(BearThemeData theme) {
+Stylesheet buildBearStylesheet(
+  BearThemeData theme, {
+  bool isTypewriterMode = false,
+}) {
   return Stylesheet(
     rules: [
       StyleRule(
@@ -36,7 +39,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         (doc, docNode) {
           final isFirst = doc.getNodeIndexById(docNode.id) == 0;
           return {
-            Styles.padding: CascadingPadding.only(top: isFirst ? 8 : 28, bottom: 6),
+            Styles.padding: CascadingPadding.only(left: 4, top: isFirst ? 8 : 28, bottom: 6),
             Styles.textStyle: TextStyle(
               color: theme.headingText,
               fontSize: BearThemeData.h1FontSize,
@@ -51,7 +54,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         const BlockSelector("header2"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 24, bottom: 4),
+            Styles.padding: const CascadingPadding.only(left: 4, top: 24, bottom: 4),
             Styles.textStyle: TextStyle(
               color: theme.headingText,
               fontSize: BearThemeData.h2FontSize,
@@ -66,7 +69,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         const BlockSelector("header3"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 20, bottom: 2),
+            Styles.padding: const CascadingPadding.only(left: 4, top: 20, bottom: 2),
             Styles.textStyle: TextStyle(
               color: theme.headingText,
               fontSize: BearThemeData.h3FontSize,
@@ -80,7 +83,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         const BlockSelector("header4"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 16, bottom: 2),
+            Styles.padding: const CascadingPadding.only(left: 4, top: 16, bottom: 2),
             Styles.textStyle: TextStyle(
               color: theme.headingText,
               fontSize: BearThemeData.h4FontSize,
@@ -94,7 +97,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         const BlockSelector("header5"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 14, bottom: 2),
+            Styles.padding: const CascadingPadding.only(left: 4, top: 14, bottom: 2),
             Styles.textStyle: TextStyle(
               color: theme.headingText,
               fontSize: BearThemeData.h5FontSize,
@@ -108,7 +111,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         const BlockSelector("header6"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 12, bottom: 2),
+            Styles.padding: const CascadingPadding.only(left: 4, top: 12, bottom: 2),
             Styles.textStyle: TextStyle(
               color: theme.secondaryText,
               fontSize: BearThemeData.h6FontSize,
@@ -139,6 +142,19 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         (doc, docNode) {
           return {
             Styles.padding: const CascadingPadding.only(top: 12, bottom: 12),
+            Styles.textStyle: TextStyle(
+              color: theme.bodyText,
+              fontSize: BearThemeData.bodyFontSize,
+              height: BearThemeData.bodyLineHeight,
+            ),
+          };
+        },
+      ),
+      StyleRule(
+        const BlockSelector("bearCallout"),
+        (doc, docNode) {
+          return {
+            Styles.padding: const CascadingPadding.only(top: 10, bottom: 10),
             Styles.textStyle: TextStyle(
               color: theme.bodyText,
               fontSize: BearThemeData.bodyFontSize,
@@ -230,7 +246,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         BlockSelector.all.first(),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 56),
+            Styles.padding: CascadingPadding.only(top: isTypewriterMode ? 240 : 56),
           };
         },
       ),
@@ -238,7 +254,7 @@ Stylesheet buildBearStylesheet(BearThemeData theme) {
         BlockSelector.all.last(),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(bottom: 260),
+            Styles.padding: CascadingPadding.only(bottom: isTypewriterMode ? 420 : 260),
           };
         },
       ),
@@ -256,9 +272,10 @@ TextStyle _bearInlineTextStyler(
 ) {
   var style = existingStyle;
 
-  // Revealed Markdown syntax delimiters (**, _, ~, ~~, ==, `) always render muted gray,
-  // regular weight, without strike/italic/underline bleeding into the token itself.
-  if (attributions.any((a) => a is BearMarkdownSyntaxAttribution)) {
+  // Revealed Markdown syntax delimiters (**, _, ~, ~~, ==, `) and wikilink brackets (`[[`, `]]`)
+  // always render muted gray, regular weight, without decoration bleed.
+  if (attributions.any((a) => a is BearMarkdownSyntaxAttribution) ||
+      attributions.contains(bearWikiBracketAttribution)) {
     return style.copyWith(
       color: theme.mutedSyntaxText,
       fontWeight: FontWeight.w400,

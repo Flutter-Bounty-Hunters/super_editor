@@ -10,13 +10,17 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
   required VoidCallback onNewNote,
   required VoidCallback onOpenLinkDialog,
   required ValueChanged<BearPaneMode> onChangePaneMode,
-  bool Function(KeyDownEvent event)? onEmojiPopoverKeyEvent,
+  bool Function(KeyDownEvent event)? onAutocompletePopoverKeyEvent,
+  VoidCallback? onToggleFold,
+  VoidCallback? onOpenFind,
+  VoidCallback? onOpenFindReplace,
+  VoidCallback? onToggleTypewriterMode,
 }) {
   return [
-    // Active :emoji autocomplete popover intercepts ArrowUp / ArrowDown / Enter / Tab / Escape
-    if (onEmojiPopoverKeyEvent != null)
+    // Active :emoji / #tag / [[wikilink]] autocomplete popover intercepts Up / Down / Enter / Tab / Escape
+    if (onAutocompletePopoverKeyEvent != null)
       ({required editContext, required keyEvent}) {
-        if (keyEvent is KeyDownEvent && onEmojiPopoverKeyEvent(keyEvent)) {
+        if (keyEvent is KeyDownEvent && onAutocompletePopoverKeyEvent(keyEvent)) {
           return ExecutionInstruction.haltExecution;
         }
         return ExecutionInstruction.continueExecution;
@@ -52,7 +56,7 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
     tabToIndentTask,
     shiftTabToUnIndentTask,
 
-    // All Bear ⌘-based document formatting shortcuts
+    // All Bear ⌘-based document formatting & power writing shortcuts
     ({required editContext, required keyEvent}) {
       if (keyEvent is! KeyDownEvent) {
         return ExecutionInstruction.continueExecution;
@@ -74,6 +78,30 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
       // ⌘N -> New Note
       if (key == LogicalKeyboardKey.keyN && !shift && !alt && !ctrl) {
         onNewNote();
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘' -> Fold / Unfold current section or parent list item
+      if (key == LogicalKeyboardKey.quoteSingle && !shift && !alt && !ctrl && onToggleFold != null) {
+        onToggleFold();
+        return ExecutionInstruction.haltExecution;
+      }
+
+      // ⌘F -> Find in Note; ⌥⌘F -> Find & Replace
+      if (key == LogicalKeyboardKey.keyF && !shift && !ctrl) {
+        if (alt && onOpenFindReplace != null) {
+          onOpenFindReplace();
+          return ExecutionInstruction.haltExecution;
+        }
+        if (!alt && onOpenFind != null) {
+          onOpenFind();
+          return ExecutionInstruction.haltExecution;
+        }
+      }
+
+      // ⌃⌘T -> Toggle Typewriter Mode
+      if (key == LogicalKeyboardKey.keyT && ctrl && meta && !alt && !shift && onToggleTypewriterMode != null) {
+        onToggleTypewriterMode();
         return ExecutionInstruction.haltExecution;
       }
 

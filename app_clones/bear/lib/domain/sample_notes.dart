@@ -1,13 +1,13 @@
 import "package:bear/domain/bear_note.dart";
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_rich_nodes.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
-/// Builds the initial set of 5 realistic Bear 3.0.7 sample notes so the Note List
-/// and Editor immediately reflect Bear's authentic look and showcase Tier 1 typography
-/// alongside Slice 2 tables, link previews, resizable media, animated GIFs, PDF cards,
-/// and footnotes.
+/// Builds the initial set of realistic Bear 3.0.7 sample notes so the Note List
+/// and Editor immediately reflect Bear's authentic look and showcase Tier 1 typography,
+/// Slice 2 rich blocks, and Slice 3 callouts, wikilinks, backlinks, and folding.
 List<BearNote> createInitialBearNotes() {
   final now = DateTime.now();
 
@@ -28,8 +28,9 @@ List<BearNote> createInitialBearNotes() {
           ParagraphNode(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "A few design references, sizes, and ideas for the next print. Still figuring out the best angle, cable clearance, and counterweight for #hobby/3D printing#.",
+              "A few design references, sizes, and ideas for the next print in [[My 3D printing journal]]. Still figuring out the best angle, cable clearance, and counterweight for #hobby/3D printing#.",
               tags: ["#hobby/3D printing#"],
+              wikiLinks: ["My 3D printing journal"],
             ),
           ),
           ParagraphNode(
@@ -75,7 +76,10 @@ List<BearNote> createInitialBearNotes() {
           TaskNode(
             id: Editor.createNodeId(),
             isComplete: false,
-            text: AttributedText("Test 15% gyroid infill weight balance"),
+            text: _buildTextWithSpans(
+              "Test 15% gyroid infill with PLA Matte from [[Filament experiments]]",
+              wikiLinks: ["Filament experiments"],
+            ),
           ),
           TaskNode(
             id: Editor.createNodeId(),
@@ -119,7 +123,7 @@ List<BearNote> createInitialBearNotes() {
             metadata: const {NodeMetadata.blockType: blockquoteAttribution},
           ),
           ParagraphNode(
-            id: Editor.createNodeId(),
+            id: "h2_print_queue",
             text: AttributedText("Print queue"),
             metadata: const {NodeMetadata.blockType: header2Attribution},
           ),
@@ -140,8 +144,9 @@ List<BearNote> createInitialBearNotes() {
             id: Editor.createNodeId(),
             isComplete: false,
             text: _buildTextWithSpans(
-              "game pad stand",
+              "game pad stand — see [[Gamepad stand ideas]]",
               highlights: ["game pad stand"],
+              wikiLinks: ["Gamepad stand ideas"],
             ),
           ),
           HorizontalRuleNode(id: Editor.createNodeId()),
@@ -153,7 +158,7 @@ List<BearNote> createInitialBearNotes() {
           ParagraphNode(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Click inside any bold, italic, underlined, highlighted, struck-out, or inline code phrase to reveal Bear's muted Markdown syntax — then move your caret away to watch it cleanly hide again.¹",
+              "Click inside any bold, italic, underlined, highlighted, struck-out, or inline code phrase to reveal Bear's muted Markdown syntax — then move your caret away to watch it cleanly hide again.¹ See [[Filament experiments]] for full nozzle logs.",
               bold: ["bold"],
               italics: ["italic"],
               underline: ["underlined"],
@@ -161,6 +166,7 @@ List<BearNote> createInitialBearNotes() {
               strikethrough: ["struck-out"],
               inlineCode: ["inline code"],
               footnotes: {"¹": 1},
+              wikiLinks: ["Filament experiments"],
             ),
           ),
           ParagraphNode(
@@ -207,9 +213,10 @@ List<BearNote> createInitialBearNotes() {
           ParagraphNode(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Testing temperatures, overhangs, and the occasional spaghetti disaster. PLA is behaving nicely at 205°C in #hobby/3D printing# and #personal.",
+              "Testing temperatures, overhangs, and the occasional spaghetti disaster for [[My 3D printing journal]]. PLA is behaving nicely at 205°C in #hobby/3D printing# and #personal.",
               tags: ["#hobby/3D printing#", "#personal"],
               inlineCode: ["205°C"],
+              wikiLinks: ["My 3D printing journal"],
             ),
           ),
           ParagraphNode(
@@ -285,7 +292,56 @@ List<BearNote> createInitialBearNotes() {
       ),
     ),
 
-    // 4. USA National Parks! (showcases PDF card, Link Preview card, and click-to-play GIF)
+    // 4. Callouts showcase (exact 5 Bear 3.0.7 Callout variants matching 07_callouts_all_5.png)
+    BearNote(
+      id: "note-callouts-showcase",
+      updatedAt: now.subtract(const Duration(hours: 14)),
+      createdAt: now.subtract(const Duration(days: 5)),
+      document: MutableDocument(
+        nodes: [
+          ParagraphNode(
+            id: Editor.createNodeId(),
+            text: AttributedText("Callouts"),
+            metadata: const {NodeMetadata.blockType: header1Attribution},
+          ),
+          BearCalloutNode(
+            id: Editor.createNodeId(),
+            calloutType: BearCalloutType.note,
+            text: AttributedText("Useful information that users should know, even when skimming content."),
+          ),
+          BearCalloutNode(
+            id: Editor.createNodeId(),
+            calloutType: BearCalloutType.tip,
+            text: AttributedText("Helpful advice for doing things better or more easily."),
+          ),
+          BearCalloutNode(
+            id: Editor.createNodeId(),
+            calloutType: BearCalloutType.important,
+            text: AttributedText("Key information users need to know to achieve their goal."),
+          ),
+          BearCalloutNode(
+            id: Editor.createNodeId(),
+            calloutType: BearCalloutType.warning,
+            text: AttributedText("Urgent info that needs immediate user attention to avoid problems."),
+          ),
+          BearCalloutNode(
+            id: Editor.createNodeId(),
+            calloutType: BearCalloutType.caution,
+            text: AttributedText("Advises about risks or negative outcomes of certain actions."),
+          ),
+          ParagraphNode(
+            id: Editor.createNodeId(),
+            text: _buildTextWithSpans(
+              "Tip: type > [!NOTE] , > [!TIP] , > [!IMPORTANT] , > [!WARNING] , or > [!CAUTION] to convert a paragraph into a Callout automatically. #personal",
+              inlineCode: ["> [!NOTE]", "> [!TIP]", "> [!IMPORTANT]", "> [!WARNING]", "> [!CAUTION]"],
+              tags: ["#personal"],
+            ),
+          ),
+        ],
+      ),
+    ),
+
+    // 5. USA National Parks! (showcases PDF card, Link Preview card, and click-to-play GIF)
     BearNote(
       id: "note-national-parks",
       updatedAt: now.subtract(const Duration(hours: 28)),
@@ -372,7 +428,7 @@ List<BearNote> createInitialBearNotes() {
       ),
     ),
 
-    // 5. Get started with Bear (showcases shortcuts & all heading levels)
+    // 6. Get started with Bear (showcases shortcuts & all heading levels)
     BearNote(
       id: "note-get-started",
       updatedAt: now.subtract(const Duration(days: 6)),
@@ -400,8 +456,8 @@ List<BearNote> createInitialBearNotes() {
           ListItemNode.unordered(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Headings: ⌘1 through ⌘6, or click the ≡₁ gutter badge when a heading is focused.",
-              inlineCode: ["⌘1", "⌘6", "≡₁"],
+              "Headings & Folding: ⌘1–⌘6, click the ≡₁ gutter badge, or press ⌘' to fold any section.",
+              inlineCode: ["⌘1–⌘6", "≡₁", "⌘'"],
             ),
           ),
           ListItemNode.unordered(
@@ -414,15 +470,16 @@ List<BearNote> createInitialBearNotes() {
           ListItemNode.unordered(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Rich blocks: ⌥⌘T Table, ⇧⌘E Footnote, ⌘K Link / Preview Card, or type :smile for emoji autocomplete.",
-              inlineCode: ["⌥⌘T", "⇧⌘E", "⌘K", ":smile"],
+              "Rich blocks & Power Tools: ⌥⌘T Table, ⇧⌘E Footnote, ⌘F Find, ⌥⌘F Replace, ⌃⌘T Typewriter Mode, or type [[ , # , or :smile for autocomplete.",
+              inlineCode: ["⌥⌘T", "⇧⌘E", "⌘F", "⌥⌘F", "⌃⌘T", "[[", "#", ":smile"],
             ),
           ),
           ListItemNode.unordered(
             id: Editor.createNodeId(),
             text: _buildTextWithSpans(
-              "Pane focus: ^1 Editor only, ^2 Note List + Editor, ^3 All 3 panes.",
+              "Pane focus: ^1 Editor only, ^2 Note List + Editor, ^3 All 3 panes. Explore [[Callouts]] or [[My 3D printing journal]].",
               inlineCode: ["^1", "^2", "^3"],
+              wikiLinks: ["Callouts", "My 3D printing journal"],
             ),
           ),
           ParagraphNode(
@@ -452,6 +509,7 @@ AttributedText _buildTextWithSpans(
   List<String> tags = const [],
   Map<String, String> links = const {},
   Map<String, int> footnotes = const {},
+  List<String> wikiLinks = const [],
 }) {
   final text = AttributedText(raw);
 
@@ -489,6 +547,27 @@ AttributedText _buildTextWithSpans(
         BearFootnoteRefAttribution(number: entry.value),
         SpanRange(start, start + entry.key.length - 1),
       );
+    }
+  }
+
+  for (final target in wikiLinks) {
+    final token = "[[$target]]";
+    final start = raw.indexOf(token);
+    if (start >= 0) {
+      final parts = target.split("/");
+      final noteTitle = parts.first.trim();
+      final heading = parts.length > 1 ? parts.sublist(1).join("/").trim() : null;
+      final wikiAttr = BearWikiLinkAttribution(
+        targetNoteTitle: noteTitle,
+        heading: (heading != null && heading.isNotEmpty) ? heading : null,
+      );
+      text
+        ..addAttribution(bearWikiBracketAttribution, SpanRange(start, start + 1))
+        ..addAttribution(wikiAttr, SpanRange(start + 2, start + 2 + target.length - 1))
+        ..addAttribution(
+          bearWikiBracketAttribution,
+          SpanRange(start + token.length - 2, start + token.length - 1),
+        );
     }
   }
 

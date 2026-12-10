@@ -107,12 +107,16 @@ String bearSuperscriptNumber(int number) {
   }).join();
 }
 
-/// Block type attributions for Bear Slice 2 rich nodes.
+/// Block type attributions for Bear Slice 2 & Slice 3 rich nodes.
 const bearTableBlockAttribution = NamedAttribution("bearTable");
 const bearLinkPreviewBlockAttribution = NamedAttribution("bearLinkPreview");
 const bearMediaBlockAttribution = NamedAttribution("bearMedia");
 const bearPdfAttachmentBlockAttribution = NamedAttribution("bearPdfAttachment");
 const bearFootnoteBlockAttribution = NamedAttribution("bearFootnote");
+const bearCalloutBlockAttribution = NamedAttribution("bearCallout");
+
+/// Muted bracket attribution for `[[` and `]]` delimiters around inline wikilinks (`S13`).
+const bearWikiBracketAttribution = NamedAttribution("bear_wiki_bracket");
 
 /// Metadata key storing an optional code language tag (e.g., `py`, `dart`) on a code [ParagraphNode].
 const bearCodeLanguageMetadataKey = "bearCodeLanguage";

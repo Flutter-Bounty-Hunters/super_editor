@@ -110,6 +110,25 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  /// Opens a note by title (case-insensitive) for `[[wikilink]]` navigation (`S12`).
+  /// Returns the opened note ID if found, or `null` otherwise.
+  String? _openNoteByTitle(String title) {
+    final target = title.trim().toLowerCase();
+    for (final note in _notes) {
+      if (!note.isTrashed && note.title.trim().toLowerCase() == target) {
+        setState(() {
+          if (_activeFilter == const BearSidebarFilter.section(BearSmartSection.trash) ||
+              _activeFilter == const BearSidebarFilter.section(BearSmartSection.archive)) {
+            _activeFilter = const BearSidebarFilter.section(BearSmartSection.notes);
+          }
+          _selectedNoteId = note.id;
+        });
+        return note.id;
+      }
+    }
+    return null;
+  }
+
   void _createNewNote() {
     final now = DateTime.now();
     final initialTag = _activeFilter.isTag ? " #${_activeFilter.tag}#" : "";
@@ -228,6 +247,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: activeNote != null
                   ? BearEditorPane(
                       note: activeNote,
+                      allNotes: _notes,
+                      allTags: _allTags,
                       paneMode: _paneMode,
                       isDarkTheme: widget.isDarkTheme,
                       onNoteContentChanged: _onActiveNoteContentChanged,
@@ -236,6 +257,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       onChangePaneMode: _changePaneMode,
                       onToggleTheme: widget.onToggleTheme,
                       onTrashNote: _trashActiveNote,
+                      onOpenNoteById: _selectNote,
+                      onOpenNoteByTitle: _openNoteByTitle,
                     )
                   : _EmptyEditorPlaceholder(
                       theme: theme,

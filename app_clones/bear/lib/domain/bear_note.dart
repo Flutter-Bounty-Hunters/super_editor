@@ -131,6 +131,24 @@ class BearNote {
     return parts.join(" ");
   }
 
+  /// Concatenates the plain text of all [TextNode]s in the document (stripping reveal-only syntax tokens).
+  String get plainText {
+    final buffer = StringBuffer();
+    for (final node in document) {
+      if (node is! TextNode) {
+        continue;
+      }
+      final plain = _stripSyntaxTokens(node.text);
+      if (plain.isNotEmpty) {
+        if (buffer.isNotEmpty) {
+          buffer.writeln();
+        }
+        buffer.write(plain);
+      }
+    }
+    return buffer.toString();
+  }
+
   /// Extracts all unique `#tag` names (without `#` delimiters) found across the document.
   Set<String> get tags {
     final found = <String>{};

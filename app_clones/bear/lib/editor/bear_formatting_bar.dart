@@ -1,4 +1,5 @@
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_editor_commands.dart";
 import "package:bear/theme/bear_theme.dart";
 import "package:material_ui/material_ui.dart";
@@ -14,10 +15,12 @@ class BearFormattingBar extends StatelessWidget {
     super.key,
     required this.editor,
     required this.onOpenLinkDialog,
+    this.onToggleFold,
   });
 
   final Editor editor;
   final VoidCallback onOpenLinkDialog;
+  final VoidCallback? onToggleFold;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +204,8 @@ class BearFormattingBar extends StatelessWidget {
                   onCodeBlock: () => BearEditorCommands.toggleCodeBlock(editor),
                   onHorizontalRule: () => BearEditorCommands.insertHorizontalRule(editor),
                   onFootnote: () => BearEditorCommands.insertFootnote(editor),
+                  onInsertCallout: (type) => BearEditorCommands.insertCallout(editor, type),
+                  onToggleFold: onToggleFold,
                 ),
               ],
             ),
@@ -548,6 +553,8 @@ class _OverflowStylesButton extends StatelessWidget {
     required this.onCodeBlock,
     required this.onHorizontalRule,
     required this.onFootnote,
+    required this.onInsertCallout,
+    this.onToggleFold,
   });
 
   final BearThemeData theme;
@@ -560,6 +567,8 @@ class _OverflowStylesButton extends StatelessWidget {
   final VoidCallback onCodeBlock;
   final VoidCallback onHorizontalRule;
   final VoidCallback onFootnote;
+  final ValueChanged<BearCalloutType> onInsertCallout;
+  final VoidCallback? onToggleFold;
 
   @override
   Widget build(BuildContext context) {
@@ -575,6 +584,16 @@ class _OverflowStylesButton extends StatelessWidget {
         side: BorderSide(color: theme.cardBorder),
       ),
       onSelected: (value) {
+        if (value.startsWith("callout_")) {
+          final name = value.substring("callout_".length);
+          for (final type in BearCalloutType.values) {
+            if (type.name == name) {
+              onInsertCallout(type);
+              return;
+            }
+          }
+          return;
+        }
         switch (value) {
           case "underline":
             onUnderline();
@@ -588,6 +607,8 @@ class _OverflowStylesButton extends StatelessWidget {
             onHorizontalRule();
           case "footnote":
             onFootnote();
+          case "fold":
+            onToggleFold?.call();
         }
       },
       itemBuilder: (context) => [
@@ -598,6 +619,23 @@ class _OverflowStylesButton extends StatelessWidget {
         _row("code_block", "Code Block", "^⌘C", Icons.data_object),
         _row("hr", "Line Separator", "⌥⌘S", Icons.horizontal_rule),
         _row("footnote", "Footnote", "⇧⌘E", Icons.format_list_numbered_rtl),
+        if (onToggleFold != null) _row("fold", "Fold / Unfold", "⌘'", Icons.unfold_less),
+        const PopupMenuDivider(height: 8),
+        for (final type in BearCalloutType.values)
+          PopupMenuItem<String>(
+            value: "callout_${type.name}",
+            height: 30,
+            child: Row(
+              children: [
+                Icon(type.icon, size: 15, color: type.accentColor(theme)),
+                const SizedBox(width: 8),
+                Text(
+                  "${type.label} Callout",
+                  style: TextStyle(fontSize: 13, color: theme.bodyText),
+                ),
+              ],
+            ),
+          ),
       ],
       child: SizedBox(
         width: 28,

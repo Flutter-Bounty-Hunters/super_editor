@@ -1,7 +1,9 @@
 import "dart:async";
 
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_editor_commands.dart";
+import "package:bear/editor/bear_folding.dart";
 import "package:bear/editor/bear_rich_components.dart";
 import "package:bear/editor/bear_rich_nodes.dart";
 import "package:bear/editor/bear_table_component.dart";
@@ -15,8 +17,13 @@ List<ComponentBuilder> buildBearComponentBuilders({
   required Editor editor,
   required BearThemeData theme,
   ValueChanged<BearLinkPreviewNode>? onEditLinkPreview,
+  Set<String> foldedNodeIds = const {},
+  Set<String> hiddenNodeIds = const {},
+  ValueChanged<String>? onToggleFold,
 }) {
   return [
+    BearFoldedNodeComponentBuilder(hiddenNodeIds: hiddenNodeIds),
+    BearCalloutComponentBuilder(editor: editor, theme: theme),
     BearTableComponentBuilder(editor: editor, theme: theme),
     BearLinkPreviewComponentBuilder(
       theme: theme,
@@ -27,8 +34,17 @@ List<ComponentBuilder> buildBearComponentBuilders({
     BearFootnoteDefinitionComponentBuilder(editor: editor, theme: theme),
     BearCodeBlockComponentBuilder(theme: theme),
     BearBlockquoteComponentBuilder(theme: theme),
-    BearHeadingComponentBuilder(editor: editor, theme: theme),
-    BearListItemComponentBuilder(theme: theme),
+    BearHeadingComponentBuilder(
+      editor: editor,
+      theme: theme,
+      foldedNodeIds: foldedNodeIds,
+      onToggleFold: onToggleFold,
+    ),
+    BearListItemComponentBuilder(
+      theme: theme,
+      foldedNodeIds: foldedNodeIds,
+      onToggleFold: onToggleFold,
+    ),
     BearTaskComponentBuilder(editor: editor, theme: theme),
     BearHorizontalRuleComponentBuilder(theme: theme),
     ...defaultComponentBuilders,
@@ -36,17 +52,21 @@ List<ComponentBuilder> buildBearComponentBuilders({
 }
 
 // ---------------------------------------------------------------------------
-// 1. Focused Heading Left-Gutter Badge (`≡₁` – `≡₆`) + Heading Menu (S11)
+// 1. Focused Heading Left-Gutter Badge (`≡₁` – `≡₆`) + Folding + Heading Menu (S10, S11)
 // ---------------------------------------------------------------------------
 
 class BearHeadingComponentBuilder implements ComponentBuilder {
   const BearHeadingComponentBuilder({
     required this.editor,
     required this.theme,
+    this.foldedNodeIds = const {},
+    this.onToggleFold,
   });
 
   final Editor editor;
   final BearThemeData theme;
+  final Set<String> foldedNodeIds;
+  final ValueChanged<String>? onToggleFold;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
@@ -59,6 +79,8 @@ class BearHeadingComponentBuilder implements ComponentBuilder {
     return BearHeadingComponentViewModel(
       nodeId: node.id,
       headingLevel: level,
+      canFold: bearNodeCanFold(document, node),
+      isFolded: foldedNodeIds.contains(node.id),
       createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       text: node.text,
       textStyleBuilder: noStyleBuilder,
@@ -82,6 +104,7 @@ class BearHeadingComponentBuilder implements ComponentBuilder {
       viewModel: componentViewModel,
       editor: editor,
       theme: theme,
+      onToggleFold: onToggleFold,
     );
   }
 }
@@ -90,6 +113,8 @@ class BearHeadingComponentViewModel extends ParagraphComponentViewModel {
   BearHeadingComponentViewModel({
     required super.nodeId,
     required this.headingLevel,
+    required this.canFold,
+    required this.isFolded,
     super.createdAt,
     super.maxWidth,
     super.padding,
@@ -106,6 +131,8 @@ class BearHeadingComponentViewModel extends ParagraphComponentViewModel {
   });
 
   final int headingLevel;
+  final bool canFold;
+  final bool isFolded;
 
   @override
   BearHeadingComponentViewModel copy() {
@@ -113,6 +140,8 @@ class BearHeadingComponentViewModel extends ParagraphComponentViewModel {
       BearHeadingComponentViewModel(
         nodeId: nodeId,
         headingLevel: headingLevel,
+        canFold: canFold,
+        isFolded: isFolded,
         createdAt: createdAt,
         text: text.copy(),
         textStyleBuilder: textStyleBuilder,
@@ -126,11 +155,15 @@ class BearHeadingComponentViewModel extends ParagraphComponentViewModel {
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
-      super == other && other is BearHeadingComponentViewModel && headingLevel == other.headingLevel;
+      super == other &&
+          other is BearHeadingComponentViewModel &&
+          headingLevel == other.headingLevel &&
+          canFold == other.canFold &&
+          isFolded == other.isFolded;
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hash(super.hashCode, headingLevel);
+  int get hashCode => Object.hash(super.hashCode, headingLevel, canFold, isFolded);
 }
 
 class _BearHeadingComponent extends StatefulWidget {
@@ -139,12 +172,14 @@ class _BearHeadingComponent extends StatefulWidget {
     required this.viewModel,
     required this.editor,
     required this.theme,
+    required this.onToggleFold,
   });
 
   final GlobalKey componentKey;
   final BearHeadingComponentViewModel viewModel;
   final Editor editor;
   final BearThemeData theme;
+  final ValueChanged<String>? onToggleFold;
 
   @override
   State<_BearHeadingComponent> createState() => _BearHeadingComponentState();
@@ -157,7 +192,9 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
   @override
   Widget build(BuildContext context) {
     final isFocused = widget.viewModel.selection != null;
-    final showGutterIcon = isFocused || _isHovering;
+    final isFolded = widget.viewModel.isFolded;
+    final canFold = widget.viewModel.canFold;
+    final showGutterIcon = isFocused || _isHovering || isFolded;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
@@ -165,50 +202,93 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
       child: ProxyTextDocumentComponent(
         key: widget.componentKey,
         textComponentKey: _innerTextKey,
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            TextComponent(
-              key: _innerTextKey,
-              text: widget.viewModel.text,
-              textDirection: widget.viewModel.textDirection,
-              textAlign: widget.viewModel.textAlignment,
-              textStyleBuilder: widget.viewModel.textStyleBuilder,
-              inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
-              textSelection: widget.viewModel.selection,
-              selectionColor: widget.viewModel.selectionColor,
-              highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
-              underlines: widget.viewModel.createUnderlines(),
+            SizedBox(
+              width: 52,
+              child: showGutterIcon
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (canFold && widget.onToggleFold != null)
+                              Tooltip(
+                                message: isFolded ? "Unfold Section (⌘')" : "Fold Section (⌘')",
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    key: Key("bear_fold_chevron_${widget.viewModel.nodeId}"),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => widget.onToggleFold!(widget.viewModel.nodeId),
+                                    child: SizedBox(
+                                      width: 16,
+                                      height: 24,
+                                      child: Icon(
+                                        isFolded ? Icons.chevron_right : Icons.keyboard_arrow_down,
+                                        size: 14,
+                                        color: isFolded ? widget.theme.accent : widget.theme.mutedSyntaxText,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            _HeadingGutterButton(
+                              level: widget.viewModel.headingLevel,
+                              canFold: canFold && widget.onToggleFold != null,
+                              isFolded: isFolded,
+                              theme: widget.theme,
+                              onSelectLevel: (level) {
+                                BearEditorCommands.setHeadingLevel(
+                                  widget.editor,
+                                  level,
+                                  nodeId: widget.viewModel.nodeId,
+                                );
+                              },
+                              onToggleFold: () => widget.onToggleFold?.call(widget.viewModel.nodeId),
+                              onConvertToParagraph: () {
+                                BearEditorCommands.convertToParagraph(
+                                  widget.editor,
+                                  nodeId: widget.viewModel.nodeId,
+                                );
+                              },
+                              onCopyLink: () {
+                                final headingTitle = widget.viewModel.text.toPlainText().trim();
+                                unawaited(Clipboard.setData(ClipboardData(text: "[[/$headingTitle]]")));
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : null,
             ),
-            if (showGutterIcon)
-              Positioned(
-                left: -34,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: _HeadingGutterButton(
-                    level: widget.viewModel.headingLevel,
-                    theme: widget.theme,
-                    onSelectLevel: (level) {
-                      BearEditorCommands.setHeadingLevel(
-                        widget.editor,
-                        level,
-                        nodeId: widget.viewModel.nodeId,
-                      );
-                    },
-                    onConvertToParagraph: () {
-                      BearEditorCommands.convertToParagraph(
-                        widget.editor,
-                        nodeId: widget.viewModel.nodeId,
-                      );
-                    },
-                    onCopyLink: () {
-                      final headingTitle = widget.viewModel.text.toPlainText().trim();
-                      unawaited(Clipboard.setData(ClipboardData(text: "[[/$headingTitle]]")));
-                    },
-                  ),
-                ),
+            Flexible(
+              fit: isFolded ? FlexFit.loose : FlexFit.tight,
+              child: TextComponent(
+                key: _innerTextKey,
+                text: widget.viewModel.text,
+                textDirection: widget.viewModel.textDirection,
+                textAlign: widget.viewModel.textAlignment,
+                textStyleBuilder: widget.viewModel.textStyleBuilder,
+                inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
+                textSelection: widget.viewModel.selection,
+                selectionColor: widget.viewModel.selectionColor,
+                highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
+                underlines: widget.viewModel.createUnderlines(),
               ),
+            ),
+            if (isFolded && widget.onToggleFold != null) ...[
+              const SizedBox(width: 8),
+              BearFoldedEllipsisPill(
+                key: Key("bear_folded_pill_${widget.viewModel.nodeId}"),
+                theme: widget.theme,
+                onUnfold: () => widget.onToggleFold!(widget.viewModel.nodeId),
+              ),
+            ],
           ],
         ),
       ),
@@ -219,15 +299,21 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
 class _HeadingGutterButton extends StatelessWidget {
   const _HeadingGutterButton({
     required this.level,
+    required this.canFold,
+    required this.isFolded,
     required this.theme,
     required this.onSelectLevel,
+    required this.onToggleFold,
     required this.onConvertToParagraph,
     required this.onCopyLink,
   });
 
   final int level;
+  final bool canFold;
+  final bool isFolded;
   final BearThemeData theme;
   final ValueChanged<int> onSelectLevel;
+  final VoidCallback onToggleFold;
   final VoidCallback onConvertToParagraph;
   final VoidCallback onCopyLink;
 
@@ -244,7 +330,9 @@ class _HeadingGutterButton extends StatelessWidget {
         side: BorderSide(color: theme.cardBorder),
       ),
       onSelected: (value) {
-        if (value == "paragraph") {
+        if (value == "fold") {
+          onToggleFold();
+        } else if (value == "paragraph") {
           onConvertToParagraph();
         } else if (value == "copy_link") {
           onCopyLink();
@@ -281,6 +369,25 @@ class _HeadingGutterButton extends StatelessWidget {
             ),
           ),
         const PopupMenuDivider(height: 8),
+        if (canFold)
+          PopupMenuItem<String>(
+            value: "fold",
+            height: 30,
+            child: Row(
+              children: [
+                const SizedBox(width: 18),
+                Text(
+                  isFolded ? "Unfold Section" : "Fold Section",
+                  style: TextStyle(fontSize: 13, color: theme.bodyText),
+                ),
+                const Spacer(),
+                Text(
+                  "⌘'",
+                  style: TextStyle(fontSize: 12, color: theme.mutedSyntaxText),
+                ),
+              ],
+            ),
+          ),
         PopupMenuItem<String>(
           value: "paragraph",
           height: 30,
@@ -340,13 +447,19 @@ class _HeadingGutterButton extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Unordered & Ordered Lists — 4-Level Cyclic Bear Red Bullets (S10)
+// 2. Unordered & Ordered Lists — 4-Level Cyclic Bear Red Bullets + Folding (S10)
 // ---------------------------------------------------------------------------
 
 class BearListItemComponentBuilder implements ComponentBuilder {
-  const BearListItemComponentBuilder({required this.theme});
+  const BearListItemComponentBuilder({
+    required this.theme,
+    this.foldedNodeIds = const {},
+    this.onToggleFold,
+  });
 
   final BearThemeData theme;
+  final Set<String> foldedNodeIds;
+  final ValueChanged<String>? onToggleFold;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
@@ -356,10 +469,12 @@ class BearListItemComponentBuilder implements ComponentBuilder {
 
     final textDirection = getParagraphDirection(node.text.toPlainText());
     final textAlign = textDirection == TextDirection.ltr ? TextAlign.left : TextAlign.right;
+    final isFolded = foldedNodeIds.contains(node.id);
 
     if (node.type == ListItemType.unordered) {
-      return UnorderedListItemComponentViewModel(
+      return _BearUnorderedListItemViewModel(
         nodeId: node.id,
+        isFolded: isFolded,
         createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
         indent: node.indent,
         text: node.text,
@@ -371,8 +486,9 @@ class BearListItemComponentBuilder implements ComponentBuilder {
     }
 
     final ordinalValue = computeListItemOrdinalValue(node, document);
-    return OrderedListItemComponentViewModel(
+    return _BearOrderedListItemViewModel(
       nodeId: node.id,
+      isFolded: isFolded,
       createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       indent: node.indent,
       ordinalValue: ordinalValue,
@@ -389,47 +505,161 @@ class BearListItemComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    if (componentViewModel is UnorderedListItemComponentViewModel) {
-      return UnorderedListItemComponent(
-        componentKey: componentContext.componentKey,
-        text: componentViewModel.text,
-        textDirection: componentViewModel.textDirection,
-        textAlignment: componentViewModel.textAlignment,
-        styleBuilder: componentViewModel.textStyleBuilder,
-        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
-        indent: componentViewModel.indent,
-        indentCalculator: (textStyle, indent) => 22.0 + (indent * 22.0),
-        dotBuilder: (context, component) => _BearBulletMarker(
-          indent: component.indent,
-          color: theme.accent,
-        ),
-        textSelection: componentViewModel.selection,
-        selectionColor: componentViewModel.selectionColor,
-        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
-        underlines: componentViewModel.createUnderlines(),
+    Widget wrapFoldable(Widget listWidget, String nodeId, bool isFolded) {
+      if (!isFolded || onToggleFold == null) {
+        return listWidget;
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: listWidget),
+          const SizedBox(width: 8),
+          BearFoldedEllipsisPill(
+            key: Key("bear_folded_pill_$nodeId"),
+            theme: theme,
+            onUnfold: () => onToggleFold!(nodeId),
+          ),
+        ],
       );
     }
 
-    if (componentViewModel is OrderedListItemComponentViewModel) {
-      return OrderedListItemComponent(
-        componentKey: componentContext.componentKey,
-        listIndex: componentViewModel.ordinalValue ?? 1,
-        text: componentViewModel.text,
-        textDirection: componentViewModel.textDirection,
-        textAlignment: componentViewModel.textAlignment,
-        styleBuilder: componentViewModel.textStyleBuilder,
-        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
-        indent: componentViewModel.indent,
-        indentCalculator: (textStyle, indent) => 26.0 + (indent * 22.0),
-        textSelection: componentViewModel.selection,
-        selectionColor: componentViewModel.selectionColor,
-        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
-        underlines: componentViewModel.createUnderlines(),
+    if (componentViewModel is _BearUnorderedListItemViewModel) {
+      return wrapFoldable(
+        UnorderedListItemComponent(
+          componentKey: componentContext.componentKey,
+          text: componentViewModel.text,
+          textDirection: componentViewModel.textDirection,
+          textAlignment: componentViewModel.textAlignment,
+          styleBuilder: componentViewModel.textStyleBuilder,
+          inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+          indent: componentViewModel.indent,
+          indentCalculator: (textStyle, indent) => 22.0 + (indent * 22.0),
+          dotBuilder: (context, component) => _BearBulletMarker(
+            indent: component.indent,
+            color: theme.accent,
+          ),
+          textSelection: componentViewModel.selection,
+          selectionColor: componentViewModel.selectionColor,
+          highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+          underlines: componentViewModel.createUnderlines(),
+        ),
+        componentViewModel.nodeId,
+        componentViewModel.isFolded,
+      );
+    }
+
+    if (componentViewModel is _BearOrderedListItemViewModel) {
+      return wrapFoldable(
+        OrderedListItemComponent(
+          componentKey: componentContext.componentKey,
+          listIndex: componentViewModel.ordinalValue ?? 1,
+          text: componentViewModel.text,
+          textDirection: componentViewModel.textDirection,
+          textAlignment: componentViewModel.textAlignment,
+          styleBuilder: componentViewModel.textStyleBuilder,
+          inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+          indent: componentViewModel.indent,
+          indentCalculator: (textStyle, indent) => 26.0 + (indent * 22.0),
+          textSelection: componentViewModel.selection,
+          selectionColor: componentViewModel.selectionColor,
+          highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+          underlines: componentViewModel.createUnderlines(),
+        ),
+        componentViewModel.nodeId,
+        componentViewModel.isFolded,
       );
     }
 
     return null;
   }
+}
+
+class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewModel {
+  _BearUnorderedListItemViewModel({
+    required super.nodeId,
+    required this.isFolded,
+    super.createdAt,
+    required super.indent,
+    required super.text,
+    required super.textStyleBuilder,
+    super.textDirection,
+    super.textAlignment,
+    required super.selectionColor,
+  });
+
+  final bool isFolded;
+
+  @override
+  _BearUnorderedListItemViewModel copy() {
+    return internalCopy(
+      _BearUnorderedListItemViewModel(
+        nodeId: nodeId,
+        isFolded: isFolded,
+        createdAt: createdAt,
+        indent: indent,
+        text: text.copy(),
+        textStyleBuilder: textStyleBuilder,
+        textDirection: textDirection,
+        textAlignment: textAlignment,
+        selectionColor: selectionColor,
+      ),
+    ) as _BearUnorderedListItemViewModel;
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      super == other && other is _BearUnorderedListItemViewModel && isFolded == other.isFolded;
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hash(super.hashCode, isFolded);
+}
+
+class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
+  _BearOrderedListItemViewModel({
+    required super.nodeId,
+    required this.isFolded,
+    super.createdAt,
+    required super.indent,
+    super.ordinalValue,
+    required super.text,
+    required super.textStyleBuilder,
+    super.textDirection,
+    super.textAlignment,
+    required super.selectionColor,
+  });
+
+  final bool isFolded;
+
+  @override
+  _BearOrderedListItemViewModel copy() {
+    return internalCopy(
+      _BearOrderedListItemViewModel(
+        nodeId: nodeId,
+        isFolded: isFolded,
+        createdAt: createdAt,
+        indent: indent,
+        ordinalValue: ordinalValue,
+        text: text.copy(),
+        textStyleBuilder: textStyleBuilder,
+        textDirection: textDirection,
+        textAlignment: textAlignment,
+        selectionColor: selectionColor,
+      ),
+    ) as _BearOrderedListItemViewModel;
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      super == other && other is _BearOrderedListItemViewModel && isFolded == other.isFolded;
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hash(super.hashCode, isFolded);
 }
 
 /// Bear's signature 4-level cyclic red bullet progression (`S10`):

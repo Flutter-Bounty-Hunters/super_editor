@@ -236,6 +236,141 @@ class BearTagReaction extends EditReaction {
   }
 }
 
+/// Automatically styles manually typed `[[Note Title]]` and `[[Note Title/Heading]]`
+/// wikilinks with muted brackets ([bearWikiBracketAttribution]) and Bear Red link text
+/// ([BearWikiLinkAttribution]).
+class BearWikiLinkReaction extends EditReaction {
+  static final _wikiLinkRegExp = RegExp(r"\[\[([^\]\n]+)\]\]");
+
+  const BearWikiLinkReaction();
+
+  @override
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    final editedNodeIds = <String>{};
+    for (final event in changeList) {
+      if (event is DocumentEdit && event.change is NodeDocumentChange) {
+        editedNodeIds.add((event.change as NodeDocumentChange).nodeId);
+      }
+    }
+    if (editedNodeIds.isEmpty) {
+      return;
+    }
+
+    final document = editorContext.find<MutableDocument>(Editor.documentKey);
+    final requests = <EditRequest>[];
+
+    for (final nodeId in editedNodeIds) {
+      final node = document.getNodeById(nodeId);
+      if (node is! TextNode || node.text.isEmpty) {
+        continue;
+      }
+      if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+        continue;
+      }
+
+      final plain = node.text.toPlainText();
+      final matches = _wikiLinkRegExp.allMatches(plain).toList();
+      final existingWikiSpans = node.text
+          .getAttributionSpansInRange(
+            attributionFilter: (a) => a is BearWikiLinkAttribution || a == bearWikiBracketAttribution,
+            range: SpanRange(0, node.text.length - 1),
+          )
+          .toList();
+
+      if (matches.isEmpty && existingWikiSpans.isEmpty) {
+        continue;
+      }
+
+      // Check if existing attributions already match every regex match cleanly.
+      var alreadySynced = matches.length * 3 == existingWikiSpans.length;
+      if (alreadySynced) {
+        for (final match in matches) {
+          final innerStart = match.start + 2;
+          final innerEnd = match.end - 3;
+          if (innerEnd < innerStart) {
+            alreadySynced = false;
+            break;
+          }
+          final attrs = node.text.getAllAttributionsAt(innerStart);
+          if (attrs.any((a) => a is BearWikiLinkAttribution)) {
+            continue;
+          }
+          alreadySynced = false;
+          break;
+        }
+      }
+      if (alreadySynced) {
+        continue;
+      }
+
+      // Clear stale wiki attributions on this node.
+      final staleAttrs = existingWikiSpans.map((s) => s.attribution).toSet();
+      if (staleAttrs.isNotEmpty) {
+        requests.add(
+          RemoveTextAttributionsRequest(
+            documentRange: DocumentSelection(
+              base: DocumentPosition(nodeId: nodeId, nodePosition: const TextNodePosition(offset: 0)),
+              extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: node.text.length)),
+            ),
+            attributions: staleAttrs,
+          ),
+        );
+      }
+
+      // Apply fresh bracket + BearWikiLinkAttribution spans.
+      for (final match in matches) {
+        final rawInner = (match.group(1) ?? "").trim();
+        if (rawInner.isEmpty) {
+          continue;
+        }
+        final parts = rawInner.split("/");
+        final noteTitle = parts.first.trim();
+        final heading = parts.length > 1 ? parts.sublist(1).join("/").trim() : null;
+        final wikiAttr = BearWikiLinkAttribution(
+          targetNoteTitle: noteTitle,
+          heading: (heading != null && heading.isNotEmpty) ? heading : null,
+        );
+
+        requests
+          // Opening `[[`
+          ..add(
+            AddTextAttributionsRequest(
+              documentRange: DocumentSelection(
+                base: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.start)),
+                extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.start + 2)),
+              ),
+              attributions: {bearWikiBracketAttribution},
+            ),
+          )
+          // Inner target text
+          ..add(
+            AddTextAttributionsRequest(
+              documentRange: DocumentSelection(
+                base: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.start + 2)),
+                extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.end - 2)),
+              ),
+              attributions: {wikiAttr},
+            ),
+          )
+          // Closing `]]`
+          ..add(
+            AddTextAttributionsRequest(
+              documentRange: DocumentSelection(
+                base: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.end - 2)),
+                extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: match.end)),
+              ),
+              attributions: {bearWikiBracketAttribution},
+            ),
+          );
+      }
+    }
+
+    if (requests.isNotEmpty) {
+      requestDispatcher.execute(requests);
+    }
+  }
+}
+
 /// Live upstream Markdown parser matching Bear's exact inline dialect:
 /// - `**bold**` -> [boldAttribution]
 /// - `_italic_` or `*italic*` -> [italicsAttribution]

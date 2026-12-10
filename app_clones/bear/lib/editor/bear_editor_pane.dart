@@ -1,9 +1,16 @@
+import "dart:async";
+
 import "package:bear/domain/bear_note.dart";
 import "package:bear/editor/bear_attributions.dart";
+import "package:bear/editor/bear_autocomplete_popovers.dart";
+import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_components.dart";
 import "package:bear/editor/bear_editor_commands.dart";
 import "package:bear/editor/bear_emoji_autocomplete.dart";
+import "package:bear/editor/bear_find_bar.dart";
+import "package:bear/editor/bear_folding.dart";
 import "package:bear/editor/bear_formatting_bar.dart";
+import "package:bear/editor/bear_info_panel.dart";
 import "package:bear/editor/bear_keyboard_actions.dart";
 import "package:bear/editor/bear_overlays.dart";
 import "package:bear/editor/bear_reactions.dart";
@@ -16,11 +23,14 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Bear 3.0.7 Editor Pane combining [SuperEditor], the auto-hiding top-right Liquid Glass
-/// capsule, the toggleable bottom Formatting Bar, live Markdown Hide/Reveal, and `:emoji` autocomplete.
+/// capsule, the 3-tab Info Panel, Section & List Folding, In-Note Find & Replace,
+/// Typewriter Mode, live Markdown Hide/Reveal, and `:emoji` / `#tag` / `[[wikilink]]` autocomplete.
 class BearEditorPane extends StatefulWidget {
   const BearEditorPane({
     super.key,
     required this.note,
+    this.allNotes = const [],
+    this.allTags = const [],
     required this.paneMode,
     required this.isDarkTheme,
     required this.onNoteContentChanged,
@@ -29,9 +39,13 @@ class BearEditorPane extends StatefulWidget {
     required this.onChangePaneMode,
     required this.onToggleTheme,
     required this.onTrashNote,
+    this.onOpenNoteById,
+    this.onOpenNoteByTitle,
   });
 
   final BearNote note;
+  final List<BearNote> allNotes;
+  final List<String> allTags;
   final BearPaneMode paneMode;
   final bool isDarkTheme;
   final VoidCallback onNoteContentChanged;
@@ -40,6 +54,8 @@ class BearEditorPane extends StatefulWidget {
   final ValueChanged<BearPaneMode> onChangePaneMode;
   final VoidCallback onToggleTheme;
   final VoidCallback onTrashNote;
+  final ValueChanged<String>? onOpenNoteById;
+  final String? Function(String title)? onOpenNoteByTitle;
 
   @override
   State<BearEditorPane> createState() => _BearEditorPaneState();
@@ -51,15 +67,37 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   late BearMarkdownRevealController _revealController;
   final _editorFocusNode = FocusNode();
   final _scrollController = ScrollController();
+  final GlobalKey _documentLayoutKey = GlobalKey();
 
   var _isTopToolbarVisible = true;
   var _isFormattingBarVisible = false;
   var _isInfoPopoverVisible = false;
+  var _isTypewriterMode = false;
 
-  // `:emoji` autocomplete state (`S20`)
+  // Section & List Folding state (`S10`, `⌘'`)
+  final _foldedNodeIds = <String>{};
+
+  // In-Note Find & Replace state (`13_find_and_replace_bar.jpg`, `⌘F` / `⌥⌘F`)
+  var _isFindBarVisible = false;
+  var _isReplaceVisible = false;
+  var _caseSensitive = false;
+  final _findController = TextEditingController();
+  final _replaceController = TextEditingController();
+  final _findFocusNode = FocusNode();
+  List<BearFindMatch> _findMatches = const [];
+  var _activeMatchIndex = 0;
+
+  // Autocomplete popover state (`:emoji`, `#tag`, `[[wikilink]]`)
   BearEmojiTrigger? _emojiTrigger;
   List<BearEmojiEntry> _emojiMatches = const [];
-  var _emojiSelectedIndex = 0;
+  BearTagTrigger? _tagTrigger;
+  List<String> _tagMatches = const [];
+  BearWikiLinkTrigger? _wikiLinkTrigger;
+  List<BearWikiLinkCandidate> _wikiLinkMatches = const [];
+  var _autocompleteSelectedIndex = 0;
+
+  // Pending heading jump after cross-note `[[Note/Heading]]` navigation
+  String? _pendingHeadingTitleJump;
 
   @override
   void initState() {
@@ -70,19 +108,35 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   @override
   void didUpdateWidget(BearEditorPane oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.note.id != widget.note.id) {
-      _revealController
-        ..collapseAll()
-        ..dispose();
-      _composer.dispose();
-      _initEditorForNote(widget.note);
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(0);
-      }
-      _isInfoPopoverVisible = false;
-      _emojiTrigger = null;
-      _emojiMatches = const [];
-      _emojiSelectedIndex = 0;
+    if (oldWidget.note.id == widget.note.id) {
+      return;
+    }
+    _revealController
+      ..collapseAll()
+      ..dispose();
+    _composer.dispose();
+    _initEditorForNote(widget.note);
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    _isInfoPopoverVisible = false;
+    _foldedNodeIds.clear();
+    _clearAutocomplete();
+    if (_isFindBarVisible && _findController.text.isNotEmpty) {
+      _recomputeFindMatches(jumpToActive: false);
+    } else {
+      _findMatches = const [];
+      _activeMatchIndex = 0;
+    }
+
+    final pendingHeading = _pendingHeadingTitleJump;
+    if (pendingHeading != null) {
+      _pendingHeadingTitleJump = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _jumpToHeadingByTitle(pendingHeading);
+        }
+      });
     }
   }
 
@@ -95,11 +149,13 @@ class _BearEditorPaneState extends State<BearEditorPane> {
       },
       requestHandlers: List.from(defaultRequestHandlers),
       reactionPipeline: [
+        const BearCalloutConversionReaction(),
         const BearPipeTableConversionReaction(),
         const BearTodoConversionReaction(),
         const BearCodeBlockConversionReaction(),
         const BearInlineMarkdownReaction(),
         const BearTagReaction(),
+        const BearWikiLinkReaction(),
         ...defaultEditorReactions,
       ],
       isHistoryEnabled: true,
@@ -116,35 +172,67 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     _composer.dispose();
     _editorFocusNode.dispose();
     _scrollController.dispose();
+    _findController.dispose();
+    _replaceController.dispose();
+    _findFocusNode.dispose();
     super.dispose();
+  }
+
+  void _clearAutocomplete() {
+    _emojiTrigger = null;
+    _emojiMatches = const [];
+    _tagTrigger = null;
+    _tagMatches = const [];
+    _wikiLinkTrigger = null;
+    _wikiLinkMatches = const [];
+    _autocompleteSelectedIndex = 0;
   }
 
   void _onEditorChange(List<EditEvent> changeList) {
     var hasContentChange = false;
+    var hasSelectionChange = false;
     for (final change in changeList) {
-      if (change is SelectionChangeEvent || change is ComposingRegionChangeEvent) {
+      if (change is SelectionChangeEvent) {
+        hasSelectionChange = true;
+        continue;
+      }
+      if (change is ComposingRegionChangeEvent) {
         continue;
       }
       hasContentChange = true;
-      break;
     }
 
-    _updateEmojiTrigger();
+    _updateAutocompleteTriggers();
 
     if (hasContentChange) {
       widget.onNoteContentChanged();
+      if (_isFindBarVisible && _findController.text.isNotEmpty) {
+        _recomputeFindMatches(jumpToActive: false);
+      }
       if (_isTopToolbarVisible && mounted) {
         setState(() {
           _isTopToolbarVisible = false;
         });
       }
     }
+
+    if (_isTypewriterMode && (hasContentChange || hasSelectionChange)) {
+      _scheduleTypewriterCenter();
+    }
   }
 
-  void _updateEmojiTrigger() {
+  // ---------------------------------------------------------------------------
+  // Autocomplete (`[[wikilink]]`, `#tag`, `:emoji`)
+  // ---------------------------------------------------------------------------
+
+  void _updateAutocompleteTriggers() {
     final selection = _composer.selection;
-    BearEmojiTrigger? nextTrigger;
-    List<BearEmojiEntry> nextMatches = const [];
+    BearWikiLinkTrigger? nextWiki;
+    List<BearWikiLinkCandidate> nextWikiMatches = const [];
+    BearTagTrigger? nextTag;
+    List<String> nextTagMatches = const [];
+    BearEmojiTrigger? nextEmoji;
+    List<BearEmojiEntry> nextEmojiMatches = const [];
 
     if (selection != null && selection.isCollapsed && selection.extent.nodePosition is TextNodePosition) {
       final node = widget.note.document.getNodeById(selection.extent.nodeId);
@@ -152,37 +240,86 @@ class _BearEditorPaneState extends State<BearEditorPane> {
           !(node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution)) {
         final offset = (selection.extent.nodePosition as TextNodePosition).offset;
         final text = node.text.toPlainText();
-        if (offset >= 2 && offset <= text.length) {
+        if (offset >= 1 && offset <= text.length) {
           final prefix = text.substring(0, offset);
-          final match = RegExp(r"(?:^|\s):([a-zA-Z0-9_]{2,})$").firstMatch(prefix);
-          if (match != null) {
-            final query = match.group(1)!;
-            final colonOffset = offset - query.length - 1;
-            final matches = searchBearEmojis(query);
+
+          // 1. Check `[[wikilink` trigger (works right after typing `[[`)
+          final wikiMatch = RegExp(r"\[\[([^\]\n]*)$").firstMatch(prefix);
+          if (wikiMatch != null) {
+            final query = wikiMatch.group(1)!;
+            final matches = searchBearWikiLinks(widget.allNotes, query);
             if (matches.isNotEmpty) {
-              nextTrigger = BearEmojiTrigger(
+              nextWiki = BearWikiLinkTrigger(
                 nodeId: node.id,
-                colonOffset: colonOffset,
+                openOffset: wikiMatch.start,
                 endOffset: offset,
                 query: query,
               );
-              nextMatches = matches;
+              nextWikiMatches = matches;
+            }
+          }
+
+          // 2. Check `#tag` trigger (requires 1+ char after `#` so `# ` headings never clash)
+          if (nextWiki == null) {
+            final tagMatch = RegExp(r"(?:^|\s)#([a-zA-Z0-9/_-][^\n#]{0,30})$").firstMatch(prefix);
+            if (tagMatch != null) {
+              final query = tagMatch.group(1)!;
+              final hashOffset = offset - query.length - 1;
+              final matches = searchBearTags(widget.allTags, query);
+              if (matches.isNotEmpty) {
+                nextTag = BearTagTrigger(
+                  nodeId: node.id,
+                  hashOffset: hashOffset,
+                  endOffset: offset,
+                  query: query,
+                );
+                nextTagMatches = matches;
+              }
+            }
+          }
+
+          // 3. Check `:emoji` trigger (2+ chars after `:`)
+          if (nextWiki == null && nextTag == null && offset >= 2) {
+            final emojiMatch = RegExp(r"(?:^|\s):([a-zA-Z0-9_]{2,})$").firstMatch(prefix);
+            if (emojiMatch != null) {
+              final query = emojiMatch.group(1)!;
+              final colonOffset = offset - query.length - 1;
+              final matches = searchBearEmojis(query);
+              if (matches.isNotEmpty) {
+                nextEmoji = BearEmojiTrigger(
+                  nodeId: node.id,
+                  colonOffset: colonOffset,
+                  endOffset: offset,
+                  query: query,
+                );
+                nextEmojiMatches = matches;
+              }
             }
           }
         }
       }
     }
 
-    if (nextTrigger?.query != _emojiTrigger?.query ||
-        nextTrigger?.nodeId != _emojiTrigger?.nodeId ||
-        nextMatches.length != _emojiMatches.length) {
-      if (mounted) {
-        setState(() {
-          _emojiTrigger = nextTrigger;
-          _emojiMatches = nextMatches;
-          _emojiSelectedIndex = 0;
-        });
-      }
+    final changed = nextWiki?.query != _wikiLinkTrigger?.query ||
+        nextWiki?.nodeId != _wikiLinkTrigger?.nodeId ||
+        nextWikiMatches.length != _wikiLinkMatches.length ||
+        nextTag?.query != _tagTrigger?.query ||
+        nextTag?.nodeId != _tagTrigger?.nodeId ||
+        nextTagMatches.length != _tagMatches.length ||
+        nextEmoji?.query != _emojiTrigger?.query ||
+        nextEmoji?.nodeId != _emojiTrigger?.nodeId ||
+        nextEmojiMatches.length != _emojiMatches.length;
+
+    if (changed && mounted) {
+      setState(() {
+        _wikiLinkTrigger = nextWiki;
+        _wikiLinkMatches = nextWikiMatches;
+        _tagTrigger = nextTag;
+        _tagMatches = nextTagMatches;
+        _emojiTrigger = nextEmoji;
+        _emojiMatches = nextEmojiMatches;
+        _autocompleteSelectedIndex = 0;
+      });
     }
   }
 
@@ -191,43 +328,328 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     if (trigger == null) {
       return;
     }
-    setState(() {
-      _emojiTrigger = null;
-      _emojiMatches = const [];
-      _emojiSelectedIndex = 0;
-    });
+    setState(_clearAutocomplete);
     BearEditorCommands.replaceEmojiTrigger(_editor, trigger, entry);
   }
 
-  bool _handleEmojiPopoverKey(KeyDownEvent event) {
-    if (_emojiTrigger == null || _emojiMatches.isEmpty) {
+  void _selectTag(String tag) {
+    final trigger = _tagTrigger;
+    if (trigger == null) {
+      return;
+    }
+    setState(_clearAutocomplete);
+    BearEditorCommands.replaceTagTrigger(_editor, trigger, tag);
+  }
+
+  void _selectWikiLink(BearWikiLinkCandidate candidate) {
+    final trigger = _wikiLinkTrigger;
+    if (trigger == null) {
+      return;
+    }
+    setState(_clearAutocomplete);
+    BearEditorCommands.replaceWikiLinkTrigger(_editor, trigger, candidate);
+  }
+
+  bool _handleAutocompletePopoverKey(KeyDownEvent event) {
+    final itemCount = _wikiLinkTrigger != null
+        ? _wikiLinkMatches.length
+        : _tagTrigger != null
+            ? _tagMatches.length
+            : _emojiTrigger != null
+                ? _emojiMatches.length
+                : 0;
+    if (itemCount == 0) {
       return false;
     }
+
     if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
       setState(() {
-        _emojiSelectedIndex = (_emojiSelectedIndex + 1) % _emojiMatches.length;
+        _autocompleteSelectedIndex = (_autocompleteSelectedIndex + 1) % itemCount;
       });
       return true;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
       setState(() {
-        _emojiSelectedIndex = (_emojiSelectedIndex - 1 + _emojiMatches.length) % _emojiMatches.length;
+        _autocompleteSelectedIndex = (_autocompleteSelectedIndex - 1 + itemCount) % itemCount;
       });
       return true;
     }
     if (event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.tab) {
-      _selectEmoji(_emojiMatches[_emojiSelectedIndex]);
+      final index = _autocompleteSelectedIndex.clamp(0, itemCount - 1);
+      if (_wikiLinkTrigger != null) {
+        _selectWikiLink(_wikiLinkMatches[index]);
+      } else if (_tagTrigger != null) {
+        _selectTag(_tagMatches[index]);
+      } else if (_emojiTrigger != null) {
+        _selectEmoji(_emojiMatches[index]);
+      }
       return true;
     }
     if (event.logicalKey == LogicalKeyboardKey.escape) {
-      setState(() {
-        _emojiTrigger = null;
-        _emojiMatches = const [];
-        _emojiSelectedIndex = 0;
-      });
+      setState(_clearAutocomplete);
       return true;
     }
     return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Folding (`S10`, `⌘'`)
+  // ---------------------------------------------------------------------------
+
+  void _toggleFoldNode(String nodeId) {
+    setState(() {
+      if (_foldedNodeIds.contains(nodeId)) {
+        _foldedNodeIds.remove(nodeId);
+      } else {
+        _foldedNodeIds.add(nodeId);
+        // If caret is inside a node that just collapsed, lift caret to the folded anchor.
+        final hidden = computeBearFoldedHiddenNodeIds(widget.note.document, _foldedNodeIds);
+        final currentNodeId = _composer.selection?.extent.nodeId;
+        if (currentNodeId != null && hidden.contains(currentNodeId)) {
+          final anchor = widget.note.document.getNodeById(nodeId);
+          final anchorLen = anchor is TextNode ? anchor.text.length : 0;
+          _editor.execute([
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: nodeId,
+                  nodePosition: TextNodePosition(offset: anchorLen),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
+            ),
+          ]);
+        }
+      }
+    });
+  }
+
+  void _toggleFoldAtCaret() {
+    final targetId = findBearFoldTargetNodeId(
+      widget.note.document,
+      _composer.selection?.extent.nodeId,
+    );
+    if (targetId != null) {
+      _toggleFoldNode(targetId);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // In-Note Find & Replace (`13_find_and_replace_bar.jpg`, `⌘F` / `⌥⌘F`)
+  // ---------------------------------------------------------------------------
+
+  void _openFindBar({required bool showReplace}) {
+    setState(() {
+      _isFindBarVisible = true;
+      _isReplaceVisible = showReplace;
+      _isTopToolbarVisible = true;
+    });
+    _recomputeFindMatches(jumpToActive: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _findFocusNode.requestFocus();
+      }
+    });
+  }
+
+  void _closeFindBar() {
+    setState(() {
+      _isFindBarVisible = false;
+      _isReplaceVisible = false;
+      _findMatches = const [];
+      _activeMatchIndex = 0;
+    });
+    _editorFocusNode.requestFocus();
+  }
+
+  void _recomputeFindMatches({bool jumpToActive = true}) {
+    final query = _findController.text;
+    final matches = findBearDocumentMatches(
+      widget.note.document,
+      query,
+      caseSensitive: _caseSensitive,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _findMatches = matches;
+      if (matches.isEmpty) {
+        _activeMatchIndex = 0;
+      } else {
+        _activeMatchIndex = _activeMatchIndex.clamp(0, matches.length - 1);
+      }
+    });
+    if (jumpToActive && matches.isNotEmpty) {
+      _scrollToDocumentPosition(
+        DocumentPosition(
+          nodeId: matches[_activeMatchIndex].nodeId,
+          nodePosition: TextNodePosition(offset: matches[_activeMatchIndex].start),
+        ),
+        viewportBias: 0.35,
+      );
+    }
+  }
+
+  void _stepFindMatch(int delta) {
+    if (_findMatches.isEmpty) {
+      return;
+    }
+    final nextIndex = (_activeMatchIndex + delta + _findMatches.length) % _findMatches.length;
+    setState(() {
+      _activeMatchIndex = nextIndex;
+    });
+    final match = _findMatches[nextIndex];
+    _ensureNodeVisible(match.nodeId);
+    _scrollToDocumentPosition(
+      DocumentPosition(
+        nodeId: match.nodeId,
+        nodePosition: TextNodePosition(offset: match.start),
+      ),
+      viewportBias: 0.35,
+    );
+  }
+
+  void _replaceCurrentFindMatch() {
+    if (_findMatches.isEmpty) {
+      return;
+    }
+    final match = _findMatches[_activeMatchIndex.clamp(0, _findMatches.length - 1)];
+    BearEditorCommands.replaceFindMatch(_editor, match, _replaceController.text);
+    _recomputeFindMatches(jumpToActive: true);
+  }
+
+  void _replaceAllFindMatches() {
+    if (_findMatches.isEmpty) {
+      return;
+    }
+    BearEditorCommands.replaceAllFindMatches(_editor, _findMatches, _replaceController.text);
+    _recomputeFindMatches(jumpToActive: false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // TOC Jump, WikiLink Navigation & Typewriter Mode (`14_typewriter_mode_v3.jpg`)
+  // ---------------------------------------------------------------------------
+
+  void _ensureNodeVisible(String nodeId) {
+    if (_foldedNodeIds.isEmpty) {
+      return;
+    }
+    final hidden = computeBearFoldedHiddenNodeIds(widget.note.document, _foldedNodeIds);
+    if (hidden.contains(nodeId)) {
+      setState(_foldedNodeIds.clear);
+    }
+  }
+
+  void _jumpToHeadingNode(String nodeId) {
+    _ensureNodeVisible(nodeId);
+    final node = widget.note.document.getNodeById(nodeId);
+    if (node is! TextNode) {
+      return;
+    }
+    final targetPos = DocumentPosition(
+      nodeId: nodeId,
+      nodePosition: const TextNodePosition(offset: 0),
+    );
+    _editor.execute([
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(position: targetPos),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _scrollToDocumentPosition(targetPos, viewportBias: 0.14);
+      }
+    });
+  }
+
+  void _jumpToHeadingByTitle(String headingTitle) {
+    final target = headingTitle.trim().toLowerCase();
+    for (final node in widget.note.document) {
+      if (BearEditorCommands.headingLevelForNode(node) == null || node is! ParagraphNode) {
+        continue;
+      }
+      if (node.text.toPlainText().trim().toLowerCase() == target) {
+        _jumpToHeadingNode(node.id);
+        return;
+      }
+    }
+  }
+
+  void _handleOpenWikiLink(String targetNoteTitle, String? targetHeading) {
+    if (targetNoteTitle.isEmpty && targetHeading != null) {
+      _jumpToHeadingByTitle(targetHeading);
+      return;
+    }
+    if (targetNoteTitle.trim().toLowerCase() == widget.note.title.trim().toLowerCase()) {
+      if (targetHeading != null) {
+        _jumpToHeadingByTitle(targetHeading);
+      }
+      return;
+    }
+    _pendingHeadingTitleJump = targetHeading;
+    final openedId = widget.onOpenNoteByTitle?.call(targetNoteTitle);
+    if (openedId == null) {
+      _pendingHeadingTitleJump = null;
+    }
+  }
+
+  void _toggleTypewriterMode() {
+    setState(() {
+      _isTypewriterMode = !_isTypewriterMode;
+    });
+    if (_isTypewriterMode) {
+      _scheduleTypewriterCenter();
+    }
+  }
+
+  void _scheduleTypewriterCenter() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_isTypewriterMode) {
+        return;
+      }
+      final selection = _composer.selection;
+      if (selection == null) {
+        return;
+      }
+      _scrollToDocumentPosition(selection.extent, viewportBias: 0.46, animate: true);
+    });
+  }
+
+  void _scrollToDocumentPosition(
+    DocumentPosition position, {
+    required double viewportBias,
+    bool animate = false,
+  }) {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    final layout = _documentLayoutKey.currentState as DocumentLayout?;
+    if (layout == null) {
+      return;
+    }
+    final rect = layout.getRectForPosition(position);
+    if (rect == null) {
+      return;
+    }
+    final pos = _scrollController.position;
+    final targetOffset = (rect.center.dy - pos.viewportDimension * viewportBias)
+        .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if ((targetOffset - _scrollController.offset).abs() < 2.0) {
+      return;
+    }
+    if (animate) {
+      _scrollController.animateTo(
+        targetOffset,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _scrollController.jumpTo(targetOffset);
+    }
   }
 
   void _showTopToolbar() {
@@ -337,9 +759,117 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     }
   }
 
+  List<Widget> _buildCaretAnchoredAutocompletePopover(BuildContext context, BearThemeData theme) {
+    Widget? popover;
+    DocumentPosition? anchorPos;
+    var popoverWidth = 260.0;
+
+    if (_wikiLinkTrigger != null && _wikiLinkMatches.isNotEmpty) {
+      popoverWidth = 300;
+      anchorPos = DocumentPosition(
+        nodeId: _wikiLinkTrigger!.nodeId,
+        nodePosition: TextNodePosition(offset: _wikiLinkTrigger!.openOffset),
+      );
+      popover = BearWikiLinkAutocompletePopover(
+        query: _wikiLinkTrigger!.query,
+        candidates: _wikiLinkMatches,
+        selectedIndex: _autocompleteSelectedIndex,
+        theme: theme,
+        onSelect: _selectWikiLink,
+      );
+    } else if (_tagTrigger != null && _tagMatches.isNotEmpty) {
+      popoverWidth = 260;
+      anchorPos = DocumentPosition(
+        nodeId: _tagTrigger!.nodeId,
+        nodePosition: TextNodePosition(offset: _tagTrigger!.hashOffset),
+      );
+      popover = BearTagAutocompletePopover(
+        query: _tagTrigger!.query,
+        tags: _tagMatches,
+        selectedIndex: _autocompleteSelectedIndex,
+        theme: theme,
+        onSelect: _selectTag,
+      );
+    } else if (_emojiTrigger != null && _emojiMatches.isNotEmpty) {
+      popoverWidth = 250;
+      anchorPos = DocumentPosition(
+        nodeId: _emojiTrigger!.nodeId,
+        nodePosition: TextNodePosition(offset: _emojiTrigger!.colonOffset),
+      );
+      popover = BearEmojiAutocompletePopover(
+        query: _emojiTrigger!.query,
+        matches: _emojiMatches,
+        selectedIndex: _autocompleteSelectedIndex,
+        theme: theme,
+        onSelect: _selectEmoji,
+      );
+    }
+
+    if (popover == null || anchorPos == null) {
+      return const [];
+    }
+
+    final anchor = _computePopoverPositionForDocumentPosition(
+      context,
+      anchorPos,
+      popoverWidth: popoverWidth,
+    );
+    if (anchor != null) {
+      return [
+        Positioned(
+          left: anchor.dx,
+          top: anchor.dy,
+          child: popover,
+        ),
+      ];
+    }
+
+    return [
+      Positioned(
+        left: 64,
+        bottom: _isFormattingBarVisible ? 68 : 24,
+        child: popover,
+      ),
+    ];
+  }
+
+  Offset? _computePopoverPositionForDocumentPosition(
+    BuildContext context,
+    DocumentPosition position, {
+    required double popoverWidth,
+  }) {
+    final layout = _documentLayoutKey.currentState as DocumentLayout?;
+    final paneBox = context.findRenderObject() as RenderBox?;
+    if (layout == null || paneBox == null || !paneBox.hasSize) {
+      return null;
+    }
+
+    final rect = layout.getRectForPosition(position);
+    if (rect == null) {
+      return null;
+    }
+
+    final scrollOffset = _scrollController.hasClients ? _scrollController.offset : 0.0;
+    final findBarOffset = _isFindBarVisible ? (_isReplaceVisible ? 104.0 : 68.0) : 0.0;
+    final rawX = rect.left;
+    final rawY = rect.bottom - scrollOffset + findBarOffset + 6.0;
+
+    final maxLeft = (paneBox.size.width - popoverWidth - 16).clamp(16.0, double.infinity);
+    final clampedLeft = rawX.clamp(16.0, maxLeft);
+
+    const estimatedPopoverHeight = 220.0;
+    final bottomLimit = paneBox.size.height - (_isFormattingBarVisible ? 74 : 20);
+    final top = rawY + estimatedPopoverHeight > bottomLimit
+        ? (rawY - rect.height - estimatedPopoverHeight - 12).clamp(16.0, bottomLimit - 60)
+        : rawY.clamp(16.0, bottomLimit - 60);
+
+    return Offset(clampedLeft, top);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = BearTheme.of(context);
+    final hiddenNodeIds = computeBearFoldedHiddenNodeIds(widget.note.document, _foldedNodeIds);
 
     return Listener(
       onPointerHover: (_) => _showTopToolbar(),
@@ -350,47 +880,102 @@ class _BearEditorPaneState extends State<BearEditorPane> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: SuperEditor(
-                key: ValueKey("bear_editor_${widget.note.id}"),
-                editor: _editor,
-                focusNode: _editorFocusNode,
-                scrollController: _scrollController,
-                stylesheet: buildBearStylesheet(theme),
-                customStylePhases: [
-                  CustomUnderlineStyler(),
-                ],
-                selectionStyle: SelectionStyles(
-                  selectionColor: theme.selectionColor,
-                ),
-                contentTapDelegateFactories: [
-                  (editContext) => _BearFootnoteTapDelegate(editor: _editor),
-                ],
-                componentBuilders: buildBearComponentBuilders(
-                  editor: _editor,
-                  theme: theme,
-                  onEditLinkPreview: (node) => _openEditLinkDialog(existingPreview: node),
-                ),
-                documentUnderlayBuilders: [
-                  BearInlinePillUnderlayBuilder(theme: theme),
-                ],
-                documentOverlayBuilders: [
-                  const SuperEditorIosHandlesDocumentLayerBuilder(),
-                  const SuperEditorAndroidHandlesDocumentLayerBuilder(),
-                  DefaultCaretOverlayBuilder(
-                    caretStyle: CaretStyle(
-                      width: BearThemeData.caretWidth,
-                      color: theme.accent,
-                      borderRadius: BorderRadius.circular(1),
+              child: Column(
+                children: [
+                  if (_isFindBarVisible)
+                    BearFindReplaceBar(
+                      theme: theme,
+                      findController: _findController,
+                      replaceController: _replaceController,
+                      findFocusNode: _findFocusNode,
+                      showReplace: _isReplaceVisible,
+                      caseSensitive: _caseSensitive,
+                      matchCount: _findMatches.length,
+                      activeMatchIndex: _activeMatchIndex,
+                      onQueryChanged: (_) => _recomputeFindMatches(),
+                      onToggleShowReplace: () => setState(() => _isReplaceVisible = !_isReplaceVisible),
+                      onToggleCaseSensitive: () {
+                        setState(() => _caseSensitive = !_caseSensitive);
+                        _recomputeFindMatches();
+                      },
+                      onPreviousMatch: () => _stepFindMatch(-1),
+                      onNextMatch: () => _stepFindMatch(1),
+                      onReplaceCurrent: _replaceCurrentFindMatch,
+                      onReplaceAll: _replaceAllFindMatches,
+                      onClose: _closeFindBar,
+                    ),
+                  Expanded(
+                    child: SuperEditor(
+                      key: ValueKey("bear_editor_${widget.note.id}"),
+                      editor: _editor,
+                      focusNode: _editorFocusNode,
+                      scrollController: _scrollController,
+                      documentLayoutKey: _documentLayoutKey,
+                      stylesheet: buildBearStylesheet(
+                        theme,
+                        isTypewriterMode: _isTypewriterMode,
+                      ),
+                      customStylePhases: [
+                        CustomUnderlineStyler(),
+                      ],
+                      selectionStyle: SelectionStyles(
+                        selectionColor: theme.selectionColor,
+                      ),
+                      contentTapDelegateFactories: [
+                        (editContext) => _BearInteractiveTapDelegate(
+                              editor: _editor,
+                              onOpenWikiLink: _handleOpenWikiLink,
+                            ),
+                      ],
+                      componentBuilders: buildBearComponentBuilders(
+                        editor: _editor,
+                        theme: theme,
+                        onEditLinkPreview: (node) => _openEditLinkDialog(existingPreview: node),
+                        foldedNodeIds: _foldedNodeIds,
+                        hiddenNodeIds: hiddenNodeIds,
+                        onToggleFold: _toggleFoldNode,
+                      ),
+                      documentUnderlayBuilders: [
+                        BearInlinePillUnderlayBuilder(
+                          theme: theme,
+                          hiddenNodeIds: hiddenNodeIds,
+                        ),
+                        if (_isFindBarVisible && _findMatches.isNotEmpty)
+                          BearFindHighlightUnderlayBuilder(
+                            theme: theme,
+                            matches: _findMatches,
+                            activeMatchIndex: _activeMatchIndex,
+                            hiddenNodeIds: hiddenNodeIds,
+                          ),
+                      ],
+                      documentOverlayBuilders: [
+                        const SuperEditorIosHandlesDocumentLayerBuilder(),
+                        const SuperEditorAndroidHandlesDocumentLayerBuilder(),
+                        DefaultCaretOverlayBuilder(
+                          caretStyle: CaretStyle(
+                            width: BearThemeData.caretWidth,
+                            color: theme.accent,
+                            borderRadius: BorderRadius.circular(1),
+                          ),
+                        ),
+                        BearLinkPencilOverlayBuilder(
+                          theme: theme,
+                          hiddenNodeIds: hiddenNodeIds,
+                        ),
+                      ],
+                      keyboardActions: buildBearKeyboardActions(
+                        onNewNote: widget.onNewNote,
+                        onOpenLinkDialog: _openEditLinkDialog,
+                        onChangePaneMode: widget.onChangePaneMode,
+                        onAutocompletePopoverKeyEvent: _handleAutocompletePopoverKey,
+                        onToggleFold: _toggleFoldAtCaret,
+                        onOpenFind: () => _openFindBar(showReplace: false),
+                        onOpenFindReplace: () => _openFindBar(showReplace: true),
+                        onToggleTypewriterMode: _toggleTypewriterMode,
+                      ),
                     ),
                   ),
-                  BearLinkPencilOverlayBuilder(theme: theme),
                 ],
-                keyboardActions: buildBearKeyboardActions(
-                  onNewNote: widget.onNewNote,
-                  onOpenLinkDialog: _openEditLinkDialog,
-                  onChangePaneMode: widget.onChangePaneMode,
-                  onEmojiPopoverKeyEvent: _handleEmojiPopoverKey,
-                ),
               ),
             ),
 
@@ -404,39 +989,44 @@ class _BearEditorPaneState extends State<BearEditorPane> {
                 isPinned: widget.note.isPinned,
                 paneMode: widget.paneMode,
                 isDarkTheme: widget.isDarkTheme,
+                isTypewriterMode: _isTypewriterMode,
                 onToggleFormattingBar: _toggleFormattingBar,
                 onToggleInfoPanel: _toggleInfoPopover,
                 onTogglePin: widget.onTogglePin,
                 onChangePaneMode: widget.onChangePaneMode,
                 onToggleTheme: widget.onToggleTheme,
                 onTrashNote: widget.onTrashNote,
+                onOpenFind: () => _openFindBar(showReplace: false),
+                onOpenFindReplace: () => _openFindBar(showReplace: true),
+                onToggleTypewriterMode: _toggleTypewriterMode,
               ),
             ),
 
-            // Quick Info Panel Preview Popover (full 3-tab Stats / ToC / Backlinks in Slice 3)
+            // Full 3-Tab Bear 3.0.7 Info Panel (`Statistics` | `Table Of Contents` | `Backlinks`)
             if (_isInfoPopoverVisible)
               Positioned(
                 top: BearThemeData.topPillTopInset + BearThemeData.topPillHeight + 8,
                 right: BearThemeData.topPillRightInset,
-                child: _QuickInfoCard(
+                child: BearInfoPanel(
                   note: widget.note,
+                  allNotes: widget.allNotes,
+                  foldedNodeIds: _foldedNodeIds,
                   theme: theme,
+                  onJumpToHeading: _jumpToHeadingNode,
+                  onOpenNote: (noteId) => widget.onOpenNoteById?.call(noteId),
                   onClose: () => setState(() => _isInfoPopoverVisible = false),
                 ),
               ),
 
-            // `:emoji` Autocomplete Popover (`S20`)
-            if (_emojiTrigger != null && _emojiMatches.isNotEmpty)
-              Positioned(
-                left: 64,
-                bottom: _isFormattingBarVisible ? 68 : 24,
-                child: BearEmojiAutocompletePopover(
-                  query: _emojiTrigger!.query,
-                  matches: _emojiMatches,
-                  selectedIndex: _emojiSelectedIndex,
-                  theme: theme,
-                  onSelect: _selectEmoji,
-                ),
+            // Autocomplete Popovers (`[[wikilink]]`, `#tag`, `:emoji`) anchored directly below the trigger token
+            ..._buildCaretAnchoredAutocompletePopover(context, theme),
+
+            // Hidden semantics/test hook for active Typewriter Mode (keeps Bear's canvas pure like S14)
+            if (_isTypewriterMode)
+              const Positioned(
+                left: 0,
+                bottom: 0,
+                child: SizedBox.shrink(key: Key("bear_typewriter_mode_active")),
               ),
 
             // Bottom Formatting Bar (`S05`)
@@ -451,6 +1041,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
                 child: BearFormattingBar(
                   editor: _editor,
                   onOpenLinkDialog: _openEditLinkDialog,
+                  onToggleFold: _toggleFoldAtCaret,
                 ),
               ),
             ),
@@ -461,11 +1052,15 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   }
 }
 
-/// Handles tapping an inline Bear Footnote superscript (`¹`) to jump to its definition (`S19`).
-class _BearFootnoteTapDelegate extends ContentTapDelegate {
-  _BearFootnoteTapDelegate({required this.editor});
+/// Handles tapping inline Bear Footnote superscripts (`¹`) and `[[wikilinks]]` (`S12`, `S19`).
+class _BearInteractiveTapDelegate extends ContentTapDelegate {
+  _BearInteractiveTapDelegate({
+    required this.editor,
+    required this.onOpenWikiLink,
+  });
 
   final Editor editor;
+  final void Function(String targetNoteTitle, String? targetHeading) onOpenWikiLink;
 
   @override
   TapHandlingInstruction onTap(DocumentTapDetails details) {
@@ -484,115 +1079,12 @@ class _BearFootnoteTapDelegate extends ContentTapDelegate {
         BearEditorCommands.jumpToFootnoteDefinition(editor, attr.number);
         return TapHandlingInstruction.halt;
       }
-    }
-    return TapHandlingInstruction.continueHandling;
-  }
-}
-
-class _QuickInfoCard extends StatelessWidget {
-  const _QuickInfoCard({
-    required this.note,
-    required this.theme,
-    required this.onClose,
-  });
-
-  final BearNote note;
-  final BearThemeData theme;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    var words = 0;
-    var chars = 0;
-    var paragraphs = 0;
-    for (final node in note.document) {
-      if (node is TextNode) {
-        final text = node.text.toPlainText().trim();
-        if (text.isNotEmpty) {
-          paragraphs++;
-          chars += text.length;
-          words += text.split(RegExp(r"\s+")).where((w) => w.isNotEmpty).length;
-        }
+      if (attr is BearWikiLinkAttribution) {
+        onOpenWikiLink(attr.targetNoteTitle, attr.heading);
+        return TapHandlingInstruction.halt;
       }
     }
-    final readMinutes = (words / 200).ceil().clamp(1, 999);
-
-    return Container(
-      key: const Key("bear_quick_info_popover"),
-      width: 248,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.popoverBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Text(
-                "Statistics",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: theme.headingText),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: onClose,
-                child: Icon(Icons.close, size: 15, color: theme.secondaryText),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _statTile("Words", "$words")),
-              const SizedBox(width: 8),
-              Expanded(child: _statTile("Characters", "$chars")),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: _statTile("Paragraphs", "$paragraphs")),
-              const SizedBox(width: 8),
-              Expanded(child: _statTile("Read Time", "${readMinutes}m")),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statTile(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.codeBlockBackground,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: theme.headingText),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: theme.secondaryText),
-          ),
-        ],
-      ),
-    );
+    return TapHandlingInstruction.continueHandling;
   }
 }
 
