@@ -1,6 +1,6 @@
-import "package:bear/infrastructure/document/bear_attributions.dart";
-import "package:bear/infrastructure/document/bear_callout_node.dart";
-import "package:bear/infrastructure/document/bear_rich_nodes.dart";
+import "package:bear/infrastructure/editor/document/bear_attributions.dart";
+import "package:bear/infrastructure/editor/document/bear_callout_node.dart";
+import "package:bear/infrastructure/editor/document/bear_rich_nodes.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";

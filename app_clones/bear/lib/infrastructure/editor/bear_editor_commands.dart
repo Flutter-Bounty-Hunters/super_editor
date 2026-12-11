@@ -1,11 +1,11 @@
 import "dart:ui";
 
-import "package:bear/features/editor/bear_autocomplete_popovers.dart";
-import "package:bear/features/editor/bear_emoji_autocomplete.dart";
-import "package:bear/features/editor/bear_find_bar.dart";
-import "package:bear/features/editor/components/bear_callout_component.dart";
-import "package:bear/infrastructure/document/bear_attributions.dart";
-import "package:bear/infrastructure/document/bear_rich_nodes.dart";
+import "package:bear/infrastructure/editor/bear_autocomplete_popovers.dart";
+import "package:bear/infrastructure/editor/bear_emoji_autocomplete.dart";
+import "package:bear/infrastructure/editor/bear_find_bar.dart";
+import "package:bear/infrastructure/editor/components/bear_callout_component.dart";
+import "package:bear/infrastructure/editor/document/bear_attributions.dart";
+import "package:bear/infrastructure/editor/document/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Shared editing commands invoked by Bear's bottom Formatting Bar, Heading Gutter Menu,

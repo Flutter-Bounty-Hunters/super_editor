@@ -1,6 +1,6 @@
-import "package:bear/features/editor/bear_editor_pane.dart";
-import "package:bear/features/editor/bear_reactions.dart";
-import "package:bear/infrastructure/document/bear_rich_nodes.dart";
+import "package:bear/features/note_editor/bear_editor_pane.dart";
+import "package:bear/infrastructure/editor/bear_reactions.dart";
+import "package:bear/infrastructure/editor/document/bear_rich_nodes.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";

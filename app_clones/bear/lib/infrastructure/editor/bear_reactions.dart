@@ -1,5 +1,5 @@
-import "package:bear/infrastructure/document/bear_attributions.dart";
-import "package:bear/infrastructure/document/bear_rich_nodes.dart";
+import "package:bear/infrastructure/editor/document/bear_attributions.dart";
+import "package:bear/infrastructure/editor/document/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Wraps an [EditReaction] so it never fires while editing inside a fenced code block

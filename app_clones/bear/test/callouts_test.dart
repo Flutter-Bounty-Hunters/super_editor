@@ -1,4 +1,4 @@
-import "package:bear/features/editor/components/bear_callout_component.dart";
+import "package:bear/infrastructure/editor/components/bear_callout_component.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:super_editor/super_editor.dart";
 

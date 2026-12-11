@@ -3,9 +3,9 @@ import "dart:io";
 import "dart:math" as math;
 import "dart:ui" as ui;
 
-import "package:bear/features/editor/bear_editor_commands.dart";
-import "package:bear/features/editor/bear_editor_pane.dart";
-import "package:bear/infrastructure/document/bear_rich_nodes.dart";
+import "package:bear/features/note_editor/bear_editor_pane.dart";
+import "package:bear/infrastructure/editor/bear_editor_commands.dart";
+import "package:bear/infrastructure/editor/document/bear_rich_nodes.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:bear/infrastructure/notes/sample_notes.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";

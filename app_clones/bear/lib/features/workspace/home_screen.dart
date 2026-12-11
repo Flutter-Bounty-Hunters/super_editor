@@ -1,4 +1,4 @@
-import "package:bear/features/editor/bear_editor_pane.dart";
+import "package:bear/features/note_editor/bear_editor_pane.dart";
 import "package:bear/features/workspace/bear_note_list.dart";
 import "package:bear/features/workspace/bear_sidebar.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";

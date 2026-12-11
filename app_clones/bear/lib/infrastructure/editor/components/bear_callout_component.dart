@@ -1,9 +1,9 @@
-import "package:bear/infrastructure/document/bear_callout_node.dart";
+import "package:bear/infrastructure/editor/document/bear_callout_node.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
-export "package:bear/infrastructure/document/bear_callout_node.dart";
+export "package:bear/infrastructure/editor/document/bear_callout_node.dart";
 
 /// Renders all 5 Bear 3.0.7 Callout cards (`07_callouts_all_5.png`) with a 3.5px colored
 /// left accent stripe, tinted fill, subtle matching border, clickable callout-type switcher,
