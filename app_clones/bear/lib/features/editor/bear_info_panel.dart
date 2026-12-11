@@ -1,7 +1,7 @@
 import "dart:async";
 
-import "package:bear/infrastructure/editor/bear_attributions.dart";
-import "package:bear/infrastructure/editor/bear_rich_nodes.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_rich_nodes.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:cupertino_ui/cupertino_ui.dart" show CupertinoIcons;

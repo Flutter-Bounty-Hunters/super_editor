@@ -1,6 +1,6 @@
 import "package:bear/features/editor/bear_editor_commands.dart";
 import "package:bear/features/editor/components/bear_callout_component.dart";
-import "package:bear/infrastructure/editor/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";

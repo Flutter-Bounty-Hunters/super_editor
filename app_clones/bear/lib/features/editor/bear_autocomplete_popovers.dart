@@ -1,4 +1,4 @@
-import "package:bear/features/info_panel/bear_info_panel.dart";
+import "package:bear/features/editor/bear_info_panel.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:cupertino_ui/cupertino_ui.dart" show CupertinoIcons;

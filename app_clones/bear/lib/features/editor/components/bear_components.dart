@@ -2,12 +2,12 @@ import "dart:async";
 import "dart:math" as math;
 
 import "package:bear/features/editor/bear_editor_commands.dart";
+import "package:bear/features/editor/bear_folding.dart";
 import "package:bear/features/editor/components/bear_callout_component.dart";
 import "package:bear/features/editor/components/bear_rich_components.dart";
 import "package:bear/features/editor/components/bear_table_component.dart";
-import "package:bear/features/folding/bear_folding.dart";
-import "package:bear/infrastructure/editor/bear_attributions.dart";
-import "package:bear/infrastructure/editor/bear_rich_nodes.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_rich_nodes.dart";
 import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";

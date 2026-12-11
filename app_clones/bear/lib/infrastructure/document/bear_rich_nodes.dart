@@ -1,6 +1,6 @@
 import "dart:ui";
 
-import "package:bear/infrastructure/editor/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
 import "package:flutter/foundation.dart";
 import "package:super_editor/super_editor.dart";
 

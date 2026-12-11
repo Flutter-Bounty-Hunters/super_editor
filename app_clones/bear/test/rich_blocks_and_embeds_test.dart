@@ -1,8 +1,8 @@
 import "package:bear/app.dart";
-import "package:bear/features/autocomplete/bear_emoji_autocomplete.dart";
 import "package:bear/features/editor/bear_editor_commands.dart";
-import "package:bear/infrastructure/editor/bear_attributions.dart";
-import "package:bear/infrastructure/editor/bear_rich_nodes.dart";
+import "package:bear/features/editor/bear_emoji_autocomplete.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_rich_nodes.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";

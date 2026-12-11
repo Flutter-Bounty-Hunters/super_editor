@@ -1,6 +1,6 @@
 import "package:bear/features/editor/bear_editor_commands.dart";
 import "package:bear/features/editor/components/bear_table_component.dart";
-import "package:bear/infrastructure/editor/bear_attributions.dart";
+import "package:bear/infrastructure/document/bear_attributions.dart";
 import "package:bear/infrastructure/notes/bear_note.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/super_editor.dart";
