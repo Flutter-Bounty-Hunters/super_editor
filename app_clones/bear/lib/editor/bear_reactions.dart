@@ -2,6 +2,44 @@ import "package:bear/editor/bear_attributions.dart";
 import "package:bear/editor/bear_rich_nodes.dart";
 import "package:super_editor/super_editor.dart";
 
+/// Wraps an [EditReaction] so it never fires while editing inside a fenced code block
+/// (`ParagraphNode` with `NodeMetadata.blockType == codeAttribution`).
+///
+/// Prevents typing Python comments (`# comment`), CLI flags (`--flag`), arrows (`> `),
+/// list markers (`- `, `1. `), or Markdown delimiters (`**bold**`) inside code blocks
+/// from mutating or converting the code block.
+class BearIgnoreInCodeBlockReaction extends EditReaction {
+  const BearIgnoreInCodeBlockReaction(this.inner);
+
+  final EditReaction inner;
+
+  bool _isCodeBlock(Document document, String nodeId) {
+    final node = document.getNodeById(nodeId);
+    return node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution;
+  }
+
+  @override
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    final document = editorContext.find<MutableDocument>(Editor.documentKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final selection = composer.selection;
+    if (selection != null && _isCodeBlock(document, selection.extent.nodeId)) {
+      return;
+    }
+
+    for (final event in changeList) {
+      if (event is! DocumentEdit || event.change is! NodeDocumentChange) {
+        continue;
+      }
+      if (_isCodeBlock(document, (event.change as NodeDocumentChange).nodeId)) {
+        return;
+      }
+    }
+
+    inner.react(editorContext, requestDispatcher, changeList);
+  }
+}
+
 /// Converts a Markdown pipe table header row (`| A | B | `) into an editable [BearTableNode].
 class BearPipeTableConversionReaction extends ParagraphPrefixConversionReaction {
   static final _pipeRowPattern = RegExp(r"^\|([^|\n]+\|){2,}\s+$");
@@ -44,7 +82,7 @@ class BearPipeTableConversionReaction extends ParagraphPrefixConversionReaction 
       ),
       ChangeSelectionRequest(
         DocumentSelection.collapsed(
-          position: DocumentPosition(nodeId: afterId, nodePosition: const TextNodePosition(offset: 0)),
+          position: DocumentPosition(nodeId: tableId, nodePosition: const BearTableCellPosition(row: 1, col: 0)),
         ),
         SelectionChangeType.placeCaret,
         SelectionReason.contentChange,
@@ -53,42 +91,65 @@ class BearPipeTableConversionReaction extends ParagraphPrefixConversionReaction 
   }
 }
 
-/// Converts `- [ ] ` or `- [x] ` (or `* [ ] `) at the start of a paragraph into a [TaskNode].
-class BearTodoConversionReaction extends ParagraphPrefixConversionReaction {
-  static final _todoPattern = RegExp(r"^\s*[-*]\s+\[([ xX])\]\s+");
+/// Converts `- [ ] ` or `- [x] ` (or `* [ ] `) into a [TaskNode], supporting both
+/// single-shot insertion on a [ParagraphNode] and character-by-character typing
+/// (where `- ` first converts the paragraph into an unordered [ListItemNode], and
+/// typing `[ ] ` then upgrades it to a [TaskNode]).
+class BearTodoConversionReaction extends EditReaction {
+  static final _paragraphTodoPattern = RegExp(r"^\s*[-*]\s+\[([ xX])\]\s+");
+  static final _listItemTodoPattern = RegExp(r"^\[([ xX])\]\s+");
 
   const BearTodoConversionReaction();
 
   @override
-  RegExp get pattern => _todoPattern;
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+    final hasTextInsert = changeList.any((e) => e is DocumentEdit && e.change is TextInsertionEvent);
+    if (!hasTextInsert) {
+      return;
+    }
 
-  @override
-  void onPrefixMatched(
-    EditContext editContext,
-    RequestDispatcher requestDispatcher,
-    List<EditEvent> changeList,
-    ParagraphNode paragraph,
-    String match,
-  ) {
-    final regexMatch = _todoPattern.firstMatch(paragraph.text.toPlainText());
-    final isComplete = (regexMatch?.group(1) ?? " ").toLowerCase() == "x";
+    final document = editorContext.find<MutableDocument>(Editor.documentKey);
+    final composer = editorContext.find<MutableDocumentComposer>(Editor.composerKey);
+    final selection = composer.selection;
+    if (selection == null || !selection.isCollapsed) {
+      return;
+    }
+
+    final node = document.getNodeById(selection.extent.nodeId);
+    RegExpMatch? regexMatch;
+    var indent = 0;
+
+    if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) != codeAttribution) {
+      regexMatch = _paragraphTodoPattern.firstMatch(node.text.toPlainText());
+    } else if (node is ListItemNode && node.type == ListItemType.unordered) {
+      regexMatch = _listItemTodoPattern.firstMatch(node.text.toPlainText());
+      indent = node.indent;
+    }
+
+    if (regexMatch == null || node is! TextNode) {
+      return;
+    }
+
+    final isComplete = (regexMatch.group(1) ?? " ").toLowerCase() == "x";
+    final matchLength = regexMatch.end;
 
     requestDispatcher.execute([
       ReplaceNodeRequest(
-        existingNodeId: paragraph.id,
+        existingNodeId: node.id,
         newNode: TaskNode(
-          id: paragraph.id,
+          id: node.id,
           isComplete: isComplete,
-          text: paragraph.text.copy().removeRegion(
+          indent: indent,
+          text: node.text.copy().removeRegion(
                 startOffset: 0,
-                endOffset: match.length,
+                endOffset: matchLength,
               ),
         ),
       ),
       ChangeSelectionRequest(
         DocumentSelection.collapsed(
           position: DocumentPosition(
-            nodeId: paragraph.id,
+            nodeId: node.id,
             nodePosition: const TextNodePosition(offset: 0),
           ),
         ),
@@ -419,6 +480,7 @@ class BearInlineMarkdownReaction extends EditReaction {
   ];
 
   static final _linkRegex = RegExp(r"\[([^\[\]\n]+)\]\(([^\s\)\n]+)\)$");
+  static final _footnoteRefRegex = RegExp(r"\[\^(\d+)\]$");
 
   const BearInlineMarkdownReaction();
 
@@ -459,6 +521,82 @@ class BearInlineMarkdownReaction extends EditReaction {
     }
 
     final prefix = node.text.toPlainText().substring(0, caretOffset);
+
+    // 0. Check Markdown footnote reference `[^1]` (outside footnote definitions)
+    if (node is! BearFootnoteDefinitionNode) {
+      final fnMatch = _footnoteRefRegex.firstMatch(prefix);
+      if (fnMatch != null) {
+        final number = int.tryParse(fnMatch.group(1)!) ?? 1;
+        final sup = bearSuperscriptNumber(number);
+        final refAttr = BearFootnoteRefAttribution(number: number);
+        final matchStart = fnMatch.start;
+        final matchEnd = fnMatch.end;
+
+        final replacement = AttributedText(
+          sup,
+          AttributedSpans(
+            attributions: [
+              SpanMarker(attribution: refAttr, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: refAttr, offset: sup.length - 1, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+
+        final existingDef = document.whereType<BearFootnoteDefinitionNode>().where((d) => d.number == number).firstOrNull;
+        final requests = <EditRequest>[
+          DeleteContentRequest(
+            documentRange: DocumentSelection(
+              base: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: matchStart)),
+              extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: matchEnd)),
+            ),
+          ),
+          InsertAttributedTextRequest(
+            DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: matchStart)),
+            replacement,
+          ),
+        ];
+
+        if (existingDef == null) {
+          final defId = Editor.createNodeId();
+          final lastNode = document.lastOrNull;
+          final defNode = BearFootnoteDefinitionNode(
+            id: defId,
+            number: number,
+            text: AttributedText(),
+          );
+          if (lastNode != null) {
+            requests.add(InsertNodeAfterNodeRequest(existingNodeId: lastNode.id, newNode: defNode));
+          } else {
+            requests.add(InsertNodeAtIndexRequest(nodeIndex: 0, newNode: defNode));
+          }
+          requests.add(
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(nodeId: defId, nodePosition: const TextNodePosition(offset: 0)),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.contentChange,
+            ),
+          );
+        } else {
+          requests.add(
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: nodeId,
+                  nodePosition: TextNodePosition(offset: matchStart + sup.length),
+                ),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.contentChange,
+            ),
+          );
+        }
+
+        requestDispatcher.execute(requests);
+        return;
+      }
+    }
 
     // 1. Check Markdown link `[Title](url)`
     final linkMatch = _linkRegex.firstMatch(prefix);
@@ -589,6 +727,10 @@ class BearMarkdownRevealController {
   var _isUpdating = false;
   String? _revealedNodeId;
 
+  /// Whether this controller is currently inserting or stripping transient Markdown
+  /// syntax markers (as opposed to a user content edit).
+  bool get isUpdating => _isUpdating;
+
   void dispose() {
     editor.composer.selectionNotifier.removeListener(_onSelectionChanged);
   }
@@ -678,13 +820,52 @@ class BearMarkdownRevealController {
     }
   }
 
+  int? _headingLevelForNode(DocumentNode node) {
+    if (node is! ParagraphNode) {
+      return null;
+    }
+    final blockType = node.getMetadataValue(NodeMetadata.blockType);
+    if (blockType == header1Attribution) return 1;
+    if (blockType == header2Attribution) return 2;
+    if (blockType == header3Attribution) return 3;
+    if (blockType == header4Attribution) return 4;
+    if (blockType == header5Attribution) return 5;
+    if (blockType == header6Attribution) return 6;
+    return null;
+  }
+
   void _tryRevealAt(String nodeId, int caretOffset) {
     final node = editor.document.getNodeById(nodeId);
     if (node is! TextNode || node.text.isEmpty) {
       return;
     }
 
-    // Find all revealable style spans touching caretOffset (inside or adjacent).
+    // 1. Heading Markdown prefix (`# `–`###### `) when caret is placed at offset 0.
+    final headingLevel = _headingLevelForNode(node);
+    if (headingLevel != null && caretOffset == 0) {
+      final prefix = "${'#' * headingLevel} ";
+      final prefixText = _createSyntaxText(prefix, "heading", isOpening: true);
+      editor.execute([
+        InsertAttributedTextRequest(
+          DocumentPosition(nodeId: nodeId, nodePosition: const TextNodePosition(offset: 0)),
+          prefixText,
+        ),
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: nodeId,
+              nodePosition: TextNodePosition(offset: prefix.length),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.contentChange,
+        ),
+      ]);
+      _revealedNodeId = nodeId;
+      return;
+    }
+
+    // 2. Find all revealable inline style spans touching caretOffset (inside or adjacent).
     final matching = <(_RevealStyleSpec, AttributionSpan)>[];
     for (final spec in _revealSpecs) {
       final spans = node.text.getAttributionSpansInRange(

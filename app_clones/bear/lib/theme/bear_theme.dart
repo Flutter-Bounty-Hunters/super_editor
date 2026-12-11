@@ -6,7 +6,14 @@ import "package:material_ui/material_ui.dart";
 class BearThemeData {
   // Typography defaults (from S15 & S01)
   static const bodyFontFamily = "Avenir Next";
-  static const bodyFontFallback = [".AppleSystemUIFont", "Inter", "Helvetica Neue", "sans-serif"];
+  static const bodyFontFallback = [
+    ".AppleSystemUIFont",
+    "Apple Color Emoji",
+    "NotoColorEmoji",
+    "Inter",
+    "Helvetica Neue",
+    "sans-serif",
+  ];
   static const codeFontFamily = "Menlo";
   static const codeFontFallback = ["RobotoMono", "SF Mono", "monospace"];
 

@@ -100,23 +100,62 @@ class _BearInlinePillUnderlayState
       );
 
       for (final span in spans) {
-        final rect = widget.layout.getRectForSelection(
-          DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: span.start)),
-          DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: span.end + 1)),
-        );
-        if (rect == null || rect.isEmpty) {
-          continue;
-        }
         final kind = switch (span.attribution) {
           final a when a == bearHighlightAttribution => _BearPillKind.highlight,
           final a when a == bearTagAttribution => _BearPillKind.tag,
           _ => _BearPillKind.inlineCode,
         };
-        rects.add(_BearPillRect(kind: kind, rect: rect));
+        final lineRects = _computeLineRectsForSpan(node.id, span.start, span.end);
+        for (final rect in lineRects) {
+          rects.add(_BearPillRect(kind: kind, rect: rect));
+        }
       }
     }
 
     return rects;
+  }
+
+  List<Rect> _computeLineRectsForSpan(String nodeId, int start, int end) {
+    final startPos = DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: start));
+    final endPos = DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: end + 1));
+    final firstRect = widget.layout.getRectForPosition(startPos);
+    final lastRect = widget.layout.getRectForPosition(
+      DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: end)),
+    );
+
+    // Fast path: single-line span.
+    if (firstRect != null && lastRect != null && (firstRect.top - lastRect.top).abs() < 4.0) {
+      final full = widget.layout.getRectForSelection(startPos, endPos);
+      if (full != null && !full.isEmpty) {
+        return [full];
+      }
+      return const [];
+    }
+
+    // Multi-line wrapped span: emit one snug pill rect per visual line segment.
+    final result = <Rect>[];
+    Rect? currentLine;
+    for (var i = start; i <= end; i++) {
+      final charRect = widget.layout.getRectForSelection(
+        DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: i)),
+        DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: i + 1)),
+      );
+      if (charRect == null || charRect.isEmpty) {
+        continue;
+      }
+      if (currentLine == null) {
+        currentLine = charRect;
+      } else if ((charRect.top - currentLine.top).abs() < 4.0) {
+        currentLine = currentLine.expandToInclude(charRect);
+      } else {
+        result.add(currentLine);
+        currentLine = charRect;
+      }
+    }
+    if (currentLine != null) {
+      result.add(currentLine);
+    }
+    return result;
   }
 
   @override
@@ -344,18 +383,27 @@ class _FindMatchRect {
   final bool isActive;
 }
 
+typedef BearInlineLinkPencilHit = ({
+  String nodeId,
+  int start,
+  int end,
+  Rect endRect,
+});
+
 /// Overlay layer painting Bear's subtle trailing red edit pencil `✎` next to inline links (`S01`, `S16`, `S19`).
 class BearLinkPencilOverlayBuilder implements SuperEditorLayerBuilder {
   const BearLinkPencilOverlayBuilder({
     required this.theme,
     this.hiddenNodeIds = const {},
+    this.onTapLinkPencil,
   });
 
   final BearThemeData theme;
   final Set<String> hiddenNodeIds;
+  final void Function(String nodeId, int start, int end)? onTapLinkPencil;
 
   @override
-  ContentLayerStatefulWidget<List<Rect>> build(
+  ContentLayerStatefulWidget<List<BearInlineLinkPencilHit>> build(
     BuildContext context,
     SuperEditorContext editContext,
   ) {
@@ -364,28 +412,32 @@ class BearLinkPencilOverlayBuilder implements SuperEditorLayerBuilder {
       layout: editContext.documentLayout,
       theme: theme,
       hiddenNodeIds: hiddenNodeIds,
+      onTapLinkPencil: onTapLinkPencil,
     );
   }
 }
 
-class _BearLinkPencilOverlay extends ContentLayerStatefulWidget<List<Rect>> {
+class _BearLinkPencilOverlay extends ContentLayerStatefulWidget<List<BearInlineLinkPencilHit>> {
   const _BearLinkPencilOverlay({
     required this.document,
     required this.layout,
     required this.theme,
     required this.hiddenNodeIds,
+    this.onTapLinkPencil,
   });
 
   final Document document;
   final DocumentLayout layout;
   final BearThemeData theme;
   final Set<String> hiddenNodeIds;
+  final void Function(String nodeId, int start, int end)? onTapLinkPencil;
 
   @override
-  ContentLayerState<_BearLinkPencilOverlay, List<Rect>> createState() => _BearLinkPencilOverlayState();
+  ContentLayerState<_BearLinkPencilOverlay, List<BearInlineLinkPencilHit>> createState() =>
+      _BearLinkPencilOverlayState();
 }
 
-class _BearLinkPencilOverlayState extends ContentLayerState<_BearLinkPencilOverlay, List<Rect>> {
+class _BearLinkPencilOverlayState extends ContentLayerState<_BearLinkPencilOverlay, List<BearInlineLinkPencilHit>> {
   @override
   void initState() {
     super.initState();
@@ -415,8 +467,8 @@ class _BearLinkPencilOverlayState extends ContentLayerState<_BearLinkPencilOverl
   }
 
   @override
-  List<Rect>? computeLayoutData(Element? contentElement, RenderObject? contentLayout) {
-    final linkEndRects = <Rect>[];
+  List<BearInlineLinkPencilHit>? computeLayoutData(Element? contentElement, RenderObject? contentLayout) {
+    final hits = <BearInlineLinkPencilHit>[];
     for (final node in widget.document) {
       if (node is! TextNode || node.text.isEmpty || widget.hiddenNodeIds.contains(node.id)) {
         continue;
@@ -426,39 +478,72 @@ class _BearLinkPencilOverlayState extends ContentLayerState<_BearLinkPencilOverl
         range: SpanRange(0, node.text.length - 1),
       );
       for (final span in spans) {
+        final endOffset = span.end + 1;
         final endRect = widget.layout.getRectForPosition(
-          DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: span.end + 1)),
+          DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: endOffset)),
         );
-        if (endRect != null) {
-          linkEndRects.add(endRect);
+        if (endRect == null) {
+          continue;
         }
+        // Skip the floating overlay pencil when non-whitespace text immediately follows
+        // on the same visual line, so the icon never overlaps adjacent prose.
+        if (endOffset < node.text.length) {
+          final nextRect = widget.layout.getRectForPosition(
+            DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: endOffset + 1)),
+          );
+          if (nextRect != null && (nextRect.top - endRect.top).abs() < 4.0) {
+            continue;
+          }
+        }
+        hits.add((nodeId: node.id, start: span.start, end: span.end, endRect: endRect));
       }
     }
-    return linkEndRects;
+    return hits;
   }
 
   @override
-  Widget doBuild(BuildContext context, List<Rect>? layoutData) {
+  Widget doBuild(BuildContext context, List<BearInlineLinkPencilHit>? layoutData) {
     if (layoutData == null || layoutData.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return IgnorePointer(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final rect in layoutData)
-            Positioned(
-              left: rect.right + 2,
-              top: rect.top + (rect.height - 12) / 2,
-              child: Icon(
-                Icons.edit_outlined,
-                size: 11,
-                color: widget.theme.accent.withValues(alpha: 0.78),
-              ),
-            ),
-        ],
-      ),
+    final onTap = widget.onTapLinkPencil;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final hit in layoutData)
+          Positioned(
+            left: hit.endRect.right + 4,
+            top: hit.endRect.top + (hit.endRect.height - 16) / 2,
+            child: onTap == null
+                ? IgnorePointer(
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 11,
+                        color: widget.theme.accent.withValues(alpha: 0.78),
+                      ),
+                    ),
+                  )
+                : MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      key: Key("bear_inline_link_edit_${hit.nodeId}_${hit.start}"),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onTap(hit.nodeId, hit.start, hit.end),
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 11,
+                          color: widget.theme.accent.withValues(alpha: 0.78),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+      ],
     );
   }
 }

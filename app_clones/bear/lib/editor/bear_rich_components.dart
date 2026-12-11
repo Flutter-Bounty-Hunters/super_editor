@@ -51,7 +51,8 @@ class BearLinkPreviewComponentBuilder implements ComponentBuilder {
         alignment: Alignment.centerLeft,
         child: Container(
           key: Key("bear_link_preview_${node.id}"),
-          width: 340,
+          constraints: const BoxConstraints(maxWidth: 340),
+          width: double.infinity,
           decoration: BoxDecoration(
             color: theme.popoverBackground,
             borderRadius: BorderRadius.circular(10),
@@ -527,10 +528,10 @@ class _BearMediaComponentState extends State<_BearMediaComponent> with SingleTic
                     child: Container(width: 2, color: theme.accent),
                   ),
 
-                // Translucent `GIF` pill badge in bottom-right corner (`S17` center)
+                // Translucent `GIF` pill badge in bottom-left corner (clear of bottom-right resize handle)
                 if (node.isGif)
                   Positioned(
-                    right: 10,
+                    left: 10,
                     bottom: 10,
                     child: GestureDetector(
                       key: Key("bear_gif_badge_${node.id}"),
@@ -565,20 +566,21 @@ class _BearMediaComponentState extends State<_BearMediaComponent> with SingleTic
                     ),
                   ),
 
-                // Bottom-right drag resize handle on hover (`S17` Mac Resize UX)
+                // Bottom-right drag resize handle on hover (`S17` Mac Resize UX), inside bounds for reliable hit-testing
                 if (_hovered || _dragWidth != null)
                   Positioned(
-                    right: -6,
-                    bottom: -6,
+                    right: 4,
+                    bottom: 4,
                     child: MouseRegion(
                       cursor: SystemMouseCursors.resizeUpLeftDownRight,
                       child: GestureDetector(
                         key: Key("bear_media_resize_${node.id}"),
+                        behavior: HitTestBehavior.opaque,
                         onPanUpdate: _onDragResize,
                         onPanEnd: _onDragEnd,
                         child: Container(
-                          width: 18,
-                          height: 18,
+                          width: 22,
+                          height: 22,
                           decoration: BoxDecoration(
                             color: theme.popoverBackground,
                             shape: BoxShape.circle,
@@ -590,7 +592,7 @@ class _BearMediaComponentState extends State<_BearMediaComponent> with SingleTic
                               ),
                             ],
                           ),
-                          child: Icon(Icons.open_in_full, size: 10, color: theme.accent),
+                          child: Icon(Icons.open_in_full, size: 11, color: theme.accent),
                         ),
                       ),
                     ),
@@ -633,39 +635,46 @@ class _BearSampleArtwork extends StatelessWidget {
             colors: [Color(0xFF1F3B26), Color(0xFF3E6E3B), Color(0xFF6B9852)],
           ),
         ),
-        child: Stack(
-          children: [
-            Positioned.fill(child: CustomPaint(painter: _BambooPainter())),
-            Center(
-              child: Transform.translate(
-                offset: Offset(0, bob),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 88,
-                      height: 76,
-                      child: CustomPaint(
-                        painter: _RedPandaIllustrationPainter(phase: isPlaying ? phase : 0),
-                      ),
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: 338,
+            height: 211.25,
+            child: Stack(
+              children: [
+                Positioned.fill(child: CustomPaint(painter: _BambooPainter())),
+                Center(
+                  child: Transform.translate(
+                    offset: Offset(0, bob),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 88,
+                          height: 76,
+                          child: CustomPaint(
+                            painter: _RedPandaIllustrationPainter(phase: isPlaying ? phase : 0),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            caption,
+                            style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        isPlaying ? "Playing: $caption" : caption,
-                        style: const TextStyle(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -797,9 +806,37 @@ class BearPdfAttachmentComponentBuilder implements ComponentBuilder {
             child: GestureDetector(
               key: Key("bear_pdf_${node.id}"),
               onTap: () => BearEditorCommands.togglePdfPreview(editor, node.id),
-              child: node.isExpandedPreview
-                  ? _PdfExpandedCard(node: node, theme: theme)
-                  : _PdfCompactChip(node: node, theme: theme),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  color: node.isExpandedPreview
+                      ? (theme.isDark ? const Color(0xFF2D303C) : Colors.white)
+                      : theme.popoverBackground,
+                  borderRadius: BorderRadius.circular(node.isExpandedPreview ? 10 : 8),
+                  border: Border.all(color: theme.cardBorder),
+                  boxShadow: node.isExpandedPreview
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: theme.isDark ? 0.25 : 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(node.isExpandedPreview ? 9 : 7),
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topLeft,
+                    child: node.isExpandedPreview
+                        ? _PdfExpandedCard(node: node, theme: theme)
+                        : _PdfCompactChip(node: node, theme: theme),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -856,13 +893,9 @@ class _PdfCompactChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 320,
+      constraints: const BoxConstraints(maxWidth: 340),
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: theme.popoverBackground,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: theme.cardBorder),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -893,7 +926,12 @@ class _PdfCompactChip extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(Icons.unfold_more, size: 15, color: theme.mutedSyntaxText),
+              Icon(
+                Icons.unfold_more,
+                key: Key("bear_pdf_toggle_${node.id}"),
+                size: 15,
+                color: theme.mutedSyntaxText,
+              ),
             ],
           ),
         ],
@@ -911,33 +949,35 @@ class _PdfExpandedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 420,
-      padding: const EdgeInsets.fromLTRB(26, 20, 26, 16),
-      decoration: BoxDecoration(
-        color: theme.isDark ? const Color(0xFF2D303C) : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: theme.isDark ? 0.25 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      constraints: const BoxConstraints(maxWidth: 420),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
       child: Stack(
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                node.fileName,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: theme.headingText,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      node.fileName,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: theme.headingText,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.unfold_less,
+                    key: Key("bear_pdf_toggle_${node.id}"),
+                    size: 15,
+                    color: theme.mutedSyntaxText,
+                  ),
+                ],
               ),
               if (node.previewSummary.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -1170,7 +1210,7 @@ class _BearFootnoteDefinitionComponentState extends State<_BearFootnoteDefinitio
         children: [
           if (widget.viewModel.isFirstFootnote)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(top: 12, bottom: 12),
               child: Divider(height: 1, thickness: 1, color: theme.paneDivider),
             ),
           Row(
@@ -1222,6 +1262,7 @@ class _BearFootnoteDefinitionComponentState extends State<_BearFootnoteDefinitio
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
+                    key: Key("bear_footnote_return_$number"),
                     onTap: () => BearEditorCommands.jumpToFootnoteReference(widget.editor, number),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 8, top: 2),

@@ -183,6 +183,7 @@ class BearFoldedEllipsisPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: "Unfold section (⌘')",
+      waitDuration: const Duration(milliseconds: 900),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(

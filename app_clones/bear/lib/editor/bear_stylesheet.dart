@@ -7,6 +7,7 @@ import "package:super_editor/super_editor.dart";
 Stylesheet buildBearStylesheet(
   BearThemeData theme, {
   bool isTypewriterMode = false,
+  bool isFindBarVisible = false,
 }) {
   return Stylesheet(
     rules: [
@@ -182,7 +183,7 @@ Stylesheet buildBearStylesheet(
         const BlockSelector("listItem"),
         (doc, docNode) {
           return {
-            Styles.padding: const CascadingPadding.only(top: 4, bottom: 4),
+            Styles.padding: const CascadingPadding.only(left: 34, top: 4, bottom: 4),
           };
         },
       ),
@@ -246,7 +247,9 @@ Stylesheet buildBearStylesheet(
         BlockSelector.all.first(),
         (doc, docNode) {
           return {
-            Styles.padding: CascadingPadding.only(top: isTypewriterMode ? 240 : 56),
+            Styles.padding: CascadingPadding.only(
+              top: isTypewriterMode ? 240 : (isFindBarVisible ? 20 : 56),
+            ),
           };
         },
       ),

@@ -94,6 +94,11 @@ abstract final class BearEditorCommands {
       return false;
     }
 
+    if (editor.document.getNodeById(selection.base.nodeId) == null ||
+        editor.document.getNodeById(selection.extent.nodeId) == null) {
+      return false;
+    }
+
     final normalized = selection.normalize(editor.document);
     final node = editor.document.getNodeById(normalized.start.nodeId);
     if (node is TextNode && normalized.start.nodePosition is TextNodePosition) {
@@ -123,12 +128,38 @@ abstract final class BearEditorCommands {
     if (node is ParagraphNode) {
       final currentBlockType = node.getMetadataValue(NodeMetadata.blockType);
       final nextBlockType = currentBlockType == desiredBlockType ? paragraphAttribution : desiredBlockType;
-      editor.execute([
+      final headingPrefixSpans = node.text.isEmpty
+          ? const <AttributionSpan>[]
+          : node.text
+              .getAttributionSpansInRange(
+                attributionFilter: (a) => a is BearMarkdownSyntaxAttribution && a.forStyleId == "heading",
+                range: SpanRange(0, node.text.length - 1),
+              )
+              .toList()
+            ..sort((a, b) => b.start.compareTo(a.start));
+
+      final requests = <EditRequest>[
+        for (final span in headingPrefixSpans)
+          DeleteContentRequest(
+            documentRange: DocumentSelection(
+              base: DocumentPosition(nodeId: targetId, nodePosition: TextNodePosition(offset: span.start)),
+              extent: DocumentPosition(nodeId: targetId, nodePosition: TextNodePosition(offset: span.end + 1)),
+            ),
+          ),
         ChangeParagraphBlockTypeRequest(
           nodeId: targetId,
           blockType: nextBlockType,
         ),
-      ]);
+        if (headingPrefixSpans.isNotEmpty)
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(nodeId: targetId, nodePosition: const TextNodePosition(offset: 0)),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+      ];
+      editor.execute(requests);
       return;
     }
 
@@ -152,7 +183,23 @@ abstract final class BearEditorCommands {
     }
     final node = editor.document.getNodeById(targetId);
     if (node is ParagraphNode) {
+      final headingPrefixSpans = node.text.isEmpty
+          ? const <AttributionSpan>[]
+          : node.text
+              .getAttributionSpansInRange(
+                attributionFilter: (a) => a is BearMarkdownSyntaxAttribution && a.forStyleId == "heading",
+                range: SpanRange(0, node.text.length - 1),
+              )
+              .toList()
+            ..sort((a, b) => b.start.compareTo(a.start));
       editor.execute([
+        for (final span in headingPrefixSpans)
+          DeleteContentRequest(
+            documentRange: DocumentSelection(
+              base: DocumentPosition(nodeId: targetId, nodePosition: TextNodePosition(offset: span.start)),
+              extent: DocumentPosition(nodeId: targetId, nodePosition: TextNodePosition(offset: span.end + 1)),
+            ),
+          ),
         ChangeParagraphBlockTypeRequest(
           nodeId: targetId,
           blockType: paragraphAttribution,
@@ -517,6 +564,22 @@ abstract final class BearEditorCommands {
       columnAlignments: List<TextAlign>.filled(columns, TextAlign.left),
     );
     _insertBlockAfterCaret(editor, tableNode);
+    editor.execute([
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: tableId,
+            nodePosition: BearTableCellPosition(
+              row: 0,
+              col: 0,
+              textPosition: TextNodePosition(offset: headerCells[0].length),
+            ),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
     return tableId;
   }
 
@@ -601,6 +664,34 @@ abstract final class BearEditorCommands {
         ),
         SelectionChangeType.placeCaret,
         SelectionReason.userInteraction,
+      ),
+    ]);
+  }
+
+  /// Replaces a standalone inline-link [TextNode] in place with a rich [BearLinkPreviewNode] (`Show Preview`).
+  static void replaceNodeWithLinkPreview(
+    Editor editor, {
+    required String nodeId,
+    required String title,
+    required String url,
+    String thumbnailKey = "bear_web",
+  }) {
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing == null) {
+      return;
+    }
+    final normalizedUrl = url.trim().contains("://") ? url.trim() : "https://${url.trim()}";
+    final resolvedTitle = title.trim().isNotEmpty ? title.trim() : normalizedUrl;
+    editor.execute([
+      const ClearSelectionRequest(),
+      ReplaceNodeRequest(
+        existingNodeId: nodeId,
+        newNode: BearLinkPreviewNode(
+          id: nodeId,
+          title: resolvedTitle,
+          url: normalizedUrl,
+          thumbnailKey: thumbnailKey,
+        ),
       ),
     ]);
   }
@@ -1093,6 +1184,7 @@ abstract final class BearEditorCommands {
     }
 
     if (requests.isNotEmpty) {
+      requests.add(const ClearSelectionRequest());
       editor.execute(requests);
     }
   }

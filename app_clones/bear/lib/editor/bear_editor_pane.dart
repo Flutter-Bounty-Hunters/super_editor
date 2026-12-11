@@ -16,6 +16,7 @@ import "package:bear/editor/bear_overlays.dart";
 import "package:bear/editor/bear_reactions.dart";
 import "package:bear/editor/bear_rich_nodes.dart";
 import "package:bear/editor/bear_stylesheet.dart";
+import "package:bear/editor/bear_table_component.dart";
 import "package:bear/editor/bear_top_toolbar.dart";
 import "package:bear/theme/bear_theme.dart";
 import "package:flutter/services.dart";
@@ -41,6 +42,9 @@ class BearEditorPane extends StatefulWidget {
     required this.onTrashNote,
     this.onOpenNoteById,
     this.onOpenNoteByTitle,
+    this.initialTopToolbarVisible = true,
+    this.showTopToolbar = true,
+    this.initialFindBarVisible = false,
   });
 
   final BearNote note;
@@ -56,6 +60,9 @@ class BearEditorPane extends StatefulWidget {
   final VoidCallback onTrashNote;
   final ValueChanged<String>? onOpenNoteById;
   final String? Function(String title)? onOpenNoteByTitle;
+  final bool initialTopToolbarVisible;
+  final bool showTopToolbar;
+  final bool initialFindBarVisible;
 
   @override
   State<BearEditorPane> createState() => _BearEditorPaneState();
@@ -64,12 +71,13 @@ class BearEditorPane extends StatefulWidget {
 class _BearEditorPaneState extends State<BearEditorPane> {
   late MutableDocumentComposer _composer;
   late Editor _editor;
+  late FunctionalEditListener _editorEditListener;
   late BearMarkdownRevealController _revealController;
   final _editorFocusNode = FocusNode();
   final _scrollController = ScrollController();
   final GlobalKey _documentLayoutKey = GlobalKey();
 
-  var _isTopToolbarVisible = true;
+  late bool _isTopToolbarVisible = widget.showTopToolbar && widget.initialTopToolbarVisible;
   var _isFormattingBarVisible = false;
   var _isInfoPopoverVisible = false;
   var _isTypewriterMode = false;
@@ -78,7 +86,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   final _foldedNodeIds = <String>{};
 
   // In-Note Find & Replace state (`13_find_and_replace_bar.jpg`, `⌘F` / `⌥⌘F`)
-  var _isFindBarVisible = false;
+  late bool _isFindBarVisible = widget.initialFindBarVisible;
   var _isReplaceVisible = false;
   var _caseSensitive = false;
   final _findController = TextEditingController();
@@ -111,6 +119,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     if (oldWidget.note.id == widget.note.id) {
       return;
     }
+    _editor.removeListener(_editorEditListener);
     _revealController
       ..collapseAll()
       ..dispose();
@@ -142,30 +151,41 @@ class _BearEditorPaneState extends State<BearEditorPane> {
 
   void _initEditorForNote(BearNote note) {
     _composer = MutableDocumentComposer();
+    _editorEditListener = FunctionalEditListener(_onEditorChange);
     _editor = Editor(
       editables: {
         Editor.documentKey: note.document,
         Editor.composerKey: _composer,
       },
-      requestHandlers: List.from(defaultRequestHandlers),
+      requestHandlers: [
+        bearTableRequestHandler,
+        bearCalloutNewlineRequestHandler,
+        ...defaultRequestHandlers,
+      ],
       reactionPipeline: [
-        const BearCalloutConversionReaction(),
-        const BearPipeTableConversionReaction(),
-        const BearTodoConversionReaction(),
-        const BearCodeBlockConversionReaction(),
-        const BearInlineMarkdownReaction(),
-        const BearTagReaction(),
-        const BearWikiLinkReaction(),
-        ...defaultEditorReactions,
+        const BearIgnoreInCodeBlockReaction(BearCalloutConversionReaction()),
+        const BearIgnoreInCodeBlockReaction(BearPipeTableConversionReaction()),
+        const BearIgnoreInCodeBlockReaction(BearTodoConversionReaction()),
+        const BearIgnoreInCodeBlockReaction(BearCodeBlockConversionReaction()),
+        const BearIgnoreInCodeBlockReaction(BearInlineMarkdownReaction()),
+        const BearIgnoreInCodeBlockReaction(BearTagReaction()),
+        const BearIgnoreInCodeBlockReaction(BearWikiLinkReaction()),
+        for (final reaction in defaultEditorReactions.whereType<EditReaction>())
+          if (reaction is UpdateComposerTextStylesReaction ||
+              reaction is UpdateSubTaskIndentAfterTaskDeletionReaction)
+            reaction
+          else
+            BearIgnoreInCodeBlockReaction(reaction),
       ],
       isHistoryEnabled: true,
-    )..addListener(FunctionalEditListener(_onEditorChange));
+    )..addListener(_editorEditListener);
 
     _revealController = BearMarkdownRevealController(editor: _editor);
   }
 
   @override
   void dispose() {
+    _editor.removeListener(_editorEditListener);
     _revealController
       ..collapseAll()
       ..dispose();
@@ -189,6 +209,10 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   }
 
   void _onEditorChange(List<EditEvent> changeList) {
+    if (_revealController.isUpdating) {
+      return;
+    }
+
     var hasContentChange = false;
     var hasSelectionChange = false;
     for (final change in changeList) {
@@ -443,7 +467,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     setState(() {
       _isFindBarVisible = true;
       _isReplaceVisible = showReplace;
-      _isTopToolbarVisible = true;
+      _isTopToolbarVisible = widget.showTopToolbar;
     });
     _recomputeFindMatches(jumpToActive: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -488,6 +512,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
           nodePosition: TextNodePosition(offset: matches[_activeMatchIndex].start),
         ),
         viewportBias: 0.35,
+        onlyIfOffscreen: true,
       );
     }
   }
@@ -508,6 +533,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
         nodePosition: TextNodePosition(offset: match.start),
       ),
       viewportBias: 0.35,
+      onlyIfOffscreen: true,
     );
   }
 
@@ -560,9 +586,18 @@ class _BearEditorPaneState extends State<BearEditorPane> {
       ),
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _scrollToDocumentPosition(targetPos, viewportBias: 0.14);
+      if (!mounted) {
+        return;
       }
+      if (widget.note.document.firstOrNull?.id == nodeId && _scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.minScrollExtent,
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+        );
+        return;
+      }
+      _scrollToDocumentPosition(targetPos, viewportBias: 0.14, animate: true);
     });
   }
 
@@ -598,12 +633,33 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   }
 
   void _toggleTypewriterMode() {
+    final topPaddingDelta = 240.0 - (_isFindBarVisible ? 20.0 : 56.0);
     setState(() {
       _isTypewriterMode = !_isTypewriterMode;
     });
-    if (_isTypewriterMode) {
-      _scheduleTypewriterCenter();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+      final pos = _scrollController.position;
+      if (_isTypewriterMode) {
+        final compensated = (_scrollController.offset + topPaddingDelta).clamp(
+          pos.minScrollExtent,
+          pos.maxScrollExtent,
+        );
+        _scrollController.jumpTo(compensated);
+        final selection = _composer.selection;
+        if (selection != null) {
+          _scrollToDocumentPosition(selection.extent, viewportBias: 0.46, animate: true);
+        }
+      } else {
+        final compensated = (_scrollController.offset - topPaddingDelta).clamp(
+          pos.minScrollExtent,
+          pos.maxScrollExtent,
+        );
+        _scrollController.jumpTo(compensated);
+      }
+    });
   }
 
   void _scheduleTypewriterCenter() {
@@ -623,6 +679,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     DocumentPosition position, {
     required double viewportBias,
     bool animate = false,
+    bool onlyIfOffscreen = false,
   }) {
     if (!_scrollController.hasClients) {
       return;
@@ -636,6 +693,13 @@ class _BearEditorPaneState extends State<BearEditorPane> {
       return;
     }
     final pos = _scrollController.position;
+    if (onlyIfOffscreen) {
+      final visibleTop = _scrollController.offset + 20.0;
+      final visibleBottom = _scrollController.offset + pos.viewportDimension - 20.0;
+      if (rect.top >= visibleTop && rect.bottom <= visibleBottom) {
+        return;
+      }
+    }
     final targetOffset = (rect.center.dy - pos.viewportDimension * viewportBias)
         .clamp(pos.minScrollExtent, pos.maxScrollExtent);
     if ((targetOffset - _scrollController.offset).abs() < 2.0) {
@@ -653,7 +717,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
   }
 
   void _showTopToolbar() {
-    if (_isTopToolbarVisible) {
+    if (!widget.showTopToolbar || _isTopToolbarVisible) {
       return;
     }
     setState(() {
@@ -678,22 +742,50 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     var initialTitle = existingPreview?.title ?? "";
     var initialUrl = existingPreview?.url ?? "";
     final showPreview = existingPreview != null;
+    String? replacingStandaloneLinkNodeId;
 
-    if (existingPreview == null && selection != null && !selection.isCollapsed) {
+    if (existingPreview == null && selection != null) {
       final normalized = selection.normalize(widget.note.document);
       final node = widget.note.document.getNodeById(normalized.start.nodeId);
-      if (node is TextNode && normalized.start.nodeId == normalized.end.nodeId) {
-        final start = (normalized.start.nodePosition as TextNodePosition).offset;
-        final end = (normalized.end.nodePosition as TextNodePosition).offset;
-        initialTitle = node.text.toPlainText().substring(start, end);
-        final existingLink = node.text
-            .getAttributionSpansInRange(
-              attributionFilter: (a) => a is LinkAttribution,
-              range: SpanRange(start, (end - 1).clamp(start, node.text.length - 1)),
-            )
-            .firstOrNull;
-        if (existingLink != null && existingLink.attribution is LinkAttribution) {
-          initialUrl = (existingLink.attribution as LinkAttribution).plainTextUri;
+      if (node is TextNode && normalized.start.nodeId == normalized.end.nodeId && node.text.isNotEmpty) {
+        final plain = node.text.toPlainText();
+        if (!selection.isCollapsed) {
+          final start = (normalized.start.nodePosition as TextNodePosition).offset;
+          final end = (normalized.end.nodePosition as TextNodePosition).offset;
+          initialTitle = plain.substring(start, end);
+          final existingLink = node.text
+              .getAttributionSpansInRange(
+                attributionFilter: (a) => a is LinkAttribution,
+                range: SpanRange(start, (end - 1).clamp(start, node.text.length - 1)),
+              )
+              .firstOrNull;
+          if (existingLink != null && existingLink.attribution is LinkAttribution) {
+            initialUrl = (existingLink.attribution as LinkAttribution).plainTextUri;
+            if (existingLink.start == 0 && existingLink.end == node.text.length - 1) {
+              replacingStandaloneLinkNodeId = node.id;
+            }
+          }
+        } else {
+          final caret = (normalized.start.nodePosition as TextNodePosition).offset;
+          final probeOffset = caret >= node.text.length ? node.text.length - 1 : caret;
+          final candidates = [probeOffset, if (caret > 0) caret - 1];
+          for (final probe in candidates) {
+            final linkSpan = node.text
+                .getAttributionSpansInRange(
+                  attributionFilter: (a) => a is LinkAttribution,
+                  range: SpanRange(0, node.text.length - 1),
+                )
+                .where((s) => probe >= s.start && probe <= s.end)
+                .firstOrNull;
+            if (linkSpan != null && linkSpan.attribution is LinkAttribution) {
+              initialTitle = plain.substring(linkSpan.start, linkSpan.end + 1);
+              initialUrl = (linkSpan.attribution as LinkAttribution).plainTextUri;
+              if (linkSpan.start == 0 && linkSpan.end == node.text.length - 1) {
+                replacingStandaloneLinkNodeId = node.id;
+              }
+              break;
+            }
+          }
         }
       }
     }
@@ -726,6 +818,9 @@ class _BearEditorPaneState extends State<BearEditorPane> {
     );
 
     if (result == null) {
+      if (mounted) {
+        _editorFocusNode.requestFocus();
+      }
       return;
     }
     if (existingPreview != null) {
@@ -745,11 +840,20 @@ class _BearEditorPaneState extends State<BearEditorPane> {
         );
       }
     } else if (result.showPreview && result.url.trim().isNotEmpty) {
-      BearEditorCommands.insertLinkPreview(
-        _editor,
-        title: result.title,
-        url: result.url,
-      );
+      if (replacingStandaloneLinkNodeId != null) {
+        BearEditorCommands.replaceNodeWithLinkPreview(
+          _editor,
+          nodeId: replacingStandaloneLinkNodeId,
+          title: result.title,
+          url: result.url,
+        );
+      } else {
+        BearEditorCommands.insertLinkPreview(
+          _editor,
+          title: result.title,
+          url: result.url,
+        );
+      }
     } else {
       BearEditorCommands.applyLink(
         _editor,
@@ -757,6 +861,11 @@ class _BearEditorPaneState extends State<BearEditorPane> {
         url: result.url,
       );
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _editorFocusNode.requestFocus();
+      }
+    });
   }
 
   List<Widget> _buildCaretAnchoredAutocompletePopover(BuildContext context, BearThemeData theme) {
@@ -791,7 +900,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
         onSelect: _selectTag,
       );
     } else if (_emojiTrigger != null && _emojiMatches.isNotEmpty) {
-      popoverWidth = 250;
+      popoverWidth = 280;
       anchorPos = DocumentPosition(
         nodeId: _emojiTrigger!.nodeId,
         nodePosition: TextNodePosition(offset: _emojiTrigger!.colonOffset),
@@ -892,6 +1001,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
                       caseSensitive: _caseSensitive,
                       matchCount: _findMatches.length,
                       activeMatchIndex: _activeMatchIndex,
+                      topPadding: widget.showTopToolbar ? 52 : 16,
                       onQueryChanged: (_) => _recomputeFindMatches(),
                       onToggleShowReplace: () => setState(() => _isReplaceVisible = !_isReplaceVisible),
                       onToggleCaseSensitive: () {
@@ -914,6 +1024,7 @@ class _BearEditorPaneState extends State<BearEditorPane> {
                       stylesheet: buildBearStylesheet(
                         theme,
                         isTypewriterMode: _isTypewriterMode,
+                        isFindBarVisible: _isFindBarVisible,
                       ),
                       customStylePhases: [
                         CustomUnderlineStyler(),
@@ -961,6 +1072,22 @@ class _BearEditorPaneState extends State<BearEditorPane> {
                         BearLinkPencilOverlayBuilder(
                           theme: theme,
                           hiddenNodeIds: hiddenNodeIds,
+                          onTapLinkPencil: (nodeId, start, end) {
+                            _editor.execute([
+                              ChangeSelectionRequest(
+                                DocumentSelection(
+                                  base: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: start)),
+                                  extent: DocumentPosition(
+                                    nodeId: nodeId,
+                                    nodePosition: TextNodePosition(offset: end + 1),
+                                  ),
+                                ),
+                                SelectionChangeType.expandSelection,
+                                SelectionReason.userInteraction,
+                              ),
+                            ]);
+                            _openEditLinkDialog();
+                          },
                         ),
                       ],
                       keyboardActions: buildBearKeyboardActions(
@@ -980,27 +1107,28 @@ class _BearEditorPaneState extends State<BearEditorPane> {
             ),
 
             // Top-right Liquid Glass capsule (`BIU | ⓘ | ⋮`)
-            Positioned(
-              top: BearThemeData.topPillTopInset,
-              right: BearThemeData.topPillRightInset,
-              child: BearTopToolbar(
-                isVisible: _isTopToolbarVisible,
-                isFormattingBarVisible: _isFormattingBarVisible,
-                isPinned: widget.note.isPinned,
-                paneMode: widget.paneMode,
-                isDarkTheme: widget.isDarkTheme,
-                isTypewriterMode: _isTypewriterMode,
-                onToggleFormattingBar: _toggleFormattingBar,
-                onToggleInfoPanel: _toggleInfoPopover,
-                onTogglePin: widget.onTogglePin,
-                onChangePaneMode: widget.onChangePaneMode,
-                onToggleTheme: widget.onToggleTheme,
-                onTrashNote: widget.onTrashNote,
-                onOpenFind: () => _openFindBar(showReplace: false),
-                onOpenFindReplace: () => _openFindBar(showReplace: true),
-                onToggleTypewriterMode: _toggleTypewriterMode,
+            if (widget.showTopToolbar)
+              Positioned(
+                top: BearThemeData.topPillTopInset,
+                right: BearThemeData.topPillRightInset,
+                child: BearTopToolbar(
+                  isVisible: _isTopToolbarVisible,
+                  isFormattingBarVisible: _isFormattingBarVisible,
+                  isPinned: widget.note.isPinned,
+                  paneMode: widget.paneMode,
+                  isDarkTheme: widget.isDarkTheme,
+                  isTypewriterMode: _isTypewriterMode,
+                  onToggleFormattingBar: _toggleFormattingBar,
+                  onToggleInfoPanel: _toggleInfoPopover,
+                  onTogglePin: widget.onTogglePin,
+                  onChangePaneMode: widget.onChangePaneMode,
+                  onToggleTheme: widget.onToggleTheme,
+                  onTrashNote: widget.onTrashNote,
+                  onOpenFind: () => _openFindBar(showReplace: false),
+                  onOpenFindReplace: () => _openFindBar(showReplace: true),
+                  onToggleTypewriterMode: _toggleTypewriterMode,
+                ),
               ),
-            ),
 
             // Full 3-Tab Bear 3.0.7 Info Panel (`Statistics` | `Table Of Contents` | `Backlinks`)
             if (_isInfoPopoverVisible)
@@ -1072,16 +1200,33 @@ class _BearInteractiveTapDelegate extends ContentTapDelegate {
     if (node is! TextNode || node is BearFootnoteDefinitionNode || node.text.isEmpty) {
       return TapHandlingInstruction.continueHandling;
     }
-    final offset = (pos.nodePosition as TextNodePosition).offset.clamp(0, node.text.length - 1);
-    final attrs = node.text.getAllAttributionsAt(offset);
-    for (final attr in attrs) {
-      if (attr is BearFootnoteRefAttribution) {
-        BearEditorCommands.jumpToFootnoteDefinition(editor, attr.number);
-        return TapHandlingInstruction.halt;
+    final rawOffset = (pos.nodePosition as TextNodePosition).offset;
+    final offset = rawOffset.clamp(0, node.text.length - 1);
+    final candidateOffsets = <int>{
+      offset,
+      if (rawOffset > 0) (rawOffset - 1).clamp(0, node.text.length - 1),
+    };
+
+    for (final candidate in candidateOffsets) {
+      if (candidate < 0 || candidate >= node.text.length) {
+        continue;
       }
-      if (attr is BearWikiLinkAttribution) {
-        onOpenWikiLink(attr.targetNoteTitle, attr.heading);
-        return TapHandlingInstruction.halt;
+      final attrs = node.text.getAllAttributionsAt(candidate);
+      for (final attr in attrs) {
+        if (attr is BearFootnoteRefAttribution) {
+          final glyphRect = details.documentLayout.getRectForSelection(
+            DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: candidate)),
+            DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: candidate + 1)),
+          );
+          if (glyphRect == null || glyphRect.inflate(6).contains(details.layoutOffset)) {
+            BearEditorCommands.jumpToFootnoteDefinition(editor, attr.number);
+            return TapHandlingInstruction.halt;
+          }
+        }
+        if (candidate == offset && attr is BearWikiLinkAttribution) {
+          onOpenWikiLink(attr.targetNoteTitle, attr.heading);
+          return TapHandlingInstruction.halt;
+        }
       }
     }
     return TapHandlingInstruction.continueHandling;
@@ -1138,6 +1283,7 @@ class _BearEditLinkDialogState extends State<_BearEditLinkDialog> {
     final theme = widget.theme;
     return AlertDialog(
       key: const Key("bear_edit_link_dialog"),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       backgroundColor: theme.popoverBackground,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -1150,83 +1296,94 @@ class _BearEditLinkDialogState extends State<_BearEditLinkDialog> {
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: theme.headingText),
         ),
       ),
-      content: SizedBox(
-        width: 380,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key("bear_link_title_field"),
-              controller: _titleController,
-              cursorColor: theme.accent,
-              style: TextStyle(fontSize: 13.5, color: theme.bodyText),
-              decoration: InputDecoration(
-                hintText: "Title",
-                hintStyle: TextStyle(fontSize: 13, color: theme.mutedSyntaxText),
-                filled: true,
-                fillColor: theme.codeBlockBackground,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: theme.cardBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: theme.accent.withValues(alpha: 0.7), width: 1.8),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              key: const Key("bear_link_url_field"),
-              controller: _urlController,
-              autofocus: true,
-              cursorColor: theme.accent,
-              style: TextStyle(fontSize: 13.5, color: theme.bodyText),
-              decoration: InputDecoration(
-                hintText: "https://bear.app",
-                hintStyle: TextStyle(fontSize: 13, color: theme.mutedSyntaxText),
-                filled: true,
-                fillColor: theme.codeBlockBackground,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: theme.cardBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: theme.accent.withValues(alpha: 0.7), width: 1.8),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                key: const Key("bear_link_title_field"),
+                controller: _titleController,
+                cursorColor: theme.accent,
+                style: TextStyle(fontSize: 13.5, color: theme.bodyText),
+                decoration: InputDecoration(
+                  hintText: "Title",
+                  hintStyle: TextStyle(fontSize: 13, color: theme.mutedSyntaxText),
+                  filled: true,
+                  fillColor: theme.codeBlockBackground,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.cardBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.cardBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.accent.withValues(alpha: 0.7), width: 1.8),
+                  ),
                 ),
               ),
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    key: const Key("bear_link_show_preview_checkbox"),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _showPreview = !_showPreview),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: _showPreview ? theme.accent : theme.codeBlockBackground,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(
-                              color: _showPreview ? theme.accent : theme.cardBorder,
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key("bear_link_url_field"),
+                controller: _urlController,
+                autofocus: widget.initialUrl.isEmpty,
+                cursorColor: theme.accent,
+                style: TextStyle(fontSize: 13.5, color: theme.bodyText),
+                decoration: InputDecoration(
+                  hintText: "https://bear.app",
+                  hintStyle: TextStyle(fontSize: 13, color: theme.mutedSyntaxText),
+                  filled: true,
+                  fillColor: theme.codeBlockBackground,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.cardBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.cardBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: theme.accent.withValues(alpha: 0.7), width: 1.8),
+                  ),
+                ),
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      key: const Key("bear_link_show_preview_checkbox"),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _showPreview = !_showPreview),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            key: const Key("bear_link_show_preview_box"),
+                            width: 16,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: _showPreview ? theme.accent : theme.codeBlockBackground,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: _showPreview ? theme.accent : theme.cardBorder,
+                              ),
                             ),
+                            child: _showPreview
+                                ? const Icon(Icons.check, size: 12, color: Colors.white)
+                                : null,
                           ),
-                          child: _showPreview
-                              ? const Icon(Icons.check, size: 12, color: Colors.white)
-                              : null,
-                        ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
@@ -1268,6 +1425,7 @@ class _BearEditLinkDialogState extends State<_BearEditLinkDialog> {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import "package:bear/domain/bear_note.dart";
 import "package:bear/editor/bear_attributions.dart";
 import "package:bear/editor/bear_editor_commands.dart";
+import "package:bear/editor/bear_table_component.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -49,6 +50,9 @@ List<SuperEditorKeyboardAction> buildBearKeyboardActions({
       }
       return ExecutionInstruction.continueExecution;
     },
+
+    // Editable Bear table cell navigation & structural shortcuts (Tab / Shift+Tab / ⌃⌘↓/→/⌫/⇧⌫)
+    bearTableKeyboardAction,
 
     // Tab / Shift+Tab list & task indentation (explicitly above sendKeyEventToMacOs)
     tabToIndentListItem,

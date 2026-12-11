@@ -185,12 +185,16 @@ void main() {
       await tester.pumpWidget(const BearApp());
       await tester.pumpAndSettle();
 
-      // Switch to Filament experiments -> verifies BearTableNode renders
+      // Switch to Filament experiments -> verifies BearTableNode renders via Super Editor TextComponents (zero TextFields)
       await tester.tap(find.byKey(const Key("note_card_note-filament-experiments")));
       await tester.pumpAndSettle();
-      expect(find.text("Material"), findsOneWidget);
-      expect(find.text("PLA Matte"), findsOneWidget);
-      expect(find.text("240°C"), findsOneWidget);
+      Finder cellText(String text) => find.byWidgetPredicate(
+            (widget) => widget is TextComponent && widget.text.toPlainText() == text,
+          );
+      expect(cellText("Material"), findsOneWidget);
+      expect(cellText("PLA Matte"), findsOneWidget);
+      expect(cellText("240°C"), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
 
       // Switch to USA National Parks! -> verifies PDF card, Link Preview card, and GIF badge
       await tester.tap(find.byKey(const Key("note_card_note-national-parks")));
@@ -221,6 +225,42 @@ void main() {
       await tester.tap(find.byKey(const Key("bear_link_done_button")));
       await tester.pumpAndSettle();
       expect(find.byTooltip("Edit Link Preview"), findsNothing);
+    });
+
+    testWidgets("round-trips Link Preview <-> inline link via clickable trailing edit pencil", (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(const BearApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key("note_card_note-national-parks")));
+      await tester.pumpAndSettle();
+
+      // 1. Open Edit Link from card edit pencil and hide preview -> becomes inline link
+      await tester.tap(find.byTooltip("Edit Link Preview"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("bear_link_show_preview_box")));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key("bear_link_done_button")));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip("Edit Link Preview"), findsNothing);
+
+      // 2. Tap the trailing red edit pencil next to the inline link -> reopens Edit Link pre-filled
+      final inlinePencil = find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith("bear_inline_link_edit_"),
+      );
+      expect(inlinePencil, findsAtLeastNWidgets(1));
+      await tester.tap(inlinePencil.last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("bear_edit_link_dialog")), findsOneWidget);
+
+      // 3. Re-enable Show Preview & press Done -> restores the Link Preview card in place
+      await tester.tap(find.byKey(const Key("bear_link_show_preview_box")));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key("bear_link_done_button")));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip("Edit Link Preview"), findsOneWidget);
     });
   });
 }

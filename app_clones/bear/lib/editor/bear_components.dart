@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:math" as math;
 
 import "package:bear/editor/bear_attributions.dart";
 import "package:bear/editor/bear_callout_component.dart";
@@ -194,7 +195,29 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
     final isFocused = widget.viewModel.selection != null;
     final isFolded = widget.viewModel.isFolded;
     final canFold = widget.viewModel.canFold;
-    final showGutterIcon = isFocused || _isHovering || isFolded;
+    final showFoldChevron = canFold && widget.onToggleFold != null && (isFolded || isFocused || _isHovering);
+    final showHeadingBadge = isFocused;
+
+    final textScaler = MediaQuery.textScalerOf(context);
+    final baseStyle = widget.viewModel.textStyleBuilder({});
+    final fontSize = baseStyle.fontSize ?? BearThemeData.bodyFontSize;
+    final scaledFontSize = textScaler.scale(fontSize);
+
+    final metricsProbe = TextPainter(
+      text: TextSpan(text: "H", style: baseStyle),
+      textDirection: widget.viewModel.textDirection,
+      textScaler: textScaler,
+    )..layout();
+    final baseline = metricsProbe.computeLineMetrics().first.baseline;
+    metricsProbe.dispose();
+
+    final capMidpoint = baseline - (scaledFontSize * 0.355);
+    const chevronHeight = 20.0;
+    const badgeHeight = 22.0;
+    const pillHeight = 18.0;
+    final gutterRowHeight = showHeadingBadge ? badgeHeight : chevronHeight;
+    final gutterTopOffset = math.max(0.0, capMidpoint - (gutterRowHeight / 2));
+    final pillTopOffset = math.max(0.0, capMidpoint - (pillHeight / 2));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
@@ -203,21 +226,25 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
         key: widget.componentKey,
         textComponentKey: _innerTextKey,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: 52,
-              child: showGutterIcon
+              child: (showFoldChevron || showHeadingBadge)
                   ? Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.topRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 4),
+                        padding: EdgeInsets.only(
+                          top: gutterTopOffset,
+                          right: showHeadingBadge ? 4 : 8,
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (canFold && widget.onToggleFold != null)
+                            if (showFoldChevron)
                               Tooltip(
                                 message: isFolded ? "Unfold Section (⌘')" : "Fold Section (⌘')",
+                                waitDuration: const Duration(milliseconds: 900),
                                 child: MouseRegion(
                                   cursor: SystemMouseCursors.click,
                                   child: GestureDetector(
@@ -225,41 +252,42 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () => widget.onToggleFold!(widget.viewModel.nodeId),
                                     child: SizedBox(
-                                      width: 16,
-                                      height: 24,
+                                      width: 18,
+                                      height: chevronHeight,
                                       child: Icon(
                                         isFolded ? Icons.chevron_right : Icons.keyboard_arrow_down,
-                                        size: 14,
-                                        color: isFolded ? widget.theme.accent : widget.theme.mutedSyntaxText,
+                                        size: 16,
+                                        color: widget.theme.mutedSyntaxText,
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            _HeadingGutterButton(
-                              level: widget.viewModel.headingLevel,
-                              canFold: canFold && widget.onToggleFold != null,
-                              isFolded: isFolded,
-                              theme: widget.theme,
-                              onSelectLevel: (level) {
-                                BearEditorCommands.setHeadingLevel(
-                                  widget.editor,
-                                  level,
-                                  nodeId: widget.viewModel.nodeId,
-                                );
-                              },
-                              onToggleFold: () => widget.onToggleFold?.call(widget.viewModel.nodeId),
-                              onConvertToParagraph: () {
-                                BearEditorCommands.convertToParagraph(
-                                  widget.editor,
-                                  nodeId: widget.viewModel.nodeId,
-                                );
-                              },
-                              onCopyLink: () {
-                                final headingTitle = widget.viewModel.text.toPlainText().trim();
-                                unawaited(Clipboard.setData(ClipboardData(text: "[[/$headingTitle]]")));
-                              },
-                            ),
+                            if (showHeadingBadge)
+                              _HeadingGutterButton(
+                                level: widget.viewModel.headingLevel,
+                                canFold: canFold && widget.onToggleFold != null,
+                                isFolded: isFolded,
+                                theme: widget.theme,
+                                onSelectLevel: (level) {
+                                  BearEditorCommands.setHeadingLevel(
+                                    widget.editor,
+                                    level,
+                                    nodeId: widget.viewModel.nodeId,
+                                  );
+                                },
+                                onToggleFold: () => widget.onToggleFold?.call(widget.viewModel.nodeId),
+                                onConvertToParagraph: () {
+                                  BearEditorCommands.convertToParagraph(
+                                    widget.editor,
+                                    nodeId: widget.viewModel.nodeId,
+                                  );
+                                },
+                                onCopyLink: () {
+                                  final headingTitle = widget.viewModel.text.toPlainText().trim();
+                                  unawaited(Clipboard.setData(ClipboardData(text: "[[/$headingTitle]]")));
+                                },
+                              ),
                           ],
                         ),
                       ),
@@ -283,10 +311,13 @@ class _BearHeadingComponentState extends State<_BearHeadingComponent> {
             ),
             if (isFolded && widget.onToggleFold != null) ...[
               const SizedBox(width: 8),
-              BearFoldedEllipsisPill(
-                key: Key("bear_folded_pill_${widget.viewModel.nodeId}"),
-                theme: widget.theme,
-                onUnfold: () => widget.onToggleFold!(widget.viewModel.nodeId),
+              Padding(
+                padding: EdgeInsets.only(top: pillTopOffset),
+                child: BearFoldedEllipsisPill(
+                  key: Key("bear_folded_pill_${widget.viewModel.nodeId}"),
+                  theme: widget.theme,
+                  onUnfold: () => widget.onToggleFold!(widget.viewModel.nodeId),
+                ),
               ),
             ],
           ],
@@ -469,11 +500,13 @@ class BearListItemComponentBuilder implements ComponentBuilder {
 
     final textDirection = getParagraphDirection(node.text.toPlainText());
     final textAlign = textDirection == TextDirection.ltr ? TextAlign.left : TextAlign.right;
+    final canFold = bearNodeCanFold(document, node);
     final isFolded = foldedNodeIds.contains(node.id);
 
     if (node.type == ListItemType.unordered) {
       return _BearUnorderedListItemViewModel(
         nodeId: node.id,
+        canFold: canFold,
         isFolded: isFolded,
         createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
         indent: node.indent,
@@ -488,6 +521,7 @@ class BearListItemComponentBuilder implements ComponentBuilder {
     final ordinalValue = computeListItemOrdinalValue(node, document);
     return _BearOrderedListItemViewModel(
       nodeId: node.id,
+      canFold: canFold,
       isFolded: isFolded,
       createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       indent: node.indent,
@@ -505,68 +539,46 @@ class BearListItemComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    Widget wrapFoldable(Widget listWidget, String nodeId, bool isFolded) {
-      if (!isFolded || onToggleFold == null) {
-        return listWidget;
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(child: listWidget),
-          const SizedBox(width: 8),
-          BearFoldedEllipsisPill(
-            key: Key("bear_folded_pill_$nodeId"),
-            theme: theme,
-            onUnfold: () => onToggleFold!(nodeId),
-          ),
-        ],
-      );
-    }
-
     if (componentViewModel is _BearUnorderedListItemViewModel) {
-      return wrapFoldable(
-        UnorderedListItemComponent(
-          componentKey: componentContext.componentKey,
-          text: componentViewModel.text,
-          textDirection: componentViewModel.textDirection,
-          textAlignment: componentViewModel.textAlignment,
-          styleBuilder: componentViewModel.textStyleBuilder,
-          inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
-          indent: componentViewModel.indent,
-          indentCalculator: (textStyle, indent) => 22.0 + (indent * 22.0),
-          dotBuilder: (context, component) => _BearBulletMarker(
-            indent: component.indent,
-            color: theme.accent,
-          ),
-          textSelection: componentViewModel.selection,
-          selectionColor: componentViewModel.selectionColor,
-          highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
-          underlines: componentViewModel.createUnderlines(),
-        ),
-        componentViewModel.nodeId,
-        componentViewModel.isFolded,
+      return _BearListItemComponent(
+        componentKey: componentContext.componentKey,
+        nodeId: componentViewModel.nodeId,
+        text: componentViewModel.text,
+        textDirection: componentViewModel.textDirection,
+        textAlignment: componentViewModel.textAlignment,
+        styleBuilder: componentViewModel.textStyleBuilder,
+        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+        indent: componentViewModel.indent,
+        canFold: componentViewModel.canFold,
+        isFolded: componentViewModel.isFolded,
+        textSelection: componentViewModel.selection,
+        selectionColor: componentViewModel.selectionColor,
+        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+        underlines: componentViewModel.createUnderlines(),
+        theme: theme,
+        onToggleFold: onToggleFold,
       );
     }
 
     if (componentViewModel is _BearOrderedListItemViewModel) {
-      return wrapFoldable(
-        OrderedListItemComponent(
-          componentKey: componentContext.componentKey,
-          listIndex: componentViewModel.ordinalValue ?? 1,
-          text: componentViewModel.text,
-          textDirection: componentViewModel.textDirection,
-          textAlignment: componentViewModel.textAlignment,
-          styleBuilder: componentViewModel.textStyleBuilder,
-          inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
-          indent: componentViewModel.indent,
-          indentCalculator: (textStyle, indent) => 26.0 + (indent * 22.0),
-          textSelection: componentViewModel.selection,
-          selectionColor: componentViewModel.selectionColor,
-          highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
-          underlines: componentViewModel.createUnderlines(),
-        ),
-        componentViewModel.nodeId,
-        componentViewModel.isFolded,
+      return _BearListItemComponent(
+        componentKey: componentContext.componentKey,
+        nodeId: componentViewModel.nodeId,
+        text: componentViewModel.text,
+        textDirection: componentViewModel.textDirection,
+        textAlignment: componentViewModel.textAlignment,
+        styleBuilder: componentViewModel.textStyleBuilder,
+        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+        indent: componentViewModel.indent,
+        ordinalValue: componentViewModel.ordinalValue ?? 1,
+        canFold: componentViewModel.canFold,
+        isFolded: componentViewModel.isFolded,
+        textSelection: componentViewModel.selection,
+        selectionColor: componentViewModel.selectionColor,
+        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+        underlines: componentViewModel.createUnderlines(),
+        theme: theme,
+        onToggleFold: onToggleFold,
       );
     }
 
@@ -574,9 +586,186 @@ class BearListItemComponentBuilder implements ComponentBuilder {
   }
 }
 
+class _BearListItemComponent extends StatefulWidget {
+  const _BearListItemComponent({
+    required this.componentKey,
+    required this.nodeId,
+    required this.text,
+    required this.textDirection,
+    required this.textAlignment,
+    required this.styleBuilder,
+    required this.inlineWidgetBuilders,
+    required this.indent,
+    this.ordinalValue,
+    required this.canFold,
+    required this.isFolded,
+    required this.textSelection,
+    required this.selectionColor,
+    required this.highlightWhenEmpty,
+    required this.underlines,
+    required this.theme,
+    required this.onToggleFold,
+  });
+
+  final GlobalKey componentKey;
+  final String nodeId;
+  final AttributedText text;
+  final TextDirection textDirection;
+  final TextAlign textAlignment;
+  final AttributionStyleBuilder styleBuilder;
+  final InlineWidgetBuilderChain inlineWidgetBuilders;
+  final int indent;
+  final int? ordinalValue;
+  final bool canFold;
+  final bool isFolded;
+  final TextSelection? textSelection;
+  final Color selectionColor;
+  final bool highlightWhenEmpty;
+  final List<Underlines> underlines;
+  final BearThemeData theme;
+  final ValueChanged<String>? onToggleFold;
+
+  @override
+  State<_BearListItemComponent> createState() => _BearListItemComponentState();
+}
+
+class _BearListItemComponentState extends State<_BearListItemComponent> {
+  final GlobalKey _innerTextComponentKey = GlobalKey();
+  var _isHovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final attributions = widget.text.getAllAttributionsAt(0).toSet();
+    final textStyle = widget.styleBuilder(attributions);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final fontSize = textStyle.fontSize ?? BearThemeData.bodyFontSize;
+    final scaledFontSize = textScaler.scale(fontSize);
+    final lineHeight = textScaler.scale(fontSize * (textStyle.height ?? 1.25));
+
+    final metricsProbe = TextPainter(
+      text: TextSpan(text: "H", style: textStyle),
+      textDirection: widget.textDirection,
+      textScaler: textScaler,
+    )..layout();
+    final baseline = metricsProbe.computeLineMetrics().first.baseline;
+    metricsProbe.dispose();
+
+    final capMidpoint = baseline - (scaledFontSize * 0.355);
+    const chevronHeight = 18.0;
+    const pillHeight = 18.0;
+    final chevronTopOffset = math.max(0.0, capMidpoint - (chevronHeight / 2));
+    final pillTopOffset = math.max(0.0, capMidpoint - (pillHeight / 2));
+
+    final isFocused = widget.textSelection != null;
+    final showFoldChevron =
+        widget.canFold && widget.onToggleFold != null && (widget.isFolded || isFocused || _isHovering);
+    final isOrdered = widget.ordinalValue != null;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovering = true),
+      onExit: (_) => setState(() => _isHovering = false),
+      child: ProxyTextDocumentComponent(
+        key: widget.componentKey,
+        textComponentKey: _innerTextComponentKey,
+        child: Directionality(
+          textDirection: widget.textDirection,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: widget.indent * 22.0),
+              SizedBox(
+                width: 22.0,
+                child: showFoldChevron
+                    ? Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.only(top: chevronTopOffset, right: 2),
+                          child: Tooltip(
+                            message: widget.isFolded ? "Unfold list (⌘')" : "Fold list (⌘')",
+                            waitDuration: const Duration(milliseconds: 900),
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                key: Key("bear_fold_chevron_${widget.nodeId}"),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => widget.onToggleFold!(widget.nodeId),
+                                child: SizedBox(
+                                  width: 18,
+                                  height: chevronHeight,
+                                  child: Icon(
+                                    widget.isFolded ? Icons.chevron_right : Icons.keyboard_arrow_down,
+                                    size: 16,
+                                    color: widget.theme.mutedSyntaxText,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              SizedBox(
+                width: isOrdered ? 26.0 : 22.0,
+                height: lineHeight,
+                child: isOrdered
+                    ? Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Text(
+                            "${widget.ordinalValue}.",
+                            style: textStyle,
+                            textScaler: textScaler,
+                          ),
+                        ),
+                      )
+                    : _BearBulletMarker(
+                        indent: widget.indent,
+                        color: widget.theme.accent,
+                        textStyle: textStyle,
+                        textDirection: widget.textDirection,
+                      ),
+              ),
+              Flexible(
+                fit: widget.isFolded ? FlexFit.loose : FlexFit.tight,
+                child: TextComponent(
+                  key: _innerTextComponentKey,
+                  text: widget.text,
+                  textDirection: widget.textDirection,
+                  textAlign: widget.textAlignment,
+                  textStyleBuilder: widget.styleBuilder,
+                  inlineWidgetBuilders: widget.inlineWidgetBuilders,
+                  textSelection: widget.textSelection,
+                  textScaler: textScaler,
+                  selectionColor: widget.selectionColor,
+                  highlightWhenEmpty: widget.highlightWhenEmpty,
+                  underlines: widget.underlines,
+                ),
+              ),
+              if (widget.isFolded && widget.onToggleFold != null) ...[
+                const SizedBox(width: 8),
+                Padding(
+                  padding: EdgeInsets.only(top: pillTopOffset),
+                  child: BearFoldedEllipsisPill(
+                    key: Key("bear_folded_pill_${widget.nodeId}"),
+                    theme: widget.theme,
+                    onUnfold: () => widget.onToggleFold!(widget.nodeId),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewModel {
   _BearUnorderedListItemViewModel({
     required super.nodeId,
+    required this.canFold,
     required this.isFolded,
     super.createdAt,
     required super.indent,
@@ -587,6 +776,7 @@ class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewMode
     required super.selectionColor,
   });
 
+  final bool canFold;
   final bool isFolded;
 
   @override
@@ -594,6 +784,7 @@ class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewMode
     return internalCopy(
       _BearUnorderedListItemViewModel(
         nodeId: nodeId,
+        canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
         indent: indent,
@@ -610,16 +801,20 @@ class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewMode
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
-      super == other && other is _BearUnorderedListItemViewModel && isFolded == other.isFolded;
+      super == other &&
+          other is _BearUnorderedListItemViewModel &&
+          canFold == other.canFold &&
+          isFolded == other.isFolded;
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hash(super.hashCode, isFolded);
+  int get hashCode => Object.hash(super.hashCode, canFold, isFolded);
 }
 
 class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
   _BearOrderedListItemViewModel({
     required super.nodeId,
+    required this.canFold,
     required this.isFolded,
     super.createdAt,
     required super.indent,
@@ -631,6 +826,7 @@ class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
     required super.selectionColor,
   });
 
+  final bool canFold;
   final bool isFolded;
 
   @override
@@ -638,6 +834,7 @@ class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
     return internalCopy(
       _BearOrderedListItemViewModel(
         nodeId: nodeId,
+        canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
         indent: indent,
@@ -655,11 +852,14 @@ class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
-      super == other && other is _BearOrderedListItemViewModel && isFolded == other.isFolded;
+      super == other &&
+          other is _BearOrderedListItemViewModel &&
+          canFold == other.canFold &&
+          isFolded == other.isFolded;
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hash(super.hashCode, isFolded);
+  int get hashCode => Object.hash(super.hashCode, canFold, isFolded);
 }
 
 /// Bear's signature 4-level cyclic red bullet progression (`S10`):
@@ -668,19 +868,43 @@ class _BearBulletMarker extends StatelessWidget {
   const _BearBulletMarker({
     required this.indent,
     required this.color,
+    required this.textStyle,
+    required this.textDirection,
   });
 
   final int indent;
   final Color color;
+  final TextStyle textStyle;
+  final TextDirection textDirection;
+
+  static const double _bulletSize = 7.0;
 
   @override
   Widget build(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final fontSize = textStyle.fontSize ?? BearThemeData.bodyFontSize;
+    final scaledFontSize = textScaler.scale(fontSize);
+    final lineHeight = textScaler.scale(fontSize * (textStyle.height ?? 1.25));
+
+    final metricsProbe = TextPainter(
+      text: TextSpan(text: "H", style: textStyle),
+      textDirection: textDirection,
+      textScaler: textScaler,
+    )..layout();
+    final baseline = metricsProbe.computeLineMetrics().first.baseline;
+    metricsProbe.dispose();
+
+    // Center the fixed 7×7 bullet on the optical midpoint between baseline and cap/x-height.
+    final opticalMidpoint = baseline - (scaledFontSize * 0.335);
+    final maxOffset = math.max(0.0, lineHeight - _bulletSize);
+    final bulletTopOffset = (opticalMidpoint - (_bulletSize / 2)).clamp(0.0, maxOffset);
+
     return Align(
-      alignment: Alignment.centerRight,
+      alignment: Alignment.topRight,
       child: Padding(
-        padding: const EdgeInsets.only(right: 10),
+        padding: EdgeInsets.only(top: bulletTopOffset, right: 10),
         child: CustomPaint(
-          size: const Size(7, 7),
+          size: const Size(_bulletSize, _bulletSize),
           painter: _BearBulletPainter(
             level: indent % 4,
             color: color,
@@ -836,8 +1060,28 @@ class _BearTaskComponentState extends State<_BearTaskComponent>
   Widget build(BuildContext context) {
     final isComplete = widget.viewModel.isComplete;
     final theme = widget.theme;
+    final textScaler = MediaQuery.textScalerOf(context);
     final baseStyle = widget.viewModel.textStyleBuilder({});
-    final lineHeight = (baseStyle.fontSize ?? BearThemeData.bodyFontSize) * (baseStyle.height ?? 1.5);
+    final scaledFontSize = textScaler.scale(baseStyle.fontSize ?? BearThemeData.bodyFontSize);
+    const checkboxSize = BearThemeData.todoCheckboxSize;
+
+    // Measure the first line's exact alphabetic baseline (accounting for font metrics,
+    // line-height leading distribution, and MediaQuery text scaling), then center the
+    // fixed-size checkbox on the optical cap-height midpoint (~0.355 × scaledFontSize
+    // above baseline). If the text line is shorter than the checkbox, nudge the text
+    // down symmetrically so both stay optically centered.
+    final metricsProbe = TextPainter(
+      text: TextSpan(text: "H", style: baseStyle),
+      textDirection: widget.viewModel.textDirection,
+      textScaler: textScaler,
+    )..layout();
+    final baseline = metricsProbe.computeLineMetrics().first.baseline;
+    metricsProbe.dispose();
+
+    final capMidpoint = baseline - (scaledFontSize * 0.355);
+    final alignmentDelta = capMidpoint - (checkboxSize / 2);
+    final checkboxTopOffset = math.max(0.0, alignmentDelta);
+    final textTopOffset = math.max(0.0, -alignmentDelta);
 
     return Directionality(
       textDirection: widget.viewModel.textDirection,
@@ -847,59 +1091,60 @@ class _BearTaskComponentState extends State<_BearTaskComponent>
           SizedBox(
             width: widget.viewModel.indentCalculator(baseStyle, widget.viewModel.indent),
           ),
-          SizedBox(
-            height: lineHeight,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => widget.viewModel.setComplete?.call(!isComplete),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      width: BearThemeData.todoCheckboxSize,
-                      height: BearThemeData.todoCheckboxSize,
-                      decoration: BoxDecoration(
-                        color: isComplete
-                            ? (theme.isDark ? const Color(0xFF474A5A) : const Color(0xFFF3F4F5))
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(BearThemeData.todoCheckboxRadius),
-                        border: Border.all(
-                          color: isComplete
-                              ? (theme.isDark ? const Color(0xFF6B6F82) : const Color(0xFFD0D2D6))
-                              : (theme.isDark ? const Color(0xFF8C90A0) : const Color(0xFF93969B)),
-                          width: 1.4,
-                        ),
-                      ),
-                      child: isComplete
-                          ? Icon(
-                              Icons.check,
-                              size: 12,
-                              color: theme.checkedTodoText,
-                            )
-                          : null,
+          Padding(
+            padding: EdgeInsets.only(
+              top: checkboxTopOffset,
+              right: 10,
+            ),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => widget.viewModel.setComplete?.call(!isComplete),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  width: checkboxSize,
+                  height: checkboxSize,
+                  decoration: BoxDecoration(
+                    color: isComplete
+                        ? (theme.isDark ? const Color(0xFF474A5A) : const Color(0xFFF3F4F5))
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(BearThemeData.todoCheckboxRadius),
+                    border: Border.all(
+                      color: isComplete
+                          ? (theme.isDark ? const Color(0xFF6B6F82) : const Color(0xFFD0D2D6))
+                          : (theme.isDark ? const Color(0xFF8C90A0) : const Color(0xFF93969B)),
+                      width: 1.4,
                     ),
                   ),
+                  child: isComplete
+                      ? Icon(
+                          Icons.check,
+                          size: 12,
+                          color: theme.checkedTodoText,
+                        )
+                      : null,
                 ),
               ),
             ),
           ),
           Expanded(
-            child: TextComponent(
-              key: _textKey,
-              text: widget.viewModel.text,
-              textDirection: widget.viewModel.textDirection,
-              textAlign: widget.viewModel.textAlignment,
-              maxLines: widget.viewModel.maxLines,
-              overflow: widget.viewModel.overflow,
-              textStyleBuilder: _computeTaskStyles,
-              inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
-              textSelection: widget.viewModel.selection,
-              selectionColor: widget.viewModel.selectionColor,
-              highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
-              underlines: widget.viewModel.createUnderlines(),
+            child: Padding(
+              padding: EdgeInsets.only(top: textTopOffset),
+              child: TextComponent(
+                key: _textKey,
+                text: widget.viewModel.text,
+                textDirection: widget.viewModel.textDirection,
+                textAlign: widget.viewModel.textAlignment,
+                maxLines: widget.viewModel.maxLines,
+                overflow: widget.viewModel.overflow,
+                textStyleBuilder: _computeTaskStyles,
+                inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
+                textSelection: widget.viewModel.selection,
+                selectionColor: widget.viewModel.selectionColor,
+                highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
+                underlines: widget.viewModel.createUnderlines(),
+              ),
             ),
           ),
         ],
@@ -1066,29 +1311,39 @@ class BearCodeBlockComponentBuilder implements ComponentBuilder {
     final numberColor = theme.isDark ? const Color(0xFF79C0FF) : const Color(0xFF288CC8);
     final funcColor = theme.isDark ? const Color(0xFFF97583) : const Color(0xFFE048B0);
     final stringColor = theme.isDark ? const Color(0xFF9ECBFF) : const Color(0xFFD04C4E);
+    final operatorColor = theme.isDark ? const Color(0xFFD2A8FF) : const Color(0xFFA05CE6);
     final commentColor = theme.mutedSyntaxText;
+
+    final painted = List<bool>.filled(plain.length, false);
 
     void highlight(RegExp regex, Color color) {
       for (final match in regex.allMatches(plain)) {
-        if (match.end > match.start) {
-          copy.addAttribution(
-            ColorAttribution(color),
-            SpanRange(match.start, match.end - 1),
-          );
+        if (match.end <= match.start) {
+          continue;
         }
+        if (painted.getRange(match.start, match.end).any((p) => p)) {
+          continue;
+        }
+        painted.fillRange(match.start, match.end, true);
+        copy.addAttribution(
+          ColorAttribution(color),
+          SpanRange(match.start, match.end - 1),
+        );
       }
     }
 
+    // Apply highest-precedence spans first so comments & strings never conflict with keywords.
+    highlight(RegExp(r"(?:#|//).*$", multiLine: true), commentColor);
+    highlight(RegExp(r'"(?:[^"\\]|\\.)*"|' r"'(?:[^'\\]|\\.)*'"), stringColor);
+    highlight(RegExp(r"(?<=\bdef\s)[A-Za-z_][A-Za-z0-9_]*"), funcColor);
     highlight(
       RegExp(
-        r"\b(?:def|class|return|if|else|elif|for|while|in|or|and|not|import|from|as|print|final|const|void|var|bool|int|double|String|async|await|true|false|null)\b",
+        r"\b(?:def|class|return|if|else|elif|for|while|in|or|and|not|import|from|as|print|final|const|void|var|bool|int|double|String|async|await|true|false|null|True|False|None)\b",
       ),
       keywordColor,
     );
     highlight(RegExp(r"\b\d+(?:\.\d+)?\b"), numberColor);
-    highlight(RegExp(r"(?<=\bdef\s)[A-Za-z_][A-Za-z0-9_]*"), funcColor);
-    highlight(RegExp(r'''"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*' '''), stringColor);
-    highlight(RegExp(r"(?:#|//).*$", multiLine: true), commentColor);
+    highlight(RegExp(r"==|!=|<=|>=|[+\-*/%=<>]"), operatorColor);
 
     return copy;
   }

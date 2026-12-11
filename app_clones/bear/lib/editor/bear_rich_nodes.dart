@@ -8,15 +8,102 @@ import "package:super_editor/super_editor.dart";
 // 1. Editable Bear Table Node (`S08`, `S18`)
 // ---------------------------------------------------------------------------
 
+/// A caret or selection endpoint inside a [BearTableNode] cell.
+@immutable
+class BearTableCellPosition implements NodePosition {
+  const BearTableCellPosition({
+    required this.row,
+    required this.col,
+    this.textPosition = const TextNodePosition(offset: 0),
+  });
+
+  final int row;
+  final int col;
+  final TextNodePosition textPosition;
+
+  int get offset => textPosition.offset;
+
+  BearTableCellPosition copyWith({
+    int? row,
+    int? col,
+    TextNodePosition? textPosition,
+  }) {
+    return BearTableCellPosition(
+      row: row ?? this.row,
+      col: col ?? this.col,
+      textPosition: textPosition ?? this.textPosition,
+    );
+  }
+
+  @override
+  bool isEquivalentTo(NodePosition other) =>
+      other is BearTableCellPosition &&
+      other.row == row &&
+      other.col == col &&
+      other.textPosition.isEquivalentTo(textPosition);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BearTableCellPosition &&
+          other.row == row &&
+          other.col == col &&
+          other.textPosition == textPosition;
+
+  @override
+  int get hashCode => Object.hash(row, col, textPosition);
+
+  @override
+  String toString() => "BearTableCellPosition(row: $row, col: $col, offset: ${textPosition.offset})";
+}
+
+/// A selection within a [BearTableNode], spanning either within a single cell or across cells.
+@immutable
+class BearTableNodeSelection implements NodeSelection {
+  const BearTableNodeSelection({
+    required this.base,
+    required this.extent,
+  });
+
+  const BearTableNodeSelection.collapsed(BearTableCellPosition position)
+      : base = position,
+        extent = position;
+
+  @override
+  final BearTableCellPosition base;
+
+  @override
+  final BearTableCellPosition extent;
+
+  bool get isCollapsed => base == extent;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BearTableNodeSelection && other.base == base && other.extent == extent;
+
+  @override
+  int get hashCode => Object.hash(base, extent);
+
+  @override
+  String toString() => "BearTableNodeSelection(base: $base, extent: $extent)";
+}
+
 /// Bear 3.0.7 editable Markdown table node with header row, alternating body rows,
 /// per-column text alignment, and rich [AttributedText] cell contents.
+///
+/// Extends [EditableDocumentNode] so Super Editor's native caret, selection,
+/// gesture, and IME pipelines edit table cells directly through `TextComponent`s
+/// with zero embedded `TextField` widgets.
 @immutable
-class BearTableNode extends BlockNode {
+class BearTableNode extends EditableDocumentNode {
+  static const _imeCellSeparator = "\uFFFC";
+
   BearTableNode({
     required this.id,
     required List<List<AttributedText>> rows,
     List<TextAlign>? columnAlignments,
-    super.metadata,
+    Map<String, dynamic>? metadata,
   })  : rows = List.unmodifiable(rows.map(List<AttributedText>.unmodifiable)),
         columnAlignments = List.unmodifiable(
           columnAlignments ??
@@ -24,15 +111,21 @@ class BearTableNode extends BlockNode {
                 rows.isEmpty ? 0 : rows.first.length,
                 TextAlign.left,
               ),
-        ) {
-    initAddToMetadata({NodeMetadata.blockType: bearTableBlockAttribution});
-  }
+        ),
+        _metadata = {
+          ...?metadata,
+          NodeMetadata.blockType: bearTableBlockAttribution,
+        };
 
   @override
   final String id;
 
   final List<List<AttributedText>> rows;
   final List<TextAlign> columnAlignments;
+  final Map<String, dynamic> _metadata;
+
+  @override
+  Map<String, dynamic> get metadata => _metadata;
 
   int get rowCount => rows.length;
   int get columnCount => rows.isEmpty ? 0 : rows.first.length;
@@ -42,6 +135,23 @@ class BearTableNode extends BlockNode {
       return TextAlign.left;
     }
     return columnAlignments[col];
+  }
+
+  BearTableCellPosition clampPosition(BearTableCellPosition pos) {
+    if (rowCount == 0 || columnCount == 0) {
+      return const BearTableCellPosition(row: 0, col: 0);
+    }
+    final r = pos.row.clamp(0, rowCount - 1);
+    final c = pos.col.clamp(0, columnCount - 1);
+    final len = rows[r][c].length;
+    return BearTableCellPosition(
+      row: r,
+      col: c,
+      textPosition: TextNodePosition(
+        offset: pos.offset.clamp(0, len),
+        affinity: pos.textPosition.affinity,
+      ),
+    );
   }
 
   BearTableNode withCellText(int row, int col, AttributedText newText) {
@@ -56,7 +166,7 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: nextRows,
       columnAlignments: columnAlignments,
-      metadata: metadata,
+      metadata: _metadata,
     );
   }
 
@@ -72,7 +182,7 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: nextRows,
       columnAlignments: columnAlignments,
-      metadata: metadata,
+      metadata: _metadata,
     );
   }
 
@@ -89,7 +199,7 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: nextRows,
       columnAlignments: columnAlignments,
-      metadata: metadata,
+      metadata: _metadata,
     );
   }
 
@@ -110,7 +220,7 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: nextRows,
       columnAlignments: nextAligns,
-      metadata: metadata,
+      metadata: _metadata,
     );
   }
 
@@ -133,7 +243,7 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: nextRows,
       columnAlignments: nextAligns,
-      metadata: metadata,
+      metadata: _metadata,
     );
   }
 
@@ -149,8 +259,273 @@ class BearTableNode extends BlockNode {
       id: id,
       rows: rows,
       columnAlignments: nextAligns,
-      metadata: metadata,
+      metadata: _metadata,
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // EditableDocumentNode contract
+  // -------------------------------------------------------------------------
+
+  @override
+  bool canInsertTextAt(NodePosition position) => position is BearTableCellPosition && containsPosition(position);
+
+  @override
+  String serializeForIme() {
+    if (rowCount == 0 || columnCount == 0) {
+      return "";
+    }
+    final buf = StringBuffer();
+    for (var r = 0; r < rowCount; r++) {
+      for (var c = 0; c < columnCount; c++) {
+        if (r > 0 || c > 0) {
+          buf.write(_imeCellSeparator);
+        }
+        buf.write(rows[r][c].toPlainText());
+      }
+    }
+    return buf.toString();
+  }
+
+  @override
+  int nodePositionToImePosition(NodePosition position) {
+    if (position is! BearTableCellPosition || rowCount == 0 || columnCount == 0) {
+      return 0;
+    }
+    final clamped = clampPosition(position);
+    var imeOffset = 0;
+    for (var r = 0; r < rowCount; r++) {
+      for (var c = 0; c < columnCount; c++) {
+        if (r == clamped.row && c == clamped.col) {
+          return imeOffset + clamped.offset;
+        }
+        imeOffset += rows[r][c].length + 1; // +1 for _imeCellSeparator
+      }
+    }
+    return imeOffset;
+  }
+
+  @override
+  NodePosition imePositionToNodePosition(int imePosition, [TextAffinity? expandedSelectionEdge]) {
+    if (rowCount == 0 || columnCount == 0) {
+      return const BearTableCellPosition(row: 0, col: 0);
+    }
+    var cursor = 0;
+    for (var r = 0; r < rowCount; r++) {
+      for (var c = 0; c < columnCount; c++) {
+        final len = rows[r][c].length;
+        if (imePosition <= cursor + len) {
+          return BearTableCellPosition(
+            row: r,
+            col: c,
+            textPosition: TextNodePosition(offset: (imePosition - cursor).clamp(0, len)),
+          );
+        }
+        cursor += len + 1;
+      }
+    }
+    return endPosition;
+  }
+
+  @override
+  BearTableCellPosition get beginningPosition => const BearTableCellPosition(row: 0, col: 0);
+
+  @override
+  BearTableCellPosition get endPosition {
+    if (rowCount == 0 || columnCount == 0) {
+      return const BearTableCellPosition(row: 0, col: 0);
+    }
+    return BearTableCellPosition(
+      row: rowCount - 1,
+      col: columnCount - 1,
+      textPosition: TextNodePosition(offset: rows.last.last.length),
+    );
+  }
+
+  @override
+  bool containsPosition(Object position) {
+    if (position is! BearTableCellPosition) {
+      return false;
+    }
+    if (position.row < 0 || position.row >= rowCount || position.col < 0 || position.col >= columnCount) {
+      return false;
+    }
+    return position.offset >= 0 && position.offset <= rows[position.row][position.col].length;
+  }
+
+  @override
+  bool isPositionCloserToStart(NodePosition position) {
+    final total = serializeForIme().length;
+    return nodePositionToImePosition(position) <= total / 2;
+  }
+
+  int _comparePositions(BearTableCellPosition a, BearTableCellPosition b) {
+    if (a.row != b.row) {
+      return a.row.compareTo(b.row);
+    }
+    if (a.col != b.col) {
+      return a.col.compareTo(b.col);
+    }
+    return a.offset.compareTo(b.offset);
+  }
+
+  @override
+  NodePosition selectUpstreamPosition(NodePosition position1, NodePosition position2) {
+    final p1 = position1 as BearTableCellPosition;
+    final p2 = position2 as BearTableCellPosition;
+    return _comparePositions(p1, p2) <= 0 ? p1 : p2;
+  }
+
+  @override
+  NodePosition selectDownstreamPosition(NodePosition position1, NodePosition position2) {
+    final p1 = position1 as BearTableCellPosition;
+    final p2 = position2 as BearTableCellPosition;
+    return _comparePositions(p1, p2) >= 0 ? p1 : p2;
+  }
+
+  @override
+  NodeSelection computeSelection({required NodePosition base, required NodePosition extent}) {
+    return BearTableNodeSelection(
+      base: base as BearTableCellPosition,
+      extent: extent as BearTableCellPosition,
+    );
+  }
+
+  @override
+  bool canSplitAt(NodePosition position) => false;
+
+  @override
+  (DocumentNode, DocumentNode) splitAt(NodePosition nodePosition, {required String newId}) {
+    throw UnsupportedError("BearTableNode cannot be split");
+  }
+
+  @override
+  bool canMergeWithEndOf(DocumentNode nodeBefore) => false;
+
+  @override
+  (DocumentNode, NodePosition) mergeWithEndOf(DocumentNode nodeBefore) {
+    throw UnsupportedError("BearTableNode cannot merge with previous node");
+  }
+
+  @override
+  bool canMergeWithStartOf(DocumentNode nodeAfter) => false;
+
+  @override
+  (DocumentNode, NodePosition) mergeWithStartOf(DocumentNode nodeAfter) {
+    throw UnsupportedError("BearTableNode cannot merge with next node");
+  }
+
+  @override
+  (DocumentNode, NodePosition) deleteSelection(NodePosition base, NodePosition extent) {
+    final start = clampPosition(selectUpstreamPosition(base, extent) as BearTableCellPosition);
+    final end = clampPosition(selectDownstreamPosition(base, extent) as BearTableCellPosition);
+
+    if (start == end) {
+      return (this, start);
+    }
+
+    // Whole-table selection (e.g. Select All + Backspace): replace table with an empty paragraph.
+    if (start == beginningPosition && end == endPosition) {
+      return (
+        ParagraphNode(id: id, text: AttributedText()),
+        const TextNodePosition(offset: 0),
+      );
+    }
+
+    // Same-cell range deletion.
+    if (start.row == end.row && start.col == end.col) {
+      final cell = rows[start.row][start.col];
+      final updated = cell.removeRegion(startOffset: start.offset, endOffset: end.offset);
+      return (withCellText(start.row, start.col, updated), start);
+    }
+
+    // Guard against IME backspace at offset 0 of a cell trying to delete only the
+    // 1-char cell separator between adjacent cells: never corrupt cell boundaries.
+    final startFlat = start.row * columnCount + start.col;
+    final endFlat = end.row * columnCount + end.col;
+    if (endFlat == startFlat + 1 &&
+        start.offset == rows[start.row][start.col].length &&
+        end.offset == 0) {
+      return (this, end);
+    }
+
+    // Multi-cell range deletion: clear touched slices while preserving table structure.
+    final nextRows = [
+      for (var r = 0; r < rowCount; r++)
+        [
+          for (var c = 0; c < columnCount; c++)
+            () {
+              final flat = r * columnCount + c;
+              final cell = rows[r][c];
+              if (flat < startFlat || flat > endFlat) {
+                return cell;
+              }
+              if (flat == startFlat) {
+                return cell.removeRegion(startOffset: start.offset, endOffset: cell.length);
+              }
+              if (flat == endFlat) {
+                return cell.removeRegion(startOffset: 0, endOffset: end.offset);
+              }
+              return AttributedText();
+            }(),
+        ],
+    ];
+    return (
+      BearTableNode(
+        id: id,
+        rows: nextRows,
+        columnAlignments: columnAlignments,
+        metadata: _metadata,
+      ),
+      start,
+    );
+  }
+
+  @override
+  (DocumentNode, NodePosition) deleteFromStartToPosition(NodePosition position) {
+    return deleteSelection(beginningPosition, position);
+  }
+
+  @override
+  (DocumentNode, NodePosition) deleteFromPositionToEnd(NodePosition position) {
+    return deleteSelection(position, endPosition);
+  }
+
+  @override
+  (DocumentNode, NodePosition)? deleteUpstream(NodePosition position) {
+    final pos = clampPosition(position as BearTableCellPosition);
+    if (pos.offset > 0) {
+      final cell = rows[pos.row][pos.col];
+      final updated = cell.removeRegion(startOffset: pos.offset - 1, endOffset: pos.offset);
+      return (
+        withCellText(pos.row, pos.col, updated),
+        BearTableCellPosition(
+          row: pos.row,
+          col: pos.col,
+          textPosition: TextNodePosition(offset: pos.offset - 1),
+        ),
+      );
+    }
+    if (pos.row == 0 && pos.col == 0) {
+      // At very start of table: let Super Editor handle upstream node interaction.
+      return null;
+    }
+    // At start of any interior cell: keep cell boundary intact.
+    return (this, pos);
+  }
+
+  @override
+  (DocumentNode, NodePosition)? deleteDownstream(NodePosition position) {
+    final pos = clampPosition(position as BearTableCellPosition);
+    final cell = rows[pos.row][pos.col];
+    if (pos.offset < cell.length) {
+      final updated = cell.removeRegion(startOffset: pos.offset, endOffset: pos.offset + 1);
+      return (withCellText(pos.row, pos.col, updated), pos);
+    }
+    if (pos.row == rowCount - 1 && pos.col == columnCount - 1) {
+      return null;
+    }
+    return (this, pos);
   }
 
   String toMarkdown() {
@@ -186,11 +561,39 @@ class BearTableNode extends BlockNode {
   }
 
   @override
-  String? copyContent(dynamic selection) {
-    if (selection is UpstreamDownstreamNodeSelection && !selection.isCollapsed) {
+  String? copyContent(NodeSelection selection) {
+    if (selection is! BearTableNodeSelection) {
+      return null;
+    }
+    final start = clampPosition(selectUpstreamPosition(selection.base, selection.extent) as BearTableCellPosition);
+    final end = clampPosition(selectDownstreamPosition(selection.base, selection.extent) as BearTableCellPosition);
+    if (start == end) {
+      return null;
+    }
+    if (start == beginningPosition && end == endPosition) {
       return toMarkdown();
     }
-    return null;
+    if (start.row == end.row && start.col == end.col) {
+      return rows[start.row][start.col].toPlainText().substring(start.offset, end.offset);
+    }
+    final buf = StringBuffer();
+    for (var r = start.row; r <= end.row; r++) {
+      if (r > start.row) {
+        buf.writeln();
+      }
+      final colStart = r == start.row ? start.col : 0;
+      final colEnd = r == end.row ? end.col : columnCount - 1;
+      for (var c = colStart; c <= colEnd; c++) {
+        if (c > colStart) {
+          buf.write("\t");
+        }
+        final text = rows[r][c].toPlainText();
+        final s = (r == start.row && c == start.col) ? start.offset : 0;
+        final e = (r == end.row && c == end.col) ? end.offset : text.length;
+        buf.write(text.substring(s, e));
+      }
+    }
+    return buf.toString();
   }
 
   @override
@@ -201,13 +604,24 @@ class BearTableNode extends BlockNode {
     return _tableRowsEqual(rows, other.rows) && listEquals(columnAlignments, other.columnAlignments);
   }
 
+  DocumentNode copy() {
+    return BearTableNode(
+      id: id,
+      rows: [
+        for (final row in rows) [for (final cell in row) cell.copy()],
+      ],
+      columnAlignments: List<TextAlign>.from(columnAlignments),
+      metadata: Map<String, dynamic>.from(_metadata),
+    );
+  }
+
   @override
   DocumentNode copyWithAddedMetadata(Map<String, dynamic> newProperties) {
     return BearTableNode(
       id: id,
       rows: rows,
       columnAlignments: columnAlignments,
-      metadata: {...metadata, ...newProperties},
+      metadata: {..._metadata, ...newProperties},
     );
   }
 

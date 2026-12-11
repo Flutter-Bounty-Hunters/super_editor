@@ -47,10 +47,39 @@ class BearTopToolbar extends StatelessWidget {
 
     return IgnorePointer(
       ignoring: !isVisible,
-      child: AnimatedOpacity(
-        opacity: isVisible ? 1.0 : 0.0,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: isVisible ? 1.0 : 0.0),
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
+        builder: (context, visibility, child) {
+          return Visibility(
+            visible: visibility > 0.01,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                child!,
+                if (visibility < 0.999)
+                  Positioned(
+                    left: -10,
+                    right: -10,
+                    top: -10,
+                    bottom: -12,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.editorBackground.withValues(alpha: 1.0 - visibility),
+                          borderRadius: BorderRadius.circular(BearThemeData.topPillRadius + 10),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
         child: GlassContainer(
           useOwnLayer: true,
           height: BearThemeData.topPillHeight,

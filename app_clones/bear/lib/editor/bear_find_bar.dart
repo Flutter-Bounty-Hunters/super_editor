@@ -78,6 +78,7 @@ class BearFindReplaceBar extends StatelessWidget {
     required this.onReplaceCurrent,
     required this.onReplaceAll,
     required this.onClose,
+    this.topPadding = 52,
   });
 
   final BearThemeData theme;
@@ -96,6 +97,7 @@ class BearFindReplaceBar extends StatelessWidget {
   final VoidCallback onReplaceCurrent;
   final VoidCallback onReplaceAll;
   final VoidCallback onClose;
+  final double topPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +116,7 @@ class BearFindReplaceBar extends StatelessWidget {
       child: Container(
         key: const Key("bear_find_replace_bar"),
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(24, 52, 20, 12),
+        padding: EdgeInsets.fromLTRB(24, topPadding, 20, 12),
         decoration: BoxDecoration(
           color: theme.editorBackground,
           border: Border(bottom: BorderSide(color: theme.paneDivider)),
@@ -122,171 +124,183 @@ class BearFindReplaceBar extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Row 1: Find input + counter + < > segmented nav + close ×
-                Row(
-                  children: [
-                    Expanded(
-                      child: _FindFieldBox(
-                        fieldKey: const Key("bear_find_input"),
-                        controller: findController,
-                        focusNode: findFocusNode,
-                        hintText: "Find in note…",
-                        theme: theme,
-                        leading: GestureDetector(
-                          key: const Key("bear_find_toggle_replace"),
-                          onTap: onToggleShowReplace,
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: Tooltip(
-                              message: showReplace ? "Hide Replace" : "Show Replace (⌥⌘F)",
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.search, size: 15, color: theme.secondaryText),
-                                  Icon(
-                                    showReplace ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                    size: 13,
-                                    color: theme.secondaryText,
-                                  ),
-                                ],
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Row 1: Find input + counter + < > segmented nav + close ×
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _FindFieldBox(
+                          fieldKey: const Key("bear_find_input"),
+                          controller: findController,
+                          focusNode: findFocusNode,
+                          hintText: "Find in note…",
+                          theme: theme,
+                          leading: GestureDetector(
+                            key: const Key("bear_find_toggle_replace"),
+                            onTap: onToggleShowReplace,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Tooltip(
+                                message: showReplace ? "Hide Replace" : "Show Replace (⌥⌘F)",
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.search, size: 15, color: theme.secondaryText),
+                                    Icon(
+                                      showReplace ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      size: 13,
+                                      color: theme.secondaryText,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (counterLabel.isNotEmpty) ...[
-                              Text(
-                                counterLabel,
-                                key: const Key("bear_find_counter"),
-                                style: TextStyle(fontSize: 11.5, color: theme.mutedSyntaxText),
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                            Tooltip(
-                              message: "Match Case",
-                              child: GestureDetector(
-                                key: const Key("bear_find_case_button"),
-                                onTap: onToggleCaseSensitive,
-                                child: MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: caseSensitive
-                                          ? theme.accent.withValues(alpha: 0.16)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      "Aa",
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: caseSensitive ? theme.accent : theme.mutedSyntaxText,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (counterLabel.isNotEmpty) ...[
+                                Text(
+                                  counterLabel,
+                                  key: const Key("bear_find_counter"),
+                                  style: TextStyle(fontSize: 11.5, color: theme.mutedSyntaxText),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              Tooltip(
+                                message: "Match Case",
+                                child: GestureDetector(
+                                  key: const Key("bear_find_case_button"),
+                                  onTap: onToggleCaseSensitive,
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      decoration: BoxDecoration(
+                                        color: caseSensitive
+                                            ? theme.accent.withValues(alpha: 0.16)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        "Aa",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: caseSensitive ? theme.accent : theme.mutedSyntaxText,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            if (findController.text.isNotEmpty) ...[
-                              const SizedBox(width: 4),
-                              GestureDetector(
-                                onTap: () {
-                                  findController.clear();
-                                  onQueryChanged("");
-                                },
-                                child: MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  child: Icon(Icons.cancel, size: 14, color: theme.mutedSyntaxText),
+                              if (findController.text.isNotEmpty) ...[
+                                const SizedBox(width: 4),
+                                GestureDetector(
+                                  key: const Key("bear_find_clear"),
+                                  onTap: () {
+                                    findController.clear();
+                                    onQueryChanged("");
+                                  },
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: Icon(Icons.cancel, size: 14, color: theme.mutedSyntaxText),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
+                          ),
+                          onChanged: onQueryChanged,
+                          onSubmitted: (_) => onNextMatch(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Segmented < | > pill buttons (matching 13_find_and_replace_bar.jpg)
+                      Container(
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: theme.formattingBarBackground,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _NavIconButton(
+                              buttonKey: const Key("bear_find_prev"),
+                              icon: Icons.chevron_left,
+                              tooltip: "Previous Match (⇧⌘G)",
+                              enabled: matchCount > 0,
+                              theme: theme,
+                              onTap: onPreviousMatch,
+                            ),
+                            Container(width: 1, height: 14, color: theme.paneDivider),
+                            _NavIconButton(
+                              buttonKey: const Key("bear_find_next"),
+                              icon: Icons.chevron_right,
+                              tooltip: "Next Match (⌘G)",
+                              enabled: matchCount > 0,
+                              theme: theme,
+                              onTap: onNextMatch,
+                            ),
                           ],
                         ),
-                        onChanged: onQueryChanged,
-                        onSubmitted: (_) => onNextMatch(),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    // Segmented < | > pill buttons (matching 13_find_and_replace_bar.jpg)
-                    Container(
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: theme.formattingBarBackground,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _NavIconButton(
-                            buttonKey: const Key("bear_find_prev"),
-                            icon: Icons.chevron_left,
-                            tooltip: "Previous Match (⇧⌘G)",
-                            enabled: matchCount > 0,
-                            theme: theme,
-                            onTap: onPreviousMatch,
-                          ),
-                          Container(width: 1, height: 14, color: theme.paneDivider),
-                          _NavIconButton(
-                            buttonKey: const Key("bear_find_next"),
-                            icon: Icons.chevron_right,
-                            tooltip: "Next Match (⌘G)",
-                            enabled: matchCount > 0,
-                            theme: theme,
-                            onTap: onNextMatch,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Tooltip(
-                      message: "Close Find (Esc)",
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          key: const Key("bear_find_close"),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onClose,
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Icon(Icons.close, size: 17, color: theme.secondaryText),
+                      const SizedBox(width: 14),
+                      Tooltip(
+                        message: "Close Find (Esc)",
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            key: const Key("bear_find_close"),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onClose,
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(Icons.close, size: 17, color: theme.secondaryText),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                // Row 2: Replace input + Replace / All buttons (matching 13_find_and_replace_bar.jpg)
-                if (showReplace) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _FindFieldBox(
-                          fieldKey: const Key("bear_replace_input"),
-                          controller: replaceController,
-                          hintText: "Replace with…",
-                          theme: theme,
-                          highlightBorder: true,
-                          trailing: replaceController.text.isNotEmpty
-                              ? GestureDetector(
+                  // Row 2: Replace input + Replace / All buttons (matching 13_find_and_replace_bar.jpg)
+                  if (showReplace) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _FindFieldBox(
+                            fieldKey: const Key("bear_replace_input"),
+                            controller: replaceController,
+                            hintText: "Replace with…",
+                            theme: theme,
+                            highlightBorder: true,
+                            trailing: ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: replaceController,
+                              builder: (context, value, _) {
+                                if (value.text.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return GestureDetector(
+                                  key: const Key("bear_replace_clear"),
                                   onTap: replaceController.clear,
                                   child: MouseRegion(
                                     cursor: SystemMouseCursors.click,
                                     child: Icon(Icons.cancel, size: 14, color: theme.mutedSyntaxText),
                                   ),
-                                )
-                              : null,
-                          onSubmitted: (_) => onReplaceCurrent(),
+                                );
+                              },
+                            ),
+                            onSubmitted: (_) => onReplaceCurrent(),
+                          ),
                         ),
-                      ),
                       const SizedBox(width: 8),
                       _SmallActionButton(
                         buttonKey: const Key("bear_replace_one"),
@@ -303,11 +317,12 @@ class BearFindReplaceBar extends StatelessWidget {
                         theme: theme,
                         onTap: onReplaceAll,
                       ),
-                      const SizedBox(width: 34),
-                    ],
-                  ),
+                        const SizedBox(width: 34),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

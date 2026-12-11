@@ -125,7 +125,7 @@ class BearEmojiAutocompletePopover extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         key: const Key("bear_emoji_popover"),
-        width: 340,
+        width: 280,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
         decoration: BoxDecoration(
           color: theme.popoverBackground,
@@ -207,7 +207,11 @@ class _EmojiRowState extends State<_EmojiRow> {
             children: [
               Text(
                 widget.entry.emoji,
-                style: const TextStyle(fontSize: 17, height: 1.1),
+                style: const TextStyle(
+                  fontSize: 17,
+                  height: 1.1,
+                  fontFamilyFallback: BearThemeData.bodyFontFallback,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

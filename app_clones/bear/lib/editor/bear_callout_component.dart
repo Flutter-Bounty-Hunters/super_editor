@@ -352,126 +352,127 @@ class _BearCalloutComponentState extends State<_BearCalloutComponent> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(BearThemeData.calloutRadius - 0.5),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(width: 3.5, color: accent),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 16, 13),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PopupMenuButton<String>(
-                          tooltip: "Change Callout Style",
-                          padding: EdgeInsets.zero,
-                          color: theme.popoverBackground,
-                          surfaceTintColor: Colors.transparent,
-                          elevation: 6,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: BorderSide(color: theme.cardBorder),
-                          ),
-                          onSelected: (value) {
-                            if (value == "paragraph") {
-                              _convertToParagraph();
-                            } else {
-                              for (final candidate in BearCalloutType.values) {
-                                if (candidate.name != value) {
-                                  continue;
-                                }
-                                _changeType(candidate);
-                                break;
-                              }
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 3.5,
+                child: ColoredBox(color: accent),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(17.5, 12, 16, 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PopupMenuButton<String>(
+                      tooltip: "Change Callout Style",
+                      padding: EdgeInsets.zero,
+                      color: theme.popoverBackground,
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 6,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(color: theme.cardBorder),
+                      ),
+                      onSelected: (value) {
+                        if (value == "paragraph") {
+                          _convertToParagraph();
+                        } else {
+                          for (final candidate in BearCalloutType.values) {
+                            if (candidate.name != value) {
+                              continue;
                             }
-                          },
-                          itemBuilder: (_) => [
-                            for (final candidate in BearCalloutType.values)
-                              PopupMenuItem<String>(
-                                value: candidate.name,
-                                height: 30,
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      candidate.icon,
-                                      size: 15,
-                                      color: candidate.accentColor(theme),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      candidate.label,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: candidate == type ? FontWeight.w700 : FontWeight.w400,
-                                        color: theme.bodyText,
-                                      ),
-                                    ),
-                                    if (candidate == type) ...[
-                                      const Spacer(),
-                                      Icon(Icons.check, size: 14, color: candidate.accentColor(theme)),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            const PopupMenuDivider(height: 8),
-                            PopupMenuItem<String>(
-                              value: "paragraph",
-                              height: 30,
-                              child: Row(
-                                children: [
-                                  Icon(Icons.notes, size: 15, color: theme.secondaryText),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    "Convert to Paragraph",
-                                    style: TextStyle(fontSize: 13, color: theme.bodyText),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
+                            _changeType(candidate);
+                            break;
+                          }
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        for (final candidate in BearCalloutType.values)
+                          PopupMenuItem<String>(
+                            value: candidate.name,
+                            height: 30,
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(type.icon, size: 16, color: accent),
-                                const SizedBox(width: 7),
+                                Icon(
+                                  candidate.icon,
+                                  size: 15,
+                                  color: candidate.accentColor(theme),
+                                ),
+                                const SizedBox(width: 8),
                                 Text(
-                                  widget.viewModel.displayTitle,
+                                  candidate.label,
                                   style: TextStyle(
-                                    fontFamily: BearThemeData.bodyFontFamily,
-                                    fontFamilyFallback: BearThemeData.bodyFontFallback,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.headingText,
-                                    height: 1.25,
+                                    fontSize: 13,
+                                    fontWeight: candidate == type ? FontWeight.w700 : FontWeight.w400,
+                                    color: theme.bodyText,
                                   ),
                                 ),
+                                if (candidate == type) ...[
+                                  const Spacer(),
+                                  Icon(Icons.check, size: 14, color: candidate.accentColor(theme)),
+                                ],
                               ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextComponent(
-                          key: _innerTextKey,
-                          text: widget.viewModel.text,
-                          textDirection: widget.viewModel.textDirection,
-                          textAlign: widget.viewModel.textAlignment,
-                          textStyleBuilder: widget.viewModel.textStyleBuilder,
-                          inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
-                          textSelection: widget.viewModel.selection,
-                          selectionColor: widget.viewModel.selectionColor,
-                          highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
-                          underlines: widget.viewModel.createUnderlines(),
+                        const PopupMenuDivider(height: 8),
+                        PopupMenuItem<String>(
+                          value: "paragraph",
+                          height: 30,
+                          child: Row(
+                            children: [
+                              Icon(Icons.notes, size: 15, color: theme.secondaryText),
+                              const SizedBox(width: 8),
+                              Text(
+                                "Convert to Paragraph",
+                                style: TextStyle(fontSize: 13, color: theme.bodyText),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(type.icon, size: 16, color: accent),
+                            const SizedBox(width: 7),
+                            Text(
+                              widget.viewModel.displayTitle,
+                              style: TextStyle(
+                                fontFamily: BearThemeData.bodyFontFamily,
+                                fontFamilyFallback: BearThemeData.bodyFontFallback,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: theme.headingText,
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    TextComponent(
+                      key: _innerTextKey,
+                      text: widget.viewModel.text,
+                      textDirection: widget.viewModel.textDirection,
+                      textAlign: widget.viewModel.textAlignment,
+                      textStyleBuilder: widget.viewModel.textStyleBuilder,
+                      inlineWidgetBuilders: widget.viewModel.inlineWidgetBuilders,
+                      textSelection: widget.viewModel.selection,
+                      selectionColor: widget.viewModel.selectionColor,
+                      highlightWhenEmpty: widget.viewModel.highlightWhenEmpty,
+                      underlines: widget.viewModel.createUnderlines(),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -481,8 +482,12 @@ class _BearCalloutComponentState extends State<_BearCalloutComponent> {
 
 /// Converts Bear/GitHub Callout Markdown triggers (`> [!NOTE] `, `> [!TIP] `,
 /// `> [!IMPORTANT] `, `> [!WARNING] `, `> [!CAUTION] `) into an editable [BearCalloutNode].
+/// Supports both single-shot paste (`> [!NOTE] `) and character-by-character typing
+/// (where `> ` first converts the paragraph into a blockquote and `[!NOTE] ` upgrades it).
 class BearCalloutConversionReaction extends EditReaction {
   static final _calloutRegExp = RegExp(r"^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s(.*)$", caseSensitive: false);
+  static final _blockquoteCalloutRegExp =
+      RegExp(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s(.*)$", caseSensitive: false);
 
   const BearCalloutConversionReaction();
 
@@ -509,7 +514,9 @@ class BearCalloutConversionReaction extends EditReaction {
       return;
     }
 
-    final match = _calloutRegExp.firstMatch(node.text.toPlainText());
+    final plain = node.text.toPlainText();
+    final match = _calloutRegExp.firstMatch(plain) ??
+        (blockType == blockquoteAttribution ? _blockquoteCalloutRegExp.firstMatch(plain) : null);
     if (match == null) {
       return;
     }
@@ -541,3 +548,105 @@ class BearCalloutConversionReaction extends EditReaction {
     ]);
   }
 }
+
+/// Request handler for [InsertNewlineAtCaretRequest] when the caret sits inside a [BearCalloutNode].
+///
+/// Must be placed ahead of [defaultRequestHandlers] so pressing Return inside a callout
+/// inserts soft newlines for multi-line callouts and exits cleanly into a new empty
+/// [ParagraphNode] beneath the callout when pressing Return on an empty trailing line
+/// (matching Bear's callout/quote exit behavior and [InsertNewlineInCodeBlockAtCaretCommand]).
+EditCommand? bearCalloutNewlineRequestHandler(Editor editor, EditRequest request) {
+  if (request is! InsertNewlineAtCaretRequest) {
+    return null;
+  }
+
+  final selection = editor.composer.selection;
+  if (selection == null) {
+    return null;
+  }
+
+  final node = editor.document.getNodeById(selection.base.nodeId);
+  if (node is! BearCalloutNode) {
+    return null;
+  }
+
+  return InsertNewlineInBearCalloutAtCaretCommand(request.newNodeId);
+}
+
+/// Handles Return inside a [BearCalloutNode]:
+///  * In the middle or at the end of non-empty text -> inserts a `\n` inside the callout.
+///  * At the end after a trailing `\n` (double-Return) -> strips the trailing `\n`, inserts a new
+///    empty [ParagraphNode] immediately after the callout, and moves the caret into it.
+///  * Inside an empty (title-only) callout -> inserts a new empty [ParagraphNode] immediately
+///    after the callout and moves the caret into it.
+class InsertNewlineInBearCalloutAtCaretCommand extends BaseInsertNewlineAtCaretCommand {
+  const InsertNewlineInBearCalloutAtCaretCommand(this.newNodeId);
+
+  final String newNodeId;
+
+  @override
+  void doInsertNewline(
+    EditContext context,
+    CommandExecutor executor,
+    DocumentPosition caretPosition,
+    NodePosition caretNodePosition,
+  ) {
+    final node = context.document.getNodeById(caretPosition.nodeId);
+    if (node is! BearCalloutNode || caretNodePosition is! TextNodePosition) {
+      return;
+    }
+
+    final isAtEnd = caretNodePosition.offset == node.text.length;
+    final hasTrailingNewline = node.text.isNotEmpty && node.text.last == "\n";
+
+    if (isAtEnd && (node.text.isEmpty || hasTrailingNewline)) {
+      if (hasTrailingNewline) {
+        executor.executeCommand(
+          ReplaceNodeCommand(
+            existingNodeId: node.id,
+            newNode: node.copyTextNodeWith(
+              text: node.text.removeRegion(
+                startOffset: node.text.length - 1,
+                endOffset: node.text.length,
+              ),
+            ),
+          ),
+        );
+      }
+
+      executor
+        ..executeCommand(
+          InsertNodeAfterNodeCommand(
+            existingNodeId: node.id,
+            newNode: ParagraphNode(
+              id: newNodeId,
+              text: AttributedText(),
+            ),
+          ),
+        )
+        ..executeCommand(
+          ChangeSelectionCommand(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: newNodeId,
+                nodePosition: const TextNodePosition(offset: 0),
+              ),
+            ),
+            SelectionChangeType.insertContent,
+            SelectionReason.userInteraction,
+          ),
+        );
+      return;
+    }
+
+    // Insert a newline inside the callout at the caret offset (supports multi-line callouts).
+    executor.executeCommand(
+      InsertTextCommand(
+        documentPosition: caretPosition,
+        textToInsert: "\n",
+        attributions: const {},
+      ),
+    );
+  }
+}
+

@@ -2,6 +2,7 @@ import "package:bear/editor/bear_attributions.dart";
 import "package:bear/editor/bear_callout_component.dart";
 import "package:bear/editor/bear_editor_commands.dart";
 import "package:bear/theme/bear_theme.dart";
+import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -10,7 +11,7 @@ import "package:super_editor/super_editor.dart";
 ///   1. Structure: `H⌄` · `[✓]` · `•≡⌄`
 ///   2. Inline Style: `B` · `I` · `[Highlighter]`
 ///   3. Insert & More: `[Link]` · `[Table]` · `[Photo]` · `⋮`
-class BearFormattingBar extends StatelessWidget {
+class BearFormattingBar extends StatefulWidget {
   const BearFormattingBar({
     super.key,
     required this.editor,
@@ -23,29 +24,87 @@ class BearFormattingBar extends StatelessWidget {
   final VoidCallback? onToggleFold;
 
   @override
+  State<BearFormattingBar> createState() => _BearFormattingBarState();
+}
+
+class _BearFormattingBarState extends State<BearFormattingBar> {
+  late FunctionalEditListener _editListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _editListener = FunctionalEditListener(_onEditorChanged);
+    _attachEditor(widget.editor);
+  }
+
+  @override
+  void didUpdateWidget(BearFormattingBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.editor != widget.editor) {
+      _detachEditor(oldWidget.editor);
+      _attachEditor(widget.editor);
+    }
+  }
+
+  @override
+  void dispose() {
+    _detachEditor(widget.editor);
+    super.dispose();
+  }
+
+  void _attachEditor(Editor editor) {
+    editor.addListener(_editListener);
+    editor.composer.selectionNotifier.addListener(_onComposerChanged);
+    editor.composer.preferences.addListener(_onComposerChanged);
+  }
+
+  void _detachEditor(Editor editor) {
+    editor.removeListener(_editListener);
+    editor.composer.selectionNotifier.removeListener(_onComposerChanged);
+    editor.composer.preferences.removeListener(_onComposerChanged);
+  }
+
+  void _scheduleRebuild() {
+    if (!mounted) {
+      return;
+    }
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {});
+        }
+      });
+      return;
+    }
+    setState(() {});
+  }
+
+  void _onEditorChanged(List<EditEvent> _) => _scheduleRebuild();
+
+  void _onComposerChanged() => _scheduleRebuild();
+
+  @override
   Widget build(BuildContext context) {
     final theme = BearTheme.of(context);
+    final editor = widget.editor;
 
-    return ValueListenableBuilder(
-      valueListenable: editor.composer.selectionNotifier,
-      builder: (context, _, _) {
-        final isBold = BearEditorCommands.isInlineAttributionActive(editor, boldAttribution);
-        final isItalic = BearEditorCommands.isInlineAttributionActive(editor, italicsAttribution);
-        final isHighlight = BearEditorCommands.isInlineAttributionActive(editor, bearHighlightAttribution);
-        final isUnderline = BearEditorCommands.isInlineAttributionActive(editor, bearUnderlineAttribution);
-        final isStrike = BearEditorCommands.isInlineAttributionActive(editor, strikethroughAttribution);
-        final isInlineCode = BearEditorCommands.isInlineAttributionActive(editor, codeAttribution);
+    final isBold = BearEditorCommands.isInlineAttributionActive(editor, boldAttribution);
+    final isItalic = BearEditorCommands.isInlineAttributionActive(editor, italicsAttribution);
+    final isHighlight = BearEditorCommands.isInlineAttributionActive(editor, bearHighlightAttribution);
+    final isUnderline = BearEditorCommands.isInlineAttributionActive(editor, bearUnderlineAttribution);
+    final isStrike = BearEditorCommands.isInlineAttributionActive(editor, strikethroughAttribution);
+    final isInlineCode = BearEditorCommands.isInlineAttributionActive(editor, codeAttribution);
 
-        final focusedNode = editor.composer.selection != null
-            ? editor.document.getNodeById(editor.composer.selection!.extent.nodeId)
-            : null;
-        final activeHeadingLevel = focusedNode != null ? BearEditorCommands.headingLevelForNode(focusedNode) : null;
-        final isTodo = focusedNode is TaskNode;
-        final isList = focusedNode is ListItemNode;
+    final focusedNode = editor.composer.selection != null
+        ? editor.document.getNodeById(editor.composer.selection!.extent.nodeId)
+        : null;
+    final activeHeadingLevel = focusedNode != null ? BearEditorCommands.headingLevelForNode(focusedNode) : null;
+    final isTodo = focusedNode is TaskNode;
+    final isList = focusedNode is ListItemNode;
 
-        return Center(
-          child: Container(
-            key: const Key("bear_formatting_bar"),
+    return Center(
+      child: Container(
+        key: const Key("bear_formatting_bar"),
             height: BearThemeData.formattingBarHeight,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
@@ -59,10 +118,12 @@ class BearFormattingBar extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
                 // --- Cluster 1: Structure (`H⌄`, `[✓]`, `•≡⌄`) ---
                 _HeadingsDropdownButton(
                   theme: theme,
@@ -151,7 +212,7 @@ class BearFormattingBar extends StatelessWidget {
                   tooltip: "Insert Link (⌘K)",
                   isActive: false,
                   theme: theme,
-                  onPressed: onOpenLinkDialog,
+                  onPressed: widget.onOpenLinkDialog,
                   child: Icon(
                     Icons.link,
                     size: 18,
@@ -205,14 +266,13 @@ class BearFormattingBar extends StatelessWidget {
                   onHorizontalRule: () => BearEditorCommands.insertHorizontalRule(editor),
                   onFootnote: () => BearEditorCommands.insertFootnote(editor),
                   onInsertCallout: (type) => BearEditorCommands.insertCallout(editor, type),
-                  onToggleFold: onToggleFold,
+                  onToggleFold: widget.onToggleFold,
                 ),
               ],
             ),
           ),
-        );
-      },
-    );
+        ),
+      );
   }
 }
 
