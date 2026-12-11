@@ -2,10 +2,10 @@ import "dart:io";
 import "dart:ui" as ui;
 
 import "package:bear/app.dart";
-import "package:bear/domain/bear_note.dart";
-import "package:bear/domain/sample_notes.dart";
-import "package:bear/editor/bear_callout_component.dart";
-import "package:bear/editor/bear_rich_nodes.dart";
+import "package:bear/infrastructure/editor/bear_callout_node.dart";
+import "package:bear/infrastructure/editor/bear_rich_nodes.dart";
+import "package:bear/infrastructure/notes/bear_note.dart";
+import "package:bear/infrastructure/notes/sample_notes.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -20,7 +20,7 @@ void main() {
   const captureDir = String.fromEnvironment("BEAR_CAPTURE_DIR");
 
   testWidgets(
-    "captures Bear 3.0.7 Tier 1 reference states at 1280x800",
+    "captures Bear 3.0.7 visual reference states at 1280x800",
     skip: captureDir.isEmpty,
     (tester) async {
       await tester.runAsync(_loadRealTestFonts);
@@ -71,30 +71,30 @@ void main() {
       await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
       await capture("04_bear_dark_theme.png");
 
-      // Switch back to Light theme for Slice 2 visual proofs
+      // Switch back to Light theme for rich block visual proofs
       await tester.tap(find.byKey(const Key("bear_sidebar_theme_button")));
       await tester.pump(const Duration(milliseconds: 200));
-      // Close bottom BIU bar so Slice 2 rich blocks have full vertical viewport
+      // Close bottom BIU bar so rich blocks have full vertical viewport
       await tester.tap(find.byKey(const Key("bear_biu_button")));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // 5. Slice 2: Editable Bear Table ("Filament experiments")
+      // 5. Editable Bear Table ("Filament experiments")
       await tester.tap(find.byKey(const Key("note_card_note-filament-experiments")));
-      await capture("05_bear_slice2_table.png");
+      await capture("05_bear_table.png");
 
-      // 6. Slice 2: Compact PDF chip + Link Preview card + Click-to-play GIF ("USA National Parks!")
+      // 6. Compact PDF chip + Link Preview card + Click-to-play GIF ("USA National Parks!")
       await tester.tap(find.byKey(const Key("note_card_note-national-parks")));
-      await capture("06_bear_slice2_media_pdf_linkpreview.png");
+      await capture("06_bear_media_pdf_linkpreview.png");
 
-      // 7. Slice 2: Expanded PDF Full-Page Preview + Edit Link Preview Dialog
+      // 7. Expanded PDF Full-Page Preview + Edit Link Preview Dialog
       await tester.tap(find.text("Security Information"));
-      await capture("07_bear_slice2_pdf_expanded.png");
+      await capture("07_bear_pdf_expanded.png");
 
       // Collapse PDF back & open Edit Link Preview dialog on Link Preview card
       await tester.tap(find.text("Security Information"));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.byTooltip("Edit Link Preview"));
-      await capture("08_bear_slice2_edit_link_dialog.png");
+      await capture("08_bear_edit_link_dialog.png");
 
       // Close dialog, switch to hero note, and scroll down to show resizable image + footnote
       await tester.tap(find.text("Cancel"));
@@ -102,54 +102,54 @@ void main() {
       await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
       await tester.pump(const Duration(milliseconds: 250));
       await tester.drag(find.byKey(const ValueKey("bear_editor_note-3d-printing-journal")), const Offset(0, -650));
-      await capture("09_bear_slice2_media_and_footnote.png");
+      await capture("09_bear_media_and_footnote.png");
 
-      // 10. Slice 3: All 5 Callout blocks ("Callouts" note matching 07_callouts_all_5.png)
+      // 10. All 5 Callout blocks ("Callouts" note matching 07_callouts_all_5.png)
       await tester.tap(find.byKey(const Key("note_card_note-callouts-showcase")));
-      await capture("10_bear_slice3_callouts_all_5.png");
+      await capture("10_bear_callouts_all_5.png");
 
-      // 11. Slice 3: 3-Tab Info Panel — Table Of Contents tab ("My 3D printing journal")
+      // 11. 3-Tab Info Panel — Table Of Contents tab ("My 3D printing journal")
       await tester.tap(find.byKey(const Key("note_card_note-3d-printing-journal")));
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(find.byKey(const Key("bear_info_button")));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.byKey(const Key("bear_info_tab_toc")));
-      await capture("11_bear_slice3_info_panel_toc.png");
+      await capture("11_bear_info_panel_toc.png");
 
       // Tap "Print queue" in TOC so the heading is focused and its gutter fold chevron is visible
       await tester.tap(find.byKey(const Key("bear_toc_item_h2_print_queue")));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // 12. Slice 3: 3-Tab Info Panel — Backlinks tab
+      // 12. 3-Tab Info Panel — Backlinks tab
       await tester.tap(find.byKey(const Key("bear_info_tab_backlinks")));
-      await capture("12_bear_slice3_info_panel_backlinks.png");
+      await capture("12_bear_info_panel_backlinks.png");
 
       // Close info panel
       await tester.tap(find.byKey(const Key("bear_info_button")));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // 13. Slice 3: Section Folding (`···` pill on folded "Print queue" heading)
+      // 13. Section Folding (`···` pill on folded "Print queue" heading)
       await tester.tap(find.byKey(const Key("bear_fold_chevron_h2_print_queue")));
-      await capture("13_bear_slice3_section_folding.png");
+      await capture("13_bear_section_folding.png");
 
       // Unfold again before Find & Replace capture
       await tester.tap(find.byKey(const Key("bear_folded_pill_h2_print_queue")));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // 14. Slice 3: Find & Replace Bar + yellow active & blue inactive match highlights
+      // 14. Find & Replace Bar + yellow active & blue inactive match highlights
       await tester.tap(find.byKey(const Key("bear_more_button")));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Find & Replace"));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key("bear_find_input")), "print");
       await tester.enterText(find.byKey(const Key("bear_replace_input")), "3D print");
-      await capture("14_bear_slice3_find_and_replace.png");
+      await capture("14_bear_find_and_replace.png");
 
       // Close Find & Replace bar
       await tester.tap(find.byKey(const Key("bear_find_close")));
       await tester.pumpAndSettle();
 
-      // 15. Slice 3: Live `[[wikilink]]` Autocomplete Popover anchored directly under the trigger token
+      // 15. Live `[[wikilink]]` Autocomplete Popover anchored directly under the trigger token
       final superEditor = tester.widget<SuperEditor>(find.byType(SuperEditor));
       final editor = superEditor.editor;
       final bodyNode = editor.document.getNodeAt(1)! as ParagraphNode;
@@ -177,7 +177,7 @@ void main() {
       ]);
       // Pump twice so DocumentLayout finishes laying out the inserted text before anchoring the popover
       await tester.pump();
-      await capture("15_bear_slice3_wikilink_autocomplete.png");
+      await capture("15_bear_wikilink_autocomplete.png");
 
       // Clean up temporary trigger text using a fresh lookup so offsets match the mutated node
       final updatedBody = editor.document.getNodeById(bodyNode.id)! as ParagraphNode;
@@ -210,12 +210,12 @@ void main() {
       await mouse.moveTo(const Offset(950, 200));
       await tester.pumpAndSettle();
 
-      // 16. Slice 3: Typewriter Mode active with caret centered vertically
+      // 16. Typewriter Mode active with caret centered vertically
       await tester.tap(find.byKey(const Key("bear_more_button")));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Typewriter Mode"));
       await tester.pumpAndSettle();
-      await capture("16_bear_slice3_typewriter_mode.png");
+      await capture("16_bear_typewriter_mode.png");
     },
   );
 

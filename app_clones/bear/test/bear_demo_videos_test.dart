@@ -3,12 +3,12 @@ import "dart:io";
 import "dart:math" as math;
 import "dart:ui" as ui;
 
-import "package:bear/domain/bear_note.dart";
-import "package:bear/domain/sample_notes.dart";
-import "package:bear/editor/bear_editor_commands.dart";
-import "package:bear/editor/bear_editor_pane.dart";
-import "package:bear/editor/bear_rich_nodes.dart";
-import "package:bear/theme/bear_theme.dart";
+import "package:bear/features/editor/bear_editor_commands.dart";
+import "package:bear/features/editor/bear_editor_pane.dart";
+import "package:bear/infrastructure/editor/bear_rich_nodes.dart";
+import "package:bear/infrastructure/notes/bear_note.dart";
+import "package:bear/infrastructure/notes/sample_notes.dart";
+import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
@@ -1822,7 +1822,7 @@ void main() {
             if (p3Index >= 0 && doc.nodeCount > p3Index + 1) {
               final lastNode = doc.last;
               final deleteRange = DocumentSelection(
-                base: DocumentPosition(
+                base: const DocumentPosition(
                   nodeId: "p3",
                   nodePosition: TextNodePosition(offset: initialP3Text.length),
                 ),
@@ -1841,7 +1841,7 @@ void main() {
               await stage.hold(320);
               stage.editor.execute([
                 DeleteContentRequest(documentRange: deleteRange),
-                ChangeSelectionRequest(
+                const ChangeSelectionRequest(
                   DocumentSelection.collapsed(
                     position: DocumentPosition(
                       nodeId: "p3",

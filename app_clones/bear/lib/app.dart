@@ -1,6 +1,6 @@
-import "package:bear/domain/bear_note.dart";
-import "package:bear/features/home_screen.dart";
-import "package:bear/theme/bear_theme.dart";
+import "package:bear/features/workspace/home_screen.dart";
+import "package:bear/infrastructure/notes/bear_note.dart";
+import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:liquid_glass_widgets/liquid_glass_widgets.dart";
 import "package:material_ui/material_ui.dart";
 
