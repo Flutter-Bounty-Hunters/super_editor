@@ -525,31 +525,55 @@ class TextDeltasDocumentEditor {
       position = DocumentPosition(nodeId: insertionNode.id, nodePosition: insertionNode.endPosition);
     }
 
-    if (insertionNode is! TextNode || position.nodePosition is! TextNodePosition) {
-      editorOpsLog.fine(
-          "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${position.nodePosition}");
-      return false;
+    if (insertionNode is TextNode && position.nodePosition is TextNodePosition) {
+      editorOpsLog
+        ..fine("Executing text insertion command.")
+        ..finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
+      editor.execute([
+        if (selection.value != DocumentSelection.collapsed(position: position))
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(position: position),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        InsertTextRequest(
+          documentPosition: position,
+          textToInsert: text,
+          attributions: composerPreferences.currentAttributions,
+        ),
+      ]);
+      editorOpsLog.finer("Text after insertion: '${insertionNode.text.toPlainText()}'");
+
+      return true;
     }
 
-    editorOpsLog
-      ..fine("Executing text insertion command.")
-      ..finer("Text before insertion: '${insertionNode.text.toPlainText()}'");
-    editor.execute([
-      if (selection.value != DocumentSelection.collapsed(position: position))
-        ChangeSelectionRequest(
-          DocumentSelection.collapsed(position: position),
-          SelectionChangeType.placeCaret,
-          SelectionReason.userInteraction,
-        ),
-      InsertTextRequest(
-        documentPosition: position,
-        textToInsert: text,
-        attributions: composerPreferences.currentAttributions,
-      ),
-    ]);
-    editorOpsLog.finer("Text after insertion: '${insertionNode.text.toPlainText()}'");
+    if (insertionNode is EditableDocumentNode && insertionNode.canInsertTextAt(position.nodePosition)) {
+      editorOpsLog.fine("Executing plain text insertion command on EditableDocumentNode: $insertionNode");
+      final nodeBefore = insertionNode;
+      final nodeCountBefore = document.nodeCount;
+      final targetSelection = DocumentSelection.collapsed(position: position);
+      editor.execute([
+        if (selection.value != targetSelection)
+          ChangeSelectionRequest(
+            targetSelection,
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        InsertPlainTextAtCaretRequest(text),
+      ]);
 
-    return true;
+      // Confirm that a request handler actually accepted the text insertion
+      // (defensive guard in case a node reports canInsertTextAt == true without
+      // a matching InsertPlainTextAtCaretRequest handler).
+      final nodeAfter = document.getNodeById(position.nodeId);
+      final didInsert =
+          nodeAfter != nodeBefore || document.nodeCount != nodeCountBefore || selection.value != targetSelection;
+      return didInsert;
+    }
+
+    editorOpsLog.fine(
+        "Couldn't insert text because Super Editor doesn't know how to handle a node of type: $insertionNode, with position: ${position.nodePosition}");
+    return false;
   }
 
   void replace(TextRange replacedRange, String replacementText) {
