@@ -2,6 +2,10 @@ import "dart:io";
 import "dart:ui" as ui;
 
 import "package:bear/app.dart";
+import "package:bear/domain/bear_note.dart";
+import "package:bear/domain/sample_notes.dart";
+import "package:bear/editor/bear_callout_component.dart";
+import "package:bear/editor/bear_rich_nodes.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -214,6 +218,196 @@ void main() {
       await capture("16_bear_slice3_typewriter_mode.png");
     },
   );
+
+  const elephantHeroOut = String.fromEnvironment("ELEPHANT_HERO_OUT");
+
+  testWidgets(
+    "captures Elephant hero full-window screenshot at 2x Retina (1200x760)",
+    skip: elephantHeroOut.isEmpty,
+    (tester) async {
+      await tester.runAsync(_loadRealTestFonts);
+
+      tester.view
+        ..devicePixelRatio = 2.0
+        ..physicalSize = const Size(2400, 1520);
+      addTearDown(tester.view.reset);
+
+      final notes = _createElephantHeroNotes();
+      final boundaryKey = GlobalKey();
+
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundaryKey,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              children: [
+                BearApp(
+                  initialNotes: notes,
+                  initialSelectedNoteId: "note-3d-printing-journal",
+                ),
+                // Authentic macOS window traffic lights nestled inside the reserved sidebar header slot.
+                const Positioned(
+                  left: 22,
+                  top: 22,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _HeroTrafficLight(color: Color(0xFFFF5F57)),
+                      SizedBox(width: 8),
+                      _HeroTrafficLight(color: Color(0xFFFEBC2E)),
+                      SizedBox(width: 8),
+                      _HeroTrafficLight(color: Color(0xFF28C840)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final pngBytes = await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2.0);
+        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        return byteData!.buffer.asUint8List();
+      });
+
+      final outFile = File(elephantHeroOut);
+      outFile.parent.createSync(recursive: true);
+      outFile.writeAsBytesSync(pngBytes!);
+    },
+  );
+}
+
+List<BearNote> _createElephantHeroNotes() {
+  final sourceNotes = createInitialBearNotes();
+  return [
+    for (final note in sourceNotes) _sanitizeNoteForElephant(note),
+  ];
+}
+
+BearNote _sanitizeNoteForElephant(BearNote note) {
+  final nodes = <DocumentNode>[];
+  for (var i = 0; i < note.document.nodeCount; i++) {
+    final node = note.document.getNodeAt(i)!;
+    if (note.id == "note-3d-printing-journal" &&
+        node is ParagraphNode &&
+        node.getMetadataValue(NodeMetadata.blockType) == blockquoteAttribution) {
+      // Elevate the working theory callout in the hero note to mirror the iconic callout look.
+      nodes.add(
+        BearCalloutNode(
+          id: node.id,
+          calloutType: BearCalloutType.important,
+          text: AttributedText("Every problem can be solved with one more prototype."),
+        ),
+      );
+      continue;
+    }
+
+    if (node is ParagraphNode) {
+      final sanitized = _replaceBearInAttributedText(node.text);
+      if (sanitized != null) {
+        nodes.add(
+          ParagraphNode(
+            id: node.id,
+            text: sanitized,
+            metadata: Map<String, dynamic>.from(node.metadata),
+          ),
+        );
+        continue;
+      }
+    } else if (node is BearPdfAttachmentNode && node.previewSummary.toLowerCase().contains("bear")) {
+      nodes.add(
+        BearPdfAttachmentNode(
+          id: node.id,
+          fileName: node.fileName,
+          fileSize: node.fileSize,
+          dateLabel: node.dateLabel,
+          previewSummary: node.previewSummary.replaceAll(RegExp("bear", caseSensitive: false), "food"),
+          previewBullets: node.previewBullets,
+        ),
+      );
+      continue;
+    }
+
+    nodes.add(node);
+  }
+
+  return BearNote(
+    id: note.id,
+    updatedAt: note.updatedAt,
+    createdAt: note.createdAt,
+    document: MutableDocument(nodes: nodes),
+    isPinned: note.isPinned,
+    isLocked: note.isLocked,
+    isArchived: note.isArchived,
+    isTrashed: note.isTrashed,
+    thumbnailAccentColor: note.thumbnailAccentColor,
+    thumbnailIcon: note.thumbnailIcon,
+    attachmentBadgeLabel: note.attachmentBadgeLabel,
+  );
+}
+
+AttributedText? _replaceBearInAttributedText(AttributedText text) {
+  final raw = text.toPlainText();
+  if (!raw.toLowerCase().contains("bear")) {
+    return null;
+  }
+
+  var updated = text;
+  const replacements = <String, String>{
+    "Bear 3.0.7 clone": "Elephant notes app",
+    "Bear's": "Elephant's",
+    "Bear": "Elephant",
+    "#bear": "#elephant",
+    "bear": "food",
+  };
+
+  for (final entry in replacements.entries) {
+    while (true) {
+      final index = updated.toPlainText().indexOf(entry.key);
+      if (index < 0) {
+        break;
+      }
+      final attrs = updated.getAllAttributionsAt(index);
+      updated = updated.removeRegion(startOffset: index, endOffset: index + entry.key.length);
+      updated = updated.insertString(
+        textToInsert: entry.value,
+        startOffset: index,
+        applyAttributions: attrs,
+      );
+    }
+  }
+  return updated;
+}
+
+class _HeroTrafficLight extends StatelessWidget {
+  const _HeroTrafficLight({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 12,
+      height: 12,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.black.withValues(alpha: 0.16),
+            width: 0.5,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> _loadRealTestFonts() async {

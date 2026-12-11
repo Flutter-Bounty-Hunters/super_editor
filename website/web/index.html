@@ -7,7 +7,16 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A supercharged rich text editor for Flutter">
   <title>SuperEditor - A supercharged rich text editor for Flutter</title>
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link id="site-favicon" rel="icon" type="image/png" href="favicon.png"/>
+  <script>
+    if (window.location.pathname.replace(/\/+$/, "") === "/elephant") {
+      var icon = document.getElementById("site-favicon");
+      if (icon) {
+        icon.type = "image/svg+xml";
+        icon.href = "elephant_favicon.svg";
+      }
+    }
+  </script>
 </head>
 <body>
   <script src="main.dart.js" type="application/javascript"></script>
