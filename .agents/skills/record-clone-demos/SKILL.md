@@ -1,11 +1,11 @@
 ---
 name: record-clone-demos
-description: Plan, build, record, visually verify, and iterate on tight, seamless-looping marketing feature demo MP4 videos for a Super Editor app clone (e.g., Bear, Google Docs, Obsidian, Quill, Slack, Medium, iOS Messenger) inside `app_clones/<clone>/demos/`. Use when creating a library of focused editor feature showcase clips using deterministic Flutter widget tests piped directly to `ffmpeg`.
+description: Plan, build, record, visually verify, and iterate on tight, seamless-looping marketing feature demo MP4 videos for a Super Editor app clone (e.g., Bear, Google Docs, Obsidian, Quill, Slack, Medium, iOS Messenger) inside `app_clones/<clone>/doc/demos/`. Use when creating a library of focused editor feature showcase clips using deterministic Flutter widget tests piped directly to `ffmpeg`.
 ---
 
 # Record Clone Demos (Focused Feature MP4 Builder)
 
-Create crisp, marketing-grade, seamlessly looping feature demo `.mp4` clips under `app_clones/<clone>/demos/` using deterministic headless `flutter test` rendering piped directly to `ffmpeg` — zero screen recording, zero OS chrome, zero flaky timing.
+Create crisp, marketing-grade, seamlessly looping feature demo `.mp4` clips under `app_clones/<clone>/doc/demos/` using deterministic headless `flutter test` rendering piped directly to `ffmpeg` — zero screen recording, zero OS chrome, zero flaky timing.
 
 **Core Principles:**
 - **One feature per macro clip:** Focus tightly on a single editor capability (`01_...` through `NN_...`) rather than zoomed-out full-window tours. Hide unrelated app chrome (sidebars, note lists, toolbars) unless the showcased feature explicitly lives inside that chrome.
@@ -19,7 +19,7 @@ Create crisp, marketing-grade, seamlessly looping feature demo `.mp4` clips unde
 ## Workflow
 
 ### Step 0 — Audit Features & Plan the Clip Shot List
-1. Inspect `app_clones/<clone>/clone_spec/feature_tiers.md` (and `content_and_formatting_matrix.md` if present) alongside the clone's actual implemented features and tests.
+1. Inspect `app_clones/<clone>/doc/clone_spec/feature_tiers.md` (and `content_and_formatting_matrix.md` if present) alongside the clone's actual implemented features and tests.
 2. Propose a numbered shot list (`01_<feature>.mp4` … `NN_<feature>.mp4`) covering the clone's standout Super Editor capabilities, ordered from core inline writing → structural blocks → rich embeds/tables → power tools/popovers/modes.
 3. Keep each clip tightly scoped to one coherent story (e.g., split `PDF Preview` and `Link Previews` or `Info Panel` and `Typewriter Mode` into separate clips rather than cramming unrelated flows into one tall viewport).
 
@@ -57,7 +57,7 @@ Before writing a clip's script, consult [references/framing-and-gotchas.md](refe
 2. Run the stdlib-only verifier script (extracting PNG frames into your scratch directory — never `/tmp/` and never inside the git repo):
    ```bash
    python3 .agents/skills/record-clone-demos/scripts/verify_demo_video.py \
-     app_clones/<clone>/demos/<NN>_<name>.mp4 \
+     app_clones/<clone>/doc/demos/<NN>_<name>.mp4 \
      --out-dir <scratch_dir>/clip<NN> \
      --contact-sheet
    ```
@@ -75,7 +75,7 @@ Before writing a clip's script, consult [references/framing-and-gotchas.md](refe
 
 ### Step 5 — Final Housekeeping
 Once all clips are approved:
-1. Verify `app_clones/<clone>/demos/` contains only the approved final `.mp4` files (delete any superseded drafts).
+1. Verify `app_clones/<clone>/doc/demos/` contains only the approved final `.mp4` files (delete any superseded drafts).
 2. Remove any temporary draft blocks or unused constants in `test/<clone>_demo_videos_test.dart`.
 3. Run `flutter test` and `flutter analyze` across `app_clones/<clone>/` to confirm everything compiles and passes cleanly.
 
@@ -84,4 +84,4 @@ Once all clips are approved:
 ## Reference Example
 For a completed 16-clip gold-standard implementation produced with this workflow, inspect:
 - `app_clones/bear/test/bear_demo_videos_test.dart`
-- `app_clones/bear/demos/` (`01_live_markdown_and_reveal.mp4` through `16_typewriter_mode.mp4`)
+- `app_clones/bear/doc/demos/` (`01_live_markdown_and_reveal.mp4` through `16_typewriter_mode.mp4`)

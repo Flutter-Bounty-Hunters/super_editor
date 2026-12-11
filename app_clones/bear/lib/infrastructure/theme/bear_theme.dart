@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 /// Bear 3.0.7 design tokens, pixel-sampled from official Bear macOS screenshots
-/// (see `clone_spec/design_tokens.json`).
+/// (see `doc/clone_spec/design_tokens.json`).
 @immutable
 class BearThemeData {
   // Typography defaults (from S15 & S01)

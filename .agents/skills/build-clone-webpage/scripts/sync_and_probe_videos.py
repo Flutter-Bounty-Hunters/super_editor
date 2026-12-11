@@ -3,7 +3,7 @@
 
 Usage:
   python3 .agents/skills/build-clone-webpage/scripts/sync_and_probe_videos.py \
-    app_clones/bear/demos \
+    app_clones/bear/doc/demos \
     website/web/videos/elephant
 """
 

@@ -7,7 +7,7 @@ A deterministic Flutter widget test harness renders each feature clip headlessly
 ```dart
 void main() {
   const recordDemos = bool.fromEnvironment("CLONE_RECORD_DEMOS");
-  const outDirPath = String.fromEnvironment("CLONE_DEMOS_DIR", defaultValue: "demos");
+  const outDirPath = String.fromEnvironment("CLONE_DEMOS_DIR", defaultValue: "doc/demos");
   const demoFilter = String.fromEnvironment("CLONE_DEMO_FILTER");
   const fps = 24;
 

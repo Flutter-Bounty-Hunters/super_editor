@@ -10,7 +10,7 @@ Build a crisp, marketing-grade, fully responsive Flutter Web showcase webpage in
 **Core Principles:**
 - **Original brand, zero target trademarks:** Never use the target app's trademarked name, logo, or mascot anywhere on the webpage, hero screenshot, favicon, metadata, or tests (e.g., Bear → **Elephant**). Create a cohesive original brand name, vector mark (`CustomPainter` + matching SVG favicon), and editorial palette inspired by—never copied from—the target app.
 - **Honest, restrained marketing copy:** Never make inaccurate technical claims (never write `"100% pure Dart"`—Flutter includes native engine/Skia/Impeller layers; write `"Built with Flutter"` / `"Custom document layout—no WebViews"`). Avoid repetitive `"powered by ..."` boilerplate lines on feature cards, vanity demo-count badges in the hero, and dead/unverified external links in the footer.
-- **Real app visuals, never faked mockups:** The hero must showcase a genuine high-resolution (`2×`) screenshot of the actual clone app window (with target brand strings replaced by your showcase brand), and feature sections must play the real recorded `.mp4` clips from `app_clones/<clone>/demos/`.
+- **Real app visuals, never faked mockups:** The hero must showcase a genuine high-resolution (`2×`) screenshot of the actual clone app window (with target brand strings replaced by your showcase brand), and feature sections must play the real recorded `.mp4` clips from `app_clones/<clone>/doc/demos/`.
 - **Mobile-optimized, never downscaled desktop:** Design dedicated mobile layouts for `< 600 px` viewports—especially the **left-bleed oversized hero screenshot** (no decorative backdrop, enlarged window shifted `~30%` off-screen left so the editor pane fills the phone width), balanced 2×2 chapter grids, full-width video frames, horizontal icon-left capability cards, full-width stacked CTAs, and a 2-column footer.
 - **Balanced typography & mandatory visual QA:** Use `TextPainter`-based balanced line wrapping on section/feature/CTA headings, and visually inspect automated desktop (`1440×1080`) and full-page mobile (`390×844`) widget-test snapshots before declaring the page done.
 
@@ -19,7 +19,7 @@ Build a crisp, marketing-grade, fully responsive Flutter Web showcase webpage in
 ## Workflow
 
 ### Step 0 — Audit Inputs & Establish the Showcase Brand
-1. Inspect the clone's recorded clips under `app_clones/<clone>/demos/` and its design dossier (`app_clones/<clone>/clone_spec/design_tokens.json`, `feature_tiers.md`).
+1. Inspect the clone's recorded clips under `app_clones/<clone>/doc/demos/` and its design dossier (`app_clones/<clone>/doc/clone_spec/design_tokens.json`, `feature_tiers.md`).
 2. Confirm with the user (or follow their prompt) on:
    - **Showcase brand name, route slug, and mascot/icon** (e.g., `Elephant` at `/elephant`).
    - **Color palette & mood** (light editorial canvas, primary accent, soft pastel accents, dark CTA contrast).
@@ -30,7 +30,7 @@ Build a crisp, marketing-grade, fully responsive Flutter Web showcase webpage in
 1. Copy and probe all approved demo MP4s into `website/web/videos/<brand>/` using the helper script:
    ```bash
    python3 .agents/skills/build-clone-webpage/scripts/sync_and_probe_videos.py \
-     app_clones/<clone>/demos \
+     app_clones/<clone>/doc/demos \
      website/web/videos/<brand>
    ```
    Record the exact `videoWidth` and `videoHeight` printed for every clip so every video card uses its true native aspect ratio with zero letterboxing or layout jump.

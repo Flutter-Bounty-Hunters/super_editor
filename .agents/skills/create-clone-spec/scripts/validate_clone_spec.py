@@ -31,7 +31,7 @@ REQUIRED_MATRIX_SECTIONS = [
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate a clone_spec/ directory.")
-    parser.add_argument("spec_dir", help="Path to app_clones/<clone>/clone_spec")
+    parser.add_argument("spec_dir", help="Path to app_clones/<clone>/doc/clone_spec")
     parser.add_argument("--max-media-mb", type=float, default=4.0, help="Warn/fail threshold for total media MB")
     args = parser.parse_args()
 

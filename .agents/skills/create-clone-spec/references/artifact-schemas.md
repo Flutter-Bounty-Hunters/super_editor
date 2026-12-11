@@ -1,9 +1,9 @@
 # `clone_spec/` Artifact Schemas
 
-Every clone dossier lives at `app_clones/<clone>/clone_spec/` and MUST contain the exact directory layout and files below so downstream implementation agents can consume any clone uniformly.
+Every clone dossier lives at `app_clones/<clone>/doc/clone_spec/` and MUST contain the exact directory layout and files below so downstream implementation agents can consume any clone uniformly.
 
 ```text
-app_clones/<clone>/clone_spec/
+app_clones/<clone>/doc/clone_spec/
 ├── manifest.json
 ├── design_tokens.json
 ├── visual_spec.md

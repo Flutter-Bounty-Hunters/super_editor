@@ -3,7 +3,7 @@ import "package:bear/infrastructure/theme/bear_theme.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
-/// All 5 Bear 3.0.7 Callout variants pixel-matched to `clone_spec/media/screenshots/07_callouts_all_5.png`.
+/// All 5 Bear 3.0.7 Callout variants pixel-matched to `doc/clone_spec/media/screenshots/07_callouts_all_5.png`.
 enum BearCalloutType {
   note(
     label: "Note",

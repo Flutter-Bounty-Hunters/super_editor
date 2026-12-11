@@ -17,7 +17,7 @@ import "package:liquid_glass_widgets/liquid_glass_widgets.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
-/// Generates focused, size-optimized marketing MP4 feature demo videos into `demos/`.
+/// Generates focused, size-optimized marketing MP4 feature demo videos into `doc/demos/`.
 ///
 /// Each clip focuses tightly on a single Bear editor component or feature (`700×440`
 /// logical canvas @ 1.5× -> `1050×660` crisp H.264 `.mp4`, 24fps, `+faststart`, silent).
@@ -26,7 +26,7 @@ import "package:super_editor/super_editor.dart";
 ///   flutter test test/bear_demo_videos_test.dart --dart-define=BEAR_RECORD_DEMOS=true
 void main() {
   const recordDemos = bool.fromEnvironment("BEAR_RECORD_DEMOS");
-  const outDirPath = String.fromEnvironment("BEAR_DEMOS_DIR", defaultValue: "demos");
+  const outDirPath = String.fromEnvironment("BEAR_DEMOS_DIR", defaultValue: "doc/demos");
   const demoFilter = String.fromEnvironment("BEAR_DEMO_FILTER");
   const logicalSize = Size(700, 440);
   const fps = 24;

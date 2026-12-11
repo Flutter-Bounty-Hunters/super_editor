@@ -1,11 +1,11 @@
 ---
 name: create-clone-spec
-description: Research the latest public UI and UX of a target application's primary document editor (without installing the app) and produce a reusable, visually verified `clone_spec/` dossier inside `app_clones/<clone>/clone_spec/`. Use when creating or refreshing a target specification before implementing or updating a Super Editor app clone (e.g., Bear, Google Docs, Obsidian, Quill, Slack, Medium, iOS Messenger).
+description: Research the latest public UI and UX of a target application's primary document editor (without installing the app) and produce a reusable, visually verified `clone_spec/` dossier inside `app_clones/<clone>/doc/clone_spec/`. Use when creating or refreshing a target specification before implementing or updating a Super Editor app clone (e.g., Bear, Google Docs, Obsidian, Quill, Slack, Medium, iOS Messenger).
 ---
 
 # Create Clone Spec (`clone_spec/` Dossier Builder)
 
-Build a complete, grounded, reusable reference dossier for any Super Editor app clone under `app_clones/<clone>/clone_spec/` so downstream implementation agents can attempt, verify, and retry cloning the app without redoing research.
+Build a complete, grounded, reusable reference dossier for any Super Editor app clone under `app_clones/<clone>/doc/clone_spec/` so downstream implementation agents can attempt, verify, and retry cloning the app without redoing research.
 
 **Core Principles:**
 - **Primary document screen only:** Capture chrome, layout, typography, styling, formatting, blocks, tables, embeds, popovers, and editor interactions. Explicitly exclude auth, cloud sync, databases, billing, settings dialogs, CLI/MCP integrations, and export pipelines.
@@ -45,7 +45,7 @@ List **all** pages/sections in the target app's official help center/editor docs
 4. **Rich Embeds & Attachments:** **image insertion** (toolbar, paste, drag-and-drop), image resizing/alignment/captions, GIFs, link preview cards, file/PDF attachment cards, video/audio embeds if applicable.
 
 ### Step 4 — Curate, Composite & Visually Inspect Media
-Save all vetted assets inside `app_clones/<clone>/clone_spec/media/`:
+Save all vetted assets inside `app_clones/<clone>/doc/clone_spec/media/`:
 - `media/screenshots/` — Numbered, descriptive stills (`01_main_window_light.png`, …, `16_link_edit_popover.jpg`). Keep crisp PNGs for primary screenshots used for pixel sampling; use compressed JPEGs/WebPs (`max-width: 1000–1400 px`) for secondary shots and multi-image composites.
 - `media/clips/` — Very short, muted MP4 clips (`3–20 s`, `≤ 1 MB` each) for dynamic micro-UX (e.g., live Markdown hiding/revealing, floating toolbar reveal), **paired with a vision-friendly filmstrip PNG** (`<clip>.strip.png`, 4–8 frames tiled) so any image-only vision agent can inspect motion step-by-step.
 - **Alpha-safety rule:** Whenever converting PNGs with transparency to JPEG or compositing them with `ffmpeg`, explicitly flatten onto a white background (`overlay` onto `color=white`) so transparent regions never render black.
@@ -68,7 +68,7 @@ Save all vetted assets inside `app_clones/<clone>/clone_spec/media/`:
 ### Step 6 — Validate Completeness & Loop on Gaps
 Run the validator script:
 ```bash
-python3 .agents/skills/create-clone-spec/scripts/validate_clone_spec.py app_clones/<clone>/clone_spec
+python3 .agents/skills/create-clone-spec/scripts/validate_clone_spec.py app_clones/<clone>/doc/clone_spec
 ```
 Then run a **Completeness Rubric Check** before declaring the dossier `status: "ready"`:
 - [ ] Primary window states covered (idle document, active editing/caret, formatting toolbar/controls, key panels/popovers, dark mode if supported)?
@@ -82,4 +82,4 @@ If any rubric item fails, perform a targeted second harvest pass (max 2 retries)
 ---
 
 ## Reference Example
-For a completed gold-standard output produced by this workflow, inspect `app_clones/bear/clone_spec/`.
+For a completed gold-standard output produced by this workflow, inspect `app_clones/bear/doc/clone_spec/`.
