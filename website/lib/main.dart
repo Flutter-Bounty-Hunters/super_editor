@@ -1,5 +1,6 @@
 import "package:flutter_web_plugins/flutter_web_plugins.dart";
 import "package:material_ui/material_ui.dart";
+import "package:website/elephant/elephant_page.dart";
 import "package:website/homepage/home_page.dart";
 
 void main() {
@@ -15,7 +16,25 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: "SuperEditor - A supercharged rich text editor for Flutter",
       theme: ThemeData(primarySwatch: Colors.blue, fontFamily: "Aeonik"),
-      home: const HomePage(),
+      onGenerateInitialRoutes: (initialRoute) => [
+        _buildRoute(RouteSettings(name: initialRoute)),
+      ],
+      onGenerateRoute: _buildRoute,
+    );
+  }
+
+  Route<void> _buildRoute(RouteSettings settings) {
+    final normalizedPath = (settings.name ?? "/").replaceAll(RegExp(r"/+$"), "");
+    if (normalizedPath == ElephantPage.routeName) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const ElephantPage(),
+      );
+    }
+
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => const HomePage(),
     );
   }
 }
