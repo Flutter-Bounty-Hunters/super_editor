@@ -686,8 +686,9 @@ class LinkifyReaction extends EditReaction {
         }
 
         final caretPosition = selection.extent;
-        if (caretPosition.nodeId != linkifyCandidate.nodeId) {
-          // The selection moved to some other node. Don't linkify.
+        if (caretPosition.nodeId != linkifyCandidate.nodeId || caretPosition.nodePosition is! TextNodePosition) {
+          // The selection moved to some other node, or an earlier reaction converted
+          // the node into a non-text node (e.g., an EditableDocumentNode table). Don't linkify.
           linkifyCandidate = null;
           continue;
         }
@@ -703,7 +704,11 @@ class LinkifyReaction extends EditReaction {
 
         // The caret sits directly after an inserted space. Get the word before
         // the space from the document, and linkify, if it fits a schema.
-        final textNode = document.getNodeById(linkifyCandidate.nodeId)! as TextNode;
+        final textNode = document.getNodeById(linkifyCandidate.nodeId);
+        if (textNode is! TextNode) {
+          linkifyCandidate = null;
+          continue;
+        }
         _extractUpstreamWordAndLinkify(textNode.text, linkifyCandidate.offset);
       } else if ((edit is SubmitParagraphIntention && edit.isStart) ||
           (edit is SplitParagraphIntention && edit.isStart) ||

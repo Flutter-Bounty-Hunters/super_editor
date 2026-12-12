@@ -1,0 +1,97 @@
+{
+  "target_version": "Bear 3.0.7 (macOS)",
+  "sampling_method": "Programmatic RGB pixel extraction from official Bear v2.6-v3.0.7 screenshots via ffmpeg rawvideo",
+  "themes": {
+    "red_graphite_light_default": {
+      "surfaces": {
+        "sidebar_bg": { "hex": "#2E3235", "source": "S03" },
+        "sidebar_selected_pill_bg": { "hex": "#474747", "source": "S03" },
+        "note_list_bg": { "hex": "#FFFFFF", "source": "S03" },
+        "note_list_selected_card_bg": { "hex": "#F3F5F7", "source": "S03, S01 (#F3F4F6)" },
+        "editor_bg": { "hex": "#FFFFFF", "source": "S01" },
+        "glass_top_pill_bg": { "hex": "#FFFFFFE6", "note": "Translucent frosted white capsule with subtle 1px #E6E6E6 border and soft drop shadow", "source": "S01, S14" },
+        "formatting_bar_bg": { "hex": "#F1EEEE", "note": "#F1EEEE in S05, #F3F3F3 in S19; flat borderless pill without heavy drop shadow", "source": "S05, S19" },
+        "inline_tag_pill_bg": { "hex": "#E4E5E6", "source": "S01" },
+        "code_block_bg": { "hex": "#F3F5F7", "source": "S09" },
+        "table_header_bg": { "hex": "#F3F5F7", "source": "S08" },
+        "table_alt_row_bg": { "hex": "#F3F5F7", "source": "S08" },
+        "folded_ellipsis_pill_bg": { "hex": "#EEEEEE", "source": "S10" }
+      },
+      "accents_and_borders": {
+        "bear_red_accent": { "hex": "#DA5052", "usage": "Selected note left bar, caret, unordered list bullets, links, underline stroke, active autocomplete icon", "source": "S03, S01, S10, S12" },
+        "pane_divider": { "hex": "#E6E6E6", "source": "S01, S03" },
+        "card_and_table_border": { "hex": "#DFDFE2", "source": "S08" },
+        "highlight_yellow": { "hex": "#FAF1A0", "usage": "Default ==highlight== pill in Red Graphite v3", "source": "S01" },
+        "find_active_match_bg": { "hex": "#FFEE58", "source": "S13" },
+        "find_inactive_match_bg": { "hex": "#D2E3FC", "source": "S13" }
+      },
+      "text": {
+        "heading_primary": { "hex": "#444444", "source": "S01" },
+        "body_primary": { "hex": "#444444", "source": "S01" },
+        "secondary_snippet": { "hex": "#7D7D7D", "source": "S01, S03" },
+        "muted_metadata_and_syntax": { "hex": "#B5B5B5", "usage": "Timestamps, revealed Markdown tokens (**, ~, ```), gutter H1 icon, WikiLink brackets [[ ]]", "source": "S01, S09, S13" },
+        "checked_todo_text": { "hex": "#9E9E9E", "source": "S10" },
+        "sidebar_text": { "hex": "#E2E4E6", "source": "S03" },
+        "sidebar_icon": { "hex": "#9FA4A8", "source": "S03" }
+      },
+      "callouts": {
+        "note": { "accent_bar": "#4479B2", "bg": "#F7FBFF", "border": "#E3EEF9", "source": "S07" },
+        "tip": { "accent_bar": "#61B147", "bg": "#F8FEF5", "border": "#E3F4DC", "source": "S07" },
+        "important": { "accent_bar": "#B243B3", "bg": "#FFFAFF", "border": "#F2DEF2", "source": "S07" },
+        "warning": { "accent_bar": "#FABC02", "bg": "#FEFDF0", "border": "#FAF0C8", "source": "S07" },
+        "caution": { "accent_bar": "#FF8300", "bg": "#FFF8F1", "border": "#FCE6CF", "source": "S07" }
+      }
+    },
+    "dark_theme_reference": {
+      "note": "Sampled from Bear 3.0.7 Mac App Store dark screenshot (S02, Dracula-like Pro dark theme)",
+      "sidebar_bg": { "hex": "#23252F", "source": "S02" },
+      "note_list_bg": { "hex": "#353845", "source": "S02" },
+      "editor_bg": { "hex": "#353845", "source": "S02" },
+      "glass_top_pill_bg": { "hex": "#4F5261", "source": "S02" }
+    }
+  },
+  "typography": {
+    "source": "S15 (Bear macOS Settings > Typography defaults) + S01",
+    "text_font_family": "BearSansUI-Regular",
+    "text_font_fallback": ["Avenir Next", "Inter", ".AppleSystemUIFont"],
+    "headings_font_family": "BearSansUIHeadline-Regular",
+    "headings_font_fallback": ["Avenir Next", "Inter", ".AppleSystemUIFont"],
+    "code_font_family": "RobotoMono-Regular",
+    "body_font_size_pt": 15,
+    "line_height_em": 1.5,
+    "line_width_em": 48,
+    "line_width_approx_px": 720,
+    "paragraph_spacing_em": 0,
+    "paragraph_indent_em": 0,
+    "heading_scale_approx_pt": {
+      "h1": 28,
+      "h2": 22,
+      "h3": 19,
+      "h4": 17,
+      "h5": 15,
+      "h6": 14
+    },
+    "heading_font_weight": 700
+  },
+  "layout_and_radii": {
+    "sidebar_width_px": 210,
+    "sidebar_inset_margin_px": 8,
+    "sidebar_corner_radius_px": 12,
+    "note_list_width_px": 290,
+    "selected_note_card_radius_px": 8,
+    "selected_note_red_bar_width_px": 4,
+    "top_right_pill_height_px": 36,
+    "top_right_pill_radius_px": 18,
+    "top_right_pill_inset_px": 14,
+    "formatting_bar_height_px": 40,
+    "formatting_bar_radius_px": 10,
+    "callout_radius_px": 6,
+    "callout_left_bar_width_px": 4,
+    "code_block_radius_px": 6,
+    "table_radius_px": 6,
+    "tag_pill_radius_px": 12,
+    "todo_checkbox_size_px": 16,
+    "todo_checkbox_radius_px": 4,
+    "caret_width_px": 2
+  }
+}

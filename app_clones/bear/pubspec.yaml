@@ -5,13 +5,15 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.10.0
 
 resolution: workspace
 
 dependencies:
+  cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
+  liquid_glass_widgets: ^1.26.1
   super_editor:
     path: ../../packages/super_editor
 dev_dependencies:
