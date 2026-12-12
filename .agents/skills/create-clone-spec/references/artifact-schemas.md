@@ -1,0 +1,142 @@
+# `clone_spec/` Artifact Schemas
+
+Every clone dossier lives at `app_clones/<clone>/doc/clone_spec/` and MUST contain the exact directory layout and files below so downstream implementation agents can consume any clone uniformly.
+
+```text
+app_clones/<clone>/doc/clone_spec/
+├── manifest.json
+├── design_tokens.json
+├── visual_spec.md
+├── ux_behaviors.md
+├── content_and_formatting_matrix.md
+├── feature_tiers.md
+├── unknowns.md
+├── sources.md
+└── media/
+    ├── screenshots/
+    │   └── 01_<descriptive_name>.(png|jpg|webp)
+    └── clips/
+        ├── 01_<interaction>.mp4
+        └── 01_<interaction>.strip.png
+```
+
+*(Note: `attempts/` may later be created by implementation/verification jobs; `create-clone-spec` never writes inside `attempts/` and leaves existing `attempts/` untouched when refreshing a spec.)*
+
+---
+
+## 1. `manifest.json`
+Machine-readable entry point and asset index.
+
+```json
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "ISO-8601 timestamp",
+  "clone_directory": "app_clones/<clone>",
+  "target": {
+    "app_name": "Full public app name",
+    "vendor": "Publisher / Company",
+    "platform": "macos_desktop | web_desktop | ios_mobile | android_mobile",
+    "app_store_id": "Optional string (null for web-only apps)",
+    "version": "Exact version or release date anchor",
+    "version_release_date": "ISO-8601 date",
+    "visual_freshness_cutoff": "Release/date after which visuals are valid",
+    "default_theme": "Name of default theme",
+    "reference_viewport": { "width": 1280, "height": 800 }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "feature_tiers": "feature_tiers.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_example.png",
+        "freshness": "version/date",
+        "covers": ["concise list of UI/UX elements visible"]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_example.mp4",
+        "filmstrip": "media/clips/01_example.strip.png",
+        "duration_seconds": 8.0,
+        "freshness": "source & date",
+        "covers": ["dynamic interactions shown"]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 0
+  }
+}
+```
+
+---
+
+## 2. `design_tokens.json`
+Programmatically sampled tokens — every color entry MUST cite a screenshot ID (`"source": "S01"`).
+
+Required top-level keys:
+- `target_version`: string
+- `sampling_method`: description of how RGB values were measured
+- `themes`: object containing at least the default theme (`surfaces`, `accents_and_borders`, `text`, plus app-specific palettes like callouts/syntax/badges) and a dark theme reference if the app supports dark mode
+- `typography`: primary text font, heading font, monospace/code font, open-source fallbacks if proprietary, body font size, line height, column max width, heading scale
+- `layout_and_radii`: pane widths, toolbar/pill heights, corner radii, divider/caret widths
+
+---
+
+## 3. `visual_spec.md`
+Buildable Flutter visual blueprint organized into:
+1. **Window Shell & Pane Architecture** (layout regions, widths, collapse modes, dividers, titlebar/header chrome)
+2. **Toolbars & Formatting Controls** (exact button order, icon anatomy, grouping, dropdown indicators, positioning)
+3. **Floating Panels, Dialogs & Overlays** (info/outline panels, find/replace, link editors, autocomplete menus, selection popovers)
+4. **Document Content & Component Visuals** (markdown table mapping every element to its exact visual spec and screenshot IDs)
+
+---
+
+## 4. `ux_behaviors.md`
+Behavioral rules and interaction triggers organized into:
+1. **Signature Editor Mechanics** (live markdown/rich-text rules, toolbar visibility/persistence, lists/todos/folding, tables, link management & previews, images/attachments, autocomplete/slash commands, find & replace, focus/pane modes)
+2. **Keyboard Shortcuts Table** (verified shortcuts for the target platform)
+
+---
+
+## 5. `content_and_formatting_matrix.md`
+Exhaustive verification checklist for `super_editor` capabilities across 4 mandatory tables:
+1. **Inline Formatting & Spans** (syntax/trigger, shortcut, toolbar control, rendering & edit UX, ref ID)
+2. **Block Formatting & Structure** (headings, lists, todos, quotes, callouts, code blocks, dividers, special blocks)
+3. **Tables** (creation, row/column editing, alignment, cell formatting rules, shortcuts)
+4. **Rich Embeds, Images, Link Previews & File Attachments** (insertion paths, resize/crop/alignment controls, preview cards, file chips)
+
+If a target app genuinely does not support one of these categories (e.g., iOS Messages does not have tables), explicitly state `"Not supported by target app"` in that section rather than omitting the section.
+
+---
+
+## 6. `feature_tiers.md`
+Clear scope triage for downstream cloning attempts:
+- **Tier 1 — Iconic Visual Identity & Core Everyday Editing** *(Must Have)*
+- **Tier 2 — Signature Rich Blocks, Popovers & Polish** *(High-Impact)*
+- **Tier 3 — Specialized Heavy Engines** *(Defer / Stretch — e.g., Mermaid, MathJax, PDF renderers, OCR)*
+- **Explicitly Out of Scope** *(Do Not Build — auth, sync, DB persistence, billing, settings UI, CLI/extensions)*
+
+---
+
+## 7. `unknowns.md`
+Honest log of every visual or behavioral detail public evidence could not confirm with certainty (e.g., proprietary font licensing, exact animation curves/ms, uncaptured submenu layouts, caret edge cases), paired with pragmatic implementation guidance.
+
+---
+
+## 8. `sources.md`
+Dated provenance list of every API endpoint, documentation page, blog post, video, or repository URL consulted.

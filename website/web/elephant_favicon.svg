@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Left broad fan ear -->
+  <path fill="#DD4C4F" d="M31 22 C15 14, 3 25, 5 44 C7 61, 18 70, 31 63 Z"/>
+  <!-- Right broad fan ear -->
+  <path fill="#DD4C4F" d="M69 22 C85 14, 97 25, 95 44 C93 61, 82 70, 69 63 Z"/>
+  <!-- Subtle inner ear softness -->
+  <path fill="#FFFFFF" fill-opacity="0.22" d="M27 30 C18 27, 13 35, 14 46 C15 55, 22 58, 27 54 Z"/>
+  <path fill="#FFFFFF" fill-opacity="0.22" d="M73 30 C82 27, 87 35, 86 46 C85 55, 78 58, 73 54 Z"/>
+  <!-- Head dome + cheeks + curled trunk -->
+  <path fill="#DD4C4F" d="M50 14 C68 14, 77 26, 75 45 C74 57, 68 65, 59 67 C58 75, 60 79, 66 79 C71 79, 73 74, 71 70 C70 67, 74 65, 77 68 C82 74, 79 87, 67 89 C52 91, 44 82, 43 68 C32 65, 26 57, 25 45 C23 26, 32 14, 50 14 Z"/>
+  <!-- White tusks -->
+  <path fill="#FFFFFF" d="M39 58 C34 62, 31 67, 33 72 C36 71, 40 66, 42 61 Z"/>
+  <path fill="#FFFFFF" d="M61 58 C66 62, 69 67, 67 72 C64 71, 60 66, 58 61 Z"/>
+  <!-- Eyes -->
+  <circle cx="39.5" cy="43" r="3.6" fill="#FFFFFF"/>
+  <circle cx="60.5" cy="43" r="3.6" fill="#FFFFFF"/>
+</svg>
