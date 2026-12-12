@@ -537,6 +537,15 @@ abstract class EditableDocumentNode extends DocumentNode {
   ///  * This position is on the downstream edge of an expanded selection -> [TextAffinity.downstream]
   NodePosition imePositionToNodePosition(int imePosition, [TextAffinity? expandedSelectionEdge]);
 
+  /// Returns `true` if this node can accept plain text insertion at the given [position],
+  /// or `false` otherwise.
+  ///
+  /// Defaults to `false` so non-text [EditableDocumentNode]s (such as attachment lists)
+  /// reject typed text input without mutating selection or undo history. Subclasses that
+  /// support text editing should override this to return `true` for editable positions and
+  /// register an [EditRequest] handler for `InsertPlainTextAtCaretRequest`.
+  bool canInsertTextAt(NodePosition position) => false;
+
   /// Returns `true` if this node can split itself at the given [position].
   ///
   /// It's expected that various nodes can't split at all, e.g., images and

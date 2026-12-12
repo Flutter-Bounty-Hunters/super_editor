@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-08T17:50:00-05:00",
+  "clone_directory": "app_clones/bear",
+  "target": {
+    "app_name": "Bear: Markdown Notes & Journal",
+    "vendor": "Shiny Frog",
+    "platform": "macos_desktop",
+    "app_store_id": "1091189122",
+    "version": "3.0.7",
+    "version_release_date": "2026-11-30T08:30:34Z",
+    "visual_freshness_cutoff": "v2.6 (2025-09 macOS 26 Liquid Glass UI refresh)",
+    "default_theme": "Red Graphite (Light)",
+    "reference_viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "feature_tiers": "feature_tiers.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_main_window_light_v3.png",
+        "freshness": "v3.0.7 (2026-11)",
+        "covers": ["2-pane layout", "Red Graphite light", "Liquid Glass top-right BIU pill", "note list selected card with red bar", "inline tag pill", "Hide-Markdown revealed bold + red caret", "Caution callout", "todos", "yellow highlight", "red link with edit glyph"]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_main_window_dark_v3.png",
+        "freshness": "v3.0.7 (2026-11)",
+        "covers": ["3-pane dark theme", "floating inset sidebar", "Notes/Archive/Trash/Tags + TagCons + pins", "folded and unfolded headings with ... pill", "dark table", "nested bullets", "dark Liquid Glass top-right pill"]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_sidebar_and_notelist_liquid_glass.png",
+        "freshness": "v2.6+ (2025-09)",
+        "covers": ["Red Graphite floating rounded sidebar", "traffic lights + settings sliders icon", "circular glass New Note & Search buttons", "selected note card with #DA5052 left bar"]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_pane_modes_3_2_1.jpg",
+        "freshness": "v2.x structural reference (pre-Liquid-Glass sidebar chrome)",
+        "covers": ["3-pane (^3)", "2-pane (^2)", "1-pane Focus Mode (^1)", "editor column centering"]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_formatting_bar_mac.png",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["macOS bottom Formatting Bar", "exact 10 icons and 3 visual groups", "dropdown chevrons on Heading and List buttons"]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_info_panel_v3.jpg",
+        "freshness": "v3.0.7 (2026-11)",
+        "covers": ["Info Panel popover", "3-tab segmented pill (Statistics, Table of Contents, Backlinks)", "light and dark variants"]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_callouts_all_5.png",
+        "freshness": "v2.4.5+ (2025-06)",
+        "covers": ["All 5 callout types: Note (blue), Tip (green), Important (purple), Warning (yellow), Caution (orange)"]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_table_component.png",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["Bear table styling", "bold shaded header", "alternating row fill", "rounded border", "red links with edit-pencil icon"]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_code_block.png",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["Fenced code block container", "muted backticks and language label", "syntax highlighting", "RobotoMono font"]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_lists_todos_and_folding.jpg",
+        "freshness": "v2.x/3.x official FAQ composite",
+        "covers": ["Rounded square todo checkboxes (unchecked + greyed checked, no strikethrough)", "4-level red bullet progression (filled dot, hollow dot, filled diamond, hollow diamond)", "list folding chevrons and ... ellipsis pill"]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_heading_gutter_menu.jpg",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["Heading left-gutter indicator (H1)", "heading popover menu (Heading 1-6, Toggle Folding, Fold/Unfold All Headers, Copy Link to here)"]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_tag_and_wikilink_autocomplete.jpg",
+        "freshness": "v2.x/3.x official FAQ composite",
+        "covers": ["Inline #tag pill while typing", "Tag autocomplete popover with TagCon + bold prefix match", "[[Note/Heading autocomplete popover"]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_find_and_replace_bar.jpg",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["In-note Find & Replace bar", "red focus border", "yellow active match + soft blue inactive matches", "WikiLinks with muted brackets", "horizontal rule"]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_typewriter_mode_v3.jpg",
+        "freshness": "v3.0.3+ (2026-10)",
+        "covers": ["Typewriter Mode vertical centering", "v3 Liquid Glass BIU | info | more top-right capsule", "Bear red caret"]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_typography_defaults.jpg",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["Default fonts (BearSansUI, BearSansUIHeadline, RobotoMono)", "15pt size", "1.5em line height", "48em line width", "0em paragraph spacing/indent"]
+      },
+      {
+        "id": "S16",
+        "path": "media/screenshots/16_link_edit_popover_and_preview.jpg",
+        "freshness": "v2.6+ (2025-12 blog & FAQ)",
+        "covers": ["Inline link revealed edit state [Bear App](pencil)", "Edit Link popover (Title, URL, Show Preview checkbox, Cancel, Done)", "Link Preview card with hero image, domain, and bottom-right edit pencil"]
+      },
+      {
+        "id": "S17",
+        "path": "media/screenshots/17_images_gifs_and_pdf_attachments.jpg",
+        "freshness": "v2.8+ (2026-04 blog & FAQ)",
+        "covers": ["Drag-and-drop image insertion with caret & + badge", "inline GIF with bottom-right GIF pill badge", "PDF attachment compact card vs full-page preview"]
+      },
+      {
+        "id": "S18",
+        "path": "media/screenshots/18_table_alignment_and_rich_cells.jpg",
+        "freshness": "v2.x/3.x blog",
+        "covers": ["Table column alignment (Left, Center, Right)", "rich cell formatting (bold row, highlights, red underlines)", "inline #tag inside H1 heading"]
+      },
+      {
+        "id": "S19",
+        "path": "media/screenshots/19_nested_styles_footnotes_and_stylebar.jpg",
+        "freshness": "v2.x/3.x official guide",
+        "covers": ["Nested styles in heading (bold+italic+highlight+underline)", "red superscript footnote numeral", "muted strikethrough", "inline image", "Style Bar positioned in editor window"]
+      },
+      {
+        "id": "S20",
+        "path": "media/screenshots/20_emoji_autocomplete.jpg",
+        "freshness": "v2.x/3.x official FAQ",
+        "covers": ["Emoji autocomplete popover triggered by :alias with bold prefix match"]
+      },
+      {
+        "id": "S21",
+        "path": "media/screenshots/21_math_and_mermaid_editing.jpg",
+        "freshness": "v2.5-v2.9.2 (2025-2026 FAQ)",
+        "covers": ["Inline LaTeX $source$ pill beside live equation", "Block $$source$$ box above live integral", "Mermaid code block above rendered flowchart"]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_live_markdown_hide_reveal.mp4",
+        "filmstrip": "media/clips/01_live_markdown_hide_reveal.strip.png",
+        "duration_seconds": 20.66,
+        "freshness": "bear.app homepage official animation",
+        "covers": ["Typing # + space -> H1 with left-gutter indicator", "Gutter indicator hiding on blur", "Live highlight, bold, italic syntax hiding", "Red underline with inline ~ reveal while caret is adjacent"]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 1950000
+  }
+}
