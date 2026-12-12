@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 import "package:url_launcher/url_launcher.dart";
+import "package:website/elephant/elephant_page.dart";
 
 class Header extends StatelessWidget {
   const Header({super.key, required this.displayCollapsedNavigation});
@@ -15,7 +16,7 @@ class Header extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildLogo(),
-          if (!displayCollapsedNavigation) _buildNavBar(),
+          if (!displayCollapsedNavigation) _buildNavBar(context),
         ],
       ),
     );
@@ -29,9 +30,14 @@ class Header extends StatelessWidget {
     );
   }
 
-  Widget _buildNavBar() {
+  Widget _buildNavBar(BuildContext context) {
     return const Row(
       children: [
+        _RouteLink(
+          routeName: ElephantPage.routeName,
+          child: Text("Elephant Demo"),
+        ),
+        SizedBox(width: 8),
         _Link(
           url: "https://github.com/superlistapp/super_editor",
           child: Text("Github"),
@@ -123,20 +129,26 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                       height: 44,
                     ),
                   ),
-                  const Column(
+                  Column(
                     children: [
-                      SizedBox(height: 16),
-                      _Link(
+                      const SizedBox(height: 16),
+                      _RouteLink(
+                        routeName: ElephantPage.routeName,
+                        onBeforeNavigate: _toggle,
+                        child: const Text("Elephant Demo"),
+                      ),
+                      const SizedBox(height: 8),
+                      const _Link(
                         url: "https://github.com/superlistapp/super_editor",
                         child: Text("Github"),
                       ),
-                      SizedBox(height: 8),
-                      _Link(
+                      const SizedBox(height: 8),
+                      const _Link(
                         url: "https://github.com/superlistapp/super_editor/wiki",
                         child: Text("Docs"),
                       ),
-                      SizedBox(height: 16),
-                      _DownloadButton(),
+                      const SizedBox(height: 16),
+                      const _DownloadButton(),
                     ],
                   ),
                 ],
@@ -155,6 +167,39 @@ class _DrawerLayoutState extends State<DrawerLayout> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _RouteLink extends StatelessWidget {
+  const _RouteLink({
+    required this.routeName,
+    required this.child,
+    this.onBeforeNavigate,
+  });
+
+  final String routeName;
+  final Widget child;
+  final VoidCallback? onBeforeNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        onBeforeNavigate?.call();
+        Navigator.of(context).pushNamed(routeName);
+      },
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.all(Colors.white),
+        minimumSize: WidgetStateProperty.all(const Size(72, 48)),
+        textStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontFamily: "Aeonik",
+            fontSize: 16,
+          ),
+        ),
+      ),
+      child: child,
     );
   }
 }

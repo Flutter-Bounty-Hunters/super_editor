@@ -33,6 +33,14 @@ jobs:
       # Checkout the PR branch
       - uses: actions/checkout@v3
 
+      # flutter-action uses unzip to extract the Windows SDK archive.
+      - name: Ensure unzip is available
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+          fi
+
       # Setup Flutter environment
       - uses: subosito/flutter-action@v2
         with:

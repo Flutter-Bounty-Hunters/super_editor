@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Verify a recorded clone demo MP4 (dimensions, codec, fps, seamless loop diff)
+and extract keyframe PNGs (+ optional tiled contact sheet) for mandatory visual QA.
+
+Uses Python 3 stdlib + ffprobe/ffmpeg only (zero third-party dependencies).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Validate clone demo MP4 metrics, seamless loop parity, and extract QA PNGs."
+    )
+    parser.add_argument("mp4", help="Path to the recorded .mp4 file")
+    parser.add_argument(
+        "--out-dir",
+        help="Scratch directory to write extracted keyframe PNGs (do not use /tmp or the repo)",
+    )
+    parser.add_argument(
+        "--timestamps",
+        nargs="*",
+        type=float,
+        help="Optional explicit timestamps (in seconds) to extract; defaults to 6 evenly spaced frames including start & end",
+    )
+    parser.add_argument(
+        "--contact-sheet",
+        action="store_true",
+        help="Also generate a 3x2 tiled contact_sheet.png in --out-dir for fast visual overview",
+    )
+    parser.add_argument(
+        "--expected-width",
+        type=int,
+        default=900,
+        help="Expected canonical video width in pixels (default: 900; pass 0 to skip check)",
+    )
+    parser.add_argument(
+        "--max-loop-diff",
+        type=float,
+        default=0.5,
+        help="Maximum acceptable mean RGB diff (0..255) between Frame 0 and final frame (default: 0.5)",
+    )
+    return parser.parse_args()
+
+
+def probe_video(mp4_path: str) -> dict:
+    raw = subprocess.check_output(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=codec_name,pix_fmt,width,height,r_frame_rate,nb_frames,duration",
+            "-of",
+            "json",
+            mp4_path,
+        ]
+    )
+    streams = json.loads(raw).get("streams", [])
+    if not streams:
+        raise RuntimeError(f"No video stream found in {mp4_path}")
+    return streams[0]
+
+
+def compute_loop_diff(mp4_path: str, width: int, height: int) -> tuple[int, float]:
+    raw = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-i",
+            mp4_path,
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "pipe:1",
+        ]
+    )
+    frame_size = width * height * 3
+    if frame_size == 0 or len(raw) < frame_size:
+        raise RuntimeError("Decoded video has 0 frames")
+    n_frames = len(raw) // frame_size
+    first = raw[:frame_size]
+    last = raw[(n_frames - 1) * frame_size : n_frames * frame_size]
+    mean_diff = sum(abs(a - b) for a, b in zip(first, last)) / frame_size
+    return n_frames, mean_diff
+
+
+def extract_frames(
+    mp4_path: str,
+    out_dir: str,
+    duration: float,
+    timestamps: list[float] | None,
+    contact_sheet: bool,
+) -> None:
+    os.makedirs(out_dir, exist_ok=True)
+    if timestamps:
+        points = [(f"frame_{i+1:02d}_{t:.2f}s.png", t) for i, t in enumerate(timestamps)]
+    else:
+        end_t = max(0.0, duration - 0.1)
+        points = [
+            ("01_start.png", min(0.1, end_t)),
+            ("02_beat1.png", duration * 0.22),
+            ("03_beat2.png", duration * 0.44),
+            ("04_beat3.png", duration * 0.66),
+            ("05_beat4.png", duration * 0.84),
+            ("06_end.png", end_t),
+        ]
+
+    for filename, t in points:
+        subprocess.check_call(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-ss",
+                f"{max(0.0, t):.3f}",
+                "-i",
+                mp4_path,
+                "-frames:v",
+                "1",
+                os.path.join(out_dir, filename),
+            ]
+        )
+
+    if contact_sheet:
+        # 3x2 tiled overview with 450px tile width
+        fps_sample = max(0.1, 6.0 / max(duration, 0.5))
+        subprocess.check_call(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                mp4_path,
+                "-vf",
+                f"fps={fps_sample:.4f},scale=450:-2:flags=lanczos,tile=3x2:padding=6:margin=6:color=0xE5E5E5",
+                "-frames:v",
+                "1",
+                os.path.join(out_dir, "contact_sheet.png"),
+            ]
+        )
+
+
+def main() -> int:
+    args = parse_args()
+    if not os.path.isfile(args.mp4):
+        print(f"ERROR: File not found: {args.mp4}", file=sys.stderr)
+        return 2
+
+    info = probe_video(args.mp4)
+    width = int(info["width"])
+    height = int(info["height"])
+    codec = info.get("codec_name", "")
+    pix_fmt = info.get("pix_fmt", "")
+    fps_str = info.get("r_frame_rate", "")
+    duration = float(info.get("duration", 0.0))
+    size_kb = os.path.getsize(args.mp4) / 1024.0
+
+    n_frames, mean_diff = compute_loop_diff(args.mp4, width, height)
+
+    print(
+        f"Video: {os.path.basename(args.mp4)} | {width}x{height} | {fps_str} fps | "
+        f"{codec}/{pix_fmt} | {duration:.2f}s ({n_frames} frames) | {size_kb:.1f} KB"
+    )
+    print(f"Loop check (Frame 0 vs Frame {n_frames - 1}): mean_diff = {mean_diff:.4f}")
+
+    issues: list[str] = []
+    if width % 2 != 0 or height % 2 != 0:
+        issues.append(f"Dimensions must be even for yuv420p, got {width}x{height}")
+    if args.expected_width > 0 and width != args.expected_width:
+        issues.append(f"Expected width {args.expected_width}, got {width}")
+    if codec != "h264" or pix_fmt != "yuv420p":
+        issues.append(f"Expected h264/yuv420p, got {codec}/{pix_fmt}")
+    if mean_diff > args.max_loop_diff:
+        issues.append(
+            f"Seamless loop diff {mean_diff:.4f} exceeds threshold {args.max_loop_diff:.4f}"
+        )
+
+    if args.out_dir:
+        extract_frames(args.mp4, args.out_dir, duration, args.timestamps, args.contact_sheet)
+        print(f"Extracted QA PNGs to: {args.out_dir}")
+
+    if issues:
+        for issue in issues:
+            print(f"FAIL: {issue}", file=sys.stderr)
+        return 1
+
+    print("PASS: All video encoding and seamless-loop checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
