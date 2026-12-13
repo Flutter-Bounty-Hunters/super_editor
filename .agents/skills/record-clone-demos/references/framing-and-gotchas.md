@@ -1,12 +1,15 @@
 # Framing Patterns, Loop Hygiene & Hard-Won Gotchas
 
-Lessons captured across Bear 3.0.7's 16 approved feature demo videos (`01_live_markdown_and_reveal.mp4` through `16_typewriter_mode.mp4`).
+Lessons captured across **Bear 3.0.7** (16 light-theme clips) and **Obsidian 1.15.1** (16 dark-theme clips).
 
 ---
 
-## 1. Framing & Zero-Wasted-Height Discipline
+## 1. Framing, Theme Polarity & Zero-Wasted-Height Discipline
 
-Users immediately notice excess vertical whitespace. Treat every pixel of height as intentional:
+Users immediately notice inconsistent themes or excess vertical whitespace. Treat every pixel of height and canvas tone as intentional:
+
+- **One theme polarity for the whole library:** Keep every clip in the clone's flagship theme (e.g., all dark `#1A1A1A`/`#1C1C1C` for Obsidian, all light `#FFFFFF` for Bear) unless a clip specifically demonstrates theme switching. Pass `--expected-theme dark|light` to `verify_demo_video.py` so a single misconfigured clip can never slip through.
+- **Tight active vertical fill (`Unused bottom band <= 30%`, ideally `< 15%`):** Measure the tallest state actually rendered during the clip and size the logical viewport / crop height directly to it. Never leave half of the canvas empty below the content; `verify_demo_video.py` automatically measures and fails clips with `> 30%` pure unused bottom background.
 
 ### Pattern A — High-DPI Macro Crop (Inline & Block Features)
 Best for live Markdown, headings, todos, lists, folding, callouts, tables, code blocks, footnotes:
@@ -46,8 +49,10 @@ Best for autocomplete popovers, Find & Replace, Info Panel, Typewriter Mode:
 
 ---
 
-## 3. Smooth Scroll, Caret Blink & Animation Capture
+## 3. Smooth Scroll, Syntax Pacing, Caret Blink & Animation Capture
 
+- **Pre-conversion syntax pause (`~220–350 ms`):** When typing Markdown syntax that transforms immediately on a trigger character (`## `, `**bold**`, `==highlight==`, `> `, ```` ``` ````, `---`), add a short `hold(250..350)` *right before* the trigger keystroke so a silent viewer can read the raw syntax before it converts.
+- **Natural exit from styled inline pills:** After typing a `#tag`, inline code span, or highlight, visibly type the exiting Space/Enter or ArrowRight step so the caret clearly leaves the pill instead of seeming to teleport.
 - **Never use `hold()` or `captureFrame(repeat: N)` across an animating transition.** Repeating a single frame freezes `ScrollController.animateTo`, `AnimatedSize`, `PopupMenu` fades, animated GIFs, and caret blinking.
 - For Typewriter Mode or live-scrolling edits, pass `animateEveryFrame: true` to `typeText` and `pressEnter` so each `1/24 s` tick advances and captures the smooth vertical glide.
 - For final hero holds where the caret is parked at the end of the text, prefer `recordAnimation(ms)` over `hold(ms)` so the caret blinks naturally rather than freezing off-blink.
@@ -69,7 +74,7 @@ Best for autocomplete popovers, Find & Replace, Info Panel, Typewriter Mode:
 
 **Golden Rule — Clone, Don't Improvise:**
 - Never invent borders, strokes, shadows, or boosted contrast to make an element "pop" in a marketing clip (for example, Obsidian's default `--code-background` is genuinely a subtle `#232323` on `#1C1C1C` with `4 px` radius and **no border** — adding a stroke or brighter fill breaks fidelity).
-- Whenever a color, surface, or interaction looks subtle or questionable during frame QA, **verify against `doc/clone_spec/` (`design_tokens.json`, target CSS, and reference screenshots) first**. Only change genuine deviations from the target app.
+- Whenever a color, surface, alignment, or live-conversion behavior looks subtle or questionable during frame QA, **verify against `doc/clone_spec/` (and observed target-app behavior) first** — never assume stock `super_editor` reactions match the target app (e.g., Obsidian Live Preview renders `# ` at heading size while keeping `#` visible until the caret moves off the line).
 - **Simulate authentic user behavior only:** Every character typed by the caret must be genuinely typeable by a real user on a keyboard. Never programmatically inject non-keyboard characters (like `🔴`/`🔵` circle emojis) or skip a real popover/picker/menu via `InsertPlainTextAtCaretRequest` or direct document edits just to speed up a clip. Always open the real popover/menu and click or keyboard-select; if repeating the popover for every variant makes the clip too long, trim the showcase to 2–4 representative items instead.
 - **Audit blank-note creation before scripting (no pre-populated shortcuts):** Reference screenshots almost always show pre-populated notes, which hides missing or stubbed authoring triggers (e.g., an empty-state guard like `properties.isNotEmpty`, a hardcoded `status: draft` add-button stub, or a missing `---` line-1 reaction). For every authoring feature, verify the real creation triggers in `doc/clone_spec/ux_behaviors.md`, fix any missing/stubbed trigger in `lib/` with a blank-note widget test first, and record the clip creating the construct from scratch.
 - For silent-viewer clarity, choose showcase content whose payoff happens *in the active clip's mode* (e.g., show `%%comments%%` vanishing in a Reading View / Mode-Switching clip rather than in a Live Preview clip where `%%` stays visible), and visually distinguish non-left clicks (`Right-click` double-ring + badge, `Cmd + Click` badge).
@@ -79,6 +84,9 @@ Visual frame QA during clone demos consistently catches real product issues — 
 | Bug Category | What Appears in Frames | Proper Fix in Clone / Harness |
 |---|---|---|
 | Pre-populated fixture hiding missing/stubbed creation | Structured feature (e.g. YAML Properties) already exists on Frame 0 instead of being created live; `⌘;` appends hardcoded dummy data or `---` does nothing | Audit `ux_behaviors.md` creation triggers from a blank note; remove `isNotEmpty` creation blockers, replace dummy stubs with empty focused inputs, add blank-note widget tests, and start the clip before the construct exists |
+| Ghost underlays on collapsed sections/callouts | Collapsing a callout or folded heading hides the text, but inline-code or highlight background pills still float in empty space | Skip hidden/collapsed node IDs inside custom `DocumentUnderlayBuilder`s and `DocumentOverlayBuilder`s |
+| Unexpected horizontal inset on custom blocks | Tables, code blocks, or callouts sit indented farther right than sibling body paragraphs | Audit stylesheet `padding` vs. component internal `margin`/`padding` so custom blocks share the exact left content edge of paragraphs unless the target app indents them |
+| Wrong live Markdown conversion timing | Typing `# ` either keeps regular body size until Enter or erases `#` immediately even while the caret is still on the line | Verify the target app's exact mid-typing behavior (e.g. Obsidian Live Preview styles `# ` as heading immediately while keeping `#` visible until the caret leaves the line) rather than relying on stock `super_editor` reactions |
 | Missing desktop caret in widget tests | Caret invisible on Frame 0, while typing, and on cursor taps | Set `debugDefaultTargetPlatformOverride = TargetPlatform.macOS`, call `controller.focusEditor()`, and assert `expect(find.byKey(DocumentKeys.caret), findsOneWidget)` |
 | Embedded `TextField` in `DocumentComponent` | Broken selection, focus fights, non-native editing | Build custom blocks (e.g. tables) with native Super Editor `DocumentComponent` + `TextComponent` only |
 | Multi-line wrapped inline spans (`code`, `highlight`, `tag`) | One giant bounding box spanning unrelated words between lines, or sharp unpadded `TextStyle.backgroundColor` | Compute snug per-line rectangles (`_computeLineRectsForSpan`) in a `DocumentUnderlayBuilder` matching target radius/padding/fill |
@@ -91,8 +99,27 @@ Visual frame QA during clone demos consistently catches real product issues — 
 
 ---
 
-## 6. Reference Shot List (Bear 3.0.7 — 16 Clips, ~2.18 MB Total)
+## 6. Reference Shot Lists
 
+### Obsidian 1.15.1 (Dark Theme — 16 Clips)
+1. `01_live_preview_markdown.mp4` — Caret-aware Live Preview inline Markdown
+2. `02_six_color_highlights.mp4` — 6-color highlights via real swatch popover
+3. `03_headings_and_folding.mp4` — Live heading syntax & section folding
+4. `04_smart_lists_and_tasks.mp4` — Nested lists & interactive task checkboxes
+5. `05_callouts.mp4` — Callouts, collapse & right-click type switcher
+6. `06_visual_tables.mp4` — Native Super Editor visual table creation & editing
+7. `07_code_blocks.mp4` — Syntax-highlighted fenced code blocks
+8. `08_footnotes.mp4` — Inline & bottom-linked footnotes
+9. `09_yaml_properties.mp4` — Blank-note `---` YAML Properties creation & editing
+10. `10_wikilink_autocomplete.mp4` — `[[` wikilink autocomplete popover
+11. `11_slash_commands.mp4` — `/` slash command palette
+12. `12_image_resize_and_lightbox.mp4` — Inline image embed, drag resize & lightbox
+13. `13_live_transclusion_and_page_preview.mp4` — `![[Note#Heading]]` live transclusion & Cmd+Hover Page Preview
+14. `14_find_and_replace.mp4` — In-note Find & Replace
+15. `15_live_reading_and_source_modes.mp4` — Live Preview ↔ Reading View ↔ Source Mode
+16. `16_stacked_tabs_and_command_palette.mp4` — Command Palette (`⌘P`) & Stacked Tabs
+
+### Bear 3.0.7 (Light Theme — 16 Clips)
 1. `01_live_markdown_and_reveal.mp4` (`900×396`) — Live inline Markdown & caret hide/reveal
 2. `02_headings.mp4` (`900×656`) — Headings H1–H6
 3. `03_todos.mp4` (`900×396`) — Interactive todos

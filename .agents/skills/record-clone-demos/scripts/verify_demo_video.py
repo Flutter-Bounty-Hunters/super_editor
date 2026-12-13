@@ -58,6 +58,17 @@ def parse_args() -> argparse.Namespace:
         default=0.5,
         help="Maximum acceptable mean RGB diff (0..255) between Frame 0 and final frame (default: 0.5)",
     )
+    parser.add_argument(
+        "--expected-theme",
+        choices=("dark", "light"),
+        help="Optional expected canvas theme polarity ('dark' or 'light') to catch accidental background flips across a library",
+    )
+    parser.add_argument(
+        "--max-bottom-dead-frac",
+        type=float,
+        default=0.30,
+        help="Maximum acceptable fraction of pure empty background at the bottom across the entire clip (default: 0.30; pass 0 to skip)",
+    )
     return parser.parse_args()
 
 
@@ -82,7 +93,16 @@ def probe_video(mp4_path: str) -> dict:
     return streams[0]
 
 
-def compute_loop_diff(mp4_path: str, width: int, height: int) -> tuple[int, float]:
+def analyze_decoded_frames(
+    mp4_path: str, width: int, height: int
+) -> tuple[int, float, tuple[int, int, int], str, float]:
+    """Decode all RGB frames once and compute:
+    - total frame count
+    - Frame 0 vs final frame mean RGB diff
+    - detected canvas background RGB (from bottom-right corner of Frame 0)
+    - theme polarity ('dark' or 'light')
+    - unused bottom dead-space fraction across sampled frames
+    """
     raw = subprocess.check_output(
         [
             "ffmpeg",
@@ -104,7 +124,48 @@ def compute_loop_diff(mp4_path: str, width: int, height: int) -> tuple[int, floa
     first = raw[:frame_size]
     last = raw[(n_frames - 1) * frame_size : n_frames * frame_size]
     mean_diff = sum(abs(a - b) for a, b in zip(first, last)) / frame_size
-    return n_frames, mean_diff
+
+    # Sample background RGB from bottom-right interior pixel (inset by 4 px to avoid edge artifacts).
+    sample_x = max(0, width - 5)
+    sample_y = max(0, height - 5)
+    bg_idx = (sample_y * width + sample_x) * 3
+    bg_rgb = (first[bg_idx], first[bg_idx + 1], first[bg_idx + 2])
+    luma = 0.2126 * bg_rgb[0] + 0.7152 * bg_rgb[1] + 0.0722 * bg_rgb[2]
+    detected_theme = "dark" if luma < 128.0 else "light"
+
+    # Scan up to 16 evenly spaced frames from bottom up to find the lowest row containing
+    # non-background pixels (tolerance = 14 per channel to ignore H.264 compression noise).
+    sample_count = min(n_frames, 16)
+    sample_indices = (
+        [0]
+        if sample_count == 1
+        else sorted({round(i * (n_frames - 1) / (sample_count - 1)) for i in range(sample_count)})
+    )
+    bg_r, bg_g, bg_b = bg_rgb
+    row_stride = width * 3
+    x_step = max(1, width // 180)
+    max_content_y = 0
+
+    for fi in sample_indices:
+        base = fi * frame_size
+        for y in range(height - 1, max_content_y, -1):
+            row_start = base + y * row_stride
+            found = False
+            for x in range(0, width, x_step):
+                px = row_start + x * 3
+                if (
+                    abs(raw[px] - bg_r) > 14
+                    or abs(raw[px + 1] - bg_g) > 14
+                    or abs(raw[px + 2] - bg_b) > 14
+                ):
+                    max_content_y = y
+                    found = True
+                    break
+            if found:
+                break
+
+    bottom_dead_frac = max(0.0, (height - 1 - max_content_y) / height) if height > 0 else 0.0
+    return n_frames, mean_diff, bg_rgb, detected_theme, bottom_dead_frac
 
 
 def extract_frames(
@@ -181,13 +242,19 @@ def main() -> int:
     size_kb = os.path.getsize(args.mp4) / 1024.0
     aspect_ratio = width / height if height > 0 else 0.0
 
-    n_frames, mean_diff = compute_loop_diff(args.mp4, width, height)
+    n_frames, mean_diff, bg_rgb, detected_theme, bottom_dead_frac = analyze_decoded_frames(
+        args.mp4, width, height
+    )
+    bg_hex = f"#{bg_rgb[0]:02X}{bg_rgb[1]:02X}{bg_rgb[2]:02X}"
 
     print(
         f"Video: {os.path.basename(args.mp4)} | {width}x{height} ({aspect_ratio:.2f}:1) | "
         f"{fps_str} fps | {codec}/{pix_fmt} | {duration:.2f}s ({n_frames} frames) | {size_kb:.1f} KB"
     )
-    print(f"Loop check (Frame 0 vs Frame {n_frames - 1}): mean_diff = {mean_diff:.4f}")
+    print(
+        f"Loop check (Frame 0 vs Frame {n_frames - 1}): mean_diff = {mean_diff:.4f} | "
+        f"Canvas: {bg_hex} ({detected_theme}) | Unused bottom band: {bottom_dead_frac * 100:.1f}%"
+    )
 
     issues: list[str] = []
     if width % 2 != 0 or height % 2 != 0:
@@ -209,6 +276,16 @@ def main() -> int:
     if mean_diff > args.max_loop_diff:
         issues.append(
             f"Seamless loop diff {mean_diff:.4f} exceeds threshold {args.max_loop_diff:.4f}"
+        )
+    if args.expected_theme and detected_theme != args.expected_theme:
+        issues.append(
+            f"Canvas theme polarity is '{detected_theme}' ({bg_hex}), expected '{args.expected_theme}' "
+            "(keep one consistent theme across the demo library)"
+        )
+    if args.max_bottom_dead_frac > 0 and bottom_dead_frac > args.max_bottom_dead_frac:
+        issues.append(
+            f"Unused bottom dead-space is {bottom_dead_frac * 100:.1f}% (exceeds {args.max_bottom_dead_frac * 100:.0f}% — "
+            "tighten viewport height or vertical crop)"
         )
 
     if args.out_dir:
