@@ -1,0 +1,131 @@
+{
+  "target_version": "Medium Web Story Editor (M2, November 2026)",
+  "sampling_method": "Programmatic RGB pixel sampling via scripts/sample_colors.py (ffmpeg rawvideo rgb24) across curated Medium Story Editor PNG screenshots (S01–S10, S12–S14, and C02 filmstrip), cross-verified against Medium Engineering's October 22, 2026 Dark Mode CSS token article (--color-bg-neutral-primary: light-dark(#ffffff, #171717); --color-fg-neutral-primary fallback: rgba(0, 0, 0, 0.84) which composites to #292929 on #FFFFFF).",
+  "themes": {
+    "light_default": {
+      "surfaces": {
+        "editor_canvas_primary": { "hex": "#FFFFFF", "source": "S01", "css_var": "--color-bg-neutral-primary" },
+        "top_header_bar": { "hex": "#FFFFFF", "source": "S01", "notes": "Borderless white header seamlessly sharing canvas background" },
+        "floating_toolbar_bg_top": { "hex": "#30302E", "source": "S03", "notes": "Top stop of subtle vertical charcoal gradient on floating dark text/image toolbars" },
+        "floating_toolbar_bg_mid": { "hex": "#2A2A29", "source": "S03", "notes": "Dominant charcoal body of floating dark selection and image toolbars (also verified in S05, S08)" },
+        "floating_toolbar_bg_bottom": { "hex": "#272726", "source": "S03", "notes": "Bottom stop and downward pointer triangle fill of floating dark toolbar" },
+        "code_block_surface": { "hex": "#F9F9F9", "source": "S09", "notes": "100% solid light-gray background inside multi-line code blocks" },
+        "inline_code_pill_surface": { "hex": "#F0F0F0", "source": "C02", "notes": "Sampled from 'let' inline code span in C02 filmstrip (02_code_block_language_dropdown.strip.png)" },
+        "popover_menu_surface": { "hex": "#FFFFFF", "source": "S12", "notes": "Overflow menu, language picker dropdown, and dialogs sit on crisp white with soft elevation shadow" },
+        "publish_tag_input_surface": { "hex": "#FAFAFA", "source": "S13", "notes": "Subtle off-white fill inside Story Preview topic/tag input box" }
+      },
+      "accents_and_borders": {
+        "publish_pill_green": { "hex": "#1A8917", "source": "S01", "notes": "Primary Medium green pill CTA ('Publish') in top bar; hover darkens slightly" },
+        "featured_image_selected_green": { "hex": "#0F730D", "source": "S14", "notes": "Solid green selection border around selected image / featured image (also matches checkbox #10740E in S13)" },
+        "publish_checkbox_green": { "hex": "#10740E", "source": "S13", "notes": "Checked checkbox fill inside Publish Story Preview dialog" },
+        "toolbar_active_toggle_green": { "hex": "#B5E5A4", "source": "S03", "notes": "Exact soft light-green highlight on active toolbar icons (small T in S03, Drop Cap in S05, image alignment in S08)" },
+        "code_editor_caret_green": { "hex": "#5AA45A", "source": "S09", "notes": "Green caret rendered inside focused code block" },
+        "tk_margin_warning_amber": { "hex": "#E7AF0D", "source": "S07", "notes": "Bold amber 'TK' indicator in left gutter when 'TK' appears in a paragraph" },
+        "title_subtitle_gutter_hairline": { "hex": "#E6E6E6", "source": "S02", "notes": "1px vertical hairline separating left 'Title'/'Subtitle'/'Kicker' gutter labels from editor text" },
+        "floating_toolbar_vertical_divider": { "hex": "#565655", "source": "S03", "notes": "1px vertical separator between inline formatting, block formatting, and private note groups" },
+        "code_block_focus_border": { "hex": "#939393", "source": "S09", "notes": "1px rounded border around focused code block (#939393 / #929292)" },
+        "link_embed_card_border": { "hex": "#F2F2F2", "source": "S10", "notes": "1px hairline border around embedded URL preview cards" },
+        "overflow_menu_border": { "hex": "#CDCECC", "source": "S12", "notes": "1px subtle border + soft shadow edge around overflow dropdown menu" },
+        "publish_tag_input_border": { "hex": "#D5D5D5", "source": "S13", "notes": "1px outline on tag/topic input container in Story Preview modal" },
+        "plus_button_circle_stroke": { "hex": "#292929", "source": "S06", "notes": "1px circular outline and inner '+' cross on empty-line block inserter" },
+        "selection_highlight_chrome_default": { "hex": "#3367D1", "source": "S01", "notes": "Browser-native selection highlight (Chromium/Windows #3367D1 in S01; macOS light blue #B5D8FF in S03)" }
+      },
+      "text": {
+        "primary_ink": { "hex": "#292929", "source": "S01", "css_var": "--color-fg-neutral-primary (rgba(0,0,0,0.84) on #FFFFFF)" },
+        "secondary_muted_ink": { "hex": "#6B6B6B", "source": "S10", "notes": "Muted body/metadata ink: embed descriptions & domains (#6B6B6B in S10), header icons (#757575 in S01), Subtitle/gutter labels (~#6A6A6A–#757575 in S02)" },
+        "header_icon_gray": { "hex": "#757575", "source": "S01", "notes": "Top bar overflow dots and outline notification bell" },
+        "code_language_label_gray": { "hex": "#686868", "source": "S09", "notes": "'Auto (JavaScript) v' top-left language dropdown label inside code block" },
+        "toolbar_icon_enabled": { "hex": "#FFFFFF", "source": "S03", "notes": "Default enabled icon stroke/fill on dark floating toolbars" },
+        "toolbar_icon_disabled": { "hex": "#616160", "source": "S03", "notes": "Dimmed/disabled B and i buttons when selecting headings or pull quotes" }
+      },
+      "code_syntax_light": {
+        "keyword_magenta": { "hex": "#C662B6", "source": "S09", "notes": "Keywords like 'const', 'let' (highlight.js light theme)" },
+        "number_and_method_blue": { "hex": "#8172E2", "source": "S09", "notes": "Numeric literals ('1, 2, 3, 4') and method calls ('map', 'log')" },
+        "builtin_teal": { "hex": "#79999D", "source": "S09", "notes": "Built-in globals like 'console'" },
+        "comment_green": { "hex": "#66AA66", "source": "S09", "notes": "Line comments ('// [ 1, 4, 9, 16 ]')" },
+        "plain_identifier_ink": { "hex": "#292929", "source": "S09", "notes": "Default code text and punctuation" }
+      }
+    },
+    "dark_mode_2026_reference": {
+      "notes": "Medium shipped native Dark Mode to readers Oct 1, 2026 and rolled it out to the M2 Story Editor in Nov 2026 using CSS light-dark() tokens. Primary canvas (#171717) and foreground polarity are verified from Medium Engineering's Oct 22, 2026 post; un-screenshotted secondary dark micro-surfaces are documented in unknowns.md.",
+      "surfaces": {
+        "editor_canvas_primary": { "hex": "#171717", "source": "S01", "css_var": "--color-bg-neutral-primary: light-dark(#ffffff, #171717)", "notes": "Verified from Medium Engineering Oct 22, 2026 CSS token definition; S01 cited as primary shell geometry reference" },
+        "code_block_surface_estimated": { "hex": "#242424", "source": "S09", "notes": "Estimated dark elevation over #171717 (see unknowns.md)" }
+      },
+      "accents_and_borders": {
+        "publish_pill_green": { "hex": "#1A8917", "source": "S01", "notes": "Brand green CTA preserved across light/dark" },
+        "tk_margin_warning_amber": { "hex": "#E7AF0D", "source": "S07" },
+        "toolbar_active_toggle_green": { "hex": "#B5E5A4", "source": "S03" }
+      },
+      "text": {
+        "primary_ink": { "hex": "#D6D6D6", "source": "S01", "css_var": "--color-fg-neutral-primary (rgba(255,255,255,0.84) over #171717 ≈ #D6D6D6)" },
+        "secondary_muted_ink": { "hex": "#9E9E9E", "source": "S10", "notes": "Estimated muted dark foreground (see unknowns.md)" }
+      }
+    }
+  },
+  "typography": {
+    "brand_wordmark_font": "Noe Display / Charter bold serif wordmark ('Medium', ~28px in top-left header, S01); open-source Flutter fallback: Playfair Display Bold",
+    "interface_ui_font": "sohne / -apple-system / BlinkMacSystemFont / 'Segoe UI' / Roboto / Helvetica / Arial sans-serif; open-source Flutter fallback: Inter",
+    "editor_body_font": "Charter / 'Source Serif 4' / Georgia / Cambria / 'Times New Roman' serif (Medium uses Charter / Kievit-Marat / Source Serif Pro family); open-source Flutter fallback: Source Serif 4 or Newsreader",
+    "title_font": "Matches editor_body_font serif (Medium Story Editor Title uses classic display serif, S01/S02/C01); open-source Flutter fallback: Source Serif 4 or Newsreader",
+    "heading_and_subtitle_font": "Medium uses geometric sans-serif (Sohne / Marat Sans / Lucida Grande) for Subtitle, Kicker, H1 (large T inside body), and H2 (small T inside body) — verified in S02, S03, C01; note S01 shows serif bold for inline subheader variant; open-source Flutter fallback: Inter or DM Sans",
+    "monospace_font": "Menlo / Monaco / 'Courier New' / monospace (explicitly confirmed in Medium M2 stylesheet); open-source Flutter fallback: JetBrains Mono or Source Code Pro",
+    "body_font_size_px": 21,
+    "body_line_height": 1.58,
+    "body_letter_spacing_em": -0.003,
+    "paragraph_top_margin_px": 29,
+    "column_max_width_px": 740,
+    "column_text_width_px": 700,
+    "heading_scale": {
+      "kicker": { "size_px": 20, "weight": 400, "line_height": 1.25, "font": "sans", "color_role": "secondary_muted_ink", "notes": "Only valid on line immediately preceding Title (C01)" },
+      "title": { "size_px": 42, "weight": 400, "line_height": 1.25, "font": "serif", "color_role": "primary_ink", "notes": "First large-T line at top of story (S01, S02, C01)" },
+      "subtitle": { "size_px": 24, "weight": 400, "line_height": 1.35, "font": "sans", "color_role": "secondary_muted_ink", "notes": "Small-T line immediately following Title (S02, C01)" },
+      "header_large_t": { "size_px": 32, "weight": 700, "line_height": 1.15, "font": "sans", "color_role": "primary_ink", "notes": "Large T applied in story body (C01 frame 2-3)" },
+      "subheader_small_t": { "size_px": 24, "weight": 700, "line_height": 1.22, "font": "sans", "color_role": "primary_ink", "notes": "Small T applied in story body (S03, C01)" },
+      "blockquote": { "size_px": 21, "weight": 400, "style": "italic", "line_height": 1.58, "font": "serif", "left_bar_px": 3, "left_padding_px": 20 },
+      "pull_quote": { "size_px": 30, "weight": 400, "style": "italic", "line_height": 1.48, "font": "serif", "color_role": "secondary_muted_ink", "left_indent_px": 40, "notes": "Second click on quote button (C03 frame 4)" },
+      "drop_cap_letter": { "size_px": 60, "weight": 600, "line_height": 0.85, "font": "sans", "spans_lines": 2, "notes": "C03 frames 2-4" },
+      "code_block": { "size_px": 15, "weight": 400, "line_height": 1.45, "font": "monospace" },
+      "inline_code": { "size_px": 16, "weight": 400, "font": "monospace", "padding_x_px": 4, "padding_y_px": 2 },
+      "image_caption": { "size_px": 14, "weight": 400, "line_height": 1.4, "font": "sans", "color_role": "secondary_muted_ink", "align": "center" },
+      "tk_gutter_badge": { "size_px": 13, "weight": 700, "font": "sans", "color_role": "tk_margin_warning_amber" }
+    }
+  },
+  "layout_and_radii": {
+    "header_height_px": 65,
+    "header_max_width_px": 1032,
+    "header_horizontal_padding_px": 20,
+    "publish_pill_height_px": 25,
+    "publish_pill_padding_x_px": 12,
+    "publish_pill_radius_px": 999,
+    "avatar_diameter_px": 32,
+    "editor_column_max_width_px": 740,
+    "editor_column_inner_padding_x_px": 20,
+    "image_outset_max_width_px": 1000,
+    "image_full_bleed_width": "100vw",
+    "left_gutter_plus_button_diameter_px": 32,
+    "left_gutter_plus_button_offset_left_px": 46,
+    "left_gutter_title_guide_offset_left_px": 16,
+    "floating_toolbar_height_px": 44,
+    "floating_toolbar_radius_px": 5,
+    "floating_toolbar_caret_size_px": 8,
+    "floating_toolbar_button_gap_px": 4,
+    "floating_toolbar_divider_height_px": 24,
+    "code_block_radius_px": 4,
+    "code_block_padding_px": 20,
+    "code_block_top_padding_px": 38,
+    "inline_code_radius_px": 3,
+    "link_embed_card_height_px": 162,
+    "link_embed_card_thumb_width_px": 160,
+    "link_embed_card_radius_px": 2,
+    "overflow_menu_width_px": 240,
+    "overflow_menu_radius_px": 4,
+    "language_dropdown_width_px": 180,
+    "language_dropdown_max_height_px": 240,
+    "language_dropdown_radius_px": 4,
+    "image_grid_gutter_px": 10,
+    "section_divider_dot_count": 3,
+    "section_divider_dot_spacing_px": 20,
+    "caret_width_px": 1.5
+  }
+}
