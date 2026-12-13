@@ -30,6 +30,25 @@ void main() {
       expect(SuperEditorInspector.findParagraphStyle("1")!.color, Colors.white);
     });
 
+    testWidgetsOnArbitraryDesktop("applies a later style rule's max width over an earlier one", (tester) async {
+      await tester //
+          .createDocument()
+          .withSingleParagraph()
+          .useStylesheet(
+            defaultStylesheet.copyWith(
+              addRulesAfter: [
+                StyleRule(BlockSelector.all, (doc, docNode) => {Styles.maxWidth: 300.0}),
+                StyleRule(BlockSelector.all, (doc, docNode) => {Styles.maxWidth: 500.0}),
+              ],
+            ),
+          )
+          .pump();
+
+      // The last rule wins, as it does for text styles and padding.
+      expect(tester.getSize(find.byType(TextComponent).first).width, lessThanOrEqualTo(500));
+      expect(tester.getSize(find.byType(TextComponent).first).width, greaterThan(300));
+    });
+
     testWidgetsOnArbitraryDesktop("changes visual text style when attributions change", (tester) async {
       final testContext = await tester
           .createDocument() //
