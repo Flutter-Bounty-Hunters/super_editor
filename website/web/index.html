@@ -9,11 +9,17 @@
   <title>SuperEditor - A supercharged rich text editor for Flutter</title>
   <link id="site-favicon" rel="icon" type="image/png" href="favicon.png"/>
   <script>
-    if (window.location.pathname.replace(/\/+$/, "") === "/elephant") {
+    var routeFavicons = {
+      "/elephant": "elephant_favicon.svg",
+      "/amber": "amber_favicon.svg",
+    };
+    var normalizedPath = window.location.pathname.replace(/\/+$/, "");
+    var customFavicon = routeFavicons[normalizedPath];
+    if (customFavicon) {
       var icon = document.getElementById("site-favicon");
       if (icon) {
         icon.type = "image/svg+xml";
-        icon.href = "elephant_favicon.svg";
+        icon.href = customFavicon;
       }
     }
   </script>

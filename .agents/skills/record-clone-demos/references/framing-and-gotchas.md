@@ -11,10 +11,11 @@ Users immediately notice excess vertical whitespace. Treat every pixel of height
 ### Pattern A — High-DPI Macro Crop (Inline & Block Features)
 Best for live Markdown, headings, todos, lists, folding, callouts, tables, code blocks, footnotes:
 - Hide outer chrome (`showTopToolbar: false`, no sidebar/list).
-- Pick a compact logical stage width (e.g., `364`–`480 px`) and render at `2.0×–3.0×` `pixelRatio`.
-- Crop tightly around the rendered content using `cropRect` (mapped into `ffmpeg` `crop=W:H:X:Y` + `scale=900:-2:flags=lanczos`) so:
-  - Text fills ~80–85% of the frame width.
-  - Top/bottom padding is crisp and balanced (~`24–40` logical px), matching the tallest state in the clip with no dead blank half below.
+- Pick a compact text column (`~250–300 px` logical text width, e.g. `300 px` crop width @ `3.0×` = native `900 px` with zero scaling) so copy wraps naturally into 3–4 balanced lines rather than a skinny, extra-wide `2`-line ribbon.
+- **Avoid overly wide/short strips (`> 2.5:1`, e.g. `900×286`).** Aim for cohesive card proportions between `~1.4:1` and `2.3:1` (typically `900×396`–`900×680`) so clips sit harmoniously side-by-side in web showcase grids.
+- Crop tightly around the rendered content using `cropRect` (mapped into `ffmpeg` `crop=W:H:X:Y` + `scale=900:-2:flags=lanczos` if needed) so:
+  - Text fills ~80–85% of the frame width with no awkward word splits or orphan punctuation.
+  - Top/bottom padding is crisp and symmetrical (~`18–26` logical px), matching the tallest state in the clip with no dead blank half below.
 
 ### Pattern B — Tight Popover / Chrome Viewport (Menus, Popovers, Find Bar, Modes)
 Best for autocomplete popovers, Find & Replace, Info Panel, Typewriter Mode:
@@ -45,17 +46,18 @@ Best for autocomplete popovers, Find & Replace, Info Panel, Typewriter Mode:
 
 ---
 
-## 3. Smooth Scroll & Animation Capture
+## 3. Smooth Scroll, Caret Blink & Animation Capture
 
-- **Never use `hold()` or `captureFrame(repeat: N)` across an animating transition.** Repeating a single frame freezes `ScrollController.animateTo`, `AnimatedSize`, `PopupMenu` fades, and animated GIFs.
+- **Never use `hold()` or `captureFrame(repeat: N)` across an animating transition.** Repeating a single frame freezes `ScrollController.animateTo`, `AnimatedSize`, `PopupMenu` fades, animated GIFs, and caret blinking.
 - For Typewriter Mode or live-scrolling edits, pass `animateEveryFrame: true` to `typeText` and `pressEnter` so each `1/24 s` tick advances and captures the smooth vertical glide.
+- For final hero holds where the caret is parked at the end of the text, prefer `recordAnimation(ms)` over `hold(ms)` so the caret blinks naturally rather than freezing off-blink.
 - After any click that triggers an animation (`PopupMenu`, `Dialog`, `AnimatedSize`, TOC scroll jump), record `recordAnimation(220..340)` before holding.
 
 ---
 
 ## 4. Seamless Loop Patterns (`mean_diff < 0.5`)
 
-- **From-blank clips:** End with `selectAllAndDeleteForLoop` (select all → pause `550 ms` → delete → normalize remaining node to plain empty `ParagraphNode` → clear & re-place caret at offset `0` → sync caret blink alpha).
+- **From-blank clips:** End with `selectAllAndDeleteForLoop` (select all → pause `550 ms` → delete → normalize remaining node to plain empty `ParagraphNode` → clear & re-place caret at offset `0` → assert `DocumentKeys.caret` exists and sync blink alpha).
 - **Stateful / pre-populated document clips:**
   - When deleting newly added trailing paragraphs with `DeleteContentRequest`, **also execute `ChangeSelectionRequest`** in the same `editor.execute([...])` batch to place the caret back on a surviving node! Otherwise `composer.selection` still references the deleted node ID, causing scroll/typewriter/overlay listeners (`layout.getRectForPosition`) to return `null`.
   - When jumping back to the top heading via TOC or closing a mode, confirm scroll offset returns to exactly `0.0` (not `19.0` or clamped to a non-zero offset).
@@ -63,14 +65,23 @@ Best for autocomplete popovers, Find & Replace, Info Panel, Typewriter Mode:
 
 ---
 
-## 5. Real Clone Bugs Demos Consistently Expose (Fix the App, Not the Script!)
+## 5. Strict Target-App Fidelity & Real Clone Bugs Demos Expose
 
-Visual frame QA during Bear's 16 clips caught and fixed real product issues — watch for the same classes of bugs in future clones:
+**Golden Rule — Clone, Don't Improvise:**
+- Never invent borders, strokes, shadows, or boosted contrast to make an element "pop" in a marketing clip (for example, Obsidian's default `--code-background` is genuinely a subtle `#232323` on `#1C1C1C` with `4 px` radius and **no border** — adding a stroke or brighter fill breaks fidelity).
+- Whenever a color, surface, or interaction looks subtle or questionable during frame QA, **verify against `doc/clone_spec/` (`design_tokens.json`, target CSS, and reference screenshots) first**. Only change genuine deviations from the target app.
+- **Simulate authentic user behavior only:** Every character typed by the caret must be genuinely typeable by a real user on a keyboard. Never programmatically inject non-keyboard characters (like `🔴`/`🔵` circle emojis) or skip a real popover/picker/menu via `InsertPlainTextAtCaretRequest` or direct document edits just to speed up a clip. Always open the real popover/menu and click or keyboard-select; if repeating the popover for every variant makes the clip too long, trim the showcase to 2–4 representative items instead.
+- **Audit blank-note creation before scripting (no pre-populated shortcuts):** Reference screenshots almost always show pre-populated notes, which hides missing or stubbed authoring triggers (e.g., an empty-state guard like `properties.isNotEmpty`, a hardcoded `status: draft` add-button stub, or a missing `---` line-1 reaction). For every authoring feature, verify the real creation triggers in `doc/clone_spec/ux_behaviors.md`, fix any missing/stubbed trigger in `lib/` with a blank-note widget test first, and record the clip creating the construct from scratch.
+- For silent-viewer clarity, choose showcase content whose payoff happens *in the active clip's mode* (e.g., show `%%comments%%` vanishing in a Reading View / Mode-Switching clip rather than in a Live Preview clip where `%%` stays visible), and visually distinguish non-left clicks (`Right-click` double-ring + badge, `Cmd + Click` badge).
 
-| Bug Category | What Appears in Frames | Proper Fix in Clone |
+Visual frame QA during clone demos consistently catches real product issues — watch for these classes of bugs:
+
+| Bug Category | What Appears in Frames | Proper Fix in Clone / Harness |
 |---|---|---|
+| Pre-populated fixture hiding missing/stubbed creation | Structured feature (e.g. YAML Properties) already exists on Frame 0 instead of being created live; `⌘;` appends hardcoded dummy data or `---` does nothing | Audit `ux_behaviors.md` creation triggers from a blank note; remove `isNotEmpty` creation blockers, replace dummy stubs with empty focused inputs, add blank-note widget tests, and start the clip before the construct exists |
+| Missing desktop caret in widget tests | Caret invisible on Frame 0, while typing, and on cursor taps | Set `debugDefaultTargetPlatformOverride = TargetPlatform.macOS`, call `controller.focusEditor()`, and assert `expect(find.byKey(DocumentKeys.caret), findsOneWidget)` |
 | Embedded `TextField` in `DocumentComponent` | Broken selection, focus fights, non-native editing | Build custom blocks (e.g. tables) with native Super Editor `DocumentComponent` + `TextComponent` only |
-| Multi-line wrapped inline spans (`code`, `highlight`, `tag`) | One giant bounding box spanning unrelated words between lines | Compute snug per-line rectangles (`_computeLineRectsForSpan`) in the underlay painter |
+| Multi-line wrapped inline spans (`code`, `highlight`, `tag`) | One giant bounding box spanning unrelated words between lines, or sharp unpadded `TextStyle.backgroundColor` | Compute snug per-line rectangles (`_computeLineRectsForSpan`) in a `DocumentUnderlayBuilder` matching target radius/padding/fill |
 | Viewport jump on Find/Replace All | Stepping matches or Replace All scrolls title off-screen on short notes | Pass `onlyIfOffscreen: true` when stepping matches; append `ClearSelectionRequest()` after Replace All |
 | Top-heading TOC jump offset | Jumping to H1 scrolls to `y = 19` instead of `0.0` | Animate cleanly to `minScrollExtent` (`0.0`) when jumping to the document's first node |
 | Typewriter Mode toggle jump | Toggling top spacer (`56 ↔ 240`) causes 1-frame jump or strands H1 off-screen on turn-off | Compensate `_scrollController` by `±topPaddingDelta` in post-frame callback before animating to center |

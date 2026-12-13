@@ -32,13 +32,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--contact-sheet",
         action="store_true",
-        help="Also generate a 3x2 tiled contact_sheet.png in --out-dir for fast visual overview",
+        help="Also generate a 4x3 (12-frame) tiled contact_sheet.png in --out-dir for dense visual QA",
     )
     parser.add_argument(
         "--expected-width",
         type=int,
         default=900,
         help="Expected canonical video width in pixels (default: 900; pass 0 to skip check)",
+    )
+    parser.add_argument(
+        "--max-aspect-ratio",
+        type=float,
+        default=2.4,
+        help="Maximum acceptable width/height aspect ratio (default: 2.4 to prevent wide/short strips; pass 0 to skip)",
+    )
+    parser.add_argument(
+        "--min-aspect-ratio",
+        type=float,
+        default=0.85,
+        help="Minimum acceptable width/height aspect ratio (default: 0.85; pass 0 to skip)",
     )
     parser.add_argument(
         "--max-loop-diff",
@@ -134,8 +146,8 @@ def extract_frames(
         )
 
     if contact_sheet:
-        # 3x2 tiled overview with 450px tile width
-        fps_sample = max(0.1, 6.0 / max(duration, 0.5))
+        # 4x3 (12-frame) tiled overview with 360px tile width for denser visual QA
+        fps_sample = max(0.1, 12.0 / max(duration, 0.5))
         subprocess.check_call(
             [
                 "ffmpeg",
@@ -145,7 +157,7 @@ def extract_frames(
                 "-i",
                 mp4_path,
                 "-vf",
-                f"fps={fps_sample:.4f},scale=450:-2:flags=lanczos,tile=3x2:padding=6:margin=6:color=0xE5E5E5",
+                f"fps={fps_sample:.4f},scale=360:-2:flags=lanczos,tile=4x3:padding=6:margin=6:color=0xE5E5E5",
                 "-frames:v",
                 "1",
                 os.path.join(out_dir, "contact_sheet.png"),
@@ -167,12 +179,13 @@ def main() -> int:
     fps_str = info.get("r_frame_rate", "")
     duration = float(info.get("duration", 0.0))
     size_kb = os.path.getsize(args.mp4) / 1024.0
+    aspect_ratio = width / height if height > 0 else 0.0
 
     n_frames, mean_diff = compute_loop_diff(args.mp4, width, height)
 
     print(
-        f"Video: {os.path.basename(args.mp4)} | {width}x{height} | {fps_str} fps | "
-        f"{codec}/{pix_fmt} | {duration:.2f}s ({n_frames} frames) | {size_kb:.1f} KB"
+        f"Video: {os.path.basename(args.mp4)} | {width}x{height} ({aspect_ratio:.2f}:1) | "
+        f"{fps_str} fps | {codec}/{pix_fmt} | {duration:.2f}s ({n_frames} frames) | {size_kb:.1f} KB"
     )
     print(f"Loop check (Frame 0 vs Frame {n_frames - 1}): mean_diff = {mean_diff:.4f}")
 
@@ -181,6 +194,16 @@ def main() -> int:
         issues.append(f"Dimensions must be even for yuv420p, got {width}x{height}")
     if args.expected_width > 0 and width != args.expected_width:
         issues.append(f"Expected width {args.expected_width}, got {width}")
+    if args.max_aspect_ratio > 0 and aspect_ratio > args.max_aspect_ratio:
+        issues.append(
+            f"Aspect ratio {aspect_ratio:.2f}:1 exceeds max {args.max_aspect_ratio:.2f}:1 "
+            "(too wide/short — narrow text column or adjust crop height)"
+        )
+    if args.min_aspect_ratio > 0 and aspect_ratio < args.min_aspect_ratio:
+        issues.append(
+            f"Aspect ratio {aspect_ratio:.2f}:1 is below min {args.min_aspect_ratio:.2f}:1 "
+            "(too tall — tighten vertical framing or split clip)"
+        )
     if codec != "h264" or pix_fmt != "yuv420p":
         issues.append(f"Expected h264/yuv420p, got {codec}/{pix_fmt}")
     if mean_diff > args.max_loop_diff:
@@ -197,7 +220,7 @@ def main() -> int:
             print(f"FAIL: {issue}", file=sys.stderr)
         return 1
 
-    print("PASS: All video encoding and seamless-loop checks passed.")
+    print("PASS: All video encoding, framing, and seamless-loop checks passed.")
     return 0
 
 
