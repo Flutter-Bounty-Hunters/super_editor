@@ -107,9 +107,15 @@ Buildable Flutter visual blueprint organized into:
 ---
 
 ## 4. `ux_behaviors.md`
-Behavioral rules and interaction triggers organized into:
+Behavioral rules and interaction triggers derived strictly from observing the target app (never inferred from `super_editor` defaults), organized into:
 1. **Signature Editor Mechanics** (live markdown/rich-text rules, toolbar visibility/persistence, lists/todos/folding, tables, link management & previews, images/attachments, autocomplete/slash commands, find & replace, focus/pane modes)
-2. **Keyboard Shortcuts Table** (verified shortcuts for the target platform)
+2. **Editing Lifecycle & Syntax Transition Rules** — for every auto-converting trigger, hybrid Markdown syntax, or interactive block/inline element, explicitly specify the observed state at every step:
+   - *Before trigger* (raw keystrokes / visual style)
+   - *Immediately after trigger while the caret remains on the line/span* (e.g., whether syntax delimiters stay visible in muted heading/styled size vs. collapse immediately, whether a popover opens)
+   - *When the caret leaves the line/span* (what hides, converts, or locks in)
+   - *When the caret re-enters or selects the element* (what re-expands or shows inline controls)
+   - Any transition not directly confirmed from public docs, clips, or playgrounds MUST be recorded in `unknowns.md` instead of left ambiguous.
+3. **Keyboard Shortcuts Table** (verified shortcuts for the target platform)
 
 ---
 

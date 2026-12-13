@@ -10,12 +10,14 @@ environment:
 resolution: workspace
 
 dependencies:
+  cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
   macos_window_utils: ^1.9.1
   material_ui: ^1.12.0
   path: ^1.9.1
-  tab_kit: ^0.0.1-dev.2
+  super_editor:
+    path: ../../packages/super_editor
 
 dev_dependencies:
   flutter_lints: ^6.0.0

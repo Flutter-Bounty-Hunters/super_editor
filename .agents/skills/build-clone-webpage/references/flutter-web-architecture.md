@@ -92,7 +92,8 @@ Giving each app-clone showcase page its own favicon requires **two coordinated p
 
 Capture the hero screenshot directly from `app_clones/<clone>/` via an opt-in widget test (e.g., gated behind `--dart-define=<BRAND>_HERO_OUT=<path>`) so the screenshot stays reproducible whenever the clone improves:
 - Render at `1200×760` logical size (`devicePixelRatio = 2.0` → `2400×1520` px) with `debugDisableShadows = false` and real loaded fonts (same font-loading pattern as `record-clone-demos`).
-- Override any sample note text/titles that mention the target app's trademarked name so the screenshot uses your showcase brand cleanly.
+- **Pass an original `<Brand>` showcase vault/document** (`initialNotes: _create<Brand>ShowcaseVault()`, `vaultName: "<Brand> Vault"`) rather than reusing the clone's default target-parity seed notes—so neither the active note title/body/quote nor the sidebar notes copy the target app's marketing site (e.g., Amber's `"Time-capsule notes"` instead of Obsidian's `"Writing is telepathy"`), while leaving the clone's default seed vault intact for existing clone tests.
+- Keep the active note title concise enough to fit cleanly in the tab bar with zero `...` truncation, and inspect the resulting PNG with `view_file`.
 - Save to `website/assets/images/<brand>_hero_window.png` (already covered by `assets/images/` in `website/pubspec.yaml`).
 
 ---
@@ -101,10 +102,11 @@ Capture the hero screenshot directly from `app_clones/<clone>/` via an opt-in wi
 
 Include all 4 test groups in every clone webpage test file:
 1. **Desktop smoke & copy-hygiene test (`1440×960`):**
-   - Verifies hero screenshot key, all recorded feature titles, CTA/ancillary headings, and absence of removed chrome/links.
+   - Verifies hero headline/subtitle, hero screenshot key, all recorded feature titles, `"Why <Brand>"` highlights, dedicated bottom Super Editor spotlight, and absence of removed chrome/links.
+   - Asserts zero `"Super Editor"` text appears inside `<Brand>Header` (`find.descendant(of: find.byType(<Brand>Header), matching: find.textContaining("Super Editor")) == findsNothing`).
    - Iterates over **all** `Text` and `SelectableText` widgets asserting zero occurrences of `<target_brand>`, `"pure dart"`, `"100%"`, and `"powered by"`.
 2. **Mobile layout & drawer test (`390×844`):**
-   - Verifies the hero screenshot uses `<brand>_hero_window.png`, renders wider than `390 px`, shifts `~30%` off-screen left (`expect(-rect.left / rect.width, closeTo(0.30, 0.02))`), and keeps `rect.right < 390`.
+   - Verifies the hero screenshot uses `<brand>_hero_window.png`, renders wider than `390 px`, shifts `~25–35%` off-screen left (`expect(-rect.left / rect.width, closeTo(0.28, 0.05))`), and keeps `rect.right < 390`.
    - Taps the menu button (`Open menu`), verifies drawer links appear, closes via `Close menu`, and verifies drawer disappears.
 3. **Route navigation test (`1280×900`):**
    - Boots `MaterialApp(initialRoute: <Brand>Page.routeName, ...)` and tests navigating back to `"/"`.
@@ -112,9 +114,9 @@ Include all 4 test groups in every clone webpage test file:
    - Loads real fonts (`Arial.ttf` / `Arial Bold.ttf` on macOS mapped to `"Aeonik"` so snapshots render real typography rather than Ahem test blocks).
    - Sets `debugDisableShadows = false` (restored in `addTearDown`).
    - Captures numbered PNGs (`pixelRatio: 1.5`) across:
-     - `01_logo.png` (close-up mark + wordmark)
-     - `02_hero.png`, `03_features.png`, `04_ancillary.png`, `05_footer.png` (`1440×1080`)
-     - `06_mobile_hero.png`, `07_mobile_intro.png`, `08_mobile_feature.png`, `09_mobile_under_the_hood.png`, `10_mobile_cta.png`, `11_mobile_footer.png`, `12_mobile_menu.png` (`390×844`)
+     - `01_logo.png` (close-up mark + wordmark on the page's true canvas color)
+     - `02_hero.png`, `03_pillars_and_intro.png`, `04_features.png`, `05_highlights.png`, `06_super_editor_and_footer.png` (`1440×1080`)
+     - `07_mobile_hero.png` through `13_mobile_menu.png` (`390×844`)
 
 ---
 
