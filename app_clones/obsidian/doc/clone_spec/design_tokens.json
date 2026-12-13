@@ -1,0 +1,150 @@
+{
+  "target_version": "Obsidian 1.15.1 (Desktop, macOS)",
+  "sampling_method": "Programmatic RGB pixel sampling via scripts/sample_colors.py (ffmpeg rawvideo rgb24) across curated macOS desktop screenshots (S01–S04, S06–S07, S10–S15), cross-checked against live computed CSS variables from help.obsidian.md (Obsidian 1.13+ OKLCH Default theme stylesheet). Note: macOS desktop Dark uses #1E1E1E primary canvas / #262626 secondary surfaces (verified in S01, S03, S04), whereas help.obsidian.md Publish overrides dark canvas to #101010 and iPad OLED screenshots use #000000.",
+  "themes": {
+    "light_default": {
+      "surfaces": {
+        "editor_canvas_primary": { "hex": "#FFFFFF", "source": "S02", "css_var": "--background-primary" },
+        "code_block_surface_alt": { "hex": "#FAFAFA", "source": "S13", "css_var": "--code-background / --background-primary-alt" },
+        "sidebar_and_popover_secondary": { "hex": "#F6F6F6", "source": "S02", "css_var": "--background-secondary" },
+        "vault_profile_footer": { "hex": "#F6F6F6", "source": "S02", "css_var": "--background-secondary" },
+        "ribbon_surface_optional": { "hex": "#F3F3F3", "source": "S06", "css_var": "--ribbon-background" },
+        "tab_bar_strip": { "hex": "#F0F0F0", "source": "S06", "notes": "Unfocused window / light frame shifts to #FCFCFC (S02)" },
+        "tab_active_surface": { "hex": "#FFFFFF", "source": "S02", "css_var": "--tab-background-active" },
+        "sidebar_active_item_pill": { "hex": "#E6E6E6", "source": "S02", "css_var": "--nav-item-background-active" },
+        "modal_prompt_surface": { "hex": "#FFFFFF", "source": "S06", "css_var": "--modal-background" },
+        "modal_selected_row": { "hex": "#ECECEC", "source": "S06", "css_var": "--background-modifier-hover" },
+        "status_bar_floating_bg": { "hex": "#F6F6F6", "source": "S02", "css_var": "--status-bar-background" },
+        "context_menu_surface": { "hex": "#EAEAEA", "source": "S10", "notes": "Native macOS Electron context menu tint" },
+        "context_menu_hover_row": { "hex": "#AFAFAF", "source": "S10" }
+      },
+      "accents_and_borders": {
+        "accent_primary": { "hex": "#8B5CED", "source": "S10", "css_var": "--color-accent / hsl(258, 88%, 66%)" },
+        "accent_checkbox_fill": { "hex": "#9075F5", "source": "S02", "css_var": "--checkbox-color / --interactive-accent" },
+        "accent_table_selection_tint": { "hex": "#EFE8FC", "source": "S10", "notes": "~10% OKLCH accent mix over #FFFFFF" },
+        "accent_image_selection_border": { "hex": "#8660D1", "source": "S15" },
+        "pane_divider_and_border": { "hex": "#E1E1E1", "source": "S02", "css_var": "--background-modifier-border (#E4E4E4)" },
+        "checkbox_unchecked_border": { "hex": "#BABABA", "source": "S13", "css_var": "--checkbox-border-color (#ABABAB)" },
+        "tag_pill_background": { "hex": "#F2EFFF", "source": "S07", "css_var": "--tag-background (10% accent mix)" },
+        "tag_pill_text": { "hex": "#7C67CC", "source": "S02", "css_var": "--tag-color" },
+        "highlight_default_yellow_bg": { "hex": "#F3E9AD", "source": "S12", "css_var": "--text-highlight-bg" }
+      },
+      "text": {
+        "heading_ink": { "hex": "#060606", "source": "S12", "css_var": "--text-normal (#222222 rendered antialiased)" },
+        "body_ink": { "hex": "#3E3E3E", "source": "S06", "css_var": "--text-normal (#222222; S06 dimmed slightly behind modal)" },
+        "muted_secondary": { "hex": "#8D8D8D", "source": "S06", "css_var": "--text-muted (#5C5C5C) / --text-faint (#ABABAB)" },
+        "internal_link_purple": { "hex": "#7C67CC", "source": "S02", "css_var": "--link-color" }
+      },
+      "callouts": {
+        "note_info_todo_bg": { "hex": "#E6F0FB", "source": "S11", "css_var": "color-mix(in oklch, #086DDD 10%, transparent)" },
+        "note_info_todo_title": { "hex": "#0273DF", "source": "S11", "css_var": "--callout-default (#086DDD)" },
+        "abstract_tip_bg": { "hex": "#E4F8F8", "source": "S11", "css_var": "color-mix(in oklch, #00BFBC 10%, transparent)" },
+        "abstract_tip_title": { "hex": "#00B6AA", "source": "S11", "css_var": "--callout-tip (#00BFBC)" },
+        "success_bg": { "hex": "#E4F9EC", "source": "S11", "css_var": "color-mix(in oklch, #08B94E 10%, transparent)" },
+        "success_title": { "hex": "#00B351", "source": "S11", "css_var": "--callout-success (#08B94E)" },
+        "question_warning_bg": { "hex": "#FBF3E3", "source": "S11", "css_var": "color-mix(in oklch, #EC7500 10%, transparent)" },
+        "question_warning_title": { "hex": "#EA7B00", "source": "S11", "css_var": "--callout-warning (#EC7500)" },
+        "failure_danger_bug_bg": { "hex": "#FDEBEB", "source": "S11", "css_var": "color-mix(in oklch, #E93147 10%, transparent)" },
+        "failure_danger_bug_title": { "hex": "#D91E3F", "source": "S11", "css_var": "--callout-error (#E93147)" },
+        "example_bg": { "hex": "#F0EEFD", "source": "S11", "css_var": "color-mix(in oklch, #7852EE 10%, transparent)" },
+        "example_title": { "hex": "#6B49E7", "source": "S11", "css_var": "--callout-example (#7852EE)" },
+        "quote_bg": { "hex": "#F5F5F5", "source": "S11", "css_var": "color-mix(in oklch, #9E9E9E 10%, transparent)" },
+        "quote_title": { "hex": "#8E8E8E", "source": "S11", "css_var": "--callout-quote (#9E9E9E)" }
+      }
+    },
+    "dark_default": {
+      "surfaces": {
+        "editor_canvas_primary": { "hex": "#1E1E1E", "source": "S01", "css_var": "--background-primary (desktop)" },
+        "sidebar_secondary": { "hex": "#262626", "source": "S01", "css_var": "--background-secondary" },
+        "popover_and_status_bar": { "hex": "#262626", "source": "S03", "css_var": "--status-bar-background" },
+        "tab_bar_focused_strip": { "hex": "#363636", "source": "S03", "notes": "Active window titlebar; unfocused drops to #262626 (S01)" },
+        "tab_active_surface": { "hex": "#1E1E1E", "source": "S01", "css_var": "--tab-background-active" },
+        "ribbon_surface_optional": { "hex": "#1E1E1E", "source": "S04", "css_var": "--ribbon-background" },
+        "sidebar_active_item_pill": { "hex": "#343434", "source": "S01", "css_var": "--nav-item-background-active" }
+      },
+      "accents_and_borders": {
+        "accent_checkbox_fill": { "hex": "#815EEE", "source": "S03", "css_var": "--interactive-accent / hsl(258, 88%, 66%)" },
+        "accent_blockquote_bar": { "hex": "#7753CF", "source": "S01", "css_var": "--blockquote-border-color" },
+        "pane_divider_and_border": { "hex": "#333333", "source": "S01", "css_var": "--background-modifier-border" },
+        "horizontal_rule": { "hex": "#363636", "source": "S04", "css_var": "--hr-color" },
+        "tag_pill_background": { "hex": "#2E293F", "source": "S01", "css_var": "--tag-background (10% accent mix)" },
+        "tag_pill_properties_bg": { "hex": "#282633", "source": "S04" },
+        "tag_pill_text": { "hex": "#AA92FF", "source": "S01", "css_var": "--tag-color" }
+      },
+      "text": {
+        "heading_ink": { "hex": "#EFEFEF", "source": "S01", "css_var": "--text-normal (#DADADA..#EFEFEF)" },
+        "body_ink": { "hex": "#F4F4F4", "source": "S04", "css_var": "--text-normal (#DADADA)" },
+        "muted_secondary": { "hex": "#CFCFCF", "source": "S04", "css_var": "--text-muted (#B3B3B3)" },
+        "internal_link_purple": { "hex": "#AF94FF", "source": "S01", "css_var": "--link-color (#A882FF)" }
+      },
+      "callouts": {
+        "note_info_todo_bg": { "hex": "#0F1C27", "source": "S11", "notes": "10% blue mix over Publish #101010; over desktop #1E1E1E mix yields ~#1B2735" },
+        "note_info_todo_title": { "hex": "#0B7CFF", "source": "S11", "css_var": "--callout-default (#027AFF)" },
+        "abstract_tip_bg": { "hex": "#162725", "source": "S11" },
+        "abstract_tip_title": { "hex": "#57F5E0", "source": "S11", "css_var": "--callout-tip (#53DFDD)" },
+        "success_bg": { "hex": "#142419", "source": "S11" },
+        "success_title": { "hex": "#50E085", "source": "S11", "css_var": "--callout-success (#44CF6E)" },
+        "question_warning_bg": { "hex": "#261F13", "source": "S11" },
+        "question_warning_title": { "hex": "#EDA43F", "source": "S11", "css_var": "--callout-warning (#E9973F)" },
+        "failure_danger_bug_bg": { "hex": "#281616", "source": "S11" },
+        "failure_danger_bug_title": { "hex": "#F74964", "source": "S11", "css_var": "--callout-error (#FB464C)" },
+        "example_bg": { "hex": "#1E1D27", "source": "S11" },
+        "example_title": { "hex": "#A185FF", "source": "S11", "css_var": "--callout-example (#A882FF)" },
+        "quote_bg": { "hex": "#1E1E1E", "source": "S11" },
+        "quote_title": { "hex": "#B8B8B8", "source": "S11", "css_var": "--callout-quote (#9E9E9E)" }
+      }
+    }
+  },
+  "typography": {
+    "interface_font": "System UI sans-serif (-apple-system / SF Pro Text on macOS; Inter / Segoe UI fallback)",
+    "editor_body_font": "System UI sans-serif (Inter / SF Pro Text; open-source Flutter fallback: Inter)",
+    "heading_font": "Inherits editor_body_font",
+    "monospace_font": "SF Mono / Menlo / JetBrains Mono / Consolas (open-source Flutter fallback: JetBrains Mono)",
+    "body_font_size_px": 16,
+    "body_line_height": 1.5,
+    "paragraph_spacing_px": 16,
+    "heading_top_spacing_px": 40,
+    "readable_line_length_max_width_px": 700,
+    "inline_title": { "size_em": 1.618, "size_px": 25.9, "weight": 700, "line_height": 1.2 },
+    "heading_scale": {
+      "h1": { "size_em": 1.618, "size_px": 25.9, "weight": 700 },
+      "h2": { "size_em": 1.462, "size_px": 23.4, "weight": 680 },
+      "h3": { "size_em": 1.318, "size_px": 21.1, "weight": 660 },
+      "h4": { "size_em": 1.188, "size_px": 19.0, "weight": 640 },
+      "h5": { "size_em": 1.076, "size_px": 17.2, "weight": 620 },
+      "h6": { "size_em": 1.0, "size_px": 16.0, "weight": 600 }
+    },
+    "code_font_size_em": 0.875,
+    "tag_font_size_em": 0.875,
+    "status_bar_font_size_px": 12
+  },
+  "layout_and_radii": {
+    "window_header_height_px": 40,
+    "view_header_height_px": 40,
+    "ribbon_width_px": 44,
+    "ribbon_default_visible_in_new_vaults": false,
+    "left_sidebar_default_width_px": 260,
+    "right_sidebar_default_width_px": 280,
+    "vault_profile_footer_height_px": 40,
+    "tab_default_width_px": 200,
+    "tab_max_width_px": 320,
+    "tab_active_corner_radius": "10px 10px 0 0",
+    "tab_stacked_header_width_px": 40,
+    "tab_stacked_pane_width_px": 700,
+    "divider_width_px": 1,
+    "status_bar_corner_radius": "8px 0 0 0",
+    "radius_s_px": 4,
+    "radius_m_px": 8,
+    "radius_l_px": 12,
+    "radius_xl_px": 24,
+    "callout_padding_px": "12 12 12 24",
+    "callout_radius_px": 4,
+    "blockquote_border_thickness_px": 2,
+    "checkbox_size_px": 16,
+    "checkbox_radius_px": 4,
+    "code_radius_px": 4,
+    "tag_pill_radius": "2em (full pill)",
+    "table_border_width_px": 1,
+    "caret_width_px": 1.5
+  }
+}

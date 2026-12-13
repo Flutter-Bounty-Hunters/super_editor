@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 import "package:url_launcher/url_launcher.dart";
+import "package:website/amber/amber_page.dart";
 import "package:website/elephant/elephant_page.dart";
 
 class Header extends StatelessWidget {
@@ -33,6 +34,11 @@ class Header extends StatelessWidget {
   Widget _buildNavBar(BuildContext context) {
     return const Row(
       children: [
+        _RouteLink(
+          routeName: AmberPage.routeName,
+          child: Text("Amber Demo"),
+        ),
+        SizedBox(width: 8),
         _RouteLink(
           routeName: ElephantPage.routeName,
           child: Text("Elephant Demo"),
@@ -132,6 +138,12 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                   Column(
                     children: [
                       const SizedBox(height: 16),
+                      _RouteLink(
+                        routeName: AmberPage.routeName,
+                        onBeforeNavigate: _toggle,
+                        child: const Text("Amber Demo"),
+                      ),
+                      const SizedBox(height: 8),
                       _RouteLink(
                         routeName: ElephantPage.routeName,
                         onBeforeNavigate: _toggle,

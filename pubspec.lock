@@ -993,14 +993,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.3.2"
-  tab_kit:
-    dependency: transitive
-    description:
-      name: tab_kit
-      sha256: d4863a3f0821ef3e4dcc213c718e76cf86ee0a24b6558aeeb13b357e3b288090
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1-dev.2"
   term_glyph:
     dependency: transitive
     description:
