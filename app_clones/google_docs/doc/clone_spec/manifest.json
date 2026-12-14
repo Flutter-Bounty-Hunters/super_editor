@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-14T02:12:00Z",
+  "clone_directory": "app_clones/google_docs",
+  "target": {
+    "app_name": "Google Docs",
+    "vendor": "Google LLC",
+    "platform": "web_desktop",
+    "app_store_id": null,
+    "version": "Web (Material Design 3 Refresh + 2024-2026 Updates through Nov 2026)",
+    "version_release_date": "2026-11-18",
+    "visual_freshness_cutoff": "2023-03-06 (Material Design 3 Google Docs Web refresh); supersedes pre-2023 flat white toolbar and rectangular blue Share button chrome",
+    "default_theme": "Light (M3 Refresh — Web has no native Dark Mode)",
+    "reference_viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "scope": "scope.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_main_window_m3_paged_comments.jpg",
+        "freshness": "Workspace Updates Mar 2023 (M3 Refresh)",
+        "covers": [
+          "Full desktop M3 window chrome",
+          "Paged white letter sheet on cool gray canvas (#FAFCFD)",
+          "1px page border (#D7D9DA)",
+          "Pill formatting toolbar (#EDF2FA / #F3F6FC)",
+          "Split rounded Share pill (#C2E7FF)",
+          "Left outline toggle icon",
+          "Right margin comment cards with @mentions and reply counts",
+          "Inline yellow comment text highlights"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_full_toolbar_ruler_emoji_reactions.png",
+        "freshness": "Workspace Updates 2024 (M3 + Tool Finder + Ruler)",
+        "covers": [
+          "Complete canonical toolbar button order including Tool Finder magnifying glass",
+          "Horizontal ruler with blue first-line/left/right margin indent handles",
+          "Split Share pill with dropdown chevron",
+          "Inline emoji reaction pills on comment cards and standalone document emoji reactions",
+          "Pageless surface styling and heading hierarchy"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_document_tabs_subtabs_pageless.jpg",
+        "freshness": "Workspace Updates Oct 2024 (Document Tabs)",
+        "covers": [
+          "Left Document Tabs & Subtabs sidebar with nested hierarchy",
+          "Active tab blue pill (#D2E2FD) and hover gray pill (#ECECED)",
+          "Tab emojis, comment count badges, collapse chevron, and + add tab button",
+          "Pageless full-bleed cover image banner and inline date smart chip"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_blank_doc_quick_insert_chips.jpg",
+        "freshness": "Workspace Updates Oct 2023 (Blank Doc Quick Insert)",
+        "covers": [
+          "Untitled blank document initial state",
+          "Inline blinking caret beside quick-insert building block pill chips (Meeting notes, Email draft, @ More)",
+          "Responsive toolbar overflow ellipsis button"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_suggesting_mode_comments_sidebar.png",
+        "freshness": "Workspace Updates Feb 2024 (Comments Sidebar & Suggesting)",
+        "covers": [
+          "Suggesting mode active blue pill in toolbar (#D3E3FD)",
+          "Green inline suggested insertion and strikethrough deletion",
+          "Floating right-edge selection action pill (Add comment, Add emoji reaction, Suggest edits)",
+          "Refreshed Comments right sidebar with All comments / For you tabs, filter pills (All types, All tabs), and Assigned to you banner",
+          "Active collaborator avatars in top bar"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_markdown_mode_collaborator_caret.png",
+        "freshness": "Workspace Updates Oct 2026 (Native .MD Mode)",
+        "covers": [
+          "Native Markdown (.MD) mode blue title pill badge (#1157CE)",
+          "Simplified Markdown-compatible toolbar subset",
+          "Live collaborator red caret and name flag (#C5221F)",
+          "Table with monospace green inline code spans, bold/italic, footnotes, and internal blue underlined link"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_insert_menu_page_elements_2026.jpg",
+        "freshness": "Workspace Updates Nov 2026 (Page Elements & Cross-references)",
+        "covers": [
+          "Canonical Nov 2026 Insert dropdown menu structure and keyboard shortcut hints",
+          "Page elements cascading submenu (Table of contents, Header, Footer, Inline caption, Cross reference, Watermark, Page numbers, Footnotes)",
+          "Menu surface elevation, dividers, and hover state (#E3E5E4)"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_at_menu_smart_chips_popover.jpg",
+        "freshness": "Workspace Updates Dec 2023 (@ Menu & Placeholder Chips)",
+        "covers": [
+          "Inline @-menu ('Search menu') autocomplete popover",
+          "PEOPLE section with circular avatars, names, and emails",
+          "SMART CHIPS section (Date, Dropdown, Stopwatch, Timer, Task, Variable, Voting chip, Placeholder chip)",
+          "BUILDING BLOCKS section header and hover highlight (#F1F3F5)"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_building_blocks_table_chips.png",
+        "freshness": "Workspace Updates Nov 2024 (Building Blocks & Table Title Rows)",
+        "covers": [
+          "Styled building block tables with shaded title row and typed column headers (#F1F3F4)",
+          "People smart chips, File smart chips (PDF & Google Docs icons), Placeholder chips, Date chips, and underlined links",
+          "Color-coded Dropdown status chips (New, Under review, Interviewing, Offer stage, Not started, In progress, Blocked, Approved)"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_table_properties_sidebar_rulers.jpg",
+        "freshness": "Workspace Updates Jun 2023 (Table Quick Layouts & Properties)",
+        "covers": [
+          "Table properties right sidebar accordion (Quick layouts, Table, Column, Row, Cell, Color)",
+          "Both horizontal and vertical rulers visible around paged document",
+          "Styled table with dark header row, active caret in cell, and inline cell quick-action handle",
+          "Red wavy spelling squiggle"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_code_block_language_dropdown.png",
+        "freshness": "Workspace Updates Apr 2025 (Code Block Languages)",
+        "covers": [
+          "Rounded light-gray code block container (#EEF1F2)",
+          "Top-left language selector dropdown popover (C/C++, CSharp, CSS, Go, HTML, Java, JavaScript, JSON, Kotlin, PHP, etc.)",
+          "Top-right copy/refresh control",
+          "Syntax-highlighted Java code (blue keywords, magenta comments, dark-red numbers, dark monospace identifiers)"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_link_insert_popover_and_chip_preview.jpg",
+        "freshness": "Workspace Updates 2023-2024 (Link Insert & Third-Party Smart Chips)",
+        "covers": [
+          "Inline Cmd/Ctrl+K Link insert/search popover with blue focus border (#004BE5), Apply button, document/web suggestions, and Headings and bookmarks row",
+          "Third-party smart chip pills inside a table (Figma, Jira, Confluence, Slides)"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_image_selection_toolbar_and_options.jpg",
+        "freshness": "Workspace Updates 2021 (Reference for Image selection handles, floating wrap toolbar & Image options sidebar only — ignore pre-M3 top chrome)",
+        "covers": [
+          "Selected image 8-handle blue resize bounding box",
+          "Floating image wrap & margin toolbar (Inline, Wrap text, Break text, Behind text, In front of text, 1/8\" margin, Move/Fix position, Overflow)",
+          "Image options right sidebar (Size & rotation, Text wrapping visual thumbnails, Margins from text)"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_pageless_cover_image_toolbar.jpg",
+        "freshness": "Workspace Updates Feb 2025 (Pageless Cover Images)",
+        "covers": [
+          "Selected pageless cover image with blue outline and floating left tab-count pill",
+          "Cover image floating action pill (Change image, Reposition, Alt text, Delete)",
+          "Change image source menu (Stock, Upload, Search web, Drive, Photos, By URL)"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_checklists_collapsible_headings.jpg",
+        "freshness": "Workspace Updates May 2023 (Collapsible Headings & Checklists)",
+        "covers": [
+          "Pageless collapsible headings with collapsed chevron (>) and hovered expanded circular chevron (v)",
+          "Nested interactive checkboxes with emoji prefixes and inline date chips",
+          "Title bar 'Saving...' indicator and pageless ruler handles"
+        ]
+      },
+      {
+        "id": "S16",
+        "path": "media/screenshots/16_non_printing_chars_and_line_numbers.jpg",
+        "freshness": "Workspace Updates Apr-Jul 2023 (Non-printing Characters & Line Numbers)",
+        "covers": [
+          "Blue pilcrow paragraph marks, space dots, dashed blue Section break (continuous), and Column break indicators",
+          "Left-margin sequential blue line numbers in Paged mode"
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_document_tabs_navigation.mp4",
+        "filmstrip": "media/clips/01_document_tabs_navigation.strip.png",
+        "duration_seconds": 12.5,
+        "freshness": "Workspace Updates Oct 2024",
+        "covers": [
+          "Creating a new document tab via + button",
+          "Inline tab title editing and confirmation",
+          "Opening tab emoji picker and assigning a custom icon",
+          "Drag-and-drop tab reordering into parent/subtab hierarchy"
+        ]
+      },
+      {
+        "id": "C02",
+        "path": "media/clips/02_at_menu_smart_chip_insert.mp4",
+        "filmstrip": "media/clips/02_at_menu_smart_chip_insert.strip.png",
+        "duration_seconds": 9.4,
+        "freshness": "Workspace Updates Dec 2023",
+        "covers": [
+          "Inline @ icon trigger appearing next to caret on an empty line",
+          "Clicking @ trigger to open Search menu popover",
+          "Selecting a person from PEOPLE list to insert an inline People smart chip pill"
+        ]
+      },
+      {
+        "id": "C03",
+        "path": "media/clips/03_collapsible_headings_and_checklists.mp4",
+        "filmstrip": "media/clips/03_collapsible_headings_and_checklists.strip.png",
+        "duration_seconds": 12.1,
+        "freshness": "Workspace Updates May 2023",
+        "covers": [
+          "Hovering headings to reveal collapse chevron",
+          "Collapsing and expanding heading sections in Pageless mode",
+          "Checking off checklist items with instant strikethrough and muted ink"
+        ]
+      },
+      {
+        "id": "C04",
+        "path": "media/clips/04_comments_minimize_filter_reply.mp4",
+        "filmstrip": "media/clips/04_comments_minimize_filter_reply.strip.png",
+        "duration_seconds": 18.4,
+        "freshness": "Workspace Updates Feb 2024",
+        "covers": [
+          "Hovering and clicking Minimize comments button to collapse right-margin cards into compact avatar clusters",
+          "Hover-peeking minimized comment clusters",
+          "Clicking a comment card to elevate it to white and intensify anchored text highlight from pale yellow to bright amber (#FFCA34)",
+          "Opening the full Comments sidebar with All comments / For you tabs and All types filter"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 2957528
+  }
+}
