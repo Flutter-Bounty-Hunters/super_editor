@@ -9,6 +9,8 @@ import "package:super_editor/src/core/document_composer.dart";
 import "package:super_editor/src/default_editor/paragraph.dart";
 import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
+import "package:uuid/data.dart";
+import "package:uuid/rng.dart";
 import "package:uuid/uuid.dart";
 
 /// Editor for a document editing experience.
@@ -26,7 +28,11 @@ import "package:uuid/uuid.dart";
 ///  - [EditReaction] - (optionally) requests more changes after some original change.
 ///  - [EditListener] - is notified of all changes made by an [Editor].
 class Editor implements RequestDispatcher {
-  static const _uuid = Uuid();
+  // Node IDs need to be unique, not unpredictable, so they're drawn from a
+  // fast, non-cryptographic random number generator. They're still version 4
+  // UUIDs. The default, cryptographically secure generator was a large share
+  // of the time it takes to build a document.
+  static final _uuid = Uuid(goptions: GlobalOptions(MathRNG()));
 
   /// Service locator key to obtain a [Document] from [find], if a [Document]
   /// is available in the [EditContext].
