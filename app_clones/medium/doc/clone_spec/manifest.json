@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-13T18:55:00Z",
+  "clone_directory": "app_clones/medium",
+  "target": {
+    "app_name": "Medium",
+    "vendor": "A Medium Corporation",
+    "platform": "web_desktop",
+    "app_store_id": null,
+    "version": "Medium Web Story Editor (M2, November 2026 refresh)",
+    "version_release_date": "2026-11-23",
+    "visual_freshness_cutoff": "Medium M2 Story Editor (Nov 2022 syntax-highlighted code blocks + 2024–2026 serif Medium wordmark & pill Publish header + Oct–Nov 2026 CSS light-dark() Dark Mode rollout + Nov 2026 Tracked Edits & Private Notes refresh)",
+    "default_theme": "Medium Light Default (#FFFFFF canvas, rgba(0,0,0,0.84) / #292929 ink, #1A8917 green primary actions); Dark Mode (#171717 canvas) rolled out to Story Editor in Nov 2026",
+    "reference_viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "feature_tiers": "feature_tiers.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_editor_full_window_selection_toolbar.png",
+        "freshness": "Medium Web Story Editor 2025–2026 (G2 Learn guide)",
+        "covers": [
+          "Current 2024–2026 full-window top bar: serif Medium wordmark, live selection word counter ('1 word'), green pill Publish button (#1A8917), overflow three-dot icon, outline notification bell, circular user avatar",
+          "Centered single-column serif story canvas on pure #FFFFFF white",
+          "Title typography, bold subheader, body serif paragraphs with inline bold",
+          "Contextual dark floating selection toolbar mid-paragraph (without Drop Cap button)"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_editor_header_title_subtitle_guides.png",
+        "freshness": "Medium M2 Story Editor (FindingTom guide; pre-2024 header monogram/rect Publish button, identical M2 Title/Subtitle canvas guides)",
+        "covers": [
+          "Header status text ('Draft in <Author> Saved')",
+          "Left-gutter vertical hairline divider (#E6E6E6) and muted 'Title' and 'Subtitle' positional indicators",
+          "Serif Title paired with muted sans-serif Subtitle and full-column hero image below"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_floating_toolbar_subheader_disabled_bi.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Dark floating selection toolbar over selected Subheader text",
+          "Dimmed/disabled Bold (B) and Italic (i) buttons (#616160) on headings",
+          "Enabled Link chain icon (#FFFFFF), internal vertical separators (#565655)",
+          "Active small T button highlighted in light green (#B5E5A4)",
+          "Quote icon, Private Note speech-bubble-with-lock icon, and centered bottom pointer caret"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_floating_toolbar_paragraph_start.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Dark floating selection toolbar when selection starts at the beginning of a normal paragraph",
+          "Full 8-icon toolbar layout including the contextual Drop Cap icon (T beside three lines)",
+          "Active enabled white B, i, Link, large T, small T, Quote, Drop Cap, and Private Note buttons"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_floating_toolbar_dropcap_active.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Drop Cap toggle active state highlighted in light green (#B5E5A4) inside dark floating toolbar"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_plus_button_empty_line.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Collapsed circular 1px-outlined '+' block-insert trigger positioned in the left margin gutter of an empty paragraph"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_tk_margin_indicator.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Amber/yellow 'TK' placeholder indicator (#E7AF0D) rendered in the left gutter aligned to a paragraph containing 'TK'"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_image_selection_toolbar.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "Dark floating image formatting toolbar above a selected image",
+          "Placement width buttons: Column-width (active #B5E5A4), Outset/Wide, Full-bleed",
+          "Vertical divider and 'Alt text' action button"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_code_block_syntax_and_inline_code.png",
+        "freshness": "Medium M2 Story Editor (Nov 2022–2026 syntax-highlighted code blocks, Coding Beauty capture)",
+        "covers": [
+          "Focused syntax-highlighted code block (#F9F9F9 surface, 1px #939393 focus outline, 4px radius)",
+          "Top-left 'Auto (JavaScript) v' language selector dropdown trigger",
+          "highlight.js light syntax token palette (keywords, numbers, builtins, comments) and green editor caret (#5AA45A)"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_link_embed_preview_card.png",
+        "freshness": "Medium M2 Story Editor (2024 DEV.to capture)",
+        "covers": [
+          "Embedded URL preview card generated by pasting a link on a blank line and pressing Enter",
+          "1px #F2F2F2 bordered horizontal card with bold sans title, muted 2-line description, domain footer, and right square thumbnail"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_image_grid_layout.png",
+        "freshness": "Medium M2 Story Editor (2024 DEV.to capture)",
+        "covers": [
+          "Automatic multi-image horizontal photo grid created when uploading multiple images at once",
+          "Equal-height row layout with uniform narrow gutters"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_overflow_menu_dropdown.png",
+        "freshness": "Medium M2 Story Editor (FindingTom guide; pre-2024 header monogram, current M2 overflow menu items)",
+        "covers": [
+          "Top-right '...' overflow dropdown menu with top triangle pointer and subtle elevation shadow",
+          "Complete menu item hierarchy: Add to publication, Share draft link, Share to Twitter/X, Manage unlisted setting, Change featured image, Change display title / subtitle, Change topics/tags, See revision history, More settings | Hints and keyboard shortcuts, More help"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_publish_story_preview_modal.png",
+        "freshness": "Medium M2 Story Editor (FindingTom guide; pre-2024 rect Publish button, identical two-column Story Preview modal architecture)",
+        "covers": [
+          "Full-screen Story Preview publish dialog triggered by the top-bar Publish button",
+          "Left column: preview thumbnail with 'Change preview image' overlay, underlined editable display title and subtitle",
+          "Right column: up to 5 topic/tag chips input, checkboxes, green 'Publish now' CTA, 'Schedule for later' text action, top-right X dismiss"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_featured_image_picker.png",
+        "freshness": "Official Medium Blog 'Tips and Tricks for Medium Writers' (updated Nov 23, 2026)",
+        "covers": [
+          "2026 'Select one of your images to feature.' picker dialog",
+          "Thumbnail strip with dark green selected border (#0F730D) and pill-shaped outlined 'Done' button"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_tracked_edits_review_bar.jpg",
+        "freshness": "Official Medium Blog 'Getting feedback on your story from Medium editors' (Nov 23, 2026)",
+        "covers": [
+          "Nov 2026 Tracked Edits floating pill review bar ('0 of 4 edits reviewed | Keep the rest | < 1 of 4 > | Changes / Original / Latest | ...')",
+          "Yellow inline underline highlight on edited text span"
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_kicker_title_subtitle_transitions.mp4",
+        "filmstrip": "media/clips/01_kicker_title_subtitle_transitions.strip.png",
+        "duration_seconds": 13.4,
+        "freshness": "Medium M2 Story Editor (Sep 2024 DEV.to capture)",
+        "covers": [
+          "Positional Kicker / Title / Subtitle state machine",
+          "Pressing Enter at start of Title temporarily demotes Title -> bold sans H1 and Subtitle -> bold sans H2",
+          "Formatting top line with small T snaps line 1 to Kicker, line 2 back to serif Title, and line 3 back to muted Subtitle with left-gutter labels"
+        ]
+      },
+      {
+        "id": "C02",
+        "path": "media/clips/02_code_block_language_dropdown.mp4",
+        "filmstrip": "media/clips/02_code_block_language_dropdown.strip.png",
+        "duration_seconds": 5.5,
+        "freshness": "Medium M2 Story Editor (Coding Beauty syntax-highlighting capture)",
+        "covers": [
+          "Inline code pill ('let') rendered in #F0F0F0 rounded background inside serif body text",
+          "Opening the code block 'Auto (Bash) v' language popover (white elevated scrollable list with None, Auto (Bash) checkmark, alphabetical languages)",
+          "Switching to JavaScript and immediate live re-highlighting of tokens"
+        ]
+      },
+      {
+        "id": "C03",
+        "path": "media/clips/03_dropcap_and_quote_toggles.mp4",
+        "filmstrip": "media/clips/03_dropcap_and_quote_toggles.strip.png",
+        "duration_seconds": 9.9,
+        "freshness": "Medium M2 Story Editor (Sep 2024 DEV.to capture)",
+        "covers": [
+          "Selecting a paragraph to invoke the floating dark toolbar with Drop Cap icon",
+          "Toggling Drop Cap on (2-line tall bold sans/serif initial letter)",
+          "Toggling quote button once (italic blockquote with left bar) and twice (large italic Pull Quote where B/i dim and Drop Cap hides)"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 2507618
+  }
+}
