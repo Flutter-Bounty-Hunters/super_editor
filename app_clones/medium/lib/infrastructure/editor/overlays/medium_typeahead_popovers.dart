@@ -157,12 +157,14 @@ class MediumTypeaheadPopover extends StatelessWidget {
     required this.match,
     required this.onSelectAuthor,
     required this.onSelectEmoji,
+    this.maxHeight,
   });
 
   final MediumThemeData theme;
   final MediumTypeaheadMatch match;
   final ValueChanged<MediumAuthorSuggestion> onSelectAuthor;
   final ValueChanged<MediumEmojiSuggestion> onSelectEmoji;
+  final double? maxHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -304,10 +306,18 @@ class MediumTypeaheadPopover extends StatelessWidget {
         ),
         child: SizedBox(
           width: width,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: child,
-          ),
+          child: maxHeight != null
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight!),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: child,
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: child,
+                ),
         ),
       ),
     );

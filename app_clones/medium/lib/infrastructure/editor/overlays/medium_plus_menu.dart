@@ -17,6 +17,7 @@ class MediumPlusInsertMenu extends StatefulWidget {
     required this.onInsertEmbedUrl,
     required this.onInsertCodeBlock,
     required this.onInsertSectionDivider,
+    this.maxContentWidth = 560,
   });
 
   final MediumThemeData theme;
@@ -28,6 +29,7 @@ class MediumPlusInsertMenu extends StatefulWidget {
   final ValueChanged<String> onInsertEmbedUrl;
   final VoidCallback onInsertCodeBlock;
   final VoidCallback onInsertSectionDivider;
+  final double maxContentWidth;
 
   @override
   State<MediumPlusInsertMenu> createState() => _MediumPlusInsertMenuState();
@@ -140,15 +142,17 @@ class _MediumPlusInsertMenuState extends State<MediumPlusInsertMenu> {
               ),
             ),
             if (widget.isExpanded && _promptMode == _PlusPromptMode.none) ...[
-              const SizedBox(width: 16),
+              const SizedBox(width: 6),
               DecoratedBox(
                 key: const Key("medium_plus_expanded_bar"),
                 decoration: BoxDecoration(
                   color: theme.canvasBackground,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10, right: 8, top: 2, bottom: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                     _PlusActionCircle(
                       key: const Key("medium_plus_add_image"),
                       tooltip: "Add an image",
@@ -211,10 +215,11 @@ class _MediumPlusInsertMenuState extends State<MediumPlusInsertMenu> {
                     ),
                   ],
                 ),
+                ),
               ),
             ],
             if (widget.isExpanded && (_promptMode == _PlusPromptMode.video || _promptMode == _PlusPromptMode.embed)) ...[
-              const SizedBox(width: 16),
+              const SizedBox(width: 6),
               _buildInlineUrlPrompt(theme),
             ],
           ],
@@ -234,30 +239,33 @@ class _MediumPlusInsertMenuState extends State<MediumPlusInsertMenu> {
         : "Paste a link to embed content from another site (e.g. Twitter) and press Enter";
     return Material(
       color: theme.canvasBackground,
-      child: SizedBox(
-        width: 560,
-        child: TextField(
-          key: Key("medium_plus_prompt_${_promptMode.name}"),
-          controller: _urlController,
-          focusNode: _promptFocusNode,
-          onSubmitted: (_) => _submitUrlPrompt(),
-          style: TextStyle(
-            fontFamily: MediumThemeData.serifFontFamily,
-            fontFamilyFallback: MediumThemeData.serifFontFallback,
-            fontSize: 19,
-            color: theme.primaryInk,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            border: InputBorder.none,
-            hintText: hint,
-            hintStyle: TextStyle(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10, top: 7, bottom: 7),
+        child: SizedBox(
+          width: widget.maxContentWidth,
+          child: TextField(
+            key: Key("medium_plus_prompt_${_promptMode.name}"),
+            controller: _urlController,
+            focusNode: _promptFocusNode,
+            onSubmitted: (_) => _submitUrlPrompt(),
+            style: TextStyle(
               fontFamily: MediumThemeData.serifFontFamily,
               fontFamilyFallback: MediumThemeData.serifFontFallback,
               fontSize: 19,
-              color: theme.placeholderInk,
+              color: theme.primaryInk,
             ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 4),
+            decoration: InputDecoration(
+              isDense: true,
+              border: InputBorder.none,
+              hintText: hint,
+              hintStyle: TextStyle(
+                fontFamily: MediumThemeData.serifFontFamily,
+                fontFamilyFallback: MediumThemeData.serifFontFallback,
+                fontSize: 19,
+                color: theme.placeholderInk,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 4),
+            ),
           ),
         ),
       ),
@@ -290,7 +298,7 @@ class _MediumPlusInsertMenuState extends State<MediumPlusInsertMenu> {
           ],
         ),
         child: SizedBox(
-          width: 560,
+          width: widget.maxContentWidth,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

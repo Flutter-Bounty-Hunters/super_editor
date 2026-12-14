@@ -1,3 +1,5 @@
+import "dart:typed_data";
+
 import "package:material_ui/material_ui.dart";
 import "package:medium/infrastructure/theme/medium_theme.dart";
 import "package:super_editor/super_editor.dart";
@@ -223,7 +225,10 @@ class MediumLinkPreviewNode extends BlockNode {
     required this.title,
     required this.description,
     required this.domain,
-    this.thumbnailScene = MediumArtworkScene.editorialType,
+    this.thumbnailScene,
+    this.thumbnailUrl,
+    this.thumbnailBytes,
+    this.isLoading = false,
     super.metadata,
   });
 
@@ -234,42 +239,47 @@ class MediumLinkPreviewNode extends BlockNode {
   final String title;
   final String description;
   final String domain;
-  final MediumArtworkScene thumbnailScene;
+  final MediumArtworkScene? thumbnailScene;
+  final String? thumbnailUrl;
+  final Uint8List? thumbnailBytes;
+  final bool isLoading;
+
+  MediumLinkPreviewNode copyWith({
+    String? url,
+    String? title,
+    String? description,
+    String? domain,
+    MediumArtworkScene? thumbnailScene,
+    String? thumbnailUrl,
+    Uint8List? thumbnailBytes,
+    bool? isLoading,
+    Map<String, dynamic>? metadata,
+  }) {
+    return MediumLinkPreviewNode(
+      id: id,
+      url: url ?? this.url,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      domain: domain ?? this.domain,
+      thumbnailScene: thumbnailScene ?? this.thumbnailScene,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      thumbnailBytes: thumbnailBytes ?? this.thumbnailBytes,
+      isLoading: isLoading ?? this.isLoading,
+      metadata: metadata ?? copyMetadata(),
+    );
+  }
 
   @override
   String? copyContent(dynamic selection) => url;
 
   @override
-  DocumentNode copyWithAddedMetadata(Map<String, dynamic> newProperties) => MediumLinkPreviewNode(
-        id: id,
-        url: url,
-        title: title,
-        description: description,
-        domain: domain,
-        thumbnailScene: thumbnailScene,
-        metadata: {...metadata, ...newProperties},
-      );
+  DocumentNode copyWithAddedMetadata(Map<String, dynamic> newProperties) =>
+      copyWith(metadata: {...metadata, ...newProperties});
 
   @override
-  DocumentNode copyAndReplaceMetadata(Map<String, dynamic> newMetadata) => MediumLinkPreviewNode(
-        id: id,
-        url: url,
-        title: title,
-        description: description,
-        domain: domain,
-        thumbnailScene: thumbnailScene,
-        metadata: newMetadata,
-      );
+  DocumentNode copyAndReplaceMetadata(Map<String, dynamic> newMetadata) => copyWith(metadata: newMetadata);
 
-  MediumLinkPreviewNode copy() => MediumLinkPreviewNode(
-        id: id,
-        url: url,
-        title: title,
-        description: description,
-        domain: domain,
-        thumbnailScene: thumbnailScene,
-        metadata: copyMetadata(),
-      );
+  MediumLinkPreviewNode copy() => copyWith();
 
   @override
   bool hasEquivalentContent(DocumentNode other) {
@@ -277,7 +287,10 @@ class MediumLinkPreviewNode extends BlockNode {
         other.url == url &&
         other.title == title &&
         other.description == description &&
-        other.domain == domain;
+        other.domain == domain &&
+        other.thumbnailUrl == thumbnailUrl &&
+        other.isLoading == isLoading &&
+        (other.thumbnailBytes?.length == thumbnailBytes?.length);
   }
 }
 
@@ -288,9 +301,14 @@ class MediumVideoEmbedNode extends BlockNode {
     required this.url,
     required this.title,
     required this.provider,
-    this.duration = "08:42",
+    this.authorName = "",
+    this.duration,
     this.caption = "",
-    this.scene = MediumArtworkScene.architecturalLight,
+    this.scene,
+    this.thumbnailUrl,
+    this.thumbnailBytes,
+    this.isLoading = false,
+    this.loadFailed = false,
     super.metadata,
   });
 
@@ -300,22 +318,41 @@ class MediumVideoEmbedNode extends BlockNode {
   final String url;
   final String title;
   final String provider;
-  final String duration;
+  final String authorName;
+  final String? duration;
   final String caption;
-  final MediumArtworkScene scene;
+  final MediumArtworkScene? scene;
+  final String? thumbnailUrl;
+  final Uint8List? thumbnailBytes;
+  final bool isLoading;
+  final bool loadFailed;
 
   MediumVideoEmbedNode copyWith({
+    String? title,
+    String? provider,
+    String? authorName,
+    String? duration,
     String? caption,
+    MediumArtworkScene? scene,
+    String? thumbnailUrl,
+    Uint8List? thumbnailBytes,
+    bool? isLoading,
+    bool? loadFailed,
     Map<String, dynamic>? metadata,
   }) {
     return MediumVideoEmbedNode(
       id: id,
       url: url,
-      title: title,
-      provider: provider,
-      duration: duration,
+      title: title ?? this.title,
+      provider: provider ?? this.provider,
+      authorName: authorName ?? this.authorName,
+      duration: duration ?? this.duration,
       caption: caption ?? this.caption,
-      scene: scene,
+      scene: scene ?? this.scene,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      thumbnailBytes: thumbnailBytes ?? this.thumbnailBytes,
+      isLoading: isLoading ?? this.isLoading,
+      loadFailed: loadFailed ?? this.loadFailed,
       metadata: metadata ?? copyMetadata(),
     );
   }
@@ -334,7 +371,16 @@ class MediumVideoEmbedNode extends BlockNode {
 
   @override
   bool hasEquivalentContent(DocumentNode other) {
-    return other is MediumVideoEmbedNode && other.url == url && other.title == title && other.caption == caption;
+    return other is MediumVideoEmbedNode &&
+        other.url == url &&
+        other.title == title &&
+        other.authorName == authorName &&
+        other.provider == provider &&
+        other.caption == caption &&
+        other.thumbnailUrl == thumbnailUrl &&
+        other.isLoading == isLoading &&
+        other.loadFailed == loadFailed &&
+        (other.thumbnailBytes?.length == thumbnailBytes?.length);
   }
 }
 
@@ -406,11 +452,11 @@ abstract final class MediumCodeLanguages {
     if (RegExp(r"\b(SELECT|INSERT|UPDATE|CREATE TABLE)\b", caseSensitive: false).hasMatch(trimmed)) {
       return "SQL";
     }
+    if (RegExp(r"\b(Widget|BuildContext|StatelessWidget|StatefulWidget|final\s+\w+\s*=|void\s+\w+\s*\()").hasMatch(trimmed)) {
+      return "Dart";
+    }
     if (RegExp(r"\b(def |import |elif |print\()").hasMatch(trimmed)) {
       return "Python";
-    }
-    if (RegExp(r"\b(Widget|BuildContext|StatelessWidget|StatefulWidget|final\s+\w+\s*=)").hasMatch(trimmed)) {
-      return "Dart";
     }
     if (RegExp(r"\b(fn |let mut |println!|impl )").hasMatch(trimmed)) {
       return "Rust";

@@ -24,12 +24,20 @@ class MediumEditorScreen extends StatefulWidget {
     super.key,
     this.initialDocument,
     this.initialDarkMode = false,
+    this.brandName = "Medium",
     this.authorName = MediumSampleStories.defaultAuthorName,
+    this.showHeader = true,
+    this.topCanvasPadding = 36,
+    this.columnMaxWidth = MediumThemeData.columnMaxWidth,
   });
 
   final MutableDocument? initialDocument;
   final bool initialDarkMode;
+  final String brandName;
   final String authorName;
+  final bool showHeader;
+  final double topCanvasPadding;
+  final double columnMaxWidth;
 
   @override
   State<MediumEditorScreen> createState() => MediumEditorScreenState();
@@ -82,6 +90,12 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
   /// Exposes the [ScrollController] for tests.
   ScrollController get scrollController => _scrollController;
 
+  /// Exposes the [DocumentLayout] for tests and deterministic demo scripts.
+  DocumentLayout? get documentLayout => _docLayoutKey.currentState as DocumentLayout?;
+
+  /// Requests keyboard focus for the underlying [SuperEditor].
+  void focusEditor() => _editorFocusNode.requestFocus();
+
   MediumThemeData get _theme => _isDarkMode ? MediumThemeData.dark : MediumThemeData.light;
 
   @override
@@ -90,6 +104,11 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     _isDarkMode = widget.initialDarkMode;
     _scrollController.addListener(_onScroll);
     _initEditor(widget.initialDocument ?? MediumSampleStories.createEditorialShowcase());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   void _onScroll() {
@@ -156,6 +175,13 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
       }
       setState(() => _saveStatus = _SaveStatus.saved);
     });
+    // Schedule a post-frame rebuild so DocumentLayout geometry (e.g. after toggling
+    // header/pull-quote font size or wrapping) is fresh for floating overlays.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   void _onSelectionChanged() {
@@ -185,6 +211,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
 
   /// Programmatic helper for tests and UI actions to select a [MediumImageNode].
   void selectImage(String nodeId, [GlobalKey? imageKey]) {
+    _editorFocusNode.unfocus();
     _editor.execute([const ClearSelectionRequest()]);
     setState(() {
       _selectedImageNodeId = nodeId;
@@ -503,6 +530,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     if (node is! MediumImageNode) {
       return;
     }
+    final imageKey = _selectedImageKey;
     await showDialog<void>(
       context: context,
       builder: (context) => MediumTextPromptDialog(
@@ -518,6 +546,14 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
         },
       ),
     );
+    if (!mounted) {
+      return;
+    }
+    _editor.execute([const ClearSelectionRequest()]);
+    setState(() {
+      _selectedImageNodeId = imageNodeId;
+      _selectedImageKey = imageKey;
+    });
   }
 
   Future<void> _openImageLinkDialog(String imageNodeId) async {
@@ -525,6 +561,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     if (node is! MediumImageNode) {
       return;
     }
+    final imageKey = _selectedImageKey;
     await showDialog<void>(
       context: context,
       builder: (context) => MediumTextPromptDialog(
@@ -540,12 +577,24 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
         },
       ),
     );
+    if (!mounted) {
+      return;
+    }
+    _editor.execute([const ClearSelectionRequest()]);
+    setState(() {
+      _selectedImageNodeId = imageNodeId;
+      _selectedImageKey = imageKey;
+    });
   }
 
   Future<void> _openPrivateNoteDialog(String nodeId) async {
     final node = _document.getNodeById(nodeId);
     if (node is! ParagraphNode) {
       return;
+    }
+    if (_statusToast != null) {
+      _toastTimer?.cancel();
+      setState(() => _statusToast = null);
     }
     final existing = (node.getMetadataValue(MediumMetadataKeys.privateNote) as String?) ?? "";
     await showDialog<void>(
@@ -658,6 +707,27 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     }
   }
 
+  Rect? _nodeFirstLineRectInStack(String nodeId) {
+    final layout = _docLayoutKey.currentState as DocumentLayout?;
+    final stackBox = _canvasStackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (layout == null || stackBox == null || !stackBox.attached) {
+      return null;
+    }
+    try {
+      final raw = layout.getRectForPosition(
+        DocumentPosition(nodeId: nodeId, nodePosition: const TextNodePosition(offset: 0)),
+      );
+      if (raw == null) {
+        return null;
+      }
+      final topLeftGlobal = layout.getGlobalOffsetFromDocumentOffset(raw.topLeft);
+      final localTopLeft = stackBox.globalToLocal(topLeftGlobal);
+      return localTopLeft & raw.size;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Rect? _selectedImageRectInStack() {
     final imageKey = _selectedImageKey;
     final imageBox = imageKey?.currentContext?.findRenderObject() as RenderBox?;
@@ -680,7 +750,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
         children: [
           Column(
             children: [
-              _buildHeader(theme, selectedWords),
+              if (widget.showHeader) _buildHeader(theme, selectedWords),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, viewportConstraints) {
@@ -702,7 +772,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
                           CustomScrollView(
                             controller: _scrollController,
                             slivers: [
-                              const SliverToBoxAdapter(child: SizedBox(height: 36)),
+                              SliverToBoxAdapter(child: SizedBox(height: widget.topCanvasPadding)),
                               SuperEditor(
                                 key: const Key("medium_super_editor"),
                                 editor: _editor,
@@ -710,8 +780,19 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
                                 documentLayoutKey: _docLayoutKey,
                                 tapRegionGroupId: _tapRegionGroupId,
                                 gestureMode: DocumentGestureMode.mouse,
-                                stylesheet: buildMediumStylesheet(theme),
+                                stylesheet: buildMediumStylesheet(theme, columnMaxWidth: widget.columnMaxWidth),
                                 selectionStyle: SelectionStyles(selectionColor: theme.selectionFill),
+                                documentOverlayBuilders: [
+                                  for (final builder in defaultSuperEditorDocumentOverlayBuilders)
+                                    if (builder is DefaultCaretOverlayBuilder)
+                                      DefaultCaretOverlayBuilder(caretStyle: CaretStyle(color: theme.primaryInk))
+                                    else
+                                      builder,
+                                ],
+                                selectionPolicies: const SuperEditorSelectionPolicies(
+                                  clearSelectionWhenEditorLosesFocus: false,
+                                  clearSelectionWhenImeConnectionCloses: false,
+                                ),
                                 componentBuilders: [
                                   MediumParagraphComponentBuilder(
                                     theme: theme,
@@ -736,6 +817,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
                                   MediumPhotoGridComponentBuilder(theme: theme),
                                   MediumLinkPreviewComponentBuilder(theme: theme),
                                   MediumVideoEmbedComponentBuilder(theme: theme),
+                                  const MediumListItemComponentBuilder(),
                                   ...defaultComponentBuilders,
                                 ],
                                 keyboardActions: [
@@ -761,7 +843,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
                               const SliverToBoxAdapter(child: SizedBox(height: 160)),
                             ],
                           ),
-                          ..._buildDocumentOverlays(theme, viewportWidth),
+                          ..._buildDocumentOverlays(theme, viewportWidth, viewportConstraints.maxHeight),
                         ],
                       ),
                     );
@@ -784,7 +866,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
           // Subtle ephemeral confirmation toast
           if (_statusToast != null)
             Positioned(
-              top: 74,
+              bottom: _shortcutsBarVisible ? 64 : 24,
               left: 0,
               right: 0,
               child: IgnorePointer(
@@ -870,9 +952,9 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
             padding: const EdgeInsets.symmetric(horizontal: MediumThemeData.headerHorizontalPadding),
             child: Row(
               children: [
-                // Classic Medium serif wordmark (`S01`, `S02`, `S15`)
+                // Classic editorial serif wordmark (`S01`, `S02`, `S15`)
                 Text(
-                  "Medium",
+                  widget.brandName,
                   key: const Key("medium_wordmark"),
                   style: TextStyle(
                     fontFamily: MediumThemeData.wordmarkFontFamily,
@@ -1013,7 +1095,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     );
   }
 
-  List<Widget> _buildDocumentOverlays(MediumThemeData theme, double viewportWidth) {
+  List<Widget> _buildDocumentOverlays(MediumThemeData theme, double viewportWidth, double viewportHeight) {
     final overlays = <Widget>[];
     final sel = _composer.selection;
 
@@ -1042,8 +1124,11 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
           final hasPrivateNote =
               startNode is ParagraphNode && ((startNode.getMetadataValue(MediumMetadataKeys.privateNote) as String?) ?? "").isNotEmpty;
 
-          const approxToolbarWidth = 310.0;
-          final left = (rect.center.dx - approxToolbarWidth / 2).clamp(16.0, (viewportWidth - approxToolbarWidth - 16).clamp(16.0, double.infinity));
+          final approxToolbarWidth = _linkInputMode
+              ? 288.0
+              : (showDropCap ? 308.0 : 270.0);
+          final left = (rect.center.dx - approxToolbarWidth / 2)
+              .clamp(16.0, (viewportWidth - approxToolbarWidth - 16).clamp(16.0, double.infinity));
           final top = (rect.top - MediumThemeData.floatingToolbarHeight - 14).clamp(4.0, double.infinity);
 
           overlays.add(
@@ -1076,9 +1161,13 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
                   onSubmitLink: (url) {
                     MediumEditorCommands.applyLinkToSelection(_editor, url);
                     setState(() => _linkInputMode = false);
+                    _editorFocusNode.requestFocus();
                   },
                   onRemoveLink: () => MediumEditorCommands.removeLinkFromSelection(_editor),
-                  onCancelLinkMode: () => setState(() => _linkInputMode = false),
+                  onCancelLinkMode: () {
+                    setState(() => _linkInputMode = false);
+                    _editorFocusNode.requestFocus();
+                  },
                   onToggleHeader: () => MediumEditorCommands.toggleHeader(_editor),
                   onToggleSubheader: () => MediumEditorCommands.toggleSubheader(_editor),
                   onCycleQuote: () => MediumEditorCommands.cycleQuote(_editor),
@@ -1096,7 +1185,8 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
     if (_shouldShowPlusButton) {
       final caretRect = _selectionRectInStack();
       if (caretRect != null) {
-        final columnLeftEdge = ((viewportWidth - MediumThemeData.columnTextWidth) / 2).clamp(56.0, double.infinity);
+        final effectiveTextWidth = (widget.columnMaxWidth - 40).clamp(200.0, viewportWidth - 80);
+        final columnLeftEdge = ((viewportWidth - effectiveTextWidth) / 2).clamp(56.0, double.infinity);
         final plusLeft = (columnLeftEdge - 48).clamp(8.0, double.infinity);
         final plusTop = (caretRect.center.dy - MediumThemeData.plusButtonDiameter / 2).clamp(0.0, double.infinity);
 
@@ -1108,6 +1198,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
               groupId: _tapRegionGroupId,
               child: MediumPlusInsertMenu(
                 theme: theme,
+                maxContentWidth: effectiveTextWidth,
                 isExpanded: _plusMenuExpanded,
                 onToggleExpanded: () => setState(() => _plusMenuExpanded = !_plusMenuExpanded),
                 onInsertImage: (scene, title, caption) {
@@ -1205,6 +1296,7 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
               child: MediumTypeaheadPopover(
                 theme: theme,
                 match: typeahead,
+                maxHeight: (viewportHeight - (caretRect.bottom + 6) - 16).clamp(110.0, 320.0),
                 onSelectAuthor: (author) {
                   MediumEditorCommands.insertMention(
                     _editor,
@@ -1229,6 +1321,59 @@ class MediumEditorScreenState extends State<MediumEditorScreen> {
           ),
         );
       }
+    }
+
+    // 5. Interactive Right-Gutter Private Note Badges (rendered in full-viewport stack so hit-testing works)
+    final effectiveTextWidth = (widget.columnMaxWidth - 40).clamp(200.0, viewportWidth - 80);
+    final columnLeftEdge = ((viewportWidth - effectiveTextWidth) / 2).clamp(56.0, double.infinity);
+    final badgeLeft = (columnLeftEdge + effectiveTextWidth + 14).clamp(0.0, (viewportWidth - 32).clamp(0.0, double.infinity));
+
+    for (var i = 0; i < _document.nodeCount; i++) {
+      final node = _document.getNodeAt(i);
+      if (node is! ParagraphNode) {
+        continue;
+      }
+      final note = (node.getMetadataValue(MediumMetadataKeys.privateNote) as String?) ?? "";
+      if (note.isEmpty) {
+        continue;
+      }
+      final lineRect = _nodeFirstLineRectInStack(node.id);
+      if (lineRect == null) {
+        continue;
+      }
+      final badgeTop = lineRect.top + 4;
+      if (badgeTop < -24 || badgeTop > viewportHeight) {
+        continue;
+      }
+      overlays.insert(
+        0,
+        Positioned(
+          left: badgeLeft,
+          top: badgeTop,
+          child: TapRegion(
+            groupId: _tapRegionGroupId,
+            child: Material(
+              color: Colors.transparent,
+              child: Tooltip(
+                message: "Private note: $note",
+                child: InkWell(
+                  key: Key("medium_private_note_badge_${node.id}"),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => unawaited(_openPrivateNoteDialog(node.id)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.comment_outlined,
+                      size: 16,
+                      color: theme.publishGreen,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     return overlays;

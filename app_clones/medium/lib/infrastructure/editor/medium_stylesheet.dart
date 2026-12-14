@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 import "package:medium/infrastructure/editor/document/medium_attributions.dart";
+import "package:medium/infrastructure/editor/document/medium_nodes.dart";
 import "package:medium/infrastructure/theme/medium_theme.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -13,15 +14,21 @@ import "package:super_editor/super_editor.dart";
 /// - Italic `Blockquote` (`21 px` serif with `3 px` left bar) with inverted upright italic support
 /// - Large indented `Pull Quote` (`30 px` muted italic serif, no left bar)
 /// - Inline code pills (`#F0F0F0` / `#2E2E2E`), green `@mentions` (`#1A8917`), underlined links
-Stylesheet buildMediumStylesheet(MediumThemeData theme) {
+Stylesheet buildMediumStylesheet(
+  MediumThemeData theme, {
+  double columnMaxWidth = MediumThemeData.columnMaxWidth,
+}) {
   return Stylesheet(
     rules: [
       StyleRule(
         BlockSelector.all,
         (doc, docNode) {
+          final isBreakoutMedia = docNode is MediumImageNode || docNode is MediumPhotoGridNode;
           return {
-            Styles.maxWidth: MediumThemeData.columnMaxWidth,
-            Styles.padding: const CascadingPadding.symmetric(horizontal: 20),
+            if (!isBreakoutMedia) Styles.maxWidth: columnMaxWidth,
+            Styles.padding: isBreakoutMedia
+                ? const CascadingPadding.symmetric(horizontal: 0)
+                : const CascadingPadding.symmetric(horizontal: 20),
             Styles.textStyle: TextStyle(
               color: theme.primaryInk,
               fontFamily: MediumThemeData.serifFontFamily,
@@ -143,23 +150,42 @@ Stylesheet buildMediumStylesheet(MediumThemeData theme) {
       ),
       StyleRule(
         const BlockSelector("listItem"),
-        (doc, docNode) => {
-          Styles.padding: const CascadingPadding.only(top: 6, bottom: 6),
+        (doc, docNode) {
+          if (docNode is! ListItemNode) {
+            return {
+              Styles.padding: const CascadingPadding.only(top: 6, bottom: 6),
+            };
+          }
+          final index = doc.getNodeIndexById(docNode.id);
+          final prev = index > 0 ? doc.getNodeAt(index - 1) : null;
+          final next = index >= 0 && index + 1 < doc.nodeCount ? doc.getNodeAt(index + 1) : null;
+          final isFirstInGroup = prev is! ListItemNode || prev.type != docNode.type;
+          final isLastInGroup = next is! ListItemNode || next.type != docNode.type;
+          return {
+            Styles.padding: CascadingPadding.only(
+              top: isFirstInGroup ? 14 : 5,
+              bottom: isLastInGroup ? 14 : 5,
+            ),
+          };
         },
       ),
       // Wide/breakout media blocks manage their own responsive width up to full viewport.
       StyleRule(
-        const BlockSelector("medium_image"),
-        (doc, docNode) => {
-          Styles.maxWidth: double.infinity,
-          Styles.padding: const CascadingPadding.symmetric(horizontal: 0, vertical: 20),
-        },
-      ),
-      StyleRule(
-        const BlockSelector("medium_photo_grid"),
-        (doc, docNode) => {
-          Styles.maxWidth: MediumThemeData.imageOutsetMaxWidth,
-          Styles.padding: const CascadingPadding.symmetric(horizontal: 20, vertical: 22),
+        BlockSelector.all,
+        (doc, docNode) {
+          if (docNode is MediumImageNode) {
+            return {
+              Styles.maxWidth: double.infinity,
+              Styles.padding: const CascadingPadding.symmetric(horizontal: 0, vertical: 20),
+            };
+          }
+          if (docNode is MediumPhotoGridNode) {
+            return {
+              Styles.maxWidth: MediumThemeData.imageOutsetMaxWidth,
+              Styles.padding: const CascadingPadding.symmetric(horizontal: 20, vertical: 22),
+            };
+          }
+          return {};
         },
       ),
       StyleRule(

@@ -1,3 +1,4 @@
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:medium/app.dart";
@@ -6,6 +7,7 @@ import "package:medium/features/editor/medium_sample_stories.dart";
 import "package:medium/infrastructure/editor/document/medium_attributions.dart";
 import "package:medium/infrastructure/editor/document/medium_nodes.dart";
 import "package:medium/infrastructure/editor/medium_editor_commands.dart";
+import "package:medium/infrastructure/editor/medium_embed_resolver.dart";
 import "package:super_editor/super_editor.dart";
 
 void main() {
@@ -96,6 +98,70 @@ void main() {
       expect(find.byKey(const Key("medium_gutter_label_kicker")), findsOneWidget);
       expect(find.byKey(const Key("medium_gutter_label_title")), findsOneWidget);
       expect(find.byKey(const Key("medium_gutter_label_subtitle")), findsOneWidget);
+    });
+
+    testWidgets("blank draft Enter moves into Tell your story... and Enter at Title start demotes/promotes Kicker", (
+      tester,
+    ) async {
+      final state = await pumpMediumApp(tester, document: MediumSampleStories.createBlankDraft());
+      state.focusEditor();
+      state.editor.execute([
+        const ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "title", nodePosition: TextNodePosition(offset: 0)),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+        const InsertPlainTextAtCaretRequest("Quiet Craft"),
+      ]);
+      await tester.pumpAndSettle();
+
+      // Enter at end of Title reuses existing empty body_0 instead of duplicating an empty line.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(state.document.nodeCount, 2);
+      expect(state.composer.selection?.extent.nodeId, "body_0");
+      expect(find.text("Tell your story..."), findsOneWidget);
+
+      // Type Subtitle, promote to H2, then press Enter at start of Title -> demotes to Header/Subheader.
+      state.editor.execute([const InsertPlainTextAtCaretRequest("Calm publishing")]);
+      MediumEditorCommands.toggleSubheader(state.editor);
+      state.editor.execute([
+        const ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "title", nodePosition: TextNodePosition(offset: 0)),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(state.document.nodeCount, 3);
+      expect(
+        MediumDocumentSemantics.resolveRole(state.document, state.document.getNodeById("title")! as ParagraphNode),
+        MediumPositionalRole.header,
+      );
+
+      // Promoting new line 0 to Small T snaps all 3 into Kicker / Title / Subtitle.
+      state.editor.execute([const InsertPlainTextAtCaretRequest("FIELD NOTES")]);
+      MediumEditorCommands.toggleSubheader(state.editor);
+      await tester.pumpAndSettle();
+      expect(
+        MediumDocumentSemantics.resolveRole(state.document, state.document.getNodeAt(0)! as ParagraphNode),
+        MediumPositionalRole.kicker,
+      );
+      expect(
+        MediumDocumentSemantics.resolveRole(state.document, state.document.getNodeAt(1)! as ParagraphNode),
+        MediumPositionalRole.title,
+      );
+      expect(
+        MediumDocumentSemantics.resolveRole(state.document, state.document.getNodeAt(2)! as ParagraphNode),
+        MediumPositionalRole.subtitle,
+      );
     });
   });
 
@@ -326,4 +392,112 @@ void main() {
       expect(scaffold.backgroundColor, const Color(0xFF171717));
     });
   });
+
+  group("Medium Story Editor — Real Open Graph & Video oEmbed Resolution", () {
+    test("parses Open Graph meta tags and YouTube IDs accurately", () {
+      const html = '''
+        <html><head>
+          <meta property="og:title" content="Design &amp; Typography" />
+          <meta name="description" content="Fallback description" />
+          <meta content="Real OG summary" property="og:description" />
+          <meta property="og:image" content="/assets/hero.png" />
+        </head></html>
+      ''';
+      final meta = HttpMediumEmbedResolver.parseOpenGraphMeta(html);
+      expect(meta["og:title"], "Design & Typography");
+      expect(meta["og:description"], "Real OG summary");
+      expect(meta["og:image"], "/assets/hero.png");
+
+      expect(HttpMediumEmbedResolver.extractYouTubeVideoId(Uri.parse("https://youtu.be/zKQYGKAe5W8")), "zKQYGKAe5W8");
+      expect(
+        HttpMediumEmbedResolver.extractYouTubeVideoId(Uri.parse("https://www.youtube.com/watch?v=fq4N0hgOWzU")),
+        "fq4N0hgOWzU",
+      );
+      expect(HttpMediumEmbedResolver.extractYouTubeVideoId(Uri.parse("https://example.com/watch?v=123")), isNull);
+    });
+
+    testWidgets("resolves link preview and video embed metadata asynchronously and handles unavailable videos honestly",
+        (tester) async {
+      final state = await pumpMediumApp(tester, document: MediumSampleStories.createBlankDraft());
+      state.editor.execute([
+        const ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "body_0", nodePosition: TextNodePosition(offset: 0)),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+
+      const fakeResolver = _StubEmbedResolver(
+        linkMetadata: MediumLinkPreviewMetadata(
+          url: "https://developer.apple.com/design/",
+          title: "Design - Apple Developer",
+          description: "Find documentation and resources for designing great apps.",
+          domain: "developer.apple.com",
+        ),
+        videoMetadata: MediumVideoEmbedMetadata(
+          url: "https://youtu.be/zKQYGKAe5W8",
+          title: "Flutter Forward 2023 Livestream",
+          authorName: "Flutter",
+          provider: "YouTube",
+        ),
+      );
+
+      final linkId = MediumEditorCommands.insertLinkPreview(
+        state.editor,
+        "https://developer.apple.com/design/",
+        resolver: fakeResolver,
+      );
+      expect((state.document.getNodeById(linkId)! as MediumLinkPreviewNode).isLoading, isTrue);
+      await MediumEditorCommands.lastEmbedResolution;
+      await tester.pump();
+
+      final resolvedLink = state.document.getNodeById(linkId)! as MediumLinkPreviewNode;
+      expect(resolvedLink.isLoading, isFalse);
+      expect(resolvedLink.title, "Design - Apple Developer");
+      expect(resolvedLink.domain, "developer.apple.com");
+
+      final videoId = MediumEditorCommands.insertVideoEmbed(
+        state.editor,
+        "https://youtu.be/zKQYGKAe5W8",
+        resolver: fakeResolver,
+      );
+      await MediumEditorCommands.lastEmbedResolution;
+      await tester.pump();
+
+      final resolvedVideo = state.document.getNodeById(videoId)! as MediumVideoEmbedNode;
+      expect(resolvedVideo.isLoading, isFalse);
+      expect(resolvedVideo.loadFailed, isFalse);
+      expect(resolvedVideo.title, "Flutter Forward 2023 Livestream");
+      expect(resolvedVideo.authorName, "Flutter");
+
+      // Missing/invalid video resolves cleanly to an honest unavailable state (never fabricated metadata).
+      final missingVideoId = MediumEditorCommands.insertVideoEmbed(
+        state.editor,
+        "https://youtu.be/doesnotexist",
+        resolver: const _StubEmbedResolver(),
+      );
+      await MediumEditorCommands.lastEmbedResolution;
+      await tester.pump();
+
+      final missingVideo = state.document.getNodeById(missingVideoId)! as MediumVideoEmbedNode;
+      expect(missingVideo.isLoading, isFalse);
+      expect(missingVideo.loadFailed, isTrue);
+      expect(missingVideo.title, isEmpty);
+    });
+  });
+}
+
+class _StubEmbedResolver implements MediumEmbedResolver {
+  const _StubEmbedResolver({this.linkMetadata, this.videoMetadata});
+
+  final MediumLinkPreviewMetadata? linkMetadata;
+  final MediumVideoEmbedMetadata? videoMetadata;
+
+  @override
+  Future<MediumLinkPreviewMetadata?> resolveLinkPreview(String rawUrl) async => linkMetadata;
+
+  @override
+  Future<MediumVideoEmbedMetadata?> resolveVideoEmbed(String rawUrl) async => videoMetadata;
 }

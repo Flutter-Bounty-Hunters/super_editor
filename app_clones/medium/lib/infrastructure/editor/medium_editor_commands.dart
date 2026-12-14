@@ -1,10 +1,19 @@
+import "dart:async";
+
 import "package:material_ui/material_ui.dart";
 import "package:medium/infrastructure/editor/document/medium_attributions.dart";
 import "package:medium/infrastructure/editor/document/medium_nodes.dart";
+import "package:medium/infrastructure/editor/medium_embed_resolver.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Deterministic Medium Story Editor commands driving [Editor].
 abstract final class MediumEditorCommands {
+  /// Resolver used for fetching real Open Graph link previews and YouTube/Vimeo oEmbed metadata.
+  static MediumEmbedResolver embedResolver = const HttpMediumEmbedResolver();
+
+  /// Future for the most recently triggered asynchronous embed resolution (useful for tests/demos).
+  static Future<void>? lastEmbedResolution;
+
   /// Toggles Bold (`⌘+B` / `B`), strictly respecting Medium's rule disabling Bold
   /// on Titles, Subtitles, Kickers, Headers, Subheaders, Pull Quotes, and Code Blocks (`S03`, `C03`).
   static bool toggleBold(Editor editor) {
@@ -330,47 +339,125 @@ abstract final class MediumEditorCommands {
     return gridId;
   }
 
-  /// Inserts a bordered [MediumLinkPreviewNode] (`S10`) from a URL.
-  static String insertLinkPreview(Editor editor, String rawUrl) {
+  /// Inserts a bordered [MediumLinkPreviewNode] (`S10`) from a URL and fetches its real
+  /// Open Graph title, description, and thumbnail asynchronously.
+  static String insertLinkPreview(
+    Editor editor,
+    String rawUrl, {
+    MediumEmbedResolver? resolver,
+  }) {
     final trimmed = rawUrl.trim();
-    final normalized = trimmed.contains("://") ? trimmed : "https://$trimmed";
-    final uri = Uri.tryParse(normalized);
-    final domain = uri?.host.isNotEmpty == true ? uri!.host.replaceFirst("www.", "") : "medium.com";
-    final slug = (uri?.pathSegments.isNotEmpty == true ? uri!.pathSegments.last : domain)
-        .replaceAll("-", " ")
-        .replaceAll("_", " ")
-        .trim();
-    final title = slug.isEmpty
-        ? "Explore $domain"
-        : "${slug[0].toUpperCase()}${slug.substring(1)} — Editorial Guide";
+    final uri = HttpMediumEmbedResolver.normalizeUri(trimmed);
+    final normalized = uri?.toString() ?? (trimmed.contains("://") ? trimmed : "https://$trimmed");
+    final domain = uri?.host.isNotEmpty == true ? uri!.host.replaceFirst(RegExp(r"^www\."), "") : trimmed;
+    final nodeId = Editor.createNodeId();
+
     final preview = MediumLinkPreviewNode(
-      id: Editor.createNodeId(),
+      id: nodeId,
       url: normalized,
-      title: title,
-      description: "Saved reference link from $domain. Click to open or select to remove from your Medium story.",
+      title: domain,
+      description: normalized,
       domain: domain,
-      thumbnailScene: MediumArtworkScene.editorialType,
+      isLoading: true,
     );
     _insertBlockAndTrailingParagraph(editor, preview);
-    return preview.id;
+
+    final activeResolver = resolver ?? embedResolver;
+    final resolution = _resolveAndApplyLinkPreview(editor, nodeId, normalized, activeResolver);
+    lastEmbedResolution = resolution;
+    unawaited(resolution);
+    return nodeId;
   }
 
-  /// Inserts a [MediumVideoEmbedNode] from a video URL (`+ -> Add a video`).
-  static String insertVideoEmbed(Editor editor, String rawUrl) {
+  static Future<void> _resolveAndApplyLinkPreview(
+    Editor editor,
+    String nodeId,
+    String url,
+    MediumEmbedResolver resolver,
+  ) async {
+    final metadata = await resolver.resolveLinkPreview(url);
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing is! MediumLinkPreviewNode) {
+      return;
+    }
+
+    final updated = metadata != null
+        ? existing.copyWith(
+            url: metadata.url,
+            title: metadata.title,
+            description: metadata.description,
+            domain: metadata.domain,
+            thumbnailUrl: metadata.thumbnailUrl,
+            thumbnailBytes: metadata.thumbnailBytes,
+            isLoading: false,
+          )
+        : existing.copyWith(isLoading: false);
+
+    editor.execute([
+      ReplaceNodeRequest(existingNodeId: nodeId, newNode: updated),
+    ]);
+  }
+
+  /// Inserts a [MediumVideoEmbedNode] from a video URL (`+ -> Add a video`) and fetches
+  /// its real oEmbed title, channel, and 16:9 thumbnail asynchronously.
+  static String insertVideoEmbed(
+    Editor editor,
+    String rawUrl, {
+    MediumEmbedResolver? resolver,
+  }) {
     final trimmed = rawUrl.trim();
-    final normalized = trimmed.contains("://") ? trimmed : "https://$trimmed";
+    final uri = HttpMediumEmbedResolver.normalizeUri(trimmed);
+    final normalized = uri?.toString() ?? (trimmed.contains("://") ? trimmed : "https://$trimmed");
     final lower = normalized.toLowerCase();
     final provider = lower.contains("vimeo") ? "Vimeo" : "YouTube";
+    final nodeId = Editor.createNodeId();
+
     final video = MediumVideoEmbedNode(
-      id: Editor.createNodeId(),
+      id: nodeId,
       url: normalized,
-      title: "Designing Distraction-Free Editorial Tools",
+      title: "",
       provider: provider,
-      duration: "09:14",
-      scene: MediumArtworkScene.architecturalLight,
+      isLoading: true,
     );
     _insertBlockAndTrailingParagraph(editor, video);
-    return video.id;
+
+    final activeResolver = resolver ?? embedResolver;
+    final resolution = _resolveAndApplyVideoEmbed(editor, nodeId, normalized, activeResolver);
+    lastEmbedResolution = resolution;
+    unawaited(resolution);
+    return nodeId;
+  }
+
+  static Future<void> _resolveAndApplyVideoEmbed(
+    Editor editor,
+    String nodeId,
+    String url,
+    MediumEmbedResolver resolver,
+  ) async {
+    final metadata = await resolver.resolveVideoEmbed(url);
+    final existing = editor.document.getNodeById(nodeId);
+    if (existing is! MediumVideoEmbedNode) {
+      return;
+    }
+
+    final updated = metadata != null
+        ? existing.copyWith(
+            title: metadata.title,
+            authorName: metadata.authorName,
+            provider: metadata.provider,
+            thumbnailUrl: metadata.thumbnailUrl,
+            thumbnailBytes: metadata.thumbnailBytes,
+            isLoading: false,
+            loadFailed: false,
+          )
+        : existing.copyWith(
+            isLoading: false,
+            loadFailed: true,
+          );
+
+    editor.execute([
+      ReplaceNodeRequest(existingNodeId: nodeId, newNode: updated),
+    ]);
   }
 
   /// Updates placement width on a [MediumImageNode] (`S08`).
@@ -549,6 +636,7 @@ abstract final class MediumEditorCommands {
     final safeStart = triggerStart.clamp(0, node.text.length);
     final safeEnd = triggerEnd.clamp(safeStart, node.text.length);
 
+    final inserted = "$emoji ";
     editor.execute([
       DeleteContentRequest(
         documentRange: DocumentSelection(
@@ -556,7 +644,20 @@ abstract final class MediumEditorCommands {
           extent: DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: safeEnd)),
         ),
       ),
-      InsertPlainTextAtCaretRequest("$emoji "),
+      InsertAttributedTextRequest(
+        DocumentPosition(nodeId: nodeId, nodePosition: TextNodePosition(offset: safeStart)),
+        AttributedText(inserted),
+      ),
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: nodeId,
+            nodePosition: TextNodePosition(offset: safeStart + inserted.length),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
     ]);
   }
 

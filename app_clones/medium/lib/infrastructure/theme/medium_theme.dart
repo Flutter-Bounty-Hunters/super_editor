@@ -14,6 +14,7 @@ class MediumThemeData {
 
   static const serifFontFamily = "Charter";
   static const serifFontFallback = <String>[
+    "Apple Color Emoji",
     "Georgia",
     "Source Serif 4",
     "Cambria",
@@ -23,6 +24,7 @@ class MediumThemeData {
 
   static const sansFontFamily = ".AppleSystemUIFont";
   static const sansFontFallback = <String>[
+    "Apple Color Emoji",
     "Inter",
     "-apple-system",
     "Roboto",

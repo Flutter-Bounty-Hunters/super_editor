@@ -27,10 +27,12 @@ class MediumSectionDividerComponentBuilder implements ComponentBuilder {
     if (componentViewModel is! _MediumSectionDividerViewModel) {
       return null;
     }
-    return _MediumSectionDividerComponent(
+    return BoxComponent(
       key: componentContext.componentKey,
-      viewModel: componentViewModel,
-      theme: theme,
+      child: _MediumSectionDividerComponent(
+        viewModel: componentViewModel,
+        theme: theme,
+      ),
     );
   }
 }
@@ -54,7 +56,6 @@ class _MediumSectionDividerViewModel extends SingleColumnLayoutComponentViewMode
 
 class _MediumSectionDividerComponent extends StatelessWidget {
   const _MediumSectionDividerComponent({
-    super.key,
     required this.viewModel,
     required this.theme,
   });
@@ -64,21 +65,19 @@ class _MediumSectionDividerComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BoxComponent(
-      child: Center(
-        key: Key("medium_divider_${viewModel.nodeId}"),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _dot(),
-              const SizedBox(width: 22),
-              _dot(),
-              const SizedBox(width: 22),
-              _dot(),
-            ],
-          ),
+    return Center(
+      key: Key("medium_divider_${viewModel.nodeId}"),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _dot(),
+            const SizedBox(width: 22),
+            _dot(),
+            const SizedBox(width: 22),
+            _dot(),
+          ],
         ),
       ),
     );
@@ -138,13 +137,15 @@ class MediumImageComponentBuilder implements ComponentBuilder {
     if (componentViewModel is! _MediumImageViewModel) {
       return null;
     }
-    return _MediumImageComponent(
+    return BoxComponent(
       key: componentContext.componentKey,
-      viewModel: componentViewModel,
-      theme: theme,
-      onSelectImage: onSelectImage,
-      onCaptionChanged: onCaptionChanged,
-      onSetFocalPoint: onSetFocalPoint,
+      child: _MediumImageComponent(
+        viewModel: componentViewModel,
+        theme: theme,
+        onSelectImage: onSelectImage,
+        onCaptionChanged: onCaptionChanged,
+        onSetFocalPoint: onSetFocalPoint,
+      ),
     );
   }
 }
@@ -185,7 +186,6 @@ class _MediumImageViewModel extends SingleColumnLayoutComponentViewModel {
 
 class _MediumImageComponent extends StatefulWidget {
   const _MediumImageComponent({
-    super.key,
     required this.viewModel,
     required this.theme,
     required this.onSelectImage,
@@ -242,9 +242,8 @@ class _MediumImageComponentState extends State<_MediumImageComponent> {
     final theme = widget.theme;
     final isSelected = widget.viewModel.isSelected;
 
-    return BoxComponent(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
           final availableWidth = constraints.maxWidth.isFinite ? constraints.maxWidth : 1200.0;
           final targetWidth = _resolveImageWidth(availableWidth, node.placement);
           final horizontalAlign =
@@ -369,7 +368,6 @@ class _MediumImageComponentState extends State<_MediumImageComponent> {
             ],
           );
         },
-      ),
     );
   }
 
@@ -497,14 +495,16 @@ class MediumLinkPreviewComponentBuilder implements ComponentBuilder {
       return null;
     }
     final node = componentViewModel.node;
+    final thumbnail = _buildLinkThumbnail(node);
+
     return BoxComponent(
       key: componentContext.componentKey,
-      child: DecoratedBox(
+      child: Container(
         key: Key("medium_link_preview_${node.id}"),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: theme.canvasBackground,
           borderRadius: BorderRadius.circular(2),
-          border: Border.all(color: theme.embedCardBorder, width: 1),
           boxShadow: [
             BoxShadow(
               color: theme.isDark ? const Color(0x22000000) : const Color(0x0A000000),
@@ -512,6 +512,10 @@ class MediumLinkPreviewComponentBuilder implements ComponentBuilder {
               offset: const Offset(0, 1),
             ),
           ],
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: theme.embedCardBorder, width: 1),
         ),
         child: SizedBox(
           height: MediumThemeData.linkEmbedCardHeight,
@@ -521,61 +525,139 @@ class MediumLinkPreviewComponentBuilder implements ComponentBuilder {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        node.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: MediumThemeData.sansFontFamily,
-                          fontFamilyFallback: MediumThemeData.sansFontFallback,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          height: 1.25,
-                          color: theme.primaryInk,
+                  child: node.isLoading
+                      ? _buildLinkLoadingContent(node)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              node.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: MediumThemeData.sansFontFamily,
+                                fontFamilyFallback: MediumThemeData.sansFontFallback,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                height: 1.25,
+                                color: theme.primaryInk,
+                              ),
+                            ),
+                            if (node.description.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                node.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: MediumThemeData.sansFontFamily,
+                                  fontFamilyFallback: MediumThemeData.sansFontFallback,
+                                  fontSize: 14,
+                                  height: 1.35,
+                                  color: theme.secondaryInk,
+                                ),
+                              ),
+                            ],
+                            const Spacer(),
+                            Text(
+                              node.domain,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: MediumThemeData.sansFontFamily,
+                                fontFamilyFallback: MediumThemeData.sansFontFallback,
+                                fontSize: 12,
+                                color: theme.secondaryInk,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        node.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: MediumThemeData.sansFontFamily,
-                          fontFamilyFallback: MediumThemeData.sansFontFallback,
-                          fontSize: 14,
-                          height: 1.35,
-                          color: theme.secondaryInk,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        node.domain,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: MediumThemeData.sansFontFamily,
-                          fontFamilyFallback: MediumThemeData.sansFontFallback,
-                          fontSize: 12,
-                          color: theme.secondaryInk,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
-              SizedBox(
-                width: MediumThemeData.linkEmbedThumbWidth,
-                child: MediumEditorialArtwork(scene: node.thumbnailScene),
-              ),
+              if (thumbnail != null)
+                DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border(left: BorderSide(color: theme.embedCardBorder, width: 1)),
+                  ),
+                  child: SizedBox(
+                    width: MediumThemeData.linkEmbedThumbWidth,
+                    child: ClipRect(child: thumbnail),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildLinkLoadingContent(MediumLinkPreviewNode node) {
+    final shimmerColor = theme.isDark ? const Color(0xFF2B2B2B) : const Color(0xFFECECEC);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(color: shimmerColor, borderRadius: BorderRadius.circular(2)),
+          child: const SizedBox(width: 190, height: 16),
+        ),
+        const SizedBox(height: 10),
+        DecoratedBox(
+          decoration: BoxDecoration(color: shimmerColor, borderRadius: BorderRadius.circular(2)),
+          child: const SizedBox(width: 240, height: 12),
+        ),
+        const SizedBox(height: 6),
+        DecoratedBox(
+          decoration: BoxDecoration(color: shimmerColor, borderRadius: BorderRadius.circular(2)),
+          child: const SizedBox(width: 160, height: 12),
+        ),
+        const Spacer(),
+        Text(
+          node.domain,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: MediumThemeData.sansFontFamily,
+            fontFamilyFallback: MediumThemeData.sansFontFallback,
+            fontSize: 12,
+            color: theme.secondaryInk,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget? _buildLinkThumbnail(MediumLinkPreviewNode node) {
+    if (node.isLoading) {
+      return ColoredBox(
+        color: theme.isDark ? const Color(0xFF232323) : const Color(0xFFF3F3F3),
+      );
+    }
+    if (node.thumbnailBytes != null && node.thumbnailBytes!.isNotEmpty) {
+      return ColoredBox(
+        color: theme.isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8F8F8),
+        child: Image.memory(
+          node.thumbnailBytes!,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+        ),
+      );
+    }
+    if (node.thumbnailUrl != null && node.thumbnailUrl!.isNotEmpty) {
+      return ColoredBox(
+        color: theme.isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8F8F8),
+        child: Image.network(
+          node.thumbnailUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+      );
+    }
+    if (node.thumbnailScene != null) {
+      return MediumEditorialArtwork(scene: node.thumbnailScene!);
+    }
+    return null;
   }
 }
 
@@ -594,6 +676,21 @@ class _MediumLinkPreviewViewModel extends SingleColumnLayoutComponentViewModel {
       ..padding = padding
       ..opacity = opacity;
   }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _MediumLinkPreviewViewModel &&
+          nodeId == other.nodeId &&
+          maxWidth == other.maxWidth &&
+          padding == other.padding &&
+          opacity == other.opacity &&
+          node.hasEquivalentContent(other.node);
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hash(nodeId, maxWidth, padding, opacity, node.url, node.title, node.isLoading);
 }
 
 /// Builds Medium's 16:9 embedded video preview card (`+ -> Add a video`).
@@ -626,70 +723,9 @@ class MediumVideoEmbedComponentBuilder implements ComponentBuilder {
         children: [
           AspectRatio(
             aspectRatio: 16 / 9,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                MediumEditorialArtwork(scene: node.scene),
-                const ColoredBox(color: Color(0x4D000000)),
-                Positioned(
-                  left: 16,
-                  top: 14,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xB3000000),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      child: Text(
-                        "${node.provider} · ${node.title}",
-                        style: const TextStyle(
-                          fontFamily: MediumThemeData.sansFontFamily,
-                          fontFamilyFallback: MediumThemeData.sansFontFallback,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC1A1A19),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const SizedBox(
-                      width: 68,
-                      height: 48,
-                      child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 14,
-                  bottom: 12,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC000000),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      child: Text(
-                        node.duration,
-                        style: const TextStyle(
-                          fontFamily: MediumThemeData.monoFontFamily,
-                          fontFamilyFallback: MediumThemeData.monoFontFallback,
-                          fontSize: 11,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: _buildVideoSurface(node),
             ),
           ),
           if (node.caption.isNotEmpty)
@@ -710,6 +746,212 @@ class MediumVideoEmbedComponentBuilder implements ComponentBuilder {
       ),
     );
   }
+
+  Widget _buildVideoSurface(MediumVideoEmbedNode node) {
+    if (node.isLoading) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF3F3F3),
+          border: Border.all(color: theme.embedCardBorder),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: theme.secondaryInk,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Loading ${node.provider} video preview...",
+                style: TextStyle(
+                  fontFamily: MediumThemeData.sansFontFamily,
+                  fontFamilyFallback: MediumThemeData.sansFontFallback,
+                  fontSize: 13,
+                  color: theme.secondaryInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (node.loadFailed) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF6F6F6),
+          border: Border.all(color: theme.embedCardBorder),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.videocam_off_outlined, size: 28, color: theme.secondaryInk),
+                const SizedBox(height: 8),
+                Text(
+                  "Video preview unavailable",
+                  style: TextStyle(
+                    fontFamily: MediumThemeData.sansFontFamily,
+                    fontFamilyFallback: MediumThemeData.sansFontFallback,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: theme.primaryInk,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  node.url,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: MediumThemeData.sansFontFamily,
+                    fontFamilyFallback: MediumThemeData.sansFontFallback,
+                    fontSize: 12,
+                    color: theme.secondaryInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final Widget backdrop;
+    if (node.thumbnailBytes != null && node.thumbnailBytes!.isNotEmpty) {
+      backdrop = Image.memory(
+        node.thumbnailBytes!,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+      );
+    } else if (node.thumbnailUrl != null && node.thumbnailUrl!.isNotEmpty) {
+      backdrop = Image.network(
+        node.thumbnailUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF181818)),
+      );
+    } else if (node.scene != null) {
+      backdrop = MediumEditorialArtwork(scene: node.scene!);
+    } else {
+      backdrop = const ColoredBox(color: Color(0xFF181818));
+    }
+
+    final subtitleParts = <String>[
+      if (node.authorName.isNotEmpty) node.authorName,
+      if (node.provider.isNotEmpty) node.provider,
+    ];
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        backdrop,
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.0, 0.34, 0.72, 1.0],
+              colors: [
+                Color(0xB8000000),
+                Color(0x1A000000),
+                Color(0x14000000),
+                Color(0x66000000),
+              ],
+            ),
+          ),
+        ),
+        if (node.title.isNotEmpty)
+          Positioned(
+            left: 16,
+            right: 16,
+            top: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  node.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MediumThemeData.sansFontFamily,
+                    fontFamilyFallback: MediumThemeData.sansFontFallback,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(color: Color(0x88000000), blurRadius: 4, offset: Offset(0, 1)),
+                    ],
+                  ),
+                ),
+                if (subtitleParts.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      subtitleParts.join(" · "),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MediumThemeData.sansFontFamily,
+                        fontFamilyFallback: MediumThemeData.sansFontFallback,
+                        fontSize: 12,
+                        color: Color(0xE0FFFFFF),
+                        shadows: [
+                          Shadow(color: Color(0x88000000), blurRadius: 4, offset: Offset(0, 1)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xD91A1A19),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const SizedBox(
+              width: 68,
+              height: 48,
+              child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
+            ),
+          ),
+        ),
+        if (node.duration != null && node.duration!.isNotEmpty)
+          Positioned(
+            right: 14,
+            bottom: 12,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xCC000000),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  node.duration!,
+                  style: const TextStyle(
+                    fontFamily: MediumThemeData.monoFontFamily,
+                    fontFamilyFallback: MediumThemeData.monoFontFallback,
+                    fontSize: 11,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _MediumVideoEmbedViewModel extends SingleColumnLayoutComponentViewModel {
@@ -727,4 +969,20 @@ class _MediumVideoEmbedViewModel extends SingleColumnLayoutComponentViewModel {
       ..padding = padding
       ..opacity = opacity;
   }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _MediumVideoEmbedViewModel &&
+          nodeId == other.nodeId &&
+          maxWidth == other.maxWidth &&
+          padding == other.padding &&
+          opacity == other.opacity &&
+          node.hasEquivalentContent(other.node);
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode =>
+      Object.hash(nodeId, maxWidth, padding, opacity, node.url, node.title, node.isLoading, node.loadFailed);
 }

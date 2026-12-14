@@ -300,13 +300,33 @@ List<SuperEditorKeyboardAction> buildMediumKeyboardActions({
         return ExecutionInstruction.haltExecution;
       }
 
-      // 4. Pressing Enter at end of Title/Subtitle/Header/Subheader/Quote creates a fresh normal Paragraph below.
+      // 4. Pressing Enter at end of Title/Subtitle/Header/Subheader/Quote moves into an
+      //    existing empty paragraph below (e.g. blank draft "Tell your story...") or inserts a new one.
       if (node is ParagraphNode) {
         final blockType = node.getMetadataValue(NodeMetadata.blockType);
         final pos = selection.extent.nodePosition;
         if (blockType != paragraphAttribution &&
             pos is TextNodePosition &&
             pos.offset == node.text.length) {
+          final currentIndex = editContext.document.getNodeIndexById(node.id);
+          final nextNode = currentIndex >= 0 && currentIndex + 1 < editContext.document.nodeCount
+              ? editContext.document.getNodeAt(currentIndex + 1)
+              : null;
+          if (nextNode is ParagraphNode &&
+              nextNode.getMetadataValue(NodeMetadata.blockType) == paragraphAttribution &&
+              nextNode.text.isEmpty) {
+            editContext.editor.execute([
+              ChangeSelectionRequest(
+                DocumentSelection.collapsed(
+                  position: DocumentPosition(nodeId: nextNode.id, nodePosition: const TextNodePosition(offset: 0)),
+                ),
+                SelectionChangeType.placeCaret,
+                SelectionReason.userInteraction,
+              ),
+            ]);
+            return ExecutionInstruction.haltExecution;
+          }
+
           final nextId = Editor.createNodeId();
           editContext.editor.execute([
             InsertNodeAfterNodeRequest(

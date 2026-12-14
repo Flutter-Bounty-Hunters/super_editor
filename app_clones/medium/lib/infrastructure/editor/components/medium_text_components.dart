@@ -204,10 +204,29 @@ class _MediumEditorialTextComponentState extends State<_MediumEditorialTextCompo
     if (widget.viewModel.role == MediumPositionalRole.kicker) {
       return "Kicker";
     }
-    // Show "Tell your story..." on the first empty body paragraph right after Title/Subtitle.
-    final idx = widget.document.getNodeIndexById(widget.viewModel.nodeId);
-    if (idx <= 2 && widget.document.nodeCount <= 3 && widget.viewModel.role == MediumPositionalRole.paragraph) {
-      return "Tell your story...";
+    // Show "Tell your story..." only on the first empty body paragraph when no body prose exists yet.
+    if (widget.viewModel.role == MediumPositionalRole.paragraph) {
+      String? firstBodyId;
+      for (var i = 0; i < widget.document.nodeCount; i++) {
+        final n = widget.document.getNodeAt(i);
+        if (n is ParagraphNode) {
+          final role = MediumDocumentSemantics.resolveRole(widget.document, n);
+          if (role == MediumPositionalRole.kicker ||
+              role == MediumPositionalRole.title ||
+              role == MediumPositionalRole.subtitle) {
+            continue;
+          }
+          if (n.text.isNotEmpty) {
+            return null;
+          }
+          firstBodyId ??= n.id;
+        } else {
+          return null;
+        }
+      }
+      if (firstBodyId == widget.viewModel.nodeId) {
+        return "Tell your story...";
+      }
     }
     return null;
   }
@@ -300,16 +319,26 @@ class _MediumEditorialTextComponentState extends State<_MediumEditorialTextCompo
       );
     }
 
-    // Wrap Blockquote (3px left bar) or Pull Quote (40px indent, no bar)
+    // Wrap Blockquote (3px left bar) or Pull Quote (40px indent, no bar).
+    // Keep decorative chrome in IgnorePointer so SuperEditor's DocumentMouseInteractor
+    // receives clicks and drags across blockquote text.
     if (vm.role == MediumPositionalRole.blockquote) {
-      textWidget = DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: theme.blockquoteBar, width: 3)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 20),
-          child: textWidget,
-        ),
+      textWidget = Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            child: IgnorePointer(
+              child: ColoredBox(color: theme.blockquoteBar),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 23),
+            child: textWidget,
+          ),
+        ],
       );
     } else if (vm.role == MediumPositionalRole.pullQuote) {
       textWidget = Padding(
@@ -379,28 +408,6 @@ class _MediumEditorialTextComponentState extends State<_MediumEditorialTextCompo
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
                   color: theme.tkAmber,
-                ),
-              ),
-            ),
-          ),
-        // Right-gutter Private Note indicator if a note is attached to this paragraph
-        if (vm.privateNote.isNotEmpty)
-          Positioned(
-            right: -38,
-            top: 6,
-            child: Tooltip(
-              message: "Private note: ${vm.privateNote}",
-              child: InkWell(
-                key: Key("medium_private_note_badge_${vm.nodeId}"),
-                borderRadius: BorderRadius.circular(12),
-                onTap: widget.onOpenPrivateNote,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.comment_outlined,
-                    size: 16,
-                    color: theme.publishGreen,
-                  ),
                 ),
               ),
             ),
@@ -650,72 +657,80 @@ class _MediumCodeBlockComponentState extends State<_MediumCodeBlockComponent>
       return style;
     }
 
-    return DecoratedBox(
+    return Stack(
       key: Key("medium_code_block_${vm.nodeId}"),
-      decoration: BoxDecoration(
-        color: theme.codeBlockBackground,
-        borderRadius: BorderRadius.circular(MediumThemeData.codeBlockRadius),
-        border: Border.all(
-          color: _isFocused ? theme.codeBlockFocusBorder : theme.codeBlockUnfocusedBorder,
-          width: 1,
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.codeBlockBackground,
+                borderRadius: BorderRadius.circular(MediumThemeData.codeBlockRadius),
+                border: Border.all(
+                  color: _isFocused ? theme.codeBlockFocusBorder : theme.codeBlockUnfocusedBorder,
+                  width: 1,
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 14, top: 8, right: 14, bottom: 2),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: CompositedTransformTarget(
-                link: _dropdownLink,
-                child: InkWell(
-                  key: Key("medium_code_lang_button_${vm.nodeId}"),
-                  borderRadius: BorderRadius.circular(3),
-                  onTap: _toggleLanguagePopover,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          langLabel,
-                          style: TextStyle(
-                            fontFamily: MediumThemeData.sansFontFamily,
-                            fontFamilyFallback: MediumThemeData.sansFontFallback,
-                            fontSize: 12,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 14, top: 8, right: 14, bottom: 2),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: CompositedTransformTarget(
+                  link: _dropdownLink,
+                  child: InkWell(
+                    key: Key("medium_code_lang_button_${vm.nodeId}"),
+                    borderRadius: BorderRadius.circular(3),
+                    onTap: _toggleLanguagePopover,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            langLabel,
+                            style: TextStyle(
+                              fontFamily: MediumThemeData.sansFontFamily,
+                              fontFamilyFallback: MediumThemeData.sansFontFallback,
+                              fontSize: 12,
+                              color: theme.codeLanguageLabel,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 14,
                             color: theme.codeLanguageLabel,
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 14,
-                          color: theme.codeLanguageLabel,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 24, right: 20, top: 4, bottom: 20),
-            child: TextComponent(
-              key: _textKey,
-              text: highlighted,
-              textDirection: vm.textDirection,
-              textAlign: vm.textAlignment,
-              textStyleBuilder: codeStyleBuilder,
-              metadata: const {NodeMetadata.blockType: mediumCodeBlockAttribution},
-              textSelection: vm.selection,
-              selectionColor: vm.selectionColor,
-              highlightWhenEmpty: vm.highlightWhenEmpty,
+            Padding(
+              padding: const EdgeInsets.only(left: 24, right: 20, top: 4, bottom: 20),
+              child: TextComponent(
+                key: _textKey,
+                text: highlighted,
+                textDirection: vm.textDirection,
+                textAlign: vm.textAlignment,
+                textStyleBuilder: codeStyleBuilder,
+                metadata: const {NodeMetadata.blockType: mediumCodeBlockAttribution},
+                textSelection: vm.selection,
+                selectionColor: vm.selectionColor,
+                highlightWhenEmpty: vm.highlightWhenEmpty,
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -764,5 +779,128 @@ class _LanguageOptionTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Medium-styled single-level bulleted and numbered list builder.
+///
+/// Uses a `34 px` hanging indent for both unordered and ordered items, a crisp
+/// `6 px` bullet vertically centered on the first line's x-height, and right-aligned
+/// editorial numerals on the same axis.
+class MediumListItemComponentBuilder implements ComponentBuilder {
+  static const _delegate = ListItemComponentBuilder();
+
+  static double _indentCalculator(TextStyle textStyle, int indent) => 34.0 * (indent + 1);
+
+  static Widget _buildMediumBulletDot(BuildContext context, UnorderedListItemComponent component) {
+    final attributions = component.text.getAllAttributionsAt(0).toSet();
+    final textStyle = component.styleBuilder(attributions);
+    // SuperEditor's default ListItemDotStyle uses 4x4; Medium's 21px serif body
+    // uses a slightly bolder ~5.5px bullet centered on the lowercase x-height.
+    const defaultSuperEditorDotSize = Size(4, 4);
+    final configuredSize = component.dotStyle?.size;
+    final dotSize = (configuredSize == null || configuredSize == defaultSuperEditorDotSize)
+        ? const Size(5.5, 5.5)
+        : configuredSize;
+
+    return IgnorePointer(
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Transform.translate(
+          offset: const Offset(0, 4.5),
+          child: Padding(
+            padding: const EdgeInsets.only(right: 13),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: component.dotStyle?.shape ?? BoxShape.circle,
+                color: component.dotStyle?.color ?? textStyle.color,
+              ),
+              child: SizedBox(width: dotSize.width, height: dotSize.height),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _buildMediumNumeral(BuildContext context, OrderedListItemComponent component) {
+    final attributions = component.text.getAllAttributionsAt(0).toSet();
+    final textStyle = component.styleBuilder(attributions).copyWith(inherit: false);
+
+    return IgnorePointer(
+      child: OverflowBox(
+        maxWidth: double.infinity,
+        maxHeight: double.infinity,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(
+              "${component.listIndex}.",
+              textAlign: TextAlign.right,
+              style: textStyle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  const MediumListItemComponentBuilder();
+
+  @override
+  SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
+    return _delegate.createViewModel(document, node);
+  }
+
+  @override
+  Widget? createComponent(
+    SingleColumnDocumentComponentContext componentContext,
+    SingleColumnLayoutComponentViewModel componentViewModel,
+  ) {
+    if (componentViewModel is UnorderedListItemComponentViewModel) {
+      return UnorderedListItemComponent(
+        componentKey: componentContext.componentKey,
+        text: componentViewModel.text,
+        styleBuilder: componentViewModel.textStyleBuilder,
+        indent: componentViewModel.indent,
+        indentCalculator: _indentCalculator,
+        dotStyle: componentViewModel.dotStyle,
+        dotBuilder: _buildMediumBulletDot,
+        textSelection: componentViewModel.selection,
+        textDirection: componentViewModel.textDirection,
+        textAlignment: componentViewModel.textAlignment,
+        maxLines: componentViewModel.maxLines,
+        overflow: componentViewModel.overflow,
+        selectionColor: componentViewModel.selectionColor,
+        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+        underlines: componentViewModel.createUnderlines(),
+        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+      );
+    }
+
+    if (componentViewModel is OrderedListItemComponentViewModel) {
+      return OrderedListItemComponent(
+        componentKey: componentContext.componentKey,
+        indent: componentViewModel.indent,
+        indentCalculator: _indentCalculator,
+        listIndex: componentViewModel.ordinalValue!,
+        text: componentViewModel.text,
+        textDirection: componentViewModel.textDirection,
+        textAlignment: componentViewModel.textAlignment,
+        maxLines: componentViewModel.maxLines,
+        overflow: componentViewModel.overflow,
+        styleBuilder: componentViewModel.textStyleBuilder,
+        numeralStyle: componentViewModel.numeralStyle,
+        numeralBuilder: _buildMediumNumeral,
+        textSelection: componentViewModel.selection,
+        selectionColor: componentViewModel.selectionColor,
+        highlightWhenEmpty: componentViewModel.highlightWhenEmpty,
+        underlines: componentViewModel.createUnderlines(),
+        inlineWidgetBuilders: componentViewModel.inlineWidgetBuilders,
+      );
+    }
+
+    return null;
   }
 }
