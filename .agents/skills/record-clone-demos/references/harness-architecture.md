@@ -21,6 +21,9 @@ void main() {
     (tester) async {
       await tester.runAsync(_loadRealTestFonts);
       debugDisableShadows = false;
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
       addTearDown(() => debugDisableShadows = true);
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -35,6 +38,7 @@ void main() {
 
 - Always set `skip: !recordDemos` so normal `flutter test` verifies compilation without spending time encoding video.
 - Always set `debugDisableShadows = false` (and restore in `addTearDown`) so floating cards, popovers, dialogs, and the synthetic cursor cast authentic soft shadows.
+- Always set `debugDefaultTargetPlatformOverride = TargetPlatform.macOS` (for desktop clones; restore in `addTearDown`). Otherwise `flutter test` defaults to Android (mobile) and `SuperEditor`'s `DefaultCaretOverlayBuilder` silently hides the desktop caret!
 
 ---
 
@@ -120,23 +124,25 @@ Wrap the staged `MaterialApp` in a `builder` stack whose top child is an `Ignore
 
 ---
 
-## 6. Caret Blink-Phase Synchronization for Pixel-Exact Loops
+## 6. Editor Focus, Caret Assertion & Blink-Phase Synchronization
 
-Frame 0 usually shows an opaque caret (`alpha = 1.0`), whereas the end of a recording may land mid-blink (`alpha = 0.0`). Right before the final `hold`:
+1. **Always focus the editor's `FocusNode`** right after `pumpWidget` (e.g. `controller.focusEditor()`) and inside `placeCaret(...)` — moving the `DocumentComposer` selection alone does not focus `SuperEditor`.
+2. **Hard-assert the caret exists** in editable clips so a missing desktop caret (e.g. forgotten `TargetPlatform.macOS` override or lost focus) fails the test immediately instead of silently recording a caret-less video:
 
 ```dart
 final caretFinder = find.byKey(DocumentKeys.caret);
-if (caretFinder.evaluate().isNotEmpty) {
-  final widget = tester.widget(caretFinder);
-  final alpha = switch (widget) {
-    ColoredBox(:final color) => color.a,
-    Container(decoration: BoxDecoration(:final color?)) => color.a,
-    _ => 1.0,
-  };
-  if (alpha < 0.5) {
-    await tester.pump(const Duration(milliseconds: 500));
-  }
+expect(caretFinder, findsOneWidget);
+final widget = tester.widget(caretFinder);
+final alpha = switch (widget) {
+  ColoredBox(:final color) => color.a,
+  Container(decoration: BoxDecoration(:final color?)) => color.a,
+  _ => 1.0,
+};
+if (alpha < 0.5) {
+  await tester.pump(const Duration(milliseconds: 500));
 }
 ```
+
+Frame 0 usually shows an opaque caret (`alpha = 1.0`), whereas the end of a recording may land mid-blink (`alpha = 0.0`). Running the alpha check above right before the final `hold` locks Frame 0 and the final frame to identical blink phases (`mean_diff < 0.5`).
 
 For full reference code, see `app_clones/bear/test/bear_demo_videos_test.dart`.
