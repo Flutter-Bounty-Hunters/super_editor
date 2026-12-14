@@ -1252,8 +1252,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   /// Inserts the given [node] into the [Document] at the given [index].
   void insertNodeAt(int index, DocumentNode node) {
     if (index <= _nodes.length) {
-      _nodes.insert(index, node);
-      _refreshNodeIdCaches();
+      _insertNode(index, node);
     }
   }
 
@@ -1263,8 +1262,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     required DocumentNode newNode,
   }) {
     final nodeIndex = getNodeIndexById(existingNodeId);
-    _nodes.insert(nodeIndex, newNode);
-    _refreshNodeIdCaches();
+    _insertNode(nodeIndex, newNode);
   }
 
   /// Inserts [newNode] immediately after the given [existingNode].
@@ -1274,17 +1272,31 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }) {
     final nodeIndex = getNodeIndexById(existingNodeId);
     if (nodeIndex >= 0 && nodeIndex < _nodes.length) {
-      _nodes.insert(nodeIndex + 1, newNode);
-      _refreshNodeIdCaches();
+      _insertNode(nodeIndex + 1, newNode);
     }
   }
 
   /// Adds [node] to the end of the document.
   void add(DocumentNode node) {
-    _nodes.insert(_nodes.length, node);
+    _insertNode(_nodes.length, node);
+  }
 
-    // The node list changed, we need to update the map to consider the new indices.
-    _refreshNodeIdCaches();
+  /// Inserts [node] at [index], and updates the ID caches for the nodes whose
+  /// index changed: the new node and every node after it.
+  ///
+  /// Nodes before [index] keep their index, so appending a node, which is how
+  /// documents are built, updates only the new node's entries.
+  void _insertNode(int index, DocumentNode node) {
+    assert(
+      !_nodesById.containsKey(node.id),
+      "Tried to insert a node whose ID, ${node.id}, already belongs to another node",
+    );
+
+    _nodes.insert(index, node);
+    _nodesById[node.id] = node;
+    for (var i = index; i < _nodes.length; i++) {
+      _nodeIndicesById[_nodes[i].id] = i;
+    }
   }
 
   /// Deletes the node at the given [index].
