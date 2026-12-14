@@ -533,6 +533,12 @@ class AttributedText {
     required AttributedText textToInsert,
     required int startOffset,
   }) {
+    if (startOffset == length) {
+      // Appending: there's no text to the right to move, and copyAndAppend()
+      // already copies this text, so skip splitting it in two.
+      return copyAndAppend(textToInsert);
+    }
+
     final startText = copyText(0, startOffset);
     final endText = copyText(startOffset);
     return startText.copyAndAppend(textToInsert).copyAndAppend(endText);
@@ -549,9 +555,23 @@ class AttributedText {
     required int startOffset,
     Set<Attribution> applyAttributions = const {},
   }) {
-    _log
-      ..fine(() => 'text: "$textToInsert", start: $startOffset, attributions: $applyAttributions')
-      ..fine("copying text to the left");
+    _log.fine(() => 'text: "$textToInsert", start: $startOffset, attributions: $applyAttributions');
+    final insertedText = AttributedText(textToInsert);
+    final insertTextRange = SpanRange(0, textToInsert.length - 1);
+    for (final attribution in applyAttributions) {
+      insertedText.addAttribution(attribution, insertTextRange);
+    }
+    _log.fine(() => "insertedText: $insertedText");
+
+    if (startOffset == length) {
+      // Appending, which is how text is typed and how documents are built:
+      // there's no text to the right to move, and copyAndAppend() already
+      // copies this text, so skip splitting it in two.
+      _log.fine("appending the insertion text");
+      return copyAndAppend(insertedText);
+    }
+
+    _log.fine("copying text to the left");
     final startText = copyText(0, startOffset);
     _log
       ..fine(() => "startText: $startText")
@@ -559,14 +579,6 @@ class AttributedText {
     final endText = copyText(startOffset);
     _log
       ..fine(() => "endText: $endText")
-      ..fine("creating new attributed text for insertion");
-    final insertedText = AttributedText(textToInsert);
-    final insertTextRange = SpanRange(0, textToInsert.length - 1);
-    for (final attribution in applyAttributions) {
-      insertedText.addAttribution(attribution, insertTextRange);
-    }
-    _log
-      ..fine(() => "insertedText: $insertedText")
       ..fine("combining left text, insertion text, and right text");
     return startText.copyAndAppend(insertedText).copyAndAppend(endText);
   }
