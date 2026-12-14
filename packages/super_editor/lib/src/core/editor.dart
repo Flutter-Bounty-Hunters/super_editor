@@ -257,9 +257,11 @@ class Editor implements RequestDispatcher {
       return;
     }
 
-    editorEditsLog.finer("Executing requests:");
-    for (final request in requests) {
-      editorEditsLog.finer(" - ${request.runtimeType}");
+    if (editorEditsLog.isLoggable(Level.FINER)) {
+      editorEditsLog.finer("Executing requests:");
+      for (final request in requests) {
+        editorEditsLog.finer(" - ${request.runtimeType}");
+      }
     }
 
     if (_activeCommandCount == 0 && !_isInTransaction) {
@@ -382,21 +384,25 @@ class Editor implements RequestDispatcher {
       return;
     }
 
-    editorEditsLog.finer("History before undo:");
-    for (final transaction in _history) {
-      editorEditsLog.finer(" - transaction");
-      for (final command in transaction.commands) {
-        editorEditsLog.finer("   - ${command.runtimeType}: ${command.describe()}");
+    if (editorEditsLog.isLoggable(Level.FINER)) {
+      editorEditsLog.finer("History before undo:");
+      for (final transaction in _history) {
+        editorEditsLog.finer(" - transaction");
+        for (final command in transaction.commands) {
+          editorEditsLog.finer("   - ${command.runtimeType}: ${command.describe()}");
+        }
       }
+      editorEditsLog.finer("---");
     }
-    editorEditsLog.finer("---");
 
     // Move the latest command from the history to the future.
     final transactionToUndo = _history.removeLast();
     _future.add(transactionToUndo);
-    editorEditsLog.finer("The commands being undone are:");
-    for (final command in transactionToUndo.commands) {
-      editorEditsLog.finer("  - ${command.runtimeType}: ${command.describe()}");
+    if (editorEditsLog.isLoggable(Level.FINER)) {
+      editorEditsLog.finer("The commands being undone are:");
+      for (final command in transactionToUndo.commands) {
+        editorEditsLog.finer("  - ${command.runtimeType}: ${command.describe()}");
+      }
     }
 
     editorEditsLog.finer("Resetting all editables to their last checkpoint...");
@@ -444,9 +450,11 @@ class Editor implements RequestDispatcher {
       return;
     }
 
-    editorEditsLog.finer("Future transaction:");
-    for (final command in _future.last.commands) {
-      editorEditsLog.finer(" - ${command.runtimeType}");
+    if (editorEditsLog.isLoggable(Level.FINER)) {
+      editorEditsLog.finer("Future transaction:");
+      for (final command in _future.last.commands) {
+        editorEditsLog.finer(" - ${command.runtimeType}");
+      }
     }
 
     for (final editable in context._resources.values) {
@@ -1338,15 +1346,25 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     DocumentNode newNode,
   ) {
     final index = getNodeIndexById(nodeId);
-
-    if (index >= 0) {
-      _nodes
-        ..removeAt(index)
-        ..insert(index, newNode);
-      _refreshNodeIdCaches();
-    } else {
+    if (index < 0) {
       throw Exception("Could not find node with ID: $nodeId");
     }
+    assert(
+      newNode.id == nodeId || !_nodesById.containsKey(newNode.id),
+      "Tried to replace node $nodeId with a node whose ID, ${newNode.id}, already belongs to another node",
+    );
+
+    _nodes[index] = newNode;
+
+    // Only the replaced node's cache entries change: every other node keeps
+    // its index. Updating just those entries keeps this O(1), which matters
+    // because every text edit replaces its node.
+    if (newNode.id != nodeId) {
+      _nodeIndicesById.remove(nodeId);
+      _nodesById.remove(nodeId);
+    }
+    _nodeIndicesById[newNode.id] = index;
+    _nodesById[newNode.id] = newNode;
   }
 
   /// Returns [true] if the content of the [other] [Document] is equivalent

@@ -164,13 +164,13 @@ class ParagraphComponentBuilder implements ComponentBuilder {
       return null;
     }
 
-    editorLayoutLog.fine("Building paragraph component for node: ${componentViewModel.nodeId}");
+    editorLayoutLog.fine(() => "Building paragraph component for node: ${componentViewModel.nodeId}");
 
     if (componentViewModel.selection != null) {
       editorLayoutLog
         ..finer(" - painting a text selection:")
-        ..finer("   base: ${componentViewModel.selection!.base}")
-        ..finer("   extent: ${componentViewModel.selection!.extent}");
+        ..finer(() => "   base: ${componentViewModel.selection!.base}")
+        ..finer(() => "   extent: ${componentViewModel.selection!.extent}");
     } else {
       editorLayoutLog.finer(" - not painting any text selection");
     }
@@ -820,11 +820,11 @@ class CombineParagraphsCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     editorDocLog
       ..info("Executing CombineParagraphsCommand")
-      ..info(' - merging "$firstNodeId" <- "$secondNodeId"');
+      ..info(() => ' - merging "$firstNodeId" <- "$secondNodeId"');
     final document = context.document;
     final secondNode = document.getNodeById(secondNodeId);
     if (secondNode is! TextNode) {
-      editorDocLog.info("WARNING: Cannot merge node of type: $secondNode into node above.");
+      editorDocLog.info(() => "WARNING: Cannot merge node of type: $secondNode into node above.");
       return;
     }
 
@@ -855,7 +855,7 @@ class CombineParagraphsCommand extends EditCommand {
       return;
     }
     if (nodeAbove is! TextNode) {
-      editorDocLog.info("Cannot merge ParagraphNode into node of type: $nodeAbove");
+      editorDocLog.info(() => "Cannot merge ParagraphNode into node of type: $nodeAbove");
       return;
     }
 
@@ -967,7 +967,7 @@ class SplitParagraphCommand extends EditCommand {
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! ParagraphNode) {
-      editorDocLog.info("WARNING: Cannot split paragraph for node of type: $node.");
+      editorDocLog.info(() => "WARNING: Cannot split paragraph for node of type: $node.");
       return;
     }
 
@@ -976,8 +976,8 @@ class SplitParagraphCommand extends EditCommand {
     final endText = text.copyText(splitPosition.offset);
     editorDocLog
       ..info("Splitting paragraph:")
-      ..info(' - start text: "${startText.toPlainText()}"')
-      ..info(' - end text: "${endText.toPlainText()}"');
+      ..info(() => ' - start text: "${startText.toPlainText()}"')
+      ..info(() => ' - end text: "${endText.toPlainText()}"');
 
     if (splitPosition.offset == text.length) {
       // The paragraph was split at the very end, the user is creating a new,
@@ -1027,7 +1027,7 @@ class SplitParagraphCommand extends EditCommand {
       newNode: newNode,
     );
 
-    editorDocLog.info(" - inserted new node: ${newNode.id} after old one: ${node.id}");
+    editorDocLog.info(() => " - inserted new node: ${newNode.id} after old one: ${node.id}");
 
     // Move the caret to the new node.
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
@@ -1314,7 +1314,7 @@ class DeleteParagraphCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     editorDocLog
       ..info("Executing DeleteParagraphCommand")
-      ..info(' - deleting "$nodeId"');
+      ..info(() => ' - deleting "$nodeId"');
     final document = context.document;
     final node = document.getNodeById(nodeId);
     if (node is! TextNode) {

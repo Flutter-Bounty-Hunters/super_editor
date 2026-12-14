@@ -1292,7 +1292,7 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
 
   @override
   Widget build(BuildContext context) {
-    editorLayoutLog.finer("Building a TextComponent with key: ${widget.key}");
+    editorLayoutLog.finer(() => "Building a TextComponent with key: ${widget.key}");
 
     return IgnorePointer(
       child: SuperText(
@@ -1585,7 +1585,7 @@ class AddTextAttributionsCommand extends EditCommand {
     // Calculate a normalized DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalRange = documentRange.normalize(document);
-    editorDocLog.info(" - node range: $normalRange");
+    editorDocLog.info(() => " - node range: $normalRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, TextRange>();
@@ -1600,7 +1600,7 @@ class AddTextAttributionsCommand extends EditCommand {
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
+        editorDocLog.info(() => " - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalRange.start.nodePosition as TextPosition).offset;
 
@@ -1609,12 +1609,12 @@ class AddTextAttributionsCommand extends EditCommand {
         endOffset = (normalRange.end.nodePosition as TextPosition).offset - 1;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
+        editorDocLog.info(() => " - selecting part of the first node: ${textNode.id}");
         startOffset = (normalRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(" - adding part of the last node: ${textNode.id}");
+        editorDocLog.info(() => " - adding part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1622,7 +1622,7 @@ class AddTextAttributionsCommand extends EditCommand {
         endOffset = (normalRange.end.nodePosition as TextPosition).offset - 1;
       } else {
         // Handle full node selection.
-        editorDocLog.info(" - adding full node: ${textNode.id}");
+        editorDocLog.info(() => " - adding full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1637,7 +1637,7 @@ class AddTextAttributionsCommand extends EditCommand {
       for (final attribution in attributions) {
         final node = entry.key;
         final range = entry.value.toSpanRange();
-        editorDocLog.info(" - adding attribution: $attribution. Range: $range");
+        editorDocLog.info(() => " - adding attribution: $attribution. Range: $range");
 
         // Create a new AttributedText with updated attribution spans, so that the presentation system can
         // see that we made a change, and re-renders the text in the document.
@@ -1715,7 +1715,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
     // Normalize the DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalizedRange = documentRange.normalize(document);
-    editorDocLog.info(" - node range: $normalizedRange");
+    editorDocLog.info(() => " - node range: $normalizedRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, TextRange>();
@@ -1730,7 +1730,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
+        editorDocLog.info(() => " - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
 
@@ -1742,12 +1742,12 @@ class RemoveTextAttributionsCommand extends EditCommand {
             : startOffset;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
+        editorDocLog.info(() => " - selecting part of the first node: ${textNode.id}");
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(" - adding part of the last node: ${textNode.id}");
+        editorDocLog.info(() => " - adding part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1755,7 +1755,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
         endOffset = (normalizedRange.end.nodePosition as TextPosition).offset - 1;
       } else {
         // Handle full node selection.
-        editorDocLog.info(" - adding full node: ${textNode.id}");
+        editorDocLog.info(() => " - adding full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1771,7 +1771,7 @@ class RemoveTextAttributionsCommand extends EditCommand {
       final range = entry.value.toSpanRange();
 
       for (final attribution in attributions) {
-        editorDocLog.info(" - removing attribution: $attribution. Range: $range");
+        editorDocLog.info(() => " - removing attribution: $attribution. Range: $range");
 
         // Create a new AttributedText with updated attribution spans, so that the presentation system can
         // see that we made a change, and re-renders the text in the document.
@@ -1856,7 +1856,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
     // Normalize DocumentRange so we know which DocumentPosition
     // belongs to the first node, and which belongs to the last node.
     final normalizedRange = documentRange.normalize(document);
-    editorDocLog.info(" - node range: $normalizedRange");
+    editorDocLog.info(() => " - node range: $normalizedRange");
 
     // ignore: prefer_collection_literals
     final nodesAndSelections = LinkedHashMap<TextNode, SpanRange>();
@@ -1873,7 +1873,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
 
       if (textNode == nodes.first && textNode == nodes.last) {
         // Handle selection within a single node
-        editorDocLog.info(" - the selection is within a single node: ${textNode.id}");
+        editorDocLog.info(() => " - the selection is within a single node: ${textNode.id}");
 
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
 
@@ -1882,7 +1882,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         endOffset = (normalizedRange.end.nodePosition as TextPosition).offset - 1;
       } else if (textNode == nodes.first) {
         // Handle partial node selection in first node.
-        editorDocLog.info(" - selecting part of the first node: ${textNode.id}");
+        editorDocLog.info(() => " - selecting part of the first node: ${textNode.id}");
         startOffset = (normalizedRange.start.nodePosition as TextPosition).offset;
         endOffset = max(textNode.text.length - 1, 0);
 
@@ -1895,7 +1895,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         }
       } else if (textNode == nodes.last) {
         // Handle partial node selection in last node.
-        editorDocLog.info(" - toggling part of the last node: ${textNode.id}");
+        editorDocLog.info(() => " - toggling part of the last node: ${textNode.id}");
         startOffset = 0;
 
         // -1 because TextPosition's offset indexes the character after the
@@ -1911,7 +1911,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
         }
       } else {
         // Handle full node selection.
-        editorDocLog.info(" - toggling full node: ${textNode.id}");
+        editorDocLog.info(() => " - toggling full node: ${textNode.id}");
         startOffset = 0;
         endOffset = max(textNode.text.length - 1, 0);
       }
@@ -1932,11 +1932,11 @@ class ToggleTextAttributionsCommand extends EditCommand {
       final range = entry.value;
 
       for (final attribution in attributions) {
-        editorDocLog.info(" - toggling attribution: $attribution. Range: $range");
+        editorDocLog.info(() => " - toggling attribution: $attribution. Range: $range");
 
         if (alreadyHasAttributions) {
           // Attribution is present throughout the user selection. Remove attribution.
-          editorDocLog.info(" - Removing attribution: $attribution. Range: $range");
+          editorDocLog.info(() => " - Removing attribution: $attribution. Range: $range");
 
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
@@ -1949,7 +1949,7 @@ class ToggleTextAttributionsCommand extends EditCommand {
           );
         } else {
           // Attribution isn't present throughout the user selection. Apply attribution.
-          editorDocLog.info(" - Adding attribution: $attribution. Range: $range");
+          editorDocLog.info(() => " - Adding attribution: $attribution. Range: $range");
 
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
@@ -3194,7 +3194,7 @@ class InsertCharacterAtCaretCommand extends EditCommand {
     final extentNode = document.getNodeById(composer.selection!.extent.nodeId)!;
     if (extentNode is! TextNode) {
       editorOpsLog.fine(
-          "Couldn't insert character because Super Editor doesn't know how to handle a node of type: $extentNode");
+          () => "Couldn't insert character because Super Editor doesn't know how to handle a node of type: $extentNode");
       return;
     }
 

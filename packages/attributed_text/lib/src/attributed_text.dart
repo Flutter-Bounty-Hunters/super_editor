@@ -421,7 +421,7 @@ class AttributedText {
   /// Copies all text, attributions, and placeholders from [startOffset] to
   /// [endOffset], exclusive, and returns them as a new [AttributedText].
   AttributedText copyText(int startOffset, [int? endOffset]) {
-    _log.fine("start: $startOffset, end: $endOffset");
+    _log.fine(() => "start: $startOffset, end: $endOffset");
 
     final placeholdersBeforeStartOffset = placeholders.entries.where((entry) => entry.key < startOffset);
     final textStartCopyOffset = startOffset - placeholdersBeforeStartOffset.length;
@@ -447,7 +447,7 @@ class AttributedText {
     } else {
       endCopyOffset = textWithPlaceholders.length - 1;
     }
-    _log.fine("offsets, start: $startCopyOffset, end: $endCopyOffset");
+    _log.fine(() => "offsets, start: $startCopyOffset, end: $endCopyOffset");
 
     // Create placeholders for the copied region. The indices of the placeholders
     // need to be reduced based on the text/placeholders cut out from the
@@ -496,7 +496,7 @@ class AttributedText {
   AttributedText copyAndAppend(AttributedText other) {
     _log
       ..fine("our attributions before pushing them:")
-      ..fine(spans.toString());
+      ..fine(spans.toString);
 
     if (other.isEmpty) {
       _log.fine("`other` has no text. Returning a direct copy of ourselves.");
@@ -550,15 +550,15 @@ class AttributedText {
     Set<Attribution> applyAttributions = const {},
   }) {
     _log
-      ..fine('text: "$textToInsert", start: $startOffset, attributions: $applyAttributions')
+      ..fine(() => 'text: "$textToInsert", start: $startOffset, attributions: $applyAttributions')
       ..fine("copying text to the left");
     final startText = copyText(0, startOffset);
     _log
-      ..fine("startText: $startText")
+      ..fine(() => "startText: $startText")
       ..fine("copying text to the right");
     final endText = copyText(startOffset);
     _log
-      ..fine("endText: $endText")
+      ..fine(() => "endText: $endText")
       ..fine("creating new attributed text for insertion");
     final insertedText = AttributedText(textToInsert);
     final insertTextRange = SpanRange(0, textToInsert.length - 1);
@@ -566,7 +566,7 @@ class AttributedText {
       insertedText.addAttribution(attribution, insertTextRange);
     }
     _log
-      ..fine("insertedText: $insertedText")
+      ..fine(() => "insertedText: $insertedText")
       ..fine("combining left text, insertion text, and right text");
     return startText.copyAndAppend(insertedText).copyAndAppend(endText);
   }
@@ -599,9 +599,9 @@ class AttributedText {
     required int endOffset,
   }) {
     _log
-      ..fine("Removing text region from $startOffset to $endOffset")
+      ..fine(() => "Removing text region from $startOffset to $endOffset")
       ..fine("initial attributions:")
-      ..fine(spans.toString());
+      ..fine(spans.toString);
     final reducedText = substring(0, startOffset) + substring(endOffset, length);
 
     final AttributedSpans contractedAttributions = spans.copy()
@@ -610,9 +610,9 @@ class AttributedText {
         count: endOffset - startOffset,
       );
     _log
-      ..fine("reduced text length: ${reducedText.length}")
+      ..fine(() => "reduced text length: ${reducedText.length}")
       ..fine("remaining attributions:")
-      ..fine(contractedAttributions.toString());
+      ..fine(contractedAttributions.toString);
 
     return AttributedText(
       reducedText,
