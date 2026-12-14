@@ -101,6 +101,12 @@ typedef AttributionStyleAdjuster = TextStyle Function(Set<Attribution> attributi
 /// expect different styles. For example, a paragraph might understand text styles,
 /// but an image wouldn't. The style system ignores any style metadata that a
 /// given block doesn't understand.
+///
+/// When several rules match the same block, they're applied in [Stylesheet.rules]
+/// order, and a later rule's value for a key replaces an earlier one's, except that a
+/// [TextStyle] is merged into the earlier one, and a `CascadingPadding` is applied
+/// on top of it. A `null` value means that the rule has no opinion about that
+/// key, so it leaves any earlier value in place.
 class StyleRule {
   const StyleRule(this.selector, this.styler);
 

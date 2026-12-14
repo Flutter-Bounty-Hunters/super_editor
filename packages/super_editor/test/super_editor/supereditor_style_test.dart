@@ -49,6 +49,25 @@ void main() {
       expect(tester.getSize(find.byType(TextComponent).first).width, greaterThan(300));
     });
 
+    testWidgetsOnArbitraryDesktop("keeps an earlier style rule's value when a later rule returns null", (tester) async {
+      await tester //
+          .createDocument()
+          .withSingleParagraph()
+          .useStylesheet(
+            defaultStylesheet.copyWith(
+              addRulesAfter: [
+                StyleRule(BlockSelector.all, (doc, docNode) => {Styles.maxWidth: 300.0}),
+                StyleRule(BlockSelector.all, (doc, docNode) => {Styles.maxWidth: null}),
+              ],
+            ),
+          )
+          .pump();
+
+      // A null value has no opinion, so the 300 from the earlier rule stands. If the
+      // null replaced it, the paragraph would have no max width and fill the editor.
+      expect(tester.getSize(find.byType(TextComponent).first).width, lessThanOrEqualTo(300));
+    });
+
     testWidgetsOnArbitraryDesktop("changes visual text style when attributions change", (tester) async {
       final testContext = await tester
           .createDocument() //
