@@ -12,6 +12,7 @@ Build a complete, grounded, reusable reference dossier for any Super Editor app 
 - **Zero local install required:** Gather ground truth from public sources (live web playgrounds, official docs/FAQs, App Store metadata, release blogs, open theme/CSS tokens, and official animations/videos).
 - **No ungrounded guessing:** Every hex color must be programmatically pixel-sampled from a vetted screenshot; every UX rule must cite an official source or media ID; every unverified micro-detail must be logged in `unknowns.md`.
 - **Target-app behavior is the sole source of truth:** Never leave interaction transitions vague or assume `super_editor` defaults match the target app. For every formatting trigger, live preview/markdown rule, or interactive block, observe and specify the full editing lifecycle (*blank-document creation trigger & immediate empty/focused UI state → immediately after trigger while the caret stays on the line/span → when the caret leaves → when the caret re-enters → exit/deletion*), or log any unobserved transition in `unknowns.md`.
+- **Binary scope (no artificial feature tiers):** Draw a clean **In Scope** vs. **Out of Scope** boundary in `scope.md`. Every genuine primary-screen document-editor capability of the target app belongs **In Scope**—never split editor features into artificial "Tier 1 / Tier 2 / Tier 3" buckets that give downstream agents an excuse to quietly defer hard `super_editor` challenges. Exclude only non-document product plumbing (auth, sync, DB, billing, settings, AI LLM backends, export pipelines) and separate standalone applications embedded inside the host product.
 - **Exhaustive formatting & content coverage:** Because clones exist to prove `super_editor` can render and behave like the target app, never stop at surface chrome—explicitly capture **all** inline styles, block types, lists/todos, tables, link management/previews, image/file embeds, and popovers in `content_and_formatting_matrix.md`.
 
 ---
@@ -61,7 +62,7 @@ Save all vetted assets inside `app_clones/<clone>/doc/clone_spec/media/`:
    - `visual_spec.md`
    - `ux_behaviors.md`
    - `content_and_formatting_matrix.md`
-   - `feature_tiers.md`
+   - `scope.md`
    - `unknowns.md`
    - `sources.md`
 3. Clean up any temporary staging files outside `clone_spec/`.
@@ -75,7 +76,7 @@ Then run a **Completeness Rubric Check** before declaring the dossier `status: "
 - [ ] Primary window states covered (idle document, active editing/caret, formatting toolbar/controls, key panels/popovers, dark mode if supported)?
 - [ ] Every applicable bucket in `content_and_formatting_matrix.md` has verified visual + behavioral coverage (inline styles, links + edit popover, images/embeds, tables, lists/todos, headings, quotes/callouts, code)?
 - [ ] All colors in `design_tokens.json` are programmatically pixel-sampled and cite a screenshot ID?
-- [ ] Non-document features (sync, auth, settings, billing, DB, CLI) are explicitly excluded in `feature_tiers.md`?
+- [ ] `scope.md` draws a clean binary **In Scope** vs. **Out of Scope** boundary (all genuine document-editor features included without artificial tier deferral; non-document product plumbing and separate embedded apps explicitly excluded)?
 - [ ] Any remaining uncaptured visual/behavioral edge cases are honestly logged in `unknowns.md`?
 
 If any rubric item fails, perform a targeted second harvest pass (max 2 retries) and re-run validation.
