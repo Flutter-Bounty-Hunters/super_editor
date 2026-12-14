@@ -29,6 +29,35 @@ void main() {
       );
     });
 
+    group("appending a string", () {
+      test("merges an attribution it shares with the end of the text into one span", () {
+        final text = AttributedText("Hello")..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+
+        final newText = text.insertString(
+          textToInsert: " world",
+          startOffset: text.length,
+          applyAttributions: {ExpectedSpans.bold},
+        );
+
+        expect(newText.toPlainText(), "Hello world");
+        expect(newText.getAttributionSpansByFilter((a) => a == ExpectedSpans.bold), {
+          const AttributionSpan(attribution: ExpectedSpans.bold, start: 0, end: 10),
+        });
+      });
+
+      test("leaves the attributions of the text where they were", () {
+        final text = AttributedText("Hello")..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+
+        final newText = text.insertString(textToInsert: " world", startOffset: text.length);
+
+        expect(newText.toPlainText(), "Hello world");
+        expect(newText.getAttributionSpansByFilter((a) => a == ExpectedSpans.bold), {
+          const AttributionSpan(attribution: ExpectedSpans.bold, start: 0, end: 4),
+        });
+        expect(text.toPlainText(), "Hello", reason: "Appending changed the original text");
+      });
+    });
+
     group("fragments", () {
       test("can be copied as attributed text with a SpanRange", () {
         final text = AttributedText(
