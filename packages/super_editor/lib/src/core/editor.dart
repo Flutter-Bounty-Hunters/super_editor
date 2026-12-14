@@ -161,6 +161,15 @@ class Editor implements RequestDispatcher {
   /// Whether the editor is currently running reactions for the current transaction.
   var _isReacting = false;
 
+  /// The time to stamp on a transaction.
+  ///
+  /// Transaction times only decide how undo history groups transactions, so
+  /// without history every transaction gets the same placeholder time instead
+  /// of reading the clock several times per edit.
+  DateTime _now() => isHistoryEnabled ? clock.now() : _untimed;
+
+  static final _untimed = DateTime.fromMicrosecondsSinceEpoch(0, isUtc: true);
+
   /// Starts a transaction that runs across multiple calls to [execute], until [endTransaction]
   /// is called.
   ///
@@ -181,7 +190,7 @@ class Editor implements RequestDispatcher {
     editorEditsLog.info("Starting transaction");
     _isInTransaction = true;
     _activeChangeList = <EditEvent>[];
-    _transaction = CommandTransaction([], clock.now());
+    _transaction = CommandTransaction([], _now());
 
     _onTransactionStart();
   }
@@ -293,7 +302,7 @@ class Editor implements RequestDispatcher {
     }
 
     // Log the time at the end of the actions in this transaction.
-    _transaction!.lastChangeTime = clock.now();
+    _transaction!.lastChangeTime = _now();
 
     if (undoableCommands.isNotEmpty) {
       _transaction!.commands.addAll(undoableCommands);
@@ -361,7 +370,7 @@ class Editor implements RequestDispatcher {
     }
 
     // Second, start a new transaction and let reactions add separate changes.
-    _transaction = CommandTransaction([], clock.now());
+    _transaction = CommandTransaction([], _now());
     for (final reaction in reactionPipeline) {
       // Note: we pass the active change list because reactions will cause more
       // changes to be added to that list.
