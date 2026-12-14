@@ -64,7 +64,7 @@ class _DocsFindHighlightsLayer extends DocumentLayoutLayerStatelessWidget {
         continue;
       }
 
-      final plainText = (component as TextComposable).getAllText();
+      final plainText = (component! as TextComposable).getAllText();
       if (plainText.isEmpty) {
         continue;
       }
@@ -156,6 +156,18 @@ class _DocsFindHighlightsLayer extends DocumentLayoutLayerStatelessWidget {
 }
 
 class _DocsFindHighlightsPainter extends CustomPainter {
+  static bool _rectListsEqual(List<Rect> a, List<Rect> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   const _DocsFindHighlightsPainter({
     required this.passiveRects,
     required this.activeRects,
@@ -191,13 +203,5 @@ class _DocsFindHighlightsPainter extends CustomPainter {
         oldDelegate.activeRects.length != activeRects.length ||
         !_rectListsEqual(oldDelegate.passiveRects, passiveRects) ||
         !_rectListsEqual(oldDelegate.activeRects, activeRects);
-  }
-
-  static bool _rectListsEqual(List<Rect> a, List<Rect> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
   }
 }

@@ -117,6 +117,7 @@ class _DocsCodeBlockViewModel extends SingleColumnLayoutComponentViewModel
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -127,6 +128,7 @@ class _DocsCodeBlockViewModel extends SingleColumnLayoutComponentViewModel
           isHiddenByCollapse == other.isHiddenByCollapse;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => Object.hash(super.hashCode, text, language, selection, isHiddenByCollapse);
 }
 
@@ -328,7 +330,7 @@ AttributedText _syntaxHighlightedCode(AttributedText source, String language) {
       "values", "update", "set", "delete", "create", "table", "as", "and", "or", "not", "null", "limit",
     };
   } else if (lang == "json") {
-    commentPattern = r"(?!)";
+    commentPattern = "(?!)";
     keywords = const {"true", "false", "null"};
   } else if (lang == "php") {
     commentPattern = r"//[^\n]*|/\*[\s\S]*?\*/|#[^\n]*";
@@ -407,7 +409,9 @@ class DocsImageComponentBuilder implements ComponentBuilder {
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
-    if (node is! DocsImageNode) return null;
+    if (node is! DocsImageNode) {
+      return null;
+    }
     return _DocsImageViewModel(
       nodeId: node.id,
       node: node,
@@ -421,7 +425,9 @@ class DocsImageComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    if (componentViewModel is! _DocsImageViewModel) return null;
+    if (componentViewModel is! _DocsImageViewModel) {
+      return null;
+    }
     if (componentViewModel.isHiddenByCollapse) {
       return SizedBox.shrink(key: componentContext.componentKey);
     }
@@ -750,8 +756,9 @@ class _ArtworkPatternPainter extends CustomPainter {
     }
     final fillPaint = Paint()
       ..color = (isLight ? DocsThemeData.primaryBlue : Colors.white).withValues(alpha: 0.06);
-    canvas.drawCircle(Offset(size.width * 0.82, size.height * 0.25), size.height * 0.45, fillPaint);
-    canvas.drawCircle(Offset(size.width * 0.18, size.height * 0.82), size.height * 0.35, fillPaint);
+    canvas
+      ..drawCircle(Offset(size.width * 0.82, size.height * 0.25), size.height * 0.45, fillPaint)
+      ..drawCircle(Offset(size.width * 0.18, size.height * 0.82), size.height * 0.35, fillPaint);
   }
 
   @override
@@ -773,7 +780,9 @@ class DocsBreakComponentBuilder implements ComponentBuilder {
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
-    if (node is! DocsBreakNode) return null;
+    if (node is! DocsBreakNode) {
+      return null;
+    }
     return _DocsBreakViewModel(
       nodeId: node.id,
       kind: node.kind,
@@ -787,7 +796,9 @@ class DocsBreakComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    if (componentViewModel is! _DocsBreakViewModel) return null;
+    if (componentViewModel is! _DocsBreakViewModel) {
+      return null;
+    }
     return BoxComponent(
       key: componentContext.componentKey,
       child: _DocsBreakComponent(viewModel: componentViewModel),
@@ -907,7 +918,9 @@ class DocsTocComponentBuilder implements ComponentBuilder {
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
-    if (node is! DocsTocNode) return null;
+    if (node is! DocsTocNode) {
+      return null;
+    }
     final entries = <({String nodeId, String text, int level})>[];
     for (var i = 0; i < document.nodeCount; i++) {
       final n = document.getNodeAt(i)!;
@@ -924,7 +937,9 @@ class DocsTocComponentBuilder implements ComponentBuilder {
     SingleColumnDocumentComponentContext componentContext,
     SingleColumnLayoutComponentViewModel componentViewModel,
   ) {
-    if (componentViewModel is! _DocsTocViewModel) return null;
+    if (componentViewModel is! _DocsTocViewModel) {
+      return null;
+    }
     return BoxComponent(
       key: componentContext.componentKey,
       child: Container(

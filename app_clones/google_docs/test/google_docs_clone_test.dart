@@ -337,7 +337,7 @@ void main() {
       await tester.tap(find.text("Title").last);
       await tester.pumpAndSettle();
 
-      expect(editor.document.first.getMetadataValue("blockType")?.id, "docs_title");
+      expect(editor.document.first.getMetadataValue("blockType"), docsTitleBlockAttribution);
       expect(find.text("Title"), findsOneWidget);
     });
 
@@ -819,16 +819,16 @@ void main() {
         await tester.pumpAndSettle();
 
         final superEditor = tester.widget<SuperEditor>(find.byType(SuperEditor));
-        final editor = superEditor.editor;
-        editor.execute([
-          ChangeSelectionRequest(
-            const DocumentSelection.collapsed(
-              position: DocumentPosition(nodeId: "intro", nodePosition: TextNodePosition(offset: 4)),
+        final editor = superEditor.editor
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(nodeId: "intro", nodePosition: TextNodePosition(offset: 4)),
+              ),
+              SelectionChangeType.placeCaret,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.placeCaret,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
         await tester.pump();
         expect(editor.composer.selection, isNotNull);
 
@@ -1292,17 +1292,17 @@ void main() {
         expect(find.text("Suggesting"), findsOneWidget);
 
         // 3. Select "improved " in b1, press Backspace -> green strikethrough Delete card.
-        final editor = tester.widget<SuperEditor>(find.byType(SuperEditor)).editor;
-        editor.execute([
-          ChangeSelectionRequest(
-            DocumentSelection(
-              base: const DocumentPosition(nodeId: "b1", nodePosition: TextNodePosition(offset: 0)),
-              extent: const DocumentPosition(nodeId: "b1", nodePosition: TextNodePosition(offset: 9)),
+        final editor = tester.widget<SuperEditor>(find.byType(SuperEditor)).editor
+          ..execute([
+            const ChangeSelectionRequest(
+              DocumentSelection(
+                base: DocumentPosition(nodeId: "b1", nodePosition: TextNodePosition(offset: 0)),
+                extent: DocumentPosition(nodeId: "b1", nodePosition: TextNodePosition(offset: 9)),
+              ),
+              SelectionChangeType.expandSelection,
+              SelectionReason.userInteraction,
             ),
-            SelectionChangeType.expandSelection,
-            SelectionReason.userInteraction,
-          ),
-        ]);
+          ]);
         await tester.pumpAndSettle();
 
         await tester.sendKeyEvent(LogicalKeyboardKey.backspace);

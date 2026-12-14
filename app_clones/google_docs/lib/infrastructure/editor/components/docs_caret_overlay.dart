@@ -269,15 +269,15 @@ class _DocsCaretDocumentOverlayState extends DocumentLayoutLayerState<_DocsCaret
 
     final nextRect = rectForRange(offset, nextEndFor(offset));
 
-    if (prevRect != null) {
-      final sameLineAsPrev =
-          (prevRect.right - fallbackCaretX).abs() <= 4.0 || (prevRect.left - fallbackCaretX).abs() <= 4.0;
-      if (sameLineAsPrev || nextRect == null) {
-        return prevRect;
-      }
+    if (prevRect == null) {
       return nextRect;
     }
 
+    final sameLineAsPrev =
+        (prevRect.right - fallbackCaretX).abs() <= 4.0 || (prevRect.left - fallbackCaretX).abs() <= 4.0;
+    if (sameLineAsPrev || nextRect == null) {
+      return prevRect;
+    }
     return nextRect;
   }
 

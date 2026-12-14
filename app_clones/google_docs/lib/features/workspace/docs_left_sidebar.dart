@@ -76,10 +76,10 @@ class DocsLeftSidebar extends StatefulWidget {
 }
 
 class _DocsLeftSidebarState extends State<DocsLeftSidebar> {
+  static const _emojiChoices = <String>["📄", "📌", "🗓️", "📋", "🔍", "📈", "💡", "✅", "🚀", "⚙️"];
+
   String? _renamingTabId;
   final _renameController = TextEditingController();
-
-  static const _emojiChoices = <String>["📄", "📌", "🗓️", "📋", "🔍", "📈", "💡", "✅", "🚀", "⚙️"];
 
   @override
   void dispose() {
@@ -129,9 +129,13 @@ class _DocsLeftSidebarState extends State<DocsLeftSidebar> {
     final entries = <({String nodeId, String text, int level})>[];
     for (var i = 0; i < doc.nodeCount; i++) {
       final node = doc.getNodeAt(i);
-      if (node is! ParagraphNode) continue;
+      if (node is! ParagraphNode) {
+        continue;
+      }
       final plain = node.text.toPlainText().trim();
-      if (plain.isEmpty) continue;
+      if (plain.isEmpty) {
+        continue;
+      }
 
       final bt = node.getMetadataValue("blockType");
       if (bt == docsTitleBlockAttribution) {
@@ -622,4 +626,3 @@ Widget _buildTabIcon(String emoji, {required bool isActive}) {
     ),
   );
 }
-

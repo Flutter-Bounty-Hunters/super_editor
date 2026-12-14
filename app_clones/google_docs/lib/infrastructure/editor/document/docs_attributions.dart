@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:super_editor/super_editor.dart";
 
 /// Additional block type attributions matching Google Docs' full Styles menu
@@ -9,6 +10,7 @@ const docsSubtitleBlockAttribution = NamedAttribution("docs_subtitle");
 const docsInlineCodeAttribution = NamedAttribution("docs_inline_code");
 
 /// Anchors a text span to a comment thread in the right margin (`S01`, `C04`).
+@immutable
 class DocsCommentAttribution implements Attribution {
   const DocsCommentAttribution(this.threadId);
 
@@ -29,6 +31,7 @@ class DocsCommentAttribution implements Attribution {
 }
 
 /// Suggesting mode tracked insertion (`#006F21` green ink, `S05`).
+@immutable
 class DocsSuggestedInsertionAttribution implements Attribution {
   const DocsSuggestedInsertionAttribution(this.suggestionId);
 
@@ -50,6 +53,7 @@ class DocsSuggestedInsertionAttribution implements Attribution {
 }
 
 /// Suggesting mode tracked deletion (`#006F21` green strikethrough ink, `S05`).
+@immutable
 class DocsSuggestedDeletionAttribution implements Attribution {
   const DocsSuggestedDeletionAttribution(this.suggestionId);
 
@@ -71,6 +75,7 @@ class DocsSuggestedDeletionAttribution implements Attribution {
 }
 
 /// Bookmark anchor attribution for internal `Headings and bookmarks` links (`S07`, `S12`).
+@immutable
 class DocsBookmarkAttribution implements Attribution {
   const DocsBookmarkAttribution(this.bookmarkId, this.label);
 

@@ -384,7 +384,9 @@ List<SuperEditorKeyboardAction> createDocsKeyboardActions(DocsShortcutCallbacks 
 
 void _toggleInline(SuperEditorContext ctx, Attribution attribution) {
   final selection = ctx.composer.selection;
-  if (selection == null) return;
+  if (selection == null) {
+    return;
+  }
   if (selection.isCollapsed) {
     ctx.composer.preferences.toggleStyle(attribution);
   } else {

@@ -51,17 +51,17 @@ class PeopleChipPlaceholder extends DocsSmartChipPlaceholder {
 /// Date smart chip (`Aug 1, 2024`, `Nov 18, 2024` — `S03`, `S09`, `S15`).
 @immutable
 class DateChipPlaceholder extends DocsSmartChipPlaceholder {
+  static const _months = <String>[
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+
   const DateChipPlaceholder({
     required super.id,
     required this.date,
   });
 
   final DateTime date;
-
-  static const _months = <String>[
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-  ];
 
   String get formatted => "${_months[date.month - 1]} ${date.day}, ${date.year}";
 
@@ -108,11 +108,36 @@ class DropdownChipOption {
 /// Interactive color-coded Dropdown smart chip (`Not started`, `In progress`, `Blocked`, `Approved` — `S09`).
 @immutable
 class DropdownChipPlaceholder extends DocsSmartChipPlaceholder {
+  static List<DropdownChipOption> get projectStatusOptions => const <DropdownChipOption>[
+        DropdownChipOption(label: "Not started", background: Color(0xFFE6E6E6), ink: Color(0xFF313131)),
+        DropdownChipOption(label: "In progress", background: Color(0xFFFFE59F), ink: Color(0xFF372813)),
+        DropdownChipOption(label: "Blocked", background: Color(0xFFFECFC8), ink: Color(0xFFAB0000)),
+        DropdownChipOption(label: "Approved", background: Color(0xFFD4EDBB), ink: Color(0xFF006A43)),
+      ];
+
+  static List<DropdownChipOption> get reviewStageOptions => const <DropdownChipOption>[
+        DropdownChipOption(label: "New", background: Color(0xFFFFC8AA), ink: Color(0xFF642200)),
+        DropdownChipOption(label: "Under review", background: Color(0xFFFFE59F), ink: Color(0xFF372813)),
+        DropdownChipOption(label: "Interviewing", background: Color(0xFFBEE1F6), ink: Color(0xFF0641A3)),
+        DropdownChipOption(label: "Offer stage", background: Color(0xFFD4EDBB), ink: Color(0xFF006A43)),
+      ];
+
   const DropdownChipPlaceholder({
     required super.id,
     required this.options,
     required this.selectedIndex,
   });
+
+  factory DropdownChipPlaceholder.projectStatus({
+    required String id,
+    int selectedIndex = 0,
+  }) {
+    return DropdownChipPlaceholder(
+      id: id,
+      options: projectStatusOptions,
+      selectedIndex: selectedIndex,
+    );
+  }
 
   final List<DropdownChipOption> options;
   final int selectedIndex;
@@ -129,31 +154,6 @@ class DropdownChipPlaceholder extends DocsSmartChipPlaceholder {
       selectedIndex: selectedIndex ?? this.selectedIndex,
     );
   }
-
-  factory DropdownChipPlaceholder.projectStatus({
-    required String id,
-    int selectedIndex = 0,
-  }) {
-    return DropdownChipPlaceholder(
-      id: id,
-      options: projectStatusOptions,
-      selectedIndex: selectedIndex,
-    );
-  }
-
-  static List<DropdownChipOption> get projectStatusOptions => const <DropdownChipOption>[
-        DropdownChipOption(label: "Not started", background: Color(0xFFE6E6E6), ink: Color(0xFF313131)),
-        DropdownChipOption(label: "In progress", background: Color(0xFFFFE59F), ink: Color(0xFF372813)),
-        DropdownChipOption(label: "Blocked", background: Color(0xFFFECFC8), ink: Color(0xFFAB0000)),
-        DropdownChipOption(label: "Approved", background: Color(0xFFD4EDBB), ink: Color(0xFF006A43)),
-      ];
-
-  static List<DropdownChipOption> get reviewStageOptions => const <DropdownChipOption>[
-        DropdownChipOption(label: "New", background: Color(0xFFFFC8AA), ink: Color(0xFF642200)),
-        DropdownChipOption(label: "Under review", background: Color(0xFFFFE59F), ink: Color(0xFF372813)),
-        DropdownChipOption(label: "Interviewing", background: Color(0xFFBEE1F6), ink: Color(0xFF0641A3)),
-        DropdownChipOption(label: "Offer stage", background: Color(0xFFD4EDBB), ink: Color(0xFF006A43)),
-      ];
 
   @override
   bool operator ==(Object other) =>
@@ -290,15 +290,6 @@ class FootnoteRefPlaceholder extends DocsSmartChipPlaceholder {
 
 /// Syntax-highlighted Google Docs Code Block (`S11`).
 class DocsCodeBlockNode extends TextNode {
-  DocsCodeBlockNode({
-    required super.id,
-    required super.text,
-    this.language = "Dart",
-    super.metadata,
-  });
-
-  final String language;
-
   static const supportedLanguages = <String>[
     "C/C++",
     "CSharp",
@@ -318,6 +309,15 @@ class DocsCodeBlockNode extends TextNode {
     "TypeScript",
     "Unset",
   ];
+
+  DocsCodeBlockNode({
+    required super.id,
+    required super.text,
+    this.language = "Dart",
+    super.metadata,
+  });
+
+  final String language;
 
   @override
   DocsCodeBlockNode copyTextNodeWith({

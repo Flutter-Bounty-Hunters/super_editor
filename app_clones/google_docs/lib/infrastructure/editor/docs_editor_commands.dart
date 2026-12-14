@@ -167,11 +167,12 @@ class _UpdateSmartChipCommand extends EditCommand {
       final node = doc.getNodeAt(i);
       if (node is TextNode) {
         final updatedText = _replacePlaceholderInAttributedText(node.text, chipId, updatedChip);
-        if (updatedText != null) {
-          doc.replaceNodeById(node.id, node.copyTextNodeWith(text: updatedText));
-          executor.logChanges([DocumentEdit(NodeChangeEvent(node.id))]);
-          return;
+        if (updatedText == null) {
+          continue;
         }
+        doc.replaceNodeById(node.id, node.copyTextNodeWith(text: updatedText));
+        executor.logChanges([DocumentEdit(NodeChangeEvent(node.id))]);
+        return;
       } else if (node is DocsTableNode) {
         var changed = false;
         final nextRows = <List<DocsTableCell>>[];
@@ -204,15 +205,16 @@ class _UpdateSmartChipCommand extends EditCommand {
   ) {
     for (final entry in source.placeholders.entries) {
       final value = entry.value;
-      if (value is DocsSmartChipPlaceholder && value.id == targetId) {
-        final nextPlaceholders = Map<int, Object>.from(source.placeholders);
-        nextPlaceholders[entry.key] = replacement;
-        return AttributedText(
-          source.toPlainText(includePlaceholders: false),
-          source.spans.copy(),
-          nextPlaceholders,
-        );
+      if (value is! DocsSmartChipPlaceholder || value.id != targetId) {
+        continue;
       }
+      final nextPlaceholders = Map<int, Object>.from(source.placeholders);
+      nextPlaceholders[entry.key] = replacement;
+      return AttributedText(
+        source.toPlainText(includePlaceholders: false),
+        source.spans.copy(),
+        nextPlaceholders,
+      );
     }
     return null;
   }
@@ -286,14 +288,15 @@ class _InsertDocsBlockNodeCommand extends EditCommand {
             position: DocumentPosition(nodeId: trailingParagraphId, nodePosition: const TextNodePosition(offset: 0)),
           );
 
-    executor.executeCommand(
-      ChangeSelectionCommand(
-        targetSelection,
-        SelectionChangeType.placeCaret,
-        SelectionReason.userInteraction,
-      ),
-    );
-    executor.logChanges([DocumentEdit(NodeInsertedEvent(node.id, insertedIdx))]);
+    executor
+      ..executeCommand(
+        ChangeSelectionCommand(
+          targetSelection,
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      )
+      ..logChanges([DocumentEdit(NodeInsertedEvent(node.id, insertedIdx))]);
   }
 }
 
@@ -416,7 +419,9 @@ class _UpdateParagraphMetadataCommand extends EditCommand {
     final events = <EditEvent>[];
     for (final id in targetIds) {
       final node = doc.getNodeById(id);
-      if (node == null) continue;
+      if (node == null) {
+        continue;
+      }
       final nextMeta = Map<String, dynamic>.from(node.metadata);
       for (final entry in updates.entries) {
         if (entry.value == null) {
@@ -446,7 +451,9 @@ class _ClearDocsFormattingCommand extends EditCommand {
   @override
   void execute(EditContext context, CommandExecutor executor) {
     final selection = context.composer.selection;
-    if (selection == null) return;
+    if (selection == null) {
+      return;
+    }
 
     if (selection.isCollapsed) {
       context.composer.preferences.clearStyles();
@@ -505,7 +512,9 @@ class _ReplaceTextOccurrencesCommand extends EditCommand {
 
   @override
   void execute(EditContext context, CommandExecutor executor) {
-    if (request.query.isEmpty) return;
+    if (request.query.isEmpty) {
+      return;
+    }
     final doc = context.document;
     final events = <EditEvent>[];
     final needle = request.matchCase ? request.query : request.query.toLowerCase();
@@ -514,7 +523,9 @@ class _ReplaceTextOccurrencesCommand extends EditCommand {
 
     for (var i = 0; i < doc.nodeCount; i++) {
       final node = doc.getNodeAt(i);
-      if (node is! TextNode) continue;
+      if (node is! TextNode) {
+        continue;
+      }
       if (!request.replaceAll && request.targetNodeId != null && node.id != request.targetNodeId) {
         continue;
       }
@@ -527,28 +538,33 @@ class _ReplaceTextOccurrencesCommand extends EditCommand {
         final start = request.targetOffset != null
             ? haystack.indexOf(needle, math.max(0, request.targetOffset!))
             : haystack.indexOf(needle);
-        if (start >= 0) {
-          final replaced = text.removeRegion(startOffset: start, endOffset: start + request.query.length);
-          final inserted = replaced.insertString(
-            textToInsert: request.replacement,
-            startOffset: start,
-            applyAttributions: text.getAllAttributionsAt(start),
-          );
-          doc.replaceNodeById(node.id, node.copyTextNodeWith(text: inserted));
-          replacedSpansByNode[node.id] = [start];
-          events.add(DocumentEdit(NodeChangeEvent(node.id)));
-          break;
+        if (start < 0) {
+          continue;
         }
+        final replaced = text.removeRegion(startOffset: start, endOffset: start + request.query.length);
+        final inserted = replaced.insertString(
+          textToInsert: request.replacement,
+          startOffset: start,
+          applyAttributions: text.getAllAttributionsAt(start),
+        );
+        doc.replaceNodeById(node.id, node.copyTextNodeWith(text: inserted));
+        replacedSpansByNode[node.id] = [start];
+        events.add(DocumentEdit(NodeChangeEvent(node.id)));
+        break;
       } else {
         final matches = <int>[];
         var searchFrom = 0;
         while (true) {
           final idx = haystack.indexOf(needle, searchFrom);
-          if (idx < 0) break;
+          if (idx < 0) {
+            break;
+          }
           matches.add(idx);
           searchFrom = idx + needle.length;
         }
-        if (matches.isEmpty) continue;
+        if (matches.isEmpty) {
+          continue;
+        }
         // Replace from end to start so indices stay valid.
         for (final idx in matches.reversed) {
           final attrs = text.getAllAttributionsAt(idx);
@@ -643,7 +659,9 @@ class _ResolveSuggestionEditCommand extends EditCommand {
 
     for (var i = 0; i < doc.nodeCount; i++) {
       final node = doc.getNodeAt(i);
-      if (node is! TextNode) continue;
+      if (node is! TextNode) {
+        continue;
+      }
 
       var text = node.text;
       var modified = false;
@@ -690,7 +708,9 @@ class _ResolveSuggestionEditCommand extends EditCommand {
         if (sel != null && (sel.base.nodeId == node.id || sel.extent.nodeId == node.id)) {
           final maxOffset = text.length;
           DocumentPosition clampPos(DocumentPosition pos) {
-            if (pos.nodeId != node.id || pos.nodePosition is! TextNodePosition) return pos;
+            if (pos.nodeId != node.id || pos.nodePosition is! TextNodePosition) {
+              return pos;
+            }
             final off = (pos.nodePosition as TextNodePosition).offset.clamp(0, maxOffset);
             return DocumentPosition(nodeId: pos.nodeId, nodePosition: TextNodePosition(offset: off));
           }

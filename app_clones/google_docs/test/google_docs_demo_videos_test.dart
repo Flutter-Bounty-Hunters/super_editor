@@ -39,10 +39,10 @@ void main() {
       debugDisableShadows = false;
       final previousPlatform = debugDefaultTargetPlatformOverride;
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      addTearDown(() {
+      addTearDown(() async {
         debugDisableShadows = true;
         debugDefaultTargetPlatformOverride = previousPlatform;
-        tester.binding.setSurfaceSize(null);
+        await tester.binding.setSurfaceSize(null);
       });
 
       final outDir = Directory(outDirPath)..createSync(recursive: true);
@@ -255,8 +255,8 @@ void main() {
               steps: 10,
             );
             expect(
-              editor.document.first.getMetadataValue("blockType")?.id,
-              "docs_title",
+              editor.document.first.getMetadataValue("blockType"),
+              docsTitleBlockAttribution,
               reason: "Selecting Title from the Styles dropdown must update the paragraph blockType",
             );
             await stage.hold(300);
@@ -2739,7 +2739,7 @@ Future<void> _recordWorkspaceDemo({
           ),
           home: ValueListenableBuilder<int>(
             valueListenable: epochNotifier,
-            builder: (_, epoch, __) => KeyedSubtree(
+            builder: (_, epoch, _) => KeyedSubtree(
               key: ValueKey(epoch),
               child: workspaceBuilder != null ? workspaceBuilder() : workspace!,
             ),
@@ -2760,8 +2760,12 @@ Future<void> _recordWorkspaceDemo({
     final cy = (cropRect.top * pixelRatio).round().clamp(0, height - 2);
     var cw = (cropRect.width * pixelRatio).round().clamp(2, width - cx);
     var ch = (cropRect.height * pixelRatio).round().clamp(2, height - cy);
-    if (cw.isOdd) cw -= 1;
-    if (ch.isOdd) ch -= 1;
+    if (cw.isOdd) {
+      cw -= 1;
+    }
+    if (ch.isOdd) {
+      ch -= 1;
+    }
     filters.add("crop=$cw:$ch:$cx:$cy");
   }
   if (outputWidth != null) {
@@ -3165,7 +3169,9 @@ class _DemoStageDriver {
 
   Future<void> indentActiveListItem({int settleFrames = 3}) async {
     final nodeId = editor.composer.selection?.extent.nodeId;
-    if (nodeId == null) return;
+    if (nodeId == null) {
+      return;
+    }
     editor.execute([IndentListItemRequest(nodeId: nodeId)]);
     await tester.pump(_frameDuration);
     await captureFrame(repeat: settleFrames);
@@ -3173,7 +3179,9 @@ class _DemoStageDriver {
 
   Future<void> unindentActiveListItem({int settleFrames = 3}) async {
     final nodeId = editor.composer.selection?.extent.nodeId;
-    if (nodeId == null) return;
+    if (nodeId == null) {
+      return;
+    }
     editor.execute([UnIndentListItemRequest(nodeId: nodeId)]);
     await tester.pump(_frameDuration);
     await captureFrame(repeat: settleFrames);

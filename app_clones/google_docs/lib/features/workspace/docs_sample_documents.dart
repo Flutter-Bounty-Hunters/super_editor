@@ -45,18 +45,18 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
   // Bullet with a live Suggesting mode green insertion + green strikethrough deletion (`S05`)
   const bullet2Plain =
       "Enhanced improved collaboration: Facilitate seamless document sharing, comments, and inline suggestions across teams.";
-  final bullet2Spans = AttributedSpans();
-  bullet2Spans.addAttribution(newAttribution: boldAttribution, start: 0, end: 32);
-  bullet2Spans.addAttribution(
-    newAttribution: const DocsSuggestedInsertionAttribution(suggestion1Id),
-    start: 0,
-    end: "Enhanced ".length - 1,
-  );
-  bullet2Spans.addAttribution(
-    newAttribution: const DocsSuggestedDeletionAttribution(suggestion1Id),
-    start: "Enhanced ".length,
-    end: "Enhanced improved".length - 1,
-  );
+  final bullet2Spans = AttributedSpans()
+    ..addAttribution(newAttribution: boldAttribution, start: 0, end: 32)
+    ..addAttribution(
+      newAttribution: const DocsSuggestedInsertionAttribution(suggestion1Id),
+      start: 0,
+      end: "Enhanced ".length - 1,
+    )
+    ..addAttribution(
+      newAttribution: const DocsSuggestedDeletionAttribution(suggestion1Id),
+      start: "Enhanced ".length,
+      end: "Enhanced improved".length - 1,
+    );
 
   // Paragraph with inline People + Date Smart Chips + second comment anchor
   final ownerLine = AttributedText(
@@ -86,12 +86,12 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
 
   // Title with comment highlight
   const titlePlain = "Enterprise Content Management System";
-  final titleSpans = AttributedSpans();
-  titleSpans.addAttribution(
-    newAttribution: const DocsCommentAttribution(comment2Id),
-    start: 0,
-    end: titlePlain.length - 1,
-  );
+  final titleSpans = AttributedSpans()
+    ..addAttribution(
+      newAttribution: const DocsCommentAttribution(comment2Id),
+      start: 0,
+      end: titlePlain.length - 1,
+    );
 
   final overviewDoc = MutableDocument(
     nodes: [

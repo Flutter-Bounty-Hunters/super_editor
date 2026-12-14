@@ -168,105 +168,117 @@ class DocsFormattingToolbar extends StatelessWidget {
                     const _ToolbarDivider(),
 
                     // Zoom dropdown
-                    _ToolbarDropdown<int>(
+                    _ToolbarDropdown(
                       key: const Key("docs_tb_zoom"),
                       label: "$zoomPercent%",
                       width: 68,
                       tooltip: "Zoom",
-                      items: const [50, 75, 90, 100, 125, 150, 200],
-                      itemLabel: (v) => "$v%",
-                      selectedValue: zoomPercent,
-                      onSelected: onZoomChanged,
+                      options: [
+                        for (final v in const [50, 75, 90, 100, 125, 150, 200])
+                          _ToolbarDropdownOption(
+                            label: "$v%",
+                            isSelected: v == zoomPercent,
+                            onSelected: () => onZoomChanged(v),
+                          ),
+                      ],
                     ),
                     const _ToolbarDivider(),
 
                     // Paragraph Styles dropdown
-                    _ToolbarDropdown<String>(
+                    _ToolbarDropdown(
                       key: const Key("docs_tb_styles"),
                       label: formatting.styleLabel,
                       width: 104,
                       tooltip: "Styles",
-                      items: const [
-                        "Normal text",
-                        "Title",
-                        "Subtitle",
-                        "Heading 1",
-                        "Heading 2",
-                        "Heading 3",
-                        "Heading 4",
+                      options: [
+                        for (final v in const [
+                          "Normal text",
+                          "Title",
+                          "Subtitle",
+                          "Heading 1",
+                          "Heading 2",
+                          "Heading 3",
+                          "Heading 4",
+                        ])
+                          _ToolbarDropdownOption(
+                            label: v,
+                            isSelected: v == formatting.styleLabel,
+                            height: switch (v) {
+                              "Title" => 40,
+                              "Heading 1" => 36,
+                              _ => 32,
+                            },
+                            textStyle: switch (v) {
+                              "Title" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.bodyTextPrimary,
+                                ),
+                              "Subtitle" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.subtitleInk,
+                                ),
+                              "Heading 1" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 17.5,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.bodyTextPrimary,
+                                ),
+                              "Heading 2" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.bodyTextPrimary,
+                                ),
+                              "Heading 3" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.heading3Ink,
+                                ),
+                              "Heading 4" => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.subtitleInk,
+                                ),
+                              _ => const TextStyle(
+                                  fontFamily: DocsThemeData.defaultDocumentFontFamily,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: DocsThemeData.bodyTextPrimary,
+                                ),
+                            },
+                            onSelected: () => onApplyBlockStyle(v),
+                          ),
                       ],
-                      itemLabel: (v) => v,
-                      itemHeight: (v) => switch (v) {
-                        "Title" => 40,
-                        "Heading 1" => 36,
-                        _ => 32,
-                      },
-                      itemTextStyle: (v) => switch (v) {
-                        "Title" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.bodyTextPrimary,
-                          ),
-                        "Subtitle" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.subtitleInk,
-                          ),
-                        "Heading 1" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 17.5,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.bodyTextPrimary,
-                          ),
-                        "Heading 2" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.bodyTextPrimary,
-                          ),
-                        "Heading 3" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.heading3Ink,
-                          ),
-                        "Heading 4" => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.subtitleInk,
-                          ),
-                        _ => const TextStyle(
-                            fontFamily: DocsThemeData.defaultDocumentFontFamily,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                            color: DocsThemeData.bodyTextPrimary,
-                          ),
-                      },
-                      selectedValue: formatting.styleLabel,
-                      onSelected: onApplyBlockStyle,
                     ),
                     const _ToolbarDivider(),
 
                     // Font Family dropdown
-                    _ToolbarDropdown<String>(
+                    _ToolbarDropdown(
                       key: const Key("docs_tb_font"),
                       label: formatting.fontFamily,
                       width: 96,
                       tooltip: "Font",
-                      items: DocsThemeData.availableDocumentFonts,
-                      itemLabel: (v) => v,
-                      itemTextStyle: (v) => TextStyle(
-                        fontFamily: v,
-                        fontFamilyFallback: DocsThemeData.defaultDocumentFontFallback,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: DocsThemeData.chromeTitleInk,
-                      ),
-                      selectedValue: formatting.fontFamily,
-                      onSelected: onFontFamilyChanged,
+                      options: [
+                        for (final v in DocsThemeData.availableDocumentFonts)
+                          _ToolbarDropdownOption(
+                            label: v,
+                            isSelected: v == formatting.fontFamily,
+                            textStyle: TextStyle(
+                              fontFamily: v,
+                              fontFamilyFallback: DocsThemeData.defaultDocumentFontFallback,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: DocsThemeData.chromeTitleInk,
+                            ),
+                            onSelected: () => onFontFamilyChanged(v),
+                          ),
+                      ],
                     ),
                     const _ToolbarDivider(),
 
@@ -490,33 +502,39 @@ class _ToolbarIconBtnState extends State<_ToolbarIconBtn> {
   }
 }
 
-class _ToolbarDropdown<T> extends StatelessWidget {
+class _ToolbarDropdownOption {
+  const _ToolbarDropdownOption({
+    required this.label,
+    required this.isSelected,
+    required this.onSelected,
+    this.textStyle,
+    this.height,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onSelected;
+  final TextStyle? textStyle;
+  final double? height;
+}
+
+class _ToolbarDropdown extends StatelessWidget {
   const _ToolbarDropdown({
     super.key,
     required this.label,
     required this.width,
     required this.tooltip,
-    required this.items,
-    required this.itemLabel,
-    required this.selectedValue,
-    required this.onSelected,
-    this.itemTextStyle,
-    this.itemHeight,
+    required this.options,
   });
 
   final String label;
   final double width;
   final String tooltip;
-  final List<T> items;
-  final String Function(T) itemLabel;
-  final T selectedValue;
-  final ValueChanged<T> onSelected;
-  final TextStyle Function(T)? itemTextStyle;
-  final double Function(T)? itemHeight;
+  final List<_ToolbarDropdownOption> options;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
+    return PopupMenuButton<int>(
       tooltip: tooltip,
       offset: const Offset(0, 32),
       color: DocsThemeData.popoverSurface,
@@ -526,23 +544,23 @@ class _ToolbarDropdown<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         side: const BorderSide(color: DocsThemeData.pageSheetBorder),
       ),
-      onSelected: onSelected,
+      onSelected: (index) => options[index].onSelected(),
       itemBuilder: (_) => [
-        for (final item in items)
-          PopupMenuItem<T>(
-            value: item,
-            height: itemHeight?.call(item) ?? 32,
+        for (var i = 0; i < options.length; i++)
+          PopupMenuItem<int>(
+            value: i,
+            height: options[i].height ?? 32,
             child: Row(
               children: [
                 SizedBox(
                   width: 18,
-                  child: item == selectedValue
+                  child: options[i].isSelected
                       ? const Icon(Icons.check, size: 15, color: DocsThemeData.primaryBlue)
                       : null,
                 ),
                 Text(
-                  itemLabel(item),
-                  style: itemTextStyle?.call(item) ??
+                  options[i].label,
+                  style: options[i].textStyle ??
                       const TextStyle(
                         fontFamily: DocsThemeData.uiFontFamily,
                         fontSize: 13,
@@ -584,6 +602,8 @@ class _ToolbarDropdown<T> extends StatelessWidget {
 }
 
 class _FontSizeStepper extends StatelessWidget {
+  static const _presetSizes = <int>[8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 30, 36];
+
   const _FontSizeStepper({
     required this.fontSizePt,
     required this.onChanged,
@@ -591,8 +611,6 @@ class _FontSizeStepper extends StatelessWidget {
 
   final int fontSizePt;
   final ValueChanged<int> onChanged;
-
-  static const _presetSizes = <int>[8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 30, 36];
 
   @override
   Widget build(BuildContext context) {
@@ -680,7 +698,9 @@ class _ToolbarColorPickerButton extends StatelessWidget {
 
   void _openPicker(BuildContext context) {
     final box = context.findRenderObject() as RenderBox?;
-    if (box == null) return;
+    if (box == null) {
+      return;
+    }
     final offset = box.localToGlobal(Offset(0, box.size.height + 4));
 
     showDialog<void>(

@@ -599,7 +599,9 @@ class _CommentCardState extends State<_CommentCard> {
 
   void _sendReply() {
     final text = _replyController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      return;
+    }
     widget.onReply(text);
     _replyController.clear();
     setState(() => _composing = false);
@@ -1103,7 +1105,9 @@ class _DocsCommentsSidebarState extends State<DocsCommentsSidebar> {
 
   void _submitNewComment() {
     final body = _newCommentController.text.trim();
-    if (body.isEmpty) return;
+    if (body.isEmpty) {
+      return;
+    }
     widget.onCreateComment(body);
     _newCommentController.clear();
   }
@@ -1111,9 +1115,15 @@ class _DocsCommentsSidebarState extends State<DocsCommentsSidebar> {
   @override
   Widget build(BuildContext context) {
     final filteredComments = widget.comments.where((c) {
-      if (!_allTabs && c.tabId != widget.activeTabId) return false;
-      if (_showResolved != c.isResolved) return false;
-      if (_forYouOnly && (c.assignedTo == null || c.assignedTo!.isEmpty)) return false;
+      if (!_allTabs && c.tabId != widget.activeTabId) {
+        return false;
+      }
+      if (_showResolved != c.isResolved) {
+        return false;
+      }
+      if (_forYouOnly && (c.assignedTo == null || c.assignedTo!.isEmpty)) {
+        return false;
+      }
       return true;
     }).toList();
 
@@ -2319,4 +2329,3 @@ Widget _buildCommentRichText(String text, TextStyle baseStyle) {
     TextSpan(style: baseStyle, children: spans),
   );
 }
-

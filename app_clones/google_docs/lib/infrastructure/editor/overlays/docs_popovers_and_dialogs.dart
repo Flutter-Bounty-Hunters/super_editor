@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:example_docs/features/workspace/docs_models.dart";
 import "package:example_docs/infrastructure/editor/document/docs_nodes.dart";
 import "package:example_docs/infrastructure/theme/docs_theme.dart";
@@ -1099,7 +1101,7 @@ class _DocsLinkPreviewCardState extends State<DocsLinkPreviewCard> {
       elevation: 8,
       shadowColor: const Color(0x38000000),
       borderRadius: BorderRadius.circular(8),
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: const Color(0xFFDADCE0)),
@@ -1141,7 +1143,7 @@ class _DocsLinkPreviewCardState extends State<DocsLinkPreviewCard> {
                       ),
                       tooltip: _copied ? "Copied" : "Copy link",
                       onPressed: () {
-                        Clipboard.setData(ClipboardData(text: widget.url));
+                        unawaited(Clipboard.setData(ClipboardData(text: widget.url)));
                         setState(() => _copied = true);
                       },
                       padding: EdgeInsets.zero,
@@ -1307,15 +1309,15 @@ class _DocsFindReplaceCardState extends State<DocsFindReplaceCard> {
     if (event is! KeyDownEvent) {
       return KeyEventResult.ignored;
     }
-    if (event.logicalKey == LogicalKeyboardKey.enter &&
-        HardwareKeyboard.instance.isShiftPressed &&
-        _findFocusNode.hasFocus) {
-      if (widget.matchCount > 0) {
-        widget.onPrevious();
-      }
-      return KeyEventResult.handled;
+    if (event.logicalKey != LogicalKeyboardKey.enter ||
+        !HardwareKeyboard.instance.isShiftPressed ||
+        !_findFocusNode.hasFocus) {
+      return KeyEventResult.ignored;
     }
-    return KeyEventResult.ignored;
+    if (widget.matchCount > 0) {
+      widget.onPrevious();
+    }
+    return KeyEventResult.handled;
   }
 
   @override
@@ -1434,7 +1436,7 @@ class _DocsFindReplaceCardState extends State<DocsFindReplaceCard> {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 28, height: 28),
                   ),
-                  Container(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       color: widget.showReplace ? DocsThemeData.toolbarButtonSelected : Colors.transparent,
                       borderRadius: BorderRadius.circular(14),
@@ -1713,7 +1715,9 @@ class _DocsToolFinderDialogState extends State<DocsToolFinderDialog> {
                       cmd.action();
                     },
                     onHover: (hovering) {
-                      if (hovering) setState(() => _selected = index);
+                      if (hovering) {
+                        setState(() => _selected = index);
+                      }
                     },
                     child: Container(
                       color: selected ? DocsThemeData.atMenuRowHover : Colors.transparent,
@@ -2419,7 +2423,9 @@ class DocsShareDialog extends StatelessWidget {
                 children: [
                   OutlinedButton.icon(
                     onPressed: () {
-                      Clipboard.setData(const ClipboardData(text: "https://docs.google.com/document/d/project-beta-demo"));
+                      unawaited(
+                        Clipboard.setData(const ClipboardData(text: "https://docs.google.com/document/d/project-beta-demo")),
+                      );
                       Navigator.of(context).pop();
                     },
                     icon: const Icon(Icons.link, size: 16),

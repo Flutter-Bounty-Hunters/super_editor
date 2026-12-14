@@ -121,7 +121,7 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
   var _isHovered = false;
   (int row, int col)? _editingCell;
   final _cellController = TextEditingController();
-  FocusNode _cellFocusNode = FocusNode();
+  var _cellFocusNode = FocusNode();
 
   @override
   void dispose() {
@@ -144,7 +144,9 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
       table = _commitCellEdit(clearEditing: false);
     }
     widget.onSelectTable(table.id);
-    if (row >= table.rowCount || col >= table.columnCount) return;
+    if (row >= table.rowCount || col >= table.columnCount) {
+      return;
+    }
     final cell = table.rows[row][col];
     final previousFocus = _cellFocusNode;
     final nextFocus = FocusNode();
@@ -165,7 +167,9 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
   DocsTableNode _commitCellEdit({bool clearEditing = true}) {
     final editing = _editingCell;
     var latestTable = _table;
-    if (editing == null) return latestTable;
+    if (editing == null) {
+      return latestTable;
+    }
     final (r, c) = editing;
     if (r < latestTable.rowCount && c < latestTable.columnCount) {
       final oldCell = latestTable.rows[r][c];
@@ -189,13 +193,17 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
 
   void _moveCell({required bool backwards}) {
     final editing = _editingCell;
-    if (editing == null) return;
+    if (editing == null) {
+      return;
+    }
     final latestTable = _commitCellEdit(clearEditing: false);
 
     final (r, c) = editing;
     final totalCols = latestTable.columnCount;
     final totalRows = latestTable.rowCount;
-    if (totalCols == 0 || totalRows == 0) return;
+    if (totalCols == 0 || totalRows == 0) {
+      return;
+    }
 
     var nextR = r;
     int nextC = c + (backwards ? -1 : 1);
@@ -252,7 +260,9 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
   }
 
   void _deleteRowAt(int index) {
-    if (_table.rowCount <= 1) return;
+    if (_table.rowCount <= 1) {
+      return;
+    }
     final nextRows = _table.rows.map(List<DocsTableCell>.from).toList()..removeAt(index);
     setState(() => _editingCell = null);
     widget.editor.execute([
@@ -261,7 +271,9 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
   }
 
   void _deleteColumnAt(int index) {
-    if (_table.columnCount <= 1) return;
+    if (_table.columnCount <= 1) {
+      return;
+    }
     final nextRows = _table.rows.map((r) => List<DocsTableCell>.from(r)..removeAt(index)).toList();
     final weights = List<double>.from(_table.effectiveColumnWeights)..removeAt(index);
     setState(() => _editingCell = null);
@@ -564,16 +576,24 @@ class _DocsTableWidgetState extends State<_DocsTableWidget> {
     var runStart = 0;
 
     void flushTextRun(int endExclusive) {
-      if (endExclusive <= runStart) return;
+      if (endExclusive <= runStart) {
+        return;
+      }
       final sub = text.copyText(runStart, endExclusive);
       final chunk = sub.toPlainText(includePlaceholders: false);
-      if (chunk.isEmpty) return;
+      if (chunk.isEmpty) {
+        return;
+      }
 
       // Apply basic inline styles (bold, italic, link, inline code) inside table cells
       final attrs = text.getAllAttributionsAt(runStart);
       var s = baseStyle;
-      if (attrs.contains(boldAttribution)) s = s.copyWith(fontWeight: FontWeight.w700);
-      if (attrs.contains(italicsAttribution)) s = s.copyWith(fontStyle: FontStyle.italic);
+      if (attrs.contains(boldAttribution)) {
+        s = s.copyWith(fontWeight: FontWeight.w700);
+      }
+      if (attrs.contains(italicsAttribution)) {
+        s = s.copyWith(fontStyle: FontStyle.italic);
+      }
       if (attrs.any((a) => a is LinkAttribution)) {
         s = s.copyWith(
           color: DocsThemeData.linkBlue,

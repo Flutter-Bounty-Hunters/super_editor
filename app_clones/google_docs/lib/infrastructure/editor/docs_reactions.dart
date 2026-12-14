@@ -16,6 +16,13 @@ import "package:super_editor/super_editor.dart";
 /// - `https://... ` -> auto-hyperlink
 /// - Pressing Enter at the end of a Heading/Title/Subtitle resets the new line to Normal text
 class DocsMarkdownAutoDetectReaction extends EditReaction {
+  static final _boldRegex = RegExp(r"\*\*([^\s*][^*]*?)\*\*$");
+  static final _italicRegex = RegExp(r"(?<!\*)\*([^\s*][^*]*?)\*$");
+  static final _strikeRegex = RegExp(r"~~([^\s~][^~]*?)~~$");
+  static final _codeRegex = RegExp(r"`([^`]+)`$");
+  static final _mdLinkRegex = RegExp(r"\[([^\]]+)\]\((https?://[^\s)]+)\)$");
+  static final _autoUrlRegex = RegExp(r"(https?://[^\s]+)\s$");
+
   const DocsMarkdownAutoDetectReaction({
     required this.isEnabled,
     required this.isMarkdownMode,
@@ -26,15 +33,8 @@ class DocsMarkdownAutoDetectReaction extends EditReaction {
   final bool Function() isMarkdownMode;
   final void Function(String url, String nodeId, int start, int end)? onUrlAutoLinked;
 
-  static final _boldRegex = RegExp(r"\*\*([^\s*][^*]*?)\*\*$");
-  static final _italicRegex = RegExp(r"(?<!\*)\*([^\s*][^*]*?)\*$");
-  static final _strikeRegex = RegExp(r"~~([^\s~][^~]*?)~~$");
-  static final _codeRegex = RegExp(r"`([^`]+)`$");
-  static final _mdLinkRegex = RegExp(r"\[([^\]]+)\]\((https?://[^\s)]+)\)$");
-  static final _autoUrlRegex = RegExp(r"(https?://[^\s]+)\s$");
-
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (!isEnabled()) {
       return;
     }
@@ -46,7 +46,7 @@ class DocsMarkdownAutoDetectReaction extends EditReaction {
       for (final event in changeList) {
         if (event is DocumentEdit && event.change is NodeInsertedEvent) {
           final inserted = event.change as NodeInsertedEvent;
-          final newNode = editContext.document.getNodeById(inserted.nodeId);
+          final newNode = editorContext.document.getNodeById(inserted.nodeId);
           if (newNode is ParagraphNode && newNode.text.isEmpty) {
             final bt = newNode.getMetadataValue("blockType");
             if (bt != null && bt != paragraphAttribution) {
@@ -71,11 +71,11 @@ class DocsMarkdownAutoDetectReaction extends EditReaction {
     for (final event in changeList) {
       if (event is DocumentEdit && event.change is NodeInsertedEvent) {
         final inserted = event.change as NodeInsertedEvent;
-        final newNode = editContext.document.getNodeById(inserted.nodeId);
+        final newNode = editorContext.document.getNodeById(inserted.nodeId);
         if (newNode is TaskNode && newNode.text.isEmpty) {
           final existingIndent = (newNode.metadata[DocsNodeMetadata.leftIndentPx] as num?)?.toDouble() ?? 0.0;
           if (existingIndent == 0.0) {
-            final prev = editContext.document.getNodeBeforeById(newNode.id);
+            final prev = editorContext.document.getNodeBeforeById(newNode.id);
             if (prev is TaskNode) {
               final prevIndent = (prev.metadata[DocsNodeMetadata.leftIndentPx] as num?)?.toDouble() ?? 0.0;
               if (prevIndent > 0) {
@@ -103,7 +103,7 @@ class DocsMarkdownAutoDetectReaction extends EditReaction {
       return;
     }
 
-    final selection = editContext.composer.selection;
+    final selection = editorContext.composer.selection;
     if (selection == null || !selection.isCollapsed) {
       return;
     }
@@ -112,7 +112,7 @@ class DocsMarkdownAutoDetectReaction extends EditReaction {
       return;
     }
 
-    final node = editContext.document.getNodeById(selection.extent.nodeId);
+    final node = editorContext.document.getNodeById(selection.extent.nodeId);
     if (node is! TextNode || node is DocsCodeBlockNode) {
       return;
     }
@@ -451,84 +451,101 @@ class DocsSuggestingModeReaction extends EditReaction {
     if (startOffset >= 0 && startOffset < text.length) {
       final attrs = text.getAllAttributionsAt(startOffset);
       for (final a in attrs) {
-        if (a is DocsSuggestedInsertionAttribution) return a.suggestionId;
+        if (a is DocsSuggestedInsertionAttribution) {
+          return a.suggestionId;
+        }
       }
     }
     // 2. Check left neighbor for an ongoing suggested insertion.
     if (startOffset > 0 && startOffset - 1 < text.length) {
       for (final a in text.getAllAttributionsAt(startOffset - 1)) {
-        if (a is DocsSuggestedInsertionAttribution) return a.suggestionId;
+        if (a is DocsSuggestedInsertionAttribution) {
+          return a.suggestionId;
+        }
       }
     }
     // 3. Check right neighbor for a suggested insertion or deletion (e.g. Replace after Backspace).
     if (endOffset >= 0 && endOffset < text.length) {
       for (final a in text.getAllAttributionsAt(endOffset)) {
-        if (a is DocsSuggestedInsertionAttribution) return a.suggestionId;
-        if (a is DocsSuggestedDeletionAttribution) return a.suggestionId;
+        if (a is DocsSuggestedInsertionAttribution) {
+          return a.suggestionId;
+        }
+        if (a is DocsSuggestedDeletionAttribution) {
+          return a.suggestionId;
+        }
       }
     }
     // 4. Check left neighbor for a suggested deletion.
     if (startOffset > 0 && startOffset - 1 < text.length) {
       for (final a in text.getAllAttributionsAt(startOffset - 1)) {
-        if (a is DocsSuggestedDeletionAttribution) return a.suggestionId;
+        if (a is DocsSuggestedDeletionAttribution) {
+          return a.suggestionId;
+        }
       }
     }
     return null;
   }
 
   @override
-  void react(EditContext editContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
+  void react(EditContext editorContext, RequestDispatcher requestDispatcher, List<EditEvent> changeList) {
     if (!isSuggestingMode()) {
       return;
     }
 
     final snapshot = List<EditEvent>.of(changeList);
     for (final event in snapshot) {
-      if (event is DocumentEdit && event.change is TextInsertionEvent) {
-        final ins = event.change as TextInsertionEvent;
-        final text = ins.text.toPlainText();
-        if (text.isEmpty) continue;
-        final node = editContext.document.getNodeById(ins.nodeId);
-        if (node is! TextNode || node is DocsCodeBlockNode) continue;
+      if (event is! DocumentEdit || event.change is! TextInsertionEvent) {
+        continue;
+      }
+      final ins = event.change as TextInsertionEvent;
+      final text = ins.text.toPlainText();
+      if (text.isEmpty) {
+        continue;
+      }
+      final node = editorContext.document.getNodeById(ins.nodeId);
+      if (node is! TextNode || node is DocsCodeBlockNode) {
+        continue;
+      }
 
-        final endOffset = (ins.offset + text.length).clamp(0, node.text.length);
-        if (endOffset <= ins.offset) continue;
+      final endOffset = (ins.offset + text.length).clamp(0, node.text.length);
+      if (endOffset <= ins.offset) {
+        continue;
+      }
 
-        final adjacentId = _findAdjacentSuggestionId(node.text, ins.offset, endOffset);
-        final existingAttrs = node.text.getAllAttributionsAt(ins.offset);
-        final alreadyAttributed =
-            adjacentId != null && existingAttrs.contains(DocsSuggestedInsertionAttribution(adjacentId));
+      final adjacentId = _findAdjacentSuggestionId(node.text, ins.offset, endOffset);
+      final existingAttrs = node.text.getAllAttributionsAt(ins.offset);
+      final alreadyAttributed =
+          adjacentId != null && existingAttrs.contains(DocsSuggestedInsertionAttribution(adjacentId));
 
-        final suggestionId = onRecordSuggestionInsertion(
-          ins.nodeId,
-          text,
-          existingSuggestionId: adjacentId,
-        );
+      final suggestionId = onRecordSuggestionInsertion(
+        ins.nodeId,
+        text,
+        existingSuggestionId: adjacentId,
+      );
 
-        final needsAttr = !alreadyAttributed ||
-            existingAttrs.any((a) => a is DocsSuggestedDeletionAttribution);
-        if (needsAttr) {
-          final delAttrs = existingAttrs.whereType<DocsSuggestedDeletionAttribution>().toSet();
-          requestDispatcher.execute([
-            if (delAttrs.isNotEmpty)
-              RemoveTextAttributionsRequest(
-                documentRange: DocumentRange(
-                  start: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: ins.offset)),
-                  end: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: endOffset)),
-                ),
-                attributions: delAttrs,
-              ),
-            AddTextAttributionsRequest(
+      final needsAttr = !alreadyAttributed ||
+          existingAttrs.any((a) => a is DocsSuggestedDeletionAttribution);
+      if (needsAttr) {
+        final delAttrs = existingAttrs.whereType<DocsSuggestedDeletionAttribution>().toSet();
+        requestDispatcher.execute([
+          if (delAttrs.isNotEmpty)
+            RemoveTextAttributionsRequest(
               documentRange: DocumentRange(
                 start: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: ins.offset)),
                 end: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: endOffset)),
               ),
-              attributions: {DocsSuggestedInsertionAttribution(suggestionId)},
+              attributions: delAttrs,
             ),
-          ]);
-        }
-        onSyncSuggestionSummary?.call(ins.nodeId, suggestionId);
+          AddTextAttributionsRequest(
+            documentRange: DocumentRange(
+              start: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: ins.offset)),
+              end: DocumentPosition(nodeId: ins.nodeId, nodePosition: TextNodePosition(offset: endOffset)),
+            ),
+            attributions: {DocsSuggestedInsertionAttribution(suggestionId)},
+          ),
+        ]);
       }
+      onSyncSuggestionSummary?.call(ins.nodeId, suggestionId);
     }
   }
 }

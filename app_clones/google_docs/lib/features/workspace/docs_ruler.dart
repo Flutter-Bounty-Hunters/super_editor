@@ -282,8 +282,9 @@ class _HorizontalRulerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shadePaint = Paint()..color = DocsThemeData.rulerMarginShade;
     // Left and right shaded margin tracks
-    canvas.drawRect(Rect.fromLTWH(0, 0, marginLeftPx, size.height), shadePaint);
-    canvas.drawRect(Rect.fromLTWH(size.width - marginRightPx, 0, marginRightPx, size.height), shadePaint);
+    canvas
+      ..drawRect(Rect.fromLTWH(0, 0, marginLeftPx, size.height), shadePaint)
+      ..drawRect(Rect.fromLTWH(size.width - marginRightPx, 0, marginRightPx, size.height), shadePaint);
 
     final tickPaint = Paint()
       ..color = const Color(0xFF9AA0A6)

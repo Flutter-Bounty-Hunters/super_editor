@@ -5,20 +5,36 @@ import "package:super_editor/super_editor.dart";
 
 /// Returns heading rank `1..6` if [node] is a `Heading 1`..`Heading 6` paragraph, else `null`.
 int? docsHeadingRank(DocumentNode node) {
-  if (node is! ParagraphNode) return null;
+  if (node is! ParagraphNode) {
+    return null;
+  }
   final blockType = node.getMetadataValue("blockType");
-  if (blockType == header1Attribution) return 1;
-  if (blockType == header2Attribution) return 2;
-  if (blockType == header3Attribution) return 3;
-  if (blockType == header4Attribution) return 4;
-  if (blockType == header5Attribution) return 5;
-  if (blockType == header6Attribution) return 6;
+  if (blockType == header1Attribution) {
+    return 1;
+  }
+  if (blockType == header2Attribution) {
+    return 2;
+  }
+  if (blockType == header3Attribution) {
+    return 3;
+  }
+  if (blockType == header4Attribution) {
+    return 4;
+  }
+  if (blockType == header5Attribution) {
+    return 5;
+  }
+  if (blockType == header6Attribution) {
+    return 6;
+  }
   return null;
 }
 
 /// Computes the set of node IDs hidden beneath any collapsed headings in Pageless mode (`S15`, `C03`).
 Set<String> computeCollapsedHiddenNodeIds(Document document, {required bool isPageless}) {
-  if (!isPageless) return const <String>{};
+  if (!isPageless) {
+    return const <String>{};
+  }
   final hidden = <String>{};
   int? activeCollapsedRank;
 
@@ -96,7 +112,9 @@ class DocsParagraphComponentBuilder implements ComponentBuilder {
         if (n is TextNode && n.text.isNotEmpty) {
           lineNumber++;
         }
-        if (n?.id == node.id) break;
+        if (n?.id == node.id) {
+          break;
+        }
       }
     }
 
@@ -209,6 +227,7 @@ class _DocsParagraphViewModel extends ParagraphComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -224,6 +243,7 @@ class _DocsParagraphViewModel extends ParagraphComponentViewModel {
           isBlockquote == other.isBlockquote;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => Object.hash(
         super.hashCode,
         isHiddenByCollapse,
@@ -409,6 +429,7 @@ class _DocsParagraphComponentState extends State<_DocsParagraphComponent> {
   }
 }
 
+@immutable
 class _FirstLineIndentPlaceholder {
   const _FirstLineIndentPlaceholder(this.width);
 
@@ -460,7 +481,7 @@ class _DocsFirstLineIndentTextComponent extends StatefulWidget {
 class _DocsFirstLineIndentTextComponentState extends State<_DocsFirstLineIndentTextComponent>
     with DocumentComponent<_DocsFirstLineIndentTextComponent>
     implements TextComposable {
-  final GlobalKey<TextComponentState> _innerKey = GlobalKey<TextComponentState>();
+  final _innerKey = GlobalKey<TextComponentState>();
 
   int get _shift => widget.firstLineIndentPx > 0 ? 1 : 0;
 
@@ -723,7 +744,9 @@ class DocsTaskComponentBuilder implements ComponentBuilder {
       createdAt: node.metadata[NodeMetadata.createdAt] as DateTime?,
       isComplete: node.isComplete,
       setComplete: (bool? isComplete) {
-        if (isComplete == null) return;
+        if (isComplete == null) {
+          return;
+        }
         editor.execute([
           ChangeTaskCompletionRequest(nodeId: node.id, isComplete: isComplete),
         ]);
@@ -795,6 +818,7 @@ class _DocsTaskViewModel extends TaskComponentViewModel {
   }
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       super == other &&
@@ -803,6 +827,7 @@ class _DocsTaskViewModel extends TaskComponentViewModel {
           isHiddenByCollapse == other.isHiddenByCollapse;
 
   @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   int get hashCode => Object.hash(super.hashCode, strikethroughOnComplete, isHiddenByCollapse);
 }
 
@@ -856,7 +881,9 @@ class _DocsTaskComponent extends StatelessWidget {
             text: viewModel.text,
             textStyleBuilder: (attributions) {
               final base = viewModel.textStyleBuilder(attributions);
-              if (!strike) return base;
+              if (!strike) {
+                return base;
+              }
               return base.copyWith(
                 color: DocsThemeData.mutedDateInk,
                 decoration: TextDecoration.lineThrough,
@@ -880,12 +907,6 @@ class _DocsTaskComponent extends StatelessWidget {
 /// - Standard Google Docs `36px` (`0.5 in`) indent step per nesting level.
 /// - Collapses cleanly to `SizedBox.shrink` when under a collapsed Pageless heading.
 class DocsListItemComponentBuilder implements ComponentBuilder {
-  const DocsListItemComponentBuilder({
-    required this.collapsedHiddenNodeIds,
-  });
-
-  final Set<String> collapsedHiddenNodeIds;
-
   static double _docsListIndentCalculator(TextStyle textStyle, int indent) {
     return (indent + 1) * 36.0;
   }
@@ -957,6 +978,12 @@ class DocsListItemComponentBuilder implements ComponentBuilder {
       ),
     );
   }
+
+  const DocsListItemComponentBuilder({
+    required this.collapsedHiddenNodeIds,
+  });
+
+  final Set<String> collapsedHiddenNodeIds;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
@@ -1051,4 +1078,3 @@ class DocsListItemComponentBuilder implements ComponentBuilder {
     );
   }
 }
-

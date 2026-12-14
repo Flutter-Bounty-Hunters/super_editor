@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:math" as math;
 
 import "package:example_docs/features/workspace/docs_header_bar.dart";
@@ -87,6 +88,8 @@ class DocsWorkspaceScreen extends StatefulWidget {
 }
 
 class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
+  static const _coverVariants = <String>["editorial_mesh", "ocean", "forest", "diagram"];
+
   final _editorFocusNode = FocusNode();
   final _canvasScrollController = ScrollController();
 
@@ -161,7 +164,6 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   // Hover state for Pageless cover image
   var _coverImageHovered = false;
-  static const _coverVariants = <String>["editorial_mesh", "ocean", "forest", "diagram"];
 
   // Active vertical alignment guide X (relative to scaled sheet left edge) while dragging ruler handles
   double? _activeRulerGuideX;
@@ -309,9 +311,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
           );
           return sugId;
         },
-        onSyncSuggestionSummary: (nodeId, suggestionId) {
-          _syncSuggestionFromNode(nodeId, suggestionId);
-        },
+        onSyncSuggestionSummary: _syncSuggestionFromNode,
       ),
     ]);
 
@@ -350,7 +350,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _onDocumentChanged(DocumentChangeLog _) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     _detectAtMenuTrigger();
     if (_findOpen && _findQuery.isNotEmpty) {
       _recomputeFindMatches();
@@ -359,7 +361,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _onSelectionChanged() {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     final sel = _composer.selection;
 
     // One-shot Paint Format application when user makes a non-collapsed selection
@@ -569,9 +573,13 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   ({double firstLine, double left, double right}) _currentParagraphIndents() {
     final sel = _composer.selection;
-    if (sel == null) return (firstLine: 0, left: 0, right: 0);
+    if (sel == null) {
+      return (firstLine: 0, left: 0, right: 0);
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
-    if (node == null) return (firstLine: 0, left: 0, right: 0);
+    if (node == null) {
+      return (firstLine: 0, left: 0, right: 0);
+    }
     return (
       firstLine: (node.metadata[DocsNodeMetadata.firstLineIndentPx] as num?)?.toDouble() ?? 0,
       left: (node.metadata[DocsNodeMetadata.leftIndentPx] as num?)?.toDouble() ?? 0,
@@ -584,7 +592,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   // ===========================================================================
 
   void _toggleInlineAttribution(Attribution attribution) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
     if (sel == null || sel.isCollapsed) {
       _composer.preferences.toggleStyle(attribution);
@@ -598,7 +608,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _applyReplacingAttribution<T extends Attribution>(T? newAttribution) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
     if (sel == null || sel.isCollapsed) {
       final toRemove = _composer.preferences.currentAttributions.whereType<T>().toSet();
@@ -636,7 +648,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _applyBlockStyleLabel(String styleLabel) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final attr = switch (styleLabel) {
       "Title" => docsTitleBlockAttribution,
       "Subtitle" => docsSubtitleBlockAttribution,
@@ -665,9 +679,13 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _applyBlockAttribution(Attribution blockType) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
-    if (sel == null) return;
+    if (sel == null) {
+      return;
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
     if (node is ParagraphNode) {
       _editor.execute([
@@ -686,9 +704,13 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _toggleList(ListItemType type) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
-    if (sel == null) return;
+    if (sel == null) {
+      return;
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
     if (node is ListItemNode) {
       if (node.type == type) {
@@ -708,9 +730,13 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _toggleChecklist() {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
-    if (sel == null) return;
+    if (sel == null) {
+      return;
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
     if (node is TaskNode) {
       _editor.execute([ConvertTaskToParagraphRequest(nodeId: node.id)]);
@@ -726,7 +752,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _applyAlign(TextAlign align) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final alignName = switch (align) {
       TextAlign.center => "center",
       TextAlign.right => "right",
@@ -740,7 +768,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _applyLineSpacing(double spacing) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     _editor.execute([
       UpdateParagraphMetadataRequest(updates: {DocsNodeMetadata.lineSpacing: spacing}),
     ]);
@@ -748,11 +778,17 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _adjustIndent(bool increase) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final sel = _composer.selection;
-    if (sel == null) return;
+    if (sel == null) {
+      return;
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
-    if (node == null) return;
+    if (node == null) {
+      return;
+    }
     if (node is ListItemNode) {
       _editor.execute([
         if (increase) IndentListItemRequest(nodeId: node.id) else UnIndentListItemRequest(nodeId: node.id),
@@ -819,9 +855,13 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _syncSuggestionFromNode(String nodeId, String suggestionId) {
     final idx = _suggestions.indexWhere((s) => s.id == suggestionId && !s.isResolved);
-    if (idx < 0) return;
+    if (idx < 0) {
+      return;
+    }
     final node = _doc.getNodeById(nodeId);
-    if (node is! TextNode) return;
+    if (node is! TextNode) {
+      return;
+    }
 
     final plain = node.text.toPlainText();
     final insSpans = node.text
@@ -850,29 +890,40 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
     final item = _suggestions[idx];
     if (added.isNotEmpty && deleted.isNotEmpty) {
-      item.actionLabel = "Replace";
-      item.summaryText = '"$deleted" with "$added"';
+      item
+        ..actionLabel = "Replace"
+        ..summaryText = '"$deleted" with "$added"';
     } else if (added.isNotEmpty) {
-      item.actionLabel = "Add";
-      item.summaryText = '"$added"';
+      item
+        ..actionLabel = "Add"
+        ..summaryText = '"$added"';
     } else if (deleted.isNotEmpty) {
-      item.actionLabel = "Delete";
-      item.summaryText = '"$deleted"';
+      item
+        ..actionLabel = "Delete"
+        ..summaryText = '"$deleted"';
     }
   }
 
   bool _handleSuggestModeDelete() {
     final sel = _composer.selection;
-    if (sel == null) return false;
+    if (sel == null) {
+      return false;
+    }
     final node = _doc.getNodeById(sel.extent.nodeId);
-    if (node is! TextNode || node is DocsCodeBlockNode) return false;
+    if (node is! TextNode || node is DocsCodeBlockNode) {
+      return false;
+    }
 
     int start;
     int end;
     if (sel.isCollapsed) {
-      if (sel.extent.nodePosition is! TextNodePosition) return false;
+      if (sel.extent.nodePosition is! TextNodePosition) {
+        return false;
+      }
       final offset = (sel.extent.nodePosition as TextNodePosition).offset;
-      if (offset <= 0) return false;
+      if (offset <= 0) {
+        return false;
+      }
       start = offset - 1;
       end = offset;
     } else if (sel.base.nodeId == sel.extent.nodeId &&
@@ -889,16 +940,19 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     final plain = node.text.toPlainText();
     final safeStart = start.clamp(0, plain.length);
     final safeEnd = end.clamp(safeStart, plain.length);
-    if (safeEnd <= safeStart) return false;
+    if (safeEnd <= safeStart) {
+      return false;
+    }
 
     // Coalesce with an adjacent open suggested deletion or insertion if present.
     String? existingId;
     if (safeEnd < plain.length) {
       for (final a in node.text.getAllAttributionsAt(safeEnd)) {
-        if (a is DocsSuggestedDeletionAttribution) {
-          existingId = a.suggestionId;
-          break;
+        if (a is! DocsSuggestedDeletionAttribution) {
+          continue;
         }
+        existingId = a.suggestionId;
+        break;
       }
     }
     if (existingId == null && safeStart > 0) {
@@ -907,10 +961,11 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
           existingId = a.suggestionId;
           break;
         }
-        if (a is DocsSuggestedInsertionAttribution) {
-          existingId = a.suggestionId;
-          break;
+        if (a is! DocsSuggestedInsertionAttribution) {
+          continue;
         }
+        existingId = a.suggestionId;
+        break;
       }
     }
 
@@ -962,7 +1017,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   // ===========================================================================
 
   void _ensureSelectionAtDocumentEndIfNull() {
-    if (_composer.selection != null) return;
+    if (_composer.selection != null) {
+      return;
+    }
     final last = _doc.lastOrNull;
     if (last is TextNode) {
       _editor.execute([
@@ -1022,7 +1079,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _insertInlineChip(DocsSmartChipPlaceholder chip) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     _ensureSelectionAtDocumentEndIfNull();
     _editor.execute([
       InsertInlinePlaceholderAtCaretRequest(chip),
@@ -1130,7 +1189,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _insertBuildingBlockNodes(List<DocumentNode> nodes) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     _ensureSelectionAtDocumentEndIfNull();
     for (final node in nodes) {
       _editor.execute([InsertDocsBlockNodeRequest(node: node)]);
@@ -1139,7 +1200,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _insertSampleImage() {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     final img = DocsImageNode(
       id: Editor.createNodeId(),
       title: "Product Architecture Overview",
@@ -1153,7 +1216,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _insertFootnote() {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     var existingCount = 0;
     for (var i = 0; i < _doc.nodeCount; i++) {
       final n = _doc.getNodeAt(i);
@@ -1173,7 +1238,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _moveAtMenuSelection(int delta) {
     final items = filterDocsAtMenuItems(_atMenuQuery);
-    if (items.isEmpty) return;
+    if (items.isEmpty) {
+      return;
+    }
     setState(() {
       _atMenuSelectedIndex = (_atMenuSelectedIndex + delta) % items.length;
       if (_atMenuSelectedIndex < 0) {
@@ -1263,20 +1330,22 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     const estHeight = 176.0;
     const margin = 12.0;
     final stackBox = _canvasStackKey.currentContext?.findRenderObject() as RenderBox?;
-    if (stackBox != null && _activeDropdownGlobalPos != null) {
-      final local = stackBox.globalToLocal(_activeDropdownGlobalPos!);
-      final left = (local.dx - 28).clamp(margin, math.max(margin, stackWidth - popoverWidth - margin)).toDouble();
-      final belowTop = local.dy + 14;
-      final top = (belowTop + estHeight <= stackHeight - margin)
-          ? belowTop
-          : math.max(margin, local.dy - estHeight - 10);
-      return Offset(left, top);
+    if (stackBox == null || _activeDropdownGlobalPos == null) {
+      return Offset(math.max(margin, (stackWidth - popoverWidth) / 2), 96);
     }
-    return Offset(math.max(margin, (stackWidth - popoverWidth) / 2), 96);
+    final local = stackBox.globalToLocal(_activeDropdownGlobalPos!);
+    final left = (local.dx - 28).clamp(margin, math.max(margin, stackWidth - popoverWidth - margin)).toDouble();
+    final belowTop = local.dy + 14;
+    final top = (belowTop + estHeight <= stackHeight - margin)
+        ? belowTop
+        : math.max(margin, local.dy - estHeight - 10);
+    return Offset(left, top);
   }
 
   void _handleSmartChipTap(DocsSmartChipPlaceholder chip, Offset globalPos) {
-    if (_editingMode == DocsEditingMode.viewing) return;
+    if (_editingMode == DocsEditingMode.viewing) {
+      return;
+    }
     if (chip is DropdownChipPlaceholder) {
       setState(() {
         _activeDropdownChip = chip;
@@ -1292,21 +1361,23 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
         ),
       ]);
     } else if (chip is DateChipPlaceholder) {
-      showDatePicker(
-        context: context,
-        initialDate: chip.date,
-        firstDate: DateTime(2020),
-        lastDate: DateTime(2035),
-      ).then((picked) {
-        if (picked != null && mounted) {
-          _editor.execute([
-            UpdateSmartChipRequest(
-              chipId: chip.id,
-              updatedChip: chip.copyWith(date: picked),
-            ),
-          ]);
-        }
-      });
+      unawaited(
+        showDatePicker(
+          context: context,
+          initialDate: chip.date,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2035),
+        ).then((picked) {
+          if (picked != null && mounted) {
+            _editor.execute([
+              UpdateSmartChipRequest(
+                chipId: chip.id,
+                updatedChip: chip.copyWith(date: picked),
+              ),
+            ]);
+          }
+        }),
+      );
     } else if (chip is PeopleChipPlaceholder) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1329,7 +1400,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   // ===========================================================================
 
   void _selectTab(String tabId) {
-    if (tabId == _activeTabId) return;
+    if (tabId == _activeTabId) {
+      return;
+    }
     _detachActiveTabListeners();
     setState(() {
       _activeTabId = tabId;
@@ -1375,8 +1448,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     );
     setState(() {
       if (parentId != null) {
-        final parent = _tabs.firstWhere((t) => t.id == parentId);
-        parent.isExpanded = true;
+        _tabs.firstWhere((t) => t.id == parentId).isExpanded = true;
       }
       _tabs.add(newTab);
     });
@@ -1412,7 +1484,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _deleteTab(String tabId) {
-    if (_tabs.length <= 1) return;
+    if (_tabs.length <= 1) {
+      return;
+    }
     final toRemoveIds = <String>{tabId};
     // Also remove descendant subtabs
     var added = true;
@@ -1426,7 +1500,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
       }
     }
     final remaining = _tabs.where((t) => !toRemoveIds.contains(t.id)).toList();
-    if (remaining.isEmpty) return;
+    if (remaining.isEmpty) {
+      return;
+    }
 
     if (toRemoveIds.contains(_activeTabId)) {
       _selectTab(remaining.first.id);
@@ -1442,13 +1518,21 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   String? _activeOutlineNodeId() {
     final selNodeId = _composer.selection?.extent.nodeId;
-    if (selNodeId == null) return null;
+    if (selNodeId == null) {
+      return null;
+    }
     final selIdx = _doc.getNodeIndexById(selNodeId);
-    if (selIdx < 0) return null;
+    if (selIdx < 0) {
+      return null;
+    }
     for (var i = selIdx; i >= 0; i--) {
       final node = _doc.getNodeAt(i);
-      if (node is! ParagraphNode) continue;
-      if (node.text.toPlainText().trim().isEmpty) continue;
+      if (node is! ParagraphNode) {
+        continue;
+      }
+      if (node.text.toPlainText().trim().isEmpty) {
+        continue;
+      }
       final bt = node.getMetadataValue("blockType");
       if (bt == docsTitleBlockAttribution || docsHeadingRank(node) != null) {
         return node.id;
@@ -1459,7 +1543,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _jumpToNode(String nodeId) {
     final node = _doc.getNodeById(nodeId);
-    if (node == null) return;
+    if (node == null) {
+      return;
+    }
     final pos = node is TextNode ? const TextNodePosition(offset: 0) : const UpstreamDownstreamNodePosition.upstream();
     final targetPos = DocumentPosition(nodeId: nodeId, nodePosition: pos);
     _editor.execute([
@@ -1487,7 +1573,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
           final viewportTopY = stackBox.localToGlobal(Offset.zero).dy;
           final targetOffset = (_canvasScrollController.offset + (headingGlobalY - viewportTopY) - 28.0)
               .clamp(0.0, _canvasScrollController.position.maxScrollExtent)
-              .toDouble();
+              ;
           _canvasScrollController.animateTo(
             targetOffset,
             duration: const Duration(milliseconds: 220),
@@ -1600,7 +1686,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _commitDraftComment(String body) {
     final draft = _draftCommentState;
-    if (draft == null) return;
+    if (draft == null) {
+      return;
+    }
     setState(() {
       _comments.add(
         DocsCommentThread(
@@ -1623,7 +1711,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _cancelDraftComment() {
     final draft = _draftCommentState;
-    if (draft == null) return;
+    if (draft == null) {
+      return;
+    }
     _removeCommentAttributionFromDoc(draft.pendingId);
     if (draft.highlightRange != null) {
       _editor.execute([
@@ -1712,7 +1802,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
 
   void _toggleResolveComment(String commentId) {
     final idx = _comments.indexWhere((c) => c.id == commentId);
-    if (idx < 0) return;
+    if (idx < 0) {
+      return;
+    }
     final comment = _comments[idx];
     final nextResolved = !comment.isResolved;
     setState(() {
@@ -1821,18 +1913,19 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
       return null;
     }
     for (final s in _buildLinkSuggestions()) {
-      if (s.url.toLowerCase() == lower) {
-        if (lower.contains("spreadsheets")) {
-          return (title: s.label, kind: FileChipKind.sheet);
-        }
-        if (lower.contains("figma.com")) {
-          return (title: s.label, kind: FileChipKind.figma);
-        }
-        if (lower.contains("presentation")) {
-          return (title: s.label, kind: FileChipKind.slide);
-        }
-        return (title: s.label, kind: FileChipKind.doc);
+      if (s.url.toLowerCase() != lower) {
+        continue;
       }
+      if (lower.contains("spreadsheets")) {
+        return (title: s.label, kind: FileChipKind.sheet);
+      }
+      if (lower.contains("figma.com")) {
+        return (title: s.label, kind: FileChipKind.figma);
+      }
+      if (lower.contains("presentation")) {
+        return (title: s.label, kind: FileChipKind.slide);
+      }
+      return (title: s.label, kind: FileChipKind.doc);
     }
     if (lower.contains("docs.google.com/spreadsheets")) {
       return (title: fallbackText.isNotEmpty ? fallbackText : "Spreadsheet", kind: FileChipKind.sheet);
@@ -2154,13 +2247,17 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     final matches = <DocsFindMatch>[];
     for (var i = 0; i < _doc.nodeCount; i++) {
       final node = _doc.getNodeAt(i);
-      if (node is! TextNode) continue;
+      if (node is! TextNode) {
+        continue;
+      }
       final plain = node.text.toPlainText();
       final haystack = _findMatchCase ? plain : plain.toLowerCase();
       var from = 0;
       while (true) {
         final idx = haystack.indexOf(needle, from);
-        if (idx < 0) break;
+        if (idx < 0) {
+          break;
+        }
         matches.add(DocsFindMatch(nodeId: node.id, start: idx, end: idx + needle.length));
         from = idx + math.max(1, needle.length);
       }
@@ -2199,16 +2296,22 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
   }
 
   void _scrollToFindMatchIfNeeded(DocsFindMatch match) {
-    if (!_canvasScrollController.hasClients) return;
+    if (!_canvasScrollController.hasClients) {
+      return;
+    }
     final layout = _documentLayoutKey.currentState as DocumentLayout?;
     final stackBox = _canvasStackKey.currentContext?.findRenderObject() as RenderBox?;
     final docRenderObj = _documentLayoutKey.currentContext?.findRenderObject();
-    if (layout == null || stackBox == null || docRenderObj is! RenderBox) return;
+    if (layout == null || stackBox == null || docRenderObj is! RenderBox) {
+      return;
+    }
     final matchRect = layout.getRectForSelection(
       DocumentPosition(nodeId: match.nodeId, nodePosition: TextNodePosition(offset: match.start)),
       DocumentPosition(nodeId: match.nodeId, nodePosition: TextNodePosition(offset: match.end)),
     );
-    if (matchRect == null) return;
+    if (matchRect == null) {
+      return;
+    }
     final globalTop = docRenderObj.localToGlobal(matchRect.topLeft);
     final stackTop = stackBox.globalToLocal(globalTop).dy;
     final stackHeight = stackBox.size.height;
@@ -2236,13 +2339,17 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     for (var i = 0; i < _doc.nodeCount; i++) {
       final n = _doc.getNodeAt(i);
       if (n is TextNode) {
-        if (buffer.isNotEmpty) buffer.write("\n");
+        if (buffer.isNotEmpty) {
+          buffer.write("\n");
+        }
         buffer.write(n.text.toPlainText());
       } else if (n is DocsTableNode) {
         for (final row in n.rows) {
           for (final cell in row) {
             final t = cell.text.toPlainText();
-            if (t.isNotEmpty) buffer.write(" $t");
+            if (t.isNotEmpty) {
+              buffer.write(" $t");
+            }
           }
         }
       } else if (n is DocsBreakNode && n.kind == DocsBreakKind.page) {
@@ -2605,7 +2712,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
         activeCaretNodeId: _composer.selection?.extent.nodeId,
         onToggleHeadingCollapse: (nodeId) {
           final node = _doc.getNodeById(nodeId);
-          if (node == null) return;
+          if (node == null) {
+            return;
+          }
           final cur = node.metadata[DocsNodeMetadata.collapsedHeading] == true;
           final nextCollapsed = !cur;
           _editor.execute([
@@ -3116,7 +3225,9 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
                                   _recomputeFindMatches();
                                 }),
                                 onPrevious: () {
-                                  if (_findMatches.isEmpty) return;
+                                  if (_findMatches.isEmpty) {
+                                    return;
+                                  }
                                   setState(() {
                                     _activeFindIndex =
                                         (_activeFindIndex - 1 + _findMatches.length) % _findMatches.length;
@@ -3124,14 +3235,18 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
                                   _selectFindMatch(_findMatches[_activeFindIndex]);
                                 },
                                 onNext: () {
-                                  if (_findMatches.isEmpty) return;
+                                  if (_findMatches.isEmpty) {
+                                    return;
+                                  }
                                   setState(() {
                                     _activeFindIndex = (_activeFindIndex + 1) % _findMatches.length;
                                   });
                                   _selectFindMatch(_findMatches[_activeFindIndex]);
                                 },
                                 onReplaceOne: (replacement) {
-                                  if (_findMatches.isEmpty) return;
+                                  if (_findMatches.isEmpty) {
+                                    return;
+                                  }
                                   final m = _findMatches[_activeFindIndex];
                                   _editor.execute([
                                     ReplaceTextOccurrencesRequest(
@@ -3888,15 +4003,16 @@ class _DocsSmartChipTapDelegate extends ContentTapDelegate {
         DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: candidateOffset)),
         DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: candidateOffset + 1)),
       );
-      if (chipRect != null && chipRect.inflate(3.0).contains(details.layoutOffset)) {
-        final anchorGlobal = details.globalOffset +
-            Offset(
-              chipRect.left - details.layoutOffset.dx + 28.0,
-              chipRect.bottom - details.layoutOffset.dy - 10.0,
-            );
-        onSmartChipTap(placeholder, anchorGlobal);
-        return TapHandlingInstruction.halt;
+      if (chipRect == null || !chipRect.inflate(3.0).contains(details.layoutOffset)) {
+        continue;
       }
+      final anchorGlobal = details.globalOffset +
+          Offset(
+            chipRect.left - details.layoutOffset.dx + 28.0,
+            chipRect.bottom - details.layoutOffset.dy - 10.0,
+          );
+      onSmartChipTap(placeholder, anchorGlobal);
+      return TapHandlingInstruction.halt;
     }
 
     for (final candidateOffset in [offset, offset - 1]) {
@@ -3919,16 +4035,17 @@ class _DocsSmartChipTapDelegate extends ContentTapDelegate {
         DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: spanStart)),
         DocumentPosition(nodeId: node.id, nodePosition: TextNodePosition(offset: spanEnd)),
       );
-      if (linkRect != null && linkRect.inflate(3.0).contains(details.layoutOffset)) {
-        final anchorGlobal = details.globalOffset +
-            Offset(
-              linkRect.left - details.layoutOffset.dx,
-              linkRect.bottom - details.layoutOffset.dy + 6.0,
-            );
-        final linkText = node.text.toPlainText().substring(spanStart, spanEnd);
-        onLinkTap(node.id, spanStart, spanEnd, linkText, linkAttr.plainTextUri, anchorGlobal);
-        return TapHandlingInstruction.halt;
+      if (linkRect == null || !linkRect.inflate(3.0).contains(details.layoutOffset)) {
+        continue;
       }
+      final anchorGlobal = details.globalOffset +
+          Offset(
+            linkRect.left - details.layoutOffset.dx,
+            linkRect.bottom - details.layoutOffset.dy + 6.0,
+          );
+      final linkText = node.text.toPlainText().substring(spanStart, spanEnd);
+      onLinkTap(node.id, spanStart, spanEnd, linkText, linkAttr.plainTextUri, anchorGlobal);
+      return TapHandlingInstruction.halt;
     }
 
     return TapHandlingInstruction.continueHandling;

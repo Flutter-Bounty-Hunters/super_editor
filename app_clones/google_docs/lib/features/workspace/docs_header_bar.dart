@@ -931,9 +931,10 @@ class _DocsLogoPainter extends CustomPainter {
       ..color = Colors.white
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(5.5, h * 0.48), Offset(w - 5.5, h * 0.48), linePaint);
-    canvas.drawLine(Offset(5.5, h * 0.62), Offset(w - 5.5, h * 0.62), linePaint);
-    canvas.drawLine(Offset(5.5, h * 0.76), Offset(w - 10.5, h * 0.76), linePaint);
+    canvas
+      ..drawLine(Offset(5.5, h * 0.48), Offset(w - 5.5, h * 0.48), linePaint)
+      ..drawLine(Offset(5.5, h * 0.62), Offset(w - 5.5, h * 0.62), linePaint)
+      ..drawLine(Offset(5.5, h * 0.76), Offset(w - 10.5, h * 0.76), linePaint);
   }
 
   @override
