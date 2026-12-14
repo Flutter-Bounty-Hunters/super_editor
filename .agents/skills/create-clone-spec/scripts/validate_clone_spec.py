@@ -16,7 +16,6 @@ REQUIRED_SPEC_FILES = [
     "design_tokens.json",
     "ux_behaviors.md",
     "content_and_formatting_matrix.md",
-    "feature_tiers.md",
     "unknowns.md",
     "sources.md",
 ]
@@ -60,6 +59,27 @@ def main() -> int:
             errors.append(f"Spec file appears too small/stubbed ({os.path.getsize(full)} B): {req}")
         if req not in spec_files_map.values():
             warnings.append(f"{req} exists but is not registered in manifest.json spec_files")
+
+    # 1b. Check scope.md (binary In Scope / Out of Scope boundary; allow legacy feature_tiers.md with warning)
+    scope_path = os.path.join(spec_dir, "scope.md")
+    legacy_tiers_path = os.path.join(spec_dir, "feature_tiers.md")
+    if os.path.isfile(scope_path):
+        if os.path.getsize(scope_path) < 100:
+            errors.append(f"Spec file appears too small/stubbed ({os.path.getsize(scope_path)} B): scope.md")
+        else:
+            scope_text = open(scope_path, encoding="utf-8").read().lower()
+            if "in scope" not in scope_text:
+                errors.append("scope.md missing 'In Scope' section")
+            if "out of scope" not in scope_text:
+                errors.append("scope.md missing 'Out of Scope' section")
+        if "scope.md" not in spec_files_map.values():
+            warnings.append("scope.md exists but is not registered in manifest.json spec_files")
+    elif os.path.isfile(legacy_tiers_path):
+        warnings.append("Using legacy feature_tiers.md; migrate to binary In Scope / Out of Scope scope.md")
+        if "feature_tiers.md" not in spec_files_map.values():
+            warnings.append("feature_tiers.md exists but is not registered in manifest.json spec_files")
+    else:
+        errors.append("Missing required spec file: scope.md")
 
     # 2. Validate design_tokens.json structure & hex citation discipline
     tokens_path = os.path.join(spec_dir, "design_tokens.json")
