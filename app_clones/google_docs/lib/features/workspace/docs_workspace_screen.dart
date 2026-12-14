@@ -39,6 +39,7 @@ class DocsWorkspaceScreen extends StatefulWidget {
     this.initialOpenAtMenu = false,
     this.initialMarkdownBadge = false,
     this.initialTabId,
+    this.initialDocumentTitle,
     this.initialDocument,
     this.initialTabs,
     this.initialComments,
@@ -52,6 +53,7 @@ class DocsWorkspaceScreen extends StatefulWidget {
     this.sheetPaddingOverride,
     this.sheetMinHeightOverride,
     this.sheetWidthOverride,
+    this.leadingLogoOverride,
   });
 
   final bool initialPageless;
@@ -64,6 +66,7 @@ class DocsWorkspaceScreen extends StatefulWidget {
   final bool initialOpenAtMenu;
   final bool initialMarkdownBadge;
   final String? initialTabId;
+  final String? initialDocumentTitle;
   final MutableDocument? initialDocument;
   final List<DocsInitialTabSpec>? initialTabs;
   final List<DocsCommentThread>? initialComments;
@@ -77,6 +80,7 @@ class DocsWorkspaceScreen extends StatefulWidget {
   final EdgeInsets? sheetPaddingOverride;
   final double? sheetMinHeightOverride;
   final double? sheetWidthOverride;
+  final Widget? leadingLogoOverride;
 
   @override
   State<DocsWorkspaceScreen> createState() => _DocsWorkspaceScreenState();
@@ -190,7 +194,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     _atMenuOpen = widget.initialOpenAtMenu;
 
     if (widget.initialTabs != null && widget.initialTabs!.isNotEmpty) {
-      _documentTitle = "Cymbal on-the-go";
+      _documentTitle = widget.initialDocumentTitle ?? "Cymbal on-the-go";
       _comments = List<DocsCommentThread>.from(widget.initialComments ?? const <DocsCommentThread>[]);
       _suggestions = List<DocsSuggestionItem>.from(widget.initialSuggestions ?? const <DocsSuggestionItem>[]);
       _tabs = [
@@ -208,7 +212,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
           ? widget.initialTabId!
           : _tabs.first.id;
     } else if (widget.initialDocument != null) {
-      _documentTitle = "Untitled document";
+      _documentTitle = widget.initialDocumentTitle ?? "Untitled document";
       _comments = List<DocsCommentThread>.from(widget.initialComments ?? const <DocsCommentThread>[]);
       _suggestions = List<DocsSuggestionItem>.from(widget.initialSuggestions ?? const <DocsSuggestionItem>[]);
       _tabs = [
@@ -221,7 +225,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
       ];
       _activeTabId = "tab_1";
     } else if (widget.initialBlankDocument) {
-      _documentTitle = "Untitled document";
+      _documentTitle = widget.initialDocumentTitle ?? "Untitled document";
       _comments = <DocsCommentThread>[];
       _suggestions = <DocsSuggestionItem>[];
       final blankDoc = MutableDocument.empty();
@@ -236,7 +240,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
       _activeTabId = "tab_1";
     } else {
       final sample = createSampleGoogleDocsWorkspace();
-      _documentTitle = sample.documentTitle;
+      _documentTitle = widget.initialDocumentTitle ?? sample.documentTitle;
       _comments = sample.comments;
       _suggestions = sample.suggestions;
       _tabs = [
@@ -2736,6 +2740,7 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
                 );
               },
               onMenuAction: _handleMenuAction,
+              leadingLogoOverride: widget.leadingLogoOverride,
             ),
 
           // 2. Canonical `#F3F6FC` M3 Pill Formatting Toolbar

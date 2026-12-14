@@ -4,6 +4,7 @@ import "package:website/amber/amber_page.dart";
 import "package:website/byline/byline_page.dart";
 import "package:website/elephant/elephant_page.dart";
 import "package:website/homepage/home_page.dart";
+import "package:website/super_docs/super_docs_page.dart";
 
 void main() {
   setUrlStrategy(PathUrlStrategy());
@@ -43,6 +44,12 @@ class MyApp extends StatelessWidget {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const BylinePage(),
+      );
+    }
+    if (normalizedPath == SuperDocsPage.routeName) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const SuperDocsPage(),
       );
     }
 

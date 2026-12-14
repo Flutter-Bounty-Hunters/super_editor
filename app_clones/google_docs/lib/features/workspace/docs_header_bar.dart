@@ -83,6 +83,7 @@ class DocsHeaderBar extends StatefulWidget {
     required this.onToggleCommentsSidebar,
     required this.onOpenShareDialog,
     required this.onMenuAction,
+    this.leadingLogoOverride,
   });
 
   final String title;
@@ -103,6 +104,7 @@ class DocsHeaderBar extends StatefulWidget {
   final VoidCallback onToggleCommentsSidebar;
   final VoidCallback onOpenShareDialog;
   final ValueChanged<DocsMenuAction> onMenuAction;
+  final Widget? leadingLogoOverride;
 
   @override
   State<DocsHeaderBar> createState() => _DocsHeaderBarState();
@@ -160,15 +162,15 @@ class _DocsHeaderBarState extends State<DocsHeaderBar> {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
-          // Folded blue Google Docs brand icon (`S02`)
+          // Brand icon (`S02`)
           Tooltip(
             message: "Docs home",
             child: InkWell(
               onTap: () {},
               borderRadius: BorderRadius.circular(8),
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: _DocsLogoIcon(),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: widget.leadingLogoOverride ?? const _DocsLogoIcon(),
               ),
             ),
           ),
