@@ -1,11 +1,22 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor/super_editor_test.dart";
+import "package:uuid/uuid.dart";
 
 import "../test_documents.dart";
 
 void main() {
   group("DocumentEditor", () {
+    test("creates node IDs that are unique version 4 UUIDs", () {
+      final ids = {for (var i = 0; i < 1000; i++) Editor.createNodeId()};
+
+      expect(ids, hasLength(1000));
+      for (final id in ids) {
+        expect(Uuid.isValidUUID(fromString: id), isTrue, reason: id);
+        expect(Uuid.parse(id)[6] >> 4, 4, reason: "$id isn't a version 4 UUID");
+      }
+    });
+
     group("editing", () {
       // TODO: test that Document gets notified of changes before Composer, because selection
       //       is based on document structure, not the other way around
