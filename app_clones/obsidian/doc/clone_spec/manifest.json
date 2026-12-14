@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-11T21:55:00Z",
+  "clone_directory": "app_clones/obsidian",
+  "target": {
+    "app_name": "Obsidian",
+    "vendor": "Dynalist Inc.",
+    "platform": "macos_desktop",
+    "app_store_id": "1557175442",
+    "version": "1.15.1 (Desktop, macOS)",
+    "version_release_date": "2026-11-12",
+    "visual_freshness_cutoff": "Obsidian 1.0+ Default Theme (Oct 2022) + 2024–2026 desktop updates (1.4 Properties, 1.5 Table Editor, 1.6 Vault Profile footer, 1.13 OKLCH tokens & keyboard image workflow, 1.14 six-color highlights, 1.15 Pele diagrams & Smart Lists)",
+    "default_theme": "Obsidian Default (Dark & Light; follows macOS system appearance, purple accent hsl(258, 88%, 66%))",
+    "reference_viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "feature_tiers": "feature_tiers.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_main_workspace_dark.jpg",
+        "freshness": "obsidian.md homepage showcase (2025–2026 Default Dark theme)",
+        "covers": [
+          "macOS dark desktop workspace shell",
+          "hidden ribbon default with Vault Profile footer (Notes, Help, Settings)",
+          "File Explorer sidebar with active rounded pill selection",
+          "tabbed editor pane + split Local Graph pane",
+          "inline title, #evergreen tag pill, purple wikilink, H2, bulleted list, purple-bordered blockquote",
+          "bottom-right floating status bar"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_workspace_chrome_light.jpg",
+        "freshness": "Obsidian 1.9+ desktop macOS Light (2025–2026)",
+        "covers": [
+          "macOS Light default theme surfaces and borders",
+          "hidden ribbon default with macOS traffic lights + sidebar tab switcher (Files, Search) + sidebar toggle",
+          "File Explorer 5-button action bar (New note, New folder, Sort, Auto-reveal, Collapse all)",
+          "Vault Profile footer (Personal, Help, Settings)",
+          "active rounded tab, inactive tab, + new tab, tab dropdown, right sidebar toggle",
+          "purple accent checkboxes, underlined wikilinks, popover surface, floating status bar"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_workspace_chrome_dark.jpg",
+        "freshness": "Obsidian 1.9+ desktop macOS Dark (2025–2026)",
+        "covers": [
+          "macOS Dark default theme exact desktop surfaces (#1E1E1E canvas, #262626 sidebar/popover/status bar, #363636 focused titlebar)",
+          "File Explorer 5-button toolbar and Vault Profile footer in dark mode",
+          "folder breadcrumb in view header",
+          "purple accent checkboxes and wikilinks in dark mode",
+          "bottom-right floating status bar"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_editor_properties_dark.jpg",
+        "freshness": "Obsidian 1.4+ desktop macOS Dark (2023–2026)",
+        "covers": [
+          "optional 44px Left Ribbon with top action icons and bottom utility icons",
+          "collapsed left sidebar state",
+          "view header (Back/Forward arrows, centered note title, Reading view book icon, More options three-dot menu)",
+          "inline title + Properties metadata editor (aliases chips, tags purple pill, wikilink value, datetime picker, + Add property)",
+          "H2, body text, bulleted wikilinks, horizontal divider, status bar with Live Preview pencil icon"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_editor_history_popover_light.jpg",
+        "freshness": "Obsidian 1.0+ desktop macOS Light",
+        "covers": [
+          "Light macOS note canvas with optional left ribbon and File Explorer sidebar",
+          "Back/Forward navigation history dropdown popover",
+          "inline title, body paragraphs, Abstract/Summary callout block",
+          "bottom-right status bar with backlinks, edit mode icon, word and character count"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_command_palette_light.jpg",
+        "freshness": "Obsidian Help desktop macOS Light (2024–2026)",
+        "covers": [
+          "pinned tab visual indicator (purple pushpin icon)",
+          "folder / note breadcrumb in view header",
+          "Command Palette centered modal (search input, highlighted active row, right-aligned shortcut keycaps, footer navigation hints)",
+          "status bar showing backlinks, property count, editing icon, word and character count"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_stacked_tabs_light.jpg",
+        "freshness": "Obsidian v1.15.1 iPad App Store reference (identical desktop Stacked Tabs geometry)",
+        "covers": [
+          "Stacked Tabs mode (40px vertical rotated tab spines with close X, file icon, vertical title)",
+          "active stacked pane elevation shadow and breadcrumb header",
+          "light mode #evergreen tag pill, purple wikilinks, bullet list, purple-bar blockquote"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_split_editing_reading_dark.jpg",
+        "freshness": "Obsidian v1.15.1 iPad App Store reference (OLED Dark variant)",
+        "covers": [
+          "side-by-side split tab groups",
+          "left pane in Editing View (book icon toggles to Reading) vs right pane in Reading View (pencil icon toggles to Editing)",
+          "multi-tab overflow strip and active pane header contrast"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_wikilink_autocomplete_light.jpg",
+        "freshness": "Obsidian Help desktop macOS Light (2024–2026)",
+        "covers": [
+          "[[## heading autocomplete popover with right-aligned H2 badges and folder/note subtitles",
+          "[[^^ block reference autocomplete popover",
+          "popover footer keyboard hint strip (Type # to link heading, Type ^ to link blocks, Type | to change display text)",
+          "live markdown syntax visible at active caret inside purple-bar blockquote"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_table_editor_context_menu.jpg",
+        "freshness": "Obsidian 1.5+ Visual Table Editor (2024–2026)",
+        "covers": [
+          "Visual Table Editor row/column drag handle pill (purple six-dot grip)",
+          "purple row selection border and tinted fill + horizontal drop guide line",
+          "right-click table context menu (Cut/Copy/Paste/Paste as plain text/Select all, Row >, Column >, Sort A to Z / Z to A)",
+          "Column submenu (Add column before/after, Move column right/left, Align left/center/right, Duplicate column)"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_callouts_all_types_light_dark.jpg",
+        "freshness": "help.obsidian.md/callouts v1.13+ OKLCH Light & Dark render (Dec 2026)",
+        "covers": [
+          "all 13 native Callout types side-by-side in Light and Dark themes",
+          "Note, Abstract, Info, Todo, Tip, Success, Question, Warning, Failure, Danger, Bug, Example, Quote",
+          "Lucide icons, semantic OKLCH tinted backgrounds, foldable chevron indicator, alias pills"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_inline_formatting_and_highlight_colors.jpg",
+        "freshness": "help.obsidian.md/syntax v1.14+ Light render (Dec 2026)",
+        "covers": [
+          "rendered Bold, Italic, Strikethrough, default yellow Highlight, Bold + nested italic, Bold + italic",
+          "Markdown table gridlines and bold header styling",
+          "v1.14 six-color highlight emoji syntax (Red, Orange, Yellow, Green, Blue, Purple) and inline swatch UX notes"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_blockquotes_lists_tasks.jpg",
+        "freshness": "help.obsidian.md/syntax v1.14+ Light render (Dec 2026)",
+        "covers": [
+          "Blockquote with 2px purple accent left border",
+          "Unordered bullet list, ordered numbered list, and mixed nested lists",
+          "Task list checked purple rounded checkbox + strikethrough muted text vs unchecked gray-bordered box",
+          "fenced code block light background (#FAFAFA) and folded Tip callout"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_code_blocks_footnotes_comments.jpg",
+        "freshness": "help.obsidian.md/syntax v1.14+ Light render (Dec 2026)",
+        "covers": [
+          "fenced backtick/tilde code blocks, indented code blocks, and inline code chips",
+          "rendered footnotes superscript [1], reference & inline footnote syntax, Note callout",
+          "Obsidian %%...%% comments vs HTML <!-- --> comments"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_image_resize_live_preview.jpg",
+        "freshness": "Obsidian Help desktop macOS Light (2025–2026)",
+        "covers": [
+          "Live Preview selected image with purple selection outline",
+          "bottom-right interactive drag-to-resize cursor/handle",
+          "top-right floating </> edit-Markdown button on image embed",
+          "fenced md code block with top-right language label and compact status bar"
+        ]
+      },
+      {
+        "id": "S16",
+        "path": "media/screenshots/16_rich_embeds_audio_pdf_search.jpg",
+        "freshness": "help.obsidian.md/embeds + Obsidian Help Search query render (2025–2026)",
+        "covers": [
+          "embedded note block transclusion (![[Internal links#^b15695]])",
+          "embedded image (![[Engelbart.jpg]])",
+          "embedded HTML5 audio player bar",
+          "embedded PDF syntax (#page=N&height=400)",
+          "embedded live Search Query block (```query) with collapsible file results and yellow match highlights"
+        ]
+      },
+      {
+        "id": "S17",
+        "path": "media/screenshots/17_diagrams_and_mathjax.jpg",
+        "freshness": "help.obsidian.md/advanced-syntax Light render (Dec 2026)",
+        "covers": [
+          "rendered Mermaid/Pele sequence diagram in Default Light theme",
+          "rendered MathJax display equation ($$...$$ matrix) and inline equation ($e^{2i\\pi}=1$)",
+          "external links with trailing arrow-up-right icon"
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_table_editor_interactions.mp4",
+        "filmstrip": "media/clips/01_table_editor_interactions.strip.png",
+        "duration_seconds": 31.7,
+        "freshness": "Official Obsidian 1.5+ Table Editor changelog video",
+        "covers": [
+          "hovering row/column edges to reveal purple six-dot drag handles",
+          "drag-and-drop row and column reordering with purple drop indicator line",
+          "right-click context menu for column alignment, sorting A-Z/Z-A, and row/column insertion",
+          "Tab/Enter keyboard navigation adding a new row and multi-cell selection"
+        ]
+      },
+      {
+        "id": "C02",
+        "path": "media/clips/02_stacked_tabs_and_tab_bar.mp4",
+        "filmstrip": "media/clips/02_stacked_tabs_and_tab_bar.strip.png",
+        "duration_seconds": 5.3,
+        "freshness": "Official Obsidian 1.0+ Tabs changelog demo",
+        "covers": [
+          "opening the Tab Bar right-side dropdown chevron menu",
+          "clicking Stack tabs to transition horizontal tabs into vertical sliding Stacked Tabs spines",
+          "switching between stacked panes smoothly"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 3075196
+  }
+}
