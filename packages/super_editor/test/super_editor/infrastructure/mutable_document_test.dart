@@ -399,6 +399,40 @@ void main() {
         expect(document.getNodeIndexById(fourthNode.id), 2);
       });
     });
+
+    group("replaceNodeById", () {
+      test("finds the new node by the ID it shares with the old one", () {
+        final document = _createThreeParagraphDoc();
+        final secondNode = document.getNodeAt(1)! as ParagraphNode;
+
+        final editedNode = secondNode.copyParagraphWith(
+          text: AttributedText("This is the edited second paragraph."),
+        );
+        document.replaceNodeById(secondNode.id, editedNode);
+
+        expect(document.getNodeById(secondNode.id), same(editedNode));
+        expect(document.getNodeAt(1), same(editedNode));
+        expect(document.getNodeIndexById(secondNode.id), 1);
+        expect(document.getNodeIndexById("1"), 0);
+        expect(document.getNodeIndexById("3"), 2);
+      });
+
+      test("forgets the old ID when the new node has another one", () {
+        final document = _createThreeParagraphDoc();
+        final secondNode = document.getNodeAt(1)!;
+
+        final newNode = ParagraphNode(
+          id: "4",
+          text: AttributedText("This is a new paragraph."),
+        );
+        document.replaceNodeById(secondNode.id, newNode);
+
+        expect(document.getNodeById(secondNode.id), isNull);
+        expect(document.getNodeById(newNode.id), same(newNode));
+        expect(document.getNodeIndexById(newNode.id), 1);
+        expect(document.nodeCount, 3);
+      });
+    });
   });
 }
 
