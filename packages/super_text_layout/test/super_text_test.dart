@@ -608,6 +608,98 @@ void main() {
           expect(trailingLineOffset.dx, closeTo(0.0, 0.5));
           expect(trailingLineOffset.dy, greaterThan(firstLineOffset.dy));
         });
+
+        testWidgets("preserves native downstream caret metrics when fontSize is uniform", (tester) async {
+          const text = "Drag me";
+          const richText = TextSpan(
+            text: "",
+            style: TextStyle(
+              color: Color(0xFF000000),
+              fontFamily: "Roboto",
+              fontSize: 24,
+              height: 1.2,
+            ),
+            children: [
+              TextSpan(
+                text: text,
+                style: TextStyle(
+                  color: Color(0xFF000000),
+                  fontFamily: "Roboto",
+                  fontSize: 24,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: richText,
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          final renderParagraph = tester.renderObject<RenderLayoutAwareParagraph>(
+            find.byType(LayoutAwareRichText),
+          );
+          const endPosition = TextPosition(offset: text.length);
+
+          expect(
+            textLayout.getOffsetForCaret(endPosition),
+            renderParagraph.getOffsetForCaret(endPosition, Rect.zero),
+          );
+          expect(
+            textLayout.getHeightForCaret(endPosition),
+            renderParagraph.getFullHeightForCaret(endPosition),
+          );
+        });
+
+        testWidgets("preserves native downstream caret metrics when text ends with a WidgetSpan", (tester) async {
+          final richText = TextSpan(
+            text: "",
+            style: const TextStyle(
+              color: Color(0xFF000000),
+              fontFamily: "Roboto",
+              fontSize: 20,
+            ),
+            children: [
+              const TextSpan(text: "Hello"),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.belowBaseline,
+                baseline: TextBaseline.alphabetic,
+                child: Container(width: 24, height: 40, color: const Color(0xFF000000)),
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: richText,
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          final renderParagraph = tester.renderObject<RenderLayoutAwareParagraph>(
+            find.byType(LayoutAwareRichText),
+          );
+          // 5 chars ("Hello") + 1 placeholder char for WidgetSpan = 6.
+          const endPosition = TextPosition(offset: 6);
+
+          expect(
+            textLayout.getOffsetForCaret(endPosition),
+            renderParagraph.getOffsetForCaret(endPosition, Rect.zero),
+          );
+          expect(
+            textLayout.getHeightForCaret(endPosition),
+            renderParagraph.getFullHeightForCaret(endPosition),
+          );
+        });
       });
     });
   });
