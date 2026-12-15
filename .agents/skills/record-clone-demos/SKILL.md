@@ -22,7 +22,7 @@ Create crisp, marketing-grade, seamlessly looping feature demo `.mp4` clips unde
 ## Workflow
 
 ### Step 0 — Audit Features & Plan the Clip Shot List
-1. Inspect `app_clones/<clone>/doc/clone_spec/feature_tiers.md` (and `content_and_formatting_matrix.md` if present) alongside the clone's actual implemented features and tests.
+1. Inspect `app_clones/<clone>/doc/clone_spec/scope.md` (or legacy `feature_tiers.md`) and `content_and_formatting_matrix.md` alongside the clone's actual implemented features and tests.
 2. Propose a numbered shot list (`01_<feature>.mp4` … `NN_<feature>.mp4`) covering the clone's standout Super Editor capabilities, ordered from core inline writing → structural blocks → rich embeds/tables → power tools/popovers/modes.
 3. **Cohesion check before recording:** Every clip must tell one coherent, single-feature story — let the clip count grow naturally rather than cramming unrelated capabilities together:
    - **Combine ONLY tightly related sub-features** that share a single mental model or UI control (e.g., `Blockquote + Pull Quote + Upright Italic Inversion`, `Bulleted + Numbered Lists`, `Inline Typography Shortcuts (em-dash, superscript, inline code)`, `Image Placement + Alt Text + Focal Point`, or `Code Block Creation + Language Picker`).
