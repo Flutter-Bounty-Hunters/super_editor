@@ -1,0 +1,103 @@
+{
+  "target_version": "Quill v2.0.3 (2024-11-30)",
+  "sampling_method": "Programmatic RGB pixel sampling via scripts/sample_colors.py on lossless PNG captures of live quilljs.com (S01, S02) and supplementary quill@2.0.3 captures (S03, S04, S06, S10, S11, S13, S14), cross-checked with official quill.snow.css, quill.bubble.css, and atom-one-dark.min.css.",
+  "themes": {
+    "snow": {
+      "surfaces": {
+        "page_background": { "hex": "#FFFFFF", "source": "S02", "notes": "Flat white viewport background behind standalone Snow editor" },
+        "toolbar_background": { "hex": "#FFFFFF", "source": "S03", "notes": ".ql-toolbar.ql-snow background" },
+        "editor_background": { "hex": "#FFFFFF", "source": "S03", "notes": ".ql-container.ql-snow / .ql-editor background" },
+        "inline_code_background": { "hex": "#F0F0F0", "source": "S03", "notes": "Inline <code> pill background" },
+        "code_block_background": { "hex": "#23241F", "source": "S11", "notes": ".ql-code-block-container dark charcoal fill" },
+        "tooltip_background": { "hex": "#FFFFFF", "source": "S07", "notes": "Snow tooltip card background" }
+      },
+      "accents_and_borders": {
+        "container_border": { "hex": "#CCCCCC", "source": "S03", "notes": "1px solid #CCCCCC toolbar, editor container, picker, tooltip, and blockquote left bar" },
+        "active_blue": { "hex": "#0066CC", "source": "S03", "notes": "Quill Snow active/hover toolbar icon tint, hyperlink color, and tooltip action links" },
+        "tooltip_shadow": { "hex": "#DDDDDD", "source": "S07", "notes": "Snow tooltip box-shadow 0 0 5px #ddd" },
+        "table_border": { "hex": "#000000", "source": "S13", "notes": "1px solid #000000 table cell borders" }
+      },
+      "text": {
+        "body_primary": { "hex": "#000000", "source": "S03", "notes": "Primary .ql-editor text color" },
+        "toolbar_icon_default": { "hex": "#444444", "source": "S03", "notes": "Default SVG stroke/fill and picker label color" },
+        "placeholder": { "hex": "#666666", "source": "S04", "notes": "rgba(0,0,0,0.6) sampled on #FFFFFF" },
+        "checklist_marker": { "hex": "#777777", "source": "S10", "notes": "Unchecked/checked checkbox glyph color" },
+        "code_block_default": { "hex": "#F8F8F2", "source": "S11", "notes": "Default code block text color" }
+      },
+      "syntax_atom_one_dark": {
+        "comment": { "hex": "#5C6370", "source": "S11" },
+        "keyword": { "hex": "#C678DD", "source": "S11" },
+        "string": { "hex": "#98C379", "source": "S03" },
+        "number_and_attr": { "hex": "#D19A66", "source": "S03" },
+        "title_and_function": { "hex": "#61AEEE", "source": "S11" },
+        "literal": { "hex": "#56B6C2", "source": "S03" }
+      },
+      "color_palette_35": {
+        "source": "S06",
+        "rows": [
+          ["#000000", "#E60000", "#FF9900", "#FFFF00", "#008A00", "#0066CC", "#9933FF"],
+          ["#FFFFFF", "#FACCCC", "#FFEBCC", "#FFFFCC", "#CCE8CC", "#CCE0F5", "#EBD6FF"],
+          ["#BBBBBB", "#F06666", "#FFC266", "#FFFF66", "#66B966", "#66A3E0", "#C285FF"],
+          ["#888888", "#A10000", "#B26B00", "#B2B200", "#006100", "#0047B2", "#6B24B2"],
+          ["#444444", "#5C0000", "#663D00", "#666600", "#003700", "#002966", "#3D1466"]
+        ]
+      }
+    },
+    "bubble": {
+      "surfaces": {
+        "editor_background": { "hex": "#FFFFFF", "source": "S14" },
+        "pill_background": { "hex": "#444444", "source": "S14", "notes": "Floating dark tooltip pill" }
+      },
+      "accents_and_borders": {
+        "host_border": { "hex": "#CCCCCC", "source": "S14" }
+      },
+      "text": {
+        "pill_icon_default": { "hex": "#CCCCCC", "source": "S14" },
+        "pill_icon_active": { "hex": "#FFFFFF", "source": "S14" }
+      }
+    }
+  },
+  "typography": {
+    "primary_font": "Helvetica, Arial, sans-serif (bundled Flutter fallback: Sans Serif / Open Sans)",
+    "serif_font": "Georgia, Times New Roman, serif (bundled Flutter fallback: Serif / EB Garamond)",
+    "monospace_font": "Monaco, Courier New, monospace (bundled Flutter fallback: Monospace / Fira Mono)",
+    "body_font_size_px": 13,
+    "body_line_height": 1.42,
+    "inline_code_scale": 0.85,
+    "size_scale": {
+      "small": 0.75,
+      "normal": 1.0,
+      "large": 1.5,
+      "huge": 2.5
+    },
+    "heading_scale_em": {
+      "h1": 2.0,
+      "h2": 1.5,
+      "h3": 1.17,
+      "h4": 1.0,
+      "h5": 0.83,
+      "h6": 0.67
+    }
+  },
+  "layout_and_radii": {
+    "toolbar_padding_px": 8,
+    "toolbar_format_group_gap_px": 15,
+    "toolbar_button_width_px": 28,
+    "toolbar_button_height_px": 24,
+    "toolbar_icon_viewbox_px": 18,
+    "font_picker_width_px": 108,
+    "size_picker_width_px": 98,
+    "header_picker_width_px": 98,
+    "editor_padding_vertical_px": 12,
+    "editor_padding_horizontal_px": 15,
+    "container_border_width_px": 1,
+    "container_border_radius_px": 0,
+    "blockquote_bar_width_px": 4,
+    "blockquote_padding_left_px": 16,
+    "inline_code_border_radius_px": 3,
+    "code_block_border_radius_px": 3,
+    "bubble_pill_border_radius_px": 25,
+    "bubble_pill_height_px": 40,
+    "bubble_arrow_size_px": 6
+  }
+}

@@ -104,6 +104,28 @@ def main() -> int:
             if sec.lower() not in matrix_text.lower():
                 errors.append(f"content_and_formatting_matrix.md missing coverage for '{sec}' bucket")
 
+    # 3b. Validate visual_spec.md grounds shell chrome in screenshots and avoids invented host chrome
+    visual_path = os.path.join(spec_dir, "visual_spec.md")
+    if os.path.isfile(visual_path):
+        visual_text = open(visual_path, encoding="utf-8").read()
+        shell_match = re.search(r"##\s*1\.[^\n]*\n(.*?)(?=\n##\s*2\.|\Z)", visual_text, re.S)
+        if shell_match:
+            shell_section = shell_match.group(1)
+            if not re.search(r"\bS\d{2}\b", shell_section):
+                warnings.append("visual_spec.md §1 (Window Shell) does not cite any screenshot ID (e.g., S01)")
+            invented_phrases = (
+                "host chrome",
+                "showcase app context",
+                "optional read-only",
+                "minimal host header",
+            )
+            for phrase in invented_phrases:
+                if phrase in shell_section.lower():
+                    errors.append(
+                        f"visual_spec.md §1 appears to prescribe invented chrome ('{phrase}'); "
+                        "document only chrome visible in vetted target-app screenshots"
+                    )
+
     # 4. Validate media files referenced in manifest.json exist & check size budget
     media = manifest.get("media", {})
     screenshots = media.get("screenshots", [])
