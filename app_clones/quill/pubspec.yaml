@@ -5,7 +5,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.10.0
 
 resolution: workspace
 
@@ -38,12 +38,16 @@ flutter:
   fonts:
     - family: Sans Serif
       fonts:
-        - asset: assets/fonts/Open_Sans/static/OpenSans-Medium.ttf
+        - asset: assets/fonts/Open_Sans/static/OpenSans-Regular.ttf
+          weight: 400
         - asset: assets/fonts/Open_Sans/static/OpenSans-Italic.ttf
           style: italic
-        - asset: assets/fonts/Open_Sans/static/OpenSans-ExtraBold.ttf
+          weight: 400
+        - asset: assets/fonts/Open_Sans/static/OpenSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Open_Sans/static/OpenSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Open_Sans/static/OpenSans-ExtraBoldItalic.ttf
+        - asset: assets/fonts/Open_Sans/static/OpenSans-BoldItalic.ttf
           style: italic
           weight: 700
     - family: Serif

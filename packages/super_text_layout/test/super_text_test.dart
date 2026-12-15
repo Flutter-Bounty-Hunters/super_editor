@@ -547,6 +547,160 @@ void main() {
           });
         });
       });
+
+      group("caret metrics >", () {
+        testWidgets("aligns end-of-text downstream caret with larger inline child span", (tester) async {
+          const text = "Huge Display";
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: const TextSpan(
+                  style: TextStyle(
+                    color: Color(0xFF000000),
+                    fontFamily: "Roboto",
+                    fontSize: 13,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: text,
+                      style: TextStyle(fontSize: 32.5),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          const endPosition = TextPosition(offset: text.length);
+          final lastCharBox = textLayout.getCharacterBox(const TextPosition(offset: text.length - 1))!;
+          final positionOffset = textLayout.getOffsetAtPosition(endPosition);
+          final caretOffset = textLayout.getOffsetForCaret(endPosition);
+          final caretHeight = textLayout.getHeightForCaret(endPosition);
+
+          expect(positionOffset.dy, closeTo(lastCharBox.top, 0.5));
+          expect(caretOffset.dy, closeTo(lastCharBox.top, 0.5));
+          expect(positionOffset.dx, closeTo(lastCharBox.right, 0.5));
+          expect(caretOffset.dx, closeTo(lastCharBox.right, 0.5));
+          expect(caretHeight, isNotNull);
+          expect(caretHeight, closeTo(lastCharBox.toRect().height, 1.0));
+        });
+
+        testWidgets("keeps end-of-text downstream caret on trailing empty line after newline", (tester) async {
+          const text = "First line\n";
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: const TextSpan(
+                  text: text,
+                  style: _testTextStyle,
+                ),
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          final firstLineOffset = textLayout.getOffsetForCaret(const TextPosition(offset: 0));
+          final trailingLineOffset = textLayout.getOffsetForCaret(const TextPosition(offset: text.length));
+
+          expect(trailingLineOffset.dx, closeTo(0.0, 0.5));
+          expect(trailingLineOffset.dy, greaterThan(firstLineOffset.dy));
+        });
+
+        testWidgets("preserves native downstream caret metrics when fontSize is uniform", (tester) async {
+          const text = "Drag me";
+          const richText = TextSpan(
+            text: "",
+            style: TextStyle(
+              color: Color(0xFF000000),
+              fontFamily: "Roboto",
+              fontSize: 24,
+              height: 1.2,
+            ),
+            children: [
+              TextSpan(
+                text: text,
+                style: TextStyle(
+                  color: Color(0xFF000000),
+                  fontFamily: "Roboto",
+                  fontSize: 24,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: richText,
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          final renderParagraph = tester.renderObject<RenderLayoutAwareParagraph>(
+            find.byType(LayoutAwareRichText),
+          );
+          const endPosition = TextPosition(offset: text.length);
+
+          expect(
+            textLayout.getOffsetForCaret(endPosition),
+            renderParagraph.getOffsetForCaret(endPosition, Rect.zero),
+          );
+          expect(
+            textLayout.getHeightForCaret(endPosition),
+            renderParagraph.getFullHeightForCaret(endPosition),
+          );
+        });
+
+        testWidgets("preserves native downstream caret metrics when text ends with a WidgetSpan", (tester) async {
+          final richText = TextSpan(
+            text: "",
+            style: const TextStyle(
+              color: Color(0xFF000000),
+              fontFamily: "Roboto",
+              fontSize: 20,
+            ),
+            children: [
+              const TextSpan(text: "Hello"),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.belowBaseline,
+                baseline: TextBaseline.alphabetic,
+                child: Container(width: 24, height: 40, color: const Color(0xFF000000)),
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            _buildScaffold(
+              child: SuperText(
+                key: _textKey,
+                richText: richText,
+              ),
+            ),
+          );
+
+          final textLayout = RenderSuperTextLayout.textLayoutFrom(_textKey)!;
+          final renderParagraph = tester.renderObject<RenderLayoutAwareParagraph>(
+            find.byType(LayoutAwareRichText),
+          );
+          // 5 chars ("Hello") + 1 placeholder char for WidgetSpan = 6.
+          const endPosition = TextPosition(offset: 6);
+
+          expect(
+            textLayout.getOffsetForCaret(endPosition),
+            renderParagraph.getOffsetForCaret(endPosition, Rect.zero),
+          );
+          expect(
+            textLayout.getHeightForCaret(endPosition),
+            renderParagraph.getFullHeightForCaret(endPosition),
+          );
+        });
+      });
     });
   });
 }

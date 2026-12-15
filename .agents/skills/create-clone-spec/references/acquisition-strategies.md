@@ -8,10 +8,10 @@ Different target apps expose ground truth differently. Pick the highest-fidelity
 
 | App Profile | Examples in `super_editor` | Primary Evidence Sources |
 | :--- | :--- | :--- |
-| **1. Open Web Editor / Playground** | `quill` | Live unauthenticated web playground (computed CSS, DOM structure, SVG icons, interactive state screenshots), open-source repo CSS/theme files, official docs. |
-| **2. Auth-Gated Web App** | `google_docs`, `medium`, `slack` | Official design systems & specs (Material 3, Slack Block Kit / design tokens), official Help Center & Workspace/Product update blogs (raw HTML media crawl), public read-only shared docs if available, recent walkthrough videos/GIFs. |
-| **3. Desktop / Electron with Open Theme Ecosystem** | `obsidian` | Official CSS variable / theme developer docs (`docs.obsidian.md`), official Help Vault docs & changelog screenshots, community default-theme CSS references (exact hex tokens, font sizes, spacing without running Electron). |
-| **4. Native Apple App (macOS / iOS)** | `bear`, `ios_messenger` | Apple iTunes Lookup API retina App Store screenshots, official FAQ + release blog raw HTML image/GIF/MP4 crawl, Apple HIG / Figma UI Kit specs (for iOS Messages, Xcode's preinstalled iOS Simulator may also already contain Messages if available). |
+| **1. Open Web Editor / Playground** | `quill` | **First:** Live public demo/playground page itself (full outer shell, exact default content, computed CSS, DOM structure, exact SVG icon assets). **Supplementary only:** isolated local CDN harness for sub-states (open pickers, tooltips, edge-case blocks) — never as a substitute for the real demo's outer shell. |
+| **2. Auth-Gated Web App** | `google_docs`, `medium`, `slack` | Official design systems & specs (Material 3, Slack Block Kit / design tokens), official marketing/product pages, Help Center & release blogs (raw HTML media crawl), public read-only shared docs, vetted forum/community screenshots, recent walkthrough videos/GIFs. |
+| **3. Desktop / Electron with Open Theme Ecosystem** | `obsidian` | Official CSS variable / theme developer docs (`docs.obsidian.md`), official marketing/Help Vault docs & changelog screenshots, vetted forum/community screenshots, community default-theme CSS references (exact hex tokens, font sizes, spacing without running Electron). |
+| **4. Native Apple App (macOS / iOS)** | `bear`, `ios_messenger` | Apple iTunes Lookup API retina App Store & marketing screenshots, official FAQ + release blog raw HTML image/GIF/MP4 crawl, vetted forum/community screenshots for sub-states, Apple HIG / Figma UI Kit specs (for iOS Messages, Xcode's preinstalled iOS Simulator may also already contain Messages if available). |
 
 ---
 
