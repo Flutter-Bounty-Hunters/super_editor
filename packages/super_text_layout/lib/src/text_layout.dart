@@ -236,13 +236,93 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
     return _renderParagraph.getPositionForOffset(localOffset);
   }
 
+  /// Normalizes an end-of-text downstream [TextPosition] to upstream when the
+  /// final character is in a [TextSpan] whose [TextStyle.fontSize] differs from
+  /// the root span's [TextStyle.fontSize].
+  ///
+  /// Flutter's `TextPainter._computeCaretMetrics` falls into an end-of-text
+  /// template fallback when `offset == textLength` with downstream affinity,
+  /// subtracting the root `TextSpan`'s baseline from the final line's baseline.
+  /// When the trailing inline span has a larger or smaller `fontSize` than the
+  /// root style, that causes the caret's `dy` to shift vertically off the text.
+  /// Using upstream affinity anchors to the trailing edge of the final glyph
+  /// with its exact top and height, without affecting uniform-size text,
+  /// trailing newlines, or trailing inline widgets.
+  TextPosition _normalizeEndOfTextCaretPosition(TextPosition position) {
+    if (_plainText.isEmpty ||
+        position.offset != _textLength ||
+        position.affinity != TextAffinity.downstream ||
+        _plainText[_textLength - 1] == "\n") {
+      return position;
+    }
+
+    final rootFontSize = _richText.style?.fontSize;
+    if (rootFontSize == null) {
+      return position;
+    }
+
+    final trailingFontSize = _findTrailingTextSpanFontSize(_richText, rootFontSize);
+    if (trailingFontSize != null && trailingFontSize != rootFontSize) {
+      return TextPosition(offset: _textLength, affinity: TextAffinity.upstream);
+    }
+
+    return position;
+  }
+
+  double? _findTrailingTextSpanFontSize(InlineSpan span, double? inheritedFontSize) {
+    if (span is! TextSpan) {
+      return null;
+    }
+
+    final effectiveFontSize = span.style?.fontSize ?? inheritedFontSize;
+    final children = span.children;
+    if (children != null) {
+      for (int i = children.length - 1; i >= 0; i -= 1) {
+        final child = children[i];
+        if (child is PlaceholderSpan) {
+          return null;
+        }
+        final childFontSize = _findTrailingTextSpanFontSize(child, effectiveFontSize);
+        if (childFontSize != null || _hasNonEmptyContent(child)) {
+          return childFontSize;
+        }
+      }
+    }
+
+    if (span.text != null && span.text!.isNotEmpty) {
+      return effectiveFontSize;
+    }
+
+    return null;
+  }
+
+  bool _hasNonEmptyContent(InlineSpan span) {
+    if (span is PlaceholderSpan) {
+      return true;
+    }
+    if (span is TextSpan) {
+      if (span.text != null && span.text!.isNotEmpty) {
+        return true;
+      }
+      final children = span.children;
+      if (children != null) {
+        for (final child in children) {
+          if (_hasNonEmptyContent(child)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   @override
   Offset getOffsetAtPosition(TextPosition position) {
     if (_renderParagraph.needsLayout) {
       return Offset.zero;
     }
 
-    return _renderParagraph.getOffsetForCaret(position, Rect.zero);
+    return _renderParagraph.getOffsetForCaret(_normalizeEndOfTextCaretPosition(position), Rect.zero);
   }
 
   @override
@@ -289,7 +369,7 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
       return Offset.zero;
     }
 
-    return _renderParagraph.getOffsetForCaret(position, Rect.zero);
+    return _renderParagraph.getOffsetForCaret(_normalizeEndOfTextCaretPosition(position), Rect.zero);
   }
 
   @override
@@ -314,7 +394,7 @@ class RenderParagraphProseTextLayout implements ProseTextLayout {
       return _renderParagraph.getFullHeightForCaret(TextPosition(offset: _textLength - 1));
     }
 
-    return _renderParagraph.getFullHeightForCaret(position);
+    return _renderParagraph.getFullHeightForCaret(_normalizeEndOfTextCaretPosition(position));
   }
 
   @override
