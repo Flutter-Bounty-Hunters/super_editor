@@ -25,12 +25,27 @@ class QuillCloneController {
     required this.composer,
     required this.editor,
     required this.undoHistory,
+    required this.focusNode,
+    required this.scrollController,
+    required this.documentLayoutKey,
   });
 
   final MutableDocument document;
   final MutableDocumentComposer composer;
   final Editor editor;
   final QuillUndoHistory undoHistory;
+  final FocusNode focusNode;
+  final ScrollController scrollController;
+  final GlobalKey documentLayoutKey;
+
+  DocumentLayout? get documentLayout {
+    final state = documentLayoutKey.currentState;
+    return state is DocumentLayout ? state! as DocumentLayout : null;
+  }
+
+  void focusEditor() {
+    focusNode.requestFocus();
+  }
 }
 
 /// Pure, zero-invented-chrome Quill v2.0.3 editor surface (`S01`, `S02`, `S03`,
@@ -82,6 +97,7 @@ class _QuillEditorViewState extends State<QuillEditorView> {
   var _snowLinkPreviewDismissed = false;
   var _bubbleEditingLink = false;
   Offset? _overlayAnchor;
+  Rect? _overlaySelectionRect;
 
   @override
   void initState() {
@@ -111,6 +127,9 @@ class _QuillEditorViewState extends State<QuillEditorView> {
         composer: _composer,
         editor: _editor,
         undoHistory: _undoHistory,
+        focusNode: _editorFocusNode,
+        scrollController: _scrollController,
+        documentLayoutKey: _documentLayoutKey,
       ),
     );
   }
@@ -137,6 +156,20 @@ class _QuillEditorViewState extends State<QuillEditorView> {
     final selection = _composer.selection;
     if (selection == null || selection.isCollapsed) {
       _bubbleEditingLink = false;
+    }
+    if (selection != null && selection.isCollapsed) {
+      final node = _document.getNodeById(selection.extent.nodeId);
+      final pos = selection.extent.nodePosition;
+      if (node is TextNode && pos is TextNodePosition && node.text.isNotEmpty) {
+        final probe = (pos.offset > 0 ? pos.offset - 1 : 0).clamp(0, node.text.length - 1);
+        final attrsAtCaret = node.text
+            .getAllAttributionsAt(probe)
+            .where((a) => a is! LinkAttribution)
+            .toSet();
+        _composer.preferences
+          ..clearStyles()
+          ..addStyles(attrsAtCaret);
+      }
     }
     _syncFormatsAndOverlays();
   }
@@ -188,8 +221,11 @@ class _QuillEditorViewState extends State<QuillEditorView> {
     }
     final selection = _composer.selection;
     if (selection == null) {
-      if (_overlayAnchor != null) {
-        setState(() => _overlayAnchor = null);
+      if (_overlayAnchor != null || _overlaySelectionRect != null) {
+        setState(() {
+          _overlayAnchor = null;
+          _overlaySelectionRect = null;
+        });
       }
       return;
     }
@@ -204,10 +240,18 @@ class _QuillEditorViewState extends State<QuillEditorView> {
     if (rect == null) {
       return;
     }
-    final globalBottomCenter = layout.getGlobalOffsetFromDocumentOffset(Offset(rect.center.dx, rect.bottom));
-    final localInContainer = containerBox.globalToLocal(globalBottomCenter);
-    if (_overlayAnchor != localInContainer) {
-      setState(() => _overlayAnchor = localInContainer);
+    final globalTopLeft = layout.getGlobalOffsetFromDocumentOffset(rect.topLeft);
+    final globalBottomRight = layout.getGlobalOffsetFromDocumentOffset(rect.bottomRight);
+    final localRect = Rect.fromPoints(
+      containerBox.globalToLocal(globalTopLeft),
+      containerBox.globalToLocal(globalBottomRight),
+    );
+    final localBottomCenter = Offset(localRect.center.dx, localRect.bottom);
+    if (_overlayAnchor != localBottomCenter || _overlaySelectionRect != localRect) {
+      setState(() {
+        _overlayAnchor = localBottomCenter;
+        _overlaySelectionRect = localRect;
+      });
     }
   }
 
@@ -348,6 +392,10 @@ class _QuillEditorViewState extends State<QuillEditorView> {
                   scrollController: _scrollController,
                   documentLayoutKey: _documentLayoutKey,
                   focusNode: _editorFocusNode,
+                  selectionPolicies: const SuperEditorSelectionPolicies(
+                    clearSelectionWhenEditorLosesFocus: false,
+                    clearSelectionWhenImeConnectionCloses: false,
+                  ),
                   stylesheet: buildQuillStylesheet(),
                     keyboardActions: buildQuillKeyboardActions(
                       undoHistory: _undoHistory,
@@ -356,6 +404,15 @@ class _QuillEditorViewState extends State<QuillEditorView> {
                     selectionStyle: const SelectionStyles(
                       selectionColor: Color(0xFFACCEF7),
                     ),
+                    documentOverlayBuilders: [
+                      ...defaultSuperEditorDocumentOverlayBuilders.where((b) => b is! DefaultCaretOverlayBuilder),
+                      DefaultCaretOverlayBuilder(
+                        caretStyle: CaretStyle(
+                          width: 2,
+                          color: _formats.isCodeBlock ? QuillColors.codeBlockText : Colors.black,
+                        ),
+                      ),
+                    ],
                     componentBuilders: [
                       QuillCodeBlockComponentBuilder(
                         onLanguageChanged: (anchorId, lang) => _execute(
@@ -374,6 +431,11 @@ class _QuillEditorViewState extends State<QuillEditorView> {
                             text: AttributedText(plain),
                           ),
                         ]),
+                        onCellFocused: () {
+                          if (_composer.selection != null) {
+                            _composer.clearSelection();
+                          }
+                        },
                       ),
                       const QuillMediaComponentBuilder(),
                       QuillTextComponentBuilder(
@@ -446,9 +508,19 @@ class _QuillEditorViewState extends State<QuillEditorView> {
 
   Widget _buildPositionedBubblePill(BoxConstraints constraints) {
     final anchor = _overlayAnchor ?? const Offset(160, 56);
-    const pillWidth = 224.0;
-    final left = (anchor.dx - pillWidth / 2).clamp(10.0, (constraints.maxWidth - pillWidth - 10).clamp(10.0, double.infinity));
-    final top = (anchor.dy + 4).clamp(8.0, (constraints.maxHeight - 56).clamp(8.0, double.infinity));
+    final selectionRect = _overlaySelectionRect ?? Rect.fromLTWH(anchor.dx - 40, anchor.dy - 18, 80, 18);
+    final pillWidth = _bubbleEditingLink ? 200.0 : 210.0;
+    const pillTotalHeight = QuillMetrics.bubblePillHeight + QuillMetrics.bubbleArrowSize;
+    final left = (anchor.dx - pillWidth / 2).clamp(
+      10.0,
+      (constraints.maxWidth - pillWidth - 10).clamp(10.0, double.infinity),
+    );
+    final fitsBelow = selectionRect.bottom + 4 + pillTotalHeight <= constraints.maxHeight - 8;
+    final fitsAbove = selectionRect.top - 4 - pillTotalHeight >= 8;
+    final placeBelow = fitsBelow || !fitsAbove;
+    final top = placeBelow
+        ? (selectionRect.bottom + 4).clamp(8.0, (constraints.maxHeight - pillTotalHeight - 8).clamp(8.0, double.infinity))
+        : (selectionRect.top - pillTotalHeight - 4).clamp(8.0, (constraints.maxHeight - pillTotalHeight - 8).clamp(8.0, double.infinity));
 
     return Positioned(
       left: left,
@@ -456,6 +528,7 @@ class _QuillEditorViewState extends State<QuillEditorView> {
       child: QuillBubbleToolbar(
         formats: _formats,
         isEditingLink: _bubbleEditingLink,
+        arrowPointsUp: placeBelow,
         onToggleBold: () => _execute(const QuillToggleInlineFormatCommand(boldAttribution)),
         onToggleItalic: () => _execute(const QuillToggleInlineFormatCommand(italicsAttribution)),
         onOpenLinkEditor: () => setState(() => _bubbleEditingLink = true),

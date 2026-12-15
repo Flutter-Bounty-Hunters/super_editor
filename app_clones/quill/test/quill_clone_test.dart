@@ -6,6 +6,8 @@ import "package:feather/features/editor/quill_bubble_toolbar.dart";
 import "package:feather/features/editor/quill_default_documents.dart";
 import "package:feather/features/editor/quill_editor_view.dart";
 import "package:feather/features/editor/quill_snow_toolbar.dart";
+import "package:feather/infrastructure/editor/components/quill_formula_widget.dart";
+import "package:feather/infrastructure/editor/components/quill_text_components.dart";
 import "package:feather/infrastructure/editor/document/quill_attributions.dart";
 import "package:feather/infrastructure/editor/document/quill_delta_serializers.dart";
 import "package:feather/infrastructure/editor/document/quill_nodes.dart";
@@ -407,6 +409,123 @@ void main() {
       expect(find.text("Normal"), findsOneWidget);
       expect(find.text("Sans Serif"), findsNothing);
       expect(find.text("Compose an epic..."), findsOneWidget);
+    });
+
+    testWidgets("Tapping checklist checkbox immediately repaints checked state without selection changes",
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      late QuillCloneController controller;
+      await tester.pumpWidget(
+        QuillApp(
+          themeMode: QuillThemeMode.snowFull,
+          initialDocument: MutableDocument(
+            nodes: [
+              TaskNode(id: "t1", text: AttributedText("Audit toolbar icons"), isComplete: false),
+            ],
+          ),
+          onControllerReady: (c) => controller = c,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      var block = tester.widget<QuillTextBlockComponent>(find.byType(QuillTextBlockComponent));
+      expect(block.viewModel.isChecked, isFalse);
+
+      // Tap the checkbox box directly without setting any editor selection.
+      final checkboxFinder = find.descendant(
+        of: find.byType(QuillTextBlockComponent),
+        matching: find.byType(CustomPaint),
+      );
+      await tester.tap(checkboxFinder.first);
+      await tester.pumpAndSettle();
+
+      expect((controller.document.getNodeById("t1")! as TaskNode).isComplete, isTrue);
+      block = tester.widget<QuillTextBlockComponent>(find.byType(QuillTextBlockComponent));
+      expect(block.viewModel.isChecked, isTrue);
+    });
+
+    testWidgets("Typing inside a QuillCodeBlockLineNode preserves node type and language", (tester) async {
+      tester.view.physicalSize = const Size(900, 400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      late QuillCloneController controller;
+      await tester.pumpWidget(
+        QuillApp(
+          themeMode: QuillThemeMode.snowFull,
+          initialDocument: MutableDocument(
+            nodes: [
+              QuillCodeBlockLineNode(id: "c1", text: AttributedText(), language: "javascript"),
+            ],
+          ),
+          onControllerReady: (c) => controller = c,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      controller.composer.setSelectionWithReason(
+        const DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: "c1", nodePosition: TextNodePosition(offset: 0)),
+        ),
+        SelectionReason.userInteraction,
+      );
+      controller.editor.execute([const InsertPlainTextAtCaretRequest("const x = 1;")]);
+      await tester.pumpAndSettle();
+
+      final node = controller.document.getNodeById("c1");
+      expect(node, isA<QuillCodeBlockLineNode>());
+      final codeNode = node! as QuillCodeBlockLineNode;
+      expect(codeNode.language, "javascript");
+      expect(codeNode.text.toPlainText(), "const x = 1;");
+    });
+
+    testWidgets("Inserting a formula renders QuillFormulaWidget inline and round-trips through Delta",
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      late QuillCloneController controller;
+      await tester.pumpWidget(
+        QuillApp(
+          themeMode: QuillThemeMode.snowFull,
+          initialDocument: createQuillEmptyDocument(),
+          onControllerReady: (c) => controller = c,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final firstNode = controller.document.first;
+      controller.composer.setSelectionWithReason(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: firstNode.id, nodePosition: const TextNodePosition(offset: 0)),
+        ),
+        SelectionReason.userInteraction,
+      );
+      controller.editor.execute([const QuillInsertFormulaCommand(r"e^{i\pi} + 1 = 0")]);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(QuillFormulaWidget), findsOneWidget);
+      final delta = documentToQuillDelta(controller.document);
+      final ops = delta.toJson();
+      expect(
+        ops.any(
+          (op) => op["insert"] is Map && (op["insert"] as Map)["formula"] == r"e^{i\pi} + 1 = 0",
+        ),
+        isTrue,
+      );
+
+      final roundTripped = quillDeltaToDocument(delta);
+      final rtParagraph = roundTripped.first as ParagraphNode;
+      expect(
+        rtParagraph.text.placeholders.values.any(
+          (p) => p is QuillFormulaPlaceholder && p.expression == r"e^{i\pi} + 1 = 0",
+        ),
+        isTrue,
+      );
     });
   });
 

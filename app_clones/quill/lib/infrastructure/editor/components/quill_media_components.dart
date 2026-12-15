@@ -1,4 +1,6 @@
 // ignore_for_file: avoid_equals_and_hash_code_on_mutable_classes
+import "dart:convert";
+
 import "package:feather/infrastructure/editor/document/quill_attributions.dart";
 import "package:feather/infrastructure/editor/document/quill_nodes.dart";
 import "package:feather/infrastructure/theme/quill_theme.dart";
@@ -54,15 +56,20 @@ class QuillMediaComponentBuilder implements ComponentBuilder {
   }
 }
 
-class QuillMediaViewModel extends SingleColumnLayoutComponentViewModel {
+class QuillMediaViewModel extends SingleColumnLayoutComponentViewModel with SelectionAwareViewModelMixin {
   QuillMediaViewModel({
     required super.nodeId,
     required this.url,
     required this.isVideo,
     required this.alignment,
-    super.padding = const EdgeInsets.symmetric(vertical: 6),
+    super.padding = const EdgeInsets.only(top: 6, bottom: 10),
     super.opacity = 1.0,
-  }) : super(createdAt: null);
+    DocumentNodeSelection? selection,
+    Color selectionColor = const Color(0x00000000),
+  }) : super(createdAt: null) {
+    this.selection = selection;
+    this.selectionColor = selectionColor;
+  }
 
   final String url;
   final bool isVideo;
@@ -77,6 +84,8 @@ class QuillMediaViewModel extends SingleColumnLayoutComponentViewModel {
       alignment: alignment,
       padding: padding,
       opacity: opacity,
+      selection: selection,
+      selectionColor: selectionColor,
     );
   }
 
@@ -88,10 +97,18 @@ class QuillMediaViewModel extends SingleColumnLayoutComponentViewModel {
           runtimeType == other.runtimeType &&
           url == other.url &&
           isVideo == other.isVideo &&
-          alignment == other.alignment;
+          alignment == other.alignment &&
+          selection == other.selection &&
+          selectionColor == other.selectionColor;
 
   @override
-  int get hashCode => super.hashCode ^ url.hashCode ^ isVideo.hashCode ^ alignment.hashCode;
+  int get hashCode =>
+      super.hashCode ^
+      url.hashCode ^
+      isVideo.hashCode ^
+      alignment.hashCode ^
+      selection.hashCode ^
+      selectionColor.hashCode;
 }
 
 class _QuillMediaComponent extends StatelessWidget {
@@ -105,11 +122,17 @@ class _QuillMediaComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nodeSelection = viewModel.selection?.nodeSelection;
     return Align(
       alignment: viewModel.alignment,
-      child: BoxComponent(
-        key: componentKey,
-        child: viewModel.isVideo ? _buildVideoBox() : _buildImageBox(),
+      child: SelectableBox(
+        selection: nodeSelection is UpstreamDownstreamNodeSelection ? nodeSelection : null,
+        selectionColor: viewModel.selectionColor,
+        child: BoxComponent(
+          key: componentKey,
+          opacity: viewModel.opacity,
+          child: viewModel.isVideo ? _buildVideoBox() : _buildImageBox(),
+        ),
       ),
     );
   }
@@ -135,13 +158,42 @@ class _QuillMediaComponent extends StatelessWidget {
         ),
       );
     }
+    if (viewModel.url.startsWith("data:image/")) {
+      final commaIndex = viewModel.url.indexOf(",");
+      if (commaIndex != -1) {
+        try {
+          final bytes = base64Decode(viewModel.url.substring(commaIndex + 1));
+          return ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300, maxHeight: 169),
+            child: Image.memory(
+              bytes,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
+          );
+        } catch (_) {
+          // Fall through to error fallback box.
+        }
+      }
+    }
+    if (viewModel.url.startsWith("assets/")) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 300, maxHeight: 169),
+        child: Image.asset(
+          viewModel.url,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+        ),
+      );
+    }
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480, maxHeight: 280),
+      constraints: const BoxConstraints(maxWidth: 300, maxHeight: 169),
       child: Image.network(
         viewModel.url,
         fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
         errorBuilder: (context, error, stack) => Container(
-          width: 320,
+          width: 300,
           height: 120,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -165,33 +217,37 @@ class _QuillMediaComponent extends StatelessWidget {
 
   Widget _buildVideoBox() {
     return Container(
-      width: 480,
-      height: 270,
-      color: const Color(0xFF000000),
+      width: 300,
+      height: 150,
+      color: const Color(0xFF181818),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 56,
-            height: 40,
+            width: 50,
+            height: 34,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xCC222222),
+              color: const Color(0xDD282828),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0x55FFFFFF)),
+              border: Border.all(color: const Color(0x66FFFFFF)),
             ),
-            child: const Icon(Icons.play_arrow, color: Color(0xFFFFFFFF), size: 28),
+            child: const CustomPaint(
+              size: Size(14, 14),
+              painter: _PlayTrianglePainter(color: Color(0xFFFFFFFF)),
+            ),
           ),
           const SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               viewModel.url,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontFamily: QuillTypography.monospaceFamily,
-                fontSize: 11,
+                fontSize: 9.5,
                 color: Color(0xFFCCCCCC),
               ),
             ),
@@ -200,4 +256,26 @@ class _QuillMediaComponent extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PlayTrianglePainter extends CustomPainter {
+  const _PlayTrianglePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final path = Path()
+      ..moveTo(size.width * 0.22, size.height * 0.12)
+      ..lineTo(size.width * 0.88, size.height * 0.50)
+      ..lineTo(size.width * 0.22, size.height * 0.88)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_PlayTrianglePainter oldDelegate) => oldDelegate.color != color;
 }

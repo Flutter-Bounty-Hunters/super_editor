@@ -12,9 +12,11 @@ import "package:super_editor/super_editor.dart";
 class QuillTableComponentBuilder implements ComponentBuilder {
   const QuillTableComponentBuilder({
     required this.onCellChanged,
+    this.onCellFocused,
   });
 
   final void Function(String tableNodeId, int rowIndex, int columnIndex, String plainText) onCellChanged;
+  final VoidCallback? onCellFocused;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
@@ -40,6 +42,7 @@ class QuillTableComponentBuilder implements ComponentBuilder {
       child: _QuillEditableTableWidget(
         viewModel: componentViewModel,
         onCellChanged: onCellChanged,
+        onCellFocused: onCellFocused,
       ),
     );
   }
@@ -81,10 +84,12 @@ class _QuillEditableTableWidget extends StatefulWidget {
   const _QuillEditableTableWidget({
     required this.viewModel,
     required this.onCellChanged,
+    this.onCellFocused,
   });
 
   final QuillTableViewModel viewModel;
   final void Function(String tableNodeId, int rowIndex, int columnIndex, String plainText) onCellChanged;
+  final VoidCallback? onCellFocused;
 
   @override
   State<_QuillEditableTableWidget> createState() => _QuillEditableTableWidgetState();
@@ -117,39 +122,68 @@ class _QuillEditableTableWidgetState extends State<_QuillEditableTableWidget> {
     return existing;
   }
 
-  FocusNode _focusFor(QuillTableCell cell, int r, int c) {
+  (int, int)? _locateCell(String cellId) {
+    final rows = widget.viewModel.rows;
+    for (var r = 0; r < rows.length; r++) {
+      for (var c = 0; c < rows[r].length; c++) {
+        if (rows[r][c].id == cellId) {
+          return (r, c);
+        }
+      }
+    }
+    return null;
+  }
+
+  FocusNode _focusFor(QuillTableCell cell) {
     return _focusNodes.putIfAbsent(
       cell.id,
-      () => FocusNode(
-        onKeyEvent: (node, event) {
-          if (event is! KeyDownEvent) {
-            return KeyEventResult.ignored;
-          }
-          final rows = widget.viewModel.rows;
-          final cols = rows.isEmpty ? 0 : rows.first.length;
-          if (event.logicalKey == LogicalKeyboardKey.tab) {
-            final isShift = HardwareKeyboard.instance.isShiftPressed;
-            final flat = r * cols + c + (isShift ? -1 : 1);
-            if (flat >= 0 && flat < rows.length * cols) {
-              _focusCell(flat ~/ cols, flat % cols);
+      () {
+        late final FocusNode focusNode;
+        return focusNode = FocusNode(
+          onKeyEvent: (node, event) {
+            if (event is! KeyDownEvent) {
+              return KeyEventResult.ignored;
+            }
+            final coords = _locateCell(cell.id);
+            if (coords == null) {
+              return KeyEventResult.ignored;
+            }
+            final (r, c) = coords;
+            final rows = widget.viewModel.rows;
+            final cols = rows.isEmpty ? 0 : rows.first.length;
+            if (event.logicalKey == LogicalKeyboardKey.tab) {
+              final isShift = HardwareKeyboard.instance.isShiftPressed;
+              final flat = r * cols + c + (isShift ? -1 : 1);
+              if (flat >= 0 && flat < rows.length * cols) {
+                _focusCell(flat ~/ cols, flat % cols);
+                return KeyEventResult.handled;
+              }
+            } else if (event.logicalKey == LogicalKeyboardKey.arrowDown && r + 1 < rows.length) {
+              _focusCell(r + 1, c);
+              return KeyEventResult.handled;
+            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp && r - 1 >= 0) {
+              _focusCell(r - 1, c);
               return KeyEventResult.handled;
             }
-          } else if (event.logicalKey == LogicalKeyboardKey.arrowDown && r + 1 < rows.length) {
-            _focusCell(r + 1, c);
-            return KeyEventResult.handled;
-          } else if (event.logicalKey == LogicalKeyboardKey.arrowUp && r - 1 >= 0) {
-            _focusCell(r - 1, c);
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-      ),
+            return KeyEventResult.ignored;
+          },
+        )..addListener(() {
+            if (focusNode.hasFocus) {
+              widget.onCellFocused?.call();
+            }
+          });
+      },
     );
   }
 
   void _focusCell(int r, int c) {
     final targetCell = widget.viewModel.rows[r][c];
-    _focusNodes[targetCell.id]?.requestFocus();
+    final focusNode = _focusNodes[targetCell.id];
+    focusNode?.requestFocus();
+    final controller = _controllers[targetCell.id];
+    if (controller != null) {
+      controller.selection = TextSelection.collapsed(offset: controller.text.length);
+    }
   }
 
   @override
@@ -166,21 +200,26 @@ class _QuillEditableTableWidgetState extends State<_QuillEditableTableWidget> {
           TableRow(
             children: [
               for (var c = 0; c < rows[r].length; c++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                  child: EditableText(
-                    controller: _controllerFor(rows[r][c]),
-                    focusNode: _focusFor(rows[r][c], r, c),
-                    style: const TextStyle(
-                      fontFamily: QuillTypography.sansSerifFamily,
-                      fontSize: QuillTypography.bodyFontSize,
-                      height: QuillTypography.bodyLineHeight,
-                      color: QuillColors.textPrimary,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _focusCell(r, c),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    child: EditableText(
+                      controller: _controllerFor(rows[r][c]),
+                      focusNode: _focusFor(rows[r][c]),
+                      style: const TextStyle(
+                        fontFamily: QuillTypography.sansSerifFamily,
+                        fontSize: QuillTypography.bodyFontSize,
+                        height: QuillTypography.bodyLineHeight,
+                        color: QuillColors.textPrimary,
+                      ),
+                      cursorColor: QuillColors.textPrimary,
+                      backgroundCursorColor: QuillColors.border,
+                      selectionColor: const Color(0xFFACCEF7),
+                      maxLines: null,
+                      onChanged: (val) => widget.onCellChanged(widget.viewModel.nodeId, r, c, val),
                     ),
-                    cursorColor: QuillColors.textPrimary,
-                    backgroundCursorColor: QuillColors.border,
-                    maxLines: null,
-                    onChanged: (val) => widget.onCellChanged(widget.viewModel.nodeId, r, c, val),
                   ),
                 ),
             ],

@@ -77,6 +77,25 @@ class QuillFormulaAttribution implements Attribution {
   String toString() => "QuillFormulaAttribution($expression)";
 }
 
+/// Atomic inline placeholder object rendered via [QuillFormulaWidget].
+@immutable
+class QuillFormulaPlaceholder {
+  const QuillFormulaPlaceholder(this.expression);
+
+  final String expression;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuillFormulaPlaceholder && runtimeType == other.runtimeType && expression == other.expression;
+
+  @override
+  int get hashCode => expression.hashCode;
+
+  @override
+  String toString() => "QuillFormulaPlaceholder($expression)";
+}
+
 /// Canonical Quill block metadata keys stored on [DocumentNode.metadata].
 abstract final class QuillMetadataKeys {
   static const indent = "quillIndent";

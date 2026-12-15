@@ -277,7 +277,7 @@ class QuillCodeLineComponent extends StatelessWidget {
       bottomRight: Radius.circular(viewModel.isLastInBlock ? 3 : 0),
     );
 
-    return Container(
+    final lineContainer = Container(
       margin: EdgeInsets.only(
         top: viewModel.isFirstInBlock ? 5 : 0,
         bottom: viewModel.isLastInBlock ? 5 : 0,
@@ -306,7 +306,7 @@ class QuillCodeLineComponent extends StatelessWidget {
                 textAlign: TextAlign.left,
                 textSelection: viewModel.selection,
                 selectionColor: viewModel.selectionColor,
-                highlightWhenEmpty: true,
+                highlightWhenEmpty: viewModel.highlightWhenEmpty,
               ),
             ),
           ),
@@ -321,6 +321,25 @@ class QuillCodeLineComponent extends StatelessWidget {
             ),
         ],
       ),
+    );
+
+    if (viewModel.isLastInBlock) {
+      return lineContainer;
+    }
+
+    // Seal sub-pixel anti-aliasing seams between stacked line containers at fractional DPRs.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        lineContainer,
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: -1,
+          height: 2,
+          child: ColoredBox(color: QuillColors.codeBlockBackground),
+        ),
+      ],
     );
   }
 }

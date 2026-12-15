@@ -1,4 +1,6 @@
+import "package:feather/infrastructure/editor/components/quill_formula_widget.dart";
 import "package:feather/infrastructure/editor/document/quill_attributions.dart";
+import "package:feather/infrastructure/editor/document/quill_nodes.dart";
 import "package:feather/infrastructure/theme/quill_theme.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
@@ -15,15 +17,29 @@ Stylesheet buildQuillStylesheet() {
     rules: [
       StyleRule(
         BlockSelector.all,
-        (doc, docNode) => {
-          Styles.padding: const CascadingPadding.all(0),
-          Styles.textStyle: const TextStyle(
-            fontFamily: QuillTypography.sansSerifFamily,
-            fontSize: QuillTypography.bodyFontSize,
-            height: QuillTypography.bodyLineHeight,
-            color: QuillColors.textPrimary,
-            fontWeight: FontWeight.w400,
-          ),
+        (doc, docNode) {
+          if (docNode is QuillCodeBlockLineNode) {
+            return {
+              Styles.padding: const CascadingPadding.all(0),
+              Styles.textStyle: const TextStyle(
+                fontFamily: QuillTypography.monospaceFamily,
+                fontSize: QuillTypography.bodyFontSize,
+                height: 20 / QuillTypography.bodyFontSize,
+                color: QuillColors.codeBlockText,
+                fontWeight: FontWeight.w400,
+              ),
+            };
+          }
+          return {
+            Styles.padding: const CascadingPadding.all(0),
+            Styles.textStyle: const TextStyle(
+              fontFamily: QuillTypography.sansSerifFamily,
+              fontSize: QuillTypography.bodyFontSize,
+              height: QuillTypography.bodyLineHeight,
+              color: QuillColors.textPrimary,
+              fontWeight: FontWeight.w400,
+            ),
+          };
         },
       ),
       for (final entry in QuillTypography.headingFontSizes.entries)
@@ -41,6 +57,7 @@ Stylesheet buildQuillStylesheet() {
         ),
     ],
     inlineTextStyler: quillInlineTextStyler,
+    inlineWidgetBuilders: const [quillFormulaInlineWidgetBuilder],
   );
 }
 

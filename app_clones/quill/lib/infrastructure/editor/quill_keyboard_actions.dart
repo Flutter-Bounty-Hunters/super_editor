@@ -250,12 +250,21 @@ class QuillSplitCodeLineCommand extends QuillEditCommand {
           language: node.language,
         ),
       );
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: newId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.userInteraction,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: newId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(nodeId)),
+      DocumentEdit(NodeInsertedEvent(newId, idx + 1)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.pushCaret,
+        reason: SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
 
@@ -272,18 +281,28 @@ class QuillExitCodeBlockCommand extends QuillEditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.find<MutableDocument>(Editor.documentKey);
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
+    final priorNode = document.getNodeById(priorEmptyLineId);
     document
       ..deleteNode(priorEmptyLineId)
       ..replaceNodeById(
         emptyLineId,
         ParagraphNode(id: emptyLineId, text: AttributedText()),
       );
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: emptyLineId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.userInteraction,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: emptyLineId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
+    executor.logChanges([
+      if (priorNode != null) DocumentEdit(NodeRemovedEvent(priorEmptyLineId, priorNode)),
+      DocumentEdit(NodeChangeEvent(emptyLineId)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.pushCaret,
+        reason: SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
 
@@ -330,12 +349,21 @@ class QuillSplitChecklistItemCommand extends QuillEditCommand {
           metadata: node.copyMetadata(),
         ),
       );
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: newId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.userInteraction,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: newId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(nodeId)),
+      DocumentEdit(NodeInsertedEvent(newId, idx + 1)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.pushCaret,
+        reason: SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
 

@@ -108,12 +108,22 @@ void _appendAttributedText(Delta delta, AttributedText text) {
       ..add(span.start.clamp(0, text.length))
       ..add((span.end + 1).clamp(0, text.length));
   }
+  for (final idx in text.placeholders.keys) {
+    boundaries
+      ..add(idx.clamp(0, text.length))
+      ..add((idx + 1).clamp(0, text.length));
+  }
   final sorted = boundaries.toList()..sort();
-  final raw = text.toPlainText();
+  final raw = text.toPlainText(includePlaceholders: true);
   for (var i = 0; i < sorted.length - 1; i++) {
     final start = sorted[i];
     final end = sorted[i + 1];
     if (start >= end) {
+      continue;
+    }
+    final placeholder = text.placeholders[start];
+    if (placeholder is QuillFormulaPlaceholder) {
+      delta.insert({"formula": placeholder.expression});
       continue;
     }
     final attributions = text.getAllAttributionsAt(start);
@@ -294,23 +304,7 @@ MutableDocument quillDeltaToDocument(Delta delta) {
     if (data is Map) {
       if (data["formula"] is String) {
         final expr = data["formula"] as String;
-        final span = AttributedText(
-          expr,
-          AttributedSpans(
-            attributions: [
-              SpanMarker(
-                attribution: QuillFormulaAttribution(expr),
-                offset: 0,
-                markerType: SpanMarkerType.start,
-              ),
-              SpanMarker(
-                attribution: QuillFormulaAttribution(expr),
-                offset: expr.length - 1,
-                markerType: SpanMarkerType.end,
-              ),
-            ],
-          ),
-        );
+        final span = AttributedText("", null, {0: QuillFormulaPlaceholder(expr)});
         currentText = currentText.copyAndAppend(span);
       } else if (data["image"] is String || data["video"] is String) {
         pendingEmbed = data;

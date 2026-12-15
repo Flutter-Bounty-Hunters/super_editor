@@ -345,6 +345,7 @@ class QuillTextBlockComponent extends StatelessWidget {
               key: textKey,
               text: viewModel.text,
               textStyleBuilder: viewModel.textStyleBuilder,
+              inlineWidgetBuilders: viewModel.inlineWidgetBuilders,
               textAlign: viewModel.textAlignment,
               textDirection: viewModel.textDirection,
               textSelection: viewModel.selection,

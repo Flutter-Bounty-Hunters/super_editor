@@ -269,6 +269,7 @@ class QuillCleanFormattingCommand extends QuillEditCommand {
 
     final range = _normalizeRange(document, selection);
     final nodes = document.getNodesInside(range.start, range.end).toList();
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       if (node is! TextNode) {
         continue;
@@ -312,7 +313,11 @@ class QuillCleanFormattingCommand extends QuillEditCommand {
             metadata: const {"blockType": paragraphAttribution},
           ),
         );
+        changes.add(DocumentEdit(NodeChangeEvent(freshNode.id)));
       }
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
     composer.preferences.clearStyles();
   }
@@ -340,6 +345,7 @@ class QuillSetHeaderCommand extends QuillEditCommand {
         nodes.every((n) => n is ParagraphNode && n.getMetadataValue("blockType") == targetAttr);
 
     final effectiveAttr = (level != null && allAlreadyTarget) ? paragraphAttribution : targetAttr;
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       if (node is! TextNode) {
         continue;
@@ -349,6 +355,10 @@ class QuillSetHeaderCommand extends QuillEditCommand {
         node.id,
         ParagraphNode(id: node.id, text: node.text.copyText(0), metadata: meta),
       );
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -370,6 +380,7 @@ class QuillToggleBlockquoteCommand extends QuillEditCommand {
     final allQuotes = nodes.isNotEmpty &&
         nodes.every((n) => n is ParagraphNode && n.getMetadataValue("blockType") == blockquoteAttribution);
 
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       if (node is! TextNode) {
         continue;
@@ -380,6 +391,10 @@ class QuillToggleBlockquoteCommand extends QuillEditCommand {
         node.id,
         ParagraphNode(id: node.id, text: node.text.copyText(0), metadata: meta),
       );
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -403,6 +418,7 @@ class QuillToggleCodeBlockCommand extends QuillEditCommand {
     final nodes = _selectedNodes(document, selection);
     final allCode = nodes.isNotEmpty && nodes.every((n) => n is QuillCodeBlockLineNode);
 
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       if (node is! TextNode) {
         continue;
@@ -423,6 +439,10 @@ class QuillToggleCodeBlockCommand extends QuillEditCommand {
           ),
         );
       }
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -455,9 +475,14 @@ class QuillSetCodeBlockLanguageCommand extends QuillEditCommand {
       end++;
     }
 
+    final changes = <EditEvent>[];
     for (var i = start; i <= end; i++) {
       final line = document.getNodeAt(i)! as QuillCodeBlockLineNode;
       document.replaceNodeById(line.id, line.copyWithLine(language: language));
+      changes.add(DocumentEdit(NodeChangeEvent(line.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -490,6 +515,7 @@ class QuillToggleListCommand extends QuillEditCommand {
           return n is TaskNode;
         });
 
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       if (node is! TextNode) {
         continue;
@@ -539,6 +565,10 @@ class QuillToggleListCommand extends QuillEditCommand {
           ),
         );
       }
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -566,6 +596,9 @@ class QuillToggleChecklistItemCommand extends QuillEditCommand {
         metadata: node.copyMetadata(),
       ),
     );
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(node.id)),
+    ]);
   }
 }
 
@@ -589,6 +622,7 @@ class QuillChangeIndentCommand extends QuillEditCommand {
       return;
     }
 
+    final changes = <EditEvent>[];
     for (final node in _selectedNodes(document, selection)) {
       if (node is QuillCodeBlockLineNode) {
         continue;
@@ -608,6 +642,7 @@ class QuillChangeIndentCommand extends QuillEditCommand {
             metadata: node.copyMetadata(),
           ),
         );
+        changes.add(DocumentEdit(NodeChangeEvent(node.id)));
       } else if (node is TaskNode) {
         document.replaceNodeById(
           node.id,
@@ -619,6 +654,7 @@ class QuillChangeIndentCommand extends QuillEditCommand {
             metadata: node.copyMetadata(),
           ),
         );
+        changes.add(DocumentEdit(NodeChangeEvent(node.id)));
       } else if (node is ParagraphNode) {
         final meta = node.copyMetadata();
         if (nextIndent == 0) {
@@ -630,7 +666,11 @@ class QuillChangeIndentCommand extends QuillEditCommand {
           node.id,
           ParagraphNode(id: node.id, text: node.text.copyText(0), metadata: meta),
         );
+        changes.add(DocumentEdit(NodeChangeEvent(node.id)));
       }
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -652,6 +692,7 @@ class QuillToggleDirectionCommand extends QuillEditCommand {
     final nodes = _selectedNodes(document, selection);
     final allRtl = nodes.isNotEmpty && nodes.every((n) => n.getMetadataValue(QuillMetadataKeys.direction) == "rtl");
 
+    final changes = <EditEvent>[];
     for (final node in nodes) {
       final meta = node.copyMetadata();
       final align = meta[QuillMetadataKeys.textAlign];
@@ -667,6 +708,10 @@ class QuillToggleDirectionCommand extends QuillEditCommand {
         }
       }
       document.replaceNodeById(node.id, node.copyAndReplaceMetadata(meta));
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
@@ -688,6 +733,7 @@ class QuillSetAlignmentCommand extends QuillEditCommand {
       return;
     }
 
+    final changes = <EditEvent>[];
     for (final node in _selectedNodes(document, selection)) {
       final meta = node.copyMetadata();
       if (align == "left") {
@@ -696,11 +742,15 @@ class QuillSetAlignmentCommand extends QuillEditCommand {
         meta[QuillMetadataKeys.textAlign] = align;
       }
       document.replaceNodeById(node.id, node.copyAndReplaceMetadata(meta));
+      changes.add(DocumentEdit(NodeChangeEvent(node.id)));
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }
 
-/// Inserts an inline KaTeX formula span followed by a trailing space.
+/// Inserts an atomic inline KaTeX formula placeholder followed by a trailing space.
 class QuillInsertFormulaCommand extends QuillEditCommand {
   const QuillInsertFormulaCommand(this.expression);
 
@@ -717,14 +767,9 @@ class QuillInsertFormulaCommand extends QuillEditCommand {
     if (!selection.isCollapsed) {
       executor.executeCommand(DeleteContentCommand(documentRange: selection));
     }
-    final caret = composer.selection?.extent ?? selection.extent;
     executor
       ..executeCommand(
-        InsertTextCommand(
-          documentPosition: caret,
-          textToInsert: trimmed,
-          attributions: {QuillFormulaAttribution(trimmed)},
-        ),
+        InsertInlinePlaceholderAtCaretCommand(QuillFormulaPlaceholder(trimmed)),
       )
       ..executeCommand(
         InsertTextCommand(
@@ -758,12 +803,21 @@ class QuillInsertImageCommand extends QuillEditCommand {
     document
       ..insertNodeAt(insertIndex, ImageNode(id: imageId, imageUrl: trimmed))
       ..insertNodeAt(insertIndex + 1, ParagraphNode(id: trailingId, text: AttributedText()));
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: trailingId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.userInteraction,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: trailingId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
+    executor.logChanges([
+      DocumentEdit(NodeInsertedEvent(imageId, insertIndex)),
+      DocumentEdit(NodeInsertedEvent(trailingId, insertIndex + 1)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.placeCaret,
+        reason: SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
 
@@ -789,12 +843,21 @@ class QuillInsertVideoCommand extends QuillEditCommand {
     document
       ..insertNodeAt(insertIndex, QuillVideoNode(id: videoId, videoUrl: normalized))
       ..insertNodeAt(insertIndex + 1, ParagraphNode(id: trailingId, text: AttributedText()));
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: trailingId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.userInteraction,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: trailingId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.userInteraction);
+    executor.logChanges([
+      DocumentEdit(NodeInsertedEvent(videoId, insertIndex)),
+      DocumentEdit(NodeInsertedEvent(trailingId, insertIndex + 1)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.placeCaret,
+        reason: SelectionReason.userInteraction,
+      ),
+    ]);
   }
 }
 
@@ -827,6 +890,10 @@ class QuillInsertTableCommand extends QuillEditCommand {
     document
       ..insertNodeAt(insertIndex, QuillTableNode(id: tableId, rows: rows))
       ..insertNodeAt(insertIndex + 1, ParagraphNode(id: trailingId, text: AttributedText()));
+    executor.logChanges([
+      DocumentEdit(NodeInsertedEvent(tableId, insertIndex)),
+      DocumentEdit(NodeInsertedEvent(trailingId, insertIndex + 1)),
+    ]);
   }
 }
 
@@ -863,9 +930,13 @@ class QuillMutateTableCommand extends QuillEditCommand {
 
     if (mutation == QuillTableMutation.deleteTable) {
       document.deleteNode(tableNodeId);
+      final changes = <EditEvent>[DocumentEdit(NodeRemovedEvent(tableNodeId, node))];
       if (document.nodeCount == 0) {
-        document.insertNodeAt(0, ParagraphNode(id: Editor.createNodeId(), text: AttributedText()));
+        final fallbackId = Editor.createNodeId();
+        document.insertNodeAt(0, ParagraphNode(id: fallbackId, text: AttributedText()));
+        changes.add(DocumentEdit(NodeInsertedEvent(fallbackId, 0)));
       }
+      executor.logChanges(changes);
       return;
     }
 
@@ -896,12 +967,26 @@ class QuillMutateTableCommand extends QuillEditCommand {
       case QuillTableMutation.deleteRow:
         if (rows.length <= 1) {
           document.deleteNode(tableNodeId);
+          final changes = <EditEvent>[DocumentEdit(NodeRemovedEvent(tableNodeId, node))];
+          if (document.nodeCount == 0) {
+            final fallbackId = Editor.createNodeId();
+            document.insertNodeAt(0, ParagraphNode(id: fallbackId, text: AttributedText()));
+            changes.add(DocumentEdit(NodeInsertedEvent(fallbackId, 0)));
+          }
+          executor.logChanges(changes);
           return;
         }
         rows.removeAt(rIdx);
       case QuillTableMutation.deleteColumn:
         if (cols <= 1) {
           document.deleteNode(tableNodeId);
+          final changes = <EditEvent>[DocumentEdit(NodeRemovedEvent(tableNodeId, node))];
+          if (document.nodeCount == 0) {
+            final fallbackId = Editor.createNodeId();
+            document.insertNodeAt(0, ParagraphNode(id: fallbackId, text: AttributedText()));
+            changes.add(DocumentEdit(NodeInsertedEvent(fallbackId, 0)));
+          }
+          executor.logChanges(changes);
           return;
         }
         for (final row in rows) {
@@ -912,6 +997,9 @@ class QuillMutateTableCommand extends QuillEditCommand {
     }
 
     document.replaceNodeById(tableNodeId, node.copyWithRows(rows));
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(tableNodeId)),
+    ]);
   }
 }
 
@@ -941,6 +1029,9 @@ class QuillUpdateTableCellCommand extends QuillEditCommand {
     final rows = node.rows.map(List<QuillTableCell>.from).toList();
     rows[rowIndex][columnIndex] = rows[rowIndex][columnIndex].copyWith(text: text);
     document.replaceNodeById(tableNodeId, node.copyWithRows(rows));
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(tableNodeId)),
+    ]);
   }
 }
 
@@ -958,14 +1049,33 @@ class QuillReplaceDocumentSnapshotCommand extends QuillEditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     final document = context.find<MutableDocument>(Editor.documentKey);
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
-    [for (var i = 0; i < document.nodeCount; i++) document.getNodeAt(i)!.id].forEach(document.deleteNode);
+    final changes = <EditEvent>[];
+    final existing = [for (var i = 0; i < document.nodeCount; i++) document.getNodeAt(i)!];
+    for (final existingNode in existing) {
+      document.deleteNode(existingNode.id);
+      changes.add(DocumentEdit(NodeRemovedEvent(existingNode.id, existingNode)));
+    }
     for (var i = 0; i < nodes.length; i++) {
-      document.insertNodeAt(i, _cloneNode(nodes[i]));
+      final cloned = _cloneNode(nodes[i]);
+      document.insertNodeAt(i, cloned);
+      changes.add(DocumentEdit(NodeInsertedEvent(cloned.id, i)));
     }
     if (selection != null &&
         document.getNodeById(selection!.base.nodeId) != null &&
         document.getNodeById(selection!.extent.nodeId) != null) {
+      final oldSelection = composer.selection;
       composer.setSelectionWithReason(selection, SelectionReason.contentChange);
+      changes.add(
+        SelectionChangeEvent(
+          oldSelection: oldSelection,
+          newSelection: selection,
+          changeType: SelectionChangeType.placeCaret,
+          reason: SelectionReason.contentChange,
+        ),
+      );
+    }
+    if (changes.isNotEmpty) {
+      executor.logChanges(changes);
     }
   }
 }

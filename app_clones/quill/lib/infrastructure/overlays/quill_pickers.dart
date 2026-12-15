@@ -162,7 +162,7 @@ class _QuillTextPickerState<T> extends State<QuillTextPicker<T>> {
           child: Container(
             width: widget.width,
             height: QuillMetrics.toolbarButtonHeight,
-            padding: const EdgeInsets.only(left: 8, right: 2),
+            padding: const EdgeInsets.only(left: 5, right: 0),
             decoration: BoxDecoration(
               color: QuillColors.toolbarBackground,
               border: _isOpen
@@ -182,7 +182,7 @@ class _QuillTextPickerState<T> extends State<QuillTextPicker<T>> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: QuillTypography.sansSerifFamily,
-                      fontSize: 14,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w500,
                       color: color,
                       height: 1.2,

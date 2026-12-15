@@ -103,11 +103,19 @@ class _QuillConvertAutofillNodeCommand extends QuillEditCommand {
     final document = context.find<MutableDocument>(Editor.documentKey);
     final composer = context.find<MutableDocumentComposer>(Editor.composerKey);
     document.replaceNodeById(nodeId, converted);
-    composer.setSelectionWithReason(
-      DocumentSelection.collapsed(
-        position: DocumentPosition(nodeId: nodeId, nodePosition: const TextNodePosition(offset: 0)),
-      ),
-      SelectionReason.contentChange,
+    final oldSelection = composer.selection;
+    final newSelection = DocumentSelection.collapsed(
+      position: DocumentPosition(nodeId: nodeId, nodePosition: const TextNodePosition(offset: 0)),
     );
+    composer.setSelectionWithReason(newSelection, SelectionReason.contentChange);
+    executor.logChanges([
+      DocumentEdit(NodeChangeEvent(nodeId)),
+      SelectionChangeEvent(
+        oldSelection: oldSelection,
+        newSelection: newSelection,
+        changeType: SelectionChangeType.placeCaret,
+        reason: SelectionReason.contentChange,
+      ),
+    ]);
   }
 }

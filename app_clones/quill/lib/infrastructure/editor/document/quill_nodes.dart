@@ -19,12 +19,13 @@ class QuillCodeBlockLineNode extends TextNode {
   final String language;
 
   QuillCodeBlockLineNode copyWithLine({
+    String? id,
     AttributedText? text,
     String? language,
     Map<String, dynamic>? metadata,
   }) {
     return QuillCodeBlockLineNode(
-      id: id,
+      id: id ?? this.id,
       text: text ?? this.text.copyText(0),
       language: language ?? this.language,
       metadata: metadata ?? copyMetadata(),
@@ -32,23 +33,36 @@ class QuillCodeBlockLineNode extends TextNode {
   }
 
   @override
-  DocumentNode copyWithAddedMetadata(Map<String, dynamic> newProperties) {
-    return QuillCodeBlockLineNode(
+  QuillCodeBlockLineNode copyTextNodeWith({
+    String? id,
+    AttributedText? text,
+    Map<String, dynamic>? metadata,
+  }) {
+    return copyWithLine(
       id: id,
-      text: text.copyText(0),
-      language: language,
-      metadata: {...metadata, ...newProperties},
+      text: text,
+      metadata: metadata,
     );
   }
 
   @override
-  DocumentNode copyAndReplaceMetadata(Map<String, dynamic> newMetadata) {
+  QuillCodeBlockLineNode copy() {
     return QuillCodeBlockLineNode(
       id: id,
       text: text.copyText(0),
       language: language,
-      metadata: Map<String, dynamic>.from(newMetadata),
+      metadata: copyMetadata(),
     );
+  }
+
+  @override
+  DocumentNode copyWithAddedMetadata(Map<String, dynamic> newProperties) {
+    return copyWithLine(metadata: {...metadata, ...newProperties});
+  }
+
+  @override
+  DocumentNode copyAndReplaceMetadata(Map<String, dynamic> newMetadata) {
+    return copyWithLine(metadata: Map<String, dynamic>.from(newMetadata));
   }
 
   @override
