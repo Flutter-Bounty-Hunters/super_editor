@@ -1,0 +1,9 @@
+# Quill v2.0.3 — Unknowns & Implementation Guidance
+
+| Area | Detail Not Fully Fixed by Public Evidence | Pragmatic Implementation Guidance |
+| :--- | :--- | :--- |
+| **Typography Metrics** | Live `quilljs.com` homepage (`S01`) loads proprietary `Sailec Light` / `Sofia Pro` web fonts, while standalone `quill.snow.css` (`S02`, `S03`) uses system `Helvetica, Arial, sans-serif`, `Georgia`, and `Monaco`. | Follow standalone `quill.snow.css` (`S02`, `S03`) using the repo's bundled `Sans Serif` (Open Sans), `Serif` (EB Garamond), and `Monospace` (Fira Mono) font families configured in `pubspec.yaml` at exact `13px` / `1.42` line-height. |
+| **Embedded Video Playback** | `S01` shows Vimeo iframe security-blocked inside headless Chrome; Flutter desktop/widget tests do not embed live webview iframes. | Render an authentic block video embed box (`#000000` 16:9 frame with centered play icon and normalized embed URL badge) that respects `left`/`center`/`right` block alignment (`S12`). |
+| **Image Picker Dialog** | In browsers, clicking `image.svg` opens the OS native `<input type="file">` picker (`base.ts`), which varies by OS and has no custom Quill UI. | Clicking `image.svg` inserts an image via a minimal Snow-styled URL/sample prompt or programmatic insert handler without adding any non-Quill outer bar. |
+| **KaTeX Sub-Subset** | Full TeX layout engine (`katex.js`) covers hundreds of macros beyond common equations shown in `S03` and `S12`. | Implement an authentic inline KaTeX-styled formula widget supporting superscripts (`^`), subscripts (`_`), `\frac`, `\sqrt`, `\pm`, Greek letters, and italic math typography (`S03`, `S12`). |
+| **Tooltip Edge Clamping Animation** | `quill.snow.css` transitions tooltip opacity/visibility immediately on selection change without custom spring physics. | Show/hide tooltips immediately on caret/selection changes and clamp horizontally within the editor viewport bounds. |

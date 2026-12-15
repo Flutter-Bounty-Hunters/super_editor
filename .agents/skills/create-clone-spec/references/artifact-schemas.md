@@ -98,10 +98,10 @@ Required top-level keys:
 ---
 
 ## 3. `visual_spec.md`
-Buildable Flutter visual blueprint organized into:
-1. **Window Shell & Pane Architecture** (layout regions, widths, collapse modes, dividers, titlebar/header chrome)
-2. **Toolbars & Formatting Controls** (exact button order, icon anatomy, grouping, dropdown indicators, positioning)
-3. **Floating Panels, Dialogs & Overlays** (info/outline panels, find/replace, link editors, autocomplete menus, selection popovers)
+Buildable Flutter visual blueprint grounded strictly in vetted target-app screenshots (never invent host bars, theme switchers, preset pickers, or debug panels not visible in the real target app), organized into:
+1. **Window Shell & Pane Architecture** (ONLY layout regions, widths, collapse modes, dividers, and titlebar/header chrome visibly present in cited target-app screenshots — if the cloned surface has no outer chrome, state that explicitly rather than inventing a showcase header)
+2. **Toolbars & Formatting Controls** (exact button order, exact icon anatomy/SVG source paths when public, grouping, dropdown indicators, positioning — every control must cite a screenshot/source)
+3. **Floating Panels, Dialogs & Overlays** (info/outline panels, find/replace, link editors, autocomplete menus, selection popovers — only overlays that exist in the real target app)
 4. **Document Content & Component Visuals** (markdown table mapping every element to its exact visual spec and screenshot IDs)
 
 ---
@@ -132,8 +132,8 @@ If a target app genuinely does not support one of these categories (e.g., iOS Me
 
 ## 6. `scope.md`
 Clear binary scope boundary for downstream cloning attempts (no artificial Tier 1 / Tier 2 / Tier 3 buckets):
-- **In Scope** — Every primary-screen document-editor capability of the target app to build and test in `super_editor`: window chrome, toolbars/menus, layout modes (e.g., pages/pageless, columns, headers/footers, footnotes), inline & block formatting, lists/todos/folding, tables, embeds/images/chips, popovers, comments/suggestions, find & replace, and keyboard interactions. Include hard editor capabilities here so implementation either solves them or surfaces genuine `super_editor` gaps.
-- **Explicitly Out of Scope** — Non-document product infrastructure and separate embedded apps that do not exercise `super_editor` (e.g., auth/accounts, cloud sync, database persistence, billing/admin settings UI, AI LLM/image-generation backends, live video call embeds, binary import/export pipelines, separate standalone vector drawing or spreadsheet/chart editors, CLI/extension marketplaces).
+- **In Scope** — Every primary-screen document-editor capability of the target app to build and test in `super_editor`: real target window chrome (zero invented chrome), toolbars/menus, layout modes (e.g., pages/pageless, columns, headers/footers, footnotes), inline & block formatting, lists/todos/folding, tables, embeds/images/chips, popovers, comments/suggestions, find & replace, and keyboard interactions. Include hard editor capabilities here so implementation either solves them or surfaces genuine `super_editor` gaps. For capabilities that are **API-only / keyboard-only / non-chrome** in the target app (e.g., programmatic table mutations or Delta serialization with no toolbar button on the target screen), explicitly label them as **headless / API-verified (no added UI chrome)** so downstream agents verify them via commands/tests without inventing extra buttons or drawers.
+- **Explicitly Out of Scope** — Non-document product infrastructure, **invented demo/showcase chrome not present in the target app**, and separate embedded apps that do not exercise `super_editor` (e.g., auth/accounts, cloud sync, database persistence, billing/admin settings UI, AI LLM/image-generation backends, live video call embeds, binary import/export pipelines, separate standalone vector drawing or spreadsheet/chart editors, CLI/extension marketplaces).
 
 ---
 
