@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-14T22:55:00Z",
+  "clone_directory": "app_clones/quill",
+  "target": {
+    "app_name": "Quill Rich Text Editor",
+    "vendor": "Slab",
+    "platform": "web_desktop",
+    "app_store_id": null,
+    "version": "2.0.3",
+    "version_release_date": "2024-11-30",
+    "visual_freshness_cutoff": "Quill v2.0.0 (2024-04-17) / v2.0.3 (2024-11-30)",
+    "default_theme": "Snow (Full Standalone)",
+    "canonical_surface_url": "https://quilljs.com/standalone/full (and https://quilljs.com/ Slide 2 Snow Full)",
+    "reference_viewport": {
+      "width": 1200,
+      "height": 860
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "scope": "scope.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_quilljs_homepage_snow_full.png",
+        "freshness": "live quilljs.com v2.0.3 (2026-12-14)",
+        "covers": [
+          "Authentic live quilljs.com homepage Snow Full demo slide",
+          "Single-row Snow Full toolbar with exact 18x18 SVG icons",
+          "Centered H1 title, inline hyperlinks, and zero invented host header bar inside the editor"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_quilljs_playground_snow.png",
+        "freshness": "live quilljs.com/playground/snow v2.0.3 (2026-12-14)",
+        "covers": [
+          "Authentic live quilljs.com Playground preview pane",
+          "Bare #FFFFFF Snow bordered toolbar + editor container with zero outer editor chrome",
+          "Italic 'Compose an epic...' placeholder"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_snow_full_standalone_idle.png",
+        "freshness": "supplementary quill@2.0.3 standalone/full isolation (2026-12-14)",
+        "covers": [
+          "Exact standalone/full Snow bordered container (#FFFFFF, 1px solid #CCCCCC)",
+          "9 ql-formats toolbar groups wrapping cleanly with 15px group gaps",
+          "H1, H2, inline bold/link/code, blockquote, checklist, Atom One Dark JS code block + language picker, KaTeX formula"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_snow_empty_placeholder.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Empty .ql-blank editor state",
+          "Italic 'Compose an epic...' placeholder in #666666"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_snow_toolbar_pickers_expanded.jpg",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Expanded Font picker with live Sans Serif / Serif / Monospace previews",
+          "Expanded Size picker with live Small / Normal / Large / Huge previews",
+          "Expanded Align icon picker (left, center, right, justify)"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_snow_color_and_background_pickers.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Expanded Text Color and Background Color 7x5 (35-swatch) grids",
+          "Expanded #CCCCCC picker border merging seamlessly into dropdown"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_snow_link_preview_and_edit_tooltips.jpg",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Snow Link Preview tooltip ('Visit URL: ... | Edit | Remove')",
+          "Snow Link Edit ('Enter link:'), Video ('Enter video:'), and Formula ('Enter formula:') tooltips"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_inline_formatting_and_scripts.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Bold, italic, underline, strike, inline code pill (#F0F0F0)",
+          "Font families, font sizes, subscript/superscript, foreground/background colors, links"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_headings_blockquote_rtl_align.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Headings H1-H4 scale",
+          "Blockquote 4px #CCCCCC left bar",
+          "Center/right alignment and RTL direction with Arabic text"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_lists_checklists_and_nesting.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "3-level ordered list counters (1. -> a. -> i. -> 1.)",
+          "Nested bullet lists",
+          "Interactive checklist checkboxes (checked item has no strikethrough)"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_code_block_syntax_and_language_picker.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "#23241F rounded code block container",
+          "Atom One Dark highlight.js token colors",
+          "Top-right 14-language selector overlay"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_embeds_image_video_formula.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Inline KaTeX formula embed",
+          "Centered image embed",
+          "Centered video iframe embed"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_table_module_layout.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Quill v2 table module fixed-width 100% layout",
+          "1px solid #000000 collapsed cell borders and 2px 5px padding"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_bubble_theme_selection_and_link.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Bubble theme frameless canvas with floating #444444 dark pill toolbar",
+          "Upward arrow pointer and B/I/Link/H1/H2/Quote icons",
+          "Bubble inline link editor mode with close x glyph"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_snow_default_compact_toolbar.png",
+        "freshness": "supplementary quill@2.0.3 isolation (2026-12-14)",
+        "covers": [
+          "Snow default compact 4-group toolbar (Header dropdown, B/I/U/Link, Ordered/Bullet, Clean)"
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_snow_formatting_and_checklist.mp4",
+        "filmstrip": "media/clips/01_snow_formatting_and_checklist.strip.png",
+        "duration_seconds": 4.0,
+        "freshness": "quill@2.0.3 headless capture (2026-12-14)",
+        "covers": [
+          "Selection formatting toggling bold and italic with #0066CC active toolbar icon tint",
+          "Checklist toggling and nested indent transition"
+        ]
+      },
+      {
+        "id": "C02",
+        "path": "media/clips/02_bubble_selection_and_link.mp4",
+        "filmstrip": "media/clips/02_bubble_selection_and_link.strip.png",
+        "duration_seconds": 4.0,
+        "freshness": "quill@2.0.3 headless capture (2026-12-14)",
+        "covers": [
+          "Bubble dark pill revealing on non-empty text selection",
+          "Active white bold icon state and inline link editing transition"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "zero_invented_chrome": true,
+    "total_media_size_bytes": 556000
+  }
+}
