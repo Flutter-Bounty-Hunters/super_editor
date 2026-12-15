@@ -322,7 +322,11 @@ class _SuperMessageMouseInteractorState extends State<SuperMessageMouseInteracto
     _clearSelection();
 
     if (docPosition != null) {
-      final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
+      final paragraphSelection = getTripleTapSelection(
+        document: widget.messageContext.document,
+        docPosition: docPosition,
+        docLayout: _docLayout,
+      );
       final didSelectParagraph = paragraphSelection != null;
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);

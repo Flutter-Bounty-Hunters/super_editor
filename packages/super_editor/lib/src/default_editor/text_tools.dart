@@ -117,6 +117,43 @@ DocumentSelection? getParagraphSelection({
   );
 }
 
+/// Returns the selection that a triple tap at [docPosition] makes, which is
+/// the paragraph at [docPosition], as returned by [getParagraphSelection].
+///
+/// An empty paragraph has no text to select, so for one the selection runs
+/// from the start of the paragraph to the start of the next node, which
+/// selects the paragraph's line break. Browsers select an empty paragraph the
+/// same way. When no node follows the empty paragraph, the selection is a
+/// caret in it.
+DocumentSelection? getTripleTapSelection({
+  required Document document,
+  required DocumentPosition docPosition,
+  required DocumentLayout docLayout,
+}) {
+  final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: docLayout);
+  if (paragraphSelection == null) {
+    return null;
+  }
+
+  final node = document.getNodeById(docPosition.nodeId);
+  if (node is! TextNode || node.text.isNotEmpty) {
+    return paragraphSelection;
+  }
+
+  final nextNode = document.getNodeAfterById(node.id);
+  if (nextNode == null) {
+    return paragraphSelection;
+  }
+
+  return DocumentSelection(
+    base: paragraphSelection.base,
+    extent: DocumentPosition(
+      nodeId: nextNode.id,
+      nodePosition: nextNode.beginningPosition,
+    ),
+  );
+}
+
 /// Expands a selection in both directions starting at [textPosition] until
 /// the selection reaches a newline, or the end of the available text.
 TextSelection expandPositionToParagraph({
