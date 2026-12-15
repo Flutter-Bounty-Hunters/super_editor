@@ -9,7 +9,7 @@ app_clones/<clone>/doc/clone_spec/
 ├── visual_spec.md
 ├── ux_behaviors.md
 ├── content_and_formatting_matrix.md
-├── feature_tiers.md
+├── scope.md
 ├── unknowns.md
 ├── sources.md
 └── media/
@@ -49,7 +49,7 @@ Machine-readable entry point and asset index.
     "design_tokens": "design_tokens.json",
     "ux_behaviors": "ux_behaviors.md",
     "content_and_formatting_matrix": "content_and_formatting_matrix.md",
-    "feature_tiers": "feature_tiers.md",
+    "scope": "scope.md",
     "unknowns": "unknowns.md",
     "sources": "sources.md"
   },
@@ -130,12 +130,10 @@ If a target app genuinely does not support one of these categories (e.g., iOS Me
 
 ---
 
-## 6. `feature_tiers.md`
-Clear scope triage for downstream cloning attempts:
-- **Tier 1 — Iconic Visual Identity & Core Everyday Editing** *(Must Have)*
-- **Tier 2 — Signature Rich Blocks, Popovers & Polish** *(High-Impact)*
-- **Tier 3 — Specialized Heavy Engines** *(Defer / Stretch — e.g., Mermaid, MathJax, PDF renderers, OCR)*
-- **Explicitly Out of Scope** *(Do Not Build — auth, sync, DB persistence, billing, settings UI, CLI/extensions)*
+## 6. `scope.md`
+Clear binary scope boundary for downstream cloning attempts (no artificial Tier 1 / Tier 2 / Tier 3 buckets):
+- **In Scope** — Every primary-screen document-editor capability of the target app to build and test in `super_editor`: window chrome, toolbars/menus, layout modes (e.g., pages/pageless, columns, headers/footers, footnotes), inline & block formatting, lists/todos/folding, tables, embeds/images/chips, popovers, comments/suggestions, find & replace, and keyboard interactions. Include hard editor capabilities here so implementation either solves them or surfaces genuine `super_editor` gaps.
+- **Explicitly Out of Scope** — Non-document product infrastructure and separate embedded apps that do not exercise `super_editor` (e.g., auth/accounts, cloud sync, database persistence, billing/admin settings UI, AI LLM/image-generation backends, live video call embeds, binary import/export pipelines, separate standalone vector drawing or spreadsheet/chart editors, CLI/extension marketplaces).
 
 ---
 
