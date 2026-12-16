@@ -75,6 +75,14 @@ void main() {
       expect(service.fetchSuggestionsForWord(const Locale("en"), text, spans.single.range).first, "store");
     });
 
+    test("fetchSuggestions finds every misspelled word", () {
+      const text = "Teh dog went to teh stor yesterday.";
+
+      final suggestions = plugin.fetchSuggestions(const Locale("en"), text);
+
+      expect(suggestions.map((s) => s.range.textInside(text)), ["Teh", "teh", "stor"]);
+    });
+
     test("counts words, completes, and reads replacements", () {
       expect(mac.countWords(text: "one two three", language: language), 3);
       expect(

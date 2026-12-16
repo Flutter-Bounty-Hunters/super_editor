@@ -83,7 +83,7 @@ class SuperEditorSpellCheckerPlugin {
       }
 
       // Place the offset after the current word to continue the search.
-      currentOffset += misspelledRange.end;
+      currentOffset = misspelledRange.end;
     }
 
     return result;
