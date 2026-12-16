@@ -42,7 +42,9 @@ class SlackPrimaryNavRail extends StatelessWidget {
               child: InkWell(
                 onTap: () => controller.selectHomeSubView(SlackHomeSubView.channel),
                 borderRadius: BorderRadius.circular(8),
-                child: SlackIcons.workspaceEmblem(),
+                child: SlackIcons.workspaceEmblem(
+                  label: _workspaceInitials(controller.workspaceName),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -821,4 +823,18 @@ class _SidebarDmRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _workspaceInitials(String workspaceName) {
+  final parts = workspaceName.trim().split(RegExp(r"\s+")).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) {
+    return "WS";
+  }
+  if (parts.first.length == 2 && RegExp(r"^[A-Za-z0-9]{2}$").hasMatch(parts.first)) {
+    return parts.first.toUpperCase();
+  }
+  if (parts.length >= 2) {
+    return "${parts[0][0]}${parts[1][0]}".toUpperCase();
+  }
+  return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
 }

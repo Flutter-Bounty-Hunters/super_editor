@@ -488,7 +488,7 @@ class SlackSeedWorkspace {
       ),
     ];
 
-    return SlackSeedWorkspace._(
+    return SlackSeedWorkspace(
       workspaceName: "A1 Company",
       currentUser: matt,
       users: users,
@@ -498,7 +498,7 @@ class SlackSeedWorkspace {
     );
   }
 
-  const SlackSeedWorkspace._({
+  const SlackSeedWorkspace({
     required this.workspaceName,
     required this.currentUser,
     required this.users,

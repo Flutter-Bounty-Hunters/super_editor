@@ -4,6 +4,7 @@ import "package:website/amber/amber_page.dart";
 import "package:website/byline/byline_page.dart";
 import "package:website/elephant/elephant_page.dart";
 import "package:website/feather/feather_page.dart";
+import "package:website/spindle/spindle_page.dart";
 import "package:website/super_docs/super_docs_page.dart";
 
 class Header extends StatelessWidget {
@@ -38,40 +39,45 @@ class Header extends StatelessWidget {
     return const Row(
       children: [
         _RouteLink(
+          routeName: SpindlePage.routeName,
+          child: Text("Spindle Demo"),
+        ),
+        SizedBox(width: 4),
+        _RouteLink(
           routeName: FeatherPage.routeName,
           child: Text("Feather Demo"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _RouteLink(
           routeName: SuperDocsPage.routeName,
           child: Text("Super Docs Demo"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _RouteLink(
           routeName: BylinePage.routeName,
           child: Text("Byline Demo"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _RouteLink(
           routeName: AmberPage.routeName,
           child: Text("Amber Demo"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _RouteLink(
           routeName: ElephantPage.routeName,
           child: Text("Elephant Demo"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _Link(
           url: "https://github.com/superlistapp/super_editor",
           child: Text("Github"),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 4),
         _Link(
           url: "https://github.com/superlistapp/super_editor/wiki",
           child: Text("Docs"),
         ),
-        SizedBox(width: 16),
+        SizedBox(width: 12),
         _DownloadButton(),
       ],
     );
@@ -156,6 +162,12 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                   Column(
                     children: [
                       const SizedBox(height: 16),
+                      _RouteLink(
+                        routeName: SpindlePage.routeName,
+                        onBeforeNavigate: _toggle,
+                        child: const Text("Spindle Demo"),
+                      ),
+                      const SizedBox(height: 8),
                       _RouteLink(
                         routeName: FeatherPage.routeName,
                         onBeforeNavigate: _toggle,

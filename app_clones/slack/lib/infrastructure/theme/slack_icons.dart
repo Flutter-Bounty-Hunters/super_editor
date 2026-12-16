@@ -135,22 +135,27 @@ abstract final class SlackIcons {
   }
 
   /// Brand workspace emblem rendered in the top-left of the primary nav rail (`S01`).
-  static Widget workspaceEmblem({double size = 36}) {
+  static Widget workspaceEmblem({
+    double size = 36,
+    String label = "A1",
+    Color backgroundColor = const Color(0xFF1EC8B5),
+    Color foregroundColor = const Color(0xFF1D1C1D),
+  }) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFF1EC8B5),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
       alignment: Alignment.center,
-      child: const Text(
-        "A1",
+      child: Text(
+        label,
         style: TextStyle(
           fontFamily: SlackTypography.primaryFontFamily,
           fontSize: 15,
           fontWeight: FontWeight.w900,
-          color: Color(0xFF1D1C1D),
+          color: foregroundColor,
           letterSpacing: -0.5,
         ),
       ),

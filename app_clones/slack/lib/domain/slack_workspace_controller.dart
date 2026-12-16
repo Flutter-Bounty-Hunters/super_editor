@@ -13,9 +13,11 @@ class SlackWorkspaceController extends ChangeNotifier {
   SlackWorkspaceController({
     SlackColorMode initialColorMode = SlackColorMode.light,
     SlackLinkUnfurlFetcher? linkUnfurlFetcher,
+    SlackSeedWorkspace? seedWorkspace,
+    this.paletteOverride,
   })  : _colorMode = initialColorMode,
         _linkUnfurlFetcher = linkUnfurlFetcher ?? fetchSlackLinkUnfurl {
-    final seed = SlackSeedWorkspace.create();
+    final seed = seedWorkspace ?? SlackSeedWorkspace.create();
     workspaceName = seed.workspaceName;
     _currentUserId = seed.currentUser.id;
     _users = {for (final u in seed.users) u.id: u};
@@ -36,6 +38,7 @@ class SlackWorkspaceController extends ChangeNotifier {
   late final List<SlackChannel> _channels;
   late final Map<String, List<SlackMessage>> _messagesByChannel;
   late final List<SlackScheduledMessage> _scheduledMessages;
+  final SlackPalette? paletteOverride;
   final SlackLinkUnfurlFetcher _linkUnfurlFetcher;
   final Set<Future<void>> _pendingUnfurlFutures = {};
 
@@ -76,7 +79,7 @@ class SlackWorkspaceController extends ChangeNotifier {
   // --- Read-only Accessors ---
 
   SlackColorMode get colorMode => _colorMode;
-  SlackPalette get palette => SlackPalette.forMode(_colorMode);
+  SlackPalette get palette => paletteOverride ?? SlackPalette.forMode(_colorMode);
   bool get isMarkupMode => _isMarkupMode;
   SlackNavSection get navSection => _navSection;
   SlackHomeSubView get homeSubView => _homeSubView;
