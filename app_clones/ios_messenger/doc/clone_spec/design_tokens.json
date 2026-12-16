@@ -1,0 +1,96 @@
+{
+  "target_version": "Apple Messages on iOS 26 (iOS 26.5 Simulator 23F77 + Apple Support iOS 26 assets)",
+  "sampling_method": "Programmatic RGB pixel sampling via .agents/skills/create-clone-spec/scripts/sample_colors.py on lossless PNG captures (S01, S02, S03, S04, S12) and Apple Newsroom poll capture (S10).",
+  "themes": {
+    "light": {
+      "surfaces": {
+        "canvas_background": { "hex": "#FFFFFF", "source": "S01", "notes": "Primary default conversation background" },
+        "composer_glass_fill": { "hex": "#FDFDFD", "source": "S02", "notes": "Translucent Liquid Glass composer pill & circular + button fill (at ~86% opacity over content)" },
+        "header_glass_pill": { "hex": "#FFFFFF", "source": "S01", "notes": "Floating Liquid Glass back, contact name, and FaceTime pills (~88% opacity + backdrop blur)" },
+        "incoming_bubble_fill": { "hex": "#E9E9EA", "source": "S04", "notes": "Incoming message bubble fill on default white canvas" },
+        "formatting_sheet_background": { "hex": "#E2E4E6", "source": "S04", "notes": "Text Formatting & Effects keyboard sheet surface" },
+        "formatting_card_fill": { "hex": "#FBFBFB", "source": "S04", "notes": "Individual Text Effect option pill button fill" },
+        "send_later_bubble_fill": { "hex": "#FFFFFF", "source": "S09", "notes": "Scheduled outgoing bubble fill inside dashed blue outline" }
+      },
+      "accents_and_borders": {
+        "imessage_bubble_top": { "hex": "#44B5FB", "source": "S01", "notes": "Outgoing iMessage bubble luminous iOS 26 top gradient stop" },
+        "imessage_bubble_bottom": { "hex": "#269FFC", "source": "S10", "notes": "Outgoing iMessage bubble lower gradient stop (vibrant iOS 26 sky-azure)" },
+        "send_button_blue": { "hex": "#0088FF", "source": "S04", "notes": "Active iMessage Send capsule button & check confirm fill" },
+        "caret_blue": { "hex": "#0283F4", "source": "S02", "notes": "Active text insertion caret inside composer" },
+        "rcs_sms_bubble_green": { "hex": "#4BDD70", "source": "S12", "notes": "Outgoing RCS / SMS green message bubble fill" },
+        "glass_hairline_border": { "hex": "#E8E8E9", "source": "S01", "notes": "Subtle specular rim on Liquid Glass pills in light mode" },
+        "poll_option_active": { "hex": "#FEBD61", "source": "S10", "notes": "Leading/selected interactive poll option bar fill" },
+        "poll_option_inactive": { "hex": "#FFF4E2", "source": "S10", "notes": "Unselected interactive poll option pill fill" },
+        "send_later_dashed_border": { "hex": "#6BC5FB", "source": "S01", "notes": "Light iMessage blue dashed stroke for scheduled messages" }
+      },
+      "text": {
+        "primary": { "hex": "#000000", "source": "S02", "notes": "Incoming bubble text, composer input text, contact pill title" },
+        "on_outgoing_bubble": { "hex": "#FFFFFF", "source": "S01", "notes": "White text on blue iMessage and green RCS/SMS bubbles" },
+        "secondary_metadata": { "hex": "#8E8E93", "source": "S01", "notes": "Timestamps, Delivered/Read receipts, sender names, placeholder text (antialiased mid-gray over white)" },
+        "placeholder": { "hex": "#AEAEB2", "source": "S01", "notes": "iMessage composer placeholder and inactive mic icon" },
+        "action_link": { "hex": "#0088FF", "source": "S04", "notes": "Edited link, Replies count link, and active action tints" }
+      }
+    },
+    "dark": {
+      "surfaces": {
+        "canvas_background": { "hex": "#000000", "source": "S03", "notes": "Primary OLED black conversation canvas in dark mode (modal sheet canvas #1C1C1E)" },
+        "modal_sheet_background": { "hex": "#1C1C1E", "source": "S03", "notes": "Elevated modal/New Message sheet canvas in dark mode" },
+        "composer_glass_fill": { "hex": "#1A1A1C", "source": "S03", "notes": "Dark Liquid Glass composer pill & + button fill (~82% opacity + blur)" },
+        "incoming_bubble_fill": { "hex": "#262629", "source": "S03", "notes": "Dark mode incoming message bubble fill" },
+        "formatting_sheet_background": { "hex": "#1B1B1D", "source": "S03", "notes": "Dark keyboard & Text Formatting sheet surface" },
+        "formatting_card_fill": { "hex": "#404041", "source": "S03", "notes": "Dark keyboard key / Text Effect pill button fill" }
+      },
+      "accents_and_borders": {
+        "imessage_bubble_top": { "hex": "#269FFC", "source": "S10", "notes": "Outgoing iMessage bubble blue in dark mode" },
+        "imessage_bubble_bottom": { "hex": "#0088FF", "source": "S04", "notes": "Outgoing iMessage bubble lower stop in dark mode" },
+        "send_button_blue": { "hex": "#0088FF", "source": "S04", "notes": "Active Send capsule button" },
+        "caret_blue": { "hex": "#0892FA", "source": "S03", "notes": "Dark mode text insertion caret" },
+        "rcs_sms_bubble_green": { "hex": "#34D85D", "source": "S12", "notes": "Outgoing RCS / SMS green bubble in dark mode" },
+        "glass_hairline_border": { "hex": "#242427", "source": "S03", "notes": "Subtle specular rim on dark Liquid Glass pills" }
+      },
+      "text": {
+        "primary": { "hex": "#FFFFFF", "source": "S03", "notes": "Primary text in dark mode bubbles and composer" },
+        "on_outgoing_bubble": { "hex": "#FFFFFF", "source": "S01", "notes": "White text on blue/green outgoing bubbles" },
+        "secondary_metadata": { "hex": "#8E8E93", "source": "S03", "notes": "Timestamps, Delivered/Read receipts, sender labels" },
+        "placeholder": { "hex": "#727273", "source": "S03", "notes": "Composer placeholder and subtle glyphs in dark mode" }
+      }
+    }
+  },
+  "typography": {
+    "primary_font": "SF Pro Text / SF Pro Display (system Cupertino sans-serif; fallback: -apple-system, Roboto, sans-serif)",
+    "monospace_font": "SF Mono (only used if monospace is pasted; Messages has no inline code styling)",
+    "body_font_size_px": 17,
+    "body_line_height": 1.28,
+    "composer_font_size_px": 17,
+    "contact_pill_title_size_px": 15,
+    "contact_pill_title_weight": 600,
+    "sender_label_size_px": 12,
+    "timestamp_size_px": 11.5,
+    "receipt_status_size_px": 11.5,
+    "standalone_emoji_size_px": 46,
+    "inbox_large_title_size_px": 34
+  },
+  "layout_and_radii": {
+    "reference_viewport_px": { "width": 402, "height": 874 },
+    "top_glass_button_size_px": 44,
+    "contact_avatar_size_px": 48,
+    "contact_name_pill_height_px": 30,
+    "contact_name_pill_radius_px": 15,
+    "bubble_corner_radius_px": 19,
+    "bubble_max_width_fraction": 0.74,
+    "bubble_horizontal_padding_px": 13,
+    "bubble_vertical_padding_px": 8,
+    "grouped_message_gap_px": 2.5,
+    "speaker_switch_gap_px": 10,
+    "composer_plus_button_size_px": 38,
+    "composer_pill_min_height_px": 40,
+    "composer_pill_radius_px": 20,
+    "send_capsule_width_px": 40,
+    "send_capsule_height_px": 28,
+    "send_capsule_radius_px": 14,
+    "tapback_bar_height_px": 54,
+    "tapback_bar_radius_px": 27,
+    "context_menu_radius_px": 24,
+    "caret_width_px": 2.0
+  }
+}

@@ -1,0 +1,1906 @@
+import "dart:math" as math;
+import "dart:ui";
+
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:ios_messenger/domain/messages_models.dart";
+import "package:ios_messenger/domain/messages_seed_data.dart";
+import "package:ios_messenger/editor/messages_attributions.dart";
+import "package:ios_messenger/theme/messages_theme.dart";
+import "package:ios_messenger/widgets/animated_rich_message_text.dart";
+import "package:ios_messenger/widgets/message_avatar.dart";
+import "package:material_ui/material_ui.dart";
+
+/// Renders a single Apple Messages transcript item (bubble, photo/stack, interactive Poll,
+/// playable audio waveform, rich link card, location pin, sticker, standalone emoji,
+/// inline reply quote/connector, Tapback badges, Swipe-to-Reply, Invisible Ink, and receipts).
+class MessageBubbleRow extends StatefulWidget {
+  const MessageBubbleRow({
+    super.key,
+    required this.message,
+    required this.thread,
+    required this.showTail,
+    required this.showSenderName,
+    required this.showSenderAvatar,
+    required this.showDeliveryReceipt,
+    required this.replyCount,
+    required this.isEditHistoryExpanded,
+    required this.isInvisibleInkRevealed,
+    required this.isAudioPlaying,
+    required this.audioProgress,
+    required this.timestampRevealFraction,
+    required this.onLongPress,
+    required this.onDoubleTap,
+    required this.onSwipeReply,
+    required this.onTapTapbackBadge,
+    required this.onTapReplyCount,
+    required this.onTapEditedBadge,
+    required this.onRevealInvisibleInk,
+    required this.onReplayScreenEffect,
+    required this.onTogglePollVote,
+    required this.onAddPollChoice,
+    required this.onToggleAudioPlay,
+    required this.onScrubAudio,
+    required this.onTapPhoto,
+    required this.onEditScheduledMessage,
+    this.quotedParentMessage,
+  });
+
+  final ChatMessage message;
+  final ConversationThread thread;
+  final bool showTail;
+  final bool showSenderName;
+  final bool showSenderAvatar;
+  final bool showDeliveryReceipt;
+  final int replyCount;
+  final bool isEditHistoryExpanded;
+  final bool isInvisibleInkRevealed;
+  final bool isAudioPlaying;
+  final double audioProgress;
+  final double timestampRevealFraction;
+  final ChatMessage? quotedParentMessage;
+
+  final VoidCallback onLongPress;
+  final VoidCallback onDoubleTap;
+  final VoidCallback onSwipeReply;
+  final VoidCallback onTapTapbackBadge;
+  final VoidCallback onTapReplyCount;
+  final VoidCallback onTapEditedBadge;
+  final VoidCallback onRevealInvisibleInk;
+  final VoidCallback onReplayScreenEffect;
+  final void Function(String optionId) onTogglePollVote;
+  final void Function(String choiceText) onAddPollChoice;
+  final VoidCallback onToggleAudioPlay;
+  final void Function(double fraction) onScrubAudio;
+  final void Function(PhotoAttachment photo) onTapPhoto;
+  final VoidCallback onEditScheduledMessage;
+
+  @override
+  State<MessageBubbleRow> createState() => _MessageBubbleRowState();
+}
+
+class _MessageBubbleRowState extends State<MessageBubbleRow>
+    with SingleTickerProviderStateMixin {
+  double _swipeReplyOffset = 0;
+  var _addingPollChoice = false;
+  final _pollChoiceController = TextEditingController();
+  late final AnimationController _bubbleEffectController;
+
+  @override
+  void initState() {
+    super.initState();
+    _bubbleEffectController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    if (widget.message.bubbleEffect == BubbleEffect.slam ||
+        widget.message.bubbleEffect == BubbleEffect.loud ||
+        widget.message.bubbleEffect == BubbleEffect.gentle) {
+      _bubbleEffectController.forward();
+    } else {
+      _bubbleEffectController.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollChoiceController.dispose();
+    _bubbleEffectController.dispose();
+    super.dispose();
+  }
+
+  bool get _isOutgoing => widget.message.senderId == currentUserId;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MessagesPalette.of(context);
+    final msg = widget.message;
+
+    // Centered system notice or "You unsent a message" (S08).
+    if (msg.isUnsent || msg.isSystemNotice) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
+        child: Center(
+          child: Text(
+            msg.text.toPlainText(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: widget.thread.backgroundStyle.hasArtwork
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : palette.secondaryText,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final sender = widget.thread.participantById(msg.senderId);
+    final hasWallpaper = widget.thread.backgroundStyle.hasArtwork;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragUpdate: (details) {
+        if (details.delta.dx > 0 || _swipeReplyOffset > 0) {
+          setState(() {
+            _swipeReplyOffset = (_swipeReplyOffset + details.delta.dx).clamp(0.0, 62.0);
+          });
+        }
+      },
+      onHorizontalDragEnd: (_) {
+        if (_swipeReplyOffset >= 40) {
+          widget.onSwipeReply();
+        }
+        setState(() {
+          _swipeReplyOffset = 0;
+        });
+      },
+      onHorizontalDragCancel: () {
+        setState(() {
+          _swipeReplyOffset = 0;
+        });
+      },
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (_swipeReplyOffset > 4)
+            Positioned(
+              left: 12,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Opacity(
+                  opacity: (_swipeReplyOffset / 44).clamp(0.0, 1.0),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: palette.incomingBubbleFill.withValues(alpha: 0.9),
+                    ),
+                    child: Icon(
+                      CupertinoIcons.reply,
+                      size: 16,
+                      color: palette.primaryText,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // Per-message timestamp revealed along right margin when swiping left.
+          if (widget.timestampRevealFraction > 0.01)
+            Positioned(
+              right: 8,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Opacity(
+                  opacity: widget.timestampRevealFraction.clamp(0.0, 1.0),
+                  child: Text(
+                    _formatClockTime(msg.sentAt),
+                    style: TextStyle(
+                      fontSize: MessagesTypography.timestampSize,
+                      color: hasWallpaper
+                          ? Colors.white.withValues(alpha: 0.85)
+                          : palette.secondaryText,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Transform.translate(
+            offset: Offset(
+              _swipeReplyOffset - (widget.timestampRevealFraction * 58),
+              0,
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 12,
+                right: 12,
+                top: msg.tapbacks.isNotEmpty ? 16 : 0,
+              ),
+              child: Column(
+                crossAxisAlignment:
+                    _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: [
+                  if (msg.isScheduled) _buildScheduledHeader(palette, hasWallpaper),
+                  if (widget.quotedParentMessage != null)
+                    _buildQuotedParentPreview(palette, hasWallpaper),
+                  if (widget.showSenderName && !_isOutgoing && sender != null)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left: widget.thread.isGroup ? 44 : 14,
+                        bottom: 3,
+                        top: 4,
+                      ),
+                      child: Text(
+                        sender.fullName,
+                        style: TextStyle(
+                          fontSize: MessagesTypography.senderLabelSize,
+                          color: hasWallpaper
+                              ? Colors.white.withValues(alpha: 0.86)
+                              : palette.secondaryText,
+                        ),
+                      ),
+                    ),
+                  if (widget.isEditHistoryExpanded && msg.editHistory.isNotEmpty)
+                    _buildEditHistoryStack(palette),
+                  Row(
+                    mainAxisAlignment:
+                        _isOutgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (!_isOutgoing && widget.thread.isGroup) ...[
+                        SizedBox(
+                          width: 30,
+                          child: widget.showSenderAvatar && sender != null
+                              ? ParticipantAvatar(participant: sender, size: 28)
+                              : const SizedBox.shrink(),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      Flexible(
+                        child: _buildInteractiveBubbleContainer(
+                          context,
+                          palette,
+                          hasWallpaper,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (msg.poll != null) ...[
+                    const SizedBox(height: 6),
+                    _buildPollOptionsStack(palette, msg.poll!),
+                  ],
+                  if (widget.replyCount > 0)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: 4,
+                        left: !_isOutgoing && widget.thread.isGroup ? 44 : 12,
+                        right: _isOutgoing ? 12 : 0,
+                      ),
+                      child: GestureDetector(
+                        onTap: widget.onTapReplyCount,
+                        child: Text(
+                          "${widget.replyCount} ${widget.replyCount == 1 ? "Reply" : "Replies"}",
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: hasWallpaper
+                                ? Colors.white
+                                : palette.actionLinkBlue,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (msg.screenEffect != ScreenEffect.none)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, right: 6, left: 6),
+                      child: GestureDetector(
+                        onTap: widget.onReplayScreenEffect,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.arrow_counterclockwise,
+                              size: 12,
+                              color: hasWallpaper
+                                  ? Colors.white
+                                  : palette.actionLinkBlue,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              "Replay ${msg.screenEffect.label}",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: hasWallpaper
+                                    ? Colors.white
+                                    : palette.actionLinkBlue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (widget.showDeliveryReceipt && _isOutgoing && !msg.isScheduled)
+                    _buildDeliveryReceipt(palette, hasWallpaper),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScheduledHeader(MessagesPalette palette, bool hasWallpaper) {
+    final scheduled = widget.message.scheduledFor!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      child: Center(
+        child: Column(
+          children: [
+            Text(
+              "Send Later",
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: hasWallpaper ? Colors.white70 : palette.secondaryText,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _formatScheduledDateTime(scheduled),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: hasWallpaper ? Colors.white70 : palette.secondaryText,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: widget.onEditScheduledMessage,
+                  child: Text(
+                    "Edit",
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: hasWallpaper ? Colors.white : palette.actionLinkBlue,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuotedParentPreview(MessagesPalette palette, bool hasWallpaper) {
+    final parent = widget.quotedParentMessage!;
+    final snippet = parent.text.toPlainText().trim().isNotEmpty
+        ? parent.text.toPlainText().trim()
+        : (parent.photos.isNotEmpty
+            ? "Photo"
+            : (parent.audio != null ? "Audio Message" : "Message"));
+    return Padding(
+      padding: EdgeInsets.only(
+        left: !_isOutgoing && widget.thread.isGroup ? 36 : 8,
+        right: _isOutgoing ? 8 : 0,
+        bottom: 3,
+      ),
+      child: GestureDetector(
+        onTap: widget.onTapReplyCount,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (!_isOutgoing)
+              Container(
+                width: 2.5,
+                height: 22,
+                margin: const EdgeInsets.only(right: 6, bottom: 2),
+                decoration: BoxDecoration(
+                  color: palette.replyConnectorColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                decoration: BoxDecoration(
+                  color: hasWallpaper
+                      ? Colors.white.withValues(alpha: 0.24)
+                      : palette.incomingBubbleFill.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: hasWallpaper
+                        ? Colors.white.withValues(alpha: 0.35)
+                        : palette.separatorColor,
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  snippet,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: hasWallpaper
+                        ? Colors.white.withValues(alpha: 0.9)
+                        : palette.secondaryText,
+                  ),
+                ),
+              ),
+            ),
+            if (_isOutgoing)
+              Container(
+                width: 2.5,
+                height: 22,
+                margin: const EdgeInsets.only(left: 6, bottom: 2),
+                decoration: BoxDecoration(
+                  color: palette.replyConnectorColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditHistoryStack(MessagesPalette palette) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (final rev in widget.message.editHistory)
+            Container(
+              margin: const EdgeInsets.only(bottom: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.72,
+              ),
+              decoration: BoxDecoration(
+                color: palette.outgoingIMessageBottom.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: Text(
+                rev.text.toPlainText(),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: palette.isDark ? Colors.white70 : const Color(0xFF1F3B5C),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeliveryReceipt(MessagesPalette palette, bool hasWallpaper) {
+    final msg = widget.message;
+    final statusLabel = switch (msg.deliveryStatus) {
+      DeliveryStatus.read => "Read ${_formatClockTime(msg.readAt ?? msg.sentAt)}",
+      DeliveryStatus.sending => "Sending...",
+      DeliveryStatus.delivered => "Delivered",
+      DeliveryStatus.scheduled => "Scheduled",
+    };
+    final textColor = hasWallpaper
+        ? Colors.white.withValues(alpha: 0.85)
+        : palette.secondaryText;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 3, right: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            statusLabel,
+            style: TextStyle(
+              fontSize: MessagesTypography.receiptSize,
+              fontWeight: FontWeight.w500,
+              color: textColor,
+            ),
+          ),
+          if (msg.isEdited) ...[
+            Text(
+              " • ",
+              style: TextStyle(
+                fontSize: MessagesTypography.receiptSize,
+                color: textColor,
+              ),
+            ),
+            GestureDetector(
+              onTap: widget.onTapEditedBadge,
+              child: Text(
+                widget.isEditHistoryExpanded ? "Hide Edits" : "Edited",
+                style: TextStyle(
+                  fontSize: MessagesTypography.receiptSize,
+                  fontWeight: FontWeight.w600,
+                  color: hasWallpaper ? Colors.white : palette.actionLinkBlue,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInteractiveBubbleContainer(
+    BuildContext context,
+    MessagesPalette palette,
+    bool hasWallpaper,
+  ) {
+    final msg = widget.message;
+    final plain = msg.text.toPlainText();
+    final isBigEmoji = !msg.hasAttachments &&
+        !msg.isScheduled &&
+        isStandaloneEmojiMessage(plain);
+
+    Widget core;
+    if (msg.standaloneSticker != null) {
+      core = _buildStandaloneSticker(msg.standaloneSticker!);
+    } else if (isBigEmoji) {
+      core = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          plain.trim(),
+          style: const TextStyle(
+            fontSize: MessagesTypography.standaloneEmojiSize,
+            height: 1.15,
+          ),
+        ),
+      );
+    } else {
+      core = _buildBubbleCard(context, palette, hasWallpaper);
+    }
+
+    // Apply Bubble Effect animation (Slam / Loud / Gentle).
+    if (msg.bubbleEffect == BubbleEffect.slam ||
+        msg.bubbleEffect == BubbleEffect.loud ||
+        msg.bubbleEffect == BubbleEffect.gentle) {
+      core = AnimatedBuilder(
+        animation: _bubbleEffectController,
+        builder: (context, child) {
+          final t = _bubbleEffectController.value;
+          var scale = 1.0;
+          if (msg.bubbleEffect == BubbleEffect.slam) {
+            scale = t < 0.6 ? lerpDouble(1.45, 0.94, t / 0.6)! : lerpDouble(0.94, 1.0, (t - 0.6) / 0.4)!;
+          } else if (msg.bubbleEffect == BubbleEffect.loud) {
+            scale = t < 0.5 ? lerpDouble(0.85, 1.22, t / 0.5)! : lerpDouble(1.22, 1.0, (t - 0.5) / 0.5)!;
+          } else if (msg.bubbleEffect == BubbleEffect.gentle) {
+            scale = lerpDouble(0.72, 1.0, Curves.easeOutCubic.transform(t))!;
+          }
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: core,
+      );
+    }
+
+    // Invisible Ink shimmer veil until tapped/scratched (`S05`).
+    if (msg.bubbleEffect == BubbleEffect.invisibleInk && !widget.isInvisibleInkRevealed) {
+      core = GestureDetector(
+        onTap: widget.onRevealInvisibleInk,
+        onPanUpdate: (_) => widget.onRevealInvisibleInk(),
+        child: Stack(
+          children: [
+            core,
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(19),
+                child: _InvisibleInkOverlay(isOutgoing: _isOutgoing),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onLongPress: widget.onLongPress,
+      onDoubleTap: widget.onDoubleTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          core,
+          // Peel-and-place attached stickers (`S06`).
+          for (int i = 0; i < msg.attachedStickers.length; i++)
+            Positioned(
+              top: -12 + (i * 8),
+              right: _isOutgoing ? null : -14,
+              left: _isOutgoing ? -14 : null,
+              child: Transform.rotate(
+                angle: msg.attachedStickers[i].rotationRadians,
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: msg.attachedStickers[i].backgroundColor,
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    msg.attachedStickers[i].emoji,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                ),
+              ),
+            ),
+          // Tapback thought-bubble badge (`S07`, `S11`).
+          if (msg.tapbacks.isNotEmpty)
+            Positioned(
+              top: -16,
+              left: _isOutgoing ? -10 : null,
+              right: _isOutgoing ? null : -10,
+              child: GestureDetector(
+                onTap: widget.onTapTapbackBadge,
+                child: _TapbackThoughtBadge(
+                  reactions: msg.tapbacks,
+                  isOutgoingBubble: _isOutgoing,
+                  palette: palette,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBubbleCard(
+    BuildContext context,
+    MessagesPalette palette,
+    bool hasWallpaper,
+  ) {
+    final msg = widget.message;
+    final maxBubbleWidth = MediaQuery.sizeOf(context).width * 0.74;
+    final hasText = msg.text.toPlainText().trim().isNotEmpty;
+
+    final children = <Widget>[];
+
+    // 1. Photos or Multi-Photo Stack (`S08`)
+    if (msg.photos.isNotEmpty) {
+      children.add(
+        _buildPhotoAttachmentWidget(
+          msg.photos,
+          maxWidth: maxBubbleWidth,
+          showTail: widget.showTail && !hasText && msg.linkPreview == null,
+        ),
+      );
+      if (hasText) {
+        children.add(const SizedBox(height: 4));
+      }
+    }
+
+    // 2. Audio Message Waveform Bubble (`S07`)
+    if (msg.audio != null) {
+      children.add(
+        _buildAudioBubble(palette, msg.audio!, maxBubbleWidth, hasWallpaper),
+      );
+    }
+
+    // 3. Location Map Pin Card
+    if (msg.location != null) {
+      children.add(
+        _buildLocationCard(palette, msg.location!, maxBubbleWidth),
+      );
+    }
+
+    // 4. Rich Link / Collaboration Preview Card (`S14`)
+    if (msg.linkPreview != null) {
+      children.add(
+        _buildLinkPreviewCard(palette, msg.linkPreview!, maxBubbleWidth),
+      );
+      if (hasText) {
+        children.add(const SizedBox(height: 4));
+      }
+    }
+
+    // 5. Text Bubble (with Bezier tail or Send Later dashed border)
+    if (hasText) {
+      final isBlue = _isOutgoing && widget.thread.transport.isBlue;
+      final isGreen = _isOutgoing && !widget.thread.transport.isBlue;
+      final isDarkIncomingSurface = !_isOutgoing && (palette.isDark || hasWallpaper);
+      final textColor = msg.isScheduled
+          ? palette.primaryText
+          : (_isOutgoing
+              ? palette.onOutgoingBubbleText
+              : (isDarkIncomingSurface ? Colors.white : palette.primaryText));
+
+      final textWidget = AnimatedRichMessageText(
+        text: msg.text,
+        baseStyle: TextStyle(
+          fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+          fontSize: MessagesTypography.bodySize,
+          height: MessagesTypography.bodyLineHeight,
+          color: textColor,
+          fontFamilyFallback: MessagesTypography.fontFallback,
+        ),
+        palette: palette,
+        isOnDarkBubble: _isOutgoing && !msg.isScheduled,
+      );
+
+      final bubble = ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+        child: CustomPaint(
+          painter: MessageBubblePainter(
+            isOutgoing: _isOutgoing,
+            showTail: widget.showTail,
+            fillColor: msg.isScheduled
+                ? (palette.isDark ? palette.canvasBackground : Colors.white)
+                : (isGreen
+                    ? palette.outgoingGreenBubble
+                    : (isBlue
+                        ? palette.outgoingIMessageBottom
+                        : (hasWallpaper
+                            ? palette.incomingBubbleOnWallpaperFill
+                            : palette.incomingBubbleFill))),
+            gradientTopColor: isBlue && !msg.isScheduled
+                ? palette.outgoingIMessageTop
+                : null,
+            gradientBottomColor: isBlue && !msg.isScheduled
+                ? palette.outgoingIMessageBottom
+                : null,
+            dashedBorderColor:
+                msg.isScheduled ? palette.sendLaterDashedBorder : null,
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              _isOutgoing ? 13 : 18,
+              8,
+              _isOutgoing ? 18 : 13,
+              9,
+            ),
+            child: textWidget,
+          ),
+        ),
+      );
+
+      children.add(bubble);
+    }
+
+    if (children.length == 1) {
+      return children.first;
+    }
+    return Column(
+      crossAxisAlignment:
+          _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+
+  Widget _buildPhotoAttachmentWidget(
+    List<PhotoAttachment> photos, {
+    required double maxWidth,
+    required bool showTail,
+  }) {
+    final width = math.min(maxWidth, 232.0);
+    if (photos.length == 1) {
+      final photo = photos.first;
+      return GestureDetector(
+        onTap: () => widget.onTapPhoto(photo),
+        child: _PhotoArtworkCard(
+          photo: photo,
+          width: width,
+          height: width / photo.aspectRatio,
+        ),
+      );
+    }
+
+    // Fanned multi-photo stack (like iMessage photo stacks).
+    return SizedBox(
+      width: width + 14,
+      height: (width / 1.25) + 12,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (int i = photos.length - 1; i >= 0; i--)
+            Transform.translate(
+              offset: Offset((i == 0 ? 0 : (i.isOdd ? 8 : -8)), i * 3.0),
+              child: Transform.rotate(
+                angle: i == 0 ? 0 : (i.isOdd ? 0.055 : -0.055),
+                child: GestureDetector(
+                  onTap: () => widget.onTapPhoto(photos[i]),
+                  child: _PhotoArtworkCard(
+                    photo: photos[i],
+                    width: width - 8,
+                    height: (width - 8) / 1.25,
+                    badgeLabel: i == 0 ? "${photos.length} Photos" : null,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAudioBubble(
+    MessagesPalette palette,
+    AudioAttachment audio,
+    double maxWidth,
+    bool hasWallpaper,
+  ) {
+    final isOutgoing = _isOutgoing;
+    final bgColor = isOutgoing
+        ? palette.outgoingIMessageBottom
+        : (hasWallpaper
+            ? palette.incomingBubbleOnWallpaperFill
+            : palette.incomingBubbleFill);
+    final fgColor = isOutgoing || palette.isDark || hasWallpaper
+        ? Colors.white
+        : palette.primaryText;
+    final progress = widget.isAudioPlaying ? widget.audioProgress : 0.0;
+    final remainingSeconds =
+        (audio.durationSeconds * (1.0 - progress)).ceil().clamp(0, audio.durationSeconds);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: math.min(maxWidth, 260)),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: widget.onToggleAudioPlay,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: fgColor.withValues(alpha: 0.18),
+                    ),
+                    child: Icon(
+                      widget.isAudioPlaying
+                          ? CupertinoIcons.pause_fill
+                          : CupertinoIcons.play_fill,
+                      size: 15,
+                      color: fgColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GestureDetector(
+                    onTapDown: (details) {
+                      final box = context.findRenderObject() as RenderBox?;
+                      if (box != null && box.size.width > 0) {
+                        widget.onScrubAudio(
+                          (details.localPosition.dx / 140).clamp(0.0, 1.0),
+                        );
+                      }
+                    },
+                    child: SizedBox(
+                      height: 26,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          for (int i = 0; i < audio.waveformSamples.length; i++)
+                            Container(
+                              width: 2.5,
+                              height: 6 + (audio.waveformSamples[i] * 18),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2),
+                                color: (i / audio.waveformSamples.length) <= progress
+                                    ? fgColor
+                                    : fgColor.withValues(alpha: 0.38),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  "0:${remainingSeconds.toString().padLeft(2, "0")}",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: fgColor.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+            if (audio.transcript != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                audio.transcript!,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.25,
+                  color: fgColor.withValues(alpha: 0.86),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLinkPreviewCard(
+    MessagesPalette palette,
+    LinkPreviewCard card,
+    double maxWidth,
+  ) {
+    final width = math.min(maxWidth, 250.0);
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: palette.isDark ? const Color(0xFF262629) : const Color(0xFFE9E9EA),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  card.accentColor.withValues(alpha: 0.85),
+                  card.accentColor,
+                ],
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              card.title.isNotEmpty ? card.title.characters.first.toUpperCase() : "W",
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  card.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: palette.primaryText,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  card.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: palette.secondaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocationCard(
+    MessagesPalette palette,
+    LocationAttachment loc,
+    double maxWidth,
+  ) {
+    final width = math.min(maxWidth, 236.0);
+    return Container(
+      width: width,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: palette.isDark ? const Color(0xFF262629) : const Color(0xFFF2F2F7),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.separatorColor, width: 0.6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 92,
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFCDE9D5), Color(0xFFB5DAF5), Color(0xFFEDE8D5)],
+              ),
+            ),
+            child: Center(
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFFF3B30),
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x38000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  CupertinoIcons.location_solid,
+                  size: 16,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  loc.placeName,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: palette.primaryText,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  loc.address,
+                  style: TextStyle(fontSize: 12, color: palette.secondaryText),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStandaloneSticker(StickerAttachment sticker) {
+    return Container(
+      width: 96,
+      height: 96,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: sticker.backgroundColor,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x28000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Text(sticker.emoji, style: const TextStyle(fontSize: 52)),
+    );
+  }
+
+  /// Interactive iOS 26 Poll Stack (`S10`): stacked amber/cream option pills with
+  /// overlapping voter avatars, live tap-to-vote, and inline `Add Choice`.
+  Widget _buildPollOptionsStack(MessagesPalette palette, MessagePoll poll) {
+    final maxVotes = poll.maxVotes;
+    final alignEnd = _isOutgoing;
+
+    return Column(
+      crossAxisAlignment:
+          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [
+        for (final opt in poll.options) ...[
+          _buildPollOptionPill(
+            palette: palette,
+            option: opt,
+            isLeading: maxVotes > 0 && opt.voterIds.length == maxVotes,
+            isVotedByMe: opt.voterIds.contains(currentUserId),
+          ),
+          const SizedBox(height: 6),
+        ],
+        if (_addingPollChoice)
+          Container(
+            width: 228,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: palette.pollInactiveFill,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: palette.pollActiveFill, width: 1.2),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: CupertinoTextField(
+                    controller: _pollChoiceController,
+                    autofocus: true,
+                    placeholder: "New choice...",
+                    padding: EdgeInsets.zero,
+                    decoration: null,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: palette.primaryText,
+                    ),
+                    onSubmitted: (val) {
+                      if (val.trim().isNotEmpty) {
+                        widget.onAddPollChoice(val);
+                      }
+                      _pollChoiceController.clear();
+                      setState(() => _addingPollChoice = false);
+                    },
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    final val = _pollChoiceController.text;
+                    if (val.trim().isNotEmpty) {
+                      widget.onAddPollChoice(val);
+                    }
+                    _pollChoiceController.clear();
+                    setState(() => _addingPollChoice = false);
+                  },
+                  child: Icon(
+                    CupertinoIcons.checkmark_circle_fill,
+                    size: 20,
+                    color: palette.pollActiveFill,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (poll.options.length < 12)
+          Padding(
+            padding: const EdgeInsets.only(right: 6, left: 6, top: 2),
+            child: GestureDetector(
+              onTap: () => setState(() => _addingPollChoice = true),
+              child: Text(
+                "Add Choice",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: palette.pollInactiveInk,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPollOptionPill({
+    required MessagesPalette palette,
+    required PollOption option,
+    required bool isLeading,
+    required bool isVotedByMe,
+  }) {
+    final highlighted = isLeading || isVotedByMe;
+    final voters = option.voterIds
+        .map((id) => widget.thread.participantById(id))
+        .whereType<ChatParticipant>()
+        .toList();
+
+    return GestureDetector(
+      onTap: () => widget.onTogglePollVote(option.id),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        constraints: const BoxConstraints(minWidth: 185, maxWidth: 268),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: highlighted ? palette.pollActiveFill : palette.pollInactiveFill,
+          borderRadius: BorderRadius.circular(21),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                option.text,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: highlighted ? Colors.white : palette.pollInactiveInk,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            if (voters.isNotEmpty)
+              SizedBox(
+                width: (voters.take(3).length * 14.0) + 10,
+                height: 22,
+                child: Stack(
+                  children: [
+                    for (int i = 0; i < voters.take(3).length; i++)
+                      Positioned(
+                        left: i * 13.0,
+                        child: ParticipantAvatar(
+                          participant: voters[i],
+                          size: 21,
+                          borderColor: highlighted
+                              ? palette.pollActiveFill
+                              : palette.pollInactiveFill,
+                          borderWidth: 1.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            if (!isVotedByMe) ...[
+              const SizedBox(width: 4),
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: highlighted ? Colors.white : palette.pollActiveFill,
+                    width: 1.6,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders a high-craft procedural photo card used inside photo bubbles and picker (`S08`).
+class _PhotoArtworkCard extends StatelessWidget {
+  const _PhotoArtworkCard({
+    required this.photo,
+    required this.width,
+    required this.height,
+    this.badgeLabel,
+  });
+
+  final PhotoAttachment photo;
+  final double width;
+  final double height;
+  final String? badgeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: photo.gradientColors,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _ScenicPhotoPainter(
+                accentColor: photo.accentColor,
+                gradientColors: photo.gradientColors,
+              ),
+            ),
+          ),
+          // Soft bottom photographic vignette for crisp white caption legibility.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.45, 1.0],
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.42),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 10,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        photo.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          shadows: [Shadow(color: Color(0x66000000), blurRadius: 4)],
+                        ),
+                      ),
+                      Text(
+                        photo.subtitle,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.90),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (badgeLabel != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      badgeLabel!,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScenicPhotoPainter extends CustomPainter {
+  const _ScenicPhotoPainter({
+    required this.accentColor,
+    required this.gradientColors,
+  });
+
+  final Color accentColor;
+  final List<Color> gradientColors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Warm sun / atmospheric glow in upper right sky.
+    final sunCenter = Offset(w * 0.76, h * 0.28);
+    final sunHalo = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Colors.white.withValues(alpha: 0.55),
+          Colors.white.withValues(alpha: 0.16),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: sunCenter, radius: w * 0.36));
+    canvas
+      ..drawCircle(sunCenter, w * 0.36, sunHalo)
+      ..drawCircle(
+        sunCenter,
+        w * 0.075,
+        Paint()..color = Colors.white.withValues(alpha: 0.85),
+      );
+
+    // Distant hazy headland ridge.
+    final farRidge = Path()
+      ..moveTo(0, h * 0.62)
+      ..quadraticBezierTo(w * 0.24, h * 0.44, w * 0.52, h * 0.57)
+      ..quadraticBezierTo(w * 0.78, h * 0.47, w, h * 0.55)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      farRidge,
+      Paint()..color = Color.lerp(accentColor, Colors.black, 0.22)!.withValues(alpha: 0.42),
+    );
+
+    // Closer coastal cliff silhouette.
+    final nearCliff = Path()
+      ..moveTo(0, h * 0.72)
+      ..quadraticBezierTo(w * 0.18, h * 0.56, w * 0.42, h * 0.68)
+      ..quadraticBezierTo(w * 0.68, h * 0.78, w, h * 0.66)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      nearCliff,
+      Paint()..color = Color.lerp(accentColor, Colors.black, 0.45)!.withValues(alpha: 0.55),
+    );
+
+    // Subtle ocean horizon light shimmer lines.
+    final shimmerPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.26)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 4; i++) {
+      final y = h * (0.64 + i * 0.045);
+      final halfLen = w * (0.14 - i * 0.022);
+      canvas.drawLine(
+        Offset(w * 0.72 - halfLen, y),
+        Offset(w * 0.72 + halfLen, y),
+        shimmerPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScenicPhotoPainter oldDelegate) =>
+      oldDelegate.accentColor != accentColor;
+}
+
+/// Authentic iOS 26 thought-bubble Tapback badge (`S07`, `S11`).
+class _TapbackThoughtBadge extends StatelessWidget {
+  const _TapbackThoughtBadge({
+    required this.reactions,
+    required this.isOutgoingBubble,
+    required this.palette,
+  });
+
+  final List<TapbackReaction> reactions;
+  final bool isOutgoingBubble;
+  final MessagesPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final latest = reactions.last;
+    final hasMine = reactions.any((r) => r.senderId == currentUserId);
+    final bgColor = hasMine
+        ? palette.sendButtonBlue
+        : (palette.isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE9E9EE));
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: palette.isDark ? Colors.black : Colors.white,
+              width: 1.8,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x22000000),
+                blurRadius: 4,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _renderTapbackGlyph(latest, isSelectedOnBlue: hasMine),
+              if (reactions.length > 1) ...[
+                const SizedBox(width: 2),
+                Text(
+                  "${reactions.length}",
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: hasMine ? Colors.white : palette.primaryText,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        // Two tiny trailing thought-bubble dots (`S11`).
+        Positioned(
+          bottom: -4,
+          left: isOutgoingBubble ? 3 : null,
+          right: isOutgoingBubble ? null : 3,
+          child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: bgColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderTapbackGlyph(TapbackReaction reaction, {required bool isSelectedOnBlue}) {
+    final color = isSelectedOnBlue ? Colors.white : reaction.kind.tintColor;
+    if (reaction.kind == TapbackKind.emoji) {
+      return Text(
+        reaction.customEmoji ?? "❤️",
+        style: const TextStyle(fontSize: 14, height: 1.0),
+      );
+    }
+    return switch (reaction.kind) {
+      TapbackKind.love => Icon(
+          CupertinoIcons.heart_fill,
+          size: 13.5,
+          color: color,
+        ),
+      TapbackKind.like => Icon(
+          CupertinoIcons.hand_thumbsup_fill,
+          size: 13.5,
+          color: color,
+        ),
+      TapbackKind.dislike => Icon(
+          CupertinoIcons.hand_thumbsdown_fill,
+          size: 13.5,
+          color: color,
+        ),
+      TapbackKind.laugh => Text(
+          "HA",
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w900,
+            color: color,
+          ),
+        ),
+      _ => Text(
+          reaction.kind.defaultGlyph,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            height: 1.0,
+            color: color,
+          ),
+        ),
+    };
+  }
+}
+
+/// Shimmering particle overlay for iMessage `Invisible Ink` (`S05`).
+class _InvisibleInkOverlay extends StatefulWidget {
+  const _InvisibleInkOverlay({required this.isOutgoing});
+
+  final bool isOutgoing;
+
+  @override
+  State<_InvisibleInkOverlay> createState() => _InvisibleInkOverlayState();
+}
+
+class _InvisibleInkOverlayState extends State<_InvisibleInkOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return CustomPaint(
+          painter: _InvisibleInkPainter(
+            phase: _controller.value,
+            baseColor: widget.isOutgoing
+                ? const Color(0xFF289FFC)
+                : const Color(0xFFD5D5DA),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _InvisibleInkPainter extends CustomPainter {
+  const _InvisibleInkPainter({
+    required this.phase,
+    required this.baseColor,
+  });
+
+  final double phase;
+  final Color baseColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = baseColor.withValues(alpha: 0.92));
+    final dotPaint = Paint();
+    for (var i = 0; i < 65; i++) {
+      final seed = i * 37.7;
+      final x = (math.sin(seed + phase * 6.28) * 0.5 + 0.5) * size.width;
+      final y = (math.cos(seed * 1.3 - phase * 6.28) * 0.5 + 0.5) * size.height;
+      final alpha = 0.25 + 0.65 * (0.5 + 0.5 * math.sin(phase * 6.28 + i));
+      dotPaint.color = Colors.white.withValues(alpha: alpha);
+      canvas.drawCircle(Offset(x, y), (i % 3 == 0) ? 1.6 : 1.0, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _InvisibleInkPainter oldDelegate) =>
+      oldDelegate.phase != phase;
+}
+
+/// CustomPainter drawing the iconic Apple Messages rounded bubble with curved
+/// bottom-right (outgoing) or bottom-left (incoming) Bezier tail, plus optional
+/// dashed outline for Send Later (`S01`, `S04`, `S09`, `S12`).
+class MessageBubblePainter extends CustomPainter {
+  const MessageBubblePainter({
+    required this.isOutgoing,
+    required this.showTail,
+    required this.fillColor,
+    this.gradientTopColor,
+    this.gradientBottomColor,
+    this.dashedBorderColor,
+  });
+
+  final bool isOutgoing;
+  final bool showTail;
+  final Color fillColor;
+  final Color? gradientTopColor;
+  final Color? gradientBottomColor;
+  final Color? dashedBorderColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _buildBubblePath(size);
+    final fillPaint = Paint()..style = PaintingStyle.fill;
+    if (gradientTopColor != null && gradientBottomColor != null) {
+      fillPaint.shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [gradientTopColor!, gradientBottomColor!],
+      ).createShader(Offset.zero & size);
+    } else {
+      fillPaint.color = fillColor;
+    }
+
+    canvas.drawPath(path, fillPaint);
+
+    if (dashedBorderColor != null) {
+      final strokePaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..color = dashedBorderColor!
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round;
+      for (final metric in path.computeMetrics()) {
+        double distance = 0;
+        while (distance < metric.length) {
+          final next = math.min(distance + 6.0, metric.length);
+          canvas.drawPath(metric.extractPath(distance, next), strokePaint);
+          distance += 10.5;
+        }
+      }
+    }
+  }
+
+  Path _buildBubblePath(Size size) {
+    const tailInset = 6.0;
+    const r = 18.5;
+    final w = size.width;
+    final h = size.height;
+
+    final left = isOutgoing ? 0.0 : tailInset;
+    final right = isOutgoing ? w - tailInset : w;
+    final rect = Rect.fromLTRB(left, 0, right, h);
+
+    if (!showTail) {
+      return Path()..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(r)));
+    }
+
+    final path = Path();
+    if (isOutgoing) {
+      path
+        ..moveTo(left + r, 0)
+        ..lineTo(right - r, 0)
+        ..quadraticBezierTo(right, 0, right, r)
+        ..lineTo(right, h - 10)
+        // Curved bottom-right iMessage tail
+        ..cubicTo(right, h - 3, right + 4, h, right + tailInset, h)
+        ..cubicTo(right + 1, h + 0.5, right - 5, h - 1.5, right - 9, h - 4)
+        ..quadraticBezierTo(right - 13, h, right - 18, h)
+        ..lineTo(left + r, h)
+        ..quadraticBezierTo(left, h, left, h - r)
+        ..lineTo(left, r)
+        ..quadraticBezierTo(left, 0, left + r, 0)
+        ..close();
+    } else {
+      path
+        ..moveTo(left + r, 0)
+        ..lineTo(right - r, 0)
+        ..quadraticBezierTo(right, 0, right, r)
+        ..lineTo(right, h - r)
+        ..quadraticBezierTo(right, h, right - r, h)
+        ..lineTo(left + 18, h)
+        ..quadraticBezierTo(left + 13, h, left + 9, h - 4)
+        // Curved bottom-left iMessage tail
+        ..cubicTo(left + 5, h - 1.5, left - 1, h + 0.5, left - tailInset, h)
+        ..cubicTo(left - 4, h, left, h - 3, left, h - 10)
+        ..lineTo(left, r)
+        ..quadraticBezierTo(left, 0, left + r, 0)
+        ..close();
+    }
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(covariant MessageBubblePainter oldDelegate) =>
+      oldDelegate.isOutgoing != isOutgoing ||
+      oldDelegate.showTail != showTail ||
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.gradientTopColor != gradientTopColor ||
+      oldDelegate.dashedBorderColor != dashedBorderColor;
+}
+
+/// Animated 3-dot typing indicator bubble (`iOS 26` 1:1 & group typing indicators).
+class TypingIndicatorBubble extends StatefulWidget {
+  const TypingIndicatorBubble({
+    super.key,
+    required this.palette,
+    required this.hasWallpaper,
+    this.participant,
+  });
+
+  final MessagesPalette palette;
+  final bool hasWallpaper;
+  final ChatParticipant? participant;
+
+  @override
+  State<TypingIndicatorBubble> createState() => _TypingIndicatorBubbleState();
+}
+
+class _TypingIndicatorBubbleState extends State<TypingIndicatorBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = widget.hasWallpaper
+        ? widget.palette.incomingBubbleOnWallpaperFill
+        : widget.palette.incomingBubbleFill;
+    final dotColor = widget.hasWallpaper || widget.palette.isDark
+        ? Colors.white70
+        : const Color(0xFF8E8E93);
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, top: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (widget.participant != null) ...[
+            ParticipantAvatar(participant: widget.participant!, size: 26),
+            const SizedBox(width: 6),
+          ],
+          CustomPaint(
+            painter: MessageBubblePainter(
+              isOutgoing: false,
+              showTail: true,
+              fillColor: fill,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int i = 0; i < 3; i++) ...[
+                        if (i > 0) const SizedBox(width: 4.5),
+                        Transform.translate(
+                          offset: Offset(
+                            0,
+                            -3.2 *
+                                math.max(
+                                  0.0,
+                                  math.sin((_controller.value * 2 * math.pi) - (i * 0.9)),
+                                ),
+                          ),
+                          child: Container(
+                            width: 7.5,
+                            height: 7.5,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: dotColor.withValues(
+                                alpha: 0.45 +
+                                    0.55 *
+                                        math.max(
+                                          0.0,
+                                          math.sin(
+                                            (_controller.value * 2 * math.pi) - (i * 0.9),
+                                          ),
+                                        ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatClockTime(DateTime dt) {
+  final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+  final minute = dt.minute.toString().padLeft(2, "0");
+  final ampm = dt.hour >= 12 ? "PM" : "AM";
+  return "$hour12:$minute $ampm";
+}
+
+String _formatScheduledDateTime(DateTime dt) {
+  const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  return "${weekdays[dt.weekday - 1]}, ${months[dt.month - 1]} ${dt.day} at ${_formatClockTime(dt)}";
+}

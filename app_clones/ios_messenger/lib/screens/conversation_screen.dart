@@ -1,0 +1,1092 @@
+import "dart:ui";
+
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:ios_messenger/domain/messages_controller.dart";
+import "package:ios_messenger/domain/messages_models.dart";
+import "package:ios_messenger/domain/messages_seed_data.dart";
+import "package:ios_messenger/editor/messages_attributions.dart";
+import "package:ios_messenger/theme/messages_theme.dart";
+import "package:ios_messenger/widgets/message_avatar.dart";
+import "package:ios_messenger/widgets/message_bubble.dart";
+import "package:ios_messenger/widgets/messages_composer.dart";
+import "package:ios_messenger/widgets/messages_overlays.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+
+/// Full-bleed iOS 26 Apple Messages conversation screen (`S01`–`S12`).
+class ConversationScreen extends StatefulWidget {
+  const ConversationScreen({
+    super.key,
+    required this.controller,
+    required this.onNavigateToInbox,
+  });
+
+  final MessagesController controller;
+  final VoidCallback onNavigateToInbox;
+
+  @override
+  State<ConversationScreen> createState() => _ConversationScreenState();
+}
+
+class _ConversationScreenState extends State<ConversationScreen> {
+  late MutableDocument _document;
+  late MutableDocumentComposer _composer;
+  late Editor _editor;
+  late FocusNode _composerFocusNode;
+  final _scrollController = ScrollController();
+
+  var _timestampRevealFraction = 0.0;
+  PhotoAttachment? _lightboxPhoto;
+  String? _lastThreadId;
+  var _lastMessageCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _initComposerEditor();
+    _lastThreadId = widget.controller.activeThread.id;
+    _lastMessageCount = widget.controller.activeThread.messages.length;
+    widget.controller.addListener(_onControllerChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _jumpToBottom();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant ConversationScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+      _lastThreadId = widget.controller.activeThread.id;
+      _lastMessageCount = widget.controller.activeThread.messages.length;
+      _resetComposerDocument();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _jumpToBottom();
+      });
+    }
+  }
+
+  void _initComposerEditor() {
+    _document = MutableDocument(
+      nodes: [
+        ParagraphNode(
+          id: Editor.createNodeId(),
+          text: AttributedText(),
+        ),
+      ],
+    );
+    _composer = MutableDocumentComposer();
+    _editor = createDefaultDocumentEditor(
+      document: _document,
+      composer: _composer,
+    );
+    _composerFocusNode = FocusNode();
+  }
+
+  void _resetComposerDocument() {
+    final oldDoc = _document;
+    final oldComposer = _composer;
+    _document = MutableDocument(
+      nodes: [
+        ParagraphNode(
+          id: Editor.createNodeId(),
+          text: AttributedText(),
+        ),
+      ],
+    );
+    _composer = MutableDocumentComposer();
+    _editor = createDefaultDocumentEditor(
+      document: _document,
+      composer: _composer,
+    );
+    if (mounted) {
+      setState(() {});
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      oldComposer.dispose();
+      oldDoc.dispose();
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    _scrollController.dispose();
+    _composerFocusNode.dispose();
+    _composer.dispose();
+    _document.dispose();
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    final currentThread = widget.controller.activeThread;
+    final threadSwitched = currentThread.id != _lastThreadId;
+    final messageAdded = currentThread.messages.length > _lastMessageCount;
+
+    _lastThreadId = currentThread.id;
+    _lastMessageCount = currentThread.messages.length;
+
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    if (threadSwitched) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+    } else if (messageAdded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _animateToBottom());
+    }
+  }
+
+  void _jumpToBottom() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+  }
+
+  void _animateToBottom() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _handleSend({
+    BubbleEffect bubbleEffect = BubbleEffect.none,
+    ScreenEffect screenEffect = ScreenEffect.none,
+  }) {
+    final attributedText = extractComposerAttributedText(_document);
+    final sent = widget.controller.sendMessage(
+      text: attributedText,
+      bubbleEffect: bubbleEffect,
+      screenEffect: screenEffect,
+    );
+    if (sent != null) {
+      _resetComposerDocument();
+    }
+  }
+
+  void _handleLongPressSend() {
+    if (widget.controller.activeThread.transport != MessageTransport.iMessage) {
+      _handleSend();
+      return;
+    }
+    final plain = extractComposerAttributedText(_document).toPlainText().trim();
+    if (plain.isEmpty && widget.controller.stagedPhotos.isEmpty) {
+      return;
+    }
+    widget.controller.openSendWithEffectOverlay();
+  }
+
+  void _showFaceTimeSheet(ConversationThread thread) {
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: Text("FaceTime ${thread.title}"),
+        message: const Text("Choose how you want to connect."),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text("FaceTime Video"),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text("FaceTime Audio"),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text("Cancel"),
+        ),
+      ),
+    );
+  }
+
+  void _showScheduledMessageActions(ChatMessage message) {
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text("Scheduled Message"),
+        message: Text(
+          message.scheduledFor != null
+              ? "Scheduled for ${_formatFullScheduled(message.scheduledFor!)}"
+              : "Send Later",
+        ),
+        actions: [
+          CupertinoActionSheetAction(
+            key: const Key("scheduled_action_send_now"),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              widget.controller.sendScheduledMessageNow(message.id);
+            },
+            child: const Text("Send Message Now"),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              final current = message.scheduledFor ?? DateTime.now();
+              widget.controller.rescheduleMessage(
+                message.id,
+                current.add(const Duration(hours: 1)),
+              );
+            },
+            child: const Text("Delay by 1 Hour"),
+          ),
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              widget.controller.deleteMessage(message.id);
+            },
+            child: const Text("Delete Message"),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text("Cancel"),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MessagesPalette.of(context);
+    final thread = widget.controller.activeThread;
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final topSafe = mediaPadding.top;
+    final bottomSafe = mediaPadding.bottom;
+    final hasCustomBg = thread.backgroundStyle != ConversationBackgroundStyle.none;
+
+    final showFormattingSheet =
+        widget.controller.activePanel == ActiveComposerPanel.textEffects;
+    final showPlusOverlay =
+        widget.controller.activePanel == ActiveComposerPanel.plusDrawer ||
+            widget.controller.activePanel == ActiveComposerPanel.photoPicker ||
+            widget.controller.activePanel == ActiveComposerPanel.stickerPicker ||
+            widget.controller.activePanel == ActiveComposerPanel.pollCreator ||
+            widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker ||
+            widget.controller.activePanel == ActiveComposerPanel.locationPicker;
+
+    final contextMenuMsg =
+        widget.controller.messageById(widget.controller.contextMenuMessageId);
+    final tapbackSummaryMsg =
+        widget.controller.messageById(widget.controller.tapbackSummaryMessageId);
+    final editingMsg =
+        widget.controller.messageById(widget.controller.editingMessageId);
+    final selectingTextMsg =
+        widget.controller.messageById(widget.controller.selectingTextMessageId);
+    final focusedRootMsg = widget.controller
+        .messageById(widget.controller.focusedThreadRootMessageId);
+
+    final composerReserve = showFormattingSheet
+        ? 356.0 + bottomSafe
+        : 88.0 +
+            bottomSafe +
+            (widget.controller.replyingToMessageId != null ? 44.0 : 0.0) +
+            (widget.controller.stagedPhotos.isNotEmpty ? 84.0 : 0.0) +
+            (widget.controller.scheduledSendTime != null ? 36.0 : 0.0);
+
+    return Scaffold(
+      backgroundColor: palette.canvasBackground,
+      resizeToAvoidBottomInset: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 1. Full-bleed conversation canvas / iOS 26 Background (`S11`).
+          ConversationBackgroundLayer(style: thread.backgroundStyle),
+
+          // 2. Full-bleed scrolling message transcript with swipe-left timestamp reveal.
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {
+              _composerFocusNode.unfocus();
+              if (widget.controller.activePanel != ActiveComposerPanel.none) {
+                widget.controller.closePanels();
+              }
+            },
+            onHorizontalDragUpdate: (details) {
+              if (details.delta.dx < 0 || _timestampRevealFraction > 0) {
+                setState(() {
+                  _timestampRevealFraction =
+                      (_timestampRevealFraction - details.delta.dx / 76.0)
+                          .clamp(0.0, 1.0);
+                });
+              }
+            },
+            onHorizontalDragEnd: (_) {
+              if (_timestampRevealFraction != 0.0) {
+                setState(() {
+                  _timestampRevealFraction = 0.0;
+                });
+              }
+            },
+            child: _buildTranscriptList(
+              context: context,
+              palette: palette,
+              thread: thread,
+              topInset: topSafe + 98,
+              bottomInset: composerReserve,
+              hasCustomBg: hasCustomBg,
+            ),
+          ),
+
+          // 3. Soft progressive top blur veil behind the floating Liquid Glass header.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topSafe + 84,
+            child: IgnorePointer(
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: hasCustomBg
+                            ? [
+                                Colors.black.withValues(alpha: 0.32),
+                                Colors.black.withValues(alpha: 0.12),
+                                Colors.transparent,
+                              ]
+                            : [
+                                palette.canvasBackground.withValues(alpha: 0.88),
+                                palette.canvasBackground.withValues(alpha: 0.56),
+                                palette.canvasBackground.withValues(alpha: 0.0),
+                              ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 4. Floating iOS 26 Liquid Glass Navigation Header (`S01`, `S04`, `S10`, `S11`, `S12`).
+          Positioned(
+            top: topSafe + 6,
+            left: 16,
+            right: 16,
+            child: _buildFloatingHeader(
+              context: context,
+              palette: palette,
+              thread: thread,
+              hasCustomBg: hasCustomBg,
+            ),
+          ),
+
+          // 5. Focused Inline-Reply Thread Overlay (when tapping "2 Replies").
+          if (focusedRootMsg != null)
+            _buildFocusedReplyThreadOverlay(
+              context: context,
+              palette: palette,
+              thread: thread,
+              rootMessage: focusedRootMsg,
+              topSafe: topSafe,
+              bottomReserve: composerReserve,
+            ),
+
+          // 6. Floating Liquid Glass Composer Bar + inline Text Formatting/Effects Sheet (`S01`–`S04`, `S09`).
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: MessagesComposerBar(
+              controller: widget.controller,
+              editor: _editor,
+              document: _document,
+              composer: _composer,
+              focusNode: _composerFocusNode,
+              onSend: _handleSend,
+              onLongPressSend: _handleLongPressSend,
+            ),
+          ),
+
+          // 7. Full-screen iMessage Screen Effect playback layer.
+          Positioned.fill(
+            child: ScreenEffectAnimationLayer(
+              effect: widget.controller.activePlayingScreenEffect,
+              playbackToken: widget.controller.screenEffectPlaybackToken,
+              onComplete: widget.controller.clearPlayingScreenEffect,
+            ),
+          ),
+
+          // 8. Plus (`+`) Apps Drawer & Sub-Sheets (Photos, Stickers, Polls, Send Later, Location).
+          if (showPlusOverlay)
+            Positioned.fill(
+              child: PlusAppsDrawerOverlay(controller: widget.controller),
+            ),
+
+          // 9. Long-Press Tapback Pill & Context Menu (`S06`).
+          if (contextMenuMsg != null)
+            Positioned.fill(
+              child: MessageContextMenuOverlay(
+                message: contextMenuMsg,
+                controller: widget.controller,
+              ),
+            ),
+
+          // 10. Tapback Reactor Summary Card (`S07`).
+          if (tapbackSummaryMsg != null)
+            Positioned.fill(
+              child: TapbackSummaryPopover(
+                message: tapbackSummaryMsg,
+                thread: thread,
+                onClose: widget.controller.closeTapbackSummary,
+              ),
+            ),
+
+          // 11. Inline Message Editor Overlay powered by `SuperEditor` (`S08`).
+          if (editingMsg != null)
+            Positioned.fill(
+              child: InlineMessageEditorOverlay(
+                message: editingMsg,
+                onCancel: widget.controller.cancelInlineEdit,
+                onConfirm: (updated) =>
+                    widget.controller.commitInlineEdit(editingMsg.id, updated),
+              ),
+            ),
+
+          // 12. Send with Effect (Bubble / Screen) Full-Screen Modal (`S05`).
+          if (widget.controller.showSendWithEffectOverlay)
+            Positioned.fill(
+              child: SendWithEffectOverlay(
+                previewText:
+                    extractComposerAttributedText(_document).toPlainText().trim().isEmpty
+                        ? "Photo"
+                        : extractComposerAttributedText(_document).toPlainText().trim(),
+                onClose: widget.controller.closeSendWithEffectOverlay,
+                onSendWithEffect: (bubbleEffect, screenEffect) {
+                  _handleSend(
+                    bubbleEffect: bubbleEffect,
+                    screenEffect: screenEffect,
+                  );
+                },
+              ),
+            ),
+
+          // 13. Contact/Group Details Sheet with iOS 26 Conversation Backgrounds (`S11`).
+          if (widget.controller.showDetailsSheet)
+            Positioned.fill(
+              child: ConversationDetailsSheet(controller: widget.controller),
+            ),
+
+          // 14. Partial Text Selection Modal (`Select` action from Context Menu).
+          if (selectingTextMsg != null)
+            Positioned.fill(
+              child: PartialTextSelectionModal(
+                message: selectingTextMsg,
+                onClose: widget.controller.closePartialTextSelection,
+              ),
+            ),
+
+          // 15. Photo Lightbox Modal.
+          if (_lightboxPhoto != null)
+            Positioned.fill(
+              child: _buildPhotoLightbox(_lightboxPhoto!),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFloatingHeader({
+    required BuildContext context,
+    required MessagesPalette palette,
+    required ConversationThread thread,
+    required bool hasCustomBg,
+  }) {
+    final unread = widget.controller.otherThreadsUnreadCount;
+    final showFaceTime = thread.transport == MessageTransport.iMessage;
+
+    return SizedBox(
+      height: 82,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          // Top-left `<` Back Liquid Glass Pill (expands with unread count badge).
+          Positioned(
+            left: 0,
+            top: 8,
+            child: GestureDetector(
+              key: const Key("header_back_button"),
+              onTap: widget.onNavigateToInbox,
+              child: LiquidGlassSurface(
+                height: 44,
+                width: unread > 0 ? null : 44,
+                borderRadius: BorderRadius.circular(22),
+                hasWallpaper: hasCustomBg,
+                tintColor: hasCustomBg ? const Color(0x661C1C22) : null,
+                borderColor: hasCustomBg
+                    ? Colors.white.withValues(alpha: 0.34)
+                    : null,
+                padding: EdgeInsets.symmetric(horizontal: unread > 0 ? 12 : 0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      CupertinoIcons.chevron_left,
+                      size: 22,
+                      color: hasCustomBg ? Colors.white : palette.primaryText,
+                    ),
+                    if (unread > 0) ...[
+                      const SizedBox(width: 2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.sendButtonBlue,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          "$unread",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Top-center Avatar + overlapping Liquid Glass `Name ›` Pill (`S01`, `S04`, `S11`).
+          Positioned(
+            top: 0,
+            child: GestureDetector(
+              key: const Key("header_contact_pill"),
+              onTap: widget.controller.openDetailsSheet,
+              child: SizedBox(
+                height: 76,
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Liquid Glass Name Pill anchored beneath avatar overlap.
+                    Positioned(
+                      top: 42,
+                      child: LiquidGlassSurface(
+                        height: 28,
+                        borderRadius: BorderRadius.circular(14),
+                        hasWallpaper: hasCustomBg,
+                        tintColor: hasCustomBg ? const Color(0x661C1C22) : null,
+                        borderColor: hasCustomBg
+                            ? Colors.white.withValues(alpha: 0.34)
+                            : null,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              thread.title,
+                              style: TextStyle(
+                                fontSize: MessagesTypography.contactPillSize,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                                color: hasCustomBg
+                                    ? Colors.white
+                                    : palette.primaryText,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Icon(
+                              CupertinoIcons.chevron_right,
+                              size: 11,
+                              color: hasCustomBg
+                                  ? Colors.white70
+                                  : palette.secondaryText,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Circular Avatar slightly overlapping the top of the name pill.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.16),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: ThreadAvatar(thread: thread, size: 48),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Top-right FaceTime Video Liquid Glass Button (hidden on RCS/SMS `S12`).
+          if (showFaceTime)
+            Positioned(
+              right: 0,
+              top: 8,
+              child: GestureDetector(
+                key: const Key("header_facetime_button"),
+                onTap: () => _showFaceTimeSheet(thread),
+                child: LiquidGlassSurface(
+                  width: 44,
+                  height: 44,
+                  borderRadius: BorderRadius.circular(22),
+                  hasWallpaper: hasCustomBg,
+                  tintColor: hasCustomBg ? const Color(0x661C1C22) : null,
+                  borderColor: hasCustomBg
+                      ? Colors.white.withValues(alpha: 0.34)
+                      : null,
+                  child: Icon(
+                    CupertinoIcons.video_camera,
+                    size: 24,
+                    color: hasCustomBg ? Colors.white : palette.primaryText,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTranscriptList({
+    required BuildContext context,
+    required MessagesPalette palette,
+    required ConversationThread thread,
+    required double topInset,
+    required double bottomInset,
+    required bool hasCustomBg,
+  }) {
+    final messages = thread.messages;
+    final lastOutgoingIndex = messages.lastIndexWhere(
+      (m) => m.senderId == currentUserId && !m.isUnsent && !m.isSystemNotice,
+    );
+
+    return ListView.builder(
+      key: const Key("conversation_message_list"),
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      padding: EdgeInsets.fromLTRB(0, topInset, 0, bottomInset),
+      itemCount:
+          messages.length + 1 + (thread.typingParticipantId != null ? 1 : 0),
+      itemBuilder: (context, index) {
+        // Index 0: Centered transport & encryption header (`iMessage` / `Text Message • RCS`).
+        if (index == 0) {
+          final timestampStyle = TextStyle(
+            fontSize: MessagesTypography.timestampSize,
+            fontWeight: FontWeight.w500,
+            color: hasCustomBg ? Colors.white70 : palette.secondaryText,
+          );
+          return Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 18),
+            child: Column(
+              children: [
+                Text(
+                  thread.transport.label,
+                  style: timestampStyle,
+                ),
+                if (thread.transport == MessageTransport.iMessage) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.lock_fill,
+                        size: 10,
+                        color: hasCustomBg
+                            ? Colors.white60
+                            : palette.secondaryText,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        "End-to-End Encrypted",
+                        style: timestampStyle.copyWith(
+                          color: hasCustomBg
+                              ? Colors.white60
+                              : palette.secondaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                if (messages.isEmpty) ...[
+                  const SizedBox(height: 32),
+                  Text(
+                    "Start a conversation with ${thread.title}",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color:
+                          hasCustomBg ? Colors.white70 : palette.secondaryText,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
+
+        final msgIndex = index - 1;
+        if (msgIndex >= messages.length) {
+          // Live typing indicator row.
+          final typer = thread.participantById(thread.typingParticipantId!);
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: TypingIndicatorBubble(
+              palette: palette,
+              hasWallpaper: hasCustomBg,
+              participant: thread.isGroup ? typer : null,
+            ),
+          );
+        }
+
+        final msg = messages[msgIndex];
+        final prev = msgIndex > 0 ? messages[msgIndex - 1] : null;
+        final next =
+            msgIndex + 1 < messages.length ? messages[msgIndex + 1] : null;
+
+        final showTimeDivider = prev == null ||
+            msg.sentAt.difference(prev.sentAt).inMinutes >= 35;
+
+        final sameAsPrev = prev != null &&
+            !showTimeDivider &&
+            !prev.isUnsent &&
+            !prev.isSystemNotice &&
+            prev.senderId == msg.senderId &&
+            msg.replyToMessageId == null;
+
+        final sameAsNext = next != null &&
+            !next.isUnsent &&
+            !next.isSystemNotice &&
+            next.senderId == msg.senderId &&
+            next.sentAt.difference(msg.sentAt).inMinutes < 35 &&
+            next.replyToMessageId == null;
+
+        final isOutgoing = msg.senderId == currentUserId;
+        final showTail = !sameAsNext;
+        final showSenderName = thread.isGroup && !isOutgoing && !sameAsPrev;
+        final showSenderAvatar = thread.isGroup && !isOutgoing && !sameAsNext;
+        final showReceipt = msgIndex == lastOutgoingIndex;
+
+        final topSpacing = showTimeDivider
+            ? 0.0
+            : (sameAsPrev ? 2.5 : 10.0) +
+                (msg.tapbacks.isNotEmpty ? 12.0 : 0.0);
+
+        final quotedParent = widget.controller.messageById(msg.replyToMessageId);
+        final replyCount = widget.controller.repliesFor(msg.id).length;
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showTimeDivider)
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 10),
+                child: Text(
+                  _formatTranscriptDivider(msg.sentAt),
+                  style: TextStyle(
+                    fontSize: MessagesTypography.timestampSize,
+                    fontWeight: FontWeight.w500,
+                    color: hasCustomBg ? Colors.white70 : palette.secondaryText,
+                  ),
+                ),
+              ),
+            SizedBox(height: topSpacing),
+            MessageBubbleRow(
+              key: Key("message_row_${msg.id}"),
+              message: msg,
+              thread: thread,
+              showTail: showTail,
+              showSenderName: showSenderName,
+              showSenderAvatar: showSenderAvatar,
+              showDeliveryReceipt: showReceipt,
+              replyCount: replyCount,
+              isEditHistoryExpanded:
+                  widget.controller.isEditHistoryExpanded(msg.id),
+              isInvisibleInkRevealed:
+                  widget.controller.isInvisibleInkRevealed(msg.id),
+              isAudioPlaying:
+                  widget.controller.playingAudioMessageId == msg.id,
+              audioProgress:
+                  widget.controller.playingAudioMessageId == msg.id
+                      ? widget.controller.playingAudioProgress
+                      : 0.0,
+              timestampRevealFraction: _timestampRevealFraction,
+              quotedParentMessage: quotedParent,
+              onLongPress: () =>
+                  widget.controller.openContextMenuForMessage(msg.id),
+              onDoubleTap: () =>
+                  widget.controller.openContextMenuForMessage(msg.id),
+              onSwipeReply: () {
+                widget.controller.startReplyTo(msg.id);
+                _composerFocusNode.requestFocus();
+              },
+              onTapTapbackBadge: () =>
+                  widget.controller.openTapbackSummary(msg.id),
+              onTapReplyCount: () =>
+                  widget.controller.openFocusedReplyThread(msg.id),
+              onTapEditedBadge: () =>
+                  widget.controller.toggleEditHistoryExpanded(msg.id),
+              onRevealInvisibleInk: () =>
+                  widget.controller.revealInvisibleInk(msg.id),
+              onReplayScreenEffect: () =>
+                  widget.controller.replayScreenEffect(msg.screenEffect),
+              onTogglePollVote: (optionId) =>
+                  widget.controller.togglePollVote(msg.id, optionId),
+              onAddPollChoice: (choice) =>
+                  widget.controller.addPollChoice(msg.id, choice),
+              onToggleAudioPlay: () {
+                if (msg.audio != null) {
+                  widget.controller.toggleAudioPlayback(
+                    msg.id,
+                    msg.audio!.durationSeconds,
+                  );
+                }
+              },
+              onScrubAudio: (fraction) =>
+                  widget.controller.scrubAudioPlayback(msg.id, fraction),
+              onTapPhoto: (photo) => setState(() => _lightboxPhoto = photo),
+              onEditScheduledMessage: () => _showScheduledMessageActions(msg),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildFocusedReplyThreadOverlay({
+    required BuildContext context,
+    required MessagesPalette palette,
+    required ConversationThread thread,
+    required ChatMessage rootMessage,
+    required double topSafe,
+    required double bottomReserve,
+  }) {
+    final replies = widget.controller.repliesFor(rootMessage.id);
+    final items = [rootMessage, ...replies];
+
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: widget.controller.closeFocusedReplyThread,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: ColoredBox(
+            color: palette.canvasBackground.withValues(
+              alpha: palette.isDark ? 0.72 : 0.78,
+            ),
+            child: Column(
+              children: [
+                SizedBox(height: topSafe + 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      const Spacer(),
+                      Text(
+                        "${replies.length} ${replies.length == 1 ? "Reply" : "Replies"}",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: palette.primaryText,
+                        ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        key: const Key("focused_thread_done"),
+                        onTap: widget.controller.closeFocusedReplyThread,
+                        child: LiquidGlassSurface(
+                          height: 34,
+                          borderRadius: BorderRadius.circular(17),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Center(
+                            child: Text(
+                              "Done",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: palette.sendButtonBlue,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: ListView.separated(
+                      padding: EdgeInsets.fromLTRB(0, 20, 0, bottomReserve),
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, idx) {
+                        final msg = items[idx];
+                        return MessageBubbleRow(
+                          message: msg,
+                          thread: thread,
+                          showTail: true,
+                          showSenderName:
+                              thread.isGroup && msg.senderId != currentUserId,
+                          showSenderAvatar:
+                              thread.isGroup && msg.senderId != currentUserId,
+                          showDeliveryReceipt: false,
+                          replyCount: 0,
+                          isEditHistoryExpanded: false,
+                          isInvisibleInkRevealed: true,
+                          isAudioPlaying: false,
+                          audioProgress: 0,
+                          timestampRevealFraction: 0,
+                          onLongPress: () {},
+                          onDoubleTap: () {},
+                          onSwipeReply: () {},
+                          onTapTapbackBadge: () {},
+                          onTapReplyCount: () {},
+                          onTapEditedBadge: () {},
+                          onRevealInvisibleInk: () {},
+                          onReplayScreenEffect: () {},
+                          onTogglePollVote: (_) {},
+                          onAddPollChoice: (_) {},
+                          onToggleAudioPlay: () {},
+                          onScrubAudio: (_) {},
+                          onTapPhoto: (_) {},
+                          onEditScheduledMessage: () {},
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPhotoLightbox(PhotoAttachment photo) {
+    return GestureDetector(
+      onTap: () => setState(() => _lightboxPhoto = null),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.85),
+          padding: const EdgeInsets.all(24),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _lightboxPhoto = null),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
+                      child: const Icon(
+                        CupertinoIcons.xmark,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                AspectRatio(
+                  aspectRatio: photo.aspectRatio,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: photo.gradientColors,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x55000000),
+                          blurRadius: 30,
+                          offset: Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            photo.iconEmoji,
+                            style: const TextStyle(fontSize: 64),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            photo.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            photo.subtitle,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatTranscriptDivider(DateTime dt) {
+    final now = DateTime.now();
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final minute = dt.minute.toString().padLeft(2, "0");
+    final period = dt.hour >= 12 ? "PM" : "AM";
+    final isToday =
+        dt.year == now.year && dt.month == now.month && dt.day == now.day;
+    final prefix = isToday ? "Today" : "Yesterday";
+    return "$prefix $hour12:$minute $period";
+  }
+
+  String _formatFullScheduled(DateTime dt) {
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final minute = dt.minute.toString().padLeft(2, "0");
+    final period = dt.hour >= 12 ? "PM" : "AM";
+    return "${dt.month}/${dt.day} at $hour12:$minute $period";
+  }
+}
