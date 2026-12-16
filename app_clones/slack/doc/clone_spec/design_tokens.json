@@ -1,0 +1,121 @@
+{
+  "target_version": "Slack for Desktop 4.53.304 (Dec 2026) — Default Aubergine Light & Dark Color Modes",
+  "sampling_method": "Programmatic RGB pixel sampling via .agents/skills/create-clone-spec/scripts/sample_colors.py on curated PNG screenshots S01, S03, S05, S06, S07, S08, and S16, cross-checked against Slack Kit (--sk_*) public stylesheet tokens.",
+  "themes": {
+    "light_aubergine_default": {
+      "surfaces": {
+        "top_titlebar_bg": { "hex": "#4A154B", "source": "S01" },
+        "primary_nav_rail_bg": { "hex": "#4A154B", "source": "S01" },
+        "channel_sidebar_bg": { "hex": "#522854", "source": "S01" },
+        "search_bar_fill": { "hex": "#754B78", "source": "S01" },
+        "sidebar_selected_channel_pill": { "hex": "#F9F0FF", "source": "S01" },
+        "main_canvas_bg": { "hex": "#FFFFFF", "source": "S01" },
+        "thread_panel_bg": { "hex": "#FFFFFF", "source": "S08" },
+        "composer_bg": { "hex": "#FFFFFF", "source": "S05" },
+        "composer_toolbar_bg": { "hex": "#F8F8F8", "source": "S05" },
+        "composer_plus_button_bg": { "hex": "#F8F8F8", "source": "S03" },
+        "composer_active_format_pill": { "hex": "#EAEAEA", "source": "S03" },
+        "message_hover_bg": { "hex": "#F8F8F8", "source": "S05" },
+        "message_highlight_bg": { "hex": "#FFFAE0", "source": "S07" },
+        "inline_code_bg": { "hex": "#F6F6F6", "source": "S05" },
+        "code_block_bg": { "hex": "#F8F8F8", "source": "S05" },
+        "reaction_pill_bg": { "hex": "#F2F2F2", "source": "S01" },
+        "mention_chip_bg": { "hex": "#E5F7FD", "source": "S06" },
+        "mention_chip_alt_bg": { "hex": "#E6F5FE", "source": "S01" },
+        "self_mention_chip_bg": { "hex": "#FFFAE0", "source": "S07" },
+        "huddle_live_banner_bg": { "hex": "#DCFFF2", "source": "S01" }
+      },
+      "accents_and_borders": {
+        "send_button_active_bg": { "hex": "#007A5A", "source": "S01" },
+        "send_button_active_alt": { "hex": "#007A5A", "source": "S03" },
+        "link_and_mention_blue": { "hex": "#1264A3", "source": "S06" },
+        "autocomplete_selected_row_bg": { "hex": "#1264A3", "source": "S06" },
+        "composer_border": { "hex": "#DDDDDD", "source": "S05" },
+        "code_block_border": { "hex": "#DDDDDD", "source": "S05" },
+        "inline_code_border": { "hex": "#DADADA", "source": "S05" },
+        "blockquote_left_bar": { "hex": "#DDDDDD", "source": "S05" },
+        "panel_divider": { "hex": "#E2E2E2", "source": "S08" },
+        "destructive_action_red": { "hex": "#C01343", "source": "S07" },
+        "inline_code_text_crimson": { "hex": "#C01343", "source": "S05" },
+        "presence_active_green": { "hex": "#2ACA41", "source": "S01" }
+      },
+      "text": {
+        "primary_ink": { "hex": "#1D1C1D", "source": "S06" },
+        "header_title_ink": { "hex": "#1D1C1D", "source": "S08" },
+        "secondary_muted_ink": { "hex": "#757475", "source": "S08" },
+        "sidebar_selected_channel_ink": { "hex": "#481C4A", "source": "S01" },
+        "sidebar_default_ink": { "hex": "#FFFFFF", "source": "S01" },
+        "send_icon_ink": { "hex": "#FFFFFF", "source": "S03" },
+        "link_ink": { "hex": "#1264A3", "source": "S06" },
+        "inline_code_ink": { "hex": "#C01343", "source": "S05" },
+        "destructive_ink": { "hex": "#C01343", "source": "S07" }
+      }
+    },
+    "dark_mode": {
+      "surfaces": {
+        "main_canvas_bg": { "hex": "#1B1D21", "source": "S16" },
+        "app_badge_and_elevated_bg": { "hex": "#282A2E", "source": "S16" },
+        "composer_bg": { "hex": "#222428", "source": "S16" },
+        "message_hover_bg": { "hex": "#242629", "source": "S16" }
+      },
+      "accents_and_borders": {
+        "subtle_border": { "hex": "#414346", "source": "S16" },
+        "strong_border": { "hex": "#4C4E51", "source": "S16" },
+        "send_button_active_bg": { "hex": "#007A5A", "source": "S03" },
+        "link_and_mention_blue": { "hex": "#1D9BD1", "source": "S16", "note": "Slack Kit dark --sk_highlight (29,155,209)" }
+      },
+      "text": {
+        "primary_ink": { "hex": "#D1D2D3", "source": "S16" },
+        "secondary_timestamp_ink": { "hex": "#ABABAD", "source": "S16" },
+        "muted_icon_ink": { "hex": "#8F9092", "source": "S16" },
+        "bright_author_ink": { "hex": "#F8F8F8", "source": "S16" }
+      }
+    }
+  },
+  "typography": {
+    "primary_font_family": "Slack-Lato",
+    "open_source_fallback": "Lato (Google Fonts / bundled) or Inter / SF Pro Text",
+    "monospace_font_family": "Slack-Roboto-Mono, Menlo, Monaco, Consolas, monospace",
+    "message_body_size_px": 15,
+    "message_line_height": 1.46668,
+    "sender_name_size_px": 15,
+    "sender_name_weight": 900,
+    "timestamp_size_px": 12,
+    "channel_header_title_size_px": 18,
+    "channel_header_title_weight": 900,
+    "sidebar_item_size_px": 15,
+    "inline_code_size_px": 12,
+    "code_block_size_px": 12,
+    "heading_scale": {
+      "big_heading_px": 22,
+      "medium_heading_px": 18,
+      "small_heading_px": 15
+    }
+  },
+  "layout_and_radii": {
+    "top_titlebar_height_px": 40,
+    "primary_nav_rail_width_px": 70,
+    "channel_sidebar_width_px": 240,
+    "channel_header_height_px": 49,
+    "channel_tabs_bar_height_px": 38,
+    "thread_panel_width_px": 380,
+    "message_avatar_size_px": 36,
+    "message_avatar_radius_px": 6,
+    "message_horizontal_padding_px": 20,
+    "message_vertical_padding_px": 8,
+    "composer_outer_radius_px": 8,
+    "composer_dec2026_pill_radius_px": 12,
+    "composer_toolbar_height_px": 38,
+    "composer_bottom_bar_height_px": 40,
+    "send_button_radius_px": 6,
+    "reaction_pill_radius_px": 12,
+    "date_divider_pill_radius_px": 24,
+    "blockquote_bar_width_px": 4,
+    "blockquote_bar_radius_px": 2,
+    "code_block_radius_px": 4,
+    "inline_code_radius_px": 3,
+    "table_outer_radius_px": 8,
+    "popover_radius_px": 8,
+    "hover_action_bar_radius_px": 6
+  }
+}
