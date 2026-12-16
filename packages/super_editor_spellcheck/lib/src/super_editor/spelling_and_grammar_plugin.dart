@@ -22,6 +22,13 @@ import "package:super_editor_spellcheck/src/super_editor/spelling_error_suggesti
 class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   static const spellingErrorSuggestionsKey = "SpellingAndGrammarPlugin.spellingErrorSuggestions";
 
+  /// Whether this app is actually running on macOS, as opposed to only simulating
+  /// macOS with [defaultTargetPlatform], like tests do.
+  ///
+  /// The macOS spell checker is called directly with FFI, so it's only available on
+  /// a real Mac.
+  static bool get _isRunningOnMac => !kIsWeb && Platform.isMacOS;
+
   /// Creates a new [SpellingAndGrammarPlugin].
   ///
   /// - [isSpellingCheckEnabled]: determines whether spelling checks are initially enabled. This
@@ -123,13 +130,6 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
       _ => _SuperEditorDesktopSpellCheckerTapHandler(popoverController: _popoverController),
     };
   }
-
-  /// Whether this app is actually running on macOS, as opposed to only simulating
-  /// macOS with [defaultTargetPlatform], like tests do.
-  ///
-  /// The macOS spell checker is called directly with FFI, so it's only available on
-  /// a real Mac.
-  static bool get _isRunningOnMac => !kIsWeb && Platform.isMacOS;
 
   late final SpellcheckClock _clock;
 
