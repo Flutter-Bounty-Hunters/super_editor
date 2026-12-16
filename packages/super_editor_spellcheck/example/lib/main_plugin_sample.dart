@@ -37,7 +37,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
 
     _textController.addListener(_onTextChanged);
-    unawaited(_fetchSuggestions());
+    _fetchSuggestions();
   }
 
   @override
@@ -45,7 +45,7 @@ class _MyAppState extends State<MyApp> {
     _textController.removeListener(_onTextChanged);
     _textController.dispose();
     if (_documentTag != null) {
-      unawaited(_superEditorSpellcheckPlugin.macSpellChecker.closeSpellDocumentWithTag(_documentTag!));
+      _superEditorSpellcheckPlugin.macSpellChecker.closeSpellDocumentWithTag(_documentTag!);
     }
     super.dispose();
   }
@@ -54,122 +54,60 @@ class _MyAppState extends State<MyApp> {
     _searchTimer?.cancel();
     _searchTimer = Timer(
       const Duration(milliseconds: 300),
-      _fetchSuggestions,
+      () => setState(_fetchSuggestions),
     );
   }
 
-  Future<void> _fetchSuggestions() async {
+  void _fetchSuggestions() {
     final textToSearch = _textController.text;
     final locale = PlatformDispatcher.instance.locale;
+    final macSpellChecker = _superEditorSpellcheckPlugin.macSpellChecker;
 
-    int? tag = _documentTag;
-    tag ??= await _superEditorSpellcheckPlugin.macSpellChecker.uniqueSpellDocumentTag();
+    _documentTag ??= macSpellChecker.uniqueSpellDocumentTag();
 
-    final language = _superEditorSpellcheckPlugin.macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
+    final language = macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
 
-    final suggestions = await _superEditorSpellcheckPlugin.fetchSuggestions(
-      locale,
-      textToSearch,
-    );
+    _suggestions = _superEditorSpellcheckPlugin.fetchSuggestions(locale, textToSearch);
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final firstMisspelled = await _superEditorSpellcheckPlugin.macSpellChecker.checkSpelling(
+    _firstMispelledWord = macSpellChecker.checkSpelling(
       stringToCheck: textToSearch,
       startingOffset: 0,
       language: language,
     );
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final firstSuggestions = firstMisspelled.isValid
-        ? await _superEditorSpellcheckPlugin.macSpellChecker.guesses(
-            range: firstMisspelled,
+    _firstMispelledWordSuggestions = _firstMispelledWord.isValid
+        ? macSpellChecker.guesses(
+            range: _firstMispelledWord,
             text: textToSearch,
             language: language,
           )
         : <String>[];
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final correction = await _superEditorSpellcheckPlugin.macSpellChecker.correction(
+    _correction = macSpellChecker.correction(
       text: textToSearch,
-      range: firstMisspelled,
+      range: _firstMispelledWord,
       language: language,
     );
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final grammarAnalysis = await _superEditorSpellcheckPlugin.macSpellChecker.checkGrammar(
+    _grammarAnalysis = macSpellChecker.checkGrammar(
       stringToCheck: textToSearch,
       startingOffset: 0,
       language: language,
     );
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final wordCount = await _superEditorSpellcheckPlugin.macSpellChecker.countWords(
+    _wordCount = macSpellChecker.countWords(
       text: textToSearch,
       language: language,
     );
 
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    final replacements = await _superEditorSpellcheckPlugin.macSpellChecker.userReplacementsDictionary();
-
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
+    _userReplacementsDictionary = macSpellChecker.userReplacementsDictionary();
 
     final completionOffset = max(textToSearch.lastIndexOf(" "), 0);
-
-    final completions = await _superEditorSpellcheckPlugin.macSpellChecker.completions(
+    _completionsForLastWord = macSpellChecker.completions(
       partialWordRange: TextRange(start: completionOffset, end: textToSearch.length),
       text: textToSearch,
       language: language,
     );
-
-    if (_shouldAbortCurrentSearch(textToSearch)) {
-      return;
-    }
-
-    setState(() {
-      _documentTag = tag;
-      _suggestions = suggestions;
-      _correction = correction;
-      _firstMispelledWord = firstMisspelled;
-      _firstMispelledWordSuggestions = firstSuggestions;
-      _grammarAnalysis = grammarAnalysis;
-      _wordCount = wordCount;
-      _userReplacementsDictionary = replacements;
-      _completionsForLastWord = completions;
-    });
-  }
-
-  bool _shouldAbortCurrentSearch(String textToSearch) {
-    if (!mounted) {
-      return true;
-    }
-
-    if (textToSearch != _textController.text) {
-      // The user changed the text while the search was happening. Ignore the results,
-      // because a new search will happen.
-      return true;
-    }
-
-    return false;
   }
 
   @override
