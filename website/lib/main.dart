@@ -5,6 +5,7 @@ import "package:website/byline/byline_page.dart";
 import "package:website/elephant/elephant_page.dart";
 import "package:website/feather/feather_page.dart";
 import "package:website/homepage/home_page.dart";
+import "package:website/spindle/spindle_page.dart";
 import "package:website/super_docs/super_docs_page.dart";
 
 void main() {
@@ -57,6 +58,12 @@ class MyApp extends StatelessWidget {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const FeatherPage(),
+      );
+    }
+    if (normalizedPath == SpindlePage.routeName) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const SpindlePage(),
       );
     }
 

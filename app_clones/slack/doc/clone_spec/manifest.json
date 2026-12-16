@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-15T18:05:00Z",
+  "clone_directory": "app_clones/slack",
+  "target": {
+    "app_name": "Slack for Desktop",
+    "vendor": "Slack Technologies, LLC (Salesforce)",
+    "platform": "macos_desktop",
+    "app_store_id": "803453959",
+    "version": "4.53.304 (Dual-Sidebar Redesign + Late-2026 Composer & Block Updates through Dec 2026)",
+    "version_release_date": "2026-12-08",
+    "visual_freshness_cutoff": "2023-08-09 (Dual-Sidebar 'Built for Focus' Desktop Redesign + 2024-2026 Channel Tabs, Native Message Tables, Paragraph/Divider Controls & Dec 2026 Writing Space Refresh)",
+    "default_theme": "Aubergine (Light Color Mode) + Native Dark Color Mode (#1B1D21)",
+    "reference_viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "scope": "scope.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_main_window_channels_aubergine.png",
+        "freshness": "Mac App Store v4.53.304 (Dec 2026)",
+        "covers": [
+          "Full macOS desktop window shell in Default Aubergine theme (#4A154B rail, #522854 channel sidebar)",
+          "Top titlebar with macOS traffic lights and centered translucent search bar (#754B78)",
+          "Left primary navigation rail (Workspace icon, Home, Activity, More, Create +, Profile avatar with green active dot)",
+          "Channel sidebar with workspace header, Threads/Huddles/Recap/Drafts & sent shortcuts, Active projects section, and #F9F0FF active channel pill",
+          "Channel header with # channel name dropdown, member avatar stack pill, Huddles split pill, and More menu",
+          "Message feed with @mention pill (#E6F5FE), emoji reaction pills (#F2F2F2), Canvas card embed, thread reply bar, and bottom composer with #007A5A green split Send button"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_main_window_schedule_audio_canvas.png",
+        "freshness": "Mac App Store v4.53.304 (Dec 2026)",
+        "covers": [
+          "Audio voice clip message card with play/pause button, waveform, duration, and View full transcript link",
+          "Canvas document attachment card embed with emoji reactions",
+          "Thread reply summary bar with participant avatars, reply count link, and relative timestamp",
+          "Schedule message popover menu above Send split button (Later today, Monday at 09:00, Custom time)"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_composer_dec2026_expanded_formatting.png",
+        "freshness": "Slack Help Center Dec 2026 Writing Space Refresh",
+        "covers": [
+          "December 2026 refreshed message composer with inline expanded formatting controls",
+          "Exact bottom toolbar order: circular + button, emoji icon, Drafts pencil icon, divider, B (active #EAEAEA pill), I, U, S, Paragraph dropdown, divider, Link, Ordered list, Bulleted list, divider, Blockquote, Inline code, Code block, Divider icon, collapse chevron",
+          "Top-right vertical expand/collapse chevron",
+          "Right-aligned Schedule clock icon and #007A5A rounded-square Send button with up-arrow"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_composer_three_toolbar_states.png",
+        "freshness": "Slack Web/Desktop Live Capture (Sep-Nov 2026)",
+        "covers": [
+          "Standard desktop composer with top formatting bar shown and underlined Aa toggle",
+          "Collapsed formatting bar state with Aa button and dark 'Show formatting' tooltip",
+          "Markup mode ('Format messages with markup' enabled) hiding both top formatting bar and Aa button"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_composer_rich_formatting_live.png",
+        "freshness": "Slack Web/Desktop Live Capture (Nov 2026)",
+        "covers": [
+          "Full late-2026 top formatting toolbar (#F8F8F8) with B, I, U, S, Paragraph dropdown, Link, Ordered list, Bulleted list, Blockquote, Inline code, Code block, and Horizontal divider",
+          "Live WYSIWYG rendering inside composer: bold, italic, strikethrough, inline link, crimson inline code pill (#C01343 on #F6F6F6), bulleted list, numbered list, left-bar blockquote (#DDDDDD), and fenced code block (#F8F8F8 with #DDDDDD border)",
+          "Full bottom action bar: +, Aa, Emoji, @mention, Video clip, Audio clip, Slash shortcuts, Drafts icon, and green split Send button"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_channel_rendered_formatted_messages.png",
+        "freshness": "Slack Web/Desktop Live Capture (Nov 2026)",
+        "covers": [
+          "Rendered channel messages matching composer formatting 1:1",
+          "Nested bulleted lists (solid disc at level 0, hollow circle at level 1) with bold inline code",
+          "Inline @user mention pill and #channel mention pill (#E5F7FD background, #1264A3 text)",
+          "Named hyperlink and bare URL auto-link styling"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_message_hover_bar_and_more_menu.png",
+        "freshness": "Slack Web/Desktop Live Capture (Dec 2, 2026)",
+        "covers": [
+          "Message hover floating action bar (Add reaction, Reply in thread, Forward, Save/To-do, More actions)",
+          "Highlighted/pinned message warm tint (#FFFAE0)",
+          "More actions dropdown menu with keyboard shortcut hints (Add to saved A, Add a reminder, Turn off notifications for replies, Copy link L, Copy message Cmd+C, Pin to channel P, Connect to apps, destructive red Delete message... #C01343)"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_thread_side_panel_messages.png",
+        "freshness": "Slack Web/Desktop Live Capture (Dec 2, 2026)",
+        "covers": [
+          "Right-hand Thread side panel with bold 'Thread' title, More menu, and Close X button",
+          "Parent message separated by '6 replies' horizontal rule",
+          "Thread replies with APP badge, bold, inline code, links, bulleted lists, fenced code blocks, and strikethrough"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_thread_composer_also_send_to_channel.jpg",
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Split channel + right-hand Thread side panel layout",
+          "Thread header showing 'Thread' and '#team-design' subtitle",
+          "Thread 'Reply...' message composer and 'Also send to #team-design' checkbox below composer"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_mentions_autocomplete_popover.jpg",
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Inline @mention autocomplete popover anchored directly above composer",
+          "Rounded member avatars, display names, solid green active presence dot and hollow away circle",
+          "Highlighted active row in Slack blue (#1264A3) with inverted white text"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_emoji_autocomplete_and_picker.jpg",
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Inline :shortcode emoji autocomplete popover with matched yellow substring highlight and blue active row",
+          "Full Emoji Picker popover with category tabs, search input, Frequently Used grid, People grid, Handy Reactions footer row, and skin tone selector",
+          "Message hover bar triggering emoji reaction picker"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_link_unfurl_and_code_snippet.jpg",
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Automatic URL link unfurl card with 4px left gray bar, site favicon + name, bold blue title, description, file size + collapse caret, and rounded preview image",
+          "Uploaded/pasted code snippet block with light gray line-number gutter (1, 2, 3) and syntax-highlighted monospace text"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_native_table_composer_and_message.jpg",
+        "freshness": "Slack Web/Desktop Live Capture (Nov 2026)",
+        "covers": [
+          "Composer attachment card chip ('Table' / column preview) created when pasting tab-separated or Markdown pipe tables",
+          "Native rendered Slack table inside a channel message with 8px rounded outer border, 1px cell dividers, bold header row, and clean left-aligned body cells"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_rich_blocks_divider_hex_swatches.jpg",
+        "freshness": "Slack Web/Desktop Live Capture (Nov 2026)",
+        "covers": [
+          "Message heading block, nested lists, task checkboxes (unchecked + checked strikethrough), blockquote, horizontal divider rule, native table, and language-labeled code block with copy button",
+          "Self-mention pale yellow highlight chip vs standard blue link",
+          "Colored vertical attachment bars (green/red) and Slack's signature inline hex color swatches (#22c55e, #EF4444, #3B82F6)"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_date_divider_jump_to_menu.jpg",
+        "freshness": "Slack Web/Desktop Live Capture (Oct 2026)",
+        "covers": [
+          "Centered rounded-pill date divider ('Today v', 'Friday, October 2nd v') bisecting a 1px horizontal divider line",
+          "Dropdown 'Jump to...' menu (Most recent / Today, Last week, Last month, The very beginning, Jump to a specific date)"
+        ]
+      },
+      {
+        "id": "S16",
+        "path": "media/screenshots/16_light_vs_dark_mode_messages.png",
+        "freshness": "Slack Web/Desktop Live Capture (Nov 2026)",
+        "covers": [
+          "Side-by-side comparison of identical message in Light Mode (#FFFFFF canvas, #1D1C1D ink) and Dark Mode (#1B1D21 canvas, #D1D2D3 primary ink, #ABABAD secondary timestamp ink, #282A2E APP badge)"
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_dec2026_formatting_toolbar.mp4",
+        "filmstrip": "media/clips/01_dec2026_formatting_toolbar.strip.png",
+        "duration_seconds": 6.5,
+        "freshness": "Slack Help Center Dec 2026",
+        "covers": [
+          "Hovering Aa to show Aa > pill",
+          "Clicking Aa to expand inline formatting controls (B, I, U, S, Paragraph, Link, Lists, Quote, Code, Code Block, Divider)",
+          "Selecting phrase inside composer and clicking B to apply live bold formatting with #EAEAEA active button pill"
+        ]
+      },
+      {
+        "id": "C02",
+        "path": "media/clips/02_at_mention_autocomplete_send.mp4",
+        "filmstrip": "media/clips/02_at_mention_autocomplete_send.strip.png",
+        "duration_seconds": 8.76,
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Typing @Lisa in composer to open @mention autocomplete popover",
+          "Navigating/selecting Lisa Dawson to insert styled blue @Lisa Dawson mention pill",
+          "Typing message text and pressing Enter to append message under 'Today' date divider"
+        ]
+      },
+      {
+        "id": "C03",
+        "path": "media/clips/03_hover_bar_and_emoji_reaction.mp4",
+        "filmstrip": "media/clips/03_hover_bar_and_emoji_reaction.strip.png",
+        "duration_seconds": 5.44,
+        "freshness": "Slack Help Center (2024-2026)",
+        "covers": [
+          "Hovering a message row to reveal floating right-aligned action toolbar",
+          "Clicking Add reaction to open full Emoji Picker popover",
+          "Selecting an emoji from Handy Reactions to append a blue-outlined active reaction pill below the message"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 2172144
+  }
+}
