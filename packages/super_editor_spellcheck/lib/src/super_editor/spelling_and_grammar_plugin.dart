@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:io";
 import "dart:ui";
 
 import "package:collection/collection.dart";
@@ -76,14 +77,14 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
 
     _spellCheckService = spellCheckService ??
         switch (defaultTargetPlatform) {
-          TargetPlatform.macOS => MacSpellCheckService(),
+          TargetPlatform.macOS when _isRunningOnMac => MacSpellCheckService(),
           TargetPlatform.android || TargetPlatform.iOS => DefaultSpellCheckService(),
           _ => null,
         };
 
     _grammarCheckService = grammarCheckService ??
         switch (defaultTargetPlatform) {
-          TargetPlatform.macOS => MacGrammarCheckService(),
+          TargetPlatform.macOS when _isRunningOnMac => MacGrammarCheckService(),
           _ => null,
         };
 
@@ -122,6 +123,13 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
       _ => _SuperEditorDesktopSpellCheckerTapHandler(popoverController: _popoverController),
     };
   }
+
+  /// Whether this app is actually running on macOS, as opposed to only simulating
+  /// macOS with [defaultTargetPlatform], like tests do.
+  ///
+  /// The macOS spell checker is called directly with FFI, so it's only available on
+  /// a real Mac.
+  static bool get _isRunningOnMac => !kIsWeb && Platform.isMacOS;
 
   late final SpellcheckClock _clock;
 
