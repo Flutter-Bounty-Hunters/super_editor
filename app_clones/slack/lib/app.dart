@@ -56,6 +56,7 @@ class _SlackAppState extends State<SlackApp> {
           theme: ThemeData(
             useMaterial3: true,
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             brightness: palette.isDark ? Brightness.dark : Brightness.light,
             scaffoldBackgroundColor: palette.topTitlebarBg,
             colorScheme: palette.isDark

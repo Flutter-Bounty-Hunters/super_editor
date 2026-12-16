@@ -159,6 +159,11 @@ class _SlackThreadPanelState extends State<SlackThreadPanel> {
                   alsoSendToChannel: _alsoSendToChannel,
                 );
                 setState(() => _alsoSendToChannel = false);
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _scrollController.hasClients) {
+                    _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+                  }
+                });
               },
             ),
           ),

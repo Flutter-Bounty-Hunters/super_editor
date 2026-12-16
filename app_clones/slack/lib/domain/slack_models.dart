@@ -1,3 +1,5 @@
+import "dart:typed_data";
+
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -206,6 +208,11 @@ class SlackLinkUnfurl {
     required this.description,
     required this.accentColor,
     this.sizeLabel,
+    this.imageUrl,
+    this.imageBytes,
+    this.imageAspectRatio,
+    this.faviconUrl,
+    this.faviconBytes,
     this.isCollapsed = false,
     this.isDismissed = false,
   });
@@ -216,8 +223,17 @@ class SlackLinkUnfurl {
   final String description;
   final Color accentColor;
   final String? sizeLabel;
+  final String? imageUrl;
+  final Uint8List? imageBytes;
+  final double? imageAspectRatio;
+  final String? faviconUrl;
+  final Uint8List? faviconBytes;
   final bool isCollapsed;
   final bool isDismissed;
+
+  bool get hasPreviewImage =>
+      (imageBytes != null && imageBytes!.isNotEmpty) ||
+      (imageUrl != null && imageUrl!.isNotEmpty);
 
   SlackLinkUnfurl copyWith({
     bool? isCollapsed,
@@ -230,6 +246,11 @@ class SlackLinkUnfurl {
       description: description,
       accentColor: accentColor,
       sizeLabel: sizeLabel,
+      imageUrl: imageUrl,
+      imageBytes: imageBytes,
+      imageAspectRatio: imageAspectRatio,
+      faviconUrl: faviconUrl,
+      faviconBytes: faviconBytes,
       isCollapsed: isCollapsed ?? this.isCollapsed,
       isDismissed: isDismissed ?? this.isDismissed,
     );

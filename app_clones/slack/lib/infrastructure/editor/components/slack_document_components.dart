@@ -40,6 +40,17 @@ class SlackComposerComponentBuilder implements ComponentBuilder {
         blockquoteAttribution => _SlackBlockKind.blockquote,
         _ => _SlackBlockKind.paragraph,
       };
+      var connectQuoteTop = false;
+      var connectQuoteBottom = false;
+      if (kind == _SlackBlockKind.blockquote) {
+        final idx = document.getNodeIndexById(node.id);
+        final prev = idx > 0 ? document.getNodeAt(idx - 1) : null;
+        final next = idx + 1 < document.nodeCount ? document.getNodeAt(idx + 1) : null;
+        connectQuoteTop = prev is ParagraphNode &&
+            prev.getMetadataValue(NodeMetadata.blockType) == blockquoteAttribution;
+        connectQuoteBottom = next is ParagraphNode &&
+            next.getMetadataValue(NodeMetadata.blockType) == blockquoteAttribution;
+      }
       return _SlackTextBlockViewModel(
         nodeId: node.id,
         text: node.text,
@@ -50,6 +61,8 @@ class SlackComposerComponentBuilder implements ComponentBuilder {
         showPlaceholder: isBlankDoc && kind == _SlackBlockKind.paragraph,
         placeholderText: placeholderText,
         codeLanguage: (node.getMetadataValue(slackCodeLanguageMetadataKey) as String?) ?? "",
+        connectQuoteTop: connectQuoteTop,
+        connectQuoteBottom: connectQuoteBottom,
       );
     }
 
@@ -168,6 +181,8 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
     this.showPlaceholder = false,
     this.placeholderText = "",
     this.codeLanguage = "",
+    this.connectQuoteTop = false,
+    this.connectQuoteBottom = false,
     super.padding = EdgeInsets.zero,
     this.textDirection = TextDirection.ltr,
     this.textAlignment = TextAlign.left,
@@ -205,6 +220,8 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
   final bool showPlaceholder;
   final String placeholderText;
   final String codeLanguage;
+  final bool connectQuoteTop;
+  final bool connectQuoteBottom;
 
   @override
   SingleColumnLayoutComponentViewModel copy() {
@@ -221,6 +238,8 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
         showPlaceholder: showPlaceholder,
         placeholderText: placeholderText,
         codeLanguage: codeLanguage,
+        connectQuoteTop: connectQuoteTop,
+        connectQuoteBottom: connectQuoteBottom,
         padding: padding,
         textDirection: textDirection,
         textAlignment: textAlignment,
@@ -245,6 +264,8 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
           showPlaceholder == other.showPlaceholder &&
           placeholderText == other.placeholderText &&
           codeLanguage == other.codeLanguage &&
+          connectQuoteTop == other.connectQuoteTop &&
+          connectQuoteBottom == other.connectQuoteBottom &&
           selection == other.selection &&
           selectionColor == other.selectionColor &&
           highlightWhenEmpty == other.highlightWhenEmpty;
@@ -260,6 +281,8 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
         showPlaceholder,
         placeholderText,
         codeLanguage,
+        connectQuoteTop,
+        connectQuoteBottom,
         selection,
         selectionColor,
         highlightWhenEmpty,
@@ -309,7 +332,10 @@ class _SlackTextBlockComponent extends StatelessWidget {
 
     if (viewModel.kind == _SlackBlockKind.blockquote) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: EdgeInsets.only(
+          top: viewModel.connectQuoteTop ? 0 : 4,
+          bottom: viewModel.connectQuoteBottom ? 0 : 4,
+        ),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,12 +343,27 @@ class _SlackTextBlockComponent extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: palette.blockquoteBar,
-                  borderRadius: BorderRadius.circular(SlackLayout.blockquoteBarRadius),
+                  borderRadius: BorderRadius.vertical(
+                    top: viewModel.connectQuoteTop
+                        ? Radius.zero
+                        : const Radius.circular(SlackLayout.blockquoteBarRadius),
+                    bottom: viewModel.connectQuoteBottom
+                        ? Radius.zero
+                        : const Radius.circular(SlackLayout.blockquoteBarRadius),
+                  ),
                 ),
                 child: const SizedBox(width: SlackLayout.blockquoteBarWidth),
               ),
               const SizedBox(width: 12),
-              Expanded(child: textWidget),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: viewModel.connectQuoteTop ? 1 : 2,
+                    bottom: viewModel.connectQuoteBottom ? 1 : 2,
+                  ),
+                  child: textWidget,
+                ),
+              ),
             ],
           ),
         ),
@@ -339,16 +380,18 @@ class _SlackTextBlockComponent extends StatelessWidget {
           children: [
             SizedBox(
               width: 20,
-              child: Text(
-                viewModel.listMarker,
-                style: TextStyle(
-                  fontFamily: SlackTypography.primaryFontFamily,
-                  fontSize: SlackTypography.messageBodySize,
-                  height: SlackTypography.messageLineHeight,
-                  color: palette.primaryInk,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              child: viewModel.kind == _SlackBlockKind.bulletList
+                  ? _SlackBulletMarker(indent: viewModel.indent, color: palette.primaryInk)
+                  : Text(
+                      viewModel.listMarker,
+                      style: TextStyle(
+                        fontFamily: SlackTypography.primaryFontFamily,
+                        fontSize: SlackTypography.messageBodySize,
+                        height: SlackTypography.messageLineHeight,
+                        color: palette.primaryInk,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
             ),
             Expanded(child: textWidget),
           ],
@@ -379,6 +422,62 @@ class _SlackTextBlockComponent extends StatelessWidget {
     }
 
     return textWidget;
+  }
+}
+
+/// Crisp geometric bullet marker for Slack unordered lists:
+/// - Level 0 (`indent % 3 == 0`): solid circle (`•`)
+/// - Level 1 (`indent % 3 == 1`): hollow circle (`○`)
+/// - Level 2 (`indent % 3 == 2`): solid square (`▪`)
+class _SlackBulletMarker extends StatelessWidget {
+  const _SlackBulletMarker({
+    required this.indent,
+    required this.color,
+  });
+
+  final int indent;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    const lineHeight = SlackTypography.messageBodySize * SlackTypography.messageLineHeight;
+    final level = indent % 3;
+    final Widget shape = switch (level) {
+      0 => Container(
+          width: 5,
+          height: 5,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+      1 => Container(
+          width: 5.5,
+          height: 5.5,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 1.25),
+          ),
+        ),
+      _ => Container(
+          width: 4.5,
+          height: 4.5,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(0.8),
+          ),
+        ),
+    };
+    return SizedBox(
+      height: lineHeight,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 3, top: 1),
+          child: shape,
+        ),
+      ),
+    );
   }
 }
 
@@ -492,15 +591,17 @@ class SlackRenderedDocument extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 20,
-                  child: Text(
-                    marker,
-                    style: TextStyle(
-                      fontFamily: SlackTypography.primaryFontFamily,
-                      fontSize: SlackTypography.messageBodySize,
-                      height: SlackTypography.messageLineHeight,
-                      color: palette.primaryInk,
-                    ),
-                  ),
+                  child: node.type == ListItemType.unordered
+                      ? _SlackBulletMarker(indent: node.indent, color: palette.primaryInk)
+                      : Text(
+                          marker,
+                          style: TextStyle(
+                            fontFamily: SlackTypography.primaryFontFamily,
+                            fontSize: SlackTypography.messageBodySize,
+                            height: SlackTypography.messageLineHeight,
+                            color: palette.primaryInk,
+                          ),
+                        ),
                 ),
                 Expanded(
                   child: _buildRichText(
@@ -569,6 +670,7 @@ class SlackRenderedDocument extends StatelessWidget {
       final style = switch (headingLevel) {
         SlackHeadingLevel.big => TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.bigHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.3,
@@ -576,6 +678,7 @@ class SlackRenderedDocument extends StatelessWidget {
           ),
         SlackHeadingLevel.medium => TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.mediumHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.35,
@@ -583,6 +686,7 @@ class SlackRenderedDocument extends StatelessWidget {
           ),
         SlackHeadingLevel.small => TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.smallHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.4,
@@ -620,6 +724,7 @@ class SlackRenderedDocument extends StatelessWidget {
   TextStyle _bodyStyle(SlackPalette palette) {
     return TextStyle(
       fontFamily: SlackTypography.primaryFontFamily,
+      fontFamilyFallback: SlackTypography.fontFamilyFallback,
       fontSize: SlackTypography.messageBodySize,
       height: SlackTypography.messageLineHeight,
       color: palette.primaryInk,
@@ -695,8 +800,10 @@ class SlackRenderedDocument extends StatelessWidget {
               child: Text(
                 segment,
                 style: baseStyle.copyWith(
-                  color: palette.linkAndMentionBlue,
-                  fontWeight: FontWeight.w500,
+                  color: mention.isBroadcast
+                      ? (palette.isDark ? palette.emojiMatchHighlightBg : palette.primaryInk)
+                      : palette.linkAndMentionBlue,
+                  fontWeight: mention.isBroadcast ? FontWeight.w700 : FontWeight.w500,
                   height: 1.25,
                 ),
               ),
@@ -743,8 +850,13 @@ class SlackRenderedDocument extends StatelessWidget {
       // 4. Inline #RRGGBB hex color code + adjacent 12x12 rounded swatch (`S14`)
       final hexAttr = attrs.whereType<SlackHexColorAttribution>().firstOrNull;
       if (hexAttr != null) {
+        final hexStyle = slackInlineTextStyler(
+          attributions: attrs,
+          baseStyle: baseStyle,
+          palette: palette,
+        );
         spans
-          ..add(TextSpan(text: segment, style: baseStyle))
+          ..add(TextSpan(text: segment, style: hexStyle))
           ..add(
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
@@ -755,7 +867,12 @@ class SlackRenderedDocument extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: hexAttr.color,
                   borderRadius: BorderRadius.circular(2.5),
-                  border: Border.all(color: palette.panelDivider, width: 0.8),
+                  border: Border.all(
+                    color: palette.isDark
+                        ? Colors.white.withValues(alpha: 0.24)
+                        : Colors.black.withValues(alpha: 0.22),
+                    width: 0.9,
+                  ),
                 ),
               ),
             ),

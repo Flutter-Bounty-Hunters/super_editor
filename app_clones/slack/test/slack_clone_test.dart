@@ -14,6 +14,7 @@ import "package:slack/infrastructure/editor/document/slack_attributions.dart";
 import "package:slack/infrastructure/editor/document/slack_mrkdwn_serializer.dart";
 import "package:slack/infrastructure/editor/slack_editor_commands.dart";
 import "package:slack/infrastructure/editor/slack_reactions.dart";
+import "package:slack/infrastructure/network/slack_link_unfurl_service.dart";
 import "package:slack/infrastructure/overlays/slack_autocomplete_popover.dart";
 import "package:slack/infrastructure/theme/slack_theme.dart";
 import "package:super_editor/super_editor.dart";
@@ -130,12 +131,54 @@ void main() {
       expect(parsedTsv.rows.last, ["Crash-free", "99.9%", "99.96%"]);
     });
 
-    test("extracts link unfurl cards from URLs in documents", () {
-      final doc = parseSlackMrkdwn("Check https://slack.com/features and https://github.com/superlistapp/super_editor");
-      final unfurls = extractLinkUnfurlsFromDocument(doc);
-      expect(unfurls.length, 2);
-      expect(unfurls.first.siteName, "Slack");
-      expect(unfurls.last.siteName, "GitHub");
+    test("extracts URLs, parses OpenGraph HTML metadata, and resolves unfurls asynchronously", () async {
+      final doc = parseSlackMrkdwn(
+        "Check https://flutter.dev and `https://ignored.example.com` and https://github.com/superlistapp/super_editor",
+      );
+      final urls = extractUrlsFromDocument(doc);
+      expect(urls, ["https://flutter.dev", "https://github.com/superlistapp/super_editor"]);
+
+      const sampleHtml = '''
+        <html>
+          <head>
+            <link rel="icon" href="/assets/favicon.png" />
+            <meta name="theme-color" content="#02569B" />
+            <meta property="og:site_name" content="Flutter" />
+            <meta property="og:title" content="Flutter &mdash; Build apps for any screen" />
+            <meta content="Multi-platform UI toolkit &amp; framework." property="og:description" />
+            <meta property="og:image" content="/assets/share-card.png" />
+          </head>
+        </html>
+      ''';
+      final parsed = parseOpenGraphHtml(sampleHtml, Uri.parse("https://flutter.dev/docs"));
+      expect(parsed, isNotNull);
+      expect(parsed!.siteName, "Flutter");
+      expect(parsed.title, "Flutter — Build apps for any screen");
+      expect(parsed.description, "Multi-platform UI toolkit & framework.");
+      expect(parsed.imageUrl, "https://flutter.dev/assets/share-card.png");
+      expect(parsed.faviconUrl, "https://flutter.dev/assets/favicon.png");
+      expect(parsed.accentColor, const Color(0xFF02569B));
+
+      final ctrl = SlackWorkspaceController(
+        linkUnfurlFetcher: (url) async => SlackLinkUnfurl(
+          url: url,
+          siteName: "Flutter",
+          title: "Flutter — Build apps for any screen",
+          description: "Multi-platform UI toolkit.",
+          accentColor: const Color(0xFF02569B),
+          sizeLabel: "64 kB",
+        ),
+      );
+      final sent = ctrl.sendMessage(document: parseSlackMrkdwn("Try https://flutter.dev"));
+      expect(sent, isNotNull);
+      expect(sent!.unfurls, isEmpty);
+
+      await ctrl.waitForPendingUnfurls();
+      final updated = ctrl.messagesForChannel(ctrl.activeChannelId).last;
+      expect(updated.unfurls.length, 1);
+      expect(updated.unfurls.first.siteName, "Flutter");
+      expect(updated.unfurls.first.title, "Flutter — Build apps for any screen");
+      ctrl.dispose();
     });
   });
 

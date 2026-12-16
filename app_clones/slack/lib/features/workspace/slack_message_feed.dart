@@ -9,6 +9,7 @@ import "package:slack/features/composer/slack_message_composer.dart";
 import "package:slack/infrastructure/editor/components/slack_document_components.dart";
 import "package:slack/infrastructure/editor/document/slack_mrkdwn_serializer.dart";
 import "package:slack/infrastructure/overlays/slack_emoji_picker.dart";
+import "package:slack/infrastructure/overlays/slack_modals.dart";
 import "package:slack/infrastructure/theme/slack_avatar.dart";
 import "package:slack/infrastructure/theme/slack_theme.dart";
 
@@ -20,12 +21,14 @@ class SlackChannelView extends StatefulWidget {
     required this.controller,
     required this.onOpenQuickSwitcher,
     required this.onOpenShortcutsModal,
+    this.onOpenPreferences,
     this.onMainComposerReady,
   });
 
   final SlackWorkspaceController controller;
   final VoidCallback onOpenQuickSwitcher;
   final VoidCallback onOpenShortcutsModal;
+  final VoidCallback? onOpenPreferences;
   final ValueChanged<SlackComposerHandle>? onMainComposerReady;
 
   @override
@@ -38,13 +41,23 @@ class _SlackChannelViewState extends State<SlackChannelView> {
   final _searchTextController = TextEditingController();
   var _showChannelSearchBar = false;
   var _lastMessageCount = 0;
+  var _lastUnfurlCount = 0;
   var _lastChannelId = "";
+
+  int _countUnfurls(String channelId) {
+    var total = 0;
+    for (final m in widget.controller.messagesForChannel(channelId)) {
+      total += m.unfurls.length;
+    }
+    return total;
+  }
 
   @override
   void initState() {
     super.initState();
     _lastChannelId = widget.controller.activeChannelId;
     _lastMessageCount = widget.controller.messagesForChannel(_lastChannelId).length;
+    _lastUnfurlCount = _countUnfurls(_lastChannelId);
     widget.controller.addListener(_onControllerUpdated);
     _jumpToBottom();
   }
@@ -61,16 +74,19 @@ class _SlackChannelViewState extends State<SlackChannelView> {
   void _onControllerUpdated() {
     final activeId = widget.controller.activeChannelId;
     final count = widget.controller.messagesForChannel(activeId).length;
+    final unfurlCount = _countUnfurls(activeId);
     if (activeId != _lastChannelId) {
       _lastChannelId = activeId;
       _lastMessageCount = count;
+      _lastUnfurlCount = unfurlCount;
       _jumpToBottom();
       return;
     }
-    if (count > _lastMessageCount) {
+    if (count > _lastMessageCount || unfurlCount > _lastUnfurlCount) {
       _scrollToBottom();
     }
     _lastMessageCount = count;
+    _lastUnfurlCount = unfurlCount;
   }
 
   void _jumpToBottom() {
@@ -162,6 +178,8 @@ class _SlackChannelViewState extends State<SlackChannelView> {
                           prev.authorId == msg.authorId &&
                           !prev.isSystemJoin &&
                           !msg.isSystemJoin &&
+                          msg.threadBroadcastParentId == null &&
+                          prev.replies.isEmpty &&
                           msg.sentAt.difference(prev.sentAt).inMinutes < 5;
 
                       return Column(
@@ -393,6 +411,12 @@ class _SlackChannelViewState extends State<SlackChannelView> {
                 widget.controller.setAllUnfurlsCollapsed(channel.id, collapsed: true);
               } else if (v == "expand") {
                 widget.controller.setAllUnfurlsCollapsed(channel.id, collapsed: false);
+              } else if (v == "preferences") {
+                if (widget.onOpenPreferences != null) {
+                  widget.onOpenPreferences!();
+                } else {
+                  unawaited(showSlackPreferencesDialog(context, widget.controller));
+                }
               }
             },
             itemBuilder: (context) => [
@@ -407,6 +431,11 @@ class _SlackChannelViewState extends State<SlackChannelView> {
               PopupMenuItem(
                 value: "expand",
                 child: Text("Expand link previews", style: TextStyle(color: palette.primaryInk)),
+              ),
+              const PopupMenuDivider(height: 8),
+              PopupMenuItem(
+                value: "preferences",
+                child: Text("Preferences (⌘,)", style: TextStyle(color: palette.primaryInk)),
               ),
             ],
             icon: Icon(Icons.more_vert_rounded, size: 18, color: palette.secondaryMutedInk),
@@ -683,6 +712,19 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
   final _reactionButtonLink = LayerLink();
   final _emojiPortal = OverlayPortalController();
   var _hovered = false;
+  var _moreMenuOpen = false;
+  var _emojiPickerOpen = false;
+
+  void _setEmojiPickerOpen(bool open) {
+    if (open) {
+      _emojiPortal.show();
+    } else {
+      _emojiPortal.hide();
+    }
+    if (_emojiPickerOpen != open && mounted) {
+      setState(() => _emojiPickerOpen = open);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -692,6 +734,7 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
     final isEditing = widget.controller.editingMessageId == msg.id;
     final isOwn = msg.authorId == widget.controller.currentUserId;
     final timeLabel = DateFormat("h:mm a").format(msg.sentAt);
+    final isRowActive = _hovered || _moreMenuOpen || _emojiPickerOpen;
 
     if (msg.isSystemJoin) {
       return Padding(
@@ -726,7 +769,7 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
         ? palette.messageHighlightBg
         : msg.isPinned
             ? palette.messageHighlightBg.withValues(alpha: 0.65)
-            : _hovered
+            : isRowActive
                 ? palette.messageHoverBg
                 : Colors.transparent;
 
@@ -916,6 +959,18 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
                                       .toggleTaskInMessage(msg.channelId, msg.id, nodeId),
                                 ),
                               ),
+                            if (!isEditing && widget.isCompact && msg.isEdited)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  "(edited)",
+                                  style: TextStyle(
+                                    fontFamily: SlackTypography.primaryFontFamily,
+                                    fontSize: 11.5,
+                                    color: palette.tertiaryMutedInk,
+                                  ),
+                                ),
+                              ),
 
                             // Native Slack Tables (`S13`, `S14`)
                             for (final table in msg.tables)
@@ -1008,7 +1063,7 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
           ),
 
           // Floating Hover Action Bar (`S07`, `S11`, `C03`)
-          if (_hovered && !isEditing)
+          if (isRowActive && !isEditing)
             Positioned(
               top: -14,
               right: widget.isInThreadPanel ? 12 : 20,
@@ -1020,7 +1075,7 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
                       Positioned.fill(
                         child: GestureDetector(
                           behavior: HitTestBehavior.translucent,
-                          onTap: _emojiPortal.hide,
+                          onTap: () => _setEmojiPickerOpen(false),
                         ),
                       ),
                       CompositedTransformFollower(
@@ -1033,7 +1088,7 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
                           palette: palette,
                           child: SlackEmojiPicker(
                             onSelect: (emojiItem) {
-                              _emojiPortal.hide();
+                              _setEmojiPickerOpen(false);
                               widget.controller.toggleReaction(
                                 msg.channelId,
                                 msg.id,
@@ -1060,7 +1115,17 @@ class _SlackMessageRowState extends State<SlackMessageRow> {
                       emoji: emoji,
                       shortcode: shortcode,
                     ),
-                    onOpenEmojiPicker: _emojiPortal.toggle,
+                    onOpenEmojiPicker: () => _setEmojiPickerOpen(!_emojiPickerOpen),
+                    onMoreMenuOpened: () {
+                      if (mounted && !_moreMenuOpen) {
+                        setState(() => _moreMenuOpen = true);
+                      }
+                    },
+                    onMoreMenuClosed: () {
+                      if (mounted && _moreMenuOpen) {
+                        setState(() => _moreMenuOpen = false);
+                      }
+                    },
                     onReplyInThread: () => widget.controller.openThread(msg.channelId, msg.id),
                     onToggleSave: () => widget.controller.toggleSaveMessage(msg.channelId, msg.id),
                     onEdit: isOwn ? () => widget.controller.startEditingMessage(msg.id) : null,
@@ -1128,6 +1193,8 @@ class _SlackMessageHoverActionBar extends StatelessWidget {
     required this.isInThreadPanel,
     required this.onQuickReact,
     required this.onOpenEmojiPicker,
+    required this.onMoreMenuOpened,
+    required this.onMoreMenuClosed,
     required this.onReplyInThread,
     required this.onToggleSave,
     required this.onEdit,
@@ -1143,6 +1210,8 @@ class _SlackMessageHoverActionBar extends StatelessWidget {
   final bool isInThreadPanel;
   final void Function(String emoji, String shortcode) onQuickReact;
   final VoidCallback onOpenEmojiPicker;
+  final VoidCallback onMoreMenuOpened;
+  final VoidCallback onMoreMenuClosed;
   final VoidCallback onReplyInThread;
   final VoidCallback onToggleSave;
   final VoidCallback? onEdit;
@@ -1199,7 +1268,10 @@ class _SlackMessageHoverActionBar extends StatelessWidget {
             tooltip: "More actions",
             color: palette.popoverBg,
             padding: EdgeInsets.zero,
+            onOpened: onMoreMenuOpened,
+            onCanceled: onMoreMenuClosed,
             onSelected: (action) {
+              onMoreMenuClosed();
               switch (action) {
                 case "edit":
                   onEdit?.call();
@@ -1748,34 +1820,21 @@ class _SlackLinkUnfurlCardState extends State<SlackLinkUnfurlCard> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: u.accentColor,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          alignment: Alignment.center,
+                        _buildSiteIcon(u),
+                        const SizedBox(width: 6),
+                        Expanded(
                           child: Text(
-                            u.siteName.substring(0, 1).toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                            u.siteName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: SlackTypography.primaryFontFamily,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: palette.primaryInk,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          u.siteName,
-                          style: TextStyle(
-                            fontFamily: SlackTypography.primaryFontFamily,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: palette.primaryInk,
-                          ),
-                        ),
-                        const Spacer(),
                         if (_hovered)
                           Tooltip(
                             message: "Remove link preview",
@@ -1797,6 +1856,8 @@ class _SlackLinkUnfurlCardState extends State<SlackLinkUnfurlCard> {
                     const SizedBox(height: 3),
                     Text(
                       u.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: SlackTypography.primaryFontFamily,
                         fontSize: 14.5,
@@ -1804,111 +1865,152 @@ class _SlackLinkUnfurlCardState extends State<SlackLinkUnfurlCard> {
                         color: palette.linkAndMentionBlue,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          u.description,
-                          style: TextStyle(
-                            fontFamily: SlackTypography.primaryFontFamily,
-                            fontSize: 13.5,
-                            height: 1.4,
-                            color: palette.primaryInk,
-                          ),
-                        ),
-                        if (u.sizeLabel != null)
-                          GestureDetector(
-                            onTap: widget.onToggleCollapse,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    "(${u.sizeLabel})",
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: palette.secondaryMutedInk,
-                                    ),
-                                  ),
-                                  Icon(
-                                    u.isCollapsed
-                                        ? Icons.arrow_right_rounded
-                                        : Icons.arrow_drop_down_rounded,
-                                    size: 18,
-                                    color: palette.linkAndMentionBlue,
-                                  ),
-                                ],
+                    if (u.description.isNotEmpty || u.hasPreviewImage) ...[
+                      const SizedBox(height: 2),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (u.description.isNotEmpty)
+                            Text(
+                              u.description,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: SlackTypography.primaryFontFamily,
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: palette.primaryInk,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    if (!u.isCollapsed)
-                      Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        height: 92,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              u.accentColor.withValues(alpha: 0.12),
-                              u.accentColor.withValues(alpha: 0.04),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: palette.panelDivider),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: u.accentColor,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(Icons.public_rounded, color: Colors.white, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    u.siteName,
-                                    style: TextStyle(
-                                      fontFamily: SlackTypography.primaryFontFamily,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                      color: palette.headerTitleInk,
-                                    ),
+                          if (u.hasPreviewImage)
+                            MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                key: ValueKey("slack_unfurl_toggle_${u.url}"),
+                                onTap: widget.onToggleCollapse,
+                                child: Padding(
+                                  padding: EdgeInsets.only(left: u.description.isNotEmpty ? 4 : 0),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (u.sizeLabel != null)
+                                        Text(
+                                          "(${u.sizeLabel})",
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: palette.secondaryMutedInk,
+                                          ),
+                                        ),
+                                      Icon(
+                                        u.isCollapsed
+                                            ? Icons.arrow_right_rounded
+                                            : Icons.arrow_drop_down_rounded,
+                                        size: 18,
+                                        color: palette.linkAndMentionBlue,
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    u.url,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: SlackTypography.primaryFontFamily,
-                                      fontSize: 12,
-                                      color: palette.secondaryMutedInk,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                          ],
-                        ),
+                        ],
                       ),
+                    ],
+                    if (!u.isCollapsed && u.hasPreviewImage)
+                      _buildPreviewImage(palette, u),
                   ],
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSiteIcon(SlackLinkUnfurl u) {
+    if (u.faviconBytes != null && u.faviconBytes!.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: Image.memory(
+          u.faviconBytes!,
+          width: 16,
+          height: 16,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => _buildFallbackSiteBadge(u),
+        ),
+      );
+    }
+    return _buildFallbackSiteBadge(u);
+  }
+
+  Widget _buildFallbackSiteBadge(SlackLinkUnfurl u) {
+    final initial = u.siteName.isEmpty ? "?" : u.siteName.substring(0, 1).toUpperCase();
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: u.accentColor,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPreviewImage(SlackPalette palette, SlackLinkUnfurl u) {
+    final Widget imageWidget;
+    if (u.imageBytes != null && u.imageBytes!.isNotEmpty) {
+      imageWidget = Image.memory(
+        u.imageBytes!,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    } else if (u.imageUrl != null && u.imageUrl!.isNotEmpty) {
+      imageWidget = Image.network(
+        u.imageUrl!,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    } else {
+      return const SizedBox.shrink();
+    }
+
+    const maxW = 320.0;
+    const maxH = 136.0;
+    Widget sizedPreview;
+    final ar = u.imageAspectRatio;
+    if (ar != null && ar > 0) {
+      final width = (maxH * ar).clamp(120.0, maxW);
+      final height = (width / ar).clamp(64.0, maxH);
+      sizedPreview = SizedBox(width: width, height: height, child: imageWidget);
+    } else {
+      sizedPreview = ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxW, maxHeight: maxH),
+        child: imageWidget,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: palette.codeBlockBg,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: palette.panelDivider),
+        ),
+        child: sizedPreview,
       ),
     );
   }

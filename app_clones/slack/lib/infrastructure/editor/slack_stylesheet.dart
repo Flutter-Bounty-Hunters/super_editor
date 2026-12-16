@@ -27,6 +27,7 @@ Stylesheet buildSlackEditorStylesheet(
             fontFamily: isMarkupMode
                 ? SlackTypography.monospaceFontFamily
                 : SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: isMarkupMode ? 14 : SlackTypography.messageBodySize,
             height: SlackTypography.messageLineHeight,
             color: palette.primaryInk,
@@ -39,6 +40,7 @@ Stylesheet buildSlackEditorStylesheet(
           Styles.padding: const CascadingPadding.only(top: 6, bottom: 4),
           Styles.textStyle: TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.bigHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.3,
@@ -52,6 +54,7 @@ Stylesheet buildSlackEditorStylesheet(
           Styles.padding: const CascadingPadding.only(top: 5, bottom: 3),
           Styles.textStyle: TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.mediumHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.35,
@@ -65,6 +68,7 @@ Stylesheet buildSlackEditorStylesheet(
           Styles.padding: const CascadingPadding.only(top: 4, bottom: 2),
           Styles.textStyle: TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.smallHeadingSize,
             fontWeight: FontWeight.w900,
             height: 1.4,
@@ -75,9 +79,10 @@ Stylesheet buildSlackEditorStylesheet(
       StyleRule(
         const BlockSelector("blockquote"),
         (doc, docNode) => {
-          Styles.padding: const CascadingPadding.only(top: 3, bottom: 3),
+          Styles.padding: const CascadingPadding.only(top: 0, bottom: 0),
           Styles.textStyle: TextStyle(
             fontFamily: SlackTypography.primaryFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.messageBodySize,
             height: SlackTypography.messageLineHeight,
             color: palette.primaryInk,
@@ -90,6 +95,7 @@ Stylesheet buildSlackEditorStylesheet(
           Styles.padding: const CascadingPadding.only(top: 4, bottom: 4),
           Styles.textStyle: TextStyle(
             fontFamily: SlackTypography.monospaceFontFamily,
+            fontFamilyFallback: SlackTypography.fontFamilyFallback,
             fontSize: SlackTypography.codeBlockSize,
             height: 1.5,
             color: palette.primaryInk,
@@ -101,7 +107,10 @@ Stylesheet buildSlackEditorStylesheet(
 }
 
 /// Applies Slack's inline span styling (bold, italic, underline, strike, crimson inline code,
-/// blue hyperlinks, `@mention` and `#channel` pill backgrounds) to a base [TextStyle].
+/// blue hyperlinks, `@mention` and `#channel` ink) to a base [TextStyle].
+///
+/// Rounded pill fills & borders for inline code and mentions inside the composer are painted
+/// by `SlackComposerInlinePillUnderlayBuilder`.
 TextStyle slackInlineTextStyler({
   required Set<Attribution> attributions,
   required TextStyle baseStyle,
@@ -129,23 +138,19 @@ TextStyle slackInlineTextStyler({
         fontFamily: SlackTypography.monospaceFontFamily,
         fontSize: SlackTypography.inlineCodeSize,
         color: palette.inlineCodeInk,
-        backgroundColor: palette.inlineCodeBg,
       );
     } else if (attr is LinkAttribution) {
       style = style.copyWith(color: palette.linkAndMentionBlue);
     } else if (attr is SlackMentionAttribution) {
-      final bg = (attr.isSelf || attr.isBroadcast)
-          ? palette.selfMentionChipBg
-          : palette.mentionChipBg;
       style = style.copyWith(
-        color: palette.linkAndMentionBlue,
-        backgroundColor: bg,
-        fontWeight: FontWeight.w500,
+        color: attr.isBroadcast
+            ? (palette.isDark ? palette.emojiMatchHighlightBg : palette.primaryInk)
+            : palette.linkAndMentionBlue,
+        fontWeight: attr.isBroadcast ? FontWeight.w700 : FontWeight.w500,
       );
     } else if (attr is SlackChannelAttribution) {
       style = style.copyWith(
         color: palette.linkAndMentionBlue,
-        backgroundColor: palette.mentionChipBg,
         fontWeight: FontWeight.w500,
       );
     }

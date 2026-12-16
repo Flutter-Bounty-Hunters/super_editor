@@ -23,11 +23,15 @@ Future<SlackLinkModalResult?> showSlackAddLinkDialog(
   String initialText = "",
   String initialUrl = "",
 }) {
+  final palette = SlackTheme.of(context);
   return showDialog<SlackLinkModalResult>(
     context: context,
-    builder: (dialogContext) => _SlackAddLinkDialog(
-      initialText: initialText,
-      initialUrl: initialUrl,
+    builder: (dialogContext) => SlackTheme(
+      palette: palette,
+      child: _SlackAddLinkDialog(
+        initialText: initialText,
+        initialUrl: initialUrl,
+      ),
     ),
   );
 }
@@ -78,13 +82,15 @@ class _SlackAddLinkDialogState extends State<_SlackAddLinkDialog> {
     final palette = SlackTheme.of(context);
     return Dialog(
       backgroundColor: palette.popoverBg,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SlackLayout.popoverRadius),
         side: BorderSide(color: palette.popoverBorder),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -166,9 +172,13 @@ Future<SlackCodeSnippet?> showSlackCodeSnippetDialog(
   BuildContext context, {
   String initialCode = "",
 }) {
+  final palette = SlackTheme.of(context);
   return showDialog<SlackCodeSnippet>(
     context: context,
-    builder: (dialogContext) => _SlackCodeSnippetDialog(initialCode: initialCode),
+    builder: (dialogContext) => SlackTheme(
+      palette: palette,
+      child: _SlackCodeSnippetDialog(initialCode: initialCode),
+    ),
   );
 }
 
@@ -206,14 +216,16 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
     final palette = SlackTheme.of(context);
     return Dialog(
       backgroundColor: palette.popoverBg,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SlackLayout.popoverRadius),
         side: BorderSide(color: palette.popoverBorder),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,19 +237,21 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
                       "Create a code or text snippet",
                       style: TextStyle(
                         fontFamily: SlackTypography.primaryFontFamily,
-                        fontSize: 19,
+                        fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: palette.headerTitleInk,
                       ),
                     ),
                   ),
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: palette.secondaryMutedInk, size: 20),
+                    icon: Icon(Icons.close_rounded, color: palette.secondaryMutedInk, size: 19),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
@@ -246,7 +260,7 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _DialogFieldLabel(label: "Title (optional)", palette: palette),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 5),
                         _SlackDialogTextField(
                           controller: _titleController,
                           hintText: "release_check.py",
@@ -261,9 +275,9 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _DialogFieldLabel(label: "Type", palette: palette),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 5),
                         Container(
-                          height: 38,
+                          height: 36,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
                             color: palette.composerBg,
@@ -297,22 +311,25 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               _DialogFieldLabel(label: "Content", palette: palette),
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
               TextField(
                 controller: _codeController,
-                maxLines: 8,
+                minLines: 3,
+                maxLines: 5,
                 autofocus: true,
                 style: TextStyle(
                   fontFamily: SlackTypography.monospaceFontFamily,
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: palette.primaryInk,
-                  height: 1.5,
+                  height: 1.45,
                 ),
                 decoration: InputDecoration(
                   hintText: "# Paste or write code here...",
                   hintStyle: TextStyle(color: palette.tertiaryMutedInk),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   filled: true,
                   fillColor: palette.codeBlockBg,
                   enabledBorder: OutlineInputBorder(
@@ -325,7 +342,7 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -374,9 +391,13 @@ class _SlackCodeSnippetDialogState extends State<_SlackCodeSnippetDialog> {
 
 /// Shows a native table creation dialog (accepts Markdown pipe table or TSV, `S13`).
 Future<SlackTableData?> showSlackInsertTableDialog(BuildContext context) {
+  final palette = SlackTheme.of(context);
   return showDialog<SlackTableData>(
     context: context,
-    builder: (dialogContext) => const _SlackInsertTableDialog(),
+    builder: (dialogContext) => SlackTheme(
+      palette: palette,
+      child: const _SlackInsertTableDialog(),
+    ),
   );
 }
 
@@ -388,9 +409,7 @@ class _SlackInsertTableDialog extends StatefulWidget {
 }
 
 class _SlackInsertTableDialogState extends State<_SlackInsertTableDialog> {
-  final _tableTextController = TextEditingController(
-    text: "| Task | Owner | Hours |\n| --- | --- | --- |\n| Launch post | Jane | 6 |\n| QA pass | Sam | 12 |",
-  );
+  final _tableTextController = TextEditingController();
 
   @override
   void dispose() {
@@ -401,15 +420,20 @@ class _SlackInsertTableDialogState extends State<_SlackInsertTableDialog> {
   @override
   Widget build(BuildContext context) {
     final palette = SlackTheme.of(context);
+    final parsed = tryParseSlackTable(_tableTextController.text);
+    final canAttach = parsed != null;
+
     return Dialog(
       backgroundColor: palette.popoverBg,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SlackLayout.popoverRadius),
         side: BorderSide(color: palette.popoverBorder),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500),
-        child: Padding(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -435,7 +459,7 @@ class _SlackInsertTableDialogState extends State<_SlackInsertTableDialog> {
                 ],
               ),
               Text(
-                "Paste a Markdown pipe table or tab-separated spreadsheet rows.",
+                "Type or paste a Markdown pipe table or tab-separated spreadsheet rows.",
                 style: TextStyle(
                   fontFamily: SlackTypography.primaryFontFamily,
                   fontSize: 13,
@@ -445,13 +469,21 @@ class _SlackInsertTableDialogState extends State<_SlackInsertTableDialog> {
               const SizedBox(height: 12),
               TextField(
                 controller: _tableTextController,
+                autofocus: true,
                 maxLines: 6,
+                onChanged: (_) => setState(() {}),
                 style: TextStyle(
                   fontFamily: SlackTypography.monospaceFontFamily,
                   fontSize: 13,
                   color: palette.primaryInk,
                 ),
                 decoration: InputDecoration(
+                  hintText: "| Task | Owner | Hours |\n| --- | --- | --- |\n| Launch post | Jane | 6 |",
+                  hintStyle: TextStyle(
+                    fontFamily: SlackTypography.monospaceFontFamily,
+                    fontSize: 13,
+                    color: palette.tertiaryMutedInk,
+                  ),
                   filled: true,
                   fillColor: palette.codeBlockBg,
                   enabledBorder: OutlineInputBorder(
@@ -479,15 +511,12 @@ class _SlackInsertTableDialogState extends State<_SlackInsertTableDialog> {
                   ),
                   const SizedBox(width: 10),
                   FilledButton(
-                    onPressed: () {
-                      final parsed = tryParseSlackTable(_tableTextController.text);
-                      if (parsed != null) {
-                        Navigator.of(context).pop(parsed);
-                      }
-                    },
+                    onPressed: canAttach ? () => Navigator.of(context).pop(parsed) : null,
                     style: FilledButton.styleFrom(
                       backgroundColor: palette.sendButtonActiveBg,
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: palette.sendButtonDisabledBg,
+                      disabledForegroundColor: palette.sendIconDisabledInk,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     ),
                     child: const Text("Attach Table"),

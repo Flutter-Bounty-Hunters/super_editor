@@ -12,6 +12,7 @@ import "package:slack/infrastructure/editor/slack_editor_commands.dart";
 import "package:slack/infrastructure/editor/slack_keyboard_actions.dart";
 import "package:slack/infrastructure/editor/slack_reactions.dart";
 import "package:slack/infrastructure/editor/slack_stylesheet.dart";
+import "package:slack/infrastructure/editor/slack_underlays.dart";
 import "package:slack/infrastructure/overlays/slack_autocomplete_popover.dart";
 import "package:slack/infrastructure/overlays/slack_emoji_picker.dart";
 import "package:slack/infrastructure/overlays/slack_modals.dart";
@@ -33,6 +34,7 @@ class SlackComposerHandle {
     required this.composer,
     required this.editor,
     required this.focusNode,
+    required this.documentLayoutKey,
     required this.attachTable,
     required this.sendNow,
     required this.toggleFormattingToolbar,
@@ -42,6 +44,7 @@ class SlackComposerHandle {
   final MutableDocumentComposer composer;
   final Editor editor;
   final FocusNode focusNode;
+  final GlobalKey documentLayoutKey;
   final ValueChanged<SlackTableData> attachTable;
   final VoidCallback sendNow;
   final VoidCallback toggleFormattingToolbar;
@@ -98,6 +101,7 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
   final _emojiPortal = OverlayPortalController();
   final _editorFocusNode = FocusNode(debugLabel: "slack_composer_focus");
   final _editorScrollController = ScrollController();
+  final GlobalKey _docLayoutKey = GlobalKey();
 
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
@@ -123,6 +127,28 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
     _editorFocusNode.addListener(_onFocusChanged);
     widget.controller.addListener(_onWorkspaceChanged);
     _notifyHandleReady();
+    if (widget.mode == SlackComposerMode.inlineEdit || widget.mode == SlackComposerMode.thread) {
+      final last = _document.last;
+      if (last is TextNode) {
+        _editor.execute([
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: last.id,
+                nodePosition: TextNodePosition(offset: last.text.length),
+              ),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _editorFocusNode.requestFocus();
+        }
+      });
+    }
   }
 
   @override
@@ -260,6 +286,7 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
         composer: _composer,
         editor: _editor,
         focusNode: _editorFocusNode,
+        documentLayoutKey: _docLayoutKey,
         attachTable: _attachTable,
         sendNow: _submitMessage,
         toggleFormattingToolbar: () =>
@@ -411,10 +438,24 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
       final slashMatch = RegExp(r"^/([a-zA-Z0-9_-]*)$").firstMatch(beforeCaret);
       if (slashMatch != null) {
         final q = slashMatch.group(1)!.toLowerCase();
-        final matches = slackSlashCommands
-            .where((c) => c.name.substring(1).startsWith(q) || c.description.toLowerCase().contains(q))
-            .map(SlackAutocompleteItem.slash)
-            .toList(growable: false);
+        final namePrefix = <SlackSlashCommand>[];
+        final nameContains = <SlackSlashCommand>[];
+        final descMatches = <SlackSlashCommand>[];
+        for (final c in slackSlashCommands) {
+          final slug = c.name.substring(1).toLowerCase();
+          if (q.isEmpty || slug.startsWith(q)) {
+            namePrefix.add(c);
+          } else if (slug.contains(q)) {
+            nameContains.add(c);
+          } else if (c.description.toLowerCase().contains(q)) {
+            descMatches.add(c);
+          }
+        }
+        final matches = [
+          ...namePrefix,
+          ...nameContains,
+          ...descMatches,
+        ].map(SlackAutocompleteItem.slash).toList(growable: false);
         _showAutocomplete(
           SlackAutocompleteTrigger(
             kind: SlackAutocompleteKind.slash,
@@ -468,9 +509,10 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
       return;
     }
 
-    // 3. #channel (`#query`)
+    // 3. #channel (`#query`) — at line start, wait for at least one query character so typing
+    //    `# `, `## `, or `### ` headings doesn't flash a channel popover.
     final channelMatch = RegExp(r"(?:^|(?<=\s))#([A-Za-z0-9_-]*)$").firstMatch(beforeCaret);
-    if (channelMatch != null) {
+    if (channelMatch != null && (channelMatch.start > 0 || channelMatch.group(1)!.isNotEmpty)) {
       final q = channelMatch.group(1)!.toLowerCase();
       // Don't hijack typing a 6-digit hex color
       if (!RegExp(r"^[0-9a-f]{6}$").hasMatch(q)) {
@@ -496,12 +538,20 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
     final emojiMatch = RegExp(r"(?:^|(?<=\s)):([a-z0-9_+-]{2,})$").firstMatch(beforeCaret);
     if (emojiMatch != null) {
       final q = emojiMatch.group(1)!.toLowerCase();
-      final items = slackEmojiCatalog
-          .where(
-            (e) =>
-                e.shortcode.toLowerCase().contains(q) ||
-                e.keywords.any((k) => k.toLowerCase().contains(q)),
-          )
+      final prefixMatches = <SlackEmojiItem>[];
+      final substringMatches = <SlackEmojiItem>[];
+      final keywordMatches = <SlackEmojiItem>[];
+      for (final e in slackEmojiCatalog) {
+        final code = e.shortcode.toLowerCase();
+        if (code.startsWith(q)) {
+          prefixMatches.add(e);
+        } else if (code.contains(q)) {
+          substringMatches.add(e);
+        } else if (e.keywords.any((k) => k.toLowerCase().contains(q))) {
+          keywordMatches.add(e);
+        }
+      }
+      final items = [...prefixMatches, ...substringMatches, ...keywordMatches]
           .take(8)
           .map(SlackAutocompleteItem.emoji)
           .toList(growable: false);
@@ -843,18 +893,23 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
       },
       child: CompositedTransformTarget(
         link: _composerLink,
-        child: DecoratedBox(
+        child: Container(
           decoration: BoxDecoration(
             color: palette.composerBg,
+            borderRadius: BorderRadius.circular(SlackLayout.composerOuterRadius),
+          ),
+          foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(SlackLayout.composerOuterRadius),
             border: Border.all(
               color: _isFocused ? palette.composerFocusedBorder : palette.composerBorder,
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(SlackLayout.composerOuterRadius),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               // 1. Top WYSIWYG Formatting Toolbar (`S03`, `S05`)
               if (showToolbar) _buildFormattingToolbar(palette),
 
@@ -875,8 +930,13 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
                           sliver: SuperEditor(
                             editor: _editor,
                             focusNode: _editorFocusNode,
+                            documentLayoutKey: _docLayoutKey,
                             inputRole: "slack_composer_${widget.mode.name}_${identityHashCode(this)}",
                             gestureMode: DocumentGestureMode.mouse,
+                            selectionPolicies: const SuperEditorSelectionPolicies(
+                              clearSelectionWhenEditorLosesFocus: false,
+                              clearSelectionWhenImeConnectionCloses: false,
+                            ),
                             stylesheet: buildSlackEditorStylesheet(
                               palette,
                               isMarkupMode: isMarkup,
@@ -884,6 +944,20 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
                             selectionStyle: SelectionStyles(
                               selectionColor: palette.linkAndMentionBlue.withValues(alpha: 0.25),
                             ),
+                            documentOverlayBuilders: [
+                              if (_isFocused)
+                                DefaultCaretOverlayBuilder(
+                                  caretStyle: CaretStyle(
+                                    color: palette.primaryInk,
+                                  ),
+                                ),
+                            ],
+                            documentUnderlayBuilders: [
+                              SlackComposerInlinePillUnderlayBuilder(
+                                palette: palette,
+                                isMarkupMode: isMarkup,
+                              ),
+                            ],
                             componentBuilders: [
                               SlackComposerComponentBuilder(
                                 palette: palette,
@@ -932,7 +1006,8 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
                 _buildInlineEditBottomBar(palette)
               else
                 _buildBottomActionBar(palette, isMarkup: isMarkup),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1011,6 +1086,12 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
             PopupMenuButton<SlackHeadingLevel>(
               tooltip: "Heading & text style",
               color: palette.popoverBg,
+              surfaceTintColor: Colors.transparent,
+              elevation: 6,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(SlackLayout.popoverRadius),
+                side: BorderSide(color: palette.popoverBorder),
+              ),
               offset: const Offset(0, 34),
               onSelected: (level) {
                 _ensureCaretSelection();
@@ -1273,6 +1354,12 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
           PopupMenuButton<String>(
             tooltip: "Attach & create",
             color: palette.popoverBg,
+            surfaceTintColor: Colors.transparent,
+            elevation: 6,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(SlackLayout.popoverRadius),
+              side: BorderSide(color: palette.popoverBorder),
+            ),
             offset: const Offset(0, -180),
             onSelected: (value) {
               switch (value) {
@@ -1562,6 +1649,7 @@ class _SlackMessageComposerState extends State<SlackMessageComposer> {
             label,
             style: TextStyle(
               fontFamily: SlackTypography.primaryFontFamily,
+              fontFamilyFallback: SlackTypography.fontFamilyFallback,
               fontSize: 13.5,
               color: palette.primaryInk,
             ),

@@ -345,6 +345,7 @@ class SlackAutocompletePopover extends StatelessWidget {
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontFamily: SlackTypography.primaryFontFamily,
+                fontFamilyFallback: SlackTypography.fontFamilyFallback,
                 fontSize: 12.5,
                 color: secondaryColor,
               ),

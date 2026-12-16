@@ -151,24 +151,39 @@ List<SuperEditorKeyboardAction> buildSlackKeyboardActions({
           return ExecutionInstruction.haltExecution;
         }
 
-        // Inside a list item: empty item exits list; non-empty creates next list item (`S05`)
+        // Inside a list item: empty item unindents/exits list; non-empty creates next list item (`S05`)
         if (node is ListItemNode) {
           if (node.text.isEmpty) {
-            editContext.editor.execute([
-              ConvertListItemToParagraphRequest(
-                nodeId: node.id,
-                paragraphMetadata: const {NodeMetadata.blockType: paragraphAttribution},
-              ),
-            ]);
+            if (node.indent > 0) {
+              editContext.commonOps.unindentListItem();
+            } else {
+              editContext.editor.execute([
+                ConvertListItemToParagraphRequest(
+                  nodeId: node.id,
+                  paragraphMetadata: const {NodeMetadata.blockType: paragraphAttribution},
+                ),
+              ]);
+            }
             return ExecutionInstruction.haltExecution;
           }
           final pos = selection.extent.nodePosition;
           final splitPos = pos is TextNodePosition ? pos : TextNodePosition(offset: node.text.length);
+          final newNodeId = Editor.createNodeId();
           editContext.editor.execute([
             SplitListItemRequest(
               nodeId: node.id,
               splitPosition: splitPos,
-              newNodeId: Editor.createNodeId(),
+              newNodeId: newNodeId,
+            ),
+            ChangeSelectionRequest(
+              DocumentSelection.collapsed(
+                position: DocumentPosition(
+                  nodeId: newNodeId,
+                  nodePosition: const TextNodePosition(offset: 0),
+                ),
+              ),
+              SelectionChangeType.insertContent,
+              SelectionReason.userInteraction,
             ),
           ]);
           return ExecutionInstruction.haltExecution;

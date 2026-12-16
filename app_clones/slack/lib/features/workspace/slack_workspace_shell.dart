@@ -89,6 +89,8 @@ class _SlackWorkspaceShellState extends State<SlackWorkspaceShell> {
               const SingleActivator(LogicalKeyboardKey.keyK, control: true): _openQuickSwitcher,
               const SingleActivator(LogicalKeyboardKey.keyG, meta: true): _openQuickSwitcher,
               const SingleActivator(LogicalKeyboardKey.slash, meta: true): _openShortcuts,
+              const SingleActivator(LogicalKeyboardKey.comma, meta: true): _openPreferences,
+              const SingleActivator(LogicalKeyboardKey.comma, control: true): _openPreferences,
               const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): () =>
                   ctrl.selectAdjacentChannel(delta: -1),
               const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true): () =>
@@ -133,6 +135,7 @@ class _SlackWorkspaceShellState extends State<SlackWorkspaceShell> {
                                                 controller: ctrl,
                                                 onOpenQuickSwitcher: _openQuickSwitcher,
                                                 onOpenShortcutsModal: _openShortcuts,
+                                                onOpenPreferences: _openPreferences,
                                                 onMainComposerReady: widget.onMainComposerReady,
                                               )
                                             : SlackSecondaryView(controller: ctrl),

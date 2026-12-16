@@ -15,16 +15,40 @@ class SlackActiveFormats {
     }
 
     final node = document.getNodeById(selection.extent.nodeId);
-    final attrs = <Attribution>{...composer.preferences.currentAttributions};
+    final attrs = <Attribution>{};
 
-    if (node is TextNode && selection.extent.nodePosition is TextNodePosition) {
-      final offset = (selection.extent.nodePosition as TextNodePosition).offset;
-      final plainLen = node.text.length;
-      if (plainLen > 0) {
-        final probe = selection.isCollapsed
-            ? (offset > 0 ? offset - 1 : 0)
-            : offset.clamp(0, plainLen - 1);
-        attrs.addAll(node.text.getAllAttributionsAt(probe));
+    if (selection.isCollapsed) {
+      attrs.addAll(composer.preferences.currentAttributions);
+      if (attrs.isEmpty &&
+          node is TextNode &&
+          selection.extent.nodePosition is TextNodePosition) {
+        final offset = (selection.extent.nodePosition as TextNodePosition).offset;
+        final plainLen = node.text.length;
+        if (plainLen > 0 && offset > 0 && offset < plainLen) {
+          // Only infer span from text when caret sits strictly inside an existing span
+          // (so clicking inside a word lights up its toolbar toggle, while cleared preferences
+          // at the end of a freshly converted span stay off).
+          final leftAttrs = node.text.getAllAttributionsAt(offset - 1);
+          final rightAttrs = node.text.getAllAttributionsAt(offset);
+          attrs.addAll(leftAttrs.intersection(rightAttrs));
+        }
+      }
+    } else if (node is TextNode &&
+        selection.base.nodeId == selection.extent.nodeId &&
+        selection.base.nodePosition is TextNodePosition &&
+        selection.extent.nodePosition is TextNodePosition) {
+      final a = (selection.base.nodePosition as TextNodePosition).offset;
+      final b = (selection.extent.nodePosition as TextNodePosition).offset;
+      final start = a < b ? a : b;
+      final end = a < b ? b : a;
+      if (end > start && node.text.isNotEmpty) {
+        final clampedStart = start.clamp(0, node.text.length - 1);
+        final clampedEnd = (end - 1).clamp(clampedStart, node.text.length - 1);
+        var common = node.text.getAllAttributionsAt(clampedStart).toSet();
+        for (var i = clampedStart + 1; i <= clampedEnd && common.isNotEmpty; i++) {
+          common = common.intersection(node.text.getAllAttributionsAt(i));
+        }
+        attrs.addAll(common);
       }
     }
 
@@ -347,6 +371,21 @@ abstract final class SlackEditorCommands {
         : 0;
     final label = (text != null && text.isNotEmpty) ? text : normalizedUrl;
 
+    var appendTrailingSpace = true;
+    final targetNode = document.getNodeById(targetNodeId);
+    if (targetNode is TextNode &&
+        normalized.end.nodeId == targetNodeId &&
+        normalized.end.nodePosition is TextNodePosition) {
+      final endOffset = (normalized.end.nodePosition as TextNodePosition).offset;
+      final plain = targetNode.text.toPlainText();
+      if (endOffset < plain.length) {
+        final nextChar = plain[endOffset];
+        if (RegExp(r"""[\s.,!?;:)\]]""").hasMatch(nextChar)) {
+          appendTrailingSpace = false;
+        }
+      }
+    }
+
     final cleanRequests = <EditRequest>[
       if (!selection.isCollapsed) DeleteContentRequest(documentRange: selection),
       InsertTextRequest(
@@ -357,19 +396,22 @@ abstract final class SlackEditorCommands {
         textToInsert: label,
         attributions: {linkAttr},
       ),
-      InsertTextRequest(
-        documentPosition: DocumentPosition(
-          nodeId: targetNodeId,
-          nodePosition: TextNodePosition(offset: targetOffset + label.length),
+      if (appendTrailingSpace)
+        InsertTextRequest(
+          documentPosition: DocumentPosition(
+            nodeId: targetNodeId,
+            nodePosition: TextNodePosition(offset: targetOffset + label.length),
+          ),
+          textToInsert: " ",
+          attributions: const {},
         ),
-        textToInsert: " ",
-        attributions: const {},
-      ),
       ChangeSelectionRequest(
         DocumentSelection.collapsed(
           position: DocumentPosition(
             nodeId: targetNodeId,
-            nodePosition: TextNodePosition(offset: targetOffset + label.length + 1),
+            nodePosition: TextNodePosition(
+              offset: targetOffset + label.length + (appendTrailingSpace ? 1 : 0),
+            ),
           ),
         ),
         SelectionChangeType.placeCaret,
@@ -377,6 +419,7 @@ abstract final class SlackEditorCommands {
       ),
     ];
     editor.execute(cleanRequests);
+    composer.preferences.clearStyles();
   }
 
   /// Replaces an active trigger token (e.g., `@al`, `#eng`, `:roc`) with an atomic styled chip or emoji.

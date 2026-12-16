@@ -10,6 +10,11 @@ enum SlackColorMode {
 abstract final class SlackTypography {
   static const primaryFontFamily = "Lato";
   static const monospaceFontFamily = "FiraMono";
+  static const fontFamilyFallback = [
+    "Apple Color Emoji",
+    "Apple Symbols",
+    "Hiragino Sans GB",
+  ];
 
   static const double messageBodySize = 15;
   static const messageLineHeight = 1.46668;
@@ -90,7 +95,7 @@ class SlackPalette {
     reactionPillActiveBg: Color(0xFFE8F5FA),
     reactionPillActiveBorder: Color(0xFF1264A3),
     mentionChipBg: Color(0xFFE5F7FD),
-    selfMentionChipBg: Color(0xFFFFFAE0),
+    selfMentionChipBg: Color(0x66F2C744),
     huddleBannerBg: Color(0xFFDCFFF2),
     huddleLiveBadgeBg: Color(0xFF007A5A),
     sendButtonActiveBg: Color(0xFF007A5A),
@@ -152,7 +157,7 @@ class SlackPalette {
     reactionPillActiveBg: Color(0xFF1D3443),
     reactionPillActiveBorder: Color(0xFF1D9BD1),
     mentionChipBg: Color(0xFF1D3443),
-    selfMentionChipBg: Color(0xFF3B3219),
+    selfMentionChipBg: Color(0x66E8912D),
     huddleBannerBg: Color(0xFF16332B),
     huddleLiveBadgeBg: Color(0xFF007A5A),
     sendButtonActiveBg: Color(0xFF007A5A),

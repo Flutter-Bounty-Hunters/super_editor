@@ -1,4 +1,3 @@
-import "package:material_ui/material_ui.dart";
 import "package:slack/domain/slack_models.dart";
 import "package:slack/infrastructure/editor/document/slack_attributions.dart";
 import "package:super_editor/super_editor.dart";
@@ -683,81 +682,119 @@ SlackTableData? tryParseSlackTable(String raw) {
   return SlackTableData(headers: headers, rows: bodyRows);
 }
 
-/// Automatically generates rich link preview cards for recognized URLs in a sent message (`S12`).
-List<SlackLinkUnfurl> extractLinkUnfurlsFromDocument(Document document) {
-  final seen = <String>{};
-  final unfurls = <SlackLinkUnfurl>[];
+/// Auto-linkifies any unattributed bare `http(s)://` URLs outside code blocks/spans
+/// so messages sent immediately after typing a URL render clickable blue Slack links.
+void autoLinkUrlsInSlackDocument(MutableDocument document) {
+  for (var i = 0; i < document.nodeCount; i++) {
+    final node = document.getNodeAt(i);
+    if (node is! TextNode) {
+      continue;
+    }
+    if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+      continue;
+    }
+    final plain = node.text.toPlainText();
+    if (plain.isEmpty) {
+      continue;
+    }
+    for (final m in slackUrlRegExp.allMatches(plain)) {
+      if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
+        continue;
+      }
+      final alreadyLinked = node.text.getAllAttributionsAt(m.start).any((a) => a is LinkAttribution);
+      if (alreadyLinked) {
+        continue;
+      }
+      final uri = Uri.tryParse(m.group(0)!);
+      if (uri != null && m.end > m.start) {
+        node.text.addAttribution(
+          LinkAttribution.fromUri(uri),
+          SpanRange(m.start, m.end - 1),
+        );
+      }
+    }
+  }
+}
 
+/// Synchronizes [SlackHexColorAttribution] spans across [document] (outside code blocks/spans)
+/// so sent and edited messages always paint accurate inline `12×12` color swatches (`S14`).
+void refreshHexColorsInSlackDocument(MutableDocument document) {
   for (var i = 0; i < document.nodeCount; i++) {
     final node = document.getNodeAt(i);
     if (node is! TextNode) {
       continue;
     }
     final plain = node.text.toPlainText();
-    for (final m in slackUrlRegExp.allMatches(plain)) {
-      final url = m.group(0)!;
-      if (!seen.add(url)) {
+    if (plain.isEmpty) {
+      continue;
+    }
+    final existing = node.text
+        .getAttributionSpansInRange(
+          attributionFilter: (a) => a is SlackHexColorAttribution,
+          range: SpanRange(0, plain.length - 1),
+        )
+        .toList();
+    for (final span in existing) {
+      node.text.removeAttribution(span.attribution, SpanRange(span.start, span.end));
+    }
+    if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+      continue;
+    }
+    for (final m in slackHexColorRegExp.allMatches(plain)) {
+      if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
         continue;
       }
-      unfurls.add(_buildUnfurlForUrl(url));
+      final color = tryParseHexColor(m.group(1)!);
+      if (color != null && m.end > m.start) {
+        node.text.addAttribution(
+          SlackHexColorAttribution(color),
+          SpanRange(m.start, m.end - 1),
+        );
+      }
+    }
+  }
+}
+
+/// Extracts unique `http(s)` URLs from [document] (outside code blocks and inline code)
+/// so they can be asynchronously unfurled via OpenGraph metadata (`S12`).
+List<String> extractUrlsFromDocument(Document document) {
+  final seen = <String>{};
+  final urls = <String>[];
+
+  for (var i = 0; i < document.nodeCount; i++) {
+    final node = document.getNodeAt(i);
+    if (node is! TextNode) {
+      continue;
+    }
+    if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+      continue;
+    }
+    final plain = node.text.toPlainText();
+    if (plain.isEmpty) {
+      continue;
+    }
+    for (final m in slackUrlRegExp.allMatches(plain)) {
+      if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
+        continue;
+      }
+      final url = m.group(0)!;
+      if (seen.add(url)) {
+        urls.add(url);
+      }
     }
     for (final span in node.text.getAttributionSpansInRange(
       attributionFilter: (a) => a is LinkAttribution,
-      range: SpanRange(0, plain.isEmpty ? 0 : plain.length - 1),
+      range: SpanRange(0, plain.length - 1),
     )) {
-      final url = (span.attribution as LinkAttribution).plainTextUri;
-      if (!seen.add(url)) {
+      if (node.text.hasAttributionAt(span.start, attribution: codeAttribution)) {
         continue;
       }
-      unfurls.add(_buildUnfurlForUrl(url));
+      final url = (span.attribution as LinkAttribution).plainTextUri;
+      final uri = Uri.tryParse(url);
+      if (uri != null && (uri.scheme == "http" || uri.scheme == "https") && seen.add(url)) {
+        urls.add(url);
+      }
     }
   }
-  return unfurls;
-}
-
-SlackLinkUnfurl _buildUnfurlForUrl(String url) {
-  final uri = Uri.tryParse(url);
-  final host = (uri?.host ?? "").replaceFirst("www.", "");
-
-  if (host.contains("slack.com")) {
-    return SlackLinkUnfurl(
-      url: url,
-      siteName: "Slack",
-      title: "Features — Slack Productivity Platform",
-      description:
-          "Slack is where work flows. It's where the people you need, the information you share, and the tools you use come together to get things done.",
-      accentColor: const Color(0xFF4A154B),
-      sizeLabel: "98 kB",
-    );
-  }
-  if (host.contains("github.com")) {
-    final segments = uri?.pathSegments ?? const [];
-    final title = segments.length >= 2 ? "${segments[0]}/${segments[1]}" : "GitHub Repository";
-    return SlackLinkUnfurl(
-      url: url,
-      siteName: "GitHub",
-      title: title,
-      description: "Pull request checks passing • 14 files changed • Ready for final design & QA review.",
-      accentColor: const Color(0xFF24292F),
-      sizeLabel: "42 kB",
-    );
-  }
-  if (host.contains("figma.com")) {
-    return SlackLinkUnfurl(
-      url: url,
-      siteName: "Figma",
-      title: "A1 Design System — Q4 Component Specs",
-      description: "Updated typography tokens, dark mode surface elevation, and interactive composer states.",
-      accentColor: const Color(0xFFA259FF),
-      sizeLabel: "164 kB",
-    );
-  }
-  return SlackLinkUnfurl(
-    url: url,
-    siteName: host.isEmpty ? "Web Link" : host,
-    title: uri?.pathSegments.isNotEmpty == true ? uri!.pathSegments.last : host,
-    description: "Shared link preview for $url",
-    accentColor: const Color(0xFF1264A3),
-    sizeLabel: "24 kB",
-  );
+  return urls;
 }

@@ -476,7 +476,8 @@ class _SlackEmojiShortcodeReaction extends EditReaction {
   }
 }
 
-/// Tags valid `#RRGGBB` hex tokens with [SlackHexColorAttribution] for inline swatch rendering (`S14`).
+/// Tags valid `#RRGGBB` hex tokens with [SlackHexColorAttribution] for inline swatch rendering (`S14`),
+/// removing stale spans on edits and preventing the attribution from leaking onto subsequent typed text.
 class _SlackHexColorReaction extends EditReaction {
   const _SlackHexColorReaction();
 
@@ -486,8 +487,10 @@ class _SlackHexColorReaction extends EditReaction {
     RequestDispatcher requestDispatcher,
     List<EditEvent> changeList,
   ) {
-    final hasTextInsert = changeList.any((e) => e is DocumentEdit && e.change is TextInsertionEvent);
-    if (!hasTextInsert) {
+    final hasTextEdit = changeList.any(
+      (e) => e is DocumentEdit && (e.change is TextInsertionEvent || e.change is TextDeletedEvent),
+    );
+    if (!hasTextEdit) {
       return;
     }
     final document = editorContext.find<MutableDocument>(Editor.documentKey);
@@ -500,8 +503,15 @@ class _SlackHexColorReaction extends EditReaction {
     if (node is! TextNode) {
       return;
     }
+    if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+      return;
+    }
+
     final plain = node.text.toPlainText();
     final requests = <EditRequest>[];
+
+    // Remove any existing hex attributions on this node that no longer match a valid `#RRGGBB` span.
+    final desiredRanges = <(int, int, SlackHexColorAttribution)>[];
     for (final m in slackHexColorRegExp.allMatches(plain)) {
       if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
         continue;
@@ -510,18 +520,56 @@ class _SlackHexColorReaction extends EditReaction {
       if (color == null) {
         continue;
       }
-      final attr = SlackHexColorAttribution(color);
-      if (!node.text.hasAttributionAt(m.start, attribution: attr)) {
+      desiredRanges.add((m.start, m.end, SlackHexColorAttribution(color)));
+    }
+
+    if (plain.isNotEmpty) {
+      final existingSpans = node.text.getAttributionSpansInRange(
+        attributionFilter: (a) => a is SlackHexColorAttribution,
+        range: SpanRange(0, plain.length - 1),
+      );
+      for (final span in existingSpans) {
+        final stillValid = desiredRanges.any(
+          (d) => d.$1 == span.start && d.$2 == span.end + 1 && d.$3 == span.attribution,
+        );
+        if (!stillValid) {
+          requests.add(
+            RemoveTextAttributionsRequest(
+              documentRange: DocumentRange(
+                start: DocumentPosition(
+                  nodeId: node.id,
+                  nodePosition: TextNodePosition(offset: span.start),
+                ),
+                end: DocumentPosition(
+                  nodeId: node.id,
+                  nodePosition: TextNodePosition(offset: span.end + 1),
+                ),
+              ),
+              attributions: {span.attribution},
+            ),
+          );
+        }
+      }
+    }
+
+    for (final (start, end, attr) in desiredRanges) {
+      final exactMatch = node.text
+          .getAttributionSpansInRange(
+            attributionFilter: (a) => a == attr,
+            range: SpanRange(start, end - 1),
+          )
+          .any((s) => s.start == start && s.end == end - 1);
+      if (!exactMatch) {
         requests.add(
           AddTextAttributionsRequest(
             documentRange: DocumentRange(
               start: DocumentPosition(
                 nodeId: node.id,
-                nodePosition: TextNodePosition(offset: m.start),
+                nodePosition: TextNodePosition(offset: start),
               ),
               end: DocumentPosition(
                 nodeId: node.id,
-                nodePosition: TextNodePosition(offset: m.end),
+                nodePosition: TextNodePosition(offset: end),
               ),
             ),
             attributions: {attr},
@@ -529,8 +577,17 @@ class _SlackHexColorReaction extends EditReaction {
         );
       }
     }
+
     if (requests.isNotEmpty) {
       requestDispatcher.execute(requests);
+    }
+
+    // Never let SlackHexColorAttribution bleed into composer preferences for subsequent typed text.
+    final hexPrefs = composer.preferences.currentAttributions
+        .whereType<SlackHexColorAttribution>()
+        .toSet();
+    if (hexPrefs.isNotEmpty) {
+      composer.preferences.removeStyles(hexPrefs);
     }
   }
 }

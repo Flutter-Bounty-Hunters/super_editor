@@ -1,7 +1,10 @@
+import "dart:async";
+
 import "package:material_ui/material_ui.dart";
 import "package:slack/domain/slack_models.dart";
 import "package:slack/domain/slack_seed_data.dart";
 import "package:slack/infrastructure/editor/document/slack_mrkdwn_serializer.dart";
+import "package:slack/infrastructure/network/slack_link_unfurl_service.dart";
 import "package:slack/infrastructure/theme/slack_theme.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -9,7 +12,9 @@ import "package:super_editor/super_editor.dart";
 class SlackWorkspaceController extends ChangeNotifier {
   SlackWorkspaceController({
     SlackColorMode initialColorMode = SlackColorMode.light,
-  }) : _colorMode = initialColorMode {
+    SlackLinkUnfurlFetcher? linkUnfurlFetcher,
+  })  : _colorMode = initialColorMode,
+        _linkUnfurlFetcher = linkUnfurlFetcher ?? fetchSlackLinkUnfurl {
     final seed = SlackSeedWorkspace.create();
     workspaceName = seed.workspaceName;
     _currentUserId = seed.currentUser.id;
@@ -31,6 +36,8 @@ class SlackWorkspaceController extends ChangeNotifier {
   late final List<SlackChannel> _channels;
   late final Map<String, List<SlackMessage>> _messagesByChannel;
   late final List<SlackScheduledMessage> _scheduledMessages;
+  final SlackLinkUnfurlFetcher _linkUnfurlFetcher;
+  final Set<Future<void>> _pendingUnfurlFutures = {};
 
   final Map<String, SlackDraft> _draftsByChannel = {};
   final List<String> _history = [];
@@ -48,6 +55,23 @@ class SlackWorkspaceController extends ChangeNotifier {
   var _channelSearchQuery = "";
   String? _toastMessage;
   var _idCounter = 1000;
+  var _disposed = false;
+
+  /// Whether any asynchronous OpenGraph unfurl requests are currently in flight.
+  bool get hasPendingUnfurls => _pendingUnfurlFutures.isNotEmpty;
+
+  /// Awaits all in-flight asynchronous OpenGraph unfurl requests.
+  Future<void> waitForPendingUnfurls() async {
+    while (_pendingUnfurlFutures.isNotEmpty) {
+      await Future.wait(List<Future<void>>.from(_pendingUnfurlFutures));
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   // --- Read-only Accessors ---
 
@@ -397,8 +421,10 @@ class SlackWorkspaceController extends ChangeNotifier {
             currentUserId: _currentUserId,
           )
         : cloneSlackDocument(document);
+    autoLinkUrlsInSlackDocument(finalDoc);
+    refreshHexColorsInSlackDocument(finalDoc);
 
-    final unfurls = extractLinkUnfurlsFromDocument(finalDoc);
+    final urls = extractUrlsFromDocument(finalDoc);
 
     final msg = SlackMessage(
       id: "m_${++_idCounter}",
@@ -409,12 +435,14 @@ class SlackWorkspaceController extends ChangeNotifier {
       tables: List<SlackTableData>.from(attachments.tables),
       snippets: List<SlackCodeSnippet>.from(attachments.snippets),
       files: List<SlackFileAttachment>.from(attachments.files),
-      unfurls: unfurls,
     );
 
     _messagesByChannel.putIfAbsent(targetChannelId, () => []).add(msg);
     _draftsByChannel.remove(targetChannelId);
     notifyListeners();
+    if (urls.isNotEmpty) {
+      _scheduleUnfurlResolution(targetChannelId, [msg.id], urls);
+    }
     return msg;
   }
 
@@ -638,6 +666,10 @@ class SlackWorkspaceController extends ChangeNotifier {
             currentUserId: _currentUserId,
           )
         : cloneSlackDocument(document);
+    autoLinkUrlsInSlackDocument(finalDoc);
+    refreshHexColorsInSlackDocument(finalDoc);
+
+    final urls = extractUrlsFromDocument(finalDoc);
 
     final reply = SlackMessage(
       id: "r_${++_idCounter}",
@@ -648,11 +680,12 @@ class SlackWorkspaceController extends ChangeNotifier {
       tables: List<SlackTableData>.from(attachments.tables),
       snippets: List<SlackCodeSnippet>.from(attachments.snippets),
       files: List<SlackFileAttachment>.from(attachments.files),
-      unfurls: extractLinkUnfurlsFromDocument(finalDoc),
     );
 
     final updatedReplies = [...list[parentIdx].replies, reply];
     list[parentIdx] = list[parentIdx].copyWith(replies: updatedReplies);
+
+    final unfurlTargetIds = <String>[reply.id];
 
     // "Also send to #channel" checkbox (`S09`)
     if (alsoSendToChannel) {
@@ -665,13 +698,16 @@ class SlackWorkspaceController extends ChangeNotifier {
         tables: List<SlackTableData>.from(attachments.tables),
         snippets: List<SlackCodeSnippet>.from(attachments.snippets),
         files: List<SlackFileAttachment>.from(attachments.files),
-        unfurls: List<SlackLinkUnfurl>.from(reply.unfurls),
         threadBroadcastParentId: parentId,
       );
       list.add(broadcast);
+      unfurlTargetIds.add(broadcast.id);
     }
 
     notifyListeners();
+    if (urls.isNotEmpty) {
+      _scheduleUnfurlResolution(channelId, unfurlTargetIds, urls);
+    }
     return reply;
   }
 
@@ -712,14 +748,22 @@ class SlackWorkspaceController extends ChangeNotifier {
     if (list == null) {
       return;
     }
+    final nextDoc = cloneSlackDocument(updatedDocument);
+    autoLinkUrlsInSlackDocument(nextDoc);
+    refreshHexColorsInSlackDocument(nextDoc);
+    final urls = extractUrlsFromDocument(nextDoc);
+
     final idx = list.indexWhere((m) => m.id == messageId);
     if (idx != -1) {
       list[idx] = list[idx].copyWith(
-        document: cloneSlackDocument(updatedDocument),
+        document: nextDoc,
         isEdited: true,
       );
       _editingMessageId = null;
       notifyListeners();
+      if (urls.isNotEmpty) {
+        _scheduleUnfurlResolution(channelId, [messageId], urls);
+      }
       return;
     }
     // Check thread replies
@@ -730,12 +774,15 @@ class SlackWorkspaceController extends ChangeNotifier {
       }
       final nextReplies = List<SlackMessage>.from(list[i].replies);
       nextReplies[rIdx] = nextReplies[rIdx].copyWith(
-        document: cloneSlackDocument(updatedDocument),
+        document: nextDoc,
         isEdited: true,
       );
       list[i] = list[i].copyWith(replies: nextReplies);
       _editingMessageId = null;
       notifyListeners();
+      if (urls.isNotEmpty) {
+        _scheduleUnfurlResolution(channelId, [messageId], urls);
+      }
       return;
     }
   }
@@ -873,5 +920,45 @@ class SlackWorkspaceController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+  }
+
+  void _scheduleUnfurlResolution(
+    String channelId,
+    List<String> messageIds,
+    List<String> urls,
+  ) {
+    for (final url in urls) {
+      unawaited(_resolveSingleUnfurl(channelId, messageIds, url));
+    }
+  }
+
+  Future<void> _resolveSingleUnfurl(
+    String channelId,
+    List<String> messageIds,
+    String url,
+  ) {
+    late final Future<void> task;
+    task = () async {
+      try {
+        final unfurl = await _linkUnfurlFetcher(url);
+        if (_disposed || unfurl == null) {
+          return;
+        }
+        for (final messageId in messageIds) {
+          _updateMessageById(channelId, messageId, (msg) {
+            if (msg.unfurls.any((existing) => existing.url == unfurl.url)) {
+              return msg;
+            }
+            return msg.copyWith(unfurls: [...msg.unfurls, unfurl]);
+          });
+        }
+      } catch (_) {
+        // Ignore network/parse errors gracefully — message remains cleanly posted without preview.
+      } finally {
+        _pendingUnfurlFutures.remove(task);
+      }
+    }();
+    _pendingUnfurlFutures.add(task);
+    return task;
   }
 }
