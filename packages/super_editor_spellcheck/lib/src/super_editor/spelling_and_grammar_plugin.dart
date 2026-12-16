@@ -1286,10 +1286,16 @@ class MacGrammarCheckService implements GrammarCheckService {
       prevError = result.firstError ?? TextRange.empty;
 
       if (prevError.isValid) {
+        // The spell checker reports the flagged sentence's range from the start of
+        // the text, but each detail's range from the start of that sentence.
+        final sentenceStart = prevError.start;
         errors.addAll(
           result.details.map(
             (detail) => GrammarError(
-              range: detail.range,
+              range: TextRange(
+                start: sentenceStart + detail.range.start,
+                end: sentenceStart + detail.range.end,
+              ),
               description: detail.userDescription,
             ),
           ),

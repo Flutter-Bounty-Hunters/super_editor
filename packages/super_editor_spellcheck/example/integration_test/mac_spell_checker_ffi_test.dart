@@ -83,6 +83,14 @@ void main() {
       expect(suggestions.map((s) => s.range.textInside(text)), ["Teh", "teh", "stor"]);
     });
 
+    test("MacGrammarCheckService reports errors in later sentences at their place in the text", () async {
+      const text = "This sentence is fine. Teh dog go home.";
+
+      final errors = (await MacGrammarCheckService().checkGrammar(const Locale("en"), text))!;
+
+      expect(errors.map((e) => e.range.textInside(text)), ["go"]);
+    });
+
     test("counts words, completes, and reads replacements", () {
       expect(mac.countWords(text: "one two three", language: language), 3);
       expect(
