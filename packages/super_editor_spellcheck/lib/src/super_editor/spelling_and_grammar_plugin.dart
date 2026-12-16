@@ -198,6 +198,13 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     editor.context.put(spellingErrorSuggestionsKey, _spellingErrorSuggestions);
     _contentTapHandler?.editor = editor;
 
+    if (_spellCheckService case final OnDemandSuggestionsSpellCheckService onDemandService) {
+      // This spell checker reports misspelled words without suggestions. Fetch
+      // suggestions for a word when they're first requested.
+      _spellingErrorSuggestions.suggestionsLoader =
+          (spellingError) => _fetchSuggestionsInContext(onDemandService, editor.document, spellingError);
+    }
+
     _reaction = SpellingAndGrammarReaction(
       _spellingErrorSuggestions,
       _styler,
@@ -222,7 +229,37 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
     _contentTapHandler?.editor = null;
 
     editor.context.remove(spellingErrorSuggestionsKey, _spellingErrorSuggestions);
-    _spellingErrorSuggestions.clear();
+    _spellingErrorSuggestions
+      ..suggestionsLoader = null
+      ..clear();
+  }
+
+  /// Fetches suggestions for the misspelled word in [spellingError], passing the spell
+  /// checker the word's paragraph, because spell checkers rank suggestions by the
+  /// surrounding words.
+  List<String> _fetchSuggestionsInContext(
+    OnDemandSuggestionsSpellCheckService spellCheckService,
+    Document document,
+    SpellingError spellingError,
+  ) {
+    final locale = PlatformDispatcher.instance.locale;
+    final range = spellingError.range;
+
+    final node = document.getNodeById(spellingError.nodeId);
+    if (node is TextNode) {
+      final text = node.text.toPlainText();
+      if (range.isValid && range.end <= text.length && range.textInside(text) == spellingError.word) {
+        return spellCheckService.fetchSuggestionsForWord(locale, text, range);
+      }
+    }
+
+    // The paragraph changed since the word was checked, so its range no longer
+    // points at the word. Check the word on its own.
+    return spellCheckService.fetchSuggestionsForWord(
+      locale,
+      spellingError.word,
+      TextRange(start: 0, end: spellingError.word.length),
+    );
   }
 }
 
@@ -717,6 +754,7 @@ class SpellingAndGrammarReaction implements EditReaction {
             nodeId: textNode.id,
             range: suggestion.range,
             suggestions: suggestion.suggestions,
+            isPendingSuggestions: _spellCheckService is OnDemandSuggestionsSpellCheckService,
           );
           textErrors.add(
             TextError.spelling(
@@ -1169,36 +1207,47 @@ class SpellingIgnoreRules {
   }
 }
 
-/// A [SpellCheckService] that uses a macOS plugin to check spelling.
-class MacSpellCheckService implements SpellCheckService {
+/// A [SpellCheckService] that reports misspelled words without suggestions, and
+/// fetches suggestions for a single word on demand.
+///
+/// Implement this when a spell checker finds misspelled words much faster than it
+/// produces suggestions. [SpellingAndGrammarPlugin] then only fetches suggestions
+/// for a word when the user wants to see them, which is what native text views do.
+///
+/// The [SuggestionSpan]s returned by [fetchSpellCheckSuggestions] should have
+/// empty suggestions.
+abstract interface class OnDemandSuggestionsSpellCheckService implements SpellCheckService {
+  /// Returns correction suggestions for the misspelled word at [wordRange] in [text].
+  ///
+  /// [text] is the word's surrounding paragraph, which spell checkers use to choose
+  /// and rank suggestions.
+  List<String> fetchSuggestionsForWord(Locale locale, String text, TextRange wordRange);
+}
+
+/// A [SpellCheckService] that uses the native macOS spell checker.
+///
+/// Like a native macOS text view, this service finds misspelled words with a single,
+/// fast call, and fetches suggestions for a word only when they're requested.
+class MacSpellCheckService implements OnDemandSuggestionsSpellCheckService {
   final SuperEditorSpellCheckerMacPlugin _macSpellChecker = SuperEditorSpellCheckerPlugin().macSpellChecker;
 
   @override
   Future<List<SuggestionSpan>?> fetchSpellCheckSuggestions(Locale locale, String text) async {
-    // TODO: Investigate whether we can parallelize spelling and grammar checks
-    //       for a given node (and whether it's worth the complexity).
+    final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(PlatformDispatcher.instance.locale)!;
 
-    final suggestionSpans = <SuggestionSpan>[];
+    return _macSpellChecker
+        .findMisspelledWords(text: text, language: language)
+        .map((range) => SuggestionSpan(range, const []))
+        .toList();
+  }
 
-    var startingOffset = 0;
-    TextRange prevError = TextRange.empty;
-    final locale = PlatformDispatcher.instance.locale;
-    final language = _macSpellChecker.convertDartLocaleToMacLanguageCode(locale)!;
-    do {
-      prevError = await _macSpellChecker.checkSpelling(
-        stringToCheck: text,
-        startingOffset: startingOffset,
-        language: language,
-      );
-
-      if (prevError.isValid) {
-        final guesses = await _macSpellChecker.guesses(range: prevError, text: text);
-        suggestionSpans.add(SuggestionSpan(prevError, guesses));
-        startingOffset = prevError.end;
-      }
-    } while (prevError.isValid);
-
-    return suggestionSpans;
+  @override
+  List<String> fetchSuggestionsForWord(Locale locale, String text, TextRange wordRange) {
+    return _macSpellChecker.guesses(
+      range: wordRange,
+      text: text,
+      language: _macSpellChecker.convertDartLocaleToMacLanguageCode(locale),
+    );
   }
 }
 
@@ -1229,7 +1278,7 @@ class MacGrammarCheckService implements GrammarCheckService {
     var startingOffset = 0;
     TextRange prevError = TextRange.empty;
     do {
-      final result = await _macSpellChecker.checkGrammar(
+      final result = _macSpellChecker.checkGrammar(
         stringToCheck: text,
         startingOffset: startingOffset,
         language: language,

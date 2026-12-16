@@ -16,11 +16,11 @@ class SuperEditorSpellCheckerPlugin {
   ///
   /// If the same misspelled word is found multiple times in the text, it will be
   /// included in the list multiple times, since each range is different.
-  Future<List<TextSuggestion>> fetchSuggestions(
+  List<TextSuggestion> fetchSuggestions(
     Locale locale,
     String text, {
     int inSpellDocumentWithTag = 0,
-  }) async {
+  }) {
     final language = macSpellChecker.convertDartLocaleToMacLanguageCode(locale);
     if (language?.isNotEmpty != true) {
       throw Exception("The argument 'language' must not be empty");
@@ -32,7 +32,7 @@ class SuperEditorSpellCheckerPlugin {
       return result;
     }
 
-    final availableLanguages = await macSpellChecker.availableLanguages();
+    final availableLanguages = macSpellChecker.availableLanguages();
 
     String languageCode = language!.replaceFirst("-", "_");
     if (!availableLanguages.contains(languageCode)) {
@@ -50,7 +50,7 @@ class SuperEditorSpellCheckerPlugin {
     // The start of the substring we are looking at.
     var currentOffset = 0;
     while (currentOffset < text.length) {
-      final misspelledRange = await macSpellChecker.checkSpelling(
+      final misspelledRange = macSpellChecker.checkSpelling(
         stringToCheck: text,
         startingOffset: currentOffset,
         language: languageCode,
@@ -64,7 +64,7 @@ class SuperEditorSpellCheckerPlugin {
       }
 
       // We found a misspeled word. Check for suggestions.
-      final guesses = await macSpellChecker.guesses(
+      final guesses = macSpellChecker.guesses(
         text: text,
         range: misspelledRange,
         language: languageCode,
