@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#1F1B54"/>
+  <!-- Lower emerald thread curve -->
+  <path d="M28.5 32L36.5 32A7.25 7.25 0 0 1 36.5 46.5L22.5 46.5" stroke="#2EE6A6" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Clean knockout channel creating a crisp woven seam in the waist of the S -->
+  <path d="M27.5 32L34.5 32" stroke="#1F1B54" stroke-width="11.2" stroke-linecap="round" fill="none"/>
+  <!-- Upper white thread curve -->
+  <path d="M41.5 17.5L27.5 17.5A7.25 7.25 0 0 0 27.5 32L34.5 32" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
