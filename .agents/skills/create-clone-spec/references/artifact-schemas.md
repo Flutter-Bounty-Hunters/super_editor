@@ -15,6 +15,11 @@ app_clones/<clone>/doc/clone_spec/
 └── media/
     ├── screenshots/
     │   └── 01_<descriptive_name>.(png|jpg|webp)
+    ├── blueprints/
+    │   ├── 01_<descriptive_name>_wireframe_overlay.png
+    │   ├── 01_<descriptive_name>_layout_wireframe.png
+    │   ├── 01_<descriptive_name>_painted.png
+    │   └── 01_<descriptive_name>_painted_with_blueprint.png
     └── clips/
         ├── 01_<interaction>.mp4
         └── 01_<interaction>.strip.png
@@ -62,6 +67,17 @@ Machine-readable entry point and asset index.
         "covers": ["concise list of UI/UX elements visible"]
       }
     ],
+    "blueprints": [
+      {
+        "id": "B01",
+        "screenshot_id": "S01",
+        "wireframe_overlay": "media/blueprints/01_example_wireframe_overlay.png",
+        "layout_wireframe": "media/blueprints/01_example_layout_wireframe.png",
+        "painted": "media/blueprints/01_example_painted.png",
+        "painted_with_blueprint": "media/blueprints/01_example_painted_with_blueprint.png",
+        "painted_vs_screenshot_mae": 6.5
+      }
+    ],
     "clips": [
       {
         "id": "C01",
@@ -75,6 +91,7 @@ Machine-readable entry point and asset index.
   },
   "validation": {
     "primary_states_covered": true,
+    "blueprints_verified": true,
     "content_and_formatting_matrix_complete": true,
     "colors_pixel_sampled": true,
     "non_document_features_excluded": true,
@@ -98,9 +115,9 @@ Required top-level keys:
 ---
 
 ## 3. `visual_spec.md`
-Buildable Flutter visual blueprint grounded strictly in vetted target-app screenshots (never invent host bars, theme switchers, preset pickers, or debug panels not visible in the real target app), organized into:
-1. **Window Shell & Pane Architecture** (ONLY layout regions, widths, collapse modes, dividers, and titlebar/header chrome visibly present in cited target-app screenshots — if the cloned surface has no outer chrome, state that explicitly rather than inventing a showcase header)
-2. **Toolbars & Formatting Controls** (exact button order, exact icon anatomy/SVG source paths when public, grouping, dropdown indicators, positioning — every control must cite a screenshot/source)
+Buildable Flutter visual blueprint grounded strictly in vetted target-app screenshots and verified `media/blueprints/` artifacts (never invent host bars, theme switchers, preset pickers, or debug panels not visible in the real target app), organized into:
+1. **Window Shell, Platform Idioms & Unified Blueprint Policy** (ONLY layout regions, widths, corner radii, collapse modes, dividers, and titlebar/header chrome visibly present in cited target-app screenshots and verified in `B01`+ blueprint overlays — explicitly state native platform shell conventions such as a macOS floating rounded content surface over a continuous window backdrop with a single unified top bar height, or state explicitly if the cloned surface has no outer chrome; include the generalized hit-target sizes, normalized label slots, and document-container boundaries, plus links to the **Pure Painted** and **Painted + Blueprint Overlay** PNGs)
+2. **Toolbars, Navigation & Button Placement Audit** (exact button order, exact icon anatomy/SVG source paths when public, hit-target size, grouping, dropdown indicators, and exact anchor positions verified one-by-one against the Stage 1 wireframe overlay — every control and label must cite a screenshot/source)
 3. **Floating Panels, Dialogs & Overlays** (info/outline panels, find/replace, link editors, autocomplete menus, selection popovers — only overlays that exist in the real target app)
 4. **Document Content & Component Visuals** (markdown table mapping every element to its exact visual spec and screenshot IDs)
 
