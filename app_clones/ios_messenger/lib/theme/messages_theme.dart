@@ -12,10 +12,10 @@ class MessagesPalette {
     brightness: Brightness.light,
     canvasBackground: Color(0xFFFFFFFF),
     modalSheetBackground: Color(0xFFF2F2F7),
-    composerGlassFill: Color(0xEBFFFFFF),
-    headerGlassFill: Color(0xECFFFFFF),
-    glassBorder: Color(0xFFE4E4E8),
-    glassShadow: Color(0x18000000),
+    composerGlassFill: Color(0xF5FFFFFF),
+    headerGlassFill: Color(0xF2FFFFFF),
+    glassBorder: Color(0x14000000),
+    glassShadow: Color(0x14000000),
     incomingBubbleFill: Color(0xFFE9E9EA),
     incomingBubbleOnWallpaperFill: Color(0x7A4A4A52),
     outgoingIMessageTop: Color(0xFF44B5FB),
@@ -29,8 +29,8 @@ class MessagesPalette {
     secondaryText: Color(0xFF8E8E93),
     placeholderText: Color(0xFFAEAEB2),
     actionLinkBlue: Color(0xFF0088FF),
-    formattingSheetBackground: Color(0xFFE2E4E6),
-    formattingCardFill: Color(0xFFFBFBFB),
+    formattingSheetBackground: Color(0xFFE5E6EA),
+    formattingCardFill: Color(0xFFFFFFFF),
     formattingActiveChip: Color(0xFFD0D3D8),
     pollActiveFill: Color(0xFFFEBD61),
     pollInactiveFill: Color(0xFFFFF4E2),
@@ -202,6 +202,7 @@ class LiquidGlassSurface extends StatelessWidget {
     this.tintColor,
     this.borderColor,
     this.hasWallpaper = false,
+    this.allowOverflow = false,
   });
 
   final Widget child;
@@ -214,6 +215,7 @@ class LiquidGlassSurface extends StatelessWidget {
   final Color? tintColor;
   final Color? borderColor;
   final bool hasWallpaper;
+  final bool allowOverflow;
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +235,19 @@ class LiquidGlassSurface extends StatelessWidget {
       fill,
     );
 
+    final surfaceDecoration = BoxDecoration(
+      borderRadius: borderRadius,
+      border: Border.all(
+        color: rim,
+        width: 0.75,
+      ),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [topHighlight, fill],
+      ),
+    );
+
     return Container(
       width: width,
       height: height,
@@ -247,28 +262,36 @@ class LiquidGlassSurface extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
+      child: allowOverflow
+          ? Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: borderRadius,
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                      child: DecoratedBox(decoration: surfaceDecoration),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: padding ?? EdgeInsets.zero,
+                  child: child,
+                ),
+              ],
+            )
+          : ClipRRect(
               borderRadius: borderRadius,
-              border: Border.all(
-                color: rim,
-                width: 0.75,
-              ),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [topHighlight, fill],
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                child: Container(
+                  padding: padding,
+                  decoration: surfaceDecoration,
+                  child: child,
+                ),
               ),
             ),
-            child: child,
-          ),
-        ),
-      ),
     );
   }
 }

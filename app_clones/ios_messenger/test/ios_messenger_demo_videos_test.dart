@@ -1,0 +1,1367 @@
+import "dart:async";
+import "dart:convert";
+import "dart:io";
+import "dart:math" as math;
+import "dart:typed_data";
+import "dart:ui" as ui;
+
+import "package:flutter/foundation.dart";
+import "package:flutter/gestures.dart";
+import "package:flutter/rendering.dart";
+import "package:flutter/services.dart";
+import "package:flutter_test/flutter_test.dart";
+import "package:ios_messenger/domain/messages_controller.dart";
+import "package:ios_messenger/domain/messages_models.dart";
+import "package:ios_messenger/domain/messages_seed_data.dart";
+import "package:ios_messenger/editor/messages_attributions.dart";
+import "package:ios_messenger/screens/conversation_screen.dart";
+import "package:ios_messenger/theme/messages_theme.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+
+/// Generates focused, marketing-grade, seamlessly looping Apple Messages (iOS 26)
+/// feature demo MP4 clips under `app_clones/ios_messenger/doc/demos/` via
+/// deterministic headless widget testing piped directly to `ffmpeg`.
+///
+/// Run all clips:
+///   flutter test test/ios_messenger_demo_videos_test.dart \
+///     --dart-define=IOS_MESSENGER_RECORD_DEMOS=true
+///
+/// Record a single clip by prefix (e.g. `01`):
+///   flutter test test/ios_messenger_demo_videos_test.dart \
+///     --dart-define=IOS_MESSENGER_RECORD_DEMOS=true \
+///     --dart-define=IOS_MESSENGER_DEMO_FILTER=01
+void main() {
+  const recordDemos = bool.fromEnvironment("IOS_MESSENGER_RECORD_DEMOS");
+  const outDirPath = String.fromEnvironment(
+    "IOS_MESSENGER_DEMOS_DIR",
+    defaultValue: "doc/demos",
+  );
+  const demoFilter = String.fromEnvironment("IOS_MESSENGER_DEMO_FILTER");
+  const fps = 30;
+
+  bool shouldRecord(String clipPrefix) =>
+      demoFilter.isEmpty || clipPrefix.startsWith(demoFilter);
+
+  testWidgets(
+    "records focused iOS 26 Messages marketing feature demo MP4 videos",
+    skip: !recordDemos,
+    timeout: const Timeout(Duration(minutes: 6)),
+    (tester) async {
+      await tester.runAsync(_loadRealTestFonts);
+      debugDisableShadows = false;
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+      addTearDown(() => debugDisableShadows = true);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final outDir = Directory(outDirPath)..createSync(recursive: true);
+
+      // -----------------------------------------------------------------------
+      // Clip 01: Inline Rich Formatting (B / I / U / S via ≡A Sheet)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("01")) {
+        // Authentic iPhone logical width (400×464 @ 2.25× = exact 900×1044, 0.862:1,
+        // zero rescaling blur) so 17 pt typography, bubbles, iOS selection handles,
+        // and the ≡A sheet match a real iPhone screen.
+        const stageSize = Size(400, 464);
+        final controller = _createClip01Controller();
+        final baseMessageIds =
+            controller.activeThread.messages.map((m) => m.id).toSet();
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/01_inline_formatting_sheet.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: focused empty Liquid Glass composer with live opaque blue iOS caret
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.hold(500);
+
+            // Step 1: Type a realistic message into the SuperEditor composer pill
+            await stage.typeText(
+              "Ship 2.0 on Friday — Thursday is locked!",
+              framesPerChar: 1,
+            );
+            await stage.hold(280);
+
+            // Step 2: Touch-tap `≡A` to smoothly glide open the Text Formatting & Effects sheet
+            await stage.touchTap(
+              find.byKey(const Key("composer_text_effects_button")),
+              afterMs: 420,
+            );
+
+            // Step 3: iOS double-tap "Ship" -> drag blue iOS teardrop handle across "2.0" -> tap Bold (`B`)
+            final para = stage.document.first as ParagraphNode;
+            final text = para.text.toPlainText();
+            final shipStart = text.indexOf("Ship");
+            final ship20End = text.indexOf("Ship 2.0") + "Ship 2.0".length;
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              shipStart + 2,
+              afterMs: 220,
+            );
+            await stage.touchDragDownstreamHandleToTextOffset(
+              para.id,
+              ship20End,
+              dragSteps: 12,
+              afterMs: 220,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("format_bold_button")),
+              afterMs: 360,
+            );
+
+            // Step 4: iOS double-tap "Friday" -> tap Strikethrough (`S`)
+            final fridayStart = text.indexOf("Friday");
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              fridayStart + 3,
+              afterMs: 240,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("format_strike_button")),
+              afterMs: 360,
+            );
+
+            // Step 5: iOS double-tap "Thursday" -> tap Italic (`I`) + Underline (`U`)
+            final thursdayStart = text.indexOf("Thursday");
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              thursdayStart + 4,
+              afterMs: 240,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("format_italic_button")),
+              afterMs: 260,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("format_underline_button")),
+              afterMs: 360,
+            );
+
+            // Step 6: Single touch-tap on "Ship" so handles collapse and active `B` chip lights up
+            await stage.touchTapTextOffset(
+              para.id,
+              shipStart + 3,
+              afterMs: 500,
+            );
+
+            // Step 7: Touch-tap `≡A` to smoothly glide the formatting sheet closed
+            await stage.touchTap(
+              find.byKey(const Key("composer_text_effects_button")),
+              afterMs: 420,
+            );
+
+            // Step 8: Touch-tap the blue `↑` Send capsule and record the full upward bubble launch
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 650,
+            );
+
+            // Hero hold showing the delivered richly formatted iMessage bubble + live caret
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.recordAnimation(1350);
+
+            // Cleanly restore Frame 0 transcript, scroll position & opaque caret for pixel-exact seamless loop
+            final currentMsgs = List<ChatMessage>.of(controller.activeThread.messages);
+            for (final msg in currentMsgs) {
+              if (!baseMessageIds.contains(msg.id)) {
+                controller.deleteMessage(msg.id);
+              }
+            }
+            controller.closePanels();
+            await tester.pump(const Duration(milliseconds: 60));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 60));
+            await tester.pump(const Duration(milliseconds: 60));
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Clip 02: Animated Text Effects (Explode, Ripple, Big via ≡A Sheet)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("02")) {
+        const stageSize = Size(400, 464);
+        final controller = _createClip02Controller();
+        final baseMessageIds =
+            controller.activeThread.messages.map((m) => m.id).toSet();
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/02_animated_text_effects.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: focused empty composer with live blue iOS caret
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.hold(480);
+
+            // Step 1: Type an expressive message into the composer pill
+            await stage.typeText(
+              "Hey! BOOM — we actually got upgraded to First Class!",
+              framesPerChar: 1,
+            );
+            await stage.hold(260);
+
+            // Step 2: Touch-tap `≡A` to smoothly glide open the live-animated Text Effects sheet
+            await stage.touchTap(
+              find.byKey(const Key("composer_text_effects_button")),
+              afterMs: 440,
+            );
+
+            // Step 3: Double-tap "BOOM" -> apply `Explode`
+            final para = stage.document.first as ParagraphNode;
+            final text = para.text.toPlainText();
+            final boomStart = text.indexOf("BOOM");
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              boomStart + 2,
+              afterMs: 220,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("text_effect_explode")),
+              afterMs: 900,
+            );
+
+            // Step 4: Double-tap "upgraded" -> apply `Ripple`
+            final upgradedStart = text.indexOf("upgraded");
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              upgradedStart + 1,
+              afterMs: 220,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("text_effect_ripple")),
+              afterMs: 850,
+            );
+
+            // Step 5: Double-tap "First" -> drag blue iOS handle across " Class" -> apply `Big`
+            final firstStart = text.indexOf("First");
+            final firstClassEnd =
+                text.indexOf("First Class") + "First Class".length;
+            await stage.touchDoubleTapTextOffset(
+              para.id,
+              firstStart + 3,
+              afterMs: 280,
+            );
+            await stage.touchDragDownstreamHandleToTextOffset(
+              para.id,
+              firstClassEnd,
+              dragSteps: 12,
+              afterMs: 220,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("text_effect_big")),
+              afterMs: 850,
+            );
+
+            // Verify all three distinct effects landed on their intended words.
+            final styledText = (stage.document.first as ParagraphNode).text;
+            expect(
+              extractTextEffect(styledText.getAllAttributionsAt(boomStart + 1)),
+              MessagesTextEffect.explode,
+            );
+            expect(
+              extractTextEffect(styledText.getAllAttributionsAt(upgradedStart + 2)),
+              MessagesTextEffect.ripple,
+            );
+            expect(
+              extractTextEffect(styledText.getAllAttributionsAt(firstStart + 1)),
+              MessagesTextEffect.big,
+            );
+            expect(
+              extractTextEffect(styledText.getAllAttributionsAt(firstClassEnd - 1)),
+              MessagesTextEffect.big,
+            );
+
+            // Step 6: Touch-tap `≡A` to smoothly glide the sheet closed
+            await stage.touchTap(
+              find.byKey(const Key("composer_text_effects_button")),
+              afterMs: 420,
+            );
+
+            // Step 7: Touch-tap `↑` Send to launch the bubble with live per-glyph effects
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 560,
+            );
+
+            // Hero hold: record a full live cycle of Explode + Ripple + Big playing in the blue bubble
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.recordAnimation(2500);
+
+            // Cleanly restore Frame 0 transcript, scroll position & opaque caret for pixel-exact seamless loop
+            final currentMsgs = List<ChatMessage>.of(controller.activeThread.messages);
+            for (final msg in currentMsgs) {
+              if (!baseMessageIds.contains(msg.id)) {
+                controller.deleteMessage(msg.id);
+              }
+            }
+            controller.closePanels();
+            await tester.pump(const Duration(milliseconds: 60));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 60));
+            await tester.pump(const Duration(milliseconds: 60));
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
+    },
+  );
+}
+
+// =============================================================================
+// Focused Demo Thread Builders
+// =============================================================================
+
+MessagesController _createClip01Controller() {
+  final now = DateTime.now();
+  const ashley = ChatParticipant(
+    id: "ashley",
+    fullName: "Ashley Kim",
+    shortName: "Ashley",
+    initials: "AK",
+    avatarColor: Color(0xFF8B99AF),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip01",
+    title: "Ashley",
+    transport: MessageTransport.iMessage,
+    participants: const [ashley, me],
+    messages: [
+      ChatMessage(
+        id: "c1_m1",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Just wrapped the final App Store screenshots!"),
+      ),
+      ChatMessage(
+        id: "c1_m2",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Awesome — looks super clean."),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c1_m3",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 1)),
+        text: AttributedText("Quick check — what date should I put in the release note?"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip02Controller() {
+  final now = DateTime.now();
+  const ashley = ChatParticipant(
+    id: "ashley",
+    fullName: "Ashley Kim",
+    shortName: "Ashley",
+    initials: "AK",
+    avatarColor: Color(0xFF8B99AF),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip02",
+    title: "Ashley",
+    transport: MessageTransport.iMessage,
+    participants: const [ashley, me],
+    messages: [
+      ChatMessage(
+        id: "c2_m1",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 5)),
+        text: AttributedText("Did the flight upgrade actually clear?!"),
+      ),
+      ChatMessage(
+        id: "c2_m2",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 3)),
+        text: AttributedText("Refreshing the boarding pass right now..."),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c2_m3",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 1)),
+        text: AttributedText("Tell me it went through 🤞"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+// =============================================================================
+// Stage Runner & Deterministic Video Driver
+// =============================================================================
+
+ThemeData _buildDemoTheme(Brightness brightness) {
+  final palette =
+      brightness == Brightness.dark ? MessagesPalette.dark : MessagesPalette.light;
+  return ThemeData(
+    brightness: brightness,
+    fontFamily: "Roboto",
+    fontFamilyFallback: MessagesTypography.fontFallback,
+    scaffoldBackgroundColor: palette.canvasBackground,
+    colorScheme: brightness == Brightness.dark
+        ? ColorScheme.dark(
+            primary: palette.sendButtonBlue,
+            surface: palette.canvasBackground,
+          )
+        : ColorScheme.light(
+            primary: palette.sendButtonBlue,
+            surface: palette.canvasBackground,
+          ),
+    useMaterial3: true,
+  );
+}
+
+Future<void> _recordConversationDemo({
+  required WidgetTester tester,
+  required String outputPath,
+  required MessagesController controller,
+  required Size logicalSize,
+  required double pixelRatio,
+  required int fps,
+  int? outputWidth,
+  bool showTopHeader = true,
+  bool showTransportBanner = true,
+  Brightness brightness = Brightness.light,
+  required Future<void> Function(_IosMessengerDemoStage stage) script,
+}) async {
+  final boundaryKey = GlobalKey();
+  final touchNotifier = ValueNotifier<_TouchIndicatorState>(
+    const _TouchIndicatorState.hidden(),
+  );
+
+  await tester.binding.setSurfaceSize(logicalSize);
+  tester.view.devicePixelRatio = 1.0;
+
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
+      themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+      theme: _buildDemoTheme(Brightness.light),
+      darkTheme: _buildDemoTheme(Brightness.dark),
+      builder: (context, child) {
+        return RepaintBoundary(
+          key: boundaryKey,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child ?? const SizedBox.shrink(),
+              IgnorePointer(
+                child: ValueListenableBuilder<_TouchIndicatorState>(
+                  valueListenable: touchNotifier,
+                  builder: (context, state, _) {
+                    if (!state.visible) {
+                      return const SizedBox.shrink();
+                    }
+                    return CustomPaint(
+                      painter: _IosTouchIndicatorPainter(state: state),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      home: ConversationScreen(
+        controller: controller,
+        onNavigateToInbox: () {},
+        showTopHeader: showTopHeader,
+        showTransportBanner: showTransportBanner,
+      ),
+    ),
+  );
+
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 80));
+  await tester.pump(const Duration(milliseconds: 80));
+
+  final captureWidth = (logicalSize.width * pixelRatio).round();
+  final captureHeight = (logicalSize.height * pixelRatio).round();
+  final videoFilter = outputWidth != null && outputWidth != captureWidth
+      ? "scale=$outputWidth:-2:flags=lanczos"
+      : null;
+
+  final recorder = await tester.runAsync(
+    () => _FfmpegRawRecorder.start(
+      outputPath: outputPath,
+      width: captureWidth,
+      height: captureHeight,
+      fps: fps,
+      videoFilter: videoFilter,
+    ),
+  );
+  if (recorder == null) {
+    throw StateError("Failed to start ffmpeg recorder for $outputPath");
+  }
+
+  final stage = _IosMessengerDemoStage(
+    tester: tester,
+    boundaryKey: boundaryKey,
+    pixelRatio: pixelRatio,
+    fps: fps,
+    recorder: recorder,
+    touchNotifier: touchNotifier,
+    controller: controller,
+  );
+
+  try {
+    await script(stage);
+  } finally {
+    await tester.runAsync(recorder.finish);
+    touchNotifier.dispose();
+  }
+}
+
+class _IosMessengerDemoStage {
+  _IosMessengerDemoStage({
+    required this.tester,
+    required this.boundaryKey,
+    required this.pixelRatio,
+    required this.fps,
+    required this.recorder,
+    required this.touchNotifier,
+    required this.controller,
+  }) : _frameDuration = Duration(microseconds: (1000000 / fps).round());
+
+  final WidgetTester tester;
+  final GlobalKey boundaryKey;
+  final double pixelRatio;
+  final int fps;
+  final _FfmpegRawRecorder recorder;
+  final ValueNotifier<_TouchIndicatorState> touchNotifier;
+  final MessagesController controller;
+  final Duration _frameDuration;
+
+  SuperEditor get _superEditorWidget =>
+      tester.widget<SuperEditor>(find.byKey(const Key("messages_super_editor")));
+
+  Editor get editor => _superEditorWidget.editor;
+  Document get document => editor.document;
+  DocumentComposer get composer => editor.composer;
+  FocusNode get focusNode => _superEditorWidget.focusNode!;
+
+  DocumentLayout get _documentLayout {
+    final layoutFinder = find.descendant(
+      of: find.byKey(const Key("messages_super_editor")),
+      matching: find.byType(SingleColumnDocumentLayout),
+    );
+    return tester.state(layoutFinder) as DocumentLayout;
+  }
+
+  Future<void> captureFrame({int repeat = 1}) async {
+    final boundary =
+        boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    for (var attempt = 0; attempt < 3 && boundary.debugNeedsPaint; attempt++) {
+      await tester.pump();
+    }
+    final rgba = await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      return bytes!.buffer.asUint8List();
+    });
+    if (rgba == null) {
+      throw StateError("Failed to capture RGBA frame from RepaintBoundary");
+    }
+    await tester.runAsync(() => recorder.writeFrame(rgba, repeat: repeat));
+  }
+
+  Future<void> hold(int milliseconds) async {
+    final frames = math.max(1, (milliseconds * fps / 1000).round());
+    await captureFrame(repeat: frames);
+  }
+
+  Future<void> recordAnimation(int milliseconds) async {
+    final frames = math.max(1, (milliseconds * fps / 1000).round());
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+  }
+
+  Future<void> focusAndPlaceCaret(String nodeId, int offset) async {
+    focusNode.requestFocus();
+    editor.execute([
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: nodeId,
+            nodePosition: TextNodePosition(offset: offset),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+
+  Future<void> ensureCaretVisibleAndOpaque() async {
+    final caretFinder = find.byKey(DocumentKeys.caret);
+    expect(caretFinder, findsOneWidget);
+    final widget = tester.widget(caretFinder);
+    final alpha = switch (widget) {
+      ColoredBox(:final color) => color.a,
+      Container(decoration: BoxDecoration(:final color?)) => color.a,
+      _ => 1.0,
+    };
+    if (alpha < 0.5) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
+
+  Future<void> typeText(
+    String text, {
+    int framesPerChar = 2,
+    bool animateEveryFrame = false,
+  }) async {
+    hideTouch();
+    for (final rune in text.runes) {
+      final ch = String.fromCharCode(rune);
+      editor.execute([InsertPlainTextAtCaretRequest(ch)]);
+      if (animateEveryFrame) {
+        for (var f = 0; f < framesPerChar; f++) {
+          await tester.pump(_frameDuration);
+          await captureFrame();
+        }
+      } else {
+        await tester.pump(_frameDuration);
+        await captureFrame(repeat: framesPerChar);
+      }
+    }
+  }
+
+  void hideTouch() {
+    touchNotifier.value = const _TouchIndicatorState.hidden();
+  }
+
+  /// Simulates a crisp mobile fingertip tap on [finder] using `PointerDeviceKind.touch`.
+  Future<void> touchTap(
+    Finder finder, {
+    int afterMs = 320,
+  }) async {
+    expect(finder, findsOneWidget);
+    final target = tester.getCenter(finder);
+    await touchTapOffset(target, afterMs: afterMs);
+  }
+
+  /// Simulates a crisp mobile fingertip tap at [target] using `PointerDeviceKind.touch`.
+  Future<void> touchTapOffset(
+    Offset target, {
+    int afterMs = 320,
+  }) async {
+    final gesture = await tester.startGesture(
+      target,
+      kind: PointerDeviceKind.touch,
+    );
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: target,
+      pressAmount: 0.75,
+      opacity: 0.9,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: target,
+      pressAmount: 1.0,
+      opacity: 1.0,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    await gesture.up();
+    await gesture.removePointer();
+
+    // Soft fingertip lift + expanding tap ripple while animations play underneath.
+    const liftFrames = <(double, double)>[
+      (0.35, 0.72),
+      (0.70, 0.36),
+      (1.00, 0.12),
+    ];
+    for (final (ripple, opacity) in liftFrames) {
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: target,
+        pressAmount: 0.0,
+        opacity: opacity,
+        rippleProgress: ripple,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    hideTouch();
+    final remainingMs = afterMs - (liftFrames.length * (1000 / fps)).round();
+    if (remainingMs > 0) {
+      await recordAnimation(remainingMs);
+    } else {
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+  }
+
+  /// Simulates an authentic iOS long-press gesture on [finder] (e.g. Tapbacks, Send with Effect).
+  Future<void> touchLongPress(
+    Finder finder, {
+    int holdMs = 560,
+    int afterMs = 320,
+  }) async {
+    expect(finder, findsOneWidget);
+    final target = tester.getCenter(finder);
+    final gesture = await tester.startGesture(
+      target,
+      kind: PointerDeviceKind.touch,
+    );
+
+    final holdFrames = math.max(4, (holdMs * fps / 1000).round());
+    for (var i = 0; i < holdFrames; i++) {
+      final t = (i + 1) / holdFrames;
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: target,
+        pressAmount: 1.0,
+        opacity: 1.0,
+        rippleProgress: t > 0.75 ? (t - 0.75) / 0.25 : 0.0,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    await gesture.up();
+    await gesture.removePointer();
+
+    for (final opacity in const [0.55, 0.2]) {
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: target,
+        pressAmount: 0.0,
+        opacity: opacity,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    hideTouch();
+    if (afterMs > 0) {
+      await recordAnimation(afterMs);
+    }
+  }
+
+  /// Simulates a smooth fingertip drag from [from] to [to] using `PointerDeviceKind.touch`.
+  Future<void> touchDrag(
+    Offset from,
+    Offset to, {
+    int dragSteps = 12,
+    int afterMs = 260,
+  }) async {
+    final gesture = await tester.startGesture(
+      from,
+      kind: PointerDeviceKind.touch,
+    );
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: from,
+      pressAmount: 0.85,
+      opacity: 0.95,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    for (var i = 1; i <= dragSteps; i++) {
+      final t = Curves.easeInOutCubic.transform(i / dragSteps);
+      final pos = Offset.lerp(from, to, t)!;
+      await gesture.moveTo(pos);
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: pos,
+        pressAmount: 1.0,
+        opacity: 1.0,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    await gesture.up();
+    await gesture.removePointer();
+
+    for (final (ripple, opacity) in const [(0.4, 0.6), (0.85, 0.22)]) {
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: to,
+        pressAmount: 0.0,
+        opacity: opacity,
+        rippleProgress: ripple,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    hideTouch();
+    if (afterMs > 0) {
+      await recordAnimation(afterMs);
+    }
+  }
+
+  Offset _globalPositionForTextOffset(String nodeId, int offset) {
+    final rect = _documentLayout.getRectForPosition(
+      DocumentPosition(
+        nodeId: nodeId,
+        nodePosition: TextNodePosition(offset: offset),
+      ),
+    );
+    if (rect == null) {
+      throw StateError("Could not resolve layout rect for $nodeId @ $offset");
+    }
+    return _documentLayout.getGlobalOffsetFromDocumentOffset(rect.centerLeft);
+  }
+
+  /// Simulates an authentic iOS single-tap on a text offset inside `SuperEditor`.
+  Future<void> touchTapTextOffset(
+    String nodeId,
+    int offset, {
+    int afterMs = 460,
+  }) async {
+    final target = _globalPositionForTextOffset(nodeId, offset);
+    await touchTapOffset(target, afterMs: afterMs);
+  }
+
+  /// Simulates an authentic iOS double-tap on a word to select it and summon the blue
+  /// iOS teardrop selection handles via `DocumentGestureMode.iOS`.
+  Future<void> touchDoubleTapTextOffset(
+    String nodeId,
+    int offset, {
+    int afterMs = 260,
+  }) async {
+    final target = _globalPositionForTextOffset(nodeId, offset);
+
+    // First tap of double-tap
+    final tap1 = await tester.startGesture(
+      target,
+      kind: PointerDeviceKind.touch,
+    );
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: target,
+      pressAmount: 1.0,
+      opacity: 0.95,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    await tap1.up();
+    await tap1.removePointer();
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: target,
+      pressAmount: 0.15,
+      opacity: 0.55,
+      rippleProgress: 0.35,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    // Second tap of double-tap (well inside Flutter's 300ms double-tap timeout)
+    final tap2 = await tester.startGesture(
+      target,
+      kind: PointerDeviceKind.touch,
+    );
+    touchNotifier.value = _TouchIndicatorState(
+      visible: true,
+      position: target,
+      pressAmount: 1.0,
+      opacity: 1.0,
+    );
+    await tester.pump(_frameDuration);
+    await captureFrame();
+
+    await tap2.up();
+    await tap2.removePointer();
+
+    const liftFrames = <(double, double)>[
+      (0.35, 0.72),
+      (0.70, 0.36),
+      (1.00, 0.12),
+    ];
+    for (final (ripple, opacity) in liftFrames) {
+      touchNotifier.value = _TouchIndicatorState(
+        visible: true,
+        position: target,
+        pressAmount: 0.0,
+        opacity: opacity,
+        rippleProgress: ripple,
+      );
+      await tester.pump(_frameDuration);
+      await captureFrame();
+    }
+
+    hideTouch();
+    if (afterMs > 0) {
+      await recordAnimation(afterMs);
+    }
+  }
+
+  /// Drags the real iOS downstream blue teardrop selection handle (`DocumentKeys.downstreamHandle`)
+  /// with a mobile fingertip gesture to expand or shrink the selection to [targetOffset].
+  Future<void> touchDragDownstreamHandleToTextOffset(
+    String nodeId,
+    int targetOffset, {
+    int dragSteps = 12,
+    int afterMs = 240,
+  }) async {
+    final handleFinder = find.byKey(DocumentKeys.downstreamHandle);
+    expect(handleFinder, findsOneWidget);
+    final handleStart = tester.getCenter(handleFinder);
+    final currentExtent = composer.selection?.extent;
+    final currentExtentPos = currentExtent != null &&
+            currentExtent.nodePosition is TextNodePosition
+        ? _globalPositionForTextOffset(
+            currentExtent.nodeId,
+            (currentExtent.nodePosition as TextNodePosition).offset,
+          )
+        : null;
+    final textTarget = _globalPositionForTextOffset(nodeId, targetOffset);
+    final dyDelta = currentExtentPos != null
+        ? textTarget.dy - currentExtentPos.dy
+        : 0.0;
+    final dragTarget = Offset(textTarget.dx, handleStart.dy + dyDelta);
+
+    await touchDrag(
+      handleStart,
+      dragTarget,
+      dragSteps: dragSteps,
+      afterMs: afterMs,
+    );
+  }
+}
+
+// =============================================================================
+// iOS Touch Interaction Indicator Overlay (Fingertip Contact + Tap Ripple)
+// =============================================================================
+
+@immutable
+class _TouchIndicatorState {
+  const _TouchIndicatorState({
+    required this.visible,
+    required this.position,
+    this.pressAmount = 0.0,
+    this.opacity = 1.0,
+    this.rippleProgress = 0.0,
+  });
+
+  const _TouchIndicatorState.hidden()
+      : visible = false,
+        position = Offset.zero,
+        pressAmount = 0.0,
+        opacity = 0.0,
+        rippleProgress = 0.0;
+
+  final bool visible;
+  final Offset position;
+  final double pressAmount;
+  final double opacity;
+  final double rippleProgress;
+}
+
+class _IosTouchIndicatorPainter extends CustomPainter {
+  const _IosTouchIndicatorPainter({required this.state});
+
+  final _TouchIndicatorState state;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pos = state.position;
+    final opacity = state.opacity.clamp(0.0, 1.0);
+    if (opacity <= 0.001) {
+      return;
+    }
+
+    // Subtle expanding iOS blue tap ripple on release / long-press confirmation.
+    if (state.rippleProgress > 0.0) {
+      final ringRadius = 15.0 + state.rippleProgress * 14.0;
+      final ringAlpha = (1.0 - state.rippleProgress) * 0.45 * opacity;
+      canvas.drawCircle(
+        pos,
+        ringRadius,
+        Paint()
+          ..color = const Color(0xFF0088FF).withValues(alpha: ringAlpha)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+    }
+
+    // Translucent frosted fingertip touch circle (compresses slightly when pressed).
+    final radius = 16.0 - state.pressAmount * 2.2;
+    final circlePath = Path()
+      ..addOval(Rect.fromCircle(center: pos, radius: radius));
+
+    canvas
+      ..drawShadow(
+        circlePath,
+        Colors.black.withValues(alpha: 0.28 * opacity),
+        5.0,
+        true,
+      )
+      ..drawCircle(
+        pos,
+        radius,
+        Paint()
+          ..color = Color.lerp(
+            const Color(0xFF2C2C2E),
+            const Color(0xFF0A4D8C),
+            state.pressAmount * 0.35,
+          )!
+              .withValues(alpha: (0.20 + 0.10 * state.pressAmount) * opacity),
+      )
+      // Subtle dark outer hairline so the white rim stays crisp on pure white canvases.
+      ..drawCircle(
+        pos,
+        radius + 0.8,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.14 * opacity)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9,
+      )
+      // Crisp white outer ring matching Apple Keynote / AssistiveTouch styling.
+      ..drawCircle(
+        pos,
+        radius,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.92 * opacity)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.7,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_IosTouchIndicatorPainter oldDelegate) =>
+      oldDelegate.state != state;
+}
+
+// =============================================================================
+// FFmpeg Raw RGBA Video Pipe
+// =============================================================================
+
+class _FfmpegRawRecorder {
+  static Future<_FfmpegRawRecorder> start({
+    required String outputPath,
+    required int width,
+    required int height,
+    required int fps,
+    String? videoFilter,
+  }) async {
+    final process = await Process.start(
+      "ffmpeg",
+      [
+        "-y",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "-s",
+        "${width}x$height",
+        "-r",
+        "$fps",
+        "-i",
+        "pipe:0",
+        if (videoFilter != null) ...["-vf", videoFilter],
+        "-an",
+        "-c:v",
+        "libx264",
+        "-profile:v",
+        "high",
+        "-level",
+        "4.0",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "16",
+        "-preset",
+        "slow",
+        "-movflags",
+        "+faststart",
+        outputPath,
+      ],
+    );
+
+    final stderrBuf = StringBuffer();
+    unawaited(process.stdout.drain<void>());
+    process.stderr.transform(utf8.decoder).listen(stderrBuf.write);
+
+    return _FfmpegRawRecorder._(process, stderrBuf);
+  }
+
+  _FfmpegRawRecorder._(this._process, this._stderrBuffer);
+
+  final Process _process;
+  final StringBuffer _stderrBuffer;
+
+  Future<void> writeFrame(Uint8List rgbaBytes, {int repeat = 1}) async {
+    for (var i = 0; i < repeat; i++) {
+      _process.stdin.add(rgbaBytes);
+    }
+    await _process.stdin.flush();
+  }
+
+  Future<void> finish() async {
+    await _process.stdin.close();
+    final exitCode = await _process.exitCode;
+    if (exitCode != 0) {
+      throw StateError("ffmpeg exited with code $exitCode:\n$_stderrBuffer");
+    }
+  }
+}
+
+// =============================================================================
+// Real Fonts, Cupertino/Material Icons & Native Apple Color Emoji (sbix) Loader
+// =============================================================================
+
+Future<void> _loadRealTestFonts() async {
+  Future<void> loadBytes(String family, List<Uint8List> blobs) async {
+    if (blobs.isEmpty) {
+      return;
+    }
+    final loader = FontLoader(family);
+    for (final blob in blobs) {
+      loader.addFont(Future.syncValue(ByteData.sublistView(blob)));
+    }
+    await loader.load();
+  }
+
+  Future<void> loadFiles(String family, List<String> paths) async {
+    final blobs = <Uint8List>[
+      for (final p in paths)
+        if (File(p).existsSync()) File(p).readAsBytesSync(),
+    ];
+    await loadBytes(family, blobs);
+  }
+
+  final materialFontsDir = _findMaterialFontsDir();
+  if (materialFontsDir != null) {
+    final robotoFiles = [
+      "${materialFontsDir.path}/Roboto-Regular.ttf",
+      "${materialFontsDir.path}/Roboto-Medium.ttf",
+      "${materialFontsDir.path}/Roboto-Bold.ttf",
+      "${materialFontsDir.path}/Roboto-Italic.ttf",
+      "${materialFontsDir.path}/Roboto-BoldItalic.ttf",
+    ];
+    for (final family in const [
+      "Roboto",
+      ".SF Pro Text",
+      ".SF Pro Display",
+      ".AppleSystemUIFont",
+      "SF Pro Text",
+      "CupertinoSystemText",
+      "CupertinoSystemDisplay",
+    ]) {
+      await loadFiles(family, robotoFiles);
+    }
+    await loadFiles("MaterialIcons", [
+      "${materialFontsDir.path}/MaterialIcons-Regular.otf",
+    ]);
+  }
+
+  final cupertinoFont = _findCupertinoIconsFont();
+  if (cupertinoFont != null) {
+    final bytes = cupertinoFont.readAsBytesSync();
+    await loadBytes("CupertinoIcons", [bytes]);
+    await loadBytes("packages/cupertino_icons/CupertinoIcons", [bytes]);
+  }
+
+  // Extract face 0 of macOS Apple Color Emoji.ttc (`sbix`) into an in-memory TTF
+  // so Flutter's macOS test FontLoader renders full-color native Apple emojis cleanly.
+  final appleEmojiTtc = File("/System/Library/Fonts/Apple Color Emoji.ttc");
+  if (appleEmojiTtc.existsSync()) {
+    final ttfBytes = _extractTtcFace0(appleEmojiTtc.readAsBytesSync());
+    if (ttfBytes != null) {
+      await loadBytes("Apple Color Emoji", [ttfBytes]);
+    }
+  }
+}
+
+/// Extracts face 0 from a TrueType Collection (`.ttc`) into a standalone `.ttf` buffer.
+Uint8List? _extractTtcFace0(Uint8List ttc) {
+  if (ttc.length < 16) {
+    return null;
+  }
+  if (ttc[0] != 0x74 || ttc[1] != 0x74 || ttc[2] != 0x63 || ttc[3] != 0x66) {
+    return ttc; // Already a standalone TTF/OTF
+  }
+  final view = ByteData.sublistView(ttc);
+  final faceOffset = view.getUint32(12, Endian.big);
+  if (faceOffset + 12 > ttc.length) {
+    return null;
+  }
+
+  final numTables = view.getUint16(faceOffset + 4, Endian.big);
+  final dirStart = faceOffset + 12;
+  if (dirStart + numTables * 16 > ttc.length) {
+    return null;
+  }
+
+  final out = BytesBuilder(copy: false)
+    ..add(ttc.sublist(faceOffset, faceOffset + 12));
+
+  final tableRecords = <({int tag, int checksum, int origOffset, int length})>[];
+  var nextOffset = 12 + numTables * 16;
+  final dirBytes = Uint8List(numTables * 16);
+  final dirView = ByteData.sublistView(dirBytes);
+
+  for (var i = 0; i < numTables; i++) {
+    final recPos = dirStart + i * 16;
+    final tag = view.getUint32(recPos, Endian.big);
+    final checksum = view.getUint32(recPos + 4, Endian.big);
+    final origOffset = view.getUint32(recPos + 8, Endian.big);
+    final length = view.getUint32(recPos + 12, Endian.big);
+    tableRecords.add((
+      tag: tag,
+      checksum: checksum,
+      origOffset: origOffset,
+      length: length,
+    ));
+
+    final outRecPos = i * 16;
+    dirView
+      ..setUint32(outRecPos, tag, Endian.big)
+      ..setUint32(outRecPos + 4, checksum, Endian.big)
+      ..setUint32(outRecPos + 8, nextOffset, Endian.big)
+      ..setUint32(outRecPos + 12, length, Endian.big);
+    nextOffset += (length + 3) & ~3;
+  }
+
+  out.add(dirBytes);
+  final zeroPad = Uint8List(4);
+  for (final rec in tableRecords) {
+    out.add(ttc.sublist(rec.origOffset, rec.origOffset + rec.length));
+    final pad = ((rec.length + 3) & ~3) - rec.length;
+    if (pad > 0) {
+      out.add(zeroPad.sublist(0, pad));
+    }
+  }
+  return out.toBytes();
+}
+
+Directory? _findMaterialFontsDir() {
+  final envRoot = Platform.environment["FLUTTER_ROOT"];
+  if (envRoot != null && envRoot.isNotEmpty) {
+    final candidate = Directory("$envRoot/bin/cache/artifacts/material_fonts");
+    if (candidate.existsSync()) {
+      return candidate;
+    }
+  }
+  final resolvedDir = File(Platform.resolvedExecutable).parent;
+  for (final direct in [
+    Directory("${resolvedDir.path}/../../../artifacts/material_fonts"),
+    Directory("${resolvedDir.path}/../../artifacts/material_fonts"),
+    Directory("/Volumes/Dock-Drive/Dev-Libs/flutter/bin/cache/artifacts/material_fonts"),
+  ]) {
+    if (direct.existsSync()) {
+      return direct;
+    }
+  }
+  var dir = resolvedDir;
+  for (var i = 0; i < 8; i++) {
+    for (final candidate in [
+      Directory("${dir.path}/bin/cache/artifacts/material_fonts"),
+      Directory("${dir.path}/artifacts/material_fonts"),
+      Directory("${dir.path}/material_fonts"),
+    ]) {
+      if (candidate.existsSync()) {
+        return candidate;
+      }
+    }
+    final parent = dir.parent;
+    if (parent.path == dir.path) {
+      break;
+    }
+    dir = parent;
+  }
+  return null;
+}
+
+File? _findCupertinoIconsFont() {
+  var dir = Directory.current;
+  for (var i = 0; i < 6; i++) {
+    final pkgConfig = File("${dir.path}/.dart_tool/package_config.json");
+    if (pkgConfig.existsSync()) {
+      final decoded = jsonDecode(pkgConfig.readAsStringSync()) as Map<String, dynamic>;
+      final packages = decoded["packages"] as List<dynamic>? ?? const [];
+      for (final pkg in packages) {
+        if (pkg is! Map<String, dynamic> || pkg["name"] != "cupertino_icons") {
+          continue;
+        }
+        final rootUri = Uri.parse(pkg["rootUri"] as String);
+        final resolved = rootUri.isAbsolute
+            ? rootUri.toFilePath()
+            : pkgConfig.parent.uri.resolveUri(rootUri).toFilePath();
+        final fontFile = File("$resolved/assets/CupertinoIcons.ttf");
+        if (fontFile.existsSync()) {
+          return fontFile;
+        }
+      }
+    }
+    final parent = dir.parent;
+    if (parent.path == dir.path) {
+      break;
+    }
+    dir = parent;
+  }
+  return null;
+}

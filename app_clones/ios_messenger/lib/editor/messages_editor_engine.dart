@@ -10,6 +10,7 @@ Stylesheet buildMessagesEditorStylesheet(
   bool isInlineEdit = false,
   Color? overrideTextColor,
   String? fontFamily,
+  bool hideAnimatedEffectGlyphs = false,
 }) {
   final textColor = overrideTextColor ?? palette.primaryText;
 
@@ -20,6 +21,7 @@ Stylesheet buildMessagesEditorStylesheet(
         baseStyle: baseStyle,
         palette: palette,
         isComposer: true,
+        hideAnimatedEffectGlyphs: hideAnimatedEffectGlyphs,
       );
     },
     rules: [
@@ -49,9 +51,11 @@ TextStyle messagesInlineTextStyler({
   required MessagesPalette palette,
   bool isComposer = false,
   bool isOnDarkBubble = false,
+  bool hideAnimatedEffectGlyphs = false,
 }) {
   var style = baseStyle;
   final decorations = <TextDecoration>[];
+  var hasAnimatedEffect = false;
 
   for (final attribution in attributions) {
     if (attribution == boldAttribution) {
@@ -72,31 +76,10 @@ TextStyle messagesInlineTextStyler({
     } else if (attribution is MessagesDataDetectorAttribution) {
       decorations.add(TextDecoration.underline);
     } else if (attribution is MessagesTextEffectAttribution) {
-      switch (attribution.effect) {
-        case MessagesTextEffect.big:
-          style = style.copyWith(
-            fontSize: (style.fontSize ?? MessagesTypography.bodySize) * 1.18,
-            fontWeight: FontWeight.w600,
-          );
-        case MessagesTextEffect.small:
-          style = style.copyWith(
-            fontSize: (style.fontSize ?? MessagesTypography.bodySize) * 0.84,
-          );
-        case MessagesTextEffect.shake:
-        case MessagesTextEffect.nod:
-        case MessagesTextEffect.explode:
-        case MessagesTextEffect.ripple:
-        case MessagesTextEffect.bloom:
-        case MessagesTextEffect.jitter:
-          if (isComposer) {
-            // Subtle accent underline/weight hint inside the plain SuperEditor composer
-            // while live glyph animations play in bubbles and the Text Effects preview sheet.
-            style = style.copyWith(
-              color: isOnDarkBubble ? Colors.white : palette.actionLinkBlue,
-              fontWeight: style.fontWeight ?? FontWeight.w500,
-            );
-          }
-      }
+      hasAnimatedEffect = true;
+      // In real iOS 18/26 Messages, all 8 Text Effects (including Big and Small)
+      // rest at normal body size and animate dynamically rather than permanently
+      // altering static font size.
     }
   }
 
@@ -104,6 +87,13 @@ TextStyle messagesInlineTextStyler({
     style = style.copyWith(
       decoration: TextDecoration.combine(decorations),
       decorationColor: style.color,
+    );
+  }
+
+  if (hideAnimatedEffectGlyphs && hasAnimatedEffect) {
+    style = style.copyWith(
+      color: Colors.transparent,
+      decorationColor: Colors.transparent,
     );
   }
 
@@ -173,6 +163,10 @@ void applyMessagesTextEffect({
             attributions: {targetAttr},
           ),
       ]);
+      composer.preferences.removeStyles(Set<Attribution>.from(allMessagesTextEffectAttributions));
+      if (!hasEffect) {
+        composer.preferences.addStyle(targetAttr);
+      }
       return;
     }
   }
@@ -224,14 +218,23 @@ Set<Attribution> inspectActiveComposerAttributions({
   }
 
   if (selection.isCollapsed) {
+    // SuperEditor's UpdateComposerTextStylesReaction keeps composer.preferences
+    // synchronized with inline styles (B/I/U/S) on caret movement while still
+    // letting users toggle a style OFF at the end of a styled span.
     final active = Set<Attribution>.from(composer.preferences.currentAttributions);
-    final node = document.getNodeById(selection.extent.nodeId);
-    if (node is TextNode && selection.extent.nodePosition is TextNodePosition) {
-      final offset = (selection.extent.nodePosition as TextNodePosition).offset;
-      if (offset > 0 && offset <= node.text.length) {
-        active.addAll(node.text.getAllAttributionsAt(offset - 1));
-      } else if (node.text.isNotEmpty) {
-        active.addAll(node.text.getAllAttributionsAt(0));
+    final hasEffectPref = active.any((a) => a is MessagesTextEffectAttribution);
+    if (!hasEffectPref) {
+      final node = document.getNodeById(selection.extent.nodeId);
+      if (node is TextNode && selection.extent.nodePosition is TextNodePosition) {
+        final offset = (selection.extent.nodePosition as TextNodePosition).offset;
+        final wordRange = _findWordRangeAroundOffset(node.text.toPlainText(), offset);
+        if (wordRange != null && wordRange.start < node.text.length) {
+          for (final attr in node.text.getAllAttributionsAt(wordRange.start)) {
+            if (attr is MessagesTextEffectAttribution) {
+              active.add(attr);
+            }
+          }
+        }
       }
     }
     return active;

@@ -23,6 +23,7 @@ class MessagesComposerBar extends StatefulWidget {
     required this.focusNode,
     required this.onSend,
     required this.onLongPressSend,
+    this.textEffectsSheetProgress,
   });
 
   final MessagesController controller;
@@ -32,6 +33,7 @@ class MessagesComposerBar extends StatefulWidget {
   final FocusNode focusNode;
   final VoidCallback onSend;
   final VoidCallback onLongPressSend;
+  final double? textEffectsSheetProgress;
 
   @override
   State<MessagesComposerBar> createState() => _MessagesComposerBarState();
@@ -43,12 +45,19 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
   var _recordSeconds = 0;
   final List<double> _recordedSamples = [];
   var _isRecordingAudio = false;
+  late final SuperEditorIosControlsController _iosControlsController;
 
   @override
   void initState() {
     super.initState();
+    _iosControlsController = SuperEditorIosControlsController(
+      toolbarBuilder: (_, _, _) => const SizedBox.shrink(),
+      magnifierBuilder: (_, _, _, _) => const SizedBox.shrink(),
+    );
     widget.document.addListener(_onDocumentChanged);
     widget.composer.addListener(_onEditorChanged);
+    widget.composer.selectionNotifier.addListener(_onEditorChanged);
+    widget.composer.preferences.addListener(_onEditorChanged);
     widget.focusNode.addListener(_onEditorChanged);
     widget.controller.addListener(_onControllerChanged);
   }
@@ -62,15 +71,22 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
     }
     if (oldWidget.composer != widget.composer) {
       oldWidget.composer.removeListener(_onEditorChanged);
+      oldWidget.composer.selectionNotifier.removeListener(_onEditorChanged);
+      oldWidget.composer.preferences.removeListener(_onEditorChanged);
       widget.composer.addListener(_onEditorChanged);
+      widget.composer.selectionNotifier.addListener(_onEditorChanged);
+      widget.composer.preferences.addListener(_onEditorChanged);
     }
   }
 
   @override
   void dispose() {
     _stopAudioTimer();
+    _iosControlsController.dispose();
     widget.document.removeListener(_onDocumentChanged);
     widget.composer.removeListener(_onEditorChanged);
+    widget.composer.selectionNotifier.removeListener(_onEditorChanged);
+    widget.composer.preferences.removeListener(_onEditorChanged);
     widget.focusNode.removeListener(_onEditorChanged);
     widget.controller.removeListener(_onControllerChanged);
     super.dispose();
@@ -190,59 +206,83 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
           _buildMentionSuggestionBar(palette, hasWallpaper, mentionQuery, mentionMatches),
         if (replyingTo != null)
           _buildReplyBanner(palette, hasWallpaper, replyingTo),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // Circular Liquid Glass `+` button (`S01`, `S04`)
-              GestureDetector(
-                key: const Key("composer_plus_button"),
-                onTap: () => widget.controller.setActivePanel(ActiveComposerPanel.plusDrawer),
-                onLongPress: () => widget.controller.setActivePanel(ActiveComposerPanel.photoPicker),
-                child: LiquidGlassSurface(
-                  width: 38,
-                  height: 38,
-                  borderRadius: BorderRadius.circular(19),
-                  hasWallpaper: hasWallpaper,
-                  tintColor: palette.composerGlassFill,
-                  child: Center(
-                    child: AnimatedRotation(
-                      duration: const Duration(milliseconds: 180),
-                      turns: widget.controller.activePanel == ActiveComposerPanel.plusDrawer
-                          ? 0.125
-                          : 0,
-                      child: Icon(
-                        CupertinoIcons.plus,
-                        size: 21,
-                        color: palette.primaryText,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: hasWallpaper
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      palette.canvasBackground.withValues(alpha: 0.0),
+                      palette.canvasBackground.withValues(alpha: 0.92),
+                      palette.canvasBackground,
+                    ],
+                    stops: const [0.0, 0.38, 1.0],
+                  ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // Circular Liquid Glass `+` button (`S01`, `S04`)
+                GestureDetector(
+                  key: const Key("composer_plus_button"),
+                  onTap: () => widget.controller.setActivePanel(ActiveComposerPanel.plusDrawer),
+                  onLongPress: () => widget.controller.setActivePanel(ActiveComposerPanel.photoPicker),
+                  child: LiquidGlassSurface(
+                    width: 38,
+                    height: 38,
+                    borderRadius: BorderRadius.circular(19),
+                    hasWallpaper: hasWallpaper,
+                    tintColor: palette.composerGlassFill,
+                    child: Center(
+                      child: AnimatedRotation(
+                        duration: const Duration(milliseconds: 180),
+                        turns: widget.controller.activePanel == ActiveComposerPanel.plusDrawer
+                            ? 0.125
+                            : 0,
+                        child: Icon(
+                          CupertinoIcons.plus,
+                          size: 21,
+                          color: palette.primaryText,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              // Expanding Liquid Glass Composer Pill (`S01`–`S04`, `S09`)
-              Expanded(
-                child: widget.controller.activePanel == ActiveComposerPanel.audioRecorder
-                    ? _buildAudioRecorderPill(palette, hasWallpaper)
-                    : _buildTextComposerPill(
-                        palette: palette,
-                        hasWallpaper: hasWallpaper,
-                        thread: thread,
-                        isIMessage: isIMessage,
-                      ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                // Expanding Liquid Glass Composer Pill (`S01`–`S04`, `S09`)
+                Expanded(
+                  child: widget.controller.activePanel == ActiveComposerPanel.audioRecorder
+                      ? _buildAudioRecorderPill(palette, hasWallpaper)
+                      : _buildTextComposerPill(
+                          palette: palette,
+                          hasWallpaper: hasWallpaper,
+                          thread: thread,
+                          isIMessage: isIMessage,
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
-        if (widget.controller.activePanel == ActiveComposerPanel.textEffects)
-          TextFormattingAndEffectsSheet(
-            palette: palette,
-            editor: widget.editor,
-            document: widget.document,
-            composer: widget.composer,
-            onClose: () => widget.controller.setActivePanel(ActiveComposerPanel.none),
+        if (widget.controller.activePanel == ActiveComposerPanel.textEffects ||
+            (widget.textEffectsSheetProgress ?? 0.0) > 0.001)
+          ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: (widget.textEffectsSheetProgress ?? 1.0).clamp(0.0, 1.0),
+              child: TextFormattingAndEffectsSheet(
+                palette: palette,
+                editor: widget.editor,
+                document: widget.document,
+                composer: widget.composer,
+                onClose: () =>
+                    widget.controller.setActivePanel(ActiveComposerPanel.none),
+              ),
+            ),
           ),
       ],
     );
@@ -446,6 +486,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
       hasWallpaper: hasWallpaper,
       tintColor: palette.composerGlassFill,
       padding: const EdgeInsets.fromLTRB(14, 5, 6, 5),
+      allowOverflow: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,6 +559,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                   constraints: const BoxConstraints(minHeight: 28, maxHeight: 120),
                   child: Stack(
                     alignment: Alignment.centerLeft,
+                    clipBehavior: Clip.none,
                     children: [
                       if (!_hasText)
                         IgnorePointer(
@@ -533,46 +575,71 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                             ),
                           ),
                         ),
-                      CustomScrollView(
-                        shrinkWrap: true,
-                        slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            sliver: SuperEditor(
-                              key: const Key("messages_super_editor"),
-                              inputRole: "messages_composer",
-                              editor: widget.editor,
-                              focusNode: widget.focusNode,
-                              selectionPolicies: const SuperEditorSelectionPolicies(
-                                clearSelectionWhenEditorLosesFocus: false,
-                                clearSelectionWhenImeConnectionCloses: false,
-                              ),
-                              stylesheet: buildMessagesEditorStylesheet(
-                                palette,
-                                fontFamily:
-                                    DefaultTextStyle.of(context).style.fontFamily,
-                              ),
-                              selectionStyle: SelectionStyles(
-                                selectionColor:
-                                    palette.sendButtonBlue.withValues(alpha: 0.24),
-                              ),
-                              documentOverlayBuilders: [
-                                DefaultCaretOverlayBuilder(
-                                  caretStyle: CaretStyle(
-                                    color: palette.caretBlue,
-                                    width: 2.0,
-                                    borderRadius: BorderRadius.circular(1),
-                                  ),
+                      SuperEditorIosControlsScope(
+                        controller: _iosControlsController,
+                        child: CustomScrollView(
+                          shrinkWrap: true,
+                          clipBehavior: Clip.none,
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              sliver: SuperEditor(
+                                key: const Key("messages_super_editor"),
+                                inputRole: "messages_composer",
+                                editor: widget.editor,
+                                focusNode: widget.focusNode,
+                                selectionPolicies: const SuperEditorSelectionPolicies(
+                                  clearSelectionWhenEditorLosesFocus: false,
+                                  clearSelectionWhenImeConnectionCloses: false,
                                 ),
-                              ],
-                              keyboardActions: buildMessagesKeyboardActions(
-                                onSubmit: widget.onSend,
-                                onEscape: widget.controller.closePanels,
-                                allowRichFormatting: isIMessage,
+                                stylesheet: buildMessagesEditorStylesheet(
+                                  palette,
+                                  fontFamily:
+                                      DefaultTextStyle.of(context).style.fontFamily,
+                                  hideAnimatedEffectGlyphs:
+                                      !MediaQuery.disableAnimationsOf(context),
+                                ),
+                                selectionStyle: SelectionStyles(
+                                  selectionColor:
+                                      palette.sendButtonBlue.withValues(alpha: 0.24),
+                                ),
+                                documentOverlayBuilders: [
+                                  if (!MediaQuery.disableAnimationsOf(context))
+                                    MessagesComposerTextEffectsLayerBuilder(
+                                      palette: palette,
+                                      baseStyle: TextStyle(
+                                        fontFamily: DefaultTextStyle.of(context)
+                                            .style
+                                            .fontFamily,
+                                        fontSize: MessagesTypography.bodySize,
+                                        height: MessagesTypography.bodyLineHeight,
+                                        color: palette.primaryText,
+                                        fontFamilyFallback:
+                                            MessagesTypography.fontFallback,
+                                      ),
+                                    ),
+                                  SuperEditorIosHandlesDocumentLayerBuilder(
+                                    handleColor: palette.caretBlue,
+                                    caretWidth: 2.0,
+                                    handleBallDiameter: 12.0,
+                                  ),
+                                  DefaultCaretOverlayBuilder(
+                                    caretStyle: CaretStyle(
+                                      color: palette.caretBlue,
+                                      width: 2.0,
+                                      borderRadius: BorderRadius.circular(1),
+                                    ),
+                                  ),
+                                ],
+                                keyboardActions: buildMessagesKeyboardActions(
+                                  onSubmit: widget.onSend,
+                                  onEscape: widget.controller.closePanels,
+                                  allowRichFormatting: isIMessage,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -736,10 +803,18 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
     return Container(
       key: const Key("text_formatting_sheet"),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 18),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
       decoration: BoxDecoration(
         color: palette.formattingSheetBackground,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(
+          top: BorderSide(
+            color: palette.isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.white.withValues(alpha: 0.55),
+            width: 0.75,
+          ),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -750,7 +825,7 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
               _FormatToggleButton(
                 key: const Key("format_bold_button"),
                 label: "B",
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                 isActive: active.contains(boldAttribution),
                 palette: palette,
                 onTap: () => toggleMessagesInlineStyle(
@@ -765,7 +840,7 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 19,
                   fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
                 isActive: active.contains(italicsAttribution),
                 palette: palette,
@@ -780,7 +855,9 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
                 label: "U",
                 style: const TextStyle(
                   fontSize: 19,
+                  fontWeight: FontWeight.w400,
                   decoration: TextDecoration.underline,
+                  decorationThickness: 1.2,
                 ),
                 isActive: active.contains(underlineAttribution),
                 palette: palette,
@@ -795,7 +872,9 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
                 label: "S",
                 style: const TextStyle(
                   fontSize: 19,
+                  fontWeight: FontWeight.w400,
                   decoration: TextDecoration.lineThrough,
+                  decorationThickness: 1.2,
                 ),
                 isActive: active.contains(strikethroughAttribution),
                 palette: palette,
@@ -807,14 +886,14 @@ class TextFormattingAndEffectsSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           // 2-column × 4-row grid of live-animated Text Effect pills (`S04`)
           for (int row = 0; row < 4; row++) ...[
-            if (row > 0) const SizedBox(height: 9),
+            if (row > 0) const SizedBox(height: 10),
             Row(
               children: [
                 for (int col = 0; col < 2; col++) ...[
-                  if (col > 0) const SizedBox(width: 9),
+                  if (col > 0) const SizedBox(width: 10),
                   Expanded(
                     child: _TextEffectCard(
                       effect: MessagesTextEffect.values[row * 2 + col],
@@ -893,9 +972,14 @@ class _TextEffectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontSize = switch (effect) {
-      MessagesTextEffect.big => 25.0,
+      MessagesTextEffect.big => 31.0,
       MessagesTextEffect.small => 13.5,
-      _ => 17.5,
+      _ => 18.0,
+    };
+    final fontWeight = switch (effect) {
+      MessagesTextEffect.big => FontWeight.w300,
+      MessagesTextEffect.nod => FontWeight.w600,
+      _ => FontWeight.w400,
     };
 
     return GestureDetector(
@@ -903,25 +987,33 @@ class _TextEffectCard extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        height: 46,
+        height: 48,
         decoration: BoxDecoration(
           color: isSelected
-              ? palette.sendButtonBlue.withValues(alpha: 0.16)
+              ? palette.sendButtonBlue.withValues(alpha: 0.14)
               : palette.formattingCardFill,
-          borderRadius: BorderRadius.circular(23),
+          borderRadius: BorderRadius.circular(24),
           border: isSelected
               ? Border.all(color: palette.sendButtonBlue, width: 1.5)
               : null,
+          boxShadow: isSelected
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: palette.isDark ? 0.18 : 0.045),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
         ),
         alignment: Alignment.center,
         child: AnimatedEffectPreviewLabel(
           effect: effect,
           style: TextStyle(
             fontSize: fontSize,
+            height: 1.0,
             color: isSelected ? palette.sendButtonBlue : palette.primaryText,
-            fontWeight: effect == MessagesTextEffect.nod
-                ? FontWeight.w600
-                : FontWeight.w400,
+            fontWeight: fontWeight,
           ),
         ),
       ),

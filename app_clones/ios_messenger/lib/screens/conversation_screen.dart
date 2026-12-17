@@ -19,33 +19,66 @@ class ConversationScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onNavigateToInbox,
+    this.showTopHeader = true,
+    this.showTransportBanner = true,
   });
 
   final MessagesController controller;
   final VoidCallback onNavigateToInbox;
+  final bool showTopHeader;
+  final bool showTransportBanner;
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
 }
 
-class _ConversationScreenState extends State<ConversationScreen> {
+class _ConversationScreenState extends State<ConversationScreen>
+    with SingleTickerProviderStateMixin {
+  static const _formattingSheetHeight = 289.0;
+
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
   late Editor _editor;
   late FocusNode _composerFocusNode;
-  final _scrollController = ScrollController();
+  final _scrollController = _SheetTrackingScrollController();
+  late final AnimationController _formattingSheetController;
+  late final Animation<double> _formattingSheetCurve;
 
   var _timestampRevealFraction = 0.0;
   PhotoAttachment? _lightboxPhoto;
   String? _lastThreadId;
-  var _lastMessageCount = 0;
+  ActiveComposerPanel _lastActivePanel = ActiveComposerPanel.none;
+  final Set<String> _knownMessageIds = {};
+  final Set<String> _newlySentMessageIds = {};
 
   @override
   void initState() {
     super.initState();
     _initComposerEditor();
+    _formattingSheetController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 260),
+      value: widget.controller.activePanel == ActiveComposerPanel.textEffects
+          ? 1.0
+          : 0.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed) {
+          _scrollController.lockToBottom = false;
+        }
+      });
+    _formattingSheetCurve = CurvedAnimation(
+      parent: _formattingSheetController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInOutCubic,
+    );
+
     _lastThreadId = widget.controller.activeThread.id;
-    _lastMessageCount = widget.controller.activeThread.messages.length;
+    _knownMessageIds
+      ..clear()
+      ..addAll(widget.controller.activeThread.messages.map((m) => m.id));
+    _lastActivePanel = widget.controller.activePanel;
     widget.controller.addListener(_onControllerChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _jumpToBottom();
@@ -59,7 +92,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
       oldWidget.controller.removeListener(_onControllerChanged);
       widget.controller.addListener(_onControllerChanged);
       _lastThreadId = widget.controller.activeThread.id;
-      _lastMessageCount = widget.controller.activeThread.messages.length;
+      _knownMessageIds
+        ..clear()
+        ..addAll(widget.controller.activeThread.messages.map((m) => m.id));
+      _newlySentMessageIds.clear();
+      _lastActivePanel = widget.controller.activePanel;
+      _scrollController.lockToBottom = false;
+      _formattingSheetController.value =
+          widget.controller.activePanel == ActiveComposerPanel.textEffects
+              ? 1.0
+              : 0.0;
       _resetComposerDocument();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _jumpToBottom();
@@ -112,6 +154,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
+    _formattingSheetController.dispose();
     _scrollController.dispose();
     _composerFocusNode.dispose();
     _composer.dispose();
@@ -122,19 +165,70 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void _onControllerChanged() {
     final currentThread = widget.controller.activeThread;
     final threadSwitched = currentThread.id != _lastThreadId;
-    final messageAdded = currentThread.messages.length > _lastMessageCount;
+    final showFormattingSheet =
+        widget.controller.activePanel == ActiveComposerPanel.textEffects;
+    final wasFormattingSheet =
+        _lastActivePanel == ActiveComposerPanel.textEffects;
+
+    var messageAdded = false;
+    if (threadSwitched) {
+      _knownMessageIds
+        ..clear()
+        ..addAll(currentThread.messages.map((m) => m.id));
+      _newlySentMessageIds.clear();
+    } else {
+      final currentIds = currentThread.messages.map((m) => m.id).toSet();
+      for (final msg in currentThread.messages) {
+        if (!_knownMessageIds.contains(msg.id)) {
+          messageAdded = true;
+          _newlySentMessageIds.add(msg.id);
+        }
+      }
+      _knownMessageIds
+        ..clear()
+        ..addAll(currentIds);
+      _newlySentMessageIds.retainAll(currentIds);
+    }
 
     _lastThreadId = currentThread.id;
-    _lastMessageCount = currentThread.messages.length;
+    _lastActivePanel = widget.controller.activePanel;
 
     if (!mounted) {
       return;
     }
+
+    if (showFormattingSheet != wasFormattingSheet) {
+      final reduceMotion = MediaQuery.disableAnimationsOf(context);
+      if (showFormattingSheet) {
+        final nearBottom = !_scrollController.hasClients ||
+            (_scrollController.position.maxScrollExtent -
+                    _scrollController.offset) <=
+                64.0;
+        _scrollController.lockToBottom = nearBottom && !reduceMotion;
+        if (reduceMotion) {
+          _formattingSheetController.value = 1.0;
+        } else {
+          _formattingSheetController.forward();
+        }
+      } else {
+        _scrollController.lockToBottom = false;
+        if (reduceMotion) {
+          _formattingSheetController.value = 0.0;
+        } else {
+          _formattingSheetController.reverse();
+        }
+      }
+    }
+
     setState(() {});
     if (threadSwitched) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
     } else if (messageAdded) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _animateToBottom());
+    } else if (showFormattingSheet &&
+        !wasFormattingSheet &&
+        MediaQuery.disableAnimationsOf(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
     }
   }
 
@@ -151,7 +245,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     }
     _scrollController.animateTo(
       _scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
     );
   }
@@ -265,8 +359,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final bottomSafe = mediaPadding.bottom;
     final hasCustomBg = thread.backgroundStyle != ConversationBackgroundStyle.none;
 
-    final showFormattingSheet =
-        widget.controller.activePanel == ActiveComposerPanel.textEffects;
     final showPlusOverlay =
         widget.controller.activePanel == ActiveComposerPanel.plusDrawer ||
             widget.controller.activePanel == ActiveComposerPanel.photoPicker ||
@@ -286,13 +378,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final focusedRootMsg = widget.controller
         .messageById(widget.controller.focusedThreadRootMessageId);
 
-    final composerReserve = showFormattingSheet
-        ? 356.0 + bottomSafe
-        : 88.0 +
-            bottomSafe +
-            (widget.controller.replyingToMessageId != null ? 44.0 : 0.0) +
-            (widget.controller.stagedPhotos.isNotEmpty ? 84.0 : 0.0) +
-            (widget.controller.scheduledSendTime != null ? 36.0 : 0.0);
+    final baseComposerReserve = 82.0 +
+        bottomSafe +
+        (widget.controller.replyingToMessageId != null ? 44.0 : 0.0) +
+        (widget.controller.stagedPhotos.isNotEmpty ? 84.0 : 0.0) +
+        (widget.controller.scheduledSendTime != null ? 36.0 : 0.0);
 
     return Scaffold(
       backgroundColor: palette.canvasBackground,
@@ -328,62 +418,71 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 });
               }
             },
-            child: _buildTranscriptList(
-              context: context,
-              palette: palette,
-              thread: thread,
-              topInset: topSafe + 98,
-              bottomInset: composerReserve,
-              hasCustomBg: hasCustomBg,
+            child: AnimatedBuilder(
+              animation: _formattingSheetCurve,
+              builder: (context, _) {
+                final bottomInset = baseComposerReserve +
+                    _formattingSheetHeight * _formattingSheetCurve.value;
+                return _buildTranscriptList(
+                  context: context,
+                  palette: palette,
+                  thread: thread,
+                  topInset: widget.showTopHeader ? topSafe + 98 : topSafe + 12,
+                  bottomInset: bottomInset,
+                  hasCustomBg: hasCustomBg,
+                );
+              },
             ),
           ),
 
-          // 3. Soft progressive top blur veil behind the floating Liquid Glass header.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: topSafe + 84,
-            child: IgnorePointer(
-              child: ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: hasCustomBg
-                            ? [
-                                Colors.black.withValues(alpha: 0.32),
-                                Colors.black.withValues(alpha: 0.12),
-                                Colors.transparent,
-                              ]
-                            : [
-                                palette.canvasBackground.withValues(alpha: 0.88),
-                                palette.canvasBackground.withValues(alpha: 0.56),
-                                palette.canvasBackground.withValues(alpha: 0.0),
-                              ],
+          if (widget.showTopHeader) ...[
+            // 3. Soft progressive top blur veil behind the floating Liquid Glass header.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topSafe + 84,
+              child: IgnorePointer(
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: hasCustomBg
+                              ? [
+                                  Colors.black.withValues(alpha: 0.32),
+                                  Colors.black.withValues(alpha: 0.12),
+                                  Colors.transparent,
+                                ]
+                              : [
+                                  palette.canvasBackground.withValues(alpha: 0.88),
+                                  palette.canvasBackground.withValues(alpha: 0.56),
+                                  palette.canvasBackground.withValues(alpha: 0.0),
+                                ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          // 4. Floating iOS 26 Liquid Glass Navigation Header (`S01`, `S04`, `S10`, `S11`, `S12`).
-          Positioned(
-            top: topSafe + 6,
-            left: 16,
-            right: 16,
-            child: _buildFloatingHeader(
-              context: context,
-              palette: palette,
-              thread: thread,
-              hasCustomBg: hasCustomBg,
+            // 4. Floating iOS 26 Liquid Glass Navigation Header (`S01`, `S04`, `S10`, `S11`, `S12`).
+            Positioned(
+              top: topSafe + 6,
+              left: 16,
+              right: 16,
+              child: _buildFloatingHeader(
+                context: context,
+                palette: palette,
+                thread: thread,
+                hasCustomBg: hasCustomBg,
+              ),
             ),
-          ),
+          ],
 
           // 5. Focused Inline-Reply Thread Overlay (when tapping "2 Replies").
           if (focusedRootMsg != null)
@@ -393,7 +492,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
               thread: thread,
               rootMessage: focusedRootMsg,
               topSafe: topSafe,
-              bottomReserve: composerReserve,
+              bottomReserve: baseComposerReserve +
+                  _formattingSheetHeight * _formattingSheetCurve.value,
             ),
 
           // 6. Floating Liquid Glass Composer Bar + inline Text Formatting/Effects Sheet (`S01`–`S04`, `S09`).
@@ -401,14 +501,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: MessagesComposerBar(
-              controller: widget.controller,
-              editor: _editor,
-              document: _document,
-              composer: _composer,
-              focusNode: _composerFocusNode,
-              onSend: _handleSend,
-              onLongPressSend: _handleLongPressSend,
+            child: AnimatedBuilder(
+              animation: _formattingSheetCurve,
+              builder: (context, _) {
+                return MessagesComposerBar(
+                  controller: widget.controller,
+                  editor: _editor,
+                  document: _document,
+                  composer: _composer,
+                  focusNode: _composerFocusNode,
+                  onSend: _handleSend,
+                  onLongPressSend: _handleLongPressSend,
+                  textEffectsSheetProgress: _formattingSheetCurve.value,
+                );
+              },
             ),
           ),
 
@@ -681,6 +787,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
       (m) => m.senderId == currentUserId && !m.isUnsent && !m.isSystemNotice,
     );
 
+    final bannerCount = widget.showTransportBanner ? 1 : 0;
+
     return ListView.builder(
       key: const Key("conversation_message_list"),
       controller: _scrollController,
@@ -689,10 +797,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
       ),
       padding: EdgeInsets.fromLTRB(0, topInset, 0, bottomInset),
       itemCount:
-          messages.length + 1 + (thread.typingParticipantId != null ? 1 : 0),
+          messages.length + bannerCount + (thread.typingParticipantId != null ? 1 : 0),
       itemBuilder: (context, index) {
-        // Index 0: Centered transport & encryption header (`iMessage` / `Text Message • RCS`).
-        if (index == 0) {
+        // Index 0 (when enabled): Centered transport & encryption header (`iMessage` / `Text Message • RCS`).
+        if (widget.showTransportBanner && index == 0) {
           final timestampStyle = TextStyle(
             fontSize: MessagesTypography.timestampSize,
             fontWeight: FontWeight.w500,
@@ -746,7 +854,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           );
         }
 
-        final msgIndex = index - 1;
+        final msgIndex = index - bannerCount;
         if (msgIndex >= messages.length) {
           // Live typing indicator row.
           final typer = thread.participantById(thread.typingParticipantId!);
@@ -833,6 +941,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       : 0.0,
               timestampRevealFraction: _timestampRevealFraction,
               quotedParentMessage: quotedParent,
+              animateEntrance: _newlySentMessageIds.contains(msg.id),
               onLongPress: () =>
                   widget.controller.openContextMenuForMessage(msg.id),
               onDoubleTap: () =>
@@ -1088,5 +1197,54 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final minute = dt.minute.toString().padLeft(2, "0");
     final period = dt.hour >= 12 ? "PM" : "AM";
     return "${dt.month}/${dt.day} at $hour12:$minute $period";
+  }
+}
+
+/// Custom [ScrollController] that synchronously locks the transcript viewport
+/// to `maxScrollExtent` during layout whenever the bottom formatting sheet is
+/// sliding open, eliminating any 1-frame jump or overlap.
+class _SheetTrackingScrollController extends ScrollController {
+  var lockToBottom = false;
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) {
+    return _SheetTrackingScrollPosition(
+      controller: this,
+      physics: physics,
+      context: context,
+      initialPixels: initialScrollOffset,
+      keepScrollOffset: keepScrollOffset,
+      oldPosition: oldPosition,
+      debugLabel: debugLabel,
+    );
+  }
+}
+
+class _SheetTrackingScrollPosition extends ScrollPositionWithSingleContext {
+  _SheetTrackingScrollPosition({
+    required this.controller,
+    required super.physics,
+    required super.context,
+    super.initialPixels,
+    super.keepScrollOffset,
+    super.oldPosition,
+    super.debugLabel,
+  });
+
+  final _SheetTrackingScrollController controller;
+
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    final accepted =
+        super.applyContentDimensions(minScrollExtent, maxScrollExtent);
+    if (controller.lockToBottom && (maxScrollExtent - pixels) > 0.5) {
+      correctPixels(maxScrollExtent);
+      return false;
+    }
+    return accepted;
   }
 }

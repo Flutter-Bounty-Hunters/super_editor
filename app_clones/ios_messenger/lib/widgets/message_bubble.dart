@@ -43,6 +43,7 @@ class MessageBubbleRow extends StatefulWidget {
     required this.onTapPhoto,
     required this.onEditScheduledMessage,
     this.quotedParentMessage,
+    this.animateEntrance = false,
   });
 
   final ChatMessage message;
@@ -58,6 +59,7 @@ class MessageBubbleRow extends StatefulWidget {
   final double audioProgress;
   final double timestampRevealFraction;
   final ChatMessage? quotedParentMessage;
+  final bool animateEntrance;
 
   final VoidCallback onLongPress;
   final VoidCallback onDoubleTap;
@@ -79,11 +81,12 @@ class MessageBubbleRow extends StatefulWidget {
 }
 
 class _MessageBubbleRowState extends State<MessageBubbleRow>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   double _swipeReplyOffset = 0;
   var _addingPollChoice = false;
   final _pollChoiceController = TextEditingController();
   late final AnimationController _bubbleEffectController;
+  late final AnimationController _entranceController;
 
   @override
   void initState() {
@@ -99,12 +102,23 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     } else {
       _bubbleEffectController.value = 1.0;
     }
+
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
+    if (widget.animateEntrance) {
+      _entranceController.forward();
+    } else {
+      _entranceController.value = 1.0;
+    }
   }
 
   @override
   void dispose() {
     _pollChoiceController.dispose();
     _bubbleEffectController.dispose();
+    _entranceController.dispose();
     super.dispose();
   }
 
@@ -136,6 +150,8 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
 
     final sender = widget.thread.participantById(msg.senderId);
     final hasWallpaper = widget.thread.backgroundStyle.hasArtwork;
+
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -207,126 +223,155 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                 ),
               ),
             ),
-          Transform.translate(
-            offset: Offset(
-              _swipeReplyOffset - (widget.timestampRevealFraction * 58),
-              0,
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 12,
-                right: 12,
-                top: msg.tapbacks.isNotEmpty ? 16 : 0,
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                children: [
-                  if (msg.isScheduled) _buildScheduledHeader(palette, hasWallpaper),
-                  if (widget.quotedParentMessage != null)
-                    _buildQuotedParentPreview(palette, hasWallpaper),
-                  if (widget.showSenderName && !_isOutgoing && sender != null)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: widget.thread.isGroup ? 44 : 14,
-                        bottom: 3,
-                        top: 4,
-                      ),
-                      child: Text(
-                        sender.fullName,
-                        style: TextStyle(
-                          fontSize: MessagesTypography.senderLabelSize,
-                          color: hasWallpaper
-                              ? Colors.white.withValues(alpha: 0.86)
-                              : palette.secondaryText,
-                        ),
-                      ),
-                    ),
-                  if (widget.isEditHistoryExpanded && msg.editHistory.isNotEmpty)
-                    _buildEditHistoryStack(palette),
-                  Row(
-                    mainAxisAlignment:
-                        _isOutgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (!_isOutgoing && widget.thread.isGroup) ...[
-                        SizedBox(
-                          width: 30,
-                          child: widget.showSenderAvatar && sender != null
-                              ? ParticipantAvatar(participant: sender, size: 28)
-                              : const SizedBox.shrink(),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      Flexible(
-                        child: _buildInteractiveBubbleContainer(
-                          context,
-                          palette,
-                          hasWallpaper,
-                        ),
-                      ),
-                    ],
+          AnimatedBuilder(
+            animation: _entranceController,
+            builder: (context, child) {
+              final rawT = reduceMotion ? 1.0 : _entranceController.value;
+              final slideT = Curves.easeOutCubic.transform(rawT);
+              final scaleT = Curves.easeOutBack.transform(rawT);
+              final bubbleOpacity = (rawT / 0.22).clamp(0.0, 1.0);
+              final receiptOpacity = ((rawT - 0.62) / 0.38).clamp(0.0, 1.0);
+              final dy = (1.0 - slideT) * 62.0;
+              final scale = 0.84 + 0.16 * scaleT;
+
+              return Transform.translate(
+                offset: Offset(
+                  _swipeReplyOffset - (widget.timestampRevealFraction * 58),
+                  0,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 12,
+                    right: 12,
+                    top: msg.tapbacks.isNotEmpty ? 16 : 0,
                   ),
-                  if (msg.poll != null) ...[
-                    const SizedBox(height: 6),
-                    _buildPollOptionsStack(palette, msg.poll!),
-                  ],
-                  if (widget.replyCount > 0)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: 4,
-                        left: !_isOutgoing && widget.thread.isGroup ? 44 : 12,
-                        right: _isOutgoing ? 12 : 0,
-                      ),
-                      child: GestureDetector(
-                        onTap: widget.onTapReplyCount,
-                        child: Text(
-                          "${widget.replyCount} ${widget.replyCount == 1 ? "Reply" : "Replies"}",
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: hasWallpaper
-                                ? Colors.white
-                                : palette.actionLinkBlue,
+                  child: Column(
+                    crossAxisAlignment:
+                        _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    children: [
+                      if (msg.isScheduled) _buildScheduledHeader(palette, hasWallpaper),
+                      if (widget.quotedParentMessage != null)
+                        _buildQuotedParentPreview(palette, hasWallpaper),
+                      if (widget.showSenderName && !_isOutgoing && sender != null)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: widget.thread.isGroup ? 44 : 14,
+                            bottom: 3,
+                            top: 4,
+                          ),
+                          child: Text(
+                            sender.fullName,
+                            style: TextStyle(
+                              fontSize: MessagesTypography.senderLabelSize,
+                              color: hasWallpaper
+                                  ? Colors.white.withValues(alpha: 0.86)
+                                  : palette.secondaryText,
+                            ),
+                          ),
+                        ),
+                      if (widget.isEditHistoryExpanded && msg.editHistory.isNotEmpty)
+                        _buildEditHistoryStack(palette),
+                      Opacity(
+                        opacity: bubbleOpacity,
+                        child: Transform.translate(
+                          offset: Offset(0, dy),
+                          child: Transform.scale(
+                            scale: scale,
+                            alignment: _isOutgoing
+                                ? Alignment.bottomRight
+                                : Alignment.bottomLeft,
+                            child: Row(
+                              mainAxisAlignment: _isOutgoing
+                                  ? MainAxisAlignment.end
+                                  : MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                if (!_isOutgoing && widget.thread.isGroup) ...[
+                                  SizedBox(
+                                    width: 30,
+                                    child: widget.showSenderAvatar && sender != null
+                                        ? ParticipantAvatar(participant: sender, size: 28)
+                                        : const SizedBox.shrink(),
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                Flexible(
+                                  child: _buildInteractiveBubbleContainer(
+                                    context,
+                                    palette,
+                                    hasWallpaper,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  if (msg.screenEffect != ScreenEffect.none)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, right: 6, left: 6),
-                      child: GestureDetector(
-                        onTap: widget.onReplayScreenEffect,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              CupertinoIcons.arrow_counterclockwise,
-                              size: 12,
-                              color: hasWallpaper
-                                  ? Colors.white
-                                  : palette.actionLinkBlue,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              "Replay ${msg.screenEffect.label}",
+                      if (msg.poll != null) ...[
+                        const SizedBox(height: 6),
+                        _buildPollOptionsStack(palette, msg.poll!),
+                      ],
+                      if (widget.replyCount > 0)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: 4,
+                            left: !_isOutgoing && widget.thread.isGroup ? 44 : 12,
+                            right: _isOutgoing ? 12 : 0,
+                          ),
+                          child: GestureDetector(
+                            onTap: widget.onTapReplyCount,
+                            child: Text(
+                              "${widget.replyCount} ${widget.replyCount == 1 ? "Reply" : "Replies"}",
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
                                 color: hasWallpaper
                                     ? Colors.white
                                     : palette.actionLinkBlue,
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  if (widget.showDeliveryReceipt && _isOutgoing && !msg.isScheduled)
-                    _buildDeliveryReceipt(palette, hasWallpaper),
-                ],
-              ),
-            ),
+                      if (msg.screenEffect != ScreenEffect.none)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, right: 6, left: 6),
+                          child: GestureDetector(
+                            onTap: widget.onReplayScreenEffect,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.arrow_counterclockwise,
+                                  size: 12,
+                                  color: hasWallpaper
+                                      ? Colors.white
+                                      : palette.actionLinkBlue,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "Replay ${msg.screenEffect.label}",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: hasWallpaper
+                                        ? Colors.white
+                                        : palette.actionLinkBlue,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (widget.showDeliveryReceipt && _isOutgoing && !msg.isScheduled)
+                        Opacity(
+                          opacity: receiptOpacity,
+                          child: _buildDeliveryReceipt(palette, hasWallpaper),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

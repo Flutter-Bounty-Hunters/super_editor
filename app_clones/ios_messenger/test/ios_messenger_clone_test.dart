@@ -116,9 +116,10 @@ void main() {
       await tester.tap(find.byKey(const Key("composer_input_box")));
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Open the Text Formatting & Effects sheet via ≡A button.
+      // Open the Text Formatting & Effects sheet via ≡A button and let it slide open.
       await tester.tap(find.byKey(const Key("composer_text_effects_button")));
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(find.byKey(const Key("text_formatting_sheet")), findsOneWidget);
 
       // Enable Bold + Italic + Explode, then replace Explode with Ripple (mutually exclusive).
