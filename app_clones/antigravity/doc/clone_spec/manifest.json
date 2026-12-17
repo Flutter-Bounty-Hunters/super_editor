@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-15T23:12:30-05:00",
+  "clone_directory": "app_clones/antigravity",
+  "target": {
+    "app_name": "Google Antigravity App",
+    "vendor": "Google",
+    "platform": "macos_desktop",
+    "app_store_id": null,
+    "version": "2.41.1",
+    "version_release_date": "2026-12-15",
+    "visual_freshness_cutoff": "Antigravity App v2.39.0+ (Dec 2026 redesigned sidebar, consolidated permissions, v2.36+ floating composer, v2.24+ Overview & Side Panel)",
+    "default_theme": "Antigravity Dark",
+    "reference_viewport": { "width": 1440, "height": 900 }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "scope": "scope.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_main_window_dark_browser.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Full 3-pane desktop dark shell",
+          "Left project sidebar with New Conversation, Automations, Customizations, Projects tree, unread blue dots, Settings footer",
+          "Center conversation stream with user bubbles, bulleted agent reply, inline code, links, copy/feedback actions",
+          "Bottom message composer with Gemini 4 Neon Medium and Default permission picker",
+          "Right-hand tabbed side panel with built-in browser"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_main_window_overview_panel.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Collapsed-sidebar top bar with Antigravity wordmark, sidebar toggle, search, project/conversation breadcrumb",
+          "Top-right floating Overview panel with Review, Files, Terminal, Plugins, Artifacts (Walkthrough, Implementation Plan)",
+          "Conversation navigator turn dots on left edge",
+          "Proceeded with Implementation Plan pill, Implementation Plan card, Walkthrough card, Worked for 1s step toggle"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_implementation_plan_side_panel.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Side-by-side conversation + Implementation Plan artifact tab",
+          "Leading /plan command chip inside user prompt bubble",
+          "Implementation Plan card with blue Proceed Ctrl+Enter CTA",
+          "Artifact tab header, maximize/close controls, right-side Artifacts outline rail",
+          "Rendered Markdown with H1/H2/H3, inline code pills, file icons (JS, M↓), fenced diff block with copy button"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_side_panel_new_tab.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Side panel New Tab page with Walkthrough and bookmarks.js tabs",
+          "Search or enter a URL input box",
+          "Review, Open File, Terminal, Browser quick launchers",
+          "Artifacts list in New Tab page",
+          "2 files changed +24 -0 review bar above composer"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_composer_empty_voice.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Empty message composer placeholder: Ask anything, @ to mention, / for actions",
+          "+ Add Context button, Gemini 4 Argon Medium model picker, Default permission picker",
+          "Dictation microphone icon and circular Start Voice mode button with tooltip"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_composer_at_mention_menu.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "@ mention autocomplete popover anchored above composer after typing @ru",
+          "Browse (Rules), Plugins (Firebase), Files (rules/, rules.json, routes/) sections with blue fuzzy match highlighting",
+          "Project and Git branch selector strip above composer (bookmarks-api / add-get-bookmark)",
+          "Active blue circular Send button when prompt has text"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_quote_selection_popover.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Selected text in agent bulleted response with #112242 highlight",
+          "Floating Quote Cmd+L pill popup next to selection",
+          "Inline file mention chip (JS bookmarks.js) in user bubble and response"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_composer_permissions_picker.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Permissions dropdown popover above composer",
+          "Request Review, Default (checked), Auto, Turbo presets with icons and descriptions"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_composer_model_selector.png",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Model selector popover above composer",
+          "Gemini 4 Neon (checked), Gemini 4 Carbon, Gemini 4 Hydrogen entries"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_plan_inline_comments.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Inline commenting on Implementation Plan artifact",
+          "Highlighted passages with #0F1D34 background and comment margin icon",
+          "Inline comment editor card with Cancel and blue Add Comment buttons",
+          "Docked 1 Comment feedback chip inside top of composer box and comment count badge on Artifacts rail"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_plan_comments_chip_preview.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Hover preview card above docked 2 Comments chip",
+          "Preview card listing artifact title, badge count, and L4 / L11 line-anchored comment snippets"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_plan_proceeded_walkthrough_card.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Proceeded with 2 Comments confirmation pill in conversation stream",
+          "Updated agent turn referencing inline file chips, Walkthrough card, and 3 files changed +38 -0 Review row"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_walkthrough_side_panel.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Walkthrough tab open in side panel next to Implementation Plan tab",
+          "Changes Made nested bulleted list with file badges and inline code pills",
+          "Validation Results fenced text code block with checkmarks and copy button"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_walkthrough_embedded_screenshot.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Walkthrough with embedded full-width rounded screenshot image and italic caption",
+          "GitHub-style NOTE callout alert with #1F6FEB left vertical bar",
+          "Horizontal divider rule above subsequent section heading"
+        ]
+      },
+      {
+        "id": "S15",
+        "path": "media/screenshots/15_review_changes_diff_pane.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Review side-panel tab with Uncommitted selector, +30 -0 summary, blue Commit split button, search and sidebar toggle",
+          "Syntax-highlighted unified diff with dual line numbers, #252B18 added lines, +6 more lines expander",
+          "Right-hand Staged Changes / Changes file tree with M status badges"
+        ]
+      },
+      {
+        "id": "S16",
+        "path": "media/screenshots/16_review_changes_inline_comment.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Inline code review comment card anchored below line 18 of diff",
+          "Delete and Edit Comment actions inside comment card"
+        ]
+      },
+      {
+        "id": "S17",
+        "path": "media/screenshots/17_command_palette_search.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Command Palette modal in Conversations mode (Cmd+K) searching '401'",
+          "Category dropdown pill, filter button, conversation rows with project icon, timestamp, and blue highlighted match snippets"
+        ]
+      },
+      {
+        "id": "S18",
+        "path": "media/screenshots/18_command_palette_commands.jpg",
+        "freshness": "v2.39+ / Dec 2026",
+        "covers": [
+          "Command Palette modal in Commands mode (Cmd+Shift+P)",
+          "Right-aligned macOS keyboard shortcut hints (Cmd+N, Cmd+K, Cmd+D, Shift+Cmd+D)"
+        ]
+      }
+    ],
+    "blueprints": [
+      {
+        "id": "B01",
+        "screenshot_id": "S01",
+        "wireframe_overlay": "media/blueprints/01_main_window_dark_browser_wireframe_overlay.png",
+        "layout_wireframe": "media/blueprints/01_main_window_dark_browser_layout_wireframe.png",
+        "painted": "media/blueprints/01_main_window_dark_browser_painted.png",
+        "painted_with_blueprint": "media/blueprints/01_main_window_dark_browser_painted_with_blueprint.png",
+        "painted_vs_screenshot_mae": 6.555
+      }
+    ],
+    "clips": [
+      {
+        "id": "C01",
+        "path": "media/clips/01_conversation_fork_walkthrough.mp4",
+        "filmstrip": "media/clips/01_conversation_fork_walkthrough.strip.png",
+        "duration_seconds": 12.0,
+        "freshness": "antigravity.google/docs/fork (Dec 2026)",
+        "covers": [
+          "Hovering agent reply action bar to reveal Fork Conversation menu",
+          "Choosing Fork in Current Folder vs Fork in New Git Worktree",
+          "Opening forked conversation with Forked from pill and cloned transcript"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "blueprints_verified": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 3461482
+  }
+}
