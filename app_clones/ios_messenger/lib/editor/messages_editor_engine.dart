@@ -68,7 +68,7 @@ TextStyle messagesInlineTextStyler({
       decorations.add(TextDecoration.lineThrough);
     } else if (attribution is MessagesMentionAttribution) {
       style = style.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: isComposer
             ? palette.actionLinkBlue
             : (isOnDarkBubble ? Colors.white : style.color),
@@ -372,6 +372,7 @@ ActiveMentionQuery? detectActiveMentionQuery({
 /// Replaces [query] in the `SuperEditor` document with an attributed mention span (`S07`).
 void insertMessagesMention({
   required Editor editor,
+  DocumentComposer? composer,
   required ActiveMentionQuery query,
   required String participantId,
   required String displayName,
@@ -387,23 +388,23 @@ void insertMessagesMention({
     ),
   );
 
-  final mentionText = AttributedText(
-    displayName,
+  final mentionAttribution = MessagesMentionAttribution(
+    participantId: participantId,
+    displayName: displayName,
+  );
+  // Append an explicit unattributed trailing space so `UpdateComposerTextStylesReaction`
+  // clears the mention attribution and subsequent typed characters stay plain text.
+  final mentionWithSpace = AttributedText(
+    "$displayName ",
     AttributedSpans(
       attributions: [
         SpanMarker(
-          attribution: MessagesMentionAttribution(
-            participantId: participantId,
-            displayName: displayName,
-          ),
+          attribution: mentionAttribution,
           offset: 0,
           markerType: SpanMarkerType.start,
         ),
         SpanMarker(
-          attribution: MessagesMentionAttribution(
-            participantId: participantId,
-            displayName: displayName,
-          ),
+          attribution: mentionAttribution,
           offset: displayName.length - 1,
           markerType: SpanMarkerType.end,
         ),
@@ -416,9 +417,9 @@ void insertMessagesMention({
     nodePosition: TextNodePosition(offset: query.atOffset),
   );
 
-  final afterMentionPosition = DocumentPosition(
+  final afterSpacePosition = DocumentPosition(
     nodeId: query.nodeId,
-    nodePosition: TextNodePosition(offset: query.atOffset + displayName.length),
+    nodePosition: TextNodePosition(offset: query.atOffset + displayName.length + 1),
   );
 
   editor.execute([
@@ -433,14 +434,22 @@ void insertMessagesMention({
       SelectionChangeType.collapseSelection,
       SelectionReason.userInteraction,
     ),
-    InsertAttributedTextRequest(insertPosition, mentionText),
+    InsertAttributedTextRequest(insertPosition, mentionWithSpace),
     ChangeSelectionRequest(
-      DocumentSelection.collapsed(position: afterMentionPosition),
+      DocumentSelection.collapsed(position: afterSpacePosition),
       SelectionChangeType.placeCaret,
       SelectionReason.userInteraction,
     ),
-    const InsertPlainTextAtCaretRequest(" "),
   ]);
+
+  if (composer != null) {
+    final mentionPrefs = composer.preferences.currentAttributions
+        .whereType<MessagesMentionAttribution>()
+        .toSet();
+    if (mentionPrefs.isNotEmpty) {
+      composer.preferences.removeStyles(mentionPrefs);
+    }
+  }
 }
 
 /// Hardware keyboard actions for Apple Messages (`Enter` sends, `Shift+Enter` inserts newline,

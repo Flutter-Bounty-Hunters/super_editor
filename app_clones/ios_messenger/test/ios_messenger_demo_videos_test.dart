@@ -331,6 +331,136 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 03: Group @Mention Autocomplete & Attributed Mention Spans (`S07`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("03")) {
+        // Tight iPhone-width group conversation stage (400×344 @ 2.25× = exact 900×774,
+        // 1.16:1) framing group avatars, floating Liquid Glass @mention chips, composer,
+        // and the delivered blue iMessage bubble with bold attributed mentions without
+        // clipping the top timestamp.
+        const stageSize = Size(400, 344);
+        final controller = _createClip03Controller();
+        final baseMessageIds =
+            controller.activeThread.messages.map((m) => m.id).toSet();
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/03_mentions_autocomplete.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: focused empty composer in a group thread with live blue iOS caret
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.hold(460);
+
+            // Step 1: Type "Hey @" -> full group roster surfaces in Liquid Glass pills
+            await stage.typeText("Hey @", framesPerChar: 2);
+            expect(
+              find.byKey(const Key("mention_suggestion_marcus")),
+              findsOneWidget,
+            );
+            expect(
+              find.byKey(const Key("mention_suggestion_elena")),
+              findsOneWidget,
+            );
+            await stage.hold(540);
+
+            // Step 2: Type "mar" -> live-filters suggestions down to Marcus Chen
+            await stage.typeText("mar", framesPerChar: 3);
+            expect(
+              find.byKey(const Key("mention_suggestion_marcus")),
+              findsOneWidget,
+            );
+            expect(
+              find.byKey(const Key("mention_suggestion_elena")),
+              findsNothing,
+            );
+            await stage.hold(360);
+
+            // Step 3: Touch-tap Marcus Chen pill -> inserts blue attributed "Marcus "
+            await stage.touchTap(
+              find.byKey(const Key("mention_suggestion_marcus")),
+              afterMs: 420,
+            );
+
+            // Step 4: Type "and @" -> roster reappears, then "el" filters to Elena Vance
+            await stage.typeText("and @", framesPerChar: 2);
+            await stage.hold(260);
+            await stage.typeText("el", framesPerChar: 3);
+            expect(
+              find.byKey(const Key("mention_suggestion_elena")),
+              findsOneWidget,
+            );
+            await stage.hold(340);
+
+            // Step 5: Touch-tap Elena Vance pill -> inserts blue attributed "Elena "
+            await stage.touchTap(
+              find.byKey(const Key("mention_suggestion_elena")),
+              afterMs: 420,
+            );
+
+            // Step 6: Finish typing plain message text (verifying zero mention bleed)
+            await stage.typeText("— can you grab ice on the way?", framesPerChar: 1);
+            await stage.hold(460);
+
+            // Assert exact mention spans before sending
+            final composedText = (stage.document.first as ParagraphNode).text;
+            expect(
+              composedText.toPlainText(),
+              "Hey Marcus and Elena — can you grab ice on the way?",
+            );
+            final spans = composedText
+                .getAttributionSpansByFilter((a) => a is MessagesMentionAttribution)
+                .toList();
+            expect(spans, hasLength(2));
+            expect(
+              composedText.toPlainText().substring(spans[0].start, spans[0].end + 1),
+              "Marcus",
+            );
+            expect(
+              composedText.toPlainText().substring(spans[1].start, spans[1].end + 1),
+              "Elena",
+            );
+
+            // Step 7: Touch-tap blue ↑ Send -> delivers bubble with bold mentions
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 560,
+            );
+
+            // Hero hold on delivered group bubble showing bold Marcus & Elena
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.hold(1650);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            final currentMsgs = List<ChatMessage>.of(controller.activeThread.messages);
+            for (final msg in currentMsgs) {
+              if (!baseMessageIds.contains(msg.id)) {
+                controller.deleteMessage(msg.id);
+              }
+            }
+            controller.closePanels();
+            await tester.pump(const Duration(milliseconds: 60));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 60));
+            await tester.pump(const Duration(milliseconds: 60));
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -430,6 +560,69 @@ MessagesController _createClip02Controller() {
         senderId: "ashley",
         sentAt: now.subtract(const Duration(minutes: 1)),
         text: AttributedText("Tell me it went through 🤞"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip03Controller() {
+  final now = DateTime.now();
+  const marcus = ChatParticipant(
+    id: "marcus",
+    fullName: "Marcus Chen",
+    shortName: "Marcus",
+    initials: "MC",
+    avatarColor: Color(0xFF4F8FF7),
+  );
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const priya = ChatParticipant(
+    id: "priya",
+    fullName: "Priya Patel",
+    shortName: "Priya",
+    initials: "PP",
+    avatarColor: Color(0xFF39B56A),
+  );
+  const jordan = ChatParticipant(
+    id: "jordan",
+    fullName: "Jordan Brooks",
+    shortName: "Jordan",
+    initials: "JB",
+    avatarColor: Color(0xFFE8873E),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip03",
+    title: "Weekend Crew",
+    transport: MessageTransport.iMessage,
+    participants: const [marcus, elena, priya, jordan, me],
+    messages: [
+      ChatMessage(
+        id: "c3_m1",
+        senderId: "priya",
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Rooftop is all set for 7pm!"),
+      ),
+      ChatMessage(
+        id: "c3_m2",
+        senderId: "jordan",
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Bringing sparkling water and chips."),
       ),
     ],
   );

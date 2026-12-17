@@ -294,19 +294,21 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
     ActiveMentionQuery query,
     List<ChatParticipant> matches,
   ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(56, 0, 12, 6),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.fromLTRB(58, 4, 12, 4),
+        child: Row(
             children: [
               for (final p in matches) ...[
                 GestureDetector(
+                  key: Key("mention_suggestion_${p.id}"),
                   onTap: () {
                     insertMessagesMention(
                       editor: widget.editor,
+                      composer: widget.composer,
                       query: query,
                       participantId: p.id,
                       displayName: p.shortName,
@@ -315,6 +317,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                   child: LiquidGlassSurface(
                     borderRadius: BorderRadius.circular(18),
                     hasWallpaper: hasWallpaper,
+                    tintColor: palette.composerGlassFill,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -338,8 +341,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildReplyBanner(

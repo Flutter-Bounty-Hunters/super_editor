@@ -152,20 +152,29 @@ void main() {
       await focusComposerAndType(tester, "Hey @mar");
 
       // Mention suggestion pill for Marcus Chen appears.
-      final marcusSuggestion = find.text("Marcus Chen");
-      expect(marcusSuggestion, findsWidgets);
-      await tester.tap(marcusSuggestion.last);
+      final marcusSuggestion = find.byKey(const Key("mention_suggestion_marcus"));
+      expect(marcusSuggestion, findsOneWidget);
+      await tester.tap(marcusSuggestion);
       await tester.pump(const Duration(milliseconds: 120));
+
+      // Subsequent typing after the inserted mention must remain plain unattributed text.
+      final editorFinder = find.byKey(const Key("messages_super_editor"));
+      tester.widget<SuperEditor>(editorFinder).editor.execute([
+        const InsertPlainTextAtCaretRequest("are you in?"),
+      ]);
+      await tester.pump(const Duration(milliseconds: 80));
 
       await tester.tap(find.byKey(const Key("composer_send_button")));
       await tester.pump(const Duration(milliseconds: 300));
 
       final sent = controller.activeThread.messages.last;
-      expect(sent.text.toPlainText(), contains("Marcus"));
-      final mentionSpans = sent.text.getAttributionSpansByFilter(
-        (a) => a is MessagesMentionAttribution,
-      );
-      expect(mentionSpans, isNotEmpty);
+      expect(sent.text.toPlainText(), "Hey Marcus are you in?");
+      final mentionSpans = sent.text
+          .getAttributionSpansByFilter((a) => a is MessagesMentionAttribution)
+          .toList();
+      expect(mentionSpans, hasLength(1));
+      expect(mentionSpans.first.start, 4);
+      expect(mentionSpans.first.end, 9);
     });
 
     testWidgets("toggles Tapback reaction and opens Tapback summary popover", (tester) async {
