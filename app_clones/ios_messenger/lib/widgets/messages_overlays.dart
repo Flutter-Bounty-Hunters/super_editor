@@ -23,10 +23,12 @@ class MessageContextMenuOverlay extends StatefulWidget {
     super.key,
     required this.message,
     required this.controller,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final ChatMessage message;
   final MessagesController controller;
+  final Animation<double> animation;
 
   @override
   State<MessageContextMenuOverlay> createState() =>
@@ -60,302 +62,351 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
         ? Colors.white.withValues(alpha: 0.16)
         : Colors.white.withValues(alpha: 0.92);
 
-    return GestureDetector(
-      key: const Key("context_menu_backdrop"),
-      onTap: widget.controller.closeContextMenu,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          color: palette.isDark
-              ? Colors.black.withValues(alpha: 0.44)
-              : Colors.white.withValues(alpha: 0.34),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: GestureDetector(
-            onTap: () {},
-            child: Column(
+    final tapbackPill = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        LiquidGlassSurface(
+          height: 54,
+          borderRadius: BorderRadius.circular(27),
+          tintColor: popoverTint,
+          borderColor: popoverRim,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Floating Liquid Glass Tapback Pill (`S06`, `S07`)
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    LiquidGlassSurface(
-                      height: 54,
-                      borderRadius: BorderRadius.circular(27),
-                      tintColor: popoverTint,
-                      borderColor: popoverRim,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final kind in const [
-                              TapbackKind.love,
-                              TapbackKind.like,
-                              TapbackKind.dislike,
-                              TapbackKind.laugh,
-                              TapbackKind.emphasis,
-                              TapbackKind.question,
-                            ])
-                              _TapbackBarItem(
-                                key: Key("tapback_option_${kind.name}"),
-                                isSelected: myReaction?.kind == kind,
-                                palette: palette,
-                                onTap: () => widget.controller.toggleTapback(
-                                  messageId: msg.id,
-                                  kind: kind,
-                                ),
-                                child: _buildClassicTapbackIcon(
-                                  kind,
-                                  isSelected: myReaction?.kind == kind,
-                                ),
-                              ),
-                            for (final emoji in const ["😂", "🔥", "🎉"])
-                              _TapbackBarItem(
-                                isSelected: myReaction?.kind == TapbackKind.emoji &&
-                                    myReaction?.customEmoji == emoji,
-                                palette: palette,
-                                onTap: () => widget.controller.toggleTapback(
-                                  messageId: msg.id,
-                                  kind: TapbackKind.emoji,
-                                  customEmoji: emoji,
-                                ),
-                                child: Text(
-                                  emoji,
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontFamilyFallback:
-                                        MessagesTypography.fontFallback,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                for (final kind in const [
+                  TapbackKind.love,
+                  TapbackKind.like,
+                  TapbackKind.dislike,
+                  TapbackKind.laugh,
+                  TapbackKind.emphasis,
+                  TapbackKind.question,
+                ])
+                  _TapbackBarItem(
+                    key: Key("tapback_option_${kind.name}"),
+                    isSelected: myReaction?.kind == kind,
+                    palette: palette,
+                    onTap: () => widget.controller.toggleTapback(
+                      messageId: msg.id,
+                      kind: kind,
                     ),
-                    // Circular thought-bubble smiley picker button (`S06`, `S07`)
-                    Positioned(
-                      right: 14,
-                      bottom: -24,
-                      child: GestureDetector(
-                        key: const Key("tapback_more_emoji_button"),
-                        onTap: () => setState(() {
-                          _showFullEmojiGrid = !_showFullEmojiGrid;
-                          _showStickerPickerForAttach = false;
-                        }),
-                        child: LiquidGlassSurface(
-                          width: 34,
-                          height: 34,
-                          borderRadius: BorderRadius.circular(17),
-                          tintColor: popoverTint,
-                          borderColor: popoverRim,
-                          child: Icon(
-                            CupertinoIcons.smiley,
-                            size: 19,
-                            color: palette.secondaryText,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Lifted preview bubble
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 290),
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: msg.senderId == currentUserId
-                        ? (thread.transport.isBlue
-                            ? palette.outgoingIMessageBottom
-                            : palette.outgoingGreenBubble)
-                        : palette.incomingBubbleFill,
-                    borderRadius: BorderRadius.circular(19),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x22000000),
-                        blurRadius: 18,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    msg.text.toPlainText().trim().isNotEmpty
-                        ? msg.text.toPlainText().trim()
-                        : (msg.photos.isNotEmpty
-                            ? "Photo Attachment"
-                            : (msg.audio != null ? "Audio Message" : "Message")),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      color: msg.senderId == currentUserId
-                          ? Colors.white
-                          : palette.primaryText,
-                      fontFamilyFallback: MessagesTypography.fontFallback,
+                    child: _buildClassicTapbackIcon(
+                      kind,
+                      isSelected: myReaction?.kind == kind,
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                if (_showFullEmojiGrid)
-                  LiquidGlassSurface(
-                    borderRadius: BorderRadius.circular(22),
-                    tintColor: popoverTint,
-                    borderColor: popoverRim,
-                    padding: const EdgeInsets.all(12),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final e in _quickEmojis)
-                          GestureDetector(
-                            onTap: () => widget.controller.toggleTapback(
-                              messageId: msg.id,
-                              kind: TapbackKind.emoji,
-                              customEmoji: e,
-                            ),
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              alignment: Alignment.center,
-                              child: Text(
-                                e,
-                                style: const TextStyle(
-                                  fontSize: 25,
-                                  fontFamilyFallback:
-                                      MessagesTypography.fontFallback,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                for (final emoji in const ["😂", "🔥", "🎉"])
+                  _TapbackBarItem(
+                    isSelected: myReaction?.kind == TapbackKind.emoji &&
+                        myReaction?.customEmoji == emoji,
+                    palette: palette,
+                    onTap: () => widget.controller.toggleTapback(
+                      messageId: msg.id,
+                      kind: TapbackKind.emoji,
+                      customEmoji: emoji,
                     ),
-                  )
-                else if (_showStickerPickerForAttach)
-                  LiquidGlassSurface(
-                    borderRadius: BorderRadius.circular(22),
-                    tintColor: popoverTint,
-                    borderColor: popoverRim,
-                    padding: const EdgeInsets.all(12),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final sticker in sampleStickerLibrary)
-                          GestureDetector(
-                            onTap: () => widget.controller
-                                .attachStickerToMessage(msg.id, sticker),
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: sticker.backgroundColor,
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                sticker.emoji,
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontFamilyFallback:
-                                      MessagesTypography.fontFallback,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  )
-                else
-                  // Vertical Liquid Glass Context Menu (`S06`)
-                  LiquidGlassSurface(
-                    width: 240,
-                    borderRadius: BorderRadius.circular(24),
-                    tintColor: popoverTint,
-                    borderColor: popoverRim,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _ContextMenuActionRow(
-                          key: const Key("context_action_reply"),
-                          icon: CupertinoIcons.reply,
-                          label: "Reply",
-                          palette: palette,
-                          onTap: () => widget.controller.startReplyTo(msg.id),
-                        ),
-                        if (canEdit)
-                          _ContextMenuActionRow(
-                            key: const Key("context_action_edit"),
-                            icon: CupertinoIcons.pencil,
-                            label: "Edit",
-                            palette: palette,
-                            onTap: () => widget.controller.startInlineEdit(msg.id),
-                          ),
-                        if (canUndo)
-                          _ContextMenuActionRow(
-                            key: const Key("context_action_undo_send"),
-                            icon: CupertinoIcons.arrow_uturn_left,
-                            label: "Undo Send",
-                            palette: palette,
-                            onTap: () => widget.controller.undoSendMessage(msg.id),
-                          ),
-                        _ContextMenuActionRow(
-                          icon: CupertinoIcons.smiley,
-                          label: "Attach Sticker",
-                          palette: palette,
-                          onTap: () =>
-                              setState(() => _showStickerPickerForAttach = true),
-                        ),
-                        Divider(
-                          height: 10,
-                          thickness: 0.6,
-                          indent: 18,
-                          endIndent: 18,
-                          color: palette.separatorColor,
-                        ),
-                        if (msg.text.toPlainText().trim().isNotEmpty) ...[
-                          _ContextMenuActionRow(
-                            key: const Key("context_action_copy"),
-                            icon: CupertinoIcons.doc_on_doc,
-                            label: "Copy",
-                            palette: palette,
-                            onTap: () {
-                              unawaited(
-                                Clipboard.setData(
-                                  ClipboardData(text: msg.text.toPlainText()),
-                                ),
-                              );
-                              widget.controller.closeContextMenu();
-                            },
-                          ),
-                          _ContextMenuActionRow(
-                            key: const Key("context_action_select"),
-                            icon: CupertinoIcons.selection_pin_in_out,
-                            label: "Select",
-                            palette: palette,
-                            onTap: () =>
-                                widget.controller.openPartialTextSelection(msg.id),
-                          ),
-                        ],
-                        _ContextMenuActionRow(
-                          key: const Key("context_action_delete"),
-                          icon: CupertinoIcons.trash,
-                          label: "Delete",
-                          palette: palette,
-                          isDestructive: true,
-                          onTap: () => widget.controller.deleteMessage(msg.id),
-                        ),
-                      ],
+                    child: Text(
+                      emoji,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontFamilyFallback: MessagesTypography.fontFallback,
+                      ),
                     ),
                   ),
               ],
             ),
           ),
         ),
+        // Circular thought-bubble smiley picker button (`S06`, `S07`)
+        Positioned(
+          right: 14,
+          bottom: -24,
+          child: GestureDetector(
+            key: const Key("tapback_more_emoji_button"),
+            onTap: () => setState(() {
+              _showFullEmojiGrid = !_showFullEmojiGrid;
+              _showStickerPickerForAttach = false;
+            }),
+            child: LiquidGlassSurface(
+              width: 34,
+              height: 34,
+              borderRadius: BorderRadius.circular(17),
+              tintColor: popoverTint,
+              borderColor: popoverRim,
+              child: Icon(
+                CupertinoIcons.smiley,
+                size: 19,
+                color: palette.secondaryText,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final previewBubble = Container(
+      constraints: const BoxConstraints(maxWidth: 290),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        color: msg.senderId == currentUserId
+            ? (thread.transport.isBlue
+                ? palette.outgoingIMessageBottom
+                : palette.outgoingGreenBubble)
+            : palette.incomingBubbleFill,
+        borderRadius: BorderRadius.circular(19),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
+      child: Text(
+        msg.text.toPlainText().trim().isNotEmpty
+            ? msg.text.toPlainText().trim()
+            : (msg.photos.isNotEmpty
+                ? "Photo Attachment"
+                : (msg.audio != null ? "Audio Message" : "Message")),
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 16.5,
+          color: msg.senderId == currentUserId
+              ? Colors.white
+              : palette.primaryText,
+          fontFamilyFallback: MessagesTypography.fontFallback,
+        ),
+      ),
+    );
+
+    final actionCard = _showFullEmojiGrid
+        ? LiquidGlassSurface(
+            borderRadius: BorderRadius.circular(22),
+            tintColor: popoverTint,
+            borderColor: popoverRim,
+            padding: const EdgeInsets.all(12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in _quickEmojis)
+                  GestureDetector(
+                    onTap: () => widget.controller.toggleTapback(
+                      messageId: msg.id,
+                      kind: TapbackKind.emoji,
+                      customEmoji: e,
+                    ),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      child: Text(
+                        e,
+                        style: const TextStyle(
+                          fontSize: 25,
+                          fontFamilyFallback: MessagesTypography.fontFallback,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          )
+        : _showStickerPickerForAttach
+            ? LiquidGlassSurface(
+                borderRadius: BorderRadius.circular(22),
+                tintColor: popoverTint,
+                borderColor: popoverRim,
+                padding: const EdgeInsets.all(12),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final sticker in sampleStickerLibrary)
+                      GestureDetector(
+                        onTap: () => widget.controller
+                            .attachStickerToMessage(msg.id, sticker),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: sticker.backgroundColor,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            sticker.emoji,
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontFamilyFallback:
+                                  MessagesTypography.fontFallback,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              )
+            : LiquidGlassSurface(
+                width: 240,
+                borderRadius: BorderRadius.circular(24),
+                tintColor: popoverTint,
+                borderColor: popoverRim,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _ContextMenuActionRow(
+                      key: const Key("context_action_reply"),
+                      icon: CupertinoIcons.reply,
+                      label: "Reply",
+                      palette: palette,
+                      onTap: () => widget.controller.startReplyTo(msg.id),
+                    ),
+                    if (canEdit)
+                      _ContextMenuActionRow(
+                        key: const Key("context_action_edit"),
+                        icon: CupertinoIcons.pencil,
+                        label: "Edit",
+                        palette: palette,
+                        onTap: () => widget.controller.startInlineEdit(msg.id),
+                      ),
+                    if (canUndo)
+                      _ContextMenuActionRow(
+                        key: const Key("context_action_undo_send"),
+                        icon: CupertinoIcons.arrow_uturn_left,
+                        label: "Undo Send",
+                        palette: palette,
+                        onTap: () => widget.controller.undoSendMessage(msg.id),
+                      ),
+                    _ContextMenuActionRow(
+                      icon: CupertinoIcons.smiley,
+                      label: "Attach Sticker",
+                      palette: palette,
+                      onTap: () =>
+                          setState(() => _showStickerPickerForAttach = true),
+                    ),
+                    Divider(
+                      height: 10,
+                      thickness: 0.6,
+                      indent: 18,
+                      endIndent: 18,
+                      color: palette.separatorColor,
+                    ),
+                    if (msg.text.toPlainText().trim().isNotEmpty) ...[
+                      _ContextMenuActionRow(
+                        key: const Key("context_action_copy"),
+                        icon: CupertinoIcons.doc_on_doc,
+                        label: "Copy",
+                        palette: palette,
+                        onTap: () {
+                          unawaited(
+                            Clipboard.setData(
+                              ClipboardData(text: msg.text.toPlainText()),
+                            ),
+                          );
+                          widget.controller.closeContextMenu();
+                        },
+                      ),
+                      _ContextMenuActionRow(
+                        key: const Key("context_action_select"),
+                        icon: CupertinoIcons.selection_pin_in_out,
+                        label: "Select",
+                        palette: palette,
+                        onTap: () =>
+                            widget.controller.openPartialTextSelection(msg.id),
+                      ),
+                    ],
+                    _ContextMenuActionRow(
+                      key: const Key("context_action_delete"),
+                      icon: CupertinoIcons.trash,
+                      label: "Delete",
+                      palette: palette,
+                      isDestructive: true,
+                      onTap: () => widget.controller.deleteMessage(msg.id),
+                    ),
+                  ],
+                ),
+              );
+
+    return AnimatedBuilder(
+      animation: widget.animation,
+      builder: (context, _) {
+        final rawT = widget.animation.value.clamp(0.0, 1.0);
+        final isReversing =
+            widget.animation.status == AnimationStatus.reverse;
+        final fadeT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+        final springT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutBack.transform(rawT);
+        final sigma = (20.0 * fadeT).clamp(0.001, 20.0);
+        final bubbleOpacity = (rawT * 2.2).clamp(0.0, 1.0);
+
+        return GestureDetector(
+          key: const Key("context_menu_backdrop"),
+          onTap: widget.controller.closeContextMenu,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: Container(
+              color: palette.isDark
+                  ? Colors.black.withValues(alpha: 0.44 * fadeT)
+                  : Colors.white.withValues(alpha: 0.34 * fadeT),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: GestureDetector(
+                onTap: () {},
+                child: SingleChildScrollView(
+                  clipBehavior: Clip.none,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Floating Liquid Glass Tapback Pill (`S06`, `S07`)
+                      Opacity(
+                        opacity: fadeT,
+                        child: Transform.translate(
+                          offset: Offset(0, 18 * (1.0 - fadeT)),
+                          child: Transform.scale(
+                            scale: 0.86 + 0.14 * springT,
+                            alignment: Alignment.bottomCenter,
+                            child: tapbackPill,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      // Lifted preview bubble
+                      Opacity(
+                        opacity: bubbleOpacity,
+                        child: Transform.scale(
+                          scale: 0.92 + 0.08 * springT,
+                          child: previewBubble,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Vertical Liquid Glass Context Menu (`S06`)
+                      Opacity(
+                        opacity: fadeT,
+                        child: Transform.translate(
+                          offset: Offset(0, -18 * (1.0 - fadeT)),
+                          child: Transform.scale(
+                            scale: 0.88 + 0.12 * springT,
+                            alignment: Alignment.topCenter,
+                            child: actionCard,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -455,7 +506,7 @@ class _ContextMenuActionRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         child: Row(
           children: [
             Icon(icon, size: 19, color: color),
@@ -602,11 +653,13 @@ class InlineMessageEditorOverlay extends StatefulWidget {
     required this.message,
     required this.onCancel,
     required this.onConfirm,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final ChatMessage message;
   final VoidCallback onCancel;
   final void Function(AttributedText updatedText) onConfirm;
+  final Animation<double> animation;
 
   @override
   State<InlineMessageEditorOverlay> createState() =>
@@ -618,6 +671,7 @@ class _InlineMessageEditorOverlayState extends State<InlineMessageEditorOverlay>
   late final MutableDocumentComposer _composer;
   late final Editor _editor;
   late final FocusNode _focusNode;
+  late final SuperEditorIosControlsController _iosControlsController;
 
   @override
   void initState() {
@@ -635,6 +689,10 @@ class _InlineMessageEditorOverlayState extends State<InlineMessageEditorOverlay>
     );
     _editor = createDefaultDocumentEditor(document: _doc, composer: _composer);
     _focusNode = FocusNode();
+    _iosControlsController = SuperEditorIosControlsController(
+      toolbarBuilder: (_, _, _) => const SizedBox.shrink(),
+      magnifierBuilder: (_, _, _, _) => const SizedBox.shrink(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _focusNode.requestFocus();
@@ -644,6 +702,7 @@ class _InlineMessageEditorOverlayState extends State<InlineMessageEditorOverlay>
 
   @override
   void dispose() {
+    _iosControlsController.dispose();
     _focusNode.dispose();
     _composer.dispose();
     _doc.dispose();
@@ -658,144 +717,198 @@ class _InlineMessageEditorOverlayState extends State<InlineMessageEditorOverlay>
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
 
-    return GestureDetector(
+    final cancelButton = GestureDetector(
+      key: const Key("inline_edit_cancel"),
       onTap: widget.onCancel,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          color: Colors.black.withValues(alpha: palette.isDark ? 0.55 : 0.22),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: GestureDetector(
-            onTap: () {},
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+      child: LiquidGlassSurface(
+        width: 40,
+        height: 40,
+        borderRadius: BorderRadius.circular(20),
+        tintColor: palette.isDark
+            ? const Color(0xE0262629)
+            : const Color(0xF5FFFFFF),
+        child: Icon(
+          CupertinoIcons.xmark,
+          size: 18,
+          color: palette.primaryText,
+        ),
+      ),
+    );
+
+    final editorBubble = Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: palette.isDark ? const Color(0xFF262629) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: palette.isDark
+              ? Colors.white.withValues(alpha: 0.14)
+              : Colors.black.withValues(alpha: 0.06),
+          width: 0.8,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(
+              alpha: palette.isDark ? 0.36 : 0.12,
+            ),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: 26,
+          maxHeight: 160,
+        ),
+        child: SuperEditorIosControlsScope(
+          controller: _iosControlsController,
+          child: CustomScrollView(
+            shrinkWrap: true,
+            clipBehavior: Clip.none,
+            slivers: [
+              SuperEditor(
+                key: const Key("inline_edit_super_editor"),
+                inputRole: "messages_inline_edit",
+                editor: _editor,
+                focusNode: _focusNode,
+                selectionPolicies: const SuperEditorSelectionPolicies(
+                  clearSelectionWhenEditorLosesFocus: false,
+                  clearSelectionWhenImeConnectionCloses: false,
+                ),
+                stylesheet: buildMessagesEditorStylesheet(
+                  palette,
+                  isInlineEdit: true,
+                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                ),
+                selectionStyle: SelectionStyles(
+                  selectionColor: palette.sendButtonBlue.withValues(alpha: 0.24),
+                ),
+                documentOverlayBuilders: [
+                  SuperEditorIosHandlesDocumentLayerBuilder(
+                    handleColor: palette.caretBlue,
+                    caretWidth: 2.0,
+                    handleBallDiameter: 12.0,
+                  ),
+                  DefaultCaretOverlayBuilder(
+                    caretStyle: CaretStyle(
+                      color: palette.caretBlue,
+                      width: 2.0,
+                      borderRadius: BorderRadius.circular(1),
+                    ),
+                  ),
+                ],
+                keyboardActions: buildMessagesKeyboardActions(
+                  onSubmit: _commit,
+                  onEscape: widget.onCancel,
+                  allowRichFormatting: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final confirmButton = GestureDetector(
+      key: const Key("inline_edit_confirm"),
+      onTap: _commit,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: palette.sendButtonBlue,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x330088FF),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: const Icon(
+          CupertinoIcons.checkmark,
+          size: 20,
+          color: Colors.white,
+        ),
+      ),
+    );
+
+    return AnimatedBuilder(
+      animation: widget.animation,
+      builder: (context, _) {
+        final rawT = widget.animation.value.clamp(0.0, 1.0);
+        final isReversing =
+            widget.animation.status == AnimationStatus.reverse;
+        final fadeT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+        final springT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutBack.transform(rawT);
+        final sigma = (18.0 * fadeT).clamp(0.001, 18.0);
+        final bubbleOpacity = (rawT * 1.8).clamp(0.0, 1.0);
+
+        return GestureDetector(
+          onTap: widget.onCancel,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: Container(
+              color: palette.isDark
+                  ? Colors.black.withValues(alpha: 0.52 * fadeT)
+                  : Colors.white.withValues(alpha: 0.68 * fadeT),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: GestureDetector(
+                onTap: () {},
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    GestureDetector(
-                      key: const Key("inline_edit_cancel"),
-                      onTap: widget.onCancel,
-                      child: LiquidGlassSurface(
-                        width: 40,
-                        height: 40,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Icon(
-                          CupertinoIcons.xmark,
-                          size: 18,
-                          color: palette.primaryText,
+                    Opacity(
+                      opacity: fadeT,
+                      child: Transform.translate(
+                        offset: Offset(18 * (1.0 - fadeT), 0),
+                        child: Transform.scale(
+                          scale: 0.72 + 0.28 * springT,
+                          child: cancelButton,
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.isDark
-                              ? const Color(0xFF262629)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: palette.sendButtonBlue.withValues(alpha: 0.45),
-                            width: 1.4,
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x28000000),
-                              blurRadius: 18,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: 26,
-                            maxHeight: 160,
-                          ),
-                          child: CustomScrollView(
-                            shrinkWrap: true,
-                            slivers: [
-                              SuperEditor(
-                                key: const Key("inline_edit_super_editor"),
-                                inputRole: "messages_inline_edit",
-                                editor: _editor,
-                                focusNode: _focusNode,
-                                selectionPolicies:
-                                    const SuperEditorSelectionPolicies(
-                                  clearSelectionWhenEditorLosesFocus: false,
-                                  clearSelectionWhenImeConnectionCloses: false,
-                                ),
-                                stylesheet: buildMessagesEditorStylesheet(
-                                  palette,
-                                  isInlineEdit: true,
-                                  fontFamily: DefaultTextStyle.of(context)
-                                      .style
-                                      .fontFamily,
-                                ),
-                                documentOverlayBuilders: [
-                                  DefaultCaretOverlayBuilder(
-                                    caretStyle: CaretStyle(
-                                      color: palette.caretBlue,
-                                      width: 2.0,
-                                    ),
-                                  ),
-                                ],
-                                keyboardActions: buildMessagesKeyboardActions(
-                                  onSubmit: _commit,
-                                  onEscape: widget.onCancel,
-                                  allowRichFormatting: true,
-                                ),
-                              ),
-                            ],
+                      child: Opacity(
+                        opacity: bubbleOpacity,
+                        child: Transform.translate(
+                          offset: Offset(0, 10 * (1.0 - fadeT)),
+                          child: Transform.scale(
+                            scale: 0.90 + 0.10 * springT,
+                            child: editorBubble,
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    GestureDetector(
-                      key: const Key("inline_edit_confirm"),
-                      onTap: _commit,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: palette.sendButtonBlue,
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x330088FF),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          CupertinoIcons.checkmark,
-                          size: 20,
-                          color: Colors.white,
+                    Opacity(
+                      opacity: fadeT,
+                      child: Transform.translate(
+                        offset: Offset(-18 * (1.0 - fadeT), 0),
+                        child: Transform.scale(
+                          scale: 0.72 + 0.28 * springT,
+                          child: confirmButton,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  "Editing iMessage (${5 - widget.message.editHistory.length} edits remaining)",
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: palette.isDark ? Colors.white70 : Colors.black54,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

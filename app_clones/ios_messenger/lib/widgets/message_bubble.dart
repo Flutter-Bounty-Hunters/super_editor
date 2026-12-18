@@ -87,6 +87,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   final _pollChoiceController = TextEditingController();
   late final AnimationController _bubbleEffectController;
   late final AnimationController _entranceController;
+  late final AnimationController _editHistoryController;
 
   @override
   void initState() {
@@ -112,6 +113,37 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     } else {
       _entranceController.value = 1.0;
     }
+
+    _editHistoryController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+      reverseDuration: const Duration(milliseconds: 220),
+      value: widget.isEditHistoryExpanded && widget.message.editHistory.isNotEmpty
+          ? 1.0
+          : 0.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant MessageBubbleRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final shouldShow =
+        widget.isEditHistoryExpanded && widget.message.editHistory.isNotEmpty;
+    final wasShowing =
+        oldWidget.isEditHistoryExpanded && oldWidget.message.editHistory.isNotEmpty;
+    if (shouldShow != wasShowing) {
+      final reduceMotion = MediaQuery.disableAnimationsOf(context);
+      if (reduceMotion) {
+        _editHistoryController.value = shouldShow ? 1.0 : 0.0;
+      } else if (shouldShow) {
+        _editHistoryController.forward();
+      } else {
+        _editHistoryController.reverse();
+      }
+    } else if (widget.message.editHistory.isEmpty &&
+        _editHistoryController.value > 0) {
+      _editHistoryController.value = 0.0;
+    }
   }
 
   @override
@@ -119,6 +151,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     _pollChoiceController.dispose();
     _bubbleEffectController.dispose();
     _entranceController.dispose();
+    _editHistoryController.dispose();
     super.dispose();
   }
 
@@ -269,8 +302,45 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                             ),
                           ),
                         ),
-                      if (widget.isEditHistoryExpanded && msg.editHistory.isNotEmpty)
-                        _buildEditHistoryStack(palette),
+                      if (msg.editHistory.isNotEmpty)
+                        AnimatedBuilder(
+                          animation: _editHistoryController,
+                          child: _buildEditHistoryStack(palette),
+                          builder: (context, child) {
+                            final rawT = reduceMotion
+                                ? (widget.isEditHistoryExpanded ? 1.0 : 0.0)
+                                : _editHistoryController.value;
+                            if (rawT <= 0.001) {
+                              return const SizedBox.shrink();
+                            }
+                            final isReversing = _editHistoryController.status ==
+                                AnimationStatus.reverse;
+                            final expandT = (isReversing
+                                    ? Curves.easeInCubic.transform(rawT)
+                                    : Curves.easeOutCubic.transform(rawT))
+                                .clamp(0.0, 1.0);
+                            final scaleT = isReversing
+                                ? Curves.easeInCubic.transform(rawT)
+                                : Curves.easeOutBack.transform(rawT);
+                            return ClipRect(
+                              child: Align(
+                                alignment: Alignment.bottomRight,
+                                heightFactor: expandT,
+                                child: Opacity(
+                                  opacity: expandT,
+                                  child: Transform.translate(
+                                    offset: Offset(0, 10 * (1.0 - expandT)),
+                                    child: Transform.scale(
+                                      scale: 0.90 + 0.10 * scaleT,
+                                      alignment: Alignment.bottomRight,
+                                      child: child,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       Opacity(
                         opacity: bubbleOpacity,
                         child: Transform.translate(
@@ -499,28 +569,39 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   }
 
   Widget _buildEditHistoryStack(MessagesPalette palette) {
+    final textColor = palette.isDark
+        ? Colors.white.withValues(alpha: 0.78)
+        : const Color(0xFF1F4C7A);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(right: 6, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           for (final rev in widget.message.editHistory)
             Container(
-              margin: const EdgeInsets.only(bottom: 3),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              margin: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.sizeOf(context).width * 0.72,
               ),
               decoration: BoxDecoration(
-                color: palette.outgoingIMessageBottom.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(17),
+                color: palette.isDark
+                    ? const Color(0xFF1A3A5C)
+                    : const Color(0xFFD6EAFF),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Text(
-                rev.text.toPlainText(),
-                style: TextStyle(
-                  fontSize: 15,
-                  color: palette.isDark ? Colors.white70 : const Color(0xFF1F3B5C),
+              child: AnimatedRichMessageText(
+                text: rev.text,
+                baseStyle: TextStyle(
+                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                  fontSize: 15.5,
+                  height: MessagesTypography.bodyLineHeight,
+                  color: textColor,
+                  fontFamilyFallback: MessagesTypography.fontFallback,
                 ),
+                palette: palette,
+                isOnDarkBubble: palette.isDark,
+                animate: false,
               ),
             ),
         ],
@@ -553,26 +634,55 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
               color: textColor,
             ),
           ),
-          if (msg.isEdited) ...[
-            Text(
-              " • ",
-              style: TextStyle(
-                fontSize: MessagesTypography.receiptSize,
-                color: textColor,
-              ),
-            ),
-            GestureDetector(
-              onTap: widget.onTapEditedBadge,
-              child: Text(
-                widget.isEditHistoryExpanded ? "Hide Edits" : "Edited",
-                style: TextStyle(
-                  fontSize: MessagesTypography.receiptSize,
-                  fontWeight: FontWeight.w600,
-                  color: hasWallpaper ? Colors.white : palette.actionLinkBlue,
-                ),
-              ),
-            ),
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerLeft,
+            child: msg.isEdited
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        " • ",
+                        style: TextStyle(
+                          fontSize: MessagesTypography.receiptSize,
+                          color: textColor,
+                        ),
+                      ),
+                      GestureDetector(
+                        key: Key("edited_badge_${msg.id}"),
+                        onTap: widget.onTapEditedBadge,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          layoutBuilder: (currentChild, previousChildren) =>
+                              Stack(
+                            alignment: Alignment.centerLeft,
+                            children: [
+                              ...previousChildren,
+                              ?currentChild,
+                            ],
+                          ),
+                          child: Text(
+                            widget.isEditHistoryExpanded
+                                ? "Hide Edits"
+                                : "Edited",
+                            key: ValueKey(widget.isEditHistoryExpanded),
+                            style: TextStyle(
+                              fontSize: MessagesTypography.receiptSize,
+                              fontWeight: FontWeight.w600,
+                              color: hasWallpaper
+                                  ? Colors.white
+                                  : palette.actionLinkBlue,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -649,6 +759,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     }
 
     return GestureDetector(
+      key: Key("message_bubble_${msg.id}"),
       onLongPress: widget.onLongPress,
       onDoubleTap: widget.onDoubleTap,
       child: Stack(

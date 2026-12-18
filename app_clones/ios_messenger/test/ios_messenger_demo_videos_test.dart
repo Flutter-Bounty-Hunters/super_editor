@@ -461,6 +461,109 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 04: Inline Message Editing (`SuperEditor`) & Edit History (`S08`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("04")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing the blurred Liquid Glass context menu, floating SuperEditor inline
+        // edit bubble with blue iOS teardrop handles, and expanded edit history stack.
+        const stageSize = Size(400, 464);
+        final controller = _createClip04Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/04_inline_message_editing.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            const inlineKey = Key("inline_edit_super_editor");
+
+            // Frame 0: clean 1:1 conversation with outgoing typo message + Delivered
+            await stage.hold(520);
+
+            // Step 1: Long-press outgoing bubble -> blurred Liquid Glass Tapback + Context Menu
+            await stage.touchLongPress(
+              find.byKey(const Key("message_bubble_c4_m2")),
+              holdMs: 520,
+              afterMs: 560,
+            );
+            expect(find.byKey(const Key("context_action_edit")), findsOneWidget);
+
+            // Step 2: Touch-tap "Edit" -> elevates bubble into frosted SuperEditor card
+            await stage.touchTap(
+              find.byKey(const Key("context_action_edit")),
+              afterMs: 520,
+            );
+            expect(find.byKey(inlineKey), findsOneWidget);
+
+            // Step 3: Double-tap "your" inside the inline SuperEditor -> real iOS teardrop handles
+            final inlineDoc = stage.editorFor(inlineKey).document;
+            final inlineNode = inlineDoc.first as ParagraphNode;
+            final typoIdx = inlineNode.text.toPlainText().indexOf("your");
+            expect(typoIdx, greaterThanOrEqualTo(0));
+            await stage.touchDoubleTapTextOffset(
+              inlineNode.id,
+              typoIdx + 2,
+              editorKey: inlineKey,
+              afterMs: 520,
+            );
+
+            // Step 4: Type "you're" to replace the selected word inside the SuperEditor bubble
+            await stage.typeText(
+              "you're",
+              framesPerChar: 3,
+              editorKey: inlineKey,
+            );
+            await stage.hold(460);
+
+            // Step 5: Touch-tap blue ✓ Confirm -> commits edit & appends "Delivered • Edited"
+            await stage.touchTap(
+              find.byKey(const Key("inline_edit_confirm")),
+              afterMs: 720,
+            );
+            expect(
+              controller.messageById("c4_m2")!.text.toPlainText(),
+              "See you at 6pm — hope you're hungry!",
+            );
+            expect(
+              find.byKey(const Key("edited_badge_c4_m2")),
+              findsOneWidget,
+            );
+
+            // Step 6: Touch-tap blue "Edited" -> expands stacked previous revision bubble
+            await stage.touchTap(
+              find.byKey(const Key("edited_badge_c4_m2")),
+              afterMs: 1350,
+            );
+            expect(controller.isEditHistoryExpanded("c4_m2"), isTrue);
+
+            // Step 7: Touch-tap "Hide Edits" -> collapses revision stack cleanly
+            await stage.touchTap(
+              find.byKey(const Key("edited_badge_c4_m2")),
+              afterMs: 480,
+            );
+            expect(controller.isEditHistoryExpanded("c4_m2"), isFalse);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump(const Duration(milliseconds: 260));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 60));
+            await tester.pump(const Duration(milliseconds: 60));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -630,6 +733,64 @@ MessagesController _createClip03Controller() {
   return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
 }
 
+MessagesController _createClip04Controller() {
+  final now = DateTime.now();
+  const ashley = ChatParticipant(
+    id: "ashley",
+    fullName: "Ashley Kim",
+    shortName: "Ashley",
+    initials: "AK",
+    avatarColor: Color(0xFF8B99AF),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip04",
+    title: "Ashley",
+    transport: MessageTransport.iMessage,
+    participants: const [ashley, me],
+    messages: [
+      ChatMessage(
+        id: "c4_m0",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 14)),
+        text: AttributedText("Did your flight make it in on time?"),
+      ),
+      ChatMessage(
+        id: "c4_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 10)),
+        text: AttributedText("Just landed! Heading to grab my bag."),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c4_m1b",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Nice! Are we still on for dinner tonight?"),
+      ),
+      ChatMessage(
+        id: "c4_m2",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 1)),
+        text: applyDataDetectors(
+          AttributedText("See you at 6pm — hope your hungry!"),
+        ),
+        deliveryStatus: DeliveryStatus.delivered,
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
 // =============================================================================
 // Stage Runner & Deterministic Video Driver
 // =============================================================================
@@ -758,6 +919,8 @@ Future<void> _recordConversationDemo({
 }
 
 class _IosMessengerDemoStage {
+  static const _defaultEditorKey = Key("messages_super_editor");
+
   _IosMessengerDemoStage({
     required this.tester,
     required this.boundaryKey,
@@ -777,17 +940,21 @@ class _IosMessengerDemoStage {
   final MessagesController controller;
   final Duration _frameDuration;
 
-  SuperEditor get _superEditorWidget =>
-      tester.widget<SuperEditor>(find.byKey(const Key("messages_super_editor")));
+  SuperEditor _superEditorWidgetFor(Key editorKey) =>
+      tester.widget<SuperEditor>(find.byKey(editorKey));
+
+  Editor editorFor(Key editorKey) => _superEditorWidgetFor(editorKey).editor;
+
+  SuperEditor get _superEditorWidget => _superEditorWidgetFor(_defaultEditorKey);
 
   Editor get editor => _superEditorWidget.editor;
   Document get document => editor.document;
   DocumentComposer get composer => editor.composer;
   FocusNode get focusNode => _superEditorWidget.focusNode!;
 
-  DocumentLayout get _documentLayout {
+  DocumentLayout _documentLayoutFor(Key editorKey) {
     final layoutFinder = find.descendant(
-      of: find.byKey(const Key("messages_super_editor")),
+      of: find.byKey(editorKey),
       matching: find.byType(SingleColumnDocumentLayout),
     );
     return tester.state(layoutFinder) as DocumentLayout;
@@ -860,11 +1027,13 @@ class _IosMessengerDemoStage {
     String text, {
     int framesPerChar = 2,
     bool animateEveryFrame = false,
+    Key editorKey = _defaultEditorKey,
   }) async {
     hideTouch();
+    final targetEditor = editorFor(editorKey);
     for (final rune in text.runes) {
       final ch = String.fromCharCode(rune);
-      editor.execute([InsertPlainTextAtCaretRequest(ch)]);
+      targetEditor.execute([InsertPlainTextAtCaretRequest(ch)]);
       if (animateEveryFrame) {
         for (var f = 0; f < framesPerChar; f++) {
           await tester.pump(_frameDuration);
@@ -1051,8 +1220,13 @@ class _IosMessengerDemoStage {
     }
   }
 
-  Offset _globalPositionForTextOffset(String nodeId, int offset) {
-    final rect = _documentLayout.getRectForPosition(
+  Offset _globalPositionForTextOffset(
+    String nodeId,
+    int offset, {
+    Key editorKey = _defaultEditorKey,
+  }) {
+    final layout = _documentLayoutFor(editorKey);
+    final rect = layout.getRectForPosition(
       DocumentPosition(
         nodeId: nodeId,
         nodePosition: TextNodePosition(offset: offset),
@@ -1061,7 +1235,7 @@ class _IosMessengerDemoStage {
     if (rect == null) {
       throw StateError("Could not resolve layout rect for $nodeId @ $offset");
     }
-    return _documentLayout.getGlobalOffsetFromDocumentOffset(rect.centerLeft);
+    return layout.getGlobalOffsetFromDocumentOffset(rect.centerLeft);
   }
 
   /// Simulates an authentic iOS single-tap on a text offset inside `SuperEditor`.
@@ -1069,8 +1243,13 @@ class _IosMessengerDemoStage {
     String nodeId,
     int offset, {
     int afterMs = 460,
+    Key editorKey = _defaultEditorKey,
   }) async {
-    final target = _globalPositionForTextOffset(nodeId, offset);
+    final target = _globalPositionForTextOffset(
+      nodeId,
+      offset,
+      editorKey: editorKey,
+    );
     await touchTapOffset(target, afterMs: afterMs);
   }
 
@@ -1080,8 +1259,13 @@ class _IosMessengerDemoStage {
     String nodeId,
     int offset, {
     int afterMs = 260,
+    Key editorKey = _defaultEditorKey,
   }) async {
-    final target = _globalPositionForTextOffset(nodeId, offset);
+    final target = _globalPositionForTextOffset(
+      nodeId,
+      offset,
+      editorKey: editorKey,
+    );
 
     // First tap of double-tap
     final tap1 = await tester.startGesture(

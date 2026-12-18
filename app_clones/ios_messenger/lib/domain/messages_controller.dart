@@ -541,6 +541,27 @@ class MessagesController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replaces the active thread with [snapshot] and clears transient overlays.
+  @visibleForTesting
+  void restoreThreadSnapshot(ConversationThread snapshot) {
+    _updateActiveThread((_) => snapshot);
+    _activePanel = ActiveComposerPanel.none;
+    _replyingToMessageId = null;
+    _editingMessageId = null;
+    _contextMenuMessageId = null;
+    _tapbackSummaryMessageId = null;
+    _focusedThreadRootMessageId = null;
+    _selectingTextMessageId = null;
+    _showSendWithEffectOverlay = false;
+    _showDetailsSheet = false;
+    _scheduledSendTime = null;
+    _stagedPhotos.clear();
+    _expandedEditHistoryMessageIds.clear();
+    _revealedInvisibleInkIds.clear();
+    _activePlayingScreenEffect = ScreenEffect.none;
+    notifyListeners();
+  }
+
   void toggleTapback({
     required String messageId,
     required TapbackKind kind,

@@ -528,79 +528,147 @@ class _ConversationScreenState extends State<ConversationScreen>
           ),
 
           // 8. Plus (`+`) Apps Drawer & Sub-Sheets (Photos, Stickers, Polls, Send Later, Location).
-          if (showPlusOverlay)
-            Positioned.fill(
-              child: PlusAppsDrawerOverlay(controller: widget.controller),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 260),
+              exitDuration: const Duration(milliseconds: 200),
+              builder: !showPlusOverlay
+                  ? null
+                  : (context, anim) => _fadeSlideOverlay(
+                        animation: anim,
+                        child: PlusAppsDrawerOverlay(
+                          controller: widget.controller,
+                        ),
+                      ),
             ),
+          ),
 
           // 9. Long-Press Tapback Pill & Context Menu (`S06`).
-          if (contextMenuMsg != null)
-            Positioned.fill(
-              child: MessageContextMenuOverlay(
-                message: contextMenuMsg,
-                controller: widget.controller,
-              ),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 280),
+              exitDuration: const Duration(milliseconds: 200),
+              builder: contextMenuMsg == null
+                  ? null
+                  : (context, anim) => MessageContextMenuOverlay(
+                        message: contextMenuMsg,
+                        controller: widget.controller,
+                        animation: anim,
+                      ),
             ),
+          ),
 
           // 10. Tapback Reactor Summary Card (`S07`).
-          if (tapbackSummaryMsg != null)
-            Positioned.fill(
-              child: TapbackSummaryPopover(
-                message: tapbackSummaryMsg,
-                thread: thread,
-                onClose: widget.controller.closeTapbackSummary,
-              ),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 260),
+              exitDuration: const Duration(milliseconds: 190),
+              builder: tapbackSummaryMsg == null
+                  ? null
+                  : (context, anim) => _fadeScaleOverlay(
+                        animation: anim,
+                        child: TapbackSummaryPopover(
+                          message: tapbackSummaryMsg,
+                          thread: thread,
+                          onClose: widget.controller.closeTapbackSummary,
+                        ),
+                      ),
             ),
+          ),
 
           // 11. Inline Message Editor Overlay powered by `SuperEditor` (`S08`).
-          if (editingMsg != null)
-            Positioned.fill(
-              child: InlineMessageEditorOverlay(
-                message: editingMsg,
-                onCancel: widget.controller.cancelInlineEdit,
-                onConfirm: (updated) =>
-                    widget.controller.commitInlineEdit(editingMsg.id, updated),
-              ),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 280),
+              exitDuration: const Duration(milliseconds: 210),
+              builder: editingMsg == null
+                  ? null
+                  : (context, anim) => InlineMessageEditorOverlay(
+                        message: editingMsg,
+                        animation: anim,
+                        onCancel: widget.controller.cancelInlineEdit,
+                        onConfirm: (updated) => widget.controller
+                            .commitInlineEdit(editingMsg.id, updated),
+                      ),
             ),
+          ),
 
           // 12. Send with Effect (Bubble / Screen) Full-Screen Modal (`S05`).
-          if (widget.controller.showSendWithEffectOverlay)
-            Positioned.fill(
-              child: SendWithEffectOverlay(
-                previewText:
-                    extractComposerAttributedText(_document).toPlainText().trim().isEmpty
-                        ? "Photo"
-                        : extractComposerAttributedText(_document).toPlainText().trim(),
-                onClose: widget.controller.closeSendWithEffectOverlay,
-                onSendWithEffect: (bubbleEffect, screenEffect) {
-                  _handleSend(
-                    bubbleEffect: bubbleEffect,
-                    screenEffect: screenEffect,
-                  );
-                },
-              ),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 260),
+              exitDuration: const Duration(milliseconds: 200),
+              builder: !widget.controller.showSendWithEffectOverlay
+                  ? null
+                  : (context, anim) => _fadeScaleOverlay(
+                        animation: anim,
+                        child: SendWithEffectOverlay(
+                          previewText: extractComposerAttributedText(_document)
+                                  .toPlainText()
+                                  .trim()
+                                  .isEmpty
+                              ? "Photo"
+                              : extractComposerAttributedText(_document)
+                                  .toPlainText()
+                                  .trim(),
+                          onClose: widget.controller.closeSendWithEffectOverlay,
+                          onSendWithEffect: (bubbleEffect, screenEffect) {
+                            _handleSend(
+                              bubbleEffect: bubbleEffect,
+                              screenEffect: screenEffect,
+                            );
+                          },
+                        ),
+                      ),
             ),
+          ),
 
           // 13. Contact/Group Details Sheet with iOS 26 Conversation Backgrounds (`S11`).
-          if (widget.controller.showDetailsSheet)
-            Positioned.fill(
-              child: ConversationDetailsSheet(controller: widget.controller),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 260),
+              exitDuration: const Duration(milliseconds: 200),
+              builder: !widget.controller.showDetailsSheet
+                  ? null
+                  : (context, anim) => _fadeSlideOverlay(
+                        animation: anim,
+                        child: ConversationDetailsSheet(
+                          controller: widget.controller,
+                        ),
+                      ),
             ),
+          ),
 
           // 14. Partial Text Selection Modal (`Select` action from Context Menu).
-          if (selectingTextMsg != null)
-            Positioned.fill(
-              child: PartialTextSelectionModal(
-                message: selectingTextMsg,
-                onClose: widget.controller.closePartialTextSelection,
-              ),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 240),
+              exitDuration: const Duration(milliseconds: 190),
+              builder: selectingTextMsg == null
+                  ? null
+                  : (context, anim) => _fadeScaleOverlay(
+                        animation: anim,
+                        child: PartialTextSelectionModal(
+                          message: selectingTextMsg,
+                          onClose: widget.controller.closePartialTextSelection,
+                        ),
+                      ),
             ),
+          ),
 
           // 15. Photo Lightbox Modal.
-          if (_lightboxPhoto != null)
-            Positioned.fill(
-              child: _buildPhotoLightbox(_lightboxPhoto!),
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 240),
+              exitDuration: const Duration(milliseconds: 190),
+              builder: _lightboxPhoto == null
+                  ? null
+                  : (context, anim) => _fadeScaleOverlay(
+                        animation: anim,
+                        child: _buildPhotoLightbox(_lightboxPhoto!),
+                      ),
             ),
+          ),
         ],
       ),
     );
@@ -1246,5 +1314,141 @@ class _SheetTrackingScrollPosition extends ScrollPositionWithSingleContext {
       return false;
     }
     return accepted;
+  }
+}
+
+Widget _fadeScaleOverlay({
+  required Animation<double> animation,
+  required Widget child,
+}) {
+  return AnimatedBuilder(
+    animation: animation,
+    child: child,
+    builder: (context, builtChild) {
+      final rawT = animation.value.clamp(0.0, 1.0);
+      final curveT = animation.status == AnimationStatus.reverse
+          ? Curves.easeInCubic.transform(rawT)
+          : Curves.easeOutCubic.transform(rawT);
+      return Opacity(
+        opacity: curveT,
+        child: Transform.scale(
+          scale: 0.94 + 0.06 * curveT,
+          child: builtChild,
+        ),
+      );
+    },
+  );
+}
+
+Widget _fadeSlideOverlay({
+  required Animation<double> animation,
+  required Widget child,
+}) {
+  return AnimatedBuilder(
+    animation: animation,
+    child: child,
+    builder: (context, builtChild) {
+      final rawT = animation.value.clamp(0.0, 1.0);
+      final curveT = animation.status == AnimationStatus.reverse
+          ? Curves.easeInCubic.transform(rawT)
+          : Curves.easeOutCubic.transform(rawT);
+      return Opacity(
+        opacity: curveT,
+        child: Transform.translate(
+          offset: Offset(0, 22 * (1.0 - curveT)),
+          child: builtChild,
+        ),
+      );
+    },
+  );
+}
+
+/// Keeps a modal overlay mounted through both its enter and exit animations so
+/// iOS mode transitions never pop or jump abruptly.
+class _AnimatedOverlayPresence extends StatefulWidget {
+  const _AnimatedOverlayPresence({
+    required this.enterDuration,
+    required this.exitDuration,
+    required this.builder,
+  });
+
+  final Duration enterDuration;
+  final Duration exitDuration;
+  final Widget Function(
+    BuildContext context,
+    Animation<double> animation,
+  )? builder;
+
+  @override
+  State<_AnimatedOverlayPresence> createState() =>
+      _AnimatedOverlayPresenceState();
+}
+
+class _AnimatedOverlayPresenceState extends State<_AnimatedOverlayPresence>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  Widget Function(BuildContext context, Animation<double> animation)?
+      _cachedBuilder;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedBuilder = widget.builder;
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.enterDuration,
+      reverseDuration: widget.exitDuration,
+      value: widget.builder != null ? 1.0 : 0.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.dismissed &&
+            widget.builder == null &&
+            _cachedBuilder != null &&
+            mounted) {
+          setState(() {
+            _cachedBuilder = null;
+          });
+        }
+      });
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedOverlayPresence oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (widget.builder != null) {
+      _cachedBuilder = widget.builder;
+      if (reduceMotion) {
+        _controller.value = 1.0;
+      } else if (oldWidget.builder == null ||
+          _controller.status == AnimationStatus.reverse ||
+          _controller.status == AnimationStatus.dismissed) {
+        _controller.forward();
+      }
+    } else if (_cachedBuilder != null) {
+      if (reduceMotion) {
+        _controller.value = 0.0;
+        _cachedBuilder = null;
+      } else {
+        _controller.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeBuilder = widget.builder ?? _cachedBuilder;
+    if (activeBuilder == null) {
+      return const SizedBox.shrink();
+    }
+    return IgnorePointer(
+      ignoring: widget.builder == null,
+      child: activeBuilder(context, _controller),
+    );
   }
 }
