@@ -564,6 +564,68 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 05: Undo Send Dissolve Transition (`S08`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("05")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // matching Clip 04 so the full outgoing Liquid Glass context menu and
+        // the iMessage particle-puff dissolve into "You unsent a message" breathe.
+        const stageSize = Size(400, 464);
+        final controller = _createClip05Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/05_undo_send.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: clean 1:1 conversation with recently sent message + Delivered
+            await stage.hold(560);
+
+            // Step 1: Long-press outgoing bubble -> blurred Liquid Glass Tapback + Context Menu
+            await stage.touchLongPress(
+              find.byKey(const Key("message_bubble_c5_m3")),
+              holdMs: 520,
+              afterMs: 620,
+            );
+            expect(
+              find.byKey(const Key("context_action_undo_send")),
+              findsOneWidget,
+            );
+
+            // Step 2: Touch-tap "Undo Send" -> menu clears, bubble bursts into blue puff,
+            // and row collapses into centered "You unsent a message" notice
+            await stage.touchTap(
+              find.byKey(const Key("context_action_undo_send")),
+              afterMs: 1100,
+            );
+            expect(controller.messageById("c5_m3")!.isUnsent, isTrue);
+            expect(find.text("You unsent a message"), findsOneWidget);
+
+            // Hero hold on the settled unsent notice
+            await stage.hold(860);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -783,6 +845,62 @@ MessagesController _createClip04Controller() {
         text: applyDataDetectors(
           AttributedText("See you at 6pm — hope your hungry!"),
         ),
+        deliveryStatus: DeliveryStatus.delivered,
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip05Controller() {
+  final now = DateTime.now();
+  const ashley = ChatParticipant(
+    id: "ashley",
+    fullName: "Ashley Kim",
+    shortName: "Ashley",
+    initials: "AK",
+    avatarColor: Color(0xFF8B99AF),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip05",
+    title: "Ashley",
+    transport: MessageTransport.iMessage,
+    participants: const [ashley, me],
+    messages: [
+      ChatMessage(
+        id: "c5_m0",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 12)),
+        text: AttributedText("On my way! Need anything from the store?"),
+      ),
+      ChatMessage(
+        id: "c5_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 9)),
+        text: AttributedText("Sparkling water would be amazing, thanks!"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c5_m2",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Got it. See you in ten!"),
+      ),
+      ChatMessage(
+        id: "c5_m3",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(seconds: 25)),
+        text: AttributedText("Oops — wrong chat, meant to text Sam!"),
         deliveryStatus: DeliveryStatus.delivered,
       ),
     ],

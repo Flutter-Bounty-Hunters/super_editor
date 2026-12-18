@@ -88,6 +88,11 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   late final AnimationController _bubbleEffectController;
   late final AnimationController _entranceController;
   late final AnimationController _editHistoryController;
+  late final AnimationController _unsendController;
+  Widget? _lastBubbleForUnsend;
+  Widget? _unsendSnapshotBubble;
+  Widget? _lastReceiptForUnsend;
+  Widget? _unsendSnapshotReceipt;
 
   @override
   void initState() {
@@ -122,6 +127,21 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
           ? 1.0
           : 0.0,
     );
+
+    _unsendController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+      value: widget.message.isUnsent ? 1.0 : 0.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed &&
+            _unsendSnapshotBubble != null &&
+            mounted) {
+          setState(() {
+            _unsendSnapshotBubble = null;
+            _unsendSnapshotReceipt = null;
+          });
+        }
+      });
   }
 
   @override
@@ -131,8 +151,8 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
         widget.isEditHistoryExpanded && widget.message.editHistory.isNotEmpty;
     final wasShowing =
         oldWidget.isEditHistoryExpanded && oldWidget.message.editHistory.isNotEmpty;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (shouldShow != wasShowing) {
-      final reduceMotion = MediaQuery.disableAnimationsOf(context);
       if (reduceMotion) {
         _editHistoryController.value = shouldShow ? 1.0 : 0.0;
       } else if (shouldShow) {
@@ -144,6 +164,22 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
         _editHistoryController.value > 0) {
       _editHistoryController.value = 0.0;
     }
+
+    if (!oldWidget.message.isUnsent && widget.message.isUnsent) {
+      if (reduceMotion || _lastBubbleForUnsend == null) {
+        _unsendSnapshotBubble = null;
+        _unsendSnapshotReceipt = null;
+        _unsendController.value = 1.0;
+      } else {
+        _unsendSnapshotBubble = _lastBubbleForUnsend;
+        _unsendSnapshotReceipt = _lastReceiptForUnsend;
+        _unsendController.forward(from: 0.0);
+      }
+    } else if (oldWidget.message.isUnsent && !widget.message.isUnsent) {
+      _unsendController.value = 0.0;
+      _unsendSnapshotBubble = null;
+      _unsendSnapshotReceipt = null;
+    }
   }
 
   @override
@@ -152,6 +188,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     _bubbleEffectController.dispose();
     _entranceController.dispose();
     _editHistoryController.dispose();
+    _unsendController.dispose();
     super.dispose();
   }
 
@@ -161,10 +198,11 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
     final msg = widget.message;
+    final hasWallpaper = widget.thread.backgroundStyle.hasArtwork;
 
-    // Centered system notice or "You unsent a message" (S08).
+    // Centered system notice or "You unsent a message" (S08), with iMessage dissolve-poof.
     if (msg.isUnsent || msg.isSystemNotice) {
-      return Padding(
+      final notice = Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
         child: Center(
           child: Text(
@@ -172,18 +210,115 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
-              color: widget.thread.backgroundStyle.hasArtwork
+              color: hasWallpaper
                   ? Colors.white.withValues(alpha: 0.85)
                   : palette.secondaryText,
             ),
           ),
         ),
       );
+
+      final snapshotBubble = _unsendSnapshotBubble;
+      if (!msg.isUnsent || snapshotBubble == null) {
+        return notice;
+      }
+
+      return AnimatedBuilder(
+        animation: _unsendController,
+        child: notice,
+        builder: (context, builtNotice) {
+          final t = _unsendController.value.clamp(0.0, 1.0);
+          // Let the context menu frosted veil clear briefly before the bubble bursts.
+          final swellT = Curves.easeOutCubic.transform((t / 0.22).clamp(0.0, 1.0));
+          final dissolveT = ((t - 0.16) / 0.40).clamp(0.0, 1.0);
+          final dissolveCurve = Curves.easeInCubic.transform(dissolveT);
+          final burstT = ((t - 0.14) / 0.70).clamp(0.0, 1.0);
+          final noticeT =
+              Curves.easeOutCubic.transform(((t - 0.56) / 0.44).clamp(0.0, 1.0));
+          final collapseT = Curves.easeInOutCubic
+              .transform(((t - 0.56) / 0.44).clamp(0.0, 1.0));
+
+          final bubbleScale =
+              lerpDouble(1.0, 1.04, swellT)! + 0.11 * dissolveCurve;
+          final bubbleOpacity = (1.0 - dissolveCurve).clamp(0.0, 1.0);
+          final blurSigma = (10.0 * dissolveCurve).clamp(0.001, 10.0);
+          final receiptOpacity = 1.0 - (t / 0.24).clamp(0.0, 1.0);
+          final particleColor = _isOutgoing
+              ? (widget.thread.transport == MessageTransport.iMessage
+                  ? palette.outgoingIMessageBottom
+                  : palette.outgoingGreenBubble)
+              : palette.incomingBubbleFill;
+
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: noticeT,
+                child: Transform.scale(
+                  scale: 0.94 + 0.06 * noticeT,
+                  child: builtNotice,
+                ),
+              ),
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Align(
+                    alignment: Alignment.center,
+                    heightFactor: (1.0 - collapseT).clamp(0.0, 1.0),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: _isOutgoing
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: _isOutgoing
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: CustomPaint(
+                              foregroundPainter: _UnsendDissolvePainter(
+                                progress: burstT,
+                                baseColor: particleColor,
+                                seed: msg.id.hashCode,
+                              ),
+                              child: Opacity(
+                                opacity: bubbleOpacity,
+                                child: Transform.scale(
+                                  scale: bubbleScale,
+                                  child: dissolveCurve > 0.01
+                                      ? ImageFiltered(
+                                          imageFilter: ImageFilter.blur(
+                                            sigmaX: blurSigma,
+                                            sigmaY: blurSigma,
+                                            tileMode: TileMode.decal,
+                                          ),
+                                          child: snapshotBubble,
+                                        )
+                                      : snapshotBubble,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_unsendSnapshotReceipt != null)
+                            Opacity(
+                              opacity: receiptOpacity,
+                              child: _unsendSnapshotReceipt,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
     }
 
     final sender = widget.thread.participantById(msg.senderId);
-    final hasWallpaper = widget.thread.backgroundStyle.hasArtwork;
-
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return GestureDetector(
@@ -366,7 +501,8 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                                   const SizedBox(width: 6),
                                 ],
                                 Flexible(
-                                  child: _buildInteractiveBubbleContainer(
+                                  child: _lastBubbleForUnsend =
+                                      _buildInteractiveBubbleContainer(
                                     context,
                                     palette,
                                     hasWallpaper,
@@ -432,11 +568,31 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                             ),
                           ),
                         ),
-                      if (widget.showDeliveryReceipt && _isOutgoing && !msg.isScheduled)
-                        Opacity(
-                          opacity: receiptOpacity,
-                          child: _buildDeliveryReceipt(palette, hasWallpaper),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topRight,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: widget.showDeliveryReceipt &&
+                                  _isOutgoing &&
+                                  !msg.isScheduled
+                              ? Opacity(
+                                  key: const ValueKey("receipt_visible"),
+                                  opacity: receiptOpacity,
+                                  child: _lastReceiptForUnsend =
+                                      _buildDeliveryReceipt(
+                                    palette,
+                                    hasWallpaper,
+                                  ),
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey("receipt_hidden"),
+                                ),
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -2059,4 +2215,98 @@ String _formatScheduledDateTime(DateTime dt) {
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];
   return "${weekdays[dt.weekday - 1]}, ${months[dt.month - 1]} ${dt.day} at ${_formatClockTime(dt)}";
+}
+
+/// Paints an iMessage-style soft particle puff burst over a message bubble as
+/// it dissolves during Undo Send (`S08`).
+class _UnsendDissolvePainter extends CustomPainter {
+  const _UnsendDissolvePainter({
+    required this.progress,
+    required this.baseColor,
+    required this.seed,
+  });
+
+  final double progress;
+  final Color baseColor;
+  final int seed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0.001 || progress >= 0.999 || size.isEmpty) {
+      return;
+    }
+
+    final rng = math.Random(seed);
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+    final palette = <Color>[
+      baseColor,
+      Color.lerp(baseColor, Colors.white, 0.28)!,
+      Color.lerp(baseColor, Colors.white, 0.52)!,
+      Color.lerp(baseColor, const Color(0xFFD6ECFF), 0.65)!,
+      Colors.white.withValues(alpha: 0.92),
+    ];
+
+    const particleCount = 64;
+    for (var i = 0; i < particleCount; i++) {
+      // Sample all random properties deterministically before any continue so
+      // earlier/later particles never shift RNG alignment across frames.
+      final startX = rng.nextDouble() * size.width;
+      final startY = rng.nextDouble() * size.height;
+      final angleJitter = (rng.nextDouble() - 0.5) * 0.95;
+      final delay = rng.nextDouble() * 0.18;
+      final distRand = rng.nextDouble();
+      final driftRand = rng.nextDouble();
+      final radiusRand = rng.nextDouble();
+      final color = palette[rng.nextInt(palette.length)];
+
+      final localT = ((progress - delay) / (1.0 - delay)).clamp(0.0, 1.0);
+      if (localT <= 0.0 || localT >= 1.0) {
+        continue;
+      }
+
+      final start = Offset(startX, startY);
+      final fromCenter = start - center;
+      final angle = math.atan2(fromCenter.dy, fromCenter.dx) + angleJitter;
+
+      final easeOut = Curves.easeOutCubic.transform(localT);
+      final isPuff = i < 18;
+      final distance = isPuff
+          ? 12.0 + distRand * 28.0
+          : 18.0 + distRand * 48.0;
+      final driftUp = isPuff
+          ? -(6.0 + driftRand * 14.0) * easeOut
+          : -(4.0 + driftRand * 18.0) * easeOut;
+
+      final pos = Offset(
+        start.dx + math.cos(angle) * distance * easeOut,
+        start.dy + math.sin(angle) * distance * easeOut + driftUp,
+      );
+
+      final fadeIn = (localT / 0.14).clamp(0.0, 1.0);
+      final fadeOut = 1.0 - ((localT - 0.22) / 0.78).clamp(0.0, 1.0);
+      final alpha = fadeIn * fadeOut * fadeOut * (isPuff ? 0.42 : 0.88);
+      if (alpha <= 0.01) {
+        continue;
+      }
+
+      final baseRadius = isPuff
+          ? 5.5 + radiusRand * 7.5
+          : 1.4 + radiusRand * 3.1;
+      final radius = isPuff
+          ? baseRadius * (0.75 + 0.55 * easeOut)
+          : baseRadius * (1.0 - 0.45 * easeOut);
+      final paint = Paint()..color = color.withValues(alpha: alpha);
+      if (isPuff) {
+        paint.maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5);
+      }
+      canvas.drawCircle(pos, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _UnsendDissolvePainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.baseColor != baseColor ||
+        oldDelegate.seed != seed;
+  }
 }
