@@ -729,6 +729,94 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 07: Inline Replies, Quoted Preview & Focused Thread View (`S07`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("07")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing Swipe-to-Reply, Liquid Glass reply banner, curved quoted-reply
+        // preview, animated reply counter, and blurred Focused Thread View.
+        const stageSize = Size(400, 464);
+        final controller = _createClip07Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/07_inline_replies.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: group chat with Elena's dinner question ("1 Reply"),
+            // Marcus's inline reply with faded quoted preview, and Priya's note
+            await stage.hold(520);
+
+            // Step 1: Swipe right on Elena's message -> circular reply indicator
+            // triggers Liquid Glass "Replying to Elena" banner above composer
+            final elenaBubbleCenter = tester.getCenter(
+              find.byKey(const Key("message_bubble_c7_m0")),
+            );
+            await stage.touchDrag(
+              elenaBubbleCenter - const Offset(30, 0),
+              elenaBubbleCenter + const Offset(56, 0),
+              dragSteps: 12,
+              afterMs: 420,
+            );
+            expect(controller.replyingToMessageId, "c7_m0");
+            expect(
+              find.byKey(const ValueKey("composer_reply_banner_c7_m0")),
+              findsOneWidget,
+            );
+
+            // Step 2: Type reply into the SuperEditor composer and send
+            await stage.focusAndPlaceCaret(
+              stage.document.first.id,
+              0,
+            );
+            await stage.typeText("Count me in — 6:30 works!", framesPerChar: 1);
+            await stage.hold(320);
+
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 740,
+            );
+            expect(controller.repliesFor("c7_m0").length, 2);
+            expect(find.byKey(const Key("reply_count_c7_m0")), findsOneWidget);
+
+            // Step 3: Touch-tap "2 Replies" -> smooth blurred Focused Thread View
+            await stage.touchTap(
+              find.byKey(const Key("reply_count_c7_m0")),
+              afterMs: 1350,
+            );
+            expect(controller.focusedThreadRootMessageId, "c7_m0");
+            expect(find.byKey(const Key("focused_thread_done")), findsOneWidget);
+
+            // Step 4: Touch-tap Liquid Glass "Done" -> smooth dismiss to conversation
+            await stage.touchTap(
+              find.byKey(const Key("focused_thread_done")),
+              afterMs: 480,
+            );
+            expect(controller.focusedThreadRootMessageId, isNull);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1081,6 +1169,69 @@ MessagesController _createClip06Controller() {
         senderId: "priya",
         sentAt: now.subtract(const Duration(minutes: 2)),
         text: AttributedText("Best news all week — save me two slices!"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip07Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const marcus = ChatParticipant(
+    id: "marcus",
+    fullName: "Marcus Chen",
+    shortName: "Marcus",
+    initials: "MC",
+    avatarColor: Color(0xFF4F8FF7),
+  );
+  const priya = ChatParticipant(
+    id: "priya",
+    fullName: "Priya Patel",
+    shortName: "Priya",
+    initials: "PP",
+    avatarColor: Color(0xFF39B56A),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip07",
+    title: "Weekend Crew",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, marcus, priya, me],
+    messages: [
+      ChatMessage(
+        id: "c7_m0",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 8)),
+        text: AttributedText("Anyone free for dinner Friday?"),
+      ),
+      ChatMessage(
+        id: "c7_m1",
+        senderId: "marcus",
+        sentAt: now.subtract(const Duration(minutes: 5)),
+        text: AttributedText("Yeah! I am, after 6"),
+        replyToMessageId: "c7_m0",
+      ),
+      ChatMessage(
+        id: "c7_m2",
+        senderId: "priya",
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Should we try the new ramen spot?"),
       ),
     ],
   );

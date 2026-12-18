@@ -179,7 +179,10 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
     final thread = widget.controller.activeThread;
     final hasWallpaper = thread.backgroundStyle.hasArtwork;
     final isIMessage = thread.transport == MessageTransport.iMessage;
-    final replyingTo = widget.controller.messageById(widget.controller.replyingToMessageId);
+    final isInFocusedThread = widget.controller.focusedThreadRootMessageId != null;
+    final replyingTo = isInFocusedThread
+        ? null
+        : widget.controller.messageById(widget.controller.replyingToMessageId);
 
     // Detect active @mention autocomplete in group chats (`S07`).
     final mentionQuery = thread.isGroup
@@ -204,11 +207,32 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
       children: [
         if (mentionQuery != null && mentionMatches.isNotEmpty)
           _buildMentionSuggestionBar(palette, hasWallpaper, mentionQuery, mentionMatches),
-        if (replyingTo != null)
-          _buildReplyBanner(palette, hasWallpaper, replyingTo),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.2),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
+              ),
+            ),
+            child: replyingTo == null
+                ? const SizedBox.shrink(key: ValueKey("no_reply_banner"))
+                : _buildReplyBanner(palette, hasWallpaper, replyingTo),
+          ),
+        ),
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: hasWallpaper
+            gradient: (hasWallpaper || isInFocusedThread)
                 ? null
                 : LinearGradient(
                     begin: Alignment.topCenter,
@@ -355,6 +379,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
         : (target.photos.isNotEmpty ? "Photo" : "Message");
 
     return Padding(
+      key: ValueKey("composer_reply_banner_${target.id}"),
       padding: const EdgeInsets.fromLTRB(56, 0, 14, 6),
       child: LiquidGlassSurface(
         borderRadius: BorderRadius.circular(16),
@@ -376,6 +401,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
               ),
             ),
             GestureDetector(
+              key: const Key("composer_reply_cancel"),
               onTap: widget.controller.cancelReply,
               child: Icon(
                 CupertinoIcons.xmark_circle_fill,
@@ -568,7 +594,9 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3),
                             child: Text(
-                              thread.transport.label,
+                              widget.controller.replyingToMessageId != null
+                                  ? "Reply"
+                                  : thread.transport.label,
                               style: TextStyle(
                                 fontSize: MessagesTypography.bodySize,
                                 height: MessagesTypography.bodyLineHeight,

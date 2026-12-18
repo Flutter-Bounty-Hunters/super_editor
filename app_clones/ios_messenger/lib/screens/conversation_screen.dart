@@ -485,16 +485,24 @@ class _ConversationScreenState extends State<ConversationScreen>
           ],
 
           // 5. Focused Inline-Reply Thread Overlay (when tapping "2 Replies").
-          if (focusedRootMsg != null)
-            _buildFocusedReplyThreadOverlay(
-              context: context,
-              palette: palette,
-              thread: thread,
-              rootMessage: focusedRootMsg,
-              topSafe: topSafe,
-              bottomReserve: baseComposerReserve +
-                  _formattingSheetHeight * _formattingSheetCurve.value,
+          Positioned.fill(
+            child: _AnimatedOverlayPresence(
+              enterDuration: const Duration(milliseconds: 280),
+              exitDuration: const Duration(milliseconds: 210),
+              builder: focusedRootMsg == null
+                  ? null
+                  : (context, anim) => _buildFocusedReplyThreadOverlay(
+                        context: context,
+                        palette: palette,
+                        thread: thread,
+                        rootMessage: focusedRootMsg,
+                        topSafe: topSafe,
+                        bottomReserve: baseComposerReserve +
+                            _formattingSheetHeight * _formattingSheetCurve.value,
+                        animation: anim,
+                      ),
             ),
+          ),
 
           // 6. Floating Liquid Glass Composer Bar + inline Text Formatting/Effects Sheet (`S01`–`S04`, `S09`).
           Positioned(
@@ -1024,6 +1032,8 @@ class _ConversationScreenState extends State<ConversationScreen>
                   widget.controller.openTapbackSummary(msg.id),
               onTapReplyCount: () =>
                   widget.controller.openFocusedReplyThread(msg.id),
+              onTapQuotedParent: () => widget.controller
+                  .openFocusedReplyThread(msg.replyToMessageId ?? msg.id),
               onTapEditedBadge: () =>
                   widget.controller.toggleEditHistoryExpanded(msg.id),
               onRevealInvisibleInk: () =>
@@ -1060,106 +1070,142 @@ class _ConversationScreenState extends State<ConversationScreen>
     required ChatMessage rootMessage,
     required double topSafe,
     required double bottomReserve,
+    required Animation<double> animation,
   }) {
     final replies = widget.controller.repliesFor(rootMessage.id);
     final items = [rootMessage, ...replies];
 
-    return Positioned.fill(
-      child: GestureDetector(
-        onTap: widget.controller.closeFocusedReplyThread,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: ColoredBox(
-            color: palette.canvasBackground.withValues(
-              alpha: palette.isDark ? 0.72 : 0.78,
+    final header = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SizedBox(
+        height: 36,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(
+              "${replies.length} ${replies.length == 1 ? "Reply" : "Replies"}",
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: palette.primaryText,
+              ),
             ),
-            child: Column(
-              children: [
-                SizedBox(height: topSafe + 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      const Spacer(),
-                      Text(
-                        "${replies.length} ${replies.length == 1 ? "Reply" : "Replies"}",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: palette.primaryText,
-                        ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                key: const Key("focused_thread_done"),
+                onTap: widget.controller.closeFocusedReplyThread,
+                child: LiquidGlassSurface(
+                  height: 34,
+                  borderRadius: BorderRadius.circular(17),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(
+                    widthFactor: 1.0,
+                    child: Text(
+                      "Done",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: palette.sendButtonBlue,
                       ),
-                      const Spacer(),
-                      GestureDetector(
-                        key: const Key("focused_thread_done"),
-                        onTap: widget.controller.closeFocusedReplyThread,
-                        child: LiquidGlassSurface(
-                          height: 34,
-                          borderRadius: BorderRadius.circular(17),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Center(
-                            child: Text(
-                              "Done",
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: palette.sendButtonBlue,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {},
-                    child: ListView.separated(
-                      padding: EdgeInsets.fromLTRB(0, 20, 0, bottomReserve),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, idx) {
-                        final msg = items[idx];
-                        return MessageBubbleRow(
-                          message: msg,
-                          thread: thread,
-                          showTail: true,
-                          showSenderName:
-                              thread.isGroup && msg.senderId != currentUserId,
-                          showSenderAvatar:
-                              thread.isGroup && msg.senderId != currentUserId,
-                          showDeliveryReceipt: false,
-                          replyCount: 0,
-                          isEditHistoryExpanded: false,
-                          isInvisibleInkRevealed: true,
-                          isAudioPlaying: false,
-                          audioProgress: 0,
-                          timestampRevealFraction: 0,
-                          onLongPress: () {},
-                          onDoubleTap: () {},
-                          onSwipeReply: () {},
-                          onTapTapbackBadge: () {},
-                          onTapReplyCount: () {},
-                          onTapEditedBadge: () {},
-                          onRevealInvisibleInk: () {},
-                          onReplayScreenEffect: () {},
-                          onTogglePollVote: (_) {},
-                          onAddPollChoice: (_) {},
-                          onToggleAudioPlay: () {},
-                          onScrubAudio: (_) {},
-                          onTapPhoto: (_) {},
-                          onEditScheduledMessage: () {},
-                        );
-                      },
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
+    );
+
+    final threadList = ListView.separated(
+      padding: EdgeInsets.fromLTRB(0, 18, 0, bottomReserve),
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, idx) {
+        final msg = items[idx];
+        return GestureDetector(
+          onTap: () {},
+          child: MessageBubbleRow(
+            key: Key("focused_message_row_${msg.id}"),
+            message: msg,
+            thread: thread,
+            showTail: true,
+            showSenderName: thread.isGroup && msg.senderId != currentUserId,
+            showSenderAvatar: thread.isGroup && msg.senderId != currentUserId,
+            showDeliveryReceipt: false,
+            replyCount: 0,
+            isEditHistoryExpanded: false,
+            isInvisibleInkRevealed: true,
+            isAudioPlaying: false,
+            audioProgress: 0,
+            timestampRevealFraction: 0,
+            animateEntrance: _newlySentMessageIds.contains(msg.id),
+            onLongPress: () {},
+            onDoubleTap: () {},
+            onSwipeReply: () {},
+            onTapTapbackBadge: () {},
+            onTapReplyCount: () {},
+            onTapEditedBadge: () {},
+            onRevealInvisibleInk: () {},
+            onReplayScreenEffect: () {},
+            onTogglePollVote: (_) {},
+            onAddPollChoice: (_) {},
+            onToggleAudioPlay: () {},
+            onScrubAudio: (_) {},
+            onTapPhoto: (_) {},
+            onEditScheduledMessage: () {},
+          ),
+        );
+      },
+    );
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        final rawT = animation.value.clamp(0.0, 1.0);
+        final isReversing = animation.status == AnimationStatus.reverse;
+        final curveT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+        final sigma = (18.0 * curveT).clamp(0.001, 18.0);
+
+        return GestureDetector(
+          key: const Key("focused_thread_backdrop"),
+          behavior: HitTestBehavior.translucent,
+          onTap: widget.controller.closeFocusedReplyThread,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: ColoredBox(
+              color: palette.canvasBackground.withValues(
+                alpha: (palette.isDark ? 0.72 : 0.78) * curveT,
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: topSafe + 12),
+                  Opacity(
+                    opacity: curveT,
+                    child: Transform.translate(
+                      offset: Offset(0, -10 * (1.0 - curveT)),
+                      child: header,
+                    ),
+                  ),
+                  Expanded(
+                    child: Opacity(
+                      opacity: curveT,
+                      child: Transform.scale(
+                        scale: 0.94 + 0.06 * curveT,
+                        alignment: Alignment.topCenter,
+                        child: threadList,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 

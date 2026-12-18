@@ -33,6 +33,7 @@ class MessageBubbleRow extends StatefulWidget {
     required this.onSwipeReply,
     required this.onTapTapbackBadge,
     required this.onTapReplyCount,
+    this.onTapQuotedParent,
     required this.onTapEditedBadge,
     required this.onRevealInvisibleInk,
     required this.onReplayScreenEffect,
@@ -66,6 +67,7 @@ class MessageBubbleRow extends StatefulWidget {
   final VoidCallback onSwipeReply;
   final VoidCallback onTapTapbackBadge;
   final VoidCallback onTapReplyCount;
+  final VoidCallback? onTapQuotedParent;
   final VoidCallback onTapEditedBadge;
   final VoidCallback onRevealInvisibleInk;
   final VoidCallback onReplayScreenEffect;
@@ -83,6 +85,7 @@ class MessageBubbleRow extends StatefulWidget {
 class _MessageBubbleRowState extends State<MessageBubbleRow>
     with TickerProviderStateMixin {
   double _swipeReplyOffset = 0;
+  var _isSwipingReply = false;
   var _addingPollChoice = false;
   final _pollChoiceController = TextEditingController();
   late final AnimationController _bubbleEffectController;
@@ -323,10 +326,15 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (_) {
+        setState(() => _isSwipingReply = true);
+      },
       onHorizontalDragUpdate: (details) {
         if (details.delta.dx > 0 || _swipeReplyOffset > 0) {
           setState(() {
-            _swipeReplyOffset = (_swipeReplyOffset + details.delta.dx).clamp(0.0, 62.0);
+            _isSwipingReply = true;
+            _swipeReplyOffset =
+                (_swipeReplyOffset + details.delta.dx).clamp(0.0, 62.0);
           });
         }
       },
@@ -335,89 +343,111 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
           widget.onSwipeReply();
         }
         setState(() {
+          _isSwipingReply = false;
           _swipeReplyOffset = 0;
         });
       },
       onHorizontalDragCancel: () {
         setState(() {
+          _isSwipingReply = false;
           _swipeReplyOffset = 0;
         });
       },
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          if (_swipeReplyOffset > 4)
-            Positioned(
-              left: 12,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Opacity(
-                  opacity: (_swipeReplyOffset / 44).clamp(0.0, 1.0),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: palette.incomingBubbleFill.withValues(alpha: 0.9),
-                    ),
-                    child: Icon(
-                      CupertinoIcons.reply,
-                      size: 16,
-                      color: palette.primaryText,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          // Per-message timestamp revealed along right margin when swiping left.
-          if (widget.timestampRevealFraction > 0.01)
-            Positioned(
-              right: 8,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Opacity(
-                  opacity: widget.timestampRevealFraction.clamp(0.0, 1.0),
-                  child: Text(
-                    _formatClockTime(msg.sentAt),
-                    style: TextStyle(
-                      fontSize: MessagesTypography.timestampSize,
-                      color: hasWallpaper
-                          ? Colors.white.withValues(alpha: 0.85)
-                          : palette.secondaryText,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: _swipeReplyOffset),
+        duration:
+            _isSwipingReply ? Duration.zero : const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        builder: (context, animatedSwipeOffset, _) {
+          final swipeProgress = (animatedSwipeOffset / 44.0).clamp(0.0, 1.0);
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (animatedSwipeOffset > 1.5)
+                Positioned(
+                  left: 12,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Opacity(
+                      opacity: swipeProgress,
+                      child: Transform.scale(
+                        scale: 0.65 + 0.35 * swipeProgress,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: animatedSwipeOffset >= 40
+                                ? palette.sendButtonBlue
+                                : palette.incomingBubbleFill
+                                    .withValues(alpha: 0.92),
+                          ),
+                          child: Icon(
+                            CupertinoIcons.reply,
+                            size: 16,
+                            color: animatedSwipeOffset >= 40
+                                ? Colors.white
+                                : palette.primaryText,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          AnimatedBuilder(
-            animation: _entranceController,
-            builder: (context, child) {
-              final rawT = reduceMotion ? 1.0 : _entranceController.value;
-              final slideT = Curves.easeOutCubic.transform(rawT);
-              final scaleT = Curves.easeOutBack.transform(rawT);
-              final bubbleOpacity = (rawT / 0.22).clamp(0.0, 1.0);
-              final receiptOpacity = ((rawT - 0.62) / 0.38).clamp(0.0, 1.0);
-              final dy = (1.0 - slideT) * 62.0;
-              final scale = 0.84 + 0.16 * scaleT;
+              // Per-message timestamp revealed along right margin when swiping left.
+              if (widget.timestampRevealFraction > 0.01)
+                Positioned(
+                  right: 8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Opacity(
+                      opacity: widget.timestampRevealFraction.clamp(0.0, 1.0),
+                      child: Text(
+                        _formatClockTime(msg.sentAt),
+                        style: TextStyle(
+                          fontSize: MessagesTypography.timestampSize,
+                          color: hasWallpaper
+                              ? Colors.white.withValues(alpha: 0.85)
+                              : palette.secondaryText,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              AnimatedBuilder(
+                animation: _entranceController,
+                builder: (context, child) {
+                  final rawT = reduceMotion ? 1.0 : _entranceController.value;
+                  final slideT = Curves.easeOutCubic.transform(rawT);
+                  final scaleT = Curves.easeOutBack.transform(rawT);
+                  final bubbleOpacity = (rawT / 0.22).clamp(0.0, 1.0);
+                  final receiptOpacity = ((rawT - 0.62) / 0.38).clamp(0.0, 1.0);
+                  final dy = (1.0 - slideT) * 62.0;
+                  final scale = 0.84 + 0.16 * scaleT;
 
-              return Transform.translate(
-                offset: Offset(
-                  _swipeReplyOffset - (widget.timestampRevealFraction * 58),
-                  0,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Column(
-                    crossAxisAlignment:
-                        _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                    children: [
-                      if (msg.isScheduled) _buildScheduledHeader(palette, hasWallpaper),
-                      if (widget.quotedParentMessage != null)
-                        _buildQuotedParentPreview(palette, hasWallpaper),
-                      if (widget.showSenderName && !_isOutgoing && sender != null)
-                        Padding(
+                  return Transform.translate(
+                    offset: Offset(
+                      animatedSwipeOffset -
+                          (widget.timestampRevealFraction * 58),
+                      0,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        crossAxisAlignment: _isOutgoing
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                        children: [
+                          if (msg.isScheduled)
+                            _buildScheduledHeader(palette, hasWallpaper),
+                          if (widget.quotedParentMessage != null)
+                            _buildQuotedParentPreview(palette, hasWallpaper),
+                          if (widget.showSenderName &&
+                              !_isOutgoing &&
+                              sender != null)
+                            Padding(
                           padding: EdgeInsets.only(
                             left: widget.thread.isGroup ? 44 : 14,
                             bottom: 3,
@@ -513,27 +543,47 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                         const SizedBox(height: 6),
                         _buildPollOptionsStack(palette, msg.poll!),
                       ],
-                      if (widget.replyCount > 0)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: 4,
-                            left: !_isOutgoing && widget.thread.isGroup ? 44 : 12,
-                            right: _isOutgoing ? 12 : 0,
-                          ),
-                          child: GestureDetector(
-                            onTap: widget.onTapReplyCount,
-                            child: Text(
-                              "${widget.replyCount} ${widget.replyCount == 1 ? "Reply" : "Replies"}",
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
-                                color: hasWallpaper
-                                    ? Colors.white
-                                    : palette.actionLinkBlue,
-                              ),
-                            ),
-                          ),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: _isOutgoing
+                            ? Alignment.topRight
+                            : Alignment.topLeft,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: widget.replyCount > 0
+                              ? Padding(
+                                  key: ValueKey("reply_count_val_${widget.replyCount}"),
+                                  padding: EdgeInsets.only(
+                                    top: 4,
+                                    left: !_isOutgoing && widget.thread.isGroup
+                                        ? 44
+                                        : 12,
+                                    right: _isOutgoing ? 12 : 0,
+                                  ),
+                                  child: GestureDetector(
+                                    key: Key("reply_count_${msg.id}"),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: widget.onTapReplyCount,
+                                    child: Text(
+                                      "${widget.replyCount} ${widget.replyCount == 1 ? "Reply" : "Replies"}",
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: hasWallpaper
+                                            ? Colors.white
+                                            : palette.actionLinkBlue,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey("reply_count_none"),
+                                ),
                         ),
+                      ),
                       if (msg.screenEffect != ScreenEffect.none)
                         Padding(
                           padding: const EdgeInsets.only(top: 4, right: 6, left: 6),
@@ -595,7 +645,9 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
               );
             },
           ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -648,72 +700,122 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
 
   Widget _buildQuotedParentPreview(MessagesPalette palette, bool hasWallpaper) {
     final parent = widget.quotedParentMessage!;
+    final parentSender = widget.thread.participantById(parent.senderId);
     final snippet = parent.text.toPlainText().trim().isNotEmpty
         ? parent.text.toPlainText().trim()
         : (parent.photos.isNotEmpty
             ? "Photo"
             : (parent.audio != null ? "Audio Message" : "Message"));
+
+    final connectorColor = hasWallpaper
+        ? Colors.white.withValues(alpha: 0.45)
+        : palette.replyConnectorColor;
+
+    final miniBubble = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 230),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: hasWallpaper
+              ? Colors.white.withValues(alpha: 0.22)
+              : (palette.isDark
+                  ? palette.incomingBubbleFill.withValues(alpha: 0.42)
+                  : const Color(0xFFF3F3F6)),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: hasWallpaper
+                ? Colors.white.withValues(alpha: 0.38)
+                : (palette.isDark
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : const Color(0xFFD1D1D6)),
+            width: 0.9,
+          ),
+        ),
+        child: Text(
+          snippet,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.2,
+            color: hasWallpaper
+                ? Colors.white.withValues(alpha: 0.9)
+                : palette.secondaryText,
+          ),
+        ),
+      ),
+    );
+
     return Padding(
       padding: EdgeInsets.only(
-        left: !_isOutgoing && widget.thread.isGroup ? 36 : 8,
-        right: _isOutgoing ? 8 : 0,
-        bottom: 3,
+        left: !_isOutgoing && widget.thread.isGroup ? 5 : 8,
+        right: _isOutgoing ? 6 : 0,
+        bottom: 2,
       ),
       child: GestureDetector(
-        onTap: widget.onTapReplyCount,
+        key: Key("quoted_reply_preview_${widget.message.id}"),
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTapQuotedParent ?? widget.onTapReplyCount,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (!_isOutgoing)
-              Container(
-                width: 2.5,
-                height: 22,
-                margin: const EdgeInsets.only(right: 6, bottom: 2),
-                decoration: BoxDecoration(
-                  color: palette.replyConnectorColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 220),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                decoration: BoxDecoration(
-                  color: hasWallpaper
-                      ? Colors.white.withValues(alpha: 0.24)
-                      : palette.incomingBubbleFill.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: hasWallpaper
-                        ? Colors.white.withValues(alpha: 0.35)
-                        : palette.separatorColor,
-                    width: 0.8,
+            if (!_isOutgoing) ...[
+              if (widget.thread.isGroup && parentSender != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 11, bottom: 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Opacity(
+                        opacity: 0.62,
+                        child: ParticipantAvatar(
+                          participant: parentSender,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      CustomPaint(
+                        size: const Size(18, 16),
+                        painter: _ReplyConnectorPainter(
+                          color: connectorColor,
+                          isOutgoing: false,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: CustomPaint(
+                    size: const Size(14, 24),
+                    painter: _ReplyConnectorPainter(
+                      color: connectorColor,
+                      isOutgoing: false,
+                    ),
                   ),
                 ),
-                child: Text(
-                  snippet,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: hasWallpaper
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : palette.secondaryText,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: miniBubble,
+              ),
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: miniBubble,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: CustomPaint(
+                  size: const Size(16, 26),
+                  painter: _ReplyConnectorPainter(
+                    color: connectorColor,
+                    isOutgoing: true,
                   ),
                 ),
               ),
-            ),
-            if (_isOutgoing)
-              Container(
-                width: 2.5,
-                height: 22,
-                margin: const EdgeInsets.only(left: 6, bottom: 2),
-                decoration: BoxDecoration(
-                  color: palette.replyConnectorColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+            ],
           ],
         ),
       ),
@@ -2355,5 +2457,53 @@ class _UnsendDissolvePainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.baseColor != baseColor ||
         oldDelegate.seed != seed;
+  }
+}
+
+/// Paints the subtle iMessage curved connector stroke linking a quoted parent
+/// mini-bubble down into its inline reply bubble (`S07`).
+class _ReplyConnectorPainter extends CustomPainter {
+  const _ReplyConnectorPainter({
+    required this.color,
+    required this.isOutgoing,
+  });
+
+  final Color color;
+  final bool isOutgoing;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path();
+    if (isOutgoing) {
+      // Arcs right from the quoted bubble edge and curves down to the outgoing bubble.
+      path
+        ..moveTo(0, size.height * 0.22)
+        ..cubicTo(
+          size.width * 0.85,
+          size.height * 0.22,
+          size.width * 0.72,
+          size.height * 0.65,
+          size.width * 0.72,
+          size.height,
+        );
+    } else {
+      // Smooth vertical/curved connector on the incoming avatar rail.
+      path
+        ..moveTo(size.width * 0.5, 0)
+        ..lineTo(size.width * 0.5, size.height);
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ReplyConnectorPainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.isOutgoing != isOutgoing;
   }
 }
