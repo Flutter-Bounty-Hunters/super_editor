@@ -65,64 +65,69 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
     final tapbackPill = Stack(
       clipBehavior: Clip.none,
       children: [
-        LiquidGlassSurface(
-          height: 54,
-          borderRadius: BorderRadius.circular(27),
-          tintColor: popoverTint,
-          borderColor: popoverRim,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final kind in const [
-                  TapbackKind.love,
-                  TapbackKind.like,
-                  TapbackKind.dislike,
-                  TapbackKind.laugh,
-                  TapbackKind.emphasis,
-                  TapbackKind.question,
-                ])
-                  _TapbackBarItem(
-                    key: Key("tapback_option_${kind.name}"),
-                    isSelected: myReaction?.kind == kind,
-                    palette: palette,
-                    onTap: () => widget.controller.toggleTapback(
-                      messageId: msg.id,
-                      kind: kind,
-                    ),
-                    child: _buildClassicTapbackIcon(
-                      kind,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 20),
+          child: LiquidGlassSurface(
+            height: 54,
+            borderRadius: BorderRadius.circular(27),
+            tintColor: popoverTint,
+            borderColor: popoverRim,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final kind in const [
+                    TapbackKind.love,
+                    TapbackKind.like,
+                    TapbackKind.dislike,
+                    TapbackKind.laugh,
+                    TapbackKind.emphasis,
+                    TapbackKind.question,
+                  ])
+                    _TapbackBarItem(
+                      key: Key("tapback_option_${kind.name}"),
                       isSelected: myReaction?.kind == kind,
-                    ),
-                  ),
-                for (final emoji in const ["😂", "🔥", "🎉"])
-                  _TapbackBarItem(
-                    isSelected: myReaction?.kind == TapbackKind.emoji &&
-                        myReaction?.customEmoji == emoji,
-                    palette: palette,
-                    onTap: () => widget.controller.toggleTapback(
-                      messageId: msg.id,
-                      kind: TapbackKind.emoji,
-                      customEmoji: emoji,
-                    ),
-                    child: Text(
-                      emoji,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontFamilyFallback: MessagesTypography.fontFallback,
+                      palette: palette,
+                      onTap: () => widget.controller.toggleTapback(
+                        messageId: msg.id,
+                        kind: kind,
+                      ),
+                      child: _buildClassicTapbackIcon(
+                        kind,
+                        isSelected: myReaction?.kind == kind,
                       ),
                     ),
-                  ),
-              ],
+                  for (final emoji in const ["😂", "🔥", "🎉"])
+                    _TapbackBarItem(
+                      key: Key("tapback_recent_emoji_$emoji"),
+                      isSelected: myReaction?.kind == TapbackKind.emoji &&
+                          myReaction?.customEmoji == emoji,
+                      palette: palette,
+                      onTap: () => widget.controller.toggleTapback(
+                        messageId: msg.id,
+                        kind: TapbackKind.emoji,
+                        customEmoji: emoji,
+                      ),
+                      child: Text(
+                        emoji,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontFamilyFallback: MessagesTypography.fontFallback,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-        // Circular thought-bubble smiley picker button (`S06`, `S07`)
+        // Circular thought-bubble smiley picker button (`S06`, `S07`), kept
+        // strictly within the Stack's hit-test bounds so taps always register.
         Positioned(
           right: 14,
-          bottom: -24,
+          bottom: 0,
           child: GestureDetector(
             key: const Key("tapback_more_emoji_button"),
             onTap: () => setState(() {
@@ -133,12 +138,16 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
               width: 34,
               height: 34,
               borderRadius: BorderRadius.circular(17),
-              tintColor: popoverTint,
+              tintColor: _showFullEmojiGrid
+                  ? palette.sendButtonBlue
+                  : popoverTint,
               borderColor: popoverRim,
               child: Icon(
                 CupertinoIcons.smiley,
                 size: 19,
-                color: palette.secondaryText,
+                color: _showFullEmojiGrid
+                    ? Colors.white
+                    : palette.secondaryText,
               ),
             ),
           ),
@@ -182,31 +191,35 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
       ),
     );
 
-    final actionCard = _showFullEmojiGrid
+    final actionCardContent = _showFullEmojiGrid
         ? LiquidGlassSurface(
+            key: const ValueKey("emoji_grid_card"),
+            width: 244,
             borderRadius: BorderRadius.circular(22),
             tintColor: popoverTint,
             borderColor: popoverRim,
             padding: const EdgeInsets.all(12),
             child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 12,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
               children: [
                 for (final e in _quickEmojis)
                   GestureDetector(
+                    key: Key("tapback_quick_emoji_$e"),
                     onTap: () => widget.controller.toggleTapback(
                       messageId: msg.id,
                       kind: TapbackKind.emoji,
                       customEmoji: e,
                     ),
                     child: Container(
-                      width: 40,
-                      height: 40,
+                      width: 44,
+                      height: 44,
                       alignment: Alignment.center,
                       child: Text(
                         e,
                         style: const TextStyle(
-                          fontSize: 25,
+                          fontSize: 27,
                           fontFamilyFallback: MessagesTypography.fontFallback,
                         ),
                       ),
@@ -217,6 +230,7 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
           )
         : _showStickerPickerForAttach
             ? LiquidGlassSurface(
+                key: const ValueKey("sticker_picker_card"),
                 borderRadius: BorderRadius.circular(22),
                 tintColor: popoverTint,
                 borderColor: popoverRim,
@@ -332,6 +346,26 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
                 ),
               );
 
+    final actionCard = AnimatedSize(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(anim),
+            alignment: Alignment.topCenter,
+            child: child,
+          ),
+        ),
+        child: actionCardContent,
+      ),
+    );
+
     return AnimatedBuilder(
       animation: widget.animation,
       builder: (context, _) {
@@ -377,7 +411,7 @@ class _MessageContextMenuOverlayState extends State<MessageContextMenuOverlay> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 4),
                       // Lifted preview bubble
                       Opacity(
                         opacity: bubbleOpacity,
@@ -535,11 +569,13 @@ class TapbackSummaryPopover extends StatelessWidget {
     required this.message,
     required this.thread,
     required this.onClose,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final ChatMessage message;
   final ConversationThread thread;
   final VoidCallback onClose;
+  final Animation<double> animation;
 
   @override
   Widget build(BuildContext context) {
@@ -549,98 +585,206 @@ class TapbackSummaryPopover extends StatelessWidget {
       grouped.putIfAbsent(r.displayKey, () => []).add(r);
     }
 
-    return GestureDetector(
-      onTap: onClose,
-      child: Container(
-        color: Colors.black.withValues(alpha: 0.18),
-        alignment: Alignment.topCenter,
-        padding: const EdgeInsets.only(top: 112, left: 24, right: 24),
-        child: GestureDetector(
-          onTap: () {},
-          child: LiquidGlassSurface(
-            borderRadius: BorderRadius.circular(24),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Wrap(
-              spacing: 22,
-              runSpacing: 14,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final entry in grouped.entries)
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: palette.isDark
-                              ? const Color(0xFF2C2C2E)
-                              : Colors.white,
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x16000000),
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: switch (entry.value.first.kind) {
-                          TapbackKind.love => Icon(
-                              CupertinoIcons.heart_fill,
-                              size: 21,
-                              color: entry.value.first.kind.tintColor,
-                            ),
-                          TapbackKind.like => Icon(
-                              CupertinoIcons.hand_thumbsup_fill,
-                              size: 20,
-                              color: entry.value.first.kind.tintColor,
-                            ),
-                          TapbackKind.dislike => Icon(
-                              CupertinoIcons.hand_thumbsdown_fill,
-                              size: 20,
-                              color: entry.value.first.kind.tintColor,
-                            ),
-                          _ => Text(
-                              entry.value.first.kind == TapbackKind.emoji
-                                  ? (entry.value.first.customEmoji ?? "❤️")
-                                  : entry.value.first.kind.defaultGlyph,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: entry.value.first.kind == TapbackKind.laugh
-                                    ? 11
-                                    : 20,
-                                fontWeight: FontWeight.w900,
-                                color: entry.value.first.kind.tintColor,
-                              ),
-                            ),
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final reaction in entry.value) ...[
-                            if (thread.participantById(reaction.senderId) != null)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 2),
-                                child: ParticipantAvatar(
-                                  participant:
-                                      thread.participantById(reaction.senderId)!,
-                                  size: 26,
-                                ),
-                              ),
-                          ],
-                        ],
-                      ),
-                    ],
+    final cardTint = palette.isDark
+        ? const Color(0xE6262629)
+        : const Color(0xF2FFFFFF);
+    final cardRim = palette.isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : Colors.white.withValues(alpha: 0.95);
+    final pillColor = palette.isDark ? const Color(0xFF2C2C2E) : Colors.white;
+    final avatarRing = palette.isDark ? const Color(0xFF262629) : Colors.white;
+
+    final card = LiquidGlassSurface(
+      borderRadius: BorderRadius.circular(26),
+      tintColor: cardTint,
+      borderColor: cardRim,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+      child: Wrap(
+        spacing: 28,
+        runSpacing: 16,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final entry in grouped.entries)
+            _buildReactionGroup(
+              entry.value,
+              palette: palette,
+              pillColor: pillColor,
+              avatarRing: avatarRing,
+            ),
+        ],
+      ),
+    );
+
+    return AnimatedBuilder(
+      animation: animation,
+      child: card,
+      builder: (context, builtCard) {
+        final rawT = animation.value.clamp(0.0, 1.0);
+        final isReversing = animation.status == AnimationStatus.reverse;
+        final fadeT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+        final springT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutBack.transform(rawT);
+        final sigma = (14.0 * fadeT).clamp(0.001, 14.0);
+
+        return GestureDetector(
+          key: const Key("tapback_summary_backdrop"),
+          onTap: onClose,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: Container(
+              color: palette.isDark
+                  ? Colors.black.withValues(alpha: 0.36 * fadeT)
+                  : Colors.white.withValues(alpha: 0.28 * fadeT),
+              alignment: Alignment.topCenter,
+              padding: const EdgeInsets.only(top: 52, left: 24, right: 24),
+              child: GestureDetector(
+                onTap: () {},
+                child: Opacity(
+                  opacity: fadeT,
+                  child: Transform.translate(
+                    offset: Offset(0, -14 * (1.0 - fadeT)),
+                    child: Transform.scale(
+                      scale: 0.88 + 0.12 * springT,
+                      alignment: Alignment.topCenter,
+                      child: builtCard,
+                    ),
                   ),
-              ],
+                ),
+              ),
             ),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildReactionGroup(
+    List<TapbackReaction> reactions, {
+    required MessagesPalette palette,
+    required Color pillColor,
+    required Color avatarRing,
+  }) {
+    final first = reactions.first;
+    final participants = <ChatParticipant>[
+      for (final r in reactions)
+        if (thread.participantById(r.senderId) != null)
+          thread.participantById(r.senderId)!,
+    ];
+
+    const avatarSize = 30.0;
+    const ringPad = 1.5;
+    const totalAvatarSize = avatarSize + ringPad * 2;
+    const overlapStride = 22.0;
+    final stackWidth = participants.isEmpty
+        ? totalAvatarSize
+        : totalAvatarSize + (participants.length - 1) * overlapStride;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Thought-bubble reaction circle (`S07`)
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: pillColor,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x18000000),
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: switch (first.kind) {
+            TapbackKind.love => Icon(
+                CupertinoIcons.heart_fill,
+                size: 22,
+                color: first.kind.tintColor,
+              ),
+            TapbackKind.like => Icon(
+                CupertinoIcons.hand_thumbsup_fill,
+                size: 21,
+                color: first.kind.tintColor,
+              ),
+            TapbackKind.dislike => Icon(
+                CupertinoIcons.hand_thumbsdown_fill,
+                size: 21,
+                color: first.kind.tintColor,
+              ),
+            TapbackKind.laugh => Text(
+                "HA\nHA",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 0.92,
+                  fontWeight: FontWeight.w900,
+                  color: first.kind.tintColor,
+                ),
+              ),
+            _ => Text(
+                first.kind == TapbackKind.emoji
+                    ? (first.customEmoji ?? "❤️")
+                    : first.kind.defaultGlyph,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: first.kind == TapbackKind.emoji ? 24 : 21,
+                  fontWeight: FontWeight.w900,
+                  color: first.kind.tintColor,
+                  fontFamilyFallback: MessagesTypography.fontFallback,
+                ),
+              ),
+          },
         ),
-      ),
+        const SizedBox(height: 4),
+        // Tiny downward thought-bubble dot (`S07`)
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: pillColor,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x14000000),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 5),
+        // Overlapping circular reactor avatars (`S07`)
+        SizedBox(
+          width: stackWidth,
+          height: totalAvatarSize,
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              for (var i = 0; i < participants.length; i++)
+                Positioned(
+                  left: i * overlapStride,
+                  child: Container(
+                    padding: const EdgeInsets.all(ringPad),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: avatarRing,
+                    ),
+                    child: ParticipantAvatar(
+                      participant: participants[i],
+                      size: avatarSize,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -626,6 +626,109 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 06: Liquid Glass Tapback Bar, Emoji Reaction & Summary Popover (`S06`, `S07`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("06")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing the group conversation, Liquid Glass Tapback pill + emoji grid
+        // morph, animated thought-bubble badges, and S07 Tapback Summary Popover.
+        const stageSize = Size(400, 464);
+        final controller = _createClip06Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/06_tapback_reactions.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: group chat with Elena's tiramisu bubble (2 existing ❤️) + Priya's reply
+            await stage.hold(520);
+
+            // Step 1: Long-press Priya's message -> blurred Liquid Glass Tapback bar
+            await stage.touchLongPress(
+              find.byKey(const Key("message_bubble_c6_m2")),
+              holdMs: 540,
+              afterMs: 560,
+            );
+            expect(find.byKey(const Key("tapback_option_love")), findsOneWidget);
+
+            // Step 2: Touch-tap classic Heart Tapback -> thought-bubble badge springs onto bubble
+            await stage.touchTap(
+              find.byKey(const Key("tapback_option_love")),
+              afterMs: 680,
+            );
+            expect(
+              controller.messageById("c6_m2")!.tapbacks.any(
+                    (t) => t.kind == TapbackKind.love && t.senderId == currentUserId,
+                  ),
+              isTrue,
+            );
+
+            // Step 3: Long-press Elena's bubble -> open Tapback bar
+            await stage.touchLongPress(
+              find.byKey(const Key("message_bubble_c6_m1")),
+              holdMs: 540,
+              afterMs: 520,
+            );
+            expect(
+              find.byKey(const Key("tapback_more_emoji_button")),
+              findsOneWidget,
+            );
+
+            // Step 4: Touch-tap circular ☺ button -> context menu morphs into Liquid Glass emoji grid
+            await stage.touchTap(
+              find.byKey(const Key("tapback_more_emoji_button")),
+              afterMs: 560,
+            );
+            expect(
+              find.byKey(const Key("tapback_quick_emoji_🔥")),
+              findsOneWidget,
+            );
+
+            // Step 5: Touch-tap 🔥 emoji -> attaches custom emoji reaction (badge updates to 🔥 3)
+            await stage.touchTap(
+              find.byKey(const Key("tapback_quick_emoji_🔥")),
+              afterMs: 700,
+            );
+            expect(controller.messageById("c6_m1")!.tapbacks.length, 3);
+
+            // Step 6: Touch-tap the 🔥 3 thought-bubble badge -> S07 Tapback Summary Popover
+            await stage.touchTap(
+              find.byKey(const Key("tapback_badge_c6_m1")),
+              afterMs: 1350,
+            );
+            expect(
+              find.byKey(const Key("tapback_summary_backdrop")),
+              findsOneWidget,
+            );
+
+            // Step 7: Tap backdrop to smoothly dismiss the summary popover
+            await stage.touchTapOffset(
+              const Offset(200, 360),
+              afterMs: 420,
+            );
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -902,6 +1005,82 @@ MessagesController _createClip05Controller() {
         sentAt: now.subtract(const Duration(seconds: 25)),
         text: AttributedText("Oops — wrong chat, meant to text Sam!"),
         deliveryStatus: DeliveryStatus.delivered,
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip06Controller() {
+  final now = DateTime.now();
+  const marcus = ChatParticipant(
+    id: "marcus",
+    fullName: "Marcus Chen",
+    shortName: "Marcus",
+    initials: "MC",
+    avatarColor: Color(0xFF4F8FF7),
+  );
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const priya = ChatParticipant(
+    id: "priya",
+    fullName: "Priya Patel",
+    shortName: "Priya",
+    initials: "PP",
+    avatarColor: Color(0xFF39B56A),
+  );
+  const jordan = ChatParticipant(
+    id: "jordan",
+    fullName: "Jordan Brooks",
+    shortName: "Jordan",
+    initials: "JB",
+    avatarColor: Color(0xFFE8873E),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip06",
+    title: "Weekend Crew",
+    transport: MessageTransport.iMessage,
+    participants: const [marcus, elena, priya, jordan, me],
+    messages: [
+      ChatMessage(
+        id: "c6_m0",
+        senderId: "marcus",
+        sentAt: now.subtract(const Duration(minutes: 10)),
+        text: AttributedText("Rooftop patio is booked for Saturday at 7!"),
+        tapbacks: const [
+          TapbackReaction(senderId: "jordan", kind: TapbackKind.like),
+        ],
+      ),
+      ChatMessage(
+        id: "c6_m1",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 5)),
+        text: AttributedText("I'm bringing homemade tiramisu for everyone!"),
+        tapbacks: const [
+          TapbackReaction(senderId: "jordan", kind: TapbackKind.love),
+          TapbackReaction(senderId: "priya", kind: TapbackKind.love),
+        ],
+      ),
+      ChatMessage(
+        id: "c6_m2",
+        senderId: "priya",
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Best news all week — save me two slices!"),
       ),
     ],
   );

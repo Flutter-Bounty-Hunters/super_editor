@@ -565,13 +565,11 @@ class _ConversationScreenState extends State<ConversationScreen>
               exitDuration: const Duration(milliseconds: 190),
               builder: tapbackSummaryMsg == null
                   ? null
-                  : (context, anim) => _fadeScaleOverlay(
+                  : (context, anim) => TapbackSummaryPopover(
+                        message: tapbackSummaryMsg,
+                        thread: thread,
                         animation: anim,
-                        child: TapbackSummaryPopover(
-                          message: tapbackSummaryMsg,
-                          thread: thread,
-                          onClose: widget.controller.closeTapbackSummary,
-                        ),
+                        onClose: widget.controller.closeTapbackSummary,
                       ),
             ),
           ),
@@ -987,7 +985,11 @@ class _ConversationScreenState extends State<ConversationScreen>
                   ),
                 ),
               ),
-            SizedBox(height: topSpacing),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              height: topSpacing,
+            ),
             MessageBubbleRow(
               key: Key("message_row_${msg.id}"),
               message: msg,

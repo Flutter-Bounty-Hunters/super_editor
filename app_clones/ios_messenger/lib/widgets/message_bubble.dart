@@ -408,11 +408,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                   0,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    left: 12,
-                    right: 12,
-                    top: msg.tapbacks.isNotEmpty ? 16 : 0,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Column(
                     crossAxisAlignment:
                         _isOutgoing ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -921,11 +917,20 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          core,
+          AnimatedPadding(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            padding: EdgeInsets.only(
+              top: msg.tapbacks.isNotEmpty ? 16 : 0,
+              left: _isOutgoing && msg.tapbacks.isNotEmpty ? 10 : 0,
+              right: !_isOutgoing && msg.tapbacks.isNotEmpty ? 10 : 0,
+            ),
+            child: core,
+          ),
           // Peel-and-place attached stickers (`S06`).
           for (int i = 0; i < msg.attachedStickers.length; i++)
             Positioned(
-              top: -12 + (i * 8),
+              top: (msg.tapbacks.isNotEmpty ? 4 : -12) + (i * 8),
               right: _isOutgoing ? null : -14,
               left: _isOutgoing ? -14 : null,
               child: Transform.rotate(
@@ -953,21 +958,43 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                 ),
               ),
             ),
-          // Tapback thought-bubble badge (`S07`, `S11`).
-          if (msg.tapbacks.isNotEmpty)
-            Positioned(
-              top: -16,
-              left: _isOutgoing ? -10 : null,
-              right: _isOutgoing ? null : -10,
-              child: GestureDetector(
-                onTap: widget.onTapTapbackBadge,
-                child: _TapbackThoughtBadge(
-                  reactions: msg.tapbacks,
-                  isOutgoingBubble: _isOutgoing,
-                  palette: palette,
+          // Tapback thought-bubble badge (`S07`, `S11`), kept strictly inside
+          // the Stack's layout bounds so taps always open the summary popover.
+          Positioned(
+            top: 0,
+            left: _isOutgoing ? 0 : null,
+            right: _isOutgoing ? null : 0,
+            child: GestureDetector(
+              key: Key("tapback_badge_${msg.id}"),
+              behavior: HitTestBehavior.opaque,
+              onTap: msg.tapbacks.isEmpty ? null : widget.onTapTapbackBadge,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: anim,
+                    alignment: _isOutgoing
+                        ? Alignment.bottomLeft
+                        : Alignment.bottomRight,
+                    child: child,
+                  ),
                 ),
+                child: msg.tapbacks.isEmpty
+                    ? const SizedBox.shrink(key: ValueKey("no_tapbacks"))
+                    : _TapbackThoughtBadge(
+                        key: ValueKey(
+                          "${msg.tapbacks.map((t) => t.displayKey).join("|")}_${msg.tapbacks.length}",
+                        ),
+                        reactions: msg.tapbacks,
+                        isOutgoingBubble: _isOutgoing,
+                        palette: palette,
+                      ),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -1785,6 +1812,7 @@ class _ScenicPhotoPainter extends CustomPainter {
 /// Authentic iOS 26 thought-bubble Tapback badge (`S07`, `S11`).
 class _TapbackThoughtBadge extends StatelessWidget {
   const _TapbackThoughtBadge({
+    super.key,
     required this.reactions,
     required this.isOutgoingBubble,
     required this.palette,
@@ -1841,7 +1869,7 @@ class _TapbackThoughtBadge extends StatelessWidget {
             ],
           ),
         ),
-        // Two tiny trailing thought-bubble dots (`S11`).
+        // Two tiny trailing thought-bubble dots (`S07`, `S11`).
         Positioned(
           bottom: -4,
           left: isOutgoingBubble ? 3 : null,
@@ -1849,6 +1877,19 @@ class _TapbackThoughtBadge extends StatelessWidget {
           child: Container(
             width: 6,
             height: 6,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: bgColor,
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -8.5,
+          left: isOutgoingBubble ? 0 : null,
+          right: isOutgoingBubble ? null : 0,
+          child: Container(
+            width: 3.5,
+            height: 3.5,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: bgColor,
@@ -1864,7 +1905,11 @@ class _TapbackThoughtBadge extends StatelessWidget {
     if (reaction.kind == TapbackKind.emoji) {
       return Text(
         reaction.customEmoji ?? "❤️",
-        style: const TextStyle(fontSize: 14, height: 1.0),
+        style: const TextStyle(
+          fontSize: 14,
+          height: 1.0,
+          fontFamilyFallback: MessagesTypography.fontFallback,
+        ),
       );
     }
     return switch (reaction.kind) {
@@ -1884,9 +1929,11 @@ class _TapbackThoughtBadge extends StatelessWidget {
           color: color,
         ),
       TapbackKind.laugh => Text(
-          "HA",
+          "HA\nHA",
+          textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 9.5,
+            fontSize: 7.5,
+            height: 0.90,
             fontWeight: FontWeight.w900,
             color: color,
           ),
