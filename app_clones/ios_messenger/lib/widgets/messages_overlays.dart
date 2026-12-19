@@ -11,6 +11,7 @@ import "package:ios_messenger/editor/messages_attributions.dart";
 import "package:ios_messenger/editor/messages_editor_engine.dart";
 import "package:ios_messenger/theme/messages_theme.dart";
 import "package:ios_messenger/widgets/message_avatar.dart";
+import "package:ios_messenger/widgets/message_bubble.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -1064,18 +1065,21 @@ class SendWithEffectOverlay extends StatefulWidget {
     required this.previewText,
     required this.onClose,
     required this.onSendWithEffect,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final String previewText;
   final VoidCallback onClose;
   final void Function(BubbleEffect bubbleEffect, ScreenEffect screenEffect)
       onSendWithEffect;
+  final Animation<double> animation;
 
   @override
   State<SendWithEffectOverlay> createState() => _SendWithEffectOverlayState();
 }
 
-class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
+class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
+    with SingleTickerProviderStateMixin {
   static const List<BubbleEffect> _bubbleOptions = [
     BubbleEffect.slam,
     BubbleEffect.loud,
@@ -1097,99 +1101,276 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
   var _isScreenTab = false;
   BubbleEffect _selectedBubble = BubbleEffect.slam;
   ScreenEffect _selectedScreen = ScreenEffect.balloons;
+  late final AnimationController _previewController;
+  late String _cachedPreviewText;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedPreviewText = widget.previewText.trim();
+    _previewController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..forward();
+  }
+
+  @override
+  void didUpdateWidget(covariant SendWithEffectOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final trimmed = widget.previewText.trim();
+    if (trimmed.isNotEmpty) {
+      _cachedPreviewText = trimmed;
+    }
+  }
+
+  @override
+  void dispose() {
+    _previewController.dispose();
+    super.dispose();
+  }
+
+  void _selectBubbleEffect(BubbleEffect effect) {
+    setState(() => _selectedBubble = effect);
+    _previewController
+      ..reset()
+      ..forward();
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
 
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-      child: DecoratedBox(
-        key: const Key("send_with_effect_overlay"),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: palette.isDark
-                ? const [Color(0xE6142840), Color(0xEC18181C)]
-                : const [Color(0xE0CBE6FD), Color(0xEBEEF3F8)],
+    final content = SafeArea(
+      child: Column(
+        children: [
+          const SizedBox(height: 16),
+          Text(
+            "Send with effect",
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w500,
+              color: palette.isDark
+                  ? Colors.white.withValues(alpha: 0.88)
+                  : const Color(0xFF5D768B),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 18),
-              Text(
-                "Send with effect",
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w500,
-                  color: palette.isDark
-                      ? Colors.white.withValues(alpha: 0.88)
-                      : const Color(0xFF5D768B),
+          const SizedBox(height: 12),
+          // Bubble / Screen segmented pill (`S05`) with smooth sliding indicator
+          Container(
+            width: 244,
+            height: 36,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: palette.isDark
+                  ? Colors.white.withValues(alpha: 0.14)
+                  : const Color(0x305D768B),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Stack(
+              children: [
+                AnimatedAlign(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: _isScreenTab
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.5,
+                    heightFactor: 1.0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x18000000),
+                            blurRadius: 6,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              // Bubble / Screen segmented pill (`S05`)
-              Container(
-                width: 244,
-                height: 36,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: palette.isDark
-                      ? Colors.white.withValues(alpha: 0.14)
-                      : const Color(0x305D768B),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
+                Row(
                   children: [
                     _SegmentPill(
+                      key: const Key("send_effect_tab_bubble"),
                       label: "Bubble",
                       selected: !_isScreenTab,
-                      onTap: () => setState(() => _isScreenTab = false),
+                      onTap: () {
+                        if (_isScreenTab) {
+                          setState(() => _isScreenTab = false);
+                          _previewController
+                            ..reset()
+                            ..forward();
+                        }
+                      },
                     ),
                     _SegmentPill(
+                      key: const Key("send_effect_tab_screen"),
                       label: "Screen",
                       selected: _isScreenTab,
                       onTap: () => setState(() => _isScreenTab = true),
                     ),
                   ],
                 ),
-              ),
-              Expanded(
-                child: _isScreenTab
-                    ? _buildScreenSelector(palette)
-                    : _buildBubbleSelector(palette),
-              ),
-              // Circular gray close button (`S05`)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 28),
-                child: GestureDetector(
-                  key: const Key("send_with_effect_close"),
-                  onTap: widget.onClose,
-                  child: Container(
-                    width: 44,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF7B7B80),
-                      borderRadius: BorderRadius.circular(17),
-                    ),
-                    child: const Icon(
-                      CupertinoIcons.xmark,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: _isScreenTab
+                  ? KeyedSubtree(
+                      key: const ValueKey("screen_selector"),
+                      child: _buildScreenSelector(palette),
+                    )
+                  : KeyedSubtree(
+                      key: const ValueKey("bubble_selector"),
+                      child: _buildBubbleSelector(palette),
+                    ),
+            ),
+          ),
+        ],
       ),
+    );
+
+    return AnimatedBuilder(
+      animation: widget.animation,
+      child: content,
+      builder: (context, builtContent) {
+        final rawT = widget.animation.value.clamp(0.0, 1.0);
+        final isReversing = widget.animation.status == AnimationStatus.reverse;
+        final curveT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+        final sigma = (26.0 * curveT).clamp(0.001, 26.0);
+
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: DecoratedBox(
+            key: const Key("send_with_effect_overlay"),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: palette.isDark
+                    ? [
+                        const Color(0xFF142840).withValues(alpha: 0.90 * curveT),
+                        const Color(0xFF18181C).withValues(alpha: 0.92 * curveT),
+                      ]
+                    : [
+                        const Color(0xFFCBE6FD).withValues(alpha: 0.88 * curveT),
+                        const Color(0xFFEEF3F8).withValues(alpha: 0.92 * curveT),
+                      ],
+              ),
+            ),
+            child: Opacity(
+              opacity: curveT,
+              child: Transform.scale(
+                scale: 0.95 + 0.05 * curveT,
+                child: builtContent,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildBubbleSelector(MessagesPalette palette) {
+    final previewBubbleCore = Container(
+      constraints: const BoxConstraints(maxWidth: 245),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.outgoingIMessageTop,
+            palette.outgoingIMessageBottom,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(19),
+      ),
+      child: Text(
+        _cachedPreviewText.isEmpty ? "Photo" : _cachedPreviewText,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 16.5,
+          height: 1.24,
+        ),
+      ),
+    );
+
+    final animatedPreview = AnimatedBuilder(
+      animation: _previewController,
+      builder: (context, child) {
+        final t = _previewController.value;
+        var scale = 1.0;
+        var dx = 0.0;
+        var dy = 0.0;
+        var opacity = 1.0;
+        if (_selectedBubble == BubbleEffect.slam) {
+          if (t < 0.42) {
+            final k = Curves.easeInCubic.transform(t / 0.42);
+            scale = lerpDouble(1.52, 0.91, k)!;
+          } else if (t < 0.72) {
+            final k = Curves.easeOutCubic.transform((t - 0.42) / 0.30);
+            scale = lerpDouble(0.91, 1.03, k)!;
+            final env = 1.0 - ((t - 0.42) / 0.30);
+            dx = math.sin((t - 0.42) * 54.0) * 3.5 * env;
+            dy = math.cos((t - 0.42) * 42.0) * 2.0 * env;
+          } else {
+            final k = Curves.easeOutCubic.transform((t - 0.72) / 0.28);
+            scale = lerpDouble(1.03, 1.0, k)!;
+          }
+        } else if (_selectedBubble == BubbleEffect.loud) {
+          if (t < 0.45) {
+            final k = Curves.easeOutBack.transform(t / 0.45);
+            scale = lerpDouble(0.80, 1.22, k)!;
+            dx = math.sin(t * 48.0) * 2.8 * (1.0 - t);
+          } else {
+            final k = Curves.easeOutCubic.transform((t - 0.45) / 0.55);
+            scale = lerpDouble(1.22, 1.0, k)!;
+          }
+        } else if (_selectedBubble == BubbleEffect.gentle) {
+          final k = Curves.easeOutCubic.transform(t);
+          scale = lerpDouble(0.70, 1.0, k)!;
+          opacity = lerpDouble(0.38, 1.0, k)!;
+        }
+
+        Widget bubble = child!;
+        if (_selectedBubble == BubbleEffect.invisibleInk) {
+          bubble = Stack(
+            children: [
+              bubble,
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(19),
+                  child: const InvisibleInkShimmerOverlay(isOutgoing: true),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Opacity(
+          opacity: opacity,
+          child: Transform.translate(
+            offset: Offset(dx, dy),
+            child: Transform.scale(scale: scale, child: bubble),
+          ),
+        );
+      },
+      child: previewBubbleCore,
+    );
+
+    final baseLabelStyle = DefaultTextStyle.of(context).style;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -1204,13 +1385,15 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
                 children: [
                   for (final opt in _bubbleOptions)
                     GestureDetector(
-                      onTap: () => setState(() => _selectedBubble = opt),
+                      key: Key("bubble_effect_label_${opt.name}"),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _selectBubbleEffect(opt),
                       child: SizedBox(
-                        height: 52,
+                        height: 46,
                         child: Center(
-                          child: Text(
-                            opt.label,
-                            style: TextStyle(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 180),
+                            style: baseLabelStyle.copyWith(
                               fontSize: 13.5,
                               fontWeight: _selectedBubble == opt
                                   ? FontWeight.w700
@@ -1222,17 +1405,18 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
                                       ? Colors.white70
                                       : const Color(0xFF5D768B)),
                             ),
+                            child: Text(opt.label),
                           ),
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               // Vertical white capsule selector rail (`S05`)
               Container(
                 width: 48,
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
                   color: palette.isDark
                       ? const Color(0xFF2C2C2E)
@@ -1252,38 +1436,55 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
                     for (final opt in _bubbleOptions)
                       GestureDetector(
                         key: Key("bubble_effect_${opt.name}"),
+                        behavior: HitTestBehavior.opaque,
                         onTap: () {
                           if (_selectedBubble == opt) {
                             widget.onSendWithEffect(opt, ScreenEffect.none);
                           } else {
-                            setState(() => _selectedBubble = opt);
+                            _selectBubbleEffect(opt);
                           }
                         },
                         child: SizedBox(
-                          height: 48,
+                          width: 48,
+                          height: 46,
                           child: Center(
-                            child: _selectedBubble == opt
-                                ? Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: palette.sendButtonBlue,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              switchInCurve: Curves.easeOutBack,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, anim) =>
+                                  ScaleTransition(
+                                scale: anim,
+                                child: FadeTransition(
+                                  opacity: anim,
+                                  child: child,
+                                ),
+                              ),
+                              child: _selectedBubble == opt
+                                  ? Container(
+                                      key: ValueKey("active_${opt.name}"),
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: palette.sendButtonBlue,
+                                      ),
+                                      child: const Icon(
+                                        CupertinoIcons.arrow_up,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Container(
+                                      key: ValueKey("dot_${opt.name}"),
+                                      width: 11,
+                                      height: 11,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color(0xFFA0AEB8),
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      CupertinoIcons.arrow_up,
-                                      size: 18,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Container(
-                                    width: 11,
-                                    height: 11,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Color(0xFFA0AEB8),
-                                    ),
-                                  ),
+                            ),
                           ),
                         ),
                       ),
@@ -1292,31 +1493,37 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
               ),
             ],
           ),
-          const SizedBox(height: 28),
-          // Live preview bubble
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 260),
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    palette.outgoingIMessageTop,
-                    palette.outgoingIMessageBottom,
-                  ],
+          const SizedBox(height: 22),
+          // Live animated preview bubble alongside the circular gray `×` button (`S05`)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Flexible(child: animatedPreview),
+              const SizedBox(width: 14),
+              SizedBox(
+                width: 48,
+                child: Center(
+                  child: GestureDetector(
+                    key: const Key("send_with_effect_close"),
+                    onTap: widget.onClose,
+                    child: Container(
+                      width: 44,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF7B7B80),
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: const Icon(
+                        CupertinoIcons.xmark,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(19),
               ),
-              child: Text(
-                widget.previewText.trim().isEmpty
-                    ? "Preview message"
-                    : widget.previewText.trim(),
-                style: const TextStyle(color: Colors.white, fontSize: 17),
-              ),
-            ),
+            ],
           ),
         ],
       ),
@@ -1338,8 +1545,12 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
                 GestureDetector(
                   key: Key("screen_effect_${opt.name}"),
                   onTap: () => setState(() => _selectedScreen = opt),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: _selectedScreen == opt
                           ? palette.sendButtonBlue
@@ -1362,33 +1573,63 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
                 ),
             ],
           ),
-          const SizedBox(height: 28),
-          GestureDetector(
-            key: const Key("send_screen_effect_confirm"),
-            onTap: () =>
-                widget.onSendWithEffect(BubbleEffect.none, _selectedScreen),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-              decoration: BoxDecoration(
-                color: palette.sendButtonBlue,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(CupertinoIcons.arrow_up, size: 18, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Send with ${_selectedScreen.label}",
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                key: const Key("send_screen_effect_confirm"),
+                onTap: () =>
+                    widget.onSendWithEffect(BubbleEffect.none, _selectedScreen),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 12,
                   ),
-                ],
+                  decoration: BoxDecoration(
+                    color: palette.sendButtonBlue,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        CupertinoIcons.arrow_up,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        "Send with ${_selectedScreen.label}",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                key: const Key("send_with_effect_close"),
+                onTap: widget.onClose,
+                child: Container(
+                  width: 44,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF7B7B80),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.xmark,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1398,6 +1639,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay> {
 
 class _SegmentPill extends StatelessWidget {
   const _SegmentPill({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -1411,22 +1653,9 @@ class _SegmentPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(15),
-            boxShadow: selected
-                ? const [
-                    BoxShadow(
-                      color: Color(0x18000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-          alignment: Alignment.center,
+        child: Center(
           child: Text(
             label,
             style: TextStyle(

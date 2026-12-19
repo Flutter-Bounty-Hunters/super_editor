@@ -102,11 +102,13 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     super.initState();
     _bubbleEffectController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 720),
     );
-    if (widget.message.bubbleEffect == BubbleEffect.slam ||
-        widget.message.bubbleEffect == BubbleEffect.loud ||
-        widget.message.bubbleEffect == BubbleEffect.gentle) {
+    final hasMotionBubbleEffect =
+        widget.message.bubbleEffect == BubbleEffect.slam ||
+            widget.message.bubbleEffect == BubbleEffect.loud ||
+            widget.message.bubbleEffect == BubbleEffect.gentle;
+    if (hasMotionBubbleEffect) {
       _bubbleEffectController.forward();
     } else {
       _bubbleEffectController.value = 1.0;
@@ -116,7 +118,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
       vsync: this,
       duration: const Duration(milliseconds: 420),
     );
-    if (widget.animateEntrance) {
+    if (widget.animateEntrance && !hasMotionBubbleEffect) {
       _entranceController.forward();
     } else {
       _entranceController.value = 1.0;
@@ -980,35 +982,57 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
         builder: (context, child) {
           final t = _bubbleEffectController.value;
           var scale = 1.0;
+          var dx = 0.0;
+          var dy = 0.0;
+          var opacity = 1.0;
           if (msg.bubbleEffect == BubbleEffect.slam) {
-            scale = t < 0.6 ? lerpDouble(1.45, 0.94, t / 0.6)! : lerpDouble(0.94, 1.0, (t - 0.6) / 0.4)!;
+            if (t < 0.42) {
+              final k = Curves.easeInCubic.transform(t / 0.42);
+              scale = lerpDouble(1.62, 0.90, k)!;
+              opacity = (t / 0.14).clamp(0.0, 1.0);
+            } else if (t < 0.72) {
+              final k = Curves.easeOutCubic.transform((t - 0.42) / 0.30);
+              scale = lerpDouble(0.90, 1.04, k)!;
+              final shakeEnv = 1.0 - ((t - 0.42) / 0.30);
+              dx = math.sin((t - 0.42) * 58.0) * 4.2 * shakeEnv;
+              dy = math.cos((t - 0.42) * 44.0) * 2.4 * shakeEnv;
+            } else {
+              final k = Curves.easeOutCubic.transform((t - 0.72) / 0.28);
+              scale = lerpDouble(1.04, 1.0, k)!;
+            }
           } else if (msg.bubbleEffect == BubbleEffect.loud) {
-            scale = t < 0.5 ? lerpDouble(0.85, 1.22, t / 0.5)! : lerpDouble(1.22, 1.0, (t - 0.5) / 0.5)!;
+            if (t < 0.45) {
+              final k = Curves.easeOutBack.transform(t / 0.45);
+              scale = lerpDouble(0.78, 1.24, k)!;
+              dx = math.sin(t * 48.0) * 3.0 * (1.0 - t);
+            } else {
+              final k = Curves.easeOutCubic.transform((t - 0.45) / 0.55);
+              scale = lerpDouble(1.24, 1.0, k)!;
+            }
           } else if (msg.bubbleEffect == BubbleEffect.gentle) {
-            scale = lerpDouble(0.72, 1.0, Curves.easeOutCubic.transform(t))!;
+            final k = Curves.easeOutCubic.transform(t);
+            scale = lerpDouble(0.68, 1.0, k)!;
+            opacity = lerpDouble(0.35, 1.0, k)!;
           }
-          return Transform.scale(scale: scale, child: child);
+          return Opacity(
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(dx, dy),
+              child: Transform.scale(scale: scale, child: child),
+            ),
+          );
         },
         child: core,
       );
     }
 
-    // Invisible Ink shimmer veil until tapped/scratched (`S05`).
-    if (msg.bubbleEffect == BubbleEffect.invisibleInk && !widget.isInvisibleInkRevealed) {
-      core = GestureDetector(
-        onTap: widget.onRevealInvisibleInk,
-        onPanUpdate: (_) => widget.onRevealInvisibleInk(),
-        child: Stack(
-          children: [
-            core,
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(19),
-                child: _InvisibleInkOverlay(isOutgoing: _isOutgoing),
-              ),
-            ),
-          ],
-        ),
+    // Invisible Ink shimmer veil with smooth scratch/tap burst-scatter reveal (`S05`).
+    if (msg.bubbleEffect == BubbleEffect.invisibleInk) {
+      core = _InvisibleInkRevealWrapper(
+        isOutgoing: _isOutgoing,
+        isRevealed: widget.isInvisibleInkRevealed,
+        onReveal: widget.onRevealInvisibleInk,
+        child: core,
       );
     }
 
@@ -2053,17 +2077,128 @@ class _TapbackThoughtBadge extends StatelessWidget {
   }
 }
 
-/// Shimmering particle overlay for iMessage `Invisible Ink` (`S05`).
-class _InvisibleInkOverlay extends StatefulWidget {
-  const _InvisibleInkOverlay({required this.isOutgoing});
+/// Wraps an Invisible Ink message bubble with a shimmering particle veil that
+/// smoothly scatters and dissolves when scratched or tapped (`S05`).
+class _InvisibleInkRevealWrapper extends StatefulWidget {
+  const _InvisibleInkRevealWrapper({
+    required this.isOutgoing,
+    required this.isRevealed,
+    required this.onReveal,
+    required this.child,
+  });
 
   final bool isOutgoing;
+  final bool isRevealed;
+  final VoidCallback onReveal;
+  final Widget child;
 
   @override
-  State<_InvisibleInkOverlay> createState() => _InvisibleInkOverlayState();
+  State<_InvisibleInkRevealWrapper> createState() =>
+      _InvisibleInkRevealWrapperState();
 }
 
-class _InvisibleInkOverlayState extends State<_InvisibleInkOverlay>
+class _InvisibleInkRevealWrapperState extends State<_InvisibleInkRevealWrapper>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _revealController;
+  Offset? _lastScratchLocal;
+
+  @override
+  void initState() {
+    super.initState();
+    _revealController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 480),
+      value: widget.isRevealed ? 1.0 : 0.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _InvisibleInkRevealWrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isRevealed && !oldWidget.isRevealed) {
+      _revealController.forward();
+    } else if (!widget.isRevealed && oldWidget.isRevealed) {
+      _revealController.value = 0.0;
+      _lastScratchLocal = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _revealController.dispose();
+    super.dispose();
+  }
+
+  void _triggerReveal([Offset? localPosition]) {
+    if (localPosition != null) {
+      _lastScratchLocal = localPosition;
+    }
+    if (!widget.isRevealed) {
+      widget.onReveal();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapUp: widget.isRevealed
+          ? null
+          : (details) => _triggerReveal(details.localPosition),
+      onHorizontalDragUpdate: widget.isRevealed
+          ? null
+          : (details) => _triggerReveal(details.localPosition),
+      child: AnimatedBuilder(
+        animation: _revealController,
+        builder: (context, child) {
+          final revealT = Curves.easeOutCubic.transform(_revealController.value);
+          if (revealT >= 0.999) {
+            return child!;
+          }
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child!,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(19),
+                    child: InvisibleInkShimmerOverlay(
+                      isOutgoing: widget.isOutgoing,
+                      revealProgress: revealT,
+                      burstOrigin: _lastScratchLocal,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Shimmering fine particle cloud for iMessage `Invisible Ink` (`S05`).
+class InvisibleInkShimmerOverlay extends StatefulWidget {
+  const InvisibleInkShimmerOverlay({
+    super.key,
+    required this.isOutgoing,
+    this.revealProgress = 0.0,
+    this.burstOrigin,
+  });
+
+  final bool isOutgoing;
+  final double revealProgress;
+  final Offset? burstOrigin;
+
+  @override
+  State<InvisibleInkShimmerOverlay> createState() =>
+      _InvisibleInkShimmerOverlayState();
+}
+
+class _InvisibleInkShimmerOverlayState extends State<InvisibleInkShimmerOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -2072,7 +2207,7 @@ class _InvisibleInkOverlayState extends State<_InvisibleInkOverlay>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1600),
+      duration: const Duration(milliseconds: 1800),
     )..repeat();
   }
 
@@ -2090,9 +2225,15 @@ class _InvisibleInkOverlayState extends State<_InvisibleInkOverlay>
         return CustomPaint(
           painter: _InvisibleInkPainter(
             phase: _controller.value,
-            baseColor: widget.isOutgoing
-                ? const Color(0xFF289FFC)
-                : const Color(0xFFD5D5DA),
+            revealProgress: widget.revealProgress,
+            burstOrigin: widget.burstOrigin,
+            baseTop: widget.isOutgoing
+                ? const Color(0xFF33A5FF)
+                : const Color(0xFFDDDDE2),
+            baseBottom: widget.isOutgoing
+                ? const Color(0xFF0A84FF)
+                : const Color(0xFFCECED4),
+            isOutgoing: widget.isOutgoing,
           ),
         );
       },
@@ -2103,29 +2244,83 @@ class _InvisibleInkOverlayState extends State<_InvisibleInkOverlay>
 class _InvisibleInkPainter extends CustomPainter {
   const _InvisibleInkPainter({
     required this.phase,
-    required this.baseColor,
+    required this.revealProgress,
+    required this.burstOrigin,
+    required this.baseTop,
+    required this.baseBottom,
+    required this.isOutgoing,
   });
 
   final double phase;
-  final Color baseColor;
+  final double revealProgress;
+  final Offset? burstOrigin;
+  final Color baseTop;
+  final Color baseBottom;
+  final bool isOutgoing;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = baseColor.withValues(alpha: 0.92));
+    final veilOpacity = (1.0 - revealProgress * 1.18).clamp(0.0, 1.0);
+    if (veilOpacity > 0.01) {
+      final bgPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            baseTop.withValues(alpha: 0.96 * veilOpacity),
+            baseBottom.withValues(alpha: 0.96 * veilOpacity),
+          ],
+        ).createShader(Offset.zero & size);
+      canvas.drawRect(Offset.zero & size, bgPaint);
+    }
+
+    final particleOpacityScale = (1.0 - revealProgress).clamp(0.0, 1.0);
+    if (particleOpacityScale <= 0.01) {
+      return;
+    }
+
+    final origin = burstOrigin ?? Offset(size.width * 0.48, size.height * 0.5);
     final dotPaint = Paint();
-    for (var i = 0; i < 65; i++) {
-      final seed = i * 37.7;
-      final x = (math.sin(seed + phase * 6.28) * 0.5 + 0.5) * size.width;
-      final y = (math.cos(seed * 1.3 - phase * 6.28) * 0.5 + 0.5) * size.height;
-      final alpha = 0.25 + 0.65 * (0.5 + 0.5 * math.sin(phase * 6.28 + i));
-      dotPaint.color = Colors.white.withValues(alpha: alpha);
-      canvas.drawCircle(Offset(x, y), (i % 3 == 0) ? 1.6 : 1.0, dotPaint);
+    final rng = math.Random(1337);
+    const count = 280;
+    for (var i = 0; i < count; i++) {
+      final h1 = rng.nextDouble();
+      final h2 = rng.nextDouble();
+      final h3 = rng.nextDouble();
+      final h4 = rng.nextDouble();
+
+      final driftX = math.sin(phase * math.pi * 2 + h3 * math.pi * 2) * 3.6;
+      final driftY = math.cos(phase * math.pi * 2 + h4 * math.pi * 2) * 3.0;
+
+      var x = h1 * size.width + driftX;
+      var y = h2 * size.height + driftY;
+
+      if (revealProgress > 0.001) {
+        final dx = x - origin.dx;
+        final dy = y - origin.dy;
+        final dist = math.sqrt(dx * dx + dy * dy).clamp(1.0, 400.0);
+        final burstPush = (18.0 + h3 * 28.0) * revealProgress;
+        x += (dx / dist) * burstPush;
+        y += (dy / dist) * burstPush - 6.0 * revealProgress;
+      }
+
+      final twinkle = 0.25 +
+          0.75 * (0.5 + 0.5 * math.sin(phase * math.pi * 2 + h4 * math.pi * 2));
+      final alpha = (twinkle * particleOpacityScale).clamp(0.0, 1.0);
+      final tint = i % 4 == 0
+          ? (isOutgoing ? const Color(0xFFB5E0FF) : const Color(0xFF9A9AA2))
+          : Colors.white;
+      dotPaint.color = tint.withValues(alpha: alpha);
+      final radius = (i % 8 == 0) ? 1.45 : ((i % 3 == 0) ? 1.05 : 0.75);
+      canvas.drawCircle(Offset(x, y), radius, dotPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _InvisibleInkPainter oldDelegate) =>
-      oldDelegate.phase != phase;
+      oldDelegate.phase != phase ||
+      oldDelegate.revealProgress != revealProgress ||
+      oldDelegate.burstOrigin != burstOrigin;
 }
 
 /// CustomPainter drawing the iconic Apple Messages rounded bubble with curved

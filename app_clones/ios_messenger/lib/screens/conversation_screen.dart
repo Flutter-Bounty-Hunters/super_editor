@@ -602,29 +602,22 @@ class _ConversationScreenState extends State<ConversationScreen>
           // 12. Send with Effect (Bubble / Screen) Full-Screen Modal (`S05`).
           Positioned.fill(
             child: _AnimatedOverlayPresence(
-              enterDuration: const Duration(milliseconds: 260),
-              exitDuration: const Duration(milliseconds: 200),
+              enterDuration: const Duration(milliseconds: 280),
+              exitDuration: const Duration(milliseconds: 210),
               builder: !widget.controller.showSendWithEffectOverlay
                   ? null
-                  : (context, anim) => _fadeScaleOverlay(
+                  : (context, anim) => SendWithEffectOverlay(
                         animation: anim,
-                        child: SendWithEffectOverlay(
-                          previewText: extractComposerAttributedText(_document)
-                                  .toPlainText()
-                                  .trim()
-                                  .isEmpty
-                              ? "Photo"
-                              : extractComposerAttributedText(_document)
-                                  .toPlainText()
-                                  .trim(),
-                          onClose: widget.controller.closeSendWithEffectOverlay,
-                          onSendWithEffect: (bubbleEffect, screenEffect) {
-                            _handleSend(
-                              bubbleEffect: bubbleEffect,
-                              screenEffect: screenEffect,
-                            );
-                          },
-                        ),
+                        previewText: extractComposerAttributedText(_document)
+                            .toPlainText()
+                            .trim(),
+                        onClose: widget.controller.closeSendWithEffectOverlay,
+                        onSendWithEffect: (bubbleEffect, screenEffect) {
+                          _handleSend(
+                            bubbleEffect: bubbleEffect,
+                            screenEffect: screenEffect,
+                          );
+                        },
                       ),
             ),
           ),

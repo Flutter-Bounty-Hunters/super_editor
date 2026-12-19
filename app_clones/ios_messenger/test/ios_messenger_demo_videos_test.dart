@@ -817,6 +817,105 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 08: Send with Bubble Effect (`Slam` & Scratch-to-Reveal `Invisible Ink`, `S05`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("08")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing long-press Send -> Send with effect frosted modal -> live Slam
+        // preview & impact -> Invisible Ink shimmering cloud -> scratch-to-reveal.
+        const stageSize = Size(400, 464);
+        final controller = _createClip08Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/08_send_with_bubble_effect.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: clean Light Mode conversation waiting for the big reveal
+            await stage.hold(460);
+
+            // Step 1: Type dramatic headline and long-press blue Send button
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.typeText("FRONT ROW!!", framesPerChar: 1);
+            await stage.hold(180);
+
+            await stage.touchLongPress(
+              find.byKey(const Key("composer_send_button")),
+              holdMs: 540,
+              afterMs: 680,
+            );
+            expect(find.byKey(const Key("send_with_effect_overlay")), findsOneWidget);
+
+            // Step 2: Touch-tap active blue ↑ on SLAM -> bubble SLAMS into conversation
+            await stage.touchTap(
+              find.byKey(const Key("bubble_effect_slam")),
+              afterMs: 820,
+            );
+            expect(controller.showSendWithEffectOverlay, isFalse);
+            expect(controller.activeThread.messages.last.bubbleEffect, BubbleEffect.slam);
+
+            // Step 3: Type secret VIP detail and long-press Send again
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.typeText("Meet at Gate B — VIP pass!", framesPerChar: 1);
+            await stage.hold(180);
+
+            await stage.touchLongPress(
+              find.byKey(const Key("composer_send_button")),
+              holdMs: 540,
+              afterMs: 360,
+            );
+            expect(find.byKey(const Key("send_with_effect_overlay")), findsOneWidget);
+
+            // Step 4: Select INVISIBLE INK -> live shimmering particle preview
+            await stage.touchTap(
+              find.byKey(const Key("bubble_effect_invisibleInk")),
+              afterMs: 640,
+            );
+
+            // Step 5: Tap blue ↑ on INVISIBLE INK to send shimmering hidden bubble
+            await stage.touchTap(
+              find.byKey(const Key("bubble_effect_invisibleInk")),
+              afterMs: 740,
+            );
+            final inkMsg = controller.activeThread.messages.last;
+            expect(inkMsg.bubbleEffect, BubbleEffect.invisibleInk);
+            expect(controller.isInvisibleInkRevealed(inkMsg.id), isFalse);
+
+            // Step 6: Scratch left-to-right across the Invisible Ink bubble to burst-reveal
+            final inkRect = tester.getRect(
+              find.byKey(Key("message_bubble_${inkMsg.id}")),
+            );
+            await stage.touchDrag(
+              Offset(inkRect.left + 22, inkRect.center.dy),
+              Offset(inkRect.right - 22, inkRect.center.dy),
+              dragSteps: 10,
+              afterMs: 880,
+            );
+            expect(controller.isInvisibleInkRevealed(inkMsg.id), isTrue);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1232,6 +1331,49 @@ MessagesController _createClip07Controller() {
         senderId: "priya",
         sentAt: now.subtract(const Duration(minutes: 2)),
         text: AttributedText("Should we try the new ramen spot?"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip08Controller() {
+  final now = DateTime.now();
+  const ashley = ChatParticipant(
+    id: "ashley",
+    fullName: "Ashley Kim",
+    shortName: "Ashley",
+    initials: "AK",
+    avatarColor: Color(0xFF8B99AF),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip08",
+    title: "Ashley",
+    transport: MessageTransport.iMessage,
+    participants: const [ashley, me],
+    messages: [
+      ChatMessage(
+        id: "c8_m0",
+        senderId: "ashley",
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Wait — did we actually get concert tickets?!"),
+      ),
+      ChatMessage(
+        id: "c8_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Even better — brace yourself"),
+        deliveryStatus: DeliveryStatus.read,
       ),
     ],
   );
