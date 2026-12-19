@@ -1079,7 +1079,7 @@ class SendWithEffectOverlay extends StatefulWidget {
 }
 
 class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const List<BubbleEffect> _bubbleOptions = [
     BubbleEffect.slam,
     BubbleEffect.loud,
@@ -1102,6 +1102,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
   BubbleEffect _selectedBubble = BubbleEffect.slam;
   ScreenEffect _selectedScreen = ScreenEffect.balloons;
   late final AnimationController _previewController;
+  late final AnimationController _screenPreviewController;
   late String _cachedPreviewText;
 
   @override
@@ -1112,6 +1113,10 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     )..forward();
+    _screenPreviewController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
   }
 
   @override
@@ -1126,6 +1131,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
   @override
   void dispose() {
     _previewController.dispose();
+    _screenPreviewController.dispose();
     super.dispose();
   }
 
@@ -1136,106 +1142,148 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
       ..forward();
   }
 
+  void _selectScreenEffect(ScreenEffect effect) {
+    setState(() => _selectedScreen = effect);
+    _screenPreviewController
+      ..reset()
+      ..forward();
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
 
-    final content = SafeArea(
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          Text(
-            "Send with effect",
-            style: TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.w500,
-              color: palette.isDark
-                  ? Colors.white.withValues(alpha: 0.88)
-                  : const Color(0xFF5D768B),
+    final content = Stack(
+      fit: StackFit.expand,
+      children: [
+        // Live full-screen Screen Effect preview behind the Screen tab controls
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _isScreenTab ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: AnimatedBuilder(
+              animation: _screenPreviewController,
+              builder: (context, _) {
+                if (!_isScreenTab && _screenPreviewController.value == 0.0) {
+                  return const SizedBox.shrink();
+                }
+                return CustomPaint(
+                  painter: _ScreenEffectPainter(
+                    effect: _selectedScreen,
+                    t: _screenPreviewController.value,
+                  ),
+                  child: const SizedBox.expand(),
+                );
+              },
             ),
           ),
-          const SizedBox(height: 12),
-          // Bubble / Screen segmented pill (`S05`) with smooth sliding indicator
-          Container(
-            width: 244,
-            height: 36,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: palette.isDark
-                  ? Colors.white.withValues(alpha: 0.14)
-                  : const Color(0x305D768B),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Stack(
-              children: [
-                AnimatedAlign(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  alignment: _isScreenTab
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.5,
-                    heightFactor: 1.0,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x18000000),
-                            blurRadius: 6,
-                            offset: Offset(0, 1),
+        ),
+        SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                "Send with effect",
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w500,
+                  color: palette.isDark
+                      ? Colors.white.withValues(alpha: 0.88)
+                      : const Color(0xFF5D768B),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Bubble / Screen segmented pill (`S05`) with smooth sliding indicator
+              Container(
+                width: 244,
+                height: 36,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: palette.isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : const Color(0x305D768B),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Stack(
+                  children: [
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: _isScreenTab
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: 0.5,
+                        heightFactor: 1.0,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x18000000),
+                                blurRadius: 6,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    _SegmentPill(
-                      key: const Key("send_effect_tab_bubble"),
-                      label: "Bubble",
-                      selected: !_isScreenTab,
-                      onTap: () {
-                        if (_isScreenTab) {
-                          setState(() => _isScreenTab = false);
-                          _previewController
-                            ..reset()
-                            ..forward();
-                        }
-                      },
-                    ),
-                    _SegmentPill(
-                      key: const Key("send_effect_tab_screen"),
-                      label: "Screen",
-                      selected: _isScreenTab,
-                      onTap: () => setState(() => _isScreenTab = true),
+                    Row(
+                      children: [
+                        _SegmentPill(
+                          key: const Key("send_effect_tab_bubble"),
+                          label: "Bubble",
+                          selected: !_isScreenTab,
+                          onTap: () {
+                            if (_isScreenTab) {
+                              setState(() => _isScreenTab = false);
+                              _previewController
+                                ..reset()
+                                ..forward();
+                            }
+                          },
+                        ),
+                        _SegmentPill(
+                          key: const Key("send_effect_tab_screen"),
+                          label: "Screen",
+                          selected: _isScreenTab,
+                          onTap: () {
+                            if (!_isScreenTab) {
+                              setState(() => _isScreenTab = true);
+                            }
+                            _screenPreviewController
+                              ..reset()
+                              ..forward();
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: _isScreenTab
+                      ? KeyedSubtree(
+                          key: const ValueKey("screen_selector"),
+                          child: _buildScreenSelector(palette),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey("bubble_selector"),
+                          child: _buildBubbleSelector(palette),
+                        ),
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              child: _isScreenTab
-                  ? KeyedSubtree(
-                      key: const ValueKey("screen_selector"),
-                      child: _buildScreenSelector(palette),
-                    )
-                  : KeyedSubtree(
-                      key: const ValueKey("bubble_selector"),
-                      child: _buildBubbleSelector(palette),
-                    ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
 
     return AnimatedBuilder(
@@ -1531,64 +1579,122 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
   }
 
   Widget _buildScreenSelector(MessagesPalette palette) {
+    final baseStyle = DefaultTextStyle.of(context).style;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const Spacer(flex: 2),
+          // Live outgoing message preview bubble floating amidst the active screen effect
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 268),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    palette.outgoingIMessageTop,
+                    palette.outgoingIMessageBottom,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(19),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x220055CC),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Text(
+                _cachedPreviewText.isEmpty ? "Photo" : _cachedPreviewText,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.5,
+                  height: 1.24,
+                ),
+              ),
+            ),
+          ),
+          const Spacer(flex: 3),
+          // Frosted screen effect selector pills
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: 8,
+            runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
               for (final opt in _screenOptions)
                 GestureDetector(
                   key: Key("screen_effect_${opt.name}"),
-                  onTap: () => setState(() => _selectedScreen = opt),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _selectScreenEffect(opt),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 10,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
                       color: _selectedScreen == opt
                           ? palette.sendButtonBlue
                           : (palette.isDark
-                              ? const Color(0xFF2C2C2E)
-                              : Colors.white.withValues(alpha: 0.9)),
-                      borderRadius: BorderRadius.circular(20),
+                              ? const Color(0xD82C2C2E)
+                              : Colors.white.withValues(alpha: 0.88)),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _selectedScreen == opt
+                              ? palette.sendButtonBlue.withValues(alpha: 0.28)
+                              : const Color(0x14000000),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      "Send with ${opt.label}",
-                      style: TextStyle(
-                        fontSize: 14.5,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 180),
+                      style: baseStyle.copyWith(
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: _selectedScreen == opt
                             ? Colors.white
                             : palette.primaryText,
                       ),
+                      child: Text(opt.label),
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               GestureDetector(
                 key: const Key("send_screen_effect_confirm"),
+                behavior: HitTestBehavior.opaque,
                 onTap: () =>
                     widget.onSendWithEffect(BubbleEffect.none, _selectedScreen),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 12,
+                    horizontal: 20,
+                    vertical: 11,
                   ),
                   decoration: BoxDecoration(
                     color: palette.sendButtonBlue,
                     borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: palette.sendButtonBlue.withValues(alpha: 0.34),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1603,7 +1709,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
                         "Send with ${_selectedScreen.label}",
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1614,6 +1720,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
               const SizedBox(width: 12),
               GestureDetector(
                 key: const Key("send_with_effect_close"),
+                behavior: HitTestBehavior.opaque,
                 onTap: widget.onClose,
                 child: Container(
                   width: 44,
@@ -1631,6 +1738,7 @@ class _SendWithEffectOverlayState extends State<SendWithEffectOverlay>
               ),
             ],
           ),
+          const SizedBox(height: 6),
         ],
       ),
     );
@@ -1746,7 +1854,135 @@ class _ScreenEffectAnimationLayerState extends State<ScreenEffectAnimationLayer>
   }
 }
 
+class _BalloonSpec {
+  const _BalloonSpec({
+    required this.xFrac,
+    required this.depth,
+    required this.delay,
+    required this.speed,
+    required this.swayAmp,
+    required this.swayFreq,
+    required this.phase,
+    required this.colorIndex,
+  });
+
+  final double xFrac;
+  final double depth;
+  final double delay;
+  final double speed;
+  final double swayAmp;
+  final double swayFreq;
+  final double phase;
+  final int colorIndex;
+}
+
+class _ConfettiSpec {
+  const _ConfettiSpec({
+    required this.xFrac,
+    required this.startYFrac,
+    required this.fallDistFrac,
+    required this.driftAmp,
+    required this.driftFreq,
+    required this.phase,
+    required this.spinSpeed,
+    required this.flipSpeed,
+    required this.width,
+    required this.height,
+    required this.shapeKind,
+    required this.colorIndex,
+  });
+
+  final double xFrac;
+  final double startYFrac;
+  final double fallDistFrac;
+  final double driftAmp;
+  final double driftFreq;
+  final double phase;
+  final double spinSpeed;
+  final double flipSpeed;
+  final double width;
+  final double height;
+  final int shapeKind; // 0 = rect strip, 1 = long ribbon, 2 = circle dot
+  final int colorIndex;
+}
+
 class _ScreenEffectPainter extends CustomPainter {
+  static const _palette = [
+    Color(0xFF0A84FF), // iMessage Blue
+    Color(0xFFFF375F), // Coral Pink
+    Color(0xFFFFD60A), // Sunny Gold
+    Color(0xFF30D158), // Emerald
+    Color(0xFFBF5AF2), // Vivid Purple
+    Color(0xFFFF9F0A), // Tangerine
+    Color(0xFF5AC8FA), // Sky Cyan
+  ];
+
+  static final List<_BalloonSpec> _balloons = _buildBalloons();
+  static final List<_ConfettiSpec> _confetti = _buildConfetti();
+
+  static List<_BalloonSpec> _buildBalloons() {
+    final rng = math.Random(109);
+    final list = <_BalloonSpec>[];
+    for (var i = 0; i < 18; i++) {
+      // Spread horizontally across buckets with organic jitter so coverage is balanced
+      final bucket = (i + 0.5) / 18.0;
+      final xFrac = (0.06 + bucket * 0.88 + (rng.nextDouble() - 0.5) * 0.08)
+          .clamp(0.06, 0.94);
+      final depth = rng.nextDouble(); // 0 = far/smaller, 1 = near/larger
+      list.add(
+        _BalloonSpec(
+          xFrac: xFrac,
+          depth: depth,
+          delay: rng.nextDouble() * 0.14,
+          speed: 1.24 + depth * 0.32 + rng.nextDouble() * 0.14,
+          swayAmp: 8.0 + rng.nextDouble() * 12.0,
+          swayFreq: 3.4 + rng.nextDouble() * 2.4,
+          phase: rng.nextDouble() * math.pi * 2,
+          colorIndex: i % _palette.length,
+        ),
+      );
+    }
+    list.sort((a, b) => a.depth.compareTo(b.depth));
+    return list;
+  }
+
+  static List<_ConfettiSpec> _buildConfetti() {
+    final rng = math.Random(209);
+    final list = <_ConfettiSpec>[];
+    for (var i = 0; i < 96; i++) {
+      final shapeKind = i % 7 == 0
+          ? 2
+          : (i % 3 == 0 ? 1 : 0);
+      final width = shapeKind == 2
+          ? 6.0 + rng.nextDouble() * 3.0
+          : (shapeKind == 1
+              ? 13.0 + rng.nextDouble() * 5.0
+              : 9.0 + rng.nextDouble() * 4.5);
+      final height = shapeKind == 2
+          ? width
+          : (shapeKind == 1
+              ? 4.2 + rng.nextDouble() * 1.8
+              : 5.5 + rng.nextDouble() * 2.5);
+      list.add(
+        _ConfettiSpec(
+          xFrac: 0.03 + rng.nextDouble() * 0.94,
+          startYFrac: -0.04 - rng.nextDouble() * 0.62,
+          fallDistFrac: 1.25 + rng.nextDouble() * 0.65,
+          driftAmp: 10.0 + rng.nextDouble() * 18.0,
+          driftFreq: 4.5 + rng.nextDouble() * 3.8,
+          phase: rng.nextDouble() * math.pi * 2,
+          spinSpeed: (rng.nextBool() ? 1 : -1) * (4.0 + rng.nextDouble() * 7.5),
+          flipSpeed: 6.5 + rng.nextDouble() * 9.5,
+          width: width,
+          height: height,
+          shapeKind: shapeKind,
+          colorIndex: i % _palette.length,
+        ),
+      );
+    }
+    return list;
+  }
+
   const _ScreenEffectPainter({
     required this.effect,
     required this.t,
@@ -1757,59 +1993,269 @@ class _ScreenEffectPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const colors = [
-      Color(0xFFFF4D8D),
-      Color(0xFF0088FF),
-      Color(0xFFFFBD2E),
-      Color(0xFF34C759),
-      Color(0xFFAF52DE),
-      Color(0xFFFF6B35),
-    ];
-    final fade = 1.0 - ((t - 0.72) / 0.28).clamp(0.0, 1.0);
-
-    if (effect == ScreenEffect.balloons) {
-      for (var i = 0; i < 14; i++) {
-        final x = (size.width * ((i * 19 % 90) + 5) / 100.0) +
-            math.sin(t * 5 + i) * 14;
-        final y = size.height * (1.15 - t * 1.45) + (i % 4) * 55;
-        final paint = Paint()..color = colors[i % colors.length].withValues(alpha: 0.9 * fade);
-        canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: 42, height: 52), paint);
-      }
+    if (t <= 0.0 || t >= 1.0) {
       return;
     }
 
-    if (effect == ScreenEffect.lasers || effect == ScreenEffect.spotlight) {
-      for (var i = 0; i < 6; i++) {
-        final start = Offset(size.width * (0.1 + i * 0.16), 0);
-        final end = Offset(
-          size.width * (0.5 + math.sin(t * 6 + i) * 0.45),
-          size.height,
+    switch (effect) {
+      case ScreenEffect.balloons:
+        _paintBalloons(canvas, size);
+      case ScreenEffect.confetti:
+        _paintConfetti(canvas, size);
+      case ScreenEffect.fireworks:
+      case ScreenEffect.celebration:
+        _paintFireworks(canvas, size);
+      case ScreenEffect.love:
+        _paintHearts(canvas, size);
+      case ScreenEffect.lasers:
+      case ScreenEffect.spotlight:
+        _paintBeams(canvas, size);
+      case ScreenEffect.echo:
+      case ScreenEffect.none:
+        _paintConfetti(canvas, size);
+    }
+  }
+
+  void _paintBalloons(Canvas canvas, Size size) {
+    final fadeOut = 1.0 - ((t - 0.84) / 0.16).clamp(0.0, 1.0);
+
+    for (final b in _balloons) {
+      final localT = ((t - b.delay) / (1.0 - b.delay)).clamp(0.0, 1.0);
+      if (localT <= 0.0) {
+        continue;
+      }
+
+      final rx = lerpDouble(16.0, 27.0, b.depth)!;
+      final ry = rx * 1.22;
+      final travelStart = size.height + ry + 6.0;
+      final travelEnd = -ry - 96.0;
+      final progress = (localT * b.speed).clamp(0.0, 1.15);
+      final cy = lerpDouble(travelStart, travelEnd, progress)!;
+      if (cy > size.height + ry + 60 || cy < -ry - 110) {
+        continue;
+      }
+
+      final sway = math.sin(localT * b.swayFreq * math.pi + b.phase) * b.swayAmp;
+      final cx = size.width * b.xFrac + sway;
+      final tilt =
+          math.cos(localT * b.swayFreq * math.pi + b.phase) * 0.085;
+      final baseColor = _palette[b.colorIndex];
+      final alpha = (lerpDouble(0.76, 0.96, b.depth)! * fadeOut).clamp(0.0, 1.0);
+
+      // Swaying curved string beneath the balloon knot
+      final stringLen = lerpDouble(54.0, 82.0, b.depth)!;
+      final stringSway =
+          math.sin(localT * b.swayFreq * math.pi + b.phase - 1.1) * 14.0;
+      final stringPath = Path()
+        ..moveTo(cx, cy + ry + 3)
+        ..quadraticBezierTo(
+          cx + stringSway * 0.65,
+          cy + ry + stringLen * 0.52,
+          cx + stringSway,
+          cy + ry + stringLen,
         );
-        final paint = Paint()
-          ..color = colors[i % colors.length].withValues(alpha: 0.35 * fade)
-          ..strokeWidth = effect == ScreenEffect.spotlight ? 36 : 5;
-        canvas.drawLine(start, end, paint);
-      }
-      return;
-    }
+      final stringPaint = Paint()
+        ..color = const Color(0xFF6B7B8C).withValues(alpha: 0.42 * alpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = lerpDouble(1.1, 1.6, b.depth)!
+        ..strokeCap = StrokeCap.round;
 
-    // Confetti, Fireworks, Love, Celebration, Echo particles
-    for (var i = 0; i < 42; i++) {
-      final angle = (i / 42.0) * math.pi * 2;
-      final x = effect == ScreenEffect.fireworks || effect == ScreenEffect.celebration
-          ? size.width * 0.5 + math.cos(angle) * size.width * 0.52 * t
-          : size.width * ((i * 29 % 96) + 2) / 100.0 + math.sin(t * 7 + i) * 18;
-      final y = effect == ScreenEffect.fireworks || effect == ScreenEffect.celebration
-          ? size.height * 0.38 + math.sin(angle) * size.height * 0.36 * t + (t * t * 90)
-          : (t * size.height * 1.15 + (i % 5) * 40) % size.height;
-      final paint = Paint()..color = colors[i % colors.length].withValues(alpha: 0.9 * fade);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(x, y), width: 10, height: 6),
-          const Radius.circular(2),
-        ),
-        paint,
+      canvas
+        ..drawPath(stringPath, stringPaint)
+        ..save()
+        ..translate(cx, cy)
+        ..rotate(tilt);
+
+      // Balloon knot
+      final knotColor = Color.lerp(baseColor, Colors.black, 0.22)!
+          .withValues(alpha: alpha);
+      final knotPath = Path()
+        ..moveTo(0, ry - 1.5)
+        ..lineTo(-4.2, ry + 4.8)
+        ..lineTo(4.2, ry + 4.8)
+        ..close();
+      canvas.drawPath(knotPath, Paint()..color = knotColor);
+
+      // 3D glossy balloon oval with radial lighting
+      final ovalRect = Rect.fromCenter(
+        center: Offset.zero,
+        width: rx * 2,
+        height: ry * 2,
       );
+      final highlightColor = Color.lerp(baseColor, Colors.white, 0.55)!
+          .withValues(alpha: alpha);
+      final midColor = baseColor.withValues(alpha: alpha);
+      final rimColor = Color.lerp(baseColor, Colors.black, 0.24)!
+          .withValues(alpha: alpha);
+      final bodyPaint = Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.34, -0.36),
+          radius: 0.96,
+          colors: [highlightColor, midColor, rimColor],
+          stops: const [0.0, 0.52, 1.0],
+        ).createShader(ovalRect);
+
+      // Crisp specular highlight crescent
+      final specPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.44 * alpha);
+      canvas
+        ..drawOval(ovalRect, bodyPaint)
+        ..save()
+        ..translate(-rx * 0.36, -ry * 0.34)
+        ..rotate(-0.46)
+        ..drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: rx * 0.34,
+            height: ry * 0.50,
+          ),
+          specPaint,
+        )
+        ..restore()
+        ..restore();
+    }
+  }
+
+  void _paintConfetti(Canvas canvas, Size size) {
+    final fadeOut = 1.0 - ((t - 0.84) / 0.16).clamp(0.0, 1.0);
+
+    for (final c in _confetti) {
+      final y = size.height * (c.startYFrac + t * c.fallDistFrac);
+      if (y < -20 || y > size.height + 20) {
+        continue;
+      }
+
+      final x = size.width * c.xFrac +
+          math.sin(t * c.driftFreq * math.pi + c.phase) * c.driftAmp;
+      final rot = c.phase + t * c.spinSpeed * math.pi;
+      final flipCos = math.cos(c.phase + t * c.flipSpeed * math.pi);
+      final flipScaleY = flipCos.abs().clamp(0.20, 1.0);
+
+      final baseColor = _palette[c.colorIndex];
+      final litColor = flipCos >= 0
+          ? baseColor
+          : Color.lerp(baseColor, Colors.black, 0.18)!;
+      final paint = Paint()
+        ..color = litColor.withValues(alpha: 0.94 * fadeOut);
+
+      canvas
+        ..save()
+        ..translate(x, y)
+        ..rotate(rot)
+        ..scale(1.0, flipScaleY);
+
+      if (c.shapeKind == 2) {
+        canvas.drawCircle(Offset.zero, c.width * 0.5, paint);
+      } else {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: c.width,
+              height: c.height,
+            ),
+            Radius.circular(c.shapeKind == 1 ? 2.4 : 1.8),
+          ),
+          paint,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  void _paintFireworks(Canvas canvas, Size size) {
+    const bursts = [
+      (Offset(0.28, 0.28), 0.0, 0),
+      (Offset(0.72, 0.34), 0.18, 1),
+      (Offset(0.48, 0.22), 0.36, 2),
+    ];
+
+    for (final (originFrac, delay, colorOffset) in bursts) {
+      final localT = ((t - delay) / (1.0 - delay)).clamp(0.0, 1.0);
+      if (localT <= 0.0) {
+        continue;
+      }
+
+      final fade = 1.0 - ((localT - 0.65) / 0.35).clamp(0.0, 1.0);
+      final origin = Offset(
+        size.width * originFrac.dx,
+        size.height * originFrac.dy,
+      );
+      final spread = Curves.easeOutCubic.transform(localT);
+
+      for (var i = 0; i < 28; i++) {
+        final angle = (i / 28.0) * math.pi * 2;
+        final ringRadius = (i.isEven ? 118.0 : 76.0) * spread;
+        final gx = origin.dx + math.cos(angle) * ringRadius;
+        final gy =
+            origin.dy + math.sin(angle) * ringRadius + localT * localT * 64.0;
+        final tailRadius = ringRadius * 0.78;
+        final tx = origin.dx + math.cos(angle) * tailRadius;
+        final ty =
+            origin.dy + math.sin(angle) * tailRadius + localT * localT * 52.0;
+
+        final color = _palette[(i + colorOffset * 2) % _palette.length];
+        final sparkPaint = Paint()
+          ..color = color.withValues(alpha: 0.92 * fade)
+          ..strokeWidth = i.isEven ? 3.2 : 2.2
+          ..strokeCap = StrokeCap.round;
+        canvas
+          ..drawLine(Offset(tx, ty), Offset(gx, gy), sparkPaint)
+          ..drawCircle(
+            Offset(gx, gy),
+            i.isEven ? 2.6 : 1.8,
+            Paint()..color = Colors.white.withValues(alpha: 0.78 * fade),
+          );
+      }
+    }
+  }
+
+  void _paintHearts(Canvas canvas, Size size) {
+    final fadeOut = 1.0 - ((t - 0.82) / 0.18).clamp(0.0, 1.0);
+    for (var i = 0; i < 16; i++) {
+      final xFrac = 0.08 + ((i * 23) % 84) / 100.0;
+      final delay = (i % 5) * 0.06;
+      final localT = ((t - delay) / (1.0 - delay)).clamp(0.0, 1.0);
+      if (localT <= 0.0) {
+        continue;
+      }
+
+      final r = 12.0 + (i % 4) * 5.0;
+      final x = size.width * xFrac + math.sin(localT * 6 + i) * 16;
+      final y = lerpDouble(size.height + r * 2, -r * 2, localT * 1.15)!;
+      final color = i.isEven
+          ? const Color(0xFFFF2D55)
+          : const Color(0xFFFF6482);
+
+      final heartPath = Path()
+        ..moveTo(0, r * 0.85)
+        ..cubicTo(-r * 1.2, r * 0.1, -r * 1.1, -r * 0.9, 0, -r * 0.28)
+        ..cubicTo(r * 1.1, -r * 0.9, r * 1.2, r * 0.1, 0, r * 0.85)
+        ..close();
+      canvas
+        ..save()
+        ..translate(x, y)
+        ..rotate(math.sin(localT * 5 + i) * 0.22)
+        ..drawPath(
+          heartPath,
+          Paint()..color = color.withValues(alpha: 0.88 * fadeOut),
+        )
+        ..restore();
+    }
+  }
+
+  void _paintBeams(Canvas canvas, Size size) {
+    final fade = 1.0 - ((t - 0.78) / 0.22).clamp(0.0, 1.0);
+    for (var i = 0; i < 6; i++) {
+      final start = Offset(size.width * (0.1 + i * 0.16), 0);
+      final end = Offset(
+        size.width * (0.5 + math.sin(t * 6 + i) * 0.45),
+        size.height,
+      );
+      final paint = Paint()
+        ..color = _palette[i % _palette.length].withValues(alpha: 0.35 * fade)
+        ..strokeWidth = effect == ScreenEffect.spotlight ? 36 : 5;
+      canvas.drawLine(start, end, paint);
     }
   }
 

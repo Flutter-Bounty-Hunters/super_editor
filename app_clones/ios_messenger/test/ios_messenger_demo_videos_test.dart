@@ -916,6 +916,92 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 09: Send with Screen Effect (`Balloons` / `Confetti` + `Replay`, `S05`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("09")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing long-press Send -> Screen tab (live glossy Balloons preview) ->
+        // Confetti preview -> Send with Confetti full-screen shower -> Replay Confetti.
+        const stageSize = Size(400, 464);
+        final controller = _createClip09Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/09_send_with_screen_effect.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: clean Light Mode conversation ready for birthday surprise
+            await stage.hold(420);
+
+            // Step 1: Type celebratory message and long-press blue Send button
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.typeText("Happy Birthday!!", framesPerChar: 1);
+            await stage.hold(160);
+
+            await stage.touchLongPress(
+              find.byKey(const Key("composer_send_button")),
+              holdMs: 520,
+              afterMs: 320,
+            );
+            expect(find.byKey(const Key("send_with_effect_overlay")), findsOneWidget);
+
+            // Step 2: Tap Screen tab -> smooth pill slide + live 3D Balloons rising
+            await stage.touchTap(
+              find.byKey(const Key("send_effect_tab_screen")),
+              afterMs: 1380,
+            );
+            expect(find.byKey(const Key("screen_effect_confetti")), findsOneWidget);
+
+            // Step 3: Tap Confetti -> live tumbling 3D Confetti preview across overlay
+            await stage.touchTap(
+              find.byKey(const Key("screen_effect_confetti")),
+              afterMs: 960,
+            );
+
+            // Step 4: Tap "Send with Confetti" -> overlay dissolves as full-screen
+            // confetti rains across the live conversation and settles cleanly
+            await stage.touchTap(
+              find.byKey(const Key("send_screen_effect_confirm")),
+              afterMs: 2680,
+            );
+            expect(controller.showSendWithEffectOverlay, isFalse);
+            final sentMsg = controller.activeThread.messages.last;
+            expect(sentMsg.screenEffect, ScreenEffect.confetti);
+            expect(
+              find.byKey(Key("replay_screen_effect_${sentMsg.id}")),
+              findsOneWidget,
+            );
+
+            // Step 5: Touch-tap "Replay Confetti" below the sent bubble to re-trigger
+            await stage.touchTap(
+              find.byKey(Key("replay_screen_effect_${sentMsg.id}")),
+              afterMs: 2480,
+            );
+            expect(controller.activePlayingScreenEffect, ScreenEffect.none);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1373,6 +1459,56 @@ MessagesController _createClip08Controller() {
         senderId: currentUserId,
         sentAt: now.subtract(const Duration(minutes: 2)),
         text: AttributedText("Even better — brace yourself"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip09Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip09",
+    title: "Elena",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, me],
+    messages: [
+      ChatMessage(
+        id: "c9_m_intro",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 8)),
+        text: AttributedText("Head downstairs whenever you're ready!"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c9_m0",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 5)),
+        text: AttributedText("Wait — did you actually plan a surprise party?!"),
+      ),
+      ChatMessage(
+        id: "c9_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("You'll have to see for yourself"),
         deliveryStatus: DeliveryStatus.read,
       ),
     ],

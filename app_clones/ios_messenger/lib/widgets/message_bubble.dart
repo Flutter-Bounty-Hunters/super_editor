@@ -590,29 +590,34 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                         Padding(
                           padding: const EdgeInsets.only(top: 4, right: 6, left: 6),
                           child: GestureDetector(
+                            key: Key("replay_screen_effect_${msg.id}"),
+                            behavior: HitTestBehavior.opaque,
                             onTap: widget.onReplayScreenEffect,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.arrow_counterclockwise,
-                                  size: 12,
-                                  color: hasWallpaper
-                                      ? Colors.white
-                                      : palette.actionLinkBlue,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Replay ${msg.screenEffect.label}",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.arrow_counterclockwise,
+                                    size: 12,
                                     color: hasWallpaper
                                         ? Colors.white
                                         : palette.actionLinkBlue,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    "Replay ${msg.screenEffect.label}",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: hasWallpaper
+                                          ? Colors.white
+                                          : palette.actionLinkBlue,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
