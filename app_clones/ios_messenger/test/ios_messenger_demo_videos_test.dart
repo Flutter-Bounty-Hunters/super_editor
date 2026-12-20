@@ -1002,6 +1002,113 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 10: Send Later Scheduling (`+` Drawer, Docked Cupertino Wheel & Dashed Bubble, `S09`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("10")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing + Apps Drawer -> Send Later -> docked Cupertino wheel picker +
+        // live dashed blue composer strip -> dashed scheduled bubble -> Edit -> Send Now.
+        const stageSize = Size(400, 464);
+        final controller = _createClip10Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/10_send_later_scheduling.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: clean Light Mode conversation before opening + drawer
+            await stage.hold(420);
+
+            // Step 1: Touch-tap circular `+` button -> frosted iOS 26 Apps Drawer blurs in
+            await stage.touchTap(
+              find.byKey(const Key("composer_plus_button")),
+              afterMs: 520,
+            );
+            expect(find.byKey(const Key("plus_item_send_later")), findsOneWidget);
+
+            // Step 2: Tap `Send Later` -> drawer unblurs as docked Cupertino wheel glides up
+            // beneath the composer and the dashed blue schedule strip expands inside it
+            await stage.touchTap(
+              find.byKey(const Key("plus_item_send_later")),
+              afterMs: 480,
+            );
+            expect(find.byKey(const Key("send_later_picker_sheet")), findsOneWidget);
+            expect(find.byKey(const Key("composer_send_later_pill")), findsOneWidget);
+            final initialScheduledTime = controller.scheduledSendTime;
+            expect(initialScheduledTime, isNotNull);
+
+            // Step 3: Spin the Hour wheel on the Cupertino picker -> dashed blue pill updates live
+            final pickerRect = tester.getRect(
+              find.byKey(const Key("send_later_date_picker")),
+            );
+            final hourWheelCenter = Offset(
+              pickerRect.left + pickerRect.width * 0.56,
+              pickerRect.center.dy,
+            );
+            await stage.touchDrag(
+              hourWheelCenter,
+              hourWheelCenter + const Offset(0, 68),
+              dragSteps: 12,
+              afterMs: 420,
+            );
+            expect(controller.scheduledSendTime, isNot(initialScheduledTime));
+
+            // Step 4: Type scheduled message right below the dashed blue pill while picker stays docked
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.typeText("Good morning! Heading to Gate 14", framesPerChar: 1);
+            await stage.hold(440);
+
+            // Step 5: Tap pale-blue ↑ Send button -> picker closes smoothly and
+            // message lands in a dashed light-blue scheduled bubble under "Send Later"
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 920,
+            );
+            final scheduledMsg = controller.activeThread.messages.last;
+            expect(scheduledMsg.isScheduled, isTrue);
+            expect(
+              find.byKey(Key("edit_scheduled_${scheduledMsg.id}")),
+              findsOneWidget,
+            );
+
+            // Step 6: Touch-tap blue `Edit` above the dashed scheduled bubble -> Action Sheet
+            await stage.touchTap(
+              find.byKey(Key("edit_scheduled_${scheduledMsg.id}")),
+              afterMs: 680,
+            );
+            expect(find.byKey(const Key("scheduled_action_send_now")), findsOneWidget);
+
+            // Step 7: Tap "Send Message Now" -> header glides away and dashed bubble
+            // smoothly morphs into a solid blue delivered iMessage bubble
+            await stage.touchTap(
+              find.byKey(const Key("scheduled_action_send_now")),
+              afterMs: 920,
+            );
+            expect(controller.activeThread.messages.last.isScheduled, isFalse);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1510,6 +1617,55 @@ MessagesController _createClip09Controller() {
         sentAt: now.subtract(const Duration(minutes: 2)),
         text: AttributedText("You'll have to see for yourself"),
         deliveryStatus: DeliveryStatus.read,
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip10Controller() {
+  final now = DateTime.now();
+  const jordan = ChatParticipant(
+    id: "jordan",
+    fullName: "Jordan Brooks",
+    shortName: "Jordan",
+    initials: "JB",
+    avatarColor: Color(0xFFE8873E),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip10",
+    title: "Jordan",
+    transport: MessageTransport.iMessage,
+    participants: const [jordan, me],
+    messages: [
+      ChatMessage(
+        id: "c10_m0",
+        senderId: "jordan",
+        sentAt: now.subtract(const Duration(minutes: 9)),
+        text: AttributedText("Don't forget your early flight tomorrow!"),
+      ),
+      ChatMessage(
+        id: "c10_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Alarm is set for 5:30 AM — I'll text you at the gate"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c10_m2",
+        senderId: "jordan",
+        sentAt: now.subtract(const Duration(minutes: 3)),
+        text: AttributedText("Safe travels! Text me when you board"),
       ),
     ],
   );

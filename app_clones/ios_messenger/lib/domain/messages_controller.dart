@@ -384,6 +384,9 @@ class MessagesController extends ChangeNotifier {
 
   void setScheduledSendTime(DateTime? time) {
     _scheduledSendTime = time;
+    if (time == null && _activePanel == ActiveComposerPanel.sendLaterPicker) {
+      _activePanel = ActiveComposerPanel.none;
+    }
     notifyListeners();
   }
 

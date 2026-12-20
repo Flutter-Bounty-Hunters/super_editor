@@ -442,8 +442,29 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                             ? CrossAxisAlignment.end
                             : CrossAxisAlignment.start,
                         children: [
-                          if (msg.isScheduled)
-                            _buildScheduledHeader(palette, hasWallpaper),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              child: msg.isScheduled
+                                  ? KeyedSubtree(
+                                      key: ValueKey(
+                                        "sched_hdr_${msg.id}_${msg.scheduledFor?.millisecondsSinceEpoch}",
+                                      ),
+                                      child: _buildScheduledHeader(
+                                        palette,
+                                        hasWallpaper,
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey("sched_hdr_none"),
+                                    ),
+                            ),
+                          ),
                           if (widget.quotedParentMessage != null)
                             _buildQuotedParentPreview(palette, hasWallpaper),
                           if (widget.showSenderName &&
@@ -687,13 +708,18 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                 ),
                 const SizedBox(width: 6),
                 GestureDetector(
+                  key: Key("edit_scheduled_${widget.message.id}"),
+                  behavior: HitTestBehavior.opaque,
                   onTap: widget.onEditScheduledMessage,
-                  child: Text(
-                    "Edit",
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: hasWallpaper ? Colors.white : palette.actionLinkBlue,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Text(
+                      "Edit",
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: hasWallpaper ? Colors.white : palette.actionLinkBlue,
+                      ),
                     ),
                   ),
                 ),
@@ -1204,38 +1230,44 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
         isOnDarkBubble: _isOutgoing && !msg.isScheduled,
       );
 
-      final bubble = ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxBubbleWidth),
-        child: CustomPaint(
-          painter: MessageBubblePainter(
-            isOutgoing: _isOutgoing,
-            showTail: widget.showTail,
-            fillColor: msg.isScheduled
-                ? (palette.isDark ? palette.canvasBackground : Colors.white)
-                : (isGreen
-                    ? palette.outgoingGreenBubble
-                    : (isBlue
-                        ? palette.outgoingIMessageBottom
-                        : (hasWallpaper
-                            ? palette.incomingBubbleOnWallpaperFill
-                            : palette.incomingBubbleFill))),
-            gradientTopColor: isBlue && !msg.isScheduled
-                ? palette.outgoingIMessageTop
-                : null,
-            gradientBottomColor: isBlue && !msg.isScheduled
-                ? palette.outgoingIMessageBottom
-                : null,
-            dashedBorderColor:
-                msg.isScheduled ? palette.sendLaterDashedBorder : null,
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              _isOutgoing ? 13 : 18,
-              8,
-              _isOutgoing ? 18 : 13,
-              9,
+      final bubble = AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: ConstrainedBox(
+          key: ValueKey("text_bubble_${msg.id}_${msg.isScheduled}"),
+          constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+          child: CustomPaint(
+            painter: MessageBubblePainter(
+              isOutgoing: _isOutgoing,
+              showTail: widget.showTail,
+              fillColor: msg.isScheduled
+                  ? (palette.isDark ? palette.canvasBackground : Colors.white)
+                  : (isGreen
+                      ? palette.outgoingGreenBubble
+                      : (isBlue
+                          ? palette.outgoingIMessageBottom
+                          : (hasWallpaper
+                              ? palette.incomingBubbleOnWallpaperFill
+                              : palette.incomingBubbleFill))),
+              gradientTopColor: isBlue && !msg.isScheduled
+                  ? palette.outgoingIMessageTop
+                  : null,
+              gradientBottomColor: isBlue && !msg.isScheduled
+                  ? palette.outgoingIMessageBottom
+                  : null,
+              dashedBorderColor:
+                  msg.isScheduled ? palette.sendLaterDashedBorder : null,
             ),
-            child: textWidget,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                _isOutgoing ? 13 : 18,
+                8,
+                _isOutgoing ? 18 : 13,
+                9,
+              ),
+              child: textWidget,
+            ),
           ),
         ),
       );

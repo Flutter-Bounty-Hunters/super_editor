@@ -2270,9 +2270,11 @@ class PlusAppsDrawerOverlay extends StatefulWidget {
   const PlusAppsDrawerOverlay({
     super.key,
     required this.controller,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final MessagesController controller;
+  final Animation<double> animation;
 
   @override
   State<PlusAppsDrawerOverlay> createState() => _PlusAppsDrawerOverlayState();
@@ -2286,6 +2288,7 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
     TextEditingController(),
   ];
   late DateTime _pickerDateTime;
+  ActiveComposerPanel _cachedPanel = ActiveComposerPanel.plusDrawer;
 
   @override
   void initState() {
@@ -2293,6 +2296,17 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
     final now = DateTime.now();
     _pickerDateTime = widget.controller.scheduledSendTime ??
         DateTime(now.year, now.month, now.day + 1, 9, 0);
+    if (_isOverlayPanel(widget.controller.activePanel)) {
+      _cachedPanel = widget.controller.activePanel;
+    }
+  }
+
+  bool _isOverlayPanel(ActiveComposerPanel panel) {
+    return panel == ActiveComposerPanel.plusDrawer ||
+        panel == ActiveComposerPanel.photoPicker ||
+        panel == ActiveComposerPanel.stickerPicker ||
+        panel == ActiveComposerPanel.pollCreator ||
+        panel == ActiveComposerPanel.locationPicker;
   }
 
   @override
@@ -2306,108 +2320,158 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = widget.controller.activePanel;
+    final activePanel = widget.controller.activePanel;
+    if (_isOverlayPanel(activePanel)) {
+      _cachedPanel = activePanel;
+    }
+    final panel = _cachedPanel;
     final palette = MessagesPalette.of(context);
     final isIMessage =
         widget.controller.activeThread.transport == MessageTransport.iMessage;
 
+    return AnimatedBuilder(
+      animation: widget.animation,
+      builder: (context, _) {
+        final rawT = widget.animation.value.clamp(0.0, 1.0);
+        final isReversing = widget.animation.status == AnimationStatus.reverse;
+        final curveT = isReversing
+            ? Curves.easeInCubic.transform(rawT)
+            : Curves.easeOutCubic.transform(rawT);
+
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: _buildPanelBody(
+            panel: panel,
+            palette: palette,
+            isIMessage: isIMessage,
+            curveT: curveT,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPanelBody({
+    required ActiveComposerPanel panel,
+    required MessagesPalette palette,
+    required bool isIMessage,
+    required double curveT,
+  }) {
     if (panel == ActiveComposerPanel.plusDrawer) {
+      final sigma = (18.0 * curveT).clamp(0.001, 18.0);
       return GestureDetector(
         key: const Key("plus_drawer_backdrop"),
         onTap: widget.controller.closePanels,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: Container(
-            color: Colors.black.withValues(alpha: palette.isDark ? 0.52 : 0.18),
+            color: Colors.black.withValues(
+              alpha: (palette.isDark ? 0.52 : 0.16) * curveT,
+            ),
             alignment: Alignment.bottomLeft,
-            padding: const EdgeInsets.fromLTRB(22, 0, 22, 86),
-            child: GestureDetector(
-              onTap: () {},
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _PlusDrawerRow(
-                      key: const Key("plus_item_camera"),
-                      icon: CupertinoIcons.camera_fill,
-                      color: const Color(0xFF636366),
-                      label: "Camera",
-                      palette: palette,
-                      onTap: () {
-                        widget.controller.toggleStagedPhoto(samplePhotoGallery[1]);
-                        widget.controller.closePanels();
-                      },
+            padding: const EdgeInsets.fromLTRB(22, 16, 22, 66),
+            child: Opacity(
+              opacity: curveT,
+              child: Transform.translate(
+                offset: Offset(0, (1.0 - curveT) * 28.0),
+                child: GestureDetector(
+                  onTap: () {},
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _PlusDrawerRow(
+                          key: const Key("plus_item_camera"),
+                          icon: CupertinoIcons.camera_fill,
+                          color: const Color(0xFF636366),
+                          label: "Camera",
+                          palette: palette,
+                          onTap: () {
+                            widget.controller
+                                .toggleStagedPhoto(samplePhotoGallery[1]);
+                            widget.controller.closePanels();
+                          },
+                        ),
+                        _PlusDrawerRow(
+                          key: const Key("plus_item_photos"),
+                          icon: CupertinoIcons.photo_fill_on_rectangle_fill,
+                          color: const Color(0xFFFF6B6B),
+                          label: "Photos",
+                          palette: palette,
+                          onTap: () => widget.controller
+                              .setActivePanel(ActiveComposerPanel.photoPicker),
+                        ),
+                        _PlusDrawerRow(
+                          key: const Key("plus_item_stickers"),
+                          icon: CupertinoIcons.smiley_fill,
+                          color: const Color(0xFFFFB800),
+                          label: "Stickers",
+                          palette: palette,
+                          onTap: () => widget.controller.setActivePanel(
+                            ActiveComposerPanel.stickerPicker,
+                          ),
+                        ),
+                        if (isIMessage)
+                          _PlusDrawerRow(
+                            key: const Key("plus_item_polls"),
+                            icon: CupertinoIcons.chart_bar_alt_fill,
+                            color: const Color(0xFFFF9500),
+                            label: "Polls",
+                            palette: palette,
+                            onTap: () => widget.controller.setActivePanel(
+                              ActiveComposerPanel.pollCreator,
+                            ),
+                          ),
+                        _PlusDrawerRow(
+                          key: const Key("plus_item_audio"),
+                          icon: CupertinoIcons.waveform,
+                          color: const Color(0xFFFF3B30),
+                          label: "Audio",
+                          palette: palette,
+                          onTap: () => widget.controller.setActivePanel(
+                            ActiveComposerPanel.audioRecorder,
+                          ),
+                        ),
+                        if (isIMessage)
+                          _PlusDrawerRow(
+                            key: const Key("plus_item_send_later"),
+                            icon: CupertinoIcons.clock_fill,
+                            color: const Color(0xFF0088FF),
+                            label: "Send Later",
+                            palette: palette,
+                            onTap: () {
+                              widget.controller
+                                  .setScheduledSendTime(_pickerDateTime);
+                              widget.controller.setActivePanel(
+                                ActiveComposerPanel.sendLaterPicker,
+                              );
+                            },
+                          ),
+                        _PlusDrawerRow(
+                          key: const Key("plus_item_location"),
+                          icon: CupertinoIcons.location_fill,
+                          color: const Color(0xFF34C759),
+                          label: "Location",
+                          palette: palette,
+                          onTap: () => widget.controller.setActivePanel(
+                            ActiveComposerPanel.locationPicker,
+                          ),
+                        ),
+                        if (isIMessage)
+                          _PlusDrawerRow(
+                            key: const Key("plus_item_backgrounds"),
+                            icon: CupertinoIcons.sparkles,
+                            color: const Color(0xFFAF52DE),
+                            label: "Backgrounds",
+                            palette: palette,
+                            onTap: widget.controller.openDetailsSheet,
+                          ),
+                      ],
                     ),
-                    _PlusDrawerRow(
-                      key: const Key("plus_item_photos"),
-                      icon: CupertinoIcons.photo_fill_on_rectangle_fill,
-                      color: const Color(0xFFFF6B6B),
-                      label: "Photos",
-                      palette: palette,
-                      onTap: () => widget.controller
-                          .setActivePanel(ActiveComposerPanel.photoPicker),
-                    ),
-                    _PlusDrawerRow(
-                      key: const Key("plus_item_stickers"),
-                      icon: CupertinoIcons.smiley_fill,
-                      color: const Color(0xFFFFB800),
-                      label: "Stickers",
-                      palette: palette,
-                      onTap: () => widget.controller
-                          .setActivePanel(ActiveComposerPanel.stickerPicker),
-                    ),
-                    if (isIMessage)
-                      _PlusDrawerRow(
-                        key: const Key("plus_item_polls"),
-                        icon: CupertinoIcons.chart_bar_alt_fill,
-                        color: const Color(0xFFFF9500),
-                        label: "Polls",
-                        palette: palette,
-                        onTap: () => widget.controller
-                            .setActivePanel(ActiveComposerPanel.pollCreator),
-                      ),
-                    _PlusDrawerRow(
-                      key: const Key("plus_item_audio"),
-                      icon: CupertinoIcons.waveform,
-                      color: const Color(0xFFFF3B30),
-                      label: "Audio",
-                      palette: palette,
-                      onTap: () => widget.controller
-                          .setActivePanel(ActiveComposerPanel.audioRecorder),
-                    ),
-                    if (isIMessage)
-                      _PlusDrawerRow(
-                        key: const Key("plus_item_send_later"),
-                        icon: CupertinoIcons.clock_fill,
-                        color: const Color(0xFF0088FF),
-                        label: "Send Later",
-                        palette: palette,
-                        onTap: () {
-                          widget.controller.setScheduledSendTime(_pickerDateTime);
-                          widget.controller
-                              .setActivePanel(ActiveComposerPanel.sendLaterPicker);
-                        },
-                      ),
-                    _PlusDrawerRow(
-                      key: const Key("plus_item_location"),
-                      icon: CupertinoIcons.location_fill,
-                      color: const Color(0xFF34C759),
-                      label: "Location",
-                      palette: palette,
-                      onTap: () => widget.controller
-                          .setActivePanel(ActiveComposerPanel.locationPicker),
-                    ),
-                    if (isIMessage)
-                      _PlusDrawerRow(
-                        key: const Key("plus_item_backgrounds"),
-                        icon: CupertinoIcons.sparkles,
-                        color: const Color(0xFFAF52DE),
-                        label: "Backgrounds",
-                        palette: palette,
-                        onTap: widget.controller.openDetailsSheet,
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -2416,8 +2480,10 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
       );
     }
 
+    Widget sheet = const SizedBox.shrink();
     if (panel == ActiveComposerPanel.photoPicker) {
-      return _BottomActionSheetShell(
+      sheet = _BottomActionSheetShell(
+        key: const ValueKey("sheet_photo_picker"),
         title: "Photos",
         palette: palette,
         onClose: widget.controller.closePanels,
@@ -2447,14 +2513,20 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                         colors: photo.gradientColors,
                       ),
                       border: selected
-                          ? Border.all(color: palette.sendButtonBlue, width: 2.5)
+                          ? Border.all(
+                              color: palette.sendButtonBlue,
+                              width: 2.5,
+                            )
                           : null,
                     ),
                     alignment: Alignment.center,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(photo.iconEmoji, style: const TextStyle(fontSize: 30)),
+                        Text(
+                          photo.iconEmoji,
+                          style: const TextStyle(fontSize: 30),
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           photo.title,
@@ -2494,10 +2566,9 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
           },
         ),
       );
-    }
-
-    if (panel == ActiveComposerPanel.stickerPicker) {
-      return _BottomActionSheetShell(
+    } else if (panel == ActiveComposerPanel.stickerPicker) {
+      sheet = _BottomActionSheetShell(
+        key: const ValueKey("sheet_sticker_picker"),
         title: "Stickers",
         palette: palette,
         onClose: widget.controller.closePanels,
@@ -2531,10 +2602,9 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
           },
         ),
       );
-    }
-
-    if (panel == ActiveComposerPanel.pollCreator) {
-      return _BottomActionSheetShell(
+    } else if (panel == ActiveComposerPanel.pollCreator) {
+      sheet = _BottomActionSheetShell(
+        key: const ValueKey("sheet_poll_creator"),
         title: "Create Poll",
         palette: palette,
         onClose: widget.controller.closePanels,
@@ -2547,7 +2617,10 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                 key: const Key("poll_question_field"),
                 controller: _pollQuestionController,
                 placeholder: "Message or question (optional)",
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
                 style: TextStyle(color: palette.primaryText, fontSize: 15.5),
                 decoration: BoxDecoration(
                   color: palette.isDark
@@ -2564,8 +2637,12 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                     key: Key("poll_choice_field_$i"),
                     controller: _pollChoiceControllers[i],
                     placeholder: "Choice ${i + 1}",
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    style: TextStyle(color: palette.primaryText, fontSize: 15.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    style:
+                        TextStyle(color: palette.primaryText, fontSize: 15.5),
                     decoration: BoxDecoration(
                       color: palette.pollInactiveFill,
                       borderRadius: BorderRadius.circular(18),
@@ -2599,7 +2676,10 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                   const SizedBox(width: 8),
                   CupertinoButton.filled(
                     key: const Key("poll_send_button"),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                     onPressed: () {
                       final options = <PollOption>[];
@@ -2620,7 +2700,9 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                         return;
                       }
                       widget.controller.sendMessage(
-                        text: AttributedText(_pollQuestionController.text.trim()),
+                        text: AttributedText(
+                          _pollQuestionController.text.trim(),
+                        ),
                         poll: MessagePoll(
                           id: "poll_${DateTime.now().millisecondsSinceEpoch}",
                           options: options,
@@ -2635,31 +2717,9 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
           ),
         ),
       );
-    }
-
-    if (panel == ActiveComposerPanel.sendLaterPicker) {
-      return _BottomActionSheetShell(
-        title: "Send Later",
-        palette: palette,
-        onClose: widget.controller.closePanels,
-        child: SizedBox(
-          height: 196,
-          child: CupertinoDatePicker(
-            mode: CupertinoDatePickerMode.dateAndTime,
-            initialDateTime: _pickerDateTime,
-            minimumDate: DateTime.now(),
-            maximumDate: DateTime.now().add(const Duration(days: 14)),
-            onDateTimeChanged: (dt) {
-              _pickerDateTime = dt;
-              widget.controller.setScheduledSendTime(dt);
-            },
-          ),
-        ),
-      );
-    }
-
-    if (panel == ActiveComposerPanel.locationPicker) {
-      return _BottomActionSheetShell(
+    } else if (panel == ActiveComposerPanel.locationPicker) {
+      sheet = _BottomActionSheetShell(
+        key: const ValueKey("sheet_location_picker"),
         title: "Send Location",
         palette: palette,
         onClose: widget.controller.closePanels,
@@ -2727,7 +2787,14 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
       );
     }
 
-    return const SizedBox.shrink();
+    return Opacity(
+      key: ValueKey("sheet_wrap_${panel.name}"),
+      opacity: curveT,
+      child: Transform.translate(
+        offset: Offset(0, (1.0 - curveT) * 32.0),
+        child: sheet,
+      ),
+    );
   }
 }
 
@@ -2753,13 +2820,13 @@ class _PlusDrawerRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 5.5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: color,
@@ -2771,13 +2838,13 @@ class _PlusDrawerRow extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(icon, size: 20, color: Colors.white),
+              child: Icon(icon, size: 18, color: Colors.white),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 13),
             Text(
               label,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 16.5,
                 fontWeight: FontWeight.w500,
                 color: palette.isDark ? Colors.white : Colors.black,
               ),
@@ -2791,6 +2858,7 @@ class _PlusDrawerRow extends StatelessWidget {
 
 class _BottomActionSheetShell extends StatelessWidget {
   const _BottomActionSheetShell({
+    super.key,
     required this.title,
     required this.palette,
     required this.onClose,

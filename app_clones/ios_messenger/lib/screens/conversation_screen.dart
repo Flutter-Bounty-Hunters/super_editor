@@ -33,8 +33,9 @@ class ConversationScreen extends StatefulWidget {
 }
 
 class _ConversationScreenState extends State<ConversationScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const _formattingSheetHeight = 289.0;
+  static const _sendLaterSheetHeight = 208.0;
 
   late MutableDocument _document;
   late MutableDocumentComposer _composer;
@@ -43,6 +44,8 @@ class _ConversationScreenState extends State<ConversationScreen>
   final _scrollController = _SheetTrackingScrollController();
   late final AnimationController _formattingSheetController;
   late final Animation<double> _formattingSheetCurve;
+  late final AnimationController _sendLaterSheetController;
+  late final Animation<double> _sendLaterSheetCurve;
 
   var _timestampRevealFraction = 0.0;
   PhotoAttachment? _lightboxPhoto;
@@ -74,6 +77,25 @@ class _ConversationScreenState extends State<ConversationScreen>
       reverseCurve: Curves.easeInOutCubic,
     );
 
+    _sendLaterSheetController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 240),
+      value: widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker
+          ? 1.0
+          : 0.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed) {
+          _scrollController.lockToBottom = false;
+        }
+      });
+    _sendLaterSheetCurve = CurvedAnimation(
+      parent: _sendLaterSheetController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInOutCubic,
+    );
+
     _lastThreadId = widget.controller.activeThread.id;
     _knownMessageIds
       ..clear()
@@ -100,6 +122,10 @@ class _ConversationScreenState extends State<ConversationScreen>
       _scrollController.lockToBottom = false;
       _formattingSheetController.value =
           widget.controller.activePanel == ActiveComposerPanel.textEffects
+              ? 1.0
+              : 0.0;
+      _sendLaterSheetController.value =
+          widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker
               ? 1.0
               : 0.0;
       _resetComposerDocument();
@@ -155,6 +181,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
     _formattingSheetController.dispose();
+    _sendLaterSheetController.dispose();
     _scrollController.dispose();
     _composerFocusNode.dispose();
     _composer.dispose();
@@ -169,6 +196,10 @@ class _ConversationScreenState extends State<ConversationScreen>
         widget.controller.activePanel == ActiveComposerPanel.textEffects;
     final wasFormattingSheet =
         _lastActivePanel == ActiveComposerPanel.textEffects;
+    final showSendLaterSheet =
+        widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker;
+    final wasSendLaterSheet =
+        _lastActivePanel == ActiveComposerPanel.sendLaterPicker;
 
     var messageAdded = false;
     if (threadSwitched) {
@@ -197,8 +228,8 @@ class _ConversationScreenState extends State<ConversationScreen>
       return;
     }
 
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (showFormattingSheet != wasFormattingSheet) {
-      final reduceMotion = MediaQuery.disableAnimationsOf(context);
       if (showFormattingSheet) {
         final nearBottom = !_scrollController.hasClients ||
             (_scrollController.position.maxScrollExtent -
@@ -220,14 +251,36 @@ class _ConversationScreenState extends State<ConversationScreen>
       }
     }
 
+    if (showSendLaterSheet != wasSendLaterSheet) {
+      if (showSendLaterSheet) {
+        final nearBottom = !_scrollController.hasClients ||
+            (_scrollController.position.maxScrollExtent -
+                    _scrollController.offset) <=
+                64.0;
+        _scrollController.lockToBottom = nearBottom && !reduceMotion;
+        if (reduceMotion) {
+          _sendLaterSheetController.value = 1.0;
+        } else {
+          _sendLaterSheetController.forward();
+        }
+      } else {
+        _scrollController.lockToBottom = false;
+        if (reduceMotion) {
+          _sendLaterSheetController.value = 0.0;
+        } else {
+          _sendLaterSheetController.reverse();
+        }
+      }
+    }
+
     setState(() {});
     if (threadSwitched) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
     } else if (messageAdded) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _animateToBottom());
-    } else if (showFormattingSheet &&
-        !wasFormattingSheet &&
-        MediaQuery.disableAnimationsOf(context)) {
+    } else if ((showFormattingSheet && !wasFormattingSheet ||
+            showSendLaterSheet && !wasSendLaterSheet) &&
+        reduceMotion) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
     }
   }
@@ -364,7 +417,6 @@ class _ConversationScreenState extends State<ConversationScreen>
             widget.controller.activePanel == ActiveComposerPanel.photoPicker ||
             widget.controller.activePanel == ActiveComposerPanel.stickerPicker ||
             widget.controller.activePanel == ActiveComposerPanel.pollCreator ||
-            widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker ||
             widget.controller.activePanel == ActiveComposerPanel.locationPicker;
 
     final contextMenuMsg =
@@ -383,6 +435,11 @@ class _ConversationScreenState extends State<ConversationScreen>
         (widget.controller.replyingToMessageId != null ? 44.0 : 0.0) +
         (widget.controller.stagedPhotos.isNotEmpty ? 84.0 : 0.0) +
         (widget.controller.scheduledSendTime != null ? 36.0 : 0.0);
+
+    final sheetAnimations = Listenable.merge([
+      _formattingSheetCurve,
+      _sendLaterSheetCurve,
+    ]);
 
     return Scaffold(
       backgroundColor: palette.canvasBackground,
@@ -419,10 +476,11 @@ class _ConversationScreenState extends State<ConversationScreen>
               }
             },
             child: AnimatedBuilder(
-              animation: _formattingSheetCurve,
+              animation: sheetAnimations,
               builder: (context, _) {
                 final bottomInset = baseComposerReserve +
-                    _formattingSheetHeight * _formattingSheetCurve.value;
+                    _formattingSheetHeight * _formattingSheetCurve.value +
+                    _sendLaterSheetHeight * _sendLaterSheetCurve.value;
                 return _buildTranscriptList(
                   context: context,
                   palette: palette,
@@ -498,19 +556,20 @@ class _ConversationScreenState extends State<ConversationScreen>
                         rootMessage: focusedRootMsg,
                         topSafe: topSafe,
                         bottomReserve: baseComposerReserve +
-                            _formattingSheetHeight * _formattingSheetCurve.value,
+                            _formattingSheetHeight * _formattingSheetCurve.value +
+                            _sendLaterSheetHeight * _sendLaterSheetCurve.value,
                         animation: anim,
                       ),
             ),
           ),
 
-          // 6. Floating Liquid Glass Composer Bar + inline Text Formatting/Effects Sheet (`S01`–`S04`, `S09`).
+          // 6. Floating Liquid Glass Composer Bar + inline Text Formatting/Effects & Send Later Sheets (`S01`–`S04`, `S09`).
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
             child: AnimatedBuilder(
-              animation: _formattingSheetCurve,
+              animation: sheetAnimations,
               builder: (context, _) {
                 return MessagesComposerBar(
                   controller: widget.controller,
@@ -521,6 +580,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                   onSend: _handleSend,
                   onLongPressSend: _handleLongPressSend,
                   textEffectsSheetProgress: _formattingSheetCurve.value,
+                  sendLaterSheetProgress: _sendLaterSheetCurve.value,
                 );
               },
             ),
@@ -535,18 +595,16 @@ class _ConversationScreenState extends State<ConversationScreen>
             ),
           ),
 
-          // 8. Plus (`+`) Apps Drawer & Sub-Sheets (Photos, Stickers, Polls, Send Later, Location).
+          // 8. Plus (`+`) Apps Drawer & Sub-Sheets (Photos, Stickers, Polls, Location).
           Positioned.fill(
             child: _AnimatedOverlayPresence(
               enterDuration: const Duration(milliseconds: 260),
               exitDuration: const Duration(milliseconds: 200),
               builder: !showPlusOverlay
                   ? null
-                  : (context, anim) => _fadeSlideOverlay(
+                  : (context, anim) => PlusAppsDrawerOverlay(
+                        controller: widget.controller,
                         animation: anim,
-                        child: PlusAppsDrawerOverlay(
-                          controller: widget.controller,
-                        ),
                       ),
             ),
           ),

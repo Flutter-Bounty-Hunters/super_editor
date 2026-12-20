@@ -24,6 +24,7 @@ class MessagesComposerBar extends StatefulWidget {
     required this.onSend,
     required this.onLongPressSend,
     this.textEffectsSheetProgress,
+    this.sendLaterSheetProgress,
   });
 
   final MessagesController controller;
@@ -34,6 +35,7 @@ class MessagesComposerBar extends StatefulWidget {
   final VoidCallback onSend;
   final VoidCallback onLongPressSend;
   final double? textEffectsSheetProgress;
+  final double? sendLaterSheetProgress;
 
   @override
   State<MessagesComposerBar> createState() => _MessagesComposerBarState();
@@ -308,6 +310,18 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
               ),
             ),
           ),
+        if (widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker ||
+            (widget.sendLaterSheetProgress ?? 0.0) > 0.001)
+          ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: (widget.sendLaterSheetProgress ?? 1.0).clamp(0.0, 1.0),
+              child: SendLaterPickerSheet(
+                palette: palette,
+                controller: widget.controller,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -520,10 +534,23 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Send Later dashed blue strip inside composer (`S09`)
-          if (scheduledTime != null) ...[
-            _buildSendLaterComposerStrip(palette, scheduledTime),
-            const SizedBox(height: 6),
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: scheduledTime == null
+                  ? const SizedBox.shrink(key: ValueKey("send_later_strip_none"))
+                  : Padding(
+                      key: const ValueKey("send_later_strip_active"),
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: _buildSendLaterComposerStrip(palette, scheduledTime),
+                    ),
+            ),
+          ),
           // Staged photo thumbnails with remove buttons
           if (stagedPhotos.isNotEmpty) ...[
             SizedBox(
@@ -708,7 +735,9 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                   key: const Key("composer_send_button"),
                   onTap: widget.onSend,
                   onLongPress: isIMessage ? widget.onLongPressSend : null,
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
                     width: 40,
                     height: 28,
                     decoration: BoxDecoration(
@@ -763,40 +792,79 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
         "${weekdays[time.weekday - 1]}, ${months[time.month - 1]} ${time.day} at $hour12:$min $ampm";
 
     return GestureDetector(
-      onTap: () => widget.controller.setActivePanel(ActiveComposerPanel.sendLaterPicker),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: palette.sendLaterDashedBorder,
-            width: 1.2,
-          ),
+      key: const Key("composer_send_later_pill"),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (widget.controller.activePanel == ActiveComposerPanel.sendLaterPicker) {
+          widget.controller.closePanels();
+        } else {
+          widget.controller.setActivePanel(ActiveComposerPanel.sendLaterPicker);
+        }
+      },
+      child: CustomPaint(
+        painter: _DashedRRectPainter(
+          color: palette.sendLaterDashedBorder,
+          radius: 14,
+          strokeWidth: 1.35,
+          dashLength: 5.5,
+          gapLength: 4.0,
         ),
-        child: Row(
-          children: [
-            Icon(CupertinoIcons.clock_fill, size: 15, color: palette.sendButtonBlue),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                "$formatted ›",
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                  color: palette.sendButtonBlue,
-                ),
-              ),
-            ),
-            GestureDetector(
-              key: const Key("composer_clear_schedule"),
-              onTap: () => widget.controller.setScheduledSendTime(null),
-              child: Icon(
-                CupertinoIcons.xmark,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: palette.isDark
+                ? palette.sendLaterPillFill.withValues(alpha: 0.45)
+                : palette.sendLaterPillFill.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                CupertinoIcons.clock_fill,
                 size: 15,
                 color: palette.sendButtonBlue,
               ),
-            ),
-          ],
+              const SizedBox(width: 6),
+              Expanded(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        formatted,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: palette.sendButtonBlue,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      size: 12,
+                      color: palette.sendButtonBlue,
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                key: const Key("composer_clear_schedule"),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => widget.controller.setScheduledSendTime(null),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Icon(
+                    CupertinoIcons.xmark,
+                    size: 14.5,
+                    color: palette.sendButtonBlue,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1108,4 +1176,134 @@ class _TextEffectsButtonGlyph extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Official Apple iOS 26 docked **Send Later** Cupertino wheel date/time picker (`S09`),
+/// sitting cleanly beneath the floating Liquid Glass composer bar so the dashed blue
+/// schedule strip updates live as the user scrolls the date/time wheels.
+class SendLaterPickerSheet extends StatefulWidget {
+  const SendLaterPickerSheet({
+    super.key,
+    required this.palette,
+    required this.controller,
+  });
+
+  final MessagesPalette palette;
+  final MessagesController controller;
+
+  @override
+  State<SendLaterPickerSheet> createState() => _SendLaterPickerSheetState();
+}
+
+class _SendLaterPickerSheetState extends State<SendLaterPickerSheet> {
+  late DateTime _initialDateTime;
+  late DateTime _minimumDate;
+  late DateTime _maximumDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _minimumDate = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    _maximumDate = _minimumDate.add(const Duration(days: 14));
+    final staged = widget.controller.scheduledSendTime;
+    final defaultTime = DateTime(now.year, now.month, now.day + 1, 9, 0);
+    _initialDateTime = (staged != null && !staged.isBefore(_minimumDate))
+        ? staged
+        : defaultTime;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+    return Container(
+      key: const Key("send_later_picker_sheet"),
+      color: palette.canvasBackground,
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
+      child: Container(
+        height: 196,
+        decoration: BoxDecoration(
+          color: palette.isDark
+              ? const Color(0xFF1C1C1E)
+              : const Color(0xFFF6F6F8),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: palette.isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0x0D000000),
+            width: 0.8,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: CupertinoTheme(
+          data: CupertinoThemeData(
+            brightness: palette.isDark ? Brightness.dark : Brightness.light,
+            textTheme: CupertinoTextThemeData(
+              dateTimePickerTextStyle: TextStyle(
+                fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                fontSize: 19,
+                color: palette.primaryText,
+              ),
+            ),
+          ),
+          child: CupertinoDatePicker(
+            key: const Key("send_later_date_picker"),
+            mode: CupertinoDatePickerMode.dateAndTime,
+            initialDateTime: _initialDateTime,
+            minimumDate: _minimumDate,
+            maximumDate: _maximumDate,
+            onDateTimeChanged: widget.controller.setScheduledSendTime,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({
+    required this.color,
+    required this.radius,
+    this.strokeWidth = 1.35,
+    this.dashLength = 5.5,
+    this.gapLength = 4.0,
+  });
+
+  final Color color;
+  final double radius;
+  final double strokeWidth;
+  final double dashLength;
+  final double gapLength;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(strokeWidth * 0.5),
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = math.min(distance + dashLength, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashLength + gapLength;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.radius != radius ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.dashLength != dashLength ||
+      oldDelegate.gapLength != gapLength;
 }
