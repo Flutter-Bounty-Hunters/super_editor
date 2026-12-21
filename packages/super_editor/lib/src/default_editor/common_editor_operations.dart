@@ -1680,7 +1680,7 @@ class CommonEditorOperations {
   }
 
   /// Adds the given [attributions] to the [DocumentComposer]'s input
-  /// mode so that any new plain text inserted using [insertPlainText()]
+  /// mode so that any new plain text inserted with an [InsertPlainTextAtCaretRequest]
   /// will contain the given [attributions].
   ///
   /// Always returns [true].
@@ -1690,7 +1690,7 @@ class CommonEditorOperations {
   }
 
   /// Removes the given [attributions] from the [DocumentComposer]'s input
-  /// mode so that any new plain text inserted using [insertPlainText()]
+  /// mode so that any new plain text inserted with an [InsertPlainTextAtCaretRequest]
   /// **doesn't** contain the given [attributions].
   ///
   /// Always returns [true].

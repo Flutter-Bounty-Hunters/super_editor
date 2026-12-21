@@ -118,6 +118,12 @@ class SingleColumnStylesheetStyler extends SingleColumnLayoutStylePhase {
     required Map<String, dynamic> newStyles,
   }) {
     for (final entry in newStyles.entries) {
+      if (entry.value == null) {
+        // A `null` value means the rule has no opinion about this key, so any
+        // earlier value stands.
+        continue;
+      }
+
       if (existingStyles.containsKey(entry.key)) {
         // Try to merge. If we can't, then overwrite.
         final oldValue = existingStyles[entry.key];
@@ -127,6 +133,8 @@ class SingleColumnStylesheetStyler extends SingleColumnLayoutStylePhase {
           existingStyles[entry.key] = oldValue.merge(newValue);
         } else if (oldValue is CascadingPadding && newValue is CascadingPadding) {
           existingStyles[entry.key] = newValue.applyOnTopOf(oldValue);
+        } else {
+          existingStyles[entry.key] = newValue;
         }
       } else {
         // This is a new entry, just set it.
