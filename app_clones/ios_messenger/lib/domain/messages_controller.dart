@@ -612,6 +612,10 @@ class MessagesController extends ChangeNotifier {
   // --- Polls (iOS 26) ---
 
   void togglePollVote(String messageId, String optionId) {
+    castPollVoteAs(messageId, optionId, currentUserId);
+  }
+
+  void castPollVoteAs(String messageId, String optionId, String voterId) {
     _updateActiveThread((thread) {
       final updated = thread.messages.map((m) {
         if (m.id != messageId || m.poll == null) {
@@ -622,10 +626,10 @@ class MessagesController extends ChangeNotifier {
             return opt;
           }
           final voters = List<String>.from(opt.voterIds);
-          if (voters.contains(currentUserId)) {
-            voters.remove(currentUserId);
+          if (voters.contains(voterId)) {
+            voters.remove(voterId);
           } else {
-            voters.add(currentUserId);
+            voters.add(voterId);
           }
           return opt.copyWith(voterIds: voters);
         }).toList();

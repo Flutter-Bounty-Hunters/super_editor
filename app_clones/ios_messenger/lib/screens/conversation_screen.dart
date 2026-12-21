@@ -46,6 +46,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   late final Animation<double> _formattingSheetCurve;
   late final AnimationController _sendLaterSheetController;
   late final Animation<double> _sendLaterSheetCurve;
+  late final AnimationController _pollGrowthScrollLockController;
 
   var _timestampRevealFraction = 0.0;
   PhotoAttachment? _lightboxPhoto;
@@ -53,6 +54,17 @@ class _ConversationScreenState extends State<ConversationScreen>
   ActiveComposerPanel _lastActivePanel = ActiveComposerPanel.none;
   final Set<String> _knownMessageIds = {};
   final Set<String> _newlySentMessageIds = {};
+  var _lastPollOptionCount = 0;
+
+  int _countPollOptions(ConversationThread thread) {
+    var count = 0;
+    for (final msg in thread.messages) {
+      if (msg.poll != null) {
+        count += msg.poll!.options.length;
+      }
+    }
+    return count;
+  }
 
   @override
   void initState() {
@@ -96,10 +108,21 @@ class _ConversationScreenState extends State<ConversationScreen>
       reverseCurve: Curves.easeInOutCubic,
     );
 
+    _pollGrowthScrollLockController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed) {
+          _scrollController.lockToBottom = false;
+        }
+      });
+
     _lastThreadId = widget.controller.activeThread.id;
     _knownMessageIds
       ..clear()
       ..addAll(widget.controller.activeThread.messages.map((m) => m.id));
+    _lastPollOptionCount = _countPollOptions(widget.controller.activeThread);
     _lastActivePanel = widget.controller.activePanel;
     widget.controller.addListener(_onControllerChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -118,6 +141,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         ..clear()
         ..addAll(widget.controller.activeThread.messages.map((m) => m.id));
       _newlySentMessageIds.clear();
+      _lastPollOptionCount = _countPollOptions(widget.controller.activeThread);
       _lastActivePanel = widget.controller.activePanel;
       _scrollController.lockToBottom = false;
       _formattingSheetController.value =
@@ -182,6 +206,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     widget.controller.removeListener(_onControllerChanged);
     _formattingSheetController.dispose();
     _sendLaterSheetController.dispose();
+    _pollGrowthScrollLockController.dispose();
     _scrollController.dispose();
     _composerFocusNode.dispose();
     _composer.dispose();
@@ -202,6 +227,8 @@ class _ConversationScreenState extends State<ConversationScreen>
         _lastActivePanel == ActiveComposerPanel.sendLaterPicker;
 
     var messageAdded = false;
+    final currentPollOptionCount = _countPollOptions(currentThread);
+    var pollOptionAdded = false;
     if (threadSwitched) {
       _knownMessageIds
         ..clear()
@@ -215,6 +242,9 @@ class _ConversationScreenState extends State<ConversationScreen>
           _newlySentMessageIds.add(msg.id);
         }
       }
+      if (!messageAdded && currentPollOptionCount > _lastPollOptionCount) {
+        pollOptionAdded = true;
+      }
       _knownMessageIds
         ..clear()
         ..addAll(currentIds);
@@ -222,6 +252,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     }
 
     _lastThreadId = currentThread.id;
+    _lastPollOptionCount = currentPollOptionCount;
     _lastActivePanel = widget.controller.activePanel;
 
     if (!mounted) {
@@ -269,6 +300,21 @@ class _ConversationScreenState extends State<ConversationScreen>
           _sendLaterSheetController.value = 0.0;
         } else {
           _sendLaterSheetController.reverse();
+        }
+      }
+    }
+
+    if (pollOptionAdded) {
+      final nearBottom = !_scrollController.hasClients ||
+          (_scrollController.position.maxScrollExtent -
+                  _scrollController.offset) <=
+              80.0;
+      if (nearBottom) {
+        if (reduceMotion) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+        } else {
+          _scrollController.lockToBottom = true;
+          _pollGrowthScrollLockController.forward(from: 0.0);
         }
       }
     }

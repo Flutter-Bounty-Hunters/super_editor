@@ -1109,6 +1109,138 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 11: Interactive Group Polls (Create, Live Voting & Add Choice, `S10`)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("11")) {
+        // Tight iPhone-width stage (400×464 @ 2.25× = exact 900×1044, 0.86:1)
+        // framing + Apps Drawer -> Polls -> Create Poll sheet -> live vote tapping +
+        // teammate voter avatars widening pills -> inline Add Choice.
+        const stageSize = Size(400, 464);
+        final controller = _createClip11Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/11_interactive_group_polls.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: clean Light Mode group chat before opening + drawer
+            await stage.hold(420);
+
+            // Step 1: Touch-tap `+` button -> frosted iOS 26 Apps Drawer blurs in
+            await stage.touchTap(
+              find.byKey(const Key("composer_plus_button")),
+              afterMs: 480,
+            );
+            expect(find.byKey(const Key("plus_item_polls")), findsOneWidget);
+
+            // Step 2: Tap `Polls` -> drawer transitions smoothly to Create Poll sheet
+            await stage.touchTap(
+              find.byKey(const Key("plus_item_polls")),
+              afterMs: 460,
+            );
+            expect(find.byKey(const Key("poll_question_field")), findsOneWidget);
+
+            // Step 3: Fill question + 3 choices character by character; watch
+            // Send Poll smoothly illuminate once 2 choices are entered
+            await stage.typeCupertinoField(
+              find.byKey(const Key("poll_question_field")),
+              "Dinner Saturday?",
+              framesPerChar: 1,
+            );
+            await stage.typeCupertinoField(
+              find.byKey(const Key("poll_choice_field_0")),
+              "Ramen Nagi",
+              framesPerChar: 1,
+            );
+            await stage.typeCupertinoField(
+              find.byKey(const Key("poll_choice_field_1")),
+              "Nopa",
+              framesPerChar: 1,
+            );
+            await stage.typeCupertinoField(
+              find.byKey(const Key("poll_choice_field_2")),
+              "Tartine",
+              framesPerChar: 1,
+            );
+            await stage.hold(280);
+
+            // Step 4: Tap `Send Poll` -> sheet closes as blue question bubble +
+            // stacked cream poll pills & Add Choice animate into the chat
+            await stage.touchTap(
+              find.byKey(const Key("poll_send_button")),
+              afterMs: 680,
+            );
+            final pollMsg = controller.activeThread.messages.last;
+            expect(pollMsg.poll, isNotNull);
+            final options = pollMsg.poll!.options;
+            expect(options, hasLength(3));
+
+            // Step 5: Touch-tap `Ramen Nagi` to cast our vote -> pill smoothly fills
+            // warm amber, ink turns white, hollow ring fades out, and pill widens
+            await stage.touchTap(
+              find.byKey(Key("poll_option_${options[0].id}")),
+              afterMs: 560,
+            );
+
+            // Step 6: Live teammate votes roll in -> overlapping voter avatars stack
+            // and pills dynamically widen to reflect vote share (matching S10)
+            controller.castPollVoteAs(pollMsg.id, options[1].id, "elena");
+            await stage.recordAnimation(320);
+            controller.castPollVoteAs(pollMsg.id, options[1].id, "priya");
+            await stage.recordAnimation(340);
+            controller.castPollVoteAs(pollMsg.id, options[0].id, "jordan");
+            await stage.recordAnimation(420);
+
+            // Step 7: Touch-tap `Add Choice` below the poll -> inline cream input
+            // smoothly expands, type "Burma Superstar", and tap checkmark to append
+            await stage.touchTap(
+              find.byKey(Key("poll_add_choice_button_${pollMsg.id}")),
+              afterMs: 360,
+            );
+            expect(
+              find.byKey(Key("poll_add_choice_input_${pollMsg.id}")),
+              findsOneWidget,
+            );
+            await stage.typeCupertinoField(
+              find.byKey(Key("poll_add_choice_input_${pollMsg.id}")),
+              "Burma Superstar",
+              tapFirst: false,
+              framesPerChar: 1,
+            );
+            await stage.hold(220);
+
+            await stage.touchTap(
+              find.byKey(Key("poll_add_choice_submit_${pollMsg.id}")),
+              afterMs: 1080,
+            );
+            expect(
+              controller.messageById(pollMsg.id)!.poll!.options,
+              hasLength(4),
+            );
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1673,6 +1805,68 @@ MessagesController _createClip10Controller() {
   return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
 }
 
+MessagesController _createClip11Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const jordan = ChatParticipant(
+    id: "jordan",
+    fullName: "Jordan Brooks",
+    shortName: "Jordan",
+    initials: "JB",
+    avatarColor: Color(0xFF1BA99E),
+  );
+  const priya = ChatParticipant(
+    id: "priya",
+    fullName: "Priya Patel",
+    shortName: "Priya",
+    initials: "PP",
+    avatarColor: Color(0xFF39B56A),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip11",
+    title: "Weekend Crew",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, jordan, priya, me],
+    messages: [
+      ChatMessage(
+        id: "c11_m0",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 9)),
+        text: AttributedText("Saturday dinner crew — any cravings yet?"),
+      ),
+      ChatMessage(
+        id: "c11_m1",
+        senderId: "jordan",
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Honestly down for anything, too many good spots"),
+      ),
+      ChatMessage(
+        id: "c11_m2",
+        senderId: "priya",
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Someone narrow this down before we starve"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
 // =============================================================================
 // Stage Runner & Deterministic Video Driver
 // =============================================================================
@@ -1925,6 +2119,35 @@ class _IosMessengerDemoStage {
         await tester.pump(_frameDuration);
         await captureFrame(repeat: framesPerChar);
       }
+    }
+  }
+
+  /// Smoothly types [text] character-by-character into a `CupertinoTextField`
+  /// (e.g. Create Poll sheet inputs or inline Add Choice).
+  Future<void> typeCupertinoField(
+    Finder finder,
+    String text, {
+    bool tapFirst = true,
+    int framesPerChar = 1,
+  }) async {
+    expect(finder, findsOneWidget);
+    if (tapFirst) {
+      await touchTap(finder, afterMs: 90);
+    }
+    hideTouch();
+    final editableFinder = find.descendant(
+      of: finder,
+      matching: find.byType(EditableText),
+    );
+    await tester.showKeyboard(
+      editableFinder.evaluate().isNotEmpty ? editableFinder : finder,
+    );
+    final buffer = StringBuffer();
+    for (final rune in text.runes) {
+      buffer.writeCharCode(rune);
+      tester.testTextInput.enterText(buffer.toString());
+      await tester.pump(_frameDuration);
+      await captureFrame(repeat: framesPerChar);
     }
   }
 

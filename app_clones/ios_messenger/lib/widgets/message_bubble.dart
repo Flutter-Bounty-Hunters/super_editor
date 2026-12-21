@@ -88,6 +88,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   var _isSwipingReply = false;
   var _addingPollChoice = false;
   final _pollChoiceController = TextEditingController();
+  late final Set<String> _initialPollOptionIds;
   late final AnimationController _bubbleEffectController;
   late final AnimationController _entranceController;
   late final AnimationController _editHistoryController;
@@ -100,6 +101,9 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   @override
   void initState() {
     super.initState();
+    _initialPollOptionIds = {
+      ...?widget.message.poll?.options.map((o) => o.id),
+    };
     _bubbleEffectController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 720),
@@ -1613,7 +1617,8 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
   }
 
   /// Interactive iOS 26 Poll Stack (`S10`): stacked amber/cream option pills with
-  /// overlapping voter avatars, live tap-to-vote, and inline `Add Choice`.
+  /// vote-proportional widths, overlapping voter avatars, live tap-to-vote, and
+  /// smooth inline `Add Choice`.
   Widget _buildPollOptionsStack(MessagesPalette palette, MessagePoll poll) {
     final maxVotes = poll.maxVotes;
     final alignEnd = _isOutgoing;
@@ -1622,157 +1627,354 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
       crossAxisAlignment:
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        for (final opt in poll.options) ...[
-          _buildPollOptionPill(
-            palette: palette,
-            option: opt,
-            isLeading: maxVotes > 0 && opt.voterIds.length == maxVotes,
-            isVotedByMe: opt.voterIds.contains(currentUserId),
-          ),
-          const SizedBox(height: 6),
-        ],
-        if (_addingPollChoice)
-          Container(
-            width: 228,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: palette.pollInactiveFill,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: palette.pollActiveFill, width: 1.2),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CupertinoTextField(
-                    controller: _pollChoiceController,
-                    autofocus: true,
-                    placeholder: "New choice...",
-                    padding: EdgeInsets.zero,
-                    decoration: null,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: palette.primaryText,
-                    ),
-                    onSubmitted: (val) {
-                      if (val.trim().isNotEmpty) {
-                        widget.onAddPollChoice(val);
-                      }
-                      _pollChoiceController.clear();
-                      setState(() => _addingPollChoice = false);
-                    },
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    final val = _pollChoiceController.text;
-                    if (val.trim().isNotEmpty) {
-                      widget.onAddPollChoice(val);
-                    }
-                    _pollChoiceController.clear();
-                    setState(() => _addingPollChoice = false);
-                  },
-                  child: Icon(
-                    CupertinoIcons.checkmark_circle_fill,
-                    size: 20,
-                    color: palette.pollActiveFill,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else if (poll.options.length < 12)
-          Padding(
-            padding: const EdgeInsets.only(right: 6, left: 6, top: 2),
-            child: GestureDetector(
-              onTap: () => setState(() => _addingPollChoice = true),
-              child: Text(
-                "Add Choice",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: palette.pollInactiveInk,
-                ),
+        for (final opt in poll.options)
+          _PollOptionEntrance(
+            key: ValueKey("poll_entry_${opt.id}"),
+            animate: !_initialPollOptionIds.contains(opt.id),
+            alignEnd: alignEnd,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: _buildPollOptionPill(
+                palette: palette,
+                option: opt,
+                maxVotes: maxVotes,
+                isVotedByMe: opt.voterIds.contains(currentUserId),
               ),
             ),
           ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 190),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            layoutBuilder: (currentChild, previousChildren) => Stack(
+              alignment:
+                  alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+              children: [
+                ...previousChildren,
+                ?currentChild,
+              ],
+            ),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.94, end: 1.0).animate(animation),
+                alignment:
+                    alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+                child: child,
+              ),
+            ),
+            child: _addingPollChoice
+                ? Container(
+                    key: const ValueKey("poll_add_choice_input_wrap"),
+                    width: 236,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: palette.pollInactiveFill,
+                      borderRadius: BorderRadius.circular(21),
+                      border:
+                          Border.all(color: palette.pollActiveFill, width: 1.4),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: CupertinoTextField(
+                            key: Key(
+                              "poll_add_choice_input_${widget.message.id}",
+                            ),
+                            controller: _pollChoiceController,
+                            autofocus: true,
+                            placeholder: "New choice...",
+                            placeholderStyle: TextStyle(
+                              fontSize: 15,
+                              color:
+                                  palette.pollInactiveInk.withValues(alpha: 0.6),
+                            ),
+                            padding: EdgeInsets.zero,
+                            decoration: null,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: palette.primaryText,
+                            ),
+                            onSubmitted: _submitNewPollChoice,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        GestureDetector(
+                          key: Key(
+                            "poll_add_choice_submit_${widget.message.id}",
+                          ),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () =>
+                              _submitNewPollChoice(_pollChoiceController.text),
+                          child: Icon(
+                            CupertinoIcons.checkmark_circle_fill,
+                            size: 21,
+                            color: palette.pollActiveFill,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : (poll.options.length < 12
+                    ? Padding(
+                        key: const ValueKey("poll_add_choice_btn_wrap"),
+                        padding:
+                            const EdgeInsets.only(right: 6, left: 6, top: 2),
+                        child: GestureDetector(
+                          key: Key(
+                            "poll_add_choice_button_${widget.message.id}",
+                          ),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            _pollChoiceController.clear();
+                            setState(() => _addingPollChoice = true);
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (!mounted) {
+                                return;
+                              }
+                              final scrollable = Scrollable.maybeOf(context);
+                              final pos = scrollable?.position;
+                              if (pos != null && pos.hasPixels) {
+                                pos.animateTo(
+                                  pos.maxScrollExtent,
+                                  duration: const Duration(milliseconds: 240),
+                                  curve: Curves.easeOutCubic,
+                                );
+                              }
+                            });
+                          },
+                          child: Text(
+                            "Add Choice",
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: palette.pollInactiveInk,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey("poll_add_choice_none"),
+                      )),
+          ),
+        ),
       ],
     );
+  }
+
+  void _submitNewPollChoice(String raw) {
+    if (raw.trim().isNotEmpty) {
+      widget.onAddPollChoice(raw);
+    }
+    setState(() => _addingPollChoice = false);
   }
 
   Widget _buildPollOptionPill({
     required MessagesPalette palette,
     required PollOption option,
-    required bool isLeading,
+    required int maxVotes,
     required bool isVotedByMe,
   }) {
-    final highlighted = isLeading || isVotedByMe;
+    // In iOS 26 Messages (`S10`), options you voted for fill solid amber with
+    // white ink and drop the hollow voting ring; unvoted options stay cream
+    // with amber ink and widen smoothly as votes accumulate.
+    final highlighted = isVotedByMe;
     final voters = option.voterIds
         .map((id) => widget.thread.participantById(id))
         .whereType<ChatParticipant>()
         .toList();
+    final visibleVoters = voters.take(3).toList();
+    final voteCount = option.voterIds.length;
+    final voteRatio =
+        maxVotes > 0 ? (voteCount / maxVotes).clamp(0.0, 1.0) : 0.0;
+
+    // Ensure the pill comfortably fits its label + avatars + optional ring,
+    // while scaling horizontally with vote share (matching `S10`).
+    final trailingWidth =
+        (visibleVoters.isNotEmpty ? (visibleVoters.length * 13.0) + 12.0 : 0.0) +
+            (!isVotedByMe ? 24.0 : 0.0);
+    final labelMinWidth = option.text.length * 8.4 + trailingWidth + 40.0;
+    final voteDrivenWidth =
+        maxVotes > 0 ? 186.0 + (78.0 * voteRatio) : 196.0;
+    final targetWidth =
+        math.max(labelMinWidth, voteDrivenWidth).clamp(186.0, 272.0);
+    final inheritedTextStyle = DefaultTextStyle.of(context).style;
 
     return GestureDetector(
+      key: Key("poll_option_${option.id}"),
+      behavior: HitTestBehavior.opaque,
       onTap: () => widget.onTogglePollVote(option.id),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        constraints: const BoxConstraints(minWidth: 185, maxWidth: 268),
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        width: targetWidth,
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
         decoration: BoxDecoration(
           color: highlighted ? palette.pollActiveFill : palette.pollInactiveFill,
           borderRadius: BorderRadius.circular(21),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Text(
-                option.text,
-                style: TextStyle(
-                  fontSize: 16,
+            Expanded(
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                style: inheritedTextStyle.copyWith(
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w500,
                   color: highlighted ? Colors.white : palette.pollInactiveInk,
                 ),
+                child: Text(
+                  option.text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
-            if (voters.isNotEmpty)
-              SizedBox(
-                width: (voters.take(3).length * 14.0) + 10,
-                height: 22,
-                child: Stack(
-                  children: [
-                    for (int i = 0; i < voters.take(3).length; i++)
-                      Positioned(
-                        left: i * 13.0,
-                        child: ParticipantAvatar(
-                          participant: voters[i],
-                          size: 21,
-                          borderColor: highlighted
-                              ? palette.pollActiveFill
-                              : palette.pollInactiveFill,
-                          borderWidth: 1.5,
-                        ),
+            const SizedBox(width: 8),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.centerRight,
+              child: visibleVoters.isNotEmpty
+                  ? SizedBox(
+                      key: ValueKey(
+                        "voters_${option.id}_${visibleVoters.map((v) => v.id).join('_')}",
                       ),
-                  ],
+                      width: (visibleVoters.length * 13.0) + 9.0,
+                      height: 22,
+                      child: Stack(
+                        children: [
+                          for (int i = 0; i < visibleVoters.length; i++)
+                            Positioned(
+                              left: i * 13.0,
+                              child: ParticipantAvatar(
+                                participant: visibleVoters[i],
+                                size: 21,
+                                borderColor: highlighted
+                                    ? palette.pollActiveFill
+                                    : palette.pollInactiveFill,
+                                borderWidth: 1.5,
+                              ),
+                            ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.centerRight,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(scale: anim, child: child),
                 ),
+                child: !isVotedByMe
+                    ? Padding(
+                        key: const ValueKey("poll_ring_open"),
+                        padding: EdgeInsets.only(
+                          left: visibleVoters.isNotEmpty ? 4 : 0,
+                        ),
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: palette.pollActiveFill,
+                              width: 1.7,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey("poll_ring_voted")),
               ),
-            if (!isVotedByMe) ...[
-              const SizedBox(width: 4),
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: highlighted ? Colors.white : palette.pollActiveFill,
-                    width: 1.6,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Smoothly animates newly appended inline poll options into the stack (`S10`).
+class _PollOptionEntrance extends StatefulWidget {
+  const _PollOptionEntrance({
+    super.key,
+    required this.animate,
+    required this.alignEnd,
+    required this.child,
+  });
+
+  final bool animate;
+  final bool alignEnd;
+  final Widget child;
+
+  @override
+  State<_PollOptionEntrance> createState() => _PollOptionEntranceState();
+}
+
+class _PollOptionEntranceState extends State<_PollOptionEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+      value: widget.animate ? 0.0 : 1.0,
+    );
+    if (widget.animate) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.animate && _controller.value == 1.0) {
+      return widget.child;
+    }
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_controller.value);
+        return Align(
+          alignment:
+              widget.alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+          widthFactor: 1.0,
+          heightFactor: t.clamp(0.0, 1.0),
+          child: Opacity(
+            opacity: t.clamp(0.0, 1.0),
+            child: Transform.scale(
+              scale: 0.92 + (0.08 * t),
+              alignment: widget.alignEnd
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }

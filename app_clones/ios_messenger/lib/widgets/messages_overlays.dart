@@ -2282,11 +2282,7 @@ class PlusAppsDrawerOverlay extends StatefulWidget {
 
 class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
   final _pollQuestionController = TextEditingController();
-  final _pollChoiceControllers = <TextEditingController>[
-    TextEditingController(),
-    TextEditingController(),
-    TextEditingController(),
-  ];
+  final _pollChoiceControllers = <TextEditingController>[];
   late DateTime _pickerDateTime;
   ActiveComposerPanel _cachedPanel = ActiveComposerPanel.plusDrawer;
 
@@ -2296,10 +2292,42 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
     final now = DateTime.now();
     _pickerDateTime = widget.controller.scheduledSendTime ??
         DateTime(now.year, now.month, now.day + 1, 9, 0);
+    for (var i = 0; i < 3; i++) {
+      _pollChoiceControllers.add(_createPollChoiceController());
+    }
     if (_isOverlayPanel(widget.controller.activePanel)) {
       _cachedPanel = widget.controller.activePanel;
     }
   }
+
+  TextEditingController _createPollChoiceController() {
+    return TextEditingController()..addListener(_onPollDraftChanged);
+  }
+
+  void _onPollDraftChanged() {
+    if (mounted && _cachedPanel == ActiveComposerPanel.pollCreator) {
+      setState(() {});
+    }
+  }
+
+  void _resetPollDraft() {
+    _pollQuestionController.clear();
+    for (final c in _pollChoiceControllers) {
+      c
+        ..removeListener(_onPollDraftChanged)
+        ..dispose();
+    }
+    _pollChoiceControllers
+      ..clear()
+      ..addAll([
+        _createPollChoiceController(),
+        _createPollChoiceController(),
+        _createPollChoiceController(),
+      ]);
+  }
+
+  int get _filledPollChoiceCount =>
+      _pollChoiceControllers.where((c) => c.text.trim().isNotEmpty).length;
 
   bool _isOverlayPanel(ActiveComposerPanel panel) {
     return panel == ActiveComposerPanel.plusDrawer ||
@@ -2313,7 +2341,9 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
   void dispose() {
     _pollQuestionController.dispose();
     for (final c in _pollChoiceControllers) {
-      c.dispose();
+      c
+        ..removeListener(_onPollDraftChanged)
+        ..dispose();
     }
     super.dispose();
   }
@@ -2339,9 +2369,19 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
             : Curves.easeOutCubic.transform(rawT);
 
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 170),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.018),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
           child: _buildPanelBody(
             panel: panel,
             palette: palette,
@@ -2603,6 +2643,7 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
         ),
       );
     } else if (panel == ActiveComposerPanel.pollCreator) {
+      final canSendPoll = _filledPollChoiceCount >= 2;
       sheet = _BottomActionSheetShell(
         key: const ValueKey("sheet_poll_creator"),
         title: "Create Poll",
@@ -2617,49 +2658,74 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                 key: const Key("poll_question_field"),
                 controller: _pollQuestionController,
                 placeholder: "Message or question (optional)",
+                placeholderStyle: TextStyle(
+                  color: palette.placeholderText,
+                  fontSize: 15,
+                ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 11,
+                  vertical: 10,
                 ),
-                style: TextStyle(color: palette.primaryText, fontSize: 15.5),
+                style: TextStyle(color: palette.primaryText, fontSize: 15),
                 decoration: BoxDecoration(
                   color: palette.isDark
                       ? const Color(0xFF2C2C2E)
                       : Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              const SizedBox(height: 10),
-              for (int i = 0; i < _pollChoiceControllers.length; i++) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: CupertinoTextField(
-                    key: Key("poll_choice_field_$i"),
-                    controller: _pollChoiceControllers[i],
-                    placeholder: "Choice ${i + 1}",
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    style:
-                        TextStyle(color: palette.primaryText, fontSize: 15.5),
-                    decoration: BoxDecoration(
-                      color: palette.pollInactiveFill,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
+              const SizedBox(height: 9),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < _pollChoiceControllers.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 7),
+                        child: CupertinoTextField(
+                          key: Key("poll_choice_field_$i"),
+                          controller: _pollChoiceControllers[i],
+                          placeholder: "Choice ${i + 1}",
+                          placeholderStyle: TextStyle(
+                            color:
+                                palette.pollInactiveInk.withValues(alpha: 0.65),
+                            fontSize: 15,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 9.5,
+                          ),
+                          style: TextStyle(
+                            color: palette.primaryText,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.pollInactiveFill,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(height: 2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (_pollChoiceControllers.length < 12)
                     Flexible(
                       child: CupertinoButton(
+                        key: const Key("poll_creator_add_choice"),
                         padding: EdgeInsets.zero,
                         onPressed: () {
                           setState(() {
-                            _pollChoiceControllers.add(TextEditingController());
+                            _pollChoiceControllers.add(
+                              _createPollChoiceController(),
+                            );
                           });
                         },
                         child: Text(
@@ -2674,14 +2740,10 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                       ),
                     ),
                   const SizedBox(width: 8),
-                  CupertinoButton.filled(
+                  GestureDetector(
                     key: const Key("poll_send_button"),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    onPressed: () {
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
                       final options = <PollOption>[];
                       var idx = 0;
                       for (final c in _pollChoiceControllers) {
@@ -2699,17 +2761,38 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
                       if (options.length < 2) {
                         return;
                       }
+                      final question = _pollQuestionController.text.trim();
+                      _resetPollDraft();
                       widget.controller.sendMessage(
-                        text: AttributedText(
-                          _pollQuestionController.text.trim(),
-                        ),
+                        text: AttributedText(question),
                         poll: MessagePoll(
                           id: "poll_${DateTime.now().millisecondsSinceEpoch}",
                           options: options,
                         ),
                       );
                     },
-                    child: const Text("Send Poll"),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: canSendPoll
+                            ? palette.sendButtonBlue
+                            : palette.sendButtonBlue.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        "Send Poll",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -2787,13 +2870,25 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
       );
     }
 
-    return Opacity(
+    return Stack(
       key: ValueKey("sheet_wrap_${panel.name}"),
-      opacity: curveT,
-      child: Transform.translate(
-        offset: Offset(0, (1.0 - curveT) * 32.0),
-        child: sheet,
-      ),
+      fit: StackFit.expand,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.controller.closePanels,
+          child: ColoredBox(
+            color: Colors.black.withValues(alpha: 0.16 * curveT),
+          ),
+        ),
+        Opacity(
+          opacity: curveT,
+          child: Transform.translate(
+            offset: Offset(0, (1.0 - curveT) * 36.0),
+            child: sheet,
+          ),
+        ),
+      ],
     );
   }
 }
