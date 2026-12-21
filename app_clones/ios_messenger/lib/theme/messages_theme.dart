@@ -17,7 +17,7 @@ class MessagesPalette {
     glassBorder: Color(0x14000000),
     glassShadow: Color(0x14000000),
     incomingBubbleFill: Color(0xFFE9E9EA),
-    incomingBubbleOnWallpaperFill: Color(0x7A4A4A52),
+    incomingBubbleOnWallpaperFill: Color(0x8A34343E),
     outgoingIMessageTop: Color(0xFF44B5FB),
     outgoingIMessageBottom: Color(0xFF269FFC),
     outgoingGreenBubble: Color(0xFF4BDD70),
@@ -301,20 +301,36 @@ class ConversationBackgroundLayer extends StatelessWidget {
   const ConversationBackgroundLayer({
     super.key,
     required this.style,
+    this.animate = true,
   });
 
   final ConversationBackgroundStyle style;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
-    if (!style.hasArtwork) {
-      return ColoredBox(color: palette.canvasBackground);
+    final Widget surface = !style.hasArtwork
+        ? ColoredBox(
+            key: ValueKey("bg_${style.name}_${palette.isDark}"),
+            color: palette.canvasBackground,
+            child: const SizedBox.expand(),
+          )
+        : CustomPaint(
+            key: ValueKey("bg_${style.name}_${palette.isDark}"),
+            painter: _WallpaperMeshPainter(style: style, isDark: palette.isDark),
+            child: const SizedBox.expand(),
+          );
+
+    if (!animate) {
+      return surface;
     }
 
-    return CustomPaint(
-      painter: _WallpaperMeshPainter(style: style, isDark: palette.isDark),
-      child: const SizedBox.expand(),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 420),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: surface,
     );
   }
 }

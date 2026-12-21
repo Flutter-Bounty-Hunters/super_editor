@@ -3073,154 +3073,265 @@ class ConversationDetailsSheet extends StatelessWidget {
   const ConversationDetailsSheet({
     super.key,
     required this.controller,
+    this.animation = kAlwaysCompleteAnimation,
   });
 
   final MessagesController controller;
+  final Animation<double> animation;
 
   @override
   Widget build(BuildContext context) {
     final palette = MessagesPalette.of(context);
     final thread = controller.activeThread;
 
-    return GestureDetector(
-      onTap: controller.closeDetailsSheet,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          color: Colors.black.withValues(alpha: 0.35),
-          alignment: Alignment.bottomCenter,
-          child: GestureDetector(
-            onTap: () {},
-            child: Container(
-              key: const Key("conversation_details_sheet"),
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-              decoration: BoxDecoration(
-                color: palette.modalSheetBackground,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      const SizedBox(width: 32),
-                      const Spacer(),
-                      ThreadAvatar(thread: thread, size: 64),
-                      const Spacer(),
-                      GestureDetector(
-                        key: const Key("details_sheet_close"),
-                        onTap: controller.closeDetailsSheet,
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: palette.incomingBubbleFill,
-                          ),
-                          child: Icon(
-                            CupertinoIcons.xmark,
-                            size: 15,
-                            color: palette.primaryText,
-                          ),
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        final t = animation.value.clamp(0.0, 1.0);
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: controller.closeDetailsSheet,
+          child: ColoredBox(
+            color: Colors.black.withValues(alpha: 0.10 * t),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Transform.translate(
+                offset: Offset(0, 32.0 * (1.0 - t)),
+                child: Opacity(
+                  opacity: t,
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      key: const Key("conversation_details_sheet"),
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                      decoration: BoxDecoration(
+                        color: palette.modalSheetBackground,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(26),
                         ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x28000000),
+                            blurRadius: 24,
+                            offset: Offset(0, -4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    thread.title,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: palette.primaryText,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    thread.isGroup
-                        ? "${thread.participants.length} People • ${thread.transport.label}"
-                        : thread.transport.label,
-                    style: TextStyle(fontSize: 13, color: palette.secondaryText),
-                  ),
-                  if (thread.transport == MessageTransport.iMessage) ...[
-                    const SizedBox(height: 20),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Backgrounds",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: palette.primaryText,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 86,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: ConversationBackgroundStyle.values.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 10),
-                        itemBuilder: (context, index) {
-                          final style = ConversationBackgroundStyle.values[index];
-                          final selected = thread.backgroundStyle == style;
-                          return GestureDetector(
-                            key: Key("background_option_${style.name}"),
-                            onTap: () => controller.setConversationBackground(style),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 58,
-                                  height: 58,
-                                  clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: selected
-                                          ? palette.sendButtonBlue
-                                          : palette.separatorColor,
-                                      width: selected ? 2.5 : 1,
-                                    ),
-                                  ),
-                                  child: style == ConversationBackgroundStyle.none
-                                      ? ColoredBox(
-                                          color: palette.canvasBackground,
-                                          child: Icon(
-                                            CupertinoIcons.nosign,
-                                            size: 22,
-                                            color: palette.secondaryText,
-                                          ),
-                                        )
-                                      : ConversationBackgroundLayer(style: style),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  style.label,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: selected
-                                        ? palette.sendButtonBlue
-                                        : palette.secondaryText,
-                                  ),
-                                ),
-                              ],
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 4.5,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                              color: palette.separatorColor,
+                              borderRadius: BorderRadius.circular(3),
                             ),
-                          );
-                        },
+                          ),
+                          Row(
+                            children: [
+                              const SizedBox(width: 30),
+                              const Spacer(),
+                              ThreadAvatar(thread: thread, size: 48),
+                              const Spacer(),
+                              GestureDetector(
+                                key: const Key("details_sheet_close"),
+                                onTap: controller.closeDetailsSheet,
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: palette.incomingBubbleFill,
+                                  ),
+                                  child: Icon(
+                                    CupertinoIcons.xmark,
+                                    size: 14,
+                                    color: palette.primaryText,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            thread.title,
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: palette.primaryText,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            thread.isGroup
+                                ? "${thread.participants.length} People • ${thread.transport.label}"
+                                : thread.transport.label,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: palette.secondaryText,
+                            ),
+                          ),
+                          if (thread.transport == MessageTransport.iMessage) ...[
+                            const SizedBox(height: 14),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Backgrounds",
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.primaryText,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              height: 78,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount:
+                                    ConversationBackgroundStyle.values.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 8),
+                                itemBuilder: (context, index) {
+                                  final style =
+                                      ConversationBackgroundStyle.values[index];
+                                  final selected =
+                                      thread.backgroundStyle == style;
+                                  return GestureDetector(
+                                    key: Key("background_option_${style.name}"),
+                                    onTap: () => controller
+                                        .setConversationBackground(style),
+                                    child: SizedBox(
+                                      width: 54,
+                                      child: Column(
+                                        children: [
+                                          AnimatedContainer(
+                                            duration: const Duration(
+                                              milliseconds: 220,
+                                            ),
+                                            curve: Curves.easeOutCubic,
+                                            width: 54,
+                                            height: 54,
+                                            padding: EdgeInsets.all(
+                                              selected ? 2.0 : 0.0,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(15),
+                                              border: Border.all(
+                                                color: selected
+                                                    ? palette.sendButtonBlue
+                                                    : palette.separatorColor,
+                                                width: selected ? 2.4 : 1,
+                                              ),
+                                            ),
+                                            child: Stack(
+                                              fit: StackFit.expand,
+                                              children: [
+                                                ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    selected ? 11.5 : 13.5,
+                                                  ),
+                                                  child: style ==
+                                                          ConversationBackgroundStyle
+                                                              .none
+                                                      ? ColoredBox(
+                                                          color: palette
+                                                              .canvasBackground,
+                                                          child: Icon(
+                                                            CupertinoIcons
+                                                                .nosign,
+                                                            size: 19,
+                                                            color: palette
+                                                                .secondaryText,
+                                                          ),
+                                                        )
+                                                      : ConversationBackgroundLayer(
+                                                          style: style,
+                                                          animate: false,
+                                                        ),
+                                                ),
+                                                Positioned(
+                                                  right: 2.5,
+                                                  bottom: 2.5,
+                                                  child: AnimatedOpacity(
+                                                    duration: const Duration(
+                                                      milliseconds: 200,
+                                                    ),
+                                                    opacity:
+                                                        selected ? 1.0 : 0.0,
+                                                    child: AnimatedScale(
+                                                      duration: const Duration(
+                                                        milliseconds: 220,
+                                                      ),
+                                                      curve: Curves.easeOutBack,
+                                                      scale:
+                                                          selected ? 1.0 : 0.5,
+                                                      child: Container(
+                                                        width: 17,
+                                                        height: 17,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          shape:
+                                                              BoxShape.circle,
+                                                          color: palette
+                                                              .sendButtonBlue,
+                                                          border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 1.4,
+                                                          ),
+                                                        ),
+                                                        child: const Icon(
+                                                          CupertinoIcons
+                                                              .checkmark,
+                                                          size: 9.5,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            style.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.visible,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: selected
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                              color: selected
+                                                  ? palette.sendButtonBlue
+                                                  : palette.secondaryText,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                  ],
-                ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

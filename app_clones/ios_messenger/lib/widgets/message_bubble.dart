@@ -220,9 +220,19 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,
+              fontWeight: hasWallpaper ? FontWeight.w500 : FontWeight.w400,
               color: hasWallpaper
-                  ? Colors.white.withValues(alpha: 0.85)
+                  ? Colors.white.withValues(alpha: 0.92)
                   : palette.secondaryText,
+              shadows: hasWallpaper
+                  ? const [
+                      Shadow(
+                        color: Color(0x66000000),
+                        blurRadius: 4,
+                        offset: Offset(0, 1),
+                      ),
+                    ]
+                  : null,
             ),
           ),
         ),
@@ -910,7 +920,7 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
       DeliveryStatus.scheduled => "Scheduled",
     };
     final textColor = hasWallpaper
-        ? Colors.white.withValues(alpha: 0.85)
+        ? Colors.white.withValues(alpha: 0.92)
         : palette.secondaryText;
 
     return Padding(
@@ -924,6 +934,15 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
               fontSize: MessagesTypography.receiptSize,
               fontWeight: FontWeight.w500,
               color: textColor,
+              shadows: hasWallpaper
+                  ? const [
+                      Shadow(
+                        color: Color(0x66000000),
+                        blurRadius: 4,
+                        offset: Offset(0, 1),
+                      ),
+                    ]
+                  : null,
             ),
           ),
           AnimatedSize(
@@ -1232,15 +1251,15 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
           fontFamilyFallback: MessagesTypography.fontFallback,
         ),
         palette: palette,
-        isOnDarkBubble: _isOutgoing && !msg.isScheduled,
+        isOnDarkBubble: (_isOutgoing && !msg.isScheduled) || isDarkIncomingSurface,
       );
 
       final bubble = AnimatedSwitcher(
-        duration: const Duration(milliseconds: 260),
+        duration: const Duration(milliseconds: 340),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
         child: ConstrainedBox(
-          key: ValueKey("text_bubble_${msg.id}_${msg.isScheduled}"),
+          key: ValueKey("text_bubble_${msg.id}_${msg.isScheduled}_$hasWallpaper"),
           constraints: BoxConstraints(maxWidth: maxBubbleWidth),
           child: CustomPaint(
             painter: MessageBubblePainter(
@@ -1260,6 +1279,9 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
                   : null,
               gradientBottomColor: isBlue && !msg.isScheduled
                   ? palette.outgoingIMessageBottom
+                  : null,
+              borderColor: !_isOutgoing && hasWallpaper && !msg.isScheduled
+                  ? Colors.white.withValues(alpha: 0.28)
                   : null,
               dashedBorderColor:
                   msg.isScheduled ? palette.sendLaterDashedBorder : null,
@@ -2434,6 +2456,7 @@ class MessageBubblePainter extends CustomPainter {
     required this.fillColor,
     this.gradientTopColor,
     this.gradientBottomColor,
+    this.borderColor,
     this.dashedBorderColor,
   });
 
@@ -2442,6 +2465,7 @@ class MessageBubblePainter extends CustomPainter {
   final Color fillColor;
   final Color? gradientTopColor;
   final Color? gradientBottomColor;
+  final Color? borderColor;
   final Color? dashedBorderColor;
 
   @override
@@ -2459,6 +2483,14 @@ class MessageBubblePainter extends CustomPainter {
     }
 
     canvas.drawPath(path, fillPaint);
+
+    if (borderColor != null) {
+      final rimPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..color = borderColor!
+        ..strokeWidth = 0.9;
+      canvas.drawPath(path, rimPaint);
+    }
 
     if (dashedBorderColor != null) {
       final strokePaint = Paint()
@@ -2532,6 +2564,7 @@ class MessageBubblePainter extends CustomPainter {
       oldDelegate.showTail != showTail ||
       oldDelegate.fillColor != fillColor ||
       oldDelegate.gradientTopColor != gradientTopColor ||
+      oldDelegate.borderColor != borderColor ||
       oldDelegate.dashedBorderColor != dashedBorderColor;
 }
 

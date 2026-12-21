@@ -737,15 +737,13 @@ class _ConversationScreenState extends State<ConversationScreen>
           // 13. Contact/Group Details Sheet with iOS 26 Conversation Backgrounds (`S11`).
           Positioned.fill(
             child: _AnimatedOverlayPresence(
-              enterDuration: const Duration(milliseconds: 260),
-              exitDuration: const Duration(milliseconds: 200),
+              enterDuration: const Duration(milliseconds: 280),
+              exitDuration: const Duration(milliseconds: 220),
               builder: !widget.controller.showDetailsSheet
                   ? null
-                  : (context, anim) => _fadeSlideOverlay(
+                  : (context, anim) => ConversationDetailsSheet(
+                        controller: widget.controller,
                         animation: anim,
-                        child: ConversationDetailsSheet(
-                          controller: widget.controller,
-                        ),
                       ),
             ),
           ),
@@ -1097,7 +1095,18 @@ class _ConversationScreenState extends State<ConversationScreen>
                   style: TextStyle(
                     fontSize: MessagesTypography.timestampSize,
                     fontWeight: FontWeight.w500,
-                    color: hasCustomBg ? Colors.white70 : palette.secondaryText,
+                    color: hasCustomBg
+                        ? Colors.white.withValues(alpha: 0.90)
+                        : palette.secondaryText,
+                    shadows: hasCustomBg
+                        ? const [
+                            Shadow(
+                              color: Color(0x66000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               ),
@@ -1526,29 +1535,6 @@ Widget _fadeScaleOverlay({
         opacity: curveT,
         child: Transform.scale(
           scale: 0.94 + 0.06 * curveT,
-          child: builtChild,
-        ),
-      );
-    },
-  );
-}
-
-Widget _fadeSlideOverlay({
-  required Animation<double> animation,
-  required Widget child,
-}) {
-  return AnimatedBuilder(
-    animation: animation,
-    child: child,
-    builder: (context, builtChild) {
-      final rawT = animation.value.clamp(0.0, 1.0);
-      final curveT = animation.status == AnimationStatus.reverse
-          ? Curves.easeInCubic.transform(rawT)
-          : Curves.easeOutCubic.transform(rawT);
-      return Opacity(
-        opacity: curveT,
-        child: Transform.translate(
-          offset: Offset(0, 22 * (1.0 - curveT)),
           child: builtChild,
         ),
       );

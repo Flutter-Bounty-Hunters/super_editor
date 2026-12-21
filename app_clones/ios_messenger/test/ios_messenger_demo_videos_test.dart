@@ -1419,6 +1419,87 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 14: iOS 26 Conversation Backgrounds & Frosted Incoming Bubbles (S11)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("14")) {
+        const stageSize = Size(400, 464);
+        final controller = _createClip14Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/14_conversation_backgrounds.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: crisp Light Mode canvas with incoming + outgoing bubbles
+            await stage.hold(420);
+
+            // Tap `+` button → frosted Plus Apps Drawer opens
+            await stage.touchTap(
+              find.byKey(const Key("composer_plus_button")),
+              afterMs: 420,
+            );
+
+            // Tap `Backgrounds` row → Details & Backgrounds sheet glides up
+            await stage.touchTap(
+              find.byKey(const Key("plus_item_backgrounds")),
+              afterMs: 460,
+            );
+
+            // Tap `Sunset` → live canvas crossfades to Sunset & incoming bubbles frost
+            await stage.touchTap(
+              find.byKey(const Key("background_option_sunset")),
+              afterMs: 740,
+            );
+
+            // Tap `Aurora` → live canvas crossfades to deep northern lights Aurora
+            await stage.touchTap(
+              find.byKey(const Key("background_option_aurora")),
+              afterMs: 780,
+            );
+
+            // Close sheet → reveal full-bleed Aurora canvas, frosted bubbles & glass composer
+            await stage.touchTap(
+              find.byKey(const Key("details_sheet_close")),
+              afterMs: 620,
+            );
+
+            // Tap composer pill & send a live reply over the Aurora background
+            await stage.touchTap(
+              find.text("iMessage"),
+              afterMs: 140,
+            );
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.typeText("Aurora looks unreal!", framesPerChar: 1);
+            await stage.hold(160);
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 820,
+            );
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 520));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -2143,6 +2224,55 @@ MessagesController _createClip13Controller() {
   return MessagesController(initialThreads: [thread], initialThreadId: thread.id)
     ..nextRecordedAudioTranscript =
         "Just stepping out now — I'll meet you on the patio in five minutes!";
+}
+
+MessagesController _createClip14Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFFA855F7),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip14",
+    title: "Elena",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, me],
+    messages: [
+      ChatMessage(
+        id: "c14_m1",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Still obsessed with those Big Sur sunset photos"),
+      ),
+      ChatMessage(
+        id: "c14_m2",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Right?! Let's match the chat vibe"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c14_m3",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 1)),
+        text: AttributedText("Try one of the new iOS 26 backgrounds!"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
 }
 
 // =============================================================================

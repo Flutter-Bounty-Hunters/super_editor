@@ -711,20 +711,31 @@ class MessagesController extends ChangeNotifier {
       return;
     }
     _updateActiveThread((thread) {
+      final noticeText = style == ConversationBackgroundStyle.none
+          ? "You removed the background"
+          : "You changed the background to ${style.label}";
+      final messages = List<ChatMessage>.from(thread.messages);
+      final canReplaceTrailing = messages.isNotEmpty &&
+          messages.last.isSystemNotice &&
+          (messages.last.text
+                  .toPlainText()
+                  .startsWith("You changed the background") ||
+              messages.last.text.toPlainText() == "You removed the background");
       final notice = ChatMessage(
-        id: "sys_${_nextId++}",
+        id: canReplaceTrailing ? messages.last.id : "sys_${_nextId++}",
         senderId: currentUserId,
-        text: AttributedText(
-          style == ConversationBackgroundStyle.none
-              ? "You removed the background"
-              : "You changed the background to ${style.label}",
-        ),
+        text: AttributedText(noticeText),
         sentAt: DateTime.now(),
         isSystemNotice: true,
       );
+      if (canReplaceTrailing) {
+        messages[messages.length - 1] = notice;
+      } else {
+        messages.add(notice);
+      }
       return thread.copyWith(
         backgroundStyle: style,
-        messages: [...thread.messages, notice],
+        messages: messages,
       );
     });
     notifyListeners();
