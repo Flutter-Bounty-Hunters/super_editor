@@ -1347,106 +1347,157 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     double maxWidth,
     bool hasWallpaper,
   ) {
+    final msg = widget.message;
     final isOutgoing = _isOutgoing;
-    final bgColor = isOutgoing
-        ? palette.outgoingIMessageBottom
-        : (hasWallpaper
-            ? palette.incomingBubbleOnWallpaperFill
-            : palette.incomingBubbleFill);
+    final isBlue = isOutgoing && widget.thread.transport.isBlue;
+    final isGreen = isOutgoing && !widget.thread.transport.isBlue;
+    final fillColor = isGreen
+        ? palette.outgoingGreenBubble
+        : (isBlue
+            ? palette.outgoingIMessageBottom
+            : (hasWallpaper
+                ? palette.incomingBubbleOnWallpaperFill
+                : palette.incomingBubbleFill));
     final fgColor = isOutgoing || palette.isDark || hasWallpaper
         ? Colors.white
         : palette.primaryText;
     final progress = widget.isAudioPlaying ? widget.audioProgress : 0.0;
-    final remainingSeconds =
-        (audio.durationSeconds * (1.0 - progress)).ceil().clamp(0, audio.durationSeconds);
+    final remainingSeconds = (audio.durationSeconds * (1.0 - progress))
+        .ceil()
+        .clamp(0, audio.durationSeconds);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: math.min(maxWidth, 260)),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(20),
+      constraints: BoxConstraints(maxWidth: math.min(maxWidth, 268)),
+      child: CustomPaint(
+        painter: MessageBubblePainter(
+          isOutgoing: isOutgoing,
+          showTail: widget.showTail,
+          fillColor: fillColor,
+          gradientTopColor: isBlue ? palette.outgoingIMessageTop : null,
+          gradientBottomColor: isBlue ? palette.outgoingIMessageBottom : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: widget.onToggleAudioPlay,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: fgColor.withValues(alpha: 0.18),
-                    ),
-                    child: Icon(
-                      widget.isAudioPlaying
-                          ? CupertinoIcons.pause_fill
-                          : CupertinoIcons.play_fill,
-                      size: 15,
-                      color: fgColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTapDown: (details) {
-                      final box = context.findRenderObject() as RenderBox?;
-                      if (box != null && box.size.width > 0) {
-                        widget.onScrubAudio(
-                          (details.localPosition.dx / 140).clamp(0.0, 1.0),
-                        );
-                      }
-                    },
-                    child: SizedBox(
-                      height: 26,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          for (int i = 0; i < audio.waveformSamples.length; i++)
-                            Container(
-                              width: 2.5,
-                              height: 6 + (audio.waveformSamples[i] * 18),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(2),
-                                color: (i / audio.waveformSamples.length) <= progress
-                                    ? fgColor
-                                    : fgColor.withValues(alpha: 0.38),
-                              ),
-                            ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            isOutgoing ? 12 : 17,
+            10,
+            isOutgoing ? 17 : 12,
+            10,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  GestureDetector(
+                    key: Key("audio_play_${msg.id}"),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onToggleAudioPlay,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isOutgoing
+                            ? Colors.white
+                            : palette.sendButtonBlue,
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1F000000),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
                         ],
+                      ),
+                      alignment: Alignment.center,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 170),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: ScaleTransition(scale: anim, child: child),
+                        ),
+                        child: Icon(
+                          widget.isAudioPlaying
+                              ? CupertinoIcons.pause_fill
+                              : CupertinoIcons.play_fill,
+                          key: ValueKey(widget.isAudioPlaying),
+                          size: 14.5,
+                          color: isOutgoing
+                              ? (isGreen
+                                  ? palette.outgoingGreenBubble
+                                  : palette.outgoingIMessageBottom)
+                              : Colors.white,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final trackWidth =
+                            math.max(1.0, constraints.maxWidth);
+                        return GestureDetector(
+                          key: Key("audio_waveform_${msg.id}"),
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (details) => widget.onScrubAudio(
+                            (details.localPosition.dx / trackWidth)
+                                .clamp(0.0, 1.0),
+                          ),
+                          onHorizontalDragUpdate: (details) =>
+                              widget.onScrubAudio(
+                            (details.localPosition.dx / trackWidth)
+                                .clamp(0.0, 1.0),
+                          ),
+                          child: SizedBox(
+                            height: 28,
+                            width: double.infinity,
+                            child: CustomPaint(
+                              painter: _AudioWaveformPainter(
+                                samples: audio.waveformSamples,
+                                progress: progress,
+                                activeColor: fgColor,
+                                inactiveColor: fgColor.withValues(alpha: 0.36),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Text(
+                    "0:${remainingSeconds.toString().padLeft(2, "0")}",
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: fgColor.withValues(alpha: 0.90),
+                    ),
+                  ),
+                ],
+              ),
+              if (audio.transcript != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 6),
+                  child: Container(
+                    height: 0.6,
+                    color: fgColor.withValues(alpha: 0.22),
+                  ),
                 ),
-                const SizedBox(width: 10),
                 Text(
-                  "0:${remainingSeconds.toString().padLeft(2, "0")}",
+                  audio.transcript!,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: fgColor.withValues(alpha: 0.85),
+                    fontSize: 13.5,
+                    height: 1.28,
+                    color: fgColor.withValues(alpha: 0.92),
                   ),
                 ),
               ],
-            ),
-            if (audio.transcript != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                audio.transcript!,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.25,
-                  color: fgColor.withValues(alpha: 0.86),
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -2750,5 +2801,74 @@ class _ReplyConnectorPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ReplyConnectorPainter oldDelegate) {
     return oldDelegate.color != color || oldDelegate.isOutgoing != isOutgoing;
+  }
+}
+
+/// Paints evenly-spaced rounded iMessage audio waveform bars (`S07`) with a
+/// smooth continuous horizontal fill sweep matching [progress].
+class _AudioWaveformPainter extends CustomPainter {
+  const _AudioWaveformPainter({
+    required this.samples,
+    required this.progress,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
+
+  final List<double> samples;
+  final double progress;
+  final Color activeColor;
+  final Color inactiveColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (samples.isEmpty || size.width <= 0 || size.height <= 0) {
+      return;
+    }
+
+    const barCount = 26;
+    const barWidth = 2.6;
+    final step = barCount > 1
+        ? (size.width - barWidth) / (barCount - 1)
+        : 0.0;
+    final centerY = size.height / 2;
+    const minH = 4.5;
+    final maxH = size.height - 2.0;
+
+    final barsPath = Path();
+    for (var i = 0; i < barCount; i++) {
+      final srcIdx =
+          ((i / (barCount - 1)) * (samples.length - 1)).round().clamp(
+                0,
+                samples.length - 1,
+              );
+      final amp = samples[srcIdx].clamp(0.1, 1.0);
+      final h = minH + amp * (maxH - minH);
+      final x = i * step;
+      barsPath.addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, centerY - h / 2, barWidth, h),
+          const Radius.circular(1.5),
+        ),
+      );
+    }
+
+    canvas.drawPath(barsPath, Paint()..color = inactiveColor);
+
+    final sweepWidth = size.width * progress.clamp(0.0, 1.0);
+    if (sweepWidth > 0.5) {
+      canvas
+        ..save()
+        ..clipRect(Rect.fromLTWH(0, 0, sweepWidth, size.height))
+        ..drawPath(barsPath, Paint()..color = activeColor)
+        ..restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AudioWaveformPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor ||
+        !identical(oldDelegate.samples, samples);
   }
 }

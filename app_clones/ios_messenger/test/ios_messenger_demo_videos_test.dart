@@ -1337,6 +1337,88 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 13: Audio Voice Messages & Interactive Waveform Playback (S07)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("13")) {
+        const stageSize = Size(400, 464);
+        final controller = _createClip13Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/13_audio_voice_messages.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: Clean 1:1 thread on Light canvas, composer unfocused
+            await stage.hold(420);
+
+            // Step 1: Touch-tap `+` -> frosted Plus Apps drawer glides open
+            await stage.touchTap(
+              find.byKey(const Key("composer_plus_button")),
+              afterMs: 400,
+            );
+
+            // Step 2: Touch-tap `Audio` -> drawer dismisses as composer pill
+            // smoothly morphs into the vibrant red iOS 26 live recording capsule
+            await stage.touchTap(
+              find.byKey(const Key("plus_item_audio")),
+              afterMs: 360,
+            );
+
+            // Step 3: Record ~1.8s of live scrolling waveform & ticking timer
+            await stage.recordAnimation(1800);
+
+            // Step 4: Touch-tap white `↑` Send -> composer morphs back cleanly &
+            // blue audio waveform bubble with live speech transcript glides in
+            await stage.touchTap(
+              find.byKey(const Key("audio_record_send")),
+              afterMs: 720,
+            );
+            final audioMsg = controller.activeThread.messages.last;
+            expect(audioMsg.audio, isNotNull);
+
+            // Step 5: Touch-tap Play -> white highlight sweeps continuously across
+            // the waveform while countdown ticks down
+            await stage.touchTap(
+              find.byKey(Key("audio_play_${audioMsg.id}")),
+              afterMs: 1320,
+            );
+
+            // Step 6: Interactive scrub — tap near 72% along the waveform track
+            // and watch playback finish smoothly and reset back to Play
+            final waveformFinder =
+                find.byKey(Key("audio_waveform_${audioMsg.id}"));
+            expect(waveformFinder, findsOneWidget);
+            final waveRect = tester.getRect(waveformFinder);
+            await stage.touchTapOffset(
+              Offset(waveRect.left + waveRect.width * 0.72, waveRect.center.dy),
+              afterMs: 1220,
+            );
+
+            await stage.hold(360);
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -2010,6 +2092,57 @@ MessagesController _createClip12Controller() {
   );
 
   return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip13Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip13",
+    title: "Elena",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, me],
+    messages: [
+      ChatMessage(
+        id: "c13_m0",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 6)),
+        text: AttributedText("Heading to the cafe now — should I grab your usual?"),
+      ),
+      ChatMessage(
+        id: "c13_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Yes please! Iced oat cortado"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c13_m2",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 1)),
+        text: AttributedText("Got it! What time are you leaving?"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id)
+    ..nextRecordedAudioTranscript =
+        "Just stepping out now — I'll meet you on the patio in five minutes!";
 }
 
 // =============================================================================

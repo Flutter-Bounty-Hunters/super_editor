@@ -60,7 +60,11 @@ class MessagesController extends ChangeNotifier {
   // Audio playback state
   String? _playingAudioMessageId;
   var _playingAudioProgress = 0.0;
+  var _playingAudioDurationSeconds = 4;
   Timer? _audioTimer;
+
+  /// Optional speech-to-text transcript used for the next recorded audio message.
+  String? nextRecordedAudioTranscript;
 
   List<ConversationThread> get threads => List.unmodifiable(_threads);
 
@@ -562,6 +566,7 @@ class MessagesController extends ChangeNotifier {
     _expandedEditHistoryMessageIds.clear();
     _revealedInvisibleInkIds.clear();
     _activePlayingScreenEffect = ScreenEffect.none;
+    _stopAudioPlayback(notify: false);
     notifyListeners();
   }
 
@@ -765,14 +770,13 @@ class MessagesController extends ChangeNotifier {
     _stopAudioPlayback(notify: false);
     _playingAudioMessageId = messageId;
     _playingAudioProgress = 0.0;
+    _playingAudioDurationSeconds = durationSeconds.clamp(1, 300);
     notifyListeners();
 
-    final totalTicks = (durationSeconds * 20).clamp(20, 400);
-    var tick = 0;
-    _audioTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
-      tick++;
-      _playingAudioProgress = (tick / totalTicks).clamp(0.0, 1.0);
-      if (tick >= totalTicks) {
+    final step = 0.033 / _playingAudioDurationSeconds;
+    _audioTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
+      _playingAudioProgress = (_playingAudioProgress + step).clamp(0.0, 1.0);
+      if (_playingAudioProgress >= 1.0) {
         _stopAudioPlayback();
       } else {
         notifyListeners();
@@ -781,8 +785,15 @@ class MessagesController extends ChangeNotifier {
   }
 
   void scrubAudioPlayback(String messageId, double fraction) {
-    _playingAudioMessageId = messageId;
-    _playingAudioProgress = fraction.clamp(0.0, 1.0);
+    final clamped = fraction.clamp(0.0, 1.0);
+    if (_playingAudioMessageId != messageId) {
+      _stopAudioPlayback(notify: false);
+      _playingAudioMessageId = messageId;
+      _playingAudioProgress = clamped;
+      notifyListeners();
+      return;
+    }
+    _playingAudioProgress = clamped;
     notifyListeners();
   }
 

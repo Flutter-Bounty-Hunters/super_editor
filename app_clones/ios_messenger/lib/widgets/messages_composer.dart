@@ -45,6 +45,7 @@ class MessagesComposerBar extends StatefulWidget {
 class _MessagesComposerBarState extends State<MessagesComposerBar> {
   // Audio recording timer state
   Timer? _recordTimer;
+  var _recordTick = 0;
   var _recordSeconds = 0;
   final List<double> _recordedSamples = [];
   var _isRecordingAudio = false;
@@ -123,17 +124,23 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
   void _startAudioRecording() {
     _stopAudioTimer();
     _isRecordingAudio = true;
+    _recordTick = 0;
     _recordSeconds = 0;
-    _recordedSamples.clear();
-    var tick = 0;
-    _recordTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
-      tick++;
+    _recordedSamples
+      ..clear()
+      ..addAll(const [0.22, 0.36, 0.52, 0.38]);
+    _recordTimer = Timer.periodic(const Duration(milliseconds: 66), (_) {
+      _recordTick++;
       if (!mounted) {
         return;
       }
       setState(() {
-        _recordSeconds = tick ~/ 5;
-        final wave = 0.25 + 0.68 * (0.5 + 0.5 * math.sin(tick * 0.85 + (tick % 3)));
+        _recordSeconds = (_recordTick * 66) ~/ 1000;
+        final t = _recordTick * 0.42;
+        final speechEnvelope = 0.55 + 0.45 * math.sin(t * 0.65);
+        final syllable = 0.5 + 0.5 * math.sin(t * 2.1 + math.cos(t * 0.9));
+        final wave = (0.16 + 0.78 * speechEnvelope * (0.35 + 0.65 * syllable))
+            .clamp(0.14, 0.96);
         _recordedSamples.add(wave);
         if (_recordedSamples.length > 26) {
           _recordedSamples.removeAt(0);
@@ -148,10 +155,16 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
   }
 
   void _sendRecordedAudio() {
-    final samples = _recordedSamples.isEmpty
-        ? const [0.3, 0.55, 0.8, 0.65, 0.9, 0.5, 0.72, 0.4, 0.85, 0.6, 0.45, 0.3]
+    final samples = _recordedSamples.length < 16
+        ? const [
+            0.24, 0.42, 0.68, 0.85, 0.54, 0.32, 0.74, 0.92,
+            0.66, 0.48, 0.30, 0.72, 0.88, 0.60, 0.38, 0.76,
+            0.90, 0.58, 0.40, 0.64, 0.46, 0.28,
+          ]
         : List<double>.from(_recordedSamples);
-    final duration = math.max(1, _recordSeconds);
+    final duration = math.max(3, _recordSeconds);
+    final transcript = widget.controller.nextRecordedAudioTranscript ??
+        "Voice memo (${duration}s)";
     _stopAudioTimer();
     _isRecordingAudio = false;
     widget.controller.sendMessage(
@@ -160,7 +173,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
         id: "aud_${DateTime.now().millisecondsSinceEpoch}",
         durationSeconds: duration,
         waveformSamples: samples,
-        transcript: "Voice memo (${duration}s)",
+        transcript: transcript,
       ),
     );
   }
@@ -281,16 +294,44 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Expanding Liquid Glass Composer Pill (`S01`–`S04`, `S09`)
+                // Expanding Liquid Glass Composer Pill (`S01`–`S04`, `S07`, `S09`)
                 Expanded(
-                  child: widget.controller.activePanel == ActiveComposerPanel.audioRecorder
-                      ? _buildAudioRecorderPill(palette, hasWallpaper)
-                      : _buildTextComposerPill(
-                          palette: palette,
-                          hasWallpaper: hasWallpaper,
-                          thread: thread,
-                          isIMessage: isIMessage,
-                        ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          ...previousChildren,
+                          ?currentChild,
+                        ],
+                      );
+                    },
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.96, end: 1.0).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: widget.controller.activePanel ==
+                            ActiveComposerPanel.audioRecorder
+                        ? KeyedSubtree(
+                            key: const ValueKey("composer_audio_pill"),
+                            child: _buildAudioRecorderPill(palette, hasWallpaper),
+                          )
+                        : KeyedSubtree(
+                            key: const ValueKey("composer_text_pill"),
+                            child: _buildTextComposerPill(
+                              palette: palette,
+                              hasWallpaper: hasWallpaper,
+                              thread: thread,
+                              isIMessage: isIMessage,
+                            ),
+                          ),
+                  ),
                 ),
               ],
             ),
@@ -432,21 +473,44 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
   }
 
   Widget _buildAudioRecorderPill(MessagesPalette palette, bool hasWallpaper) {
-    return LiquidGlassSurface(
-      minHeight: 40,
-      borderRadius: BorderRadius.circular(20),
-      hasWallpaper: hasWallpaper,
-      tintColor: palette.composerGlassFill,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    final pulse = 0.55 + 0.45 * math.sin(_recordTick * 0.48);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFF453A), Color(0xFFE52D24)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFF3B30).withValues(alpha: 0.30),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           GestureDetector(
             key: const Key("audio_record_cancel"),
+            behavior: HitTestBehavior.opaque,
             onTap: () => widget.controller.setActivePanel(ActiveComposerPanel.none),
-            child: Icon(
-              CupertinoIcons.xmark_circle_fill,
-              size: 24,
-              color: palette.secondaryText,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.22),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                CupertinoIcons.xmark,
+                size: 13.5,
+                color: Colors.white,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -455,54 +519,62 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: palette.destructiveRed,
+              color: Colors.white.withValues(alpha: pulse),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.45 * pulse),
+                  blurRadius: 5,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 6),
           Text(
             "0:${_recordSeconds.toString().padLeft(2, "0")}",
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: palette.primaryText,
+              fontWeight: FontWeight.w700,
+              fontFeatures: [FontFeature.tabularFigures()],
+              color: Colors.white,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: SizedBox(
               height: 24,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  for (final s in _recordedSamples)
-                    Container(
-                      width: 2.5,
-                      height: 4 + s * 18,
-                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(2),
-                        color: palette.destructiveRed,
-                      ),
-                    ),
-                ],
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _LiveRecorderWaveformPainter(
+                  samples: List<double>.of(_recordedSamples),
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
             key: const Key("audio_record_send"),
+            behavior: HitTestBehavior.opaque,
             onTap: _sendRecordedAudio,
             child: Container(
-              width: 36,
+              width: 34,
               height: 28,
               decoration: BoxDecoration(
-                color: palette.sendButtonBlue,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                CupertinoIcons.arrow_up,
-                size: 17,
                 color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F000000),
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                CupertinoIcons.arrow_up,
+                size: 16.5,
+                color: palette.sendButtonBlue,
               ),
             ),
           ),
@@ -1340,4 +1412,56 @@ class _DashedRRectPainter extends CustomPainter {
       oldDelegate.strokeWidth != strokeWidth ||
       oldDelegate.dashLength != dashLength ||
       oldDelegate.gapLength != gapLength;
+}
+
+/// Paints right-aligned scrolling white waveform bars inside the live iOS 26
+/// audio recording capsule (`S07`) with a soft fade on the left edge.
+class _LiveRecorderWaveformPainter extends CustomPainter {
+  const _LiveRecorderWaveformPainter({
+    required this.samples,
+    required this.color,
+  });
+
+  final List<double> samples;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (samples.isEmpty || size.width <= 0 || size.height <= 0) {
+      return;
+    }
+
+    const barWidth = 2.6;
+    const gap = 3.0;
+    const stride = barWidth + gap;
+    final maxBars = (size.width / stride).floor().clamp(1, 48);
+    final visible = samples.length > maxBars
+        ? samples.sublist(samples.length - maxBars)
+        : samples;
+
+    final centerY = size.height / 2;
+    const minH = 4.5;
+    final maxH = size.height - 2.0;
+
+    for (var i = 0; i < visible.length; i++) {
+      final amp = visible[i].clamp(0.12, 1.0);
+      final h = minH + amp * (maxH - minH);
+      final distFromRight = visible.length - 1 - i;
+      final x = size.width - barWidth - distFromRight * stride;
+      if (x < 0) {
+        continue;
+      }
+      final leftFade = (x / 20.0).clamp(0.28, 1.0);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, centerY - h / 2, barWidth, h),
+          const Radius.circular(1.5),
+        ),
+        Paint()..color = color.withValues(alpha: 0.94 * leftFade),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiveRecorderWaveformPainter oldDelegate) => true;
 }
