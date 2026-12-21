@@ -451,7 +451,7 @@ class _PanelButton extends StatelessWidget {
 }
 
 Stylesheet get _chatStylesheet => defaultStylesheet.copyWith(
-      addRulesBefore: [
+      addRulesAfter: [
         StyleRule(
           BlockSelector.all,
           (doc, docNode) {
@@ -461,8 +461,6 @@ Stylesheet get _chatStylesheet => defaultStylesheet.copyWith(
             };
           },
         ),
-      ],
-      addRulesAfter: [
         StyleRule(
           BlockSelector.all,
           (doc, docNode) {
