@@ -1241,6 +1241,102 @@ void main() {
           },
         );
       }
+
+      // -----------------------------------------------------------------------
+      // Clip 12: Photo Attachments, Multi-Photo Stack & Full-Screen Lightbox (S08)
+      // -----------------------------------------------------------------------
+      if (shouldRecord("12")) {
+        const stageSize = Size(400, 464);
+        final controller = _createClip12Controller();
+        final initialSnapshot = controller.activeThread;
+
+        await _recordConversationDemo(
+          tester: tester,
+          outputPath: "${outDir.path}/12_photo_attachments.mp4",
+          controller: controller,
+          logicalSize: stageSize,
+          pixelRatio: 2.25,
+          fps: fps,
+          showTopHeader: false,
+          showTransportBanner: false,
+          script: (stage) async {
+            // Frame 0: Clean 1:1 thread on Light canvas, composer unfocused
+            await stage.hold(420);
+
+            // Step 1: Touch-tap `+` -> frosted Plus Apps drawer glides open
+            await stage.touchTap(
+              find.byKey(const Key("composer_plus_button")),
+              afterMs: 420,
+            );
+
+            // Step 2: Touch-tap `Photos` -> curated 3x2 scenic photo grid opens
+            await stage.touchTap(
+              find.byKey(const Key("plus_item_photos")),
+              afterMs: 460,
+            );
+
+            // Step 3: Select 2 scenic photos (numbered badges 1 & 2 + Add (2) pill)
+            await stage.touchTap(
+              find.byKey(const Key("photo_pick_photo_coastal")),
+              afterMs: 360,
+            );
+            await stage.touchTap(
+              find.byKey(const Key("photo_pick_photo_yosemite")),
+              afterMs: 420,
+            );
+
+            // Step 4: Tap `Add (2)` -> sheet closes smoothly, composer shows staged strip
+            await stage.touchTap(
+              find.byKey(const Key("photo_picker_done")),
+              afterMs: 560,
+            );
+            expect(controller.stagedPhotos, hasLength(2));
+
+            // Step 5: Focus composer and type a caption alongside the 2 staged photos
+            await stage.focusAndPlaceCaret(stage.document.first.id, 0);
+            await stage.ensureCaretVisibleAndOpaque();
+            await stage.typeText(
+              "Golden hour along Highway 1!",
+              framesPerChar: 1,
+            );
+            await stage.hold(240);
+
+            // Step 6: Tap blue `↑` Send -> staged strip collapses & fanned 2-photo stack
+            // + blue caption bubble glide cleanly into the transcript
+            await stage.touchTap(
+              find.byKey(const Key("composer_send_button")),
+              afterMs: 920,
+            );
+            expect(controller.activeThread.messages.last.photos, hasLength(2));
+
+            // Step 7: Touch-tap top photo card -> blurred full-screen Lightbox opens
+            await stage.touchTap(
+              find.byKey(const Key("photo_stack_top_photo_coastal")),
+              afterMs: 1120,
+            );
+            expect(find.byKey(const Key("photo_lightbox_close")), findsOneWidget);
+
+            // Step 8: Touch-tap `×` -> Lightbox smoothly dismisses back to transcript
+            await stage.touchTap(
+              find.byKey(const Key("photo_lightbox_close")),
+              afterMs: 740,
+            );
+
+            // Restore exact Frame 0 state for pixel-exact seamless loop
+            FocusManager.instance.primaryFocus?.unfocus();
+            controller.restoreThreadSnapshot(initialSnapshot);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 450));
+            final listView = tester.widget<ListView>(
+              find.byKey(const Key("conversation_message_list")),
+            );
+            listView.controller?.jumpTo(0.0);
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 100));
+            await stage.captureFrame(repeat: 2);
+          },
+        );
+      }
     },
   );
 }
@@ -1860,6 +1956,55 @@ MessagesController _createClip11Controller() {
         senderId: "priya",
         sentAt: now.subtract(const Duration(minutes: 2)),
         text: AttributedText("Someone narrow this down before we starve"),
+      ),
+    ],
+  );
+
+  return MessagesController(initialThreads: [thread], initialThreadId: thread.id);
+}
+
+MessagesController _createClip12Controller() {
+  final now = DateTime.now();
+  const elena = ChatParticipant(
+    id: "elena",
+    fullName: "Elena Vance",
+    shortName: "Elena",
+    initials: "EV",
+    avatarColor: Color(0xFF8C6EF2),
+  );
+  const me = ChatParticipant(
+    id: currentUserId,
+    fullName: "Matt",
+    shortName: "Matt",
+    initials: "MC",
+    avatarColor: Color(0xFF0088FF),
+    isMe: true,
+  );
+
+  final thread = ConversationThread(
+    id: "demo_clip12",
+    title: "Elena",
+    transport: MessageTransport.iMessage,
+    participants: const [elena, me],
+    messages: [
+      ChatMessage(
+        id: "c12_m0",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 7)),
+        text: AttributedText("How's the Pacific Coast Highway drive looking?"),
+      ),
+      ChatMessage(
+        id: "c12_m1",
+        senderId: currentUserId,
+        sentAt: now.subtract(const Duration(minutes: 4)),
+        text: AttributedText("Just pulled off near Bixby Bridge — wait till you see this"),
+        deliveryStatus: DeliveryStatus.read,
+      ),
+      ChatMessage(
+        id: "c12_m2",
+        senderId: "elena",
+        sentAt: now.subtract(const Duration(minutes: 2)),
+        text: AttributedText("Send pics!! I'm stuck at my desk"),
       ),
     ],
   );

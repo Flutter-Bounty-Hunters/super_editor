@@ -10,6 +10,7 @@ import "package:ios_messenger/widgets/message_avatar.dart";
 import "package:ios_messenger/widgets/message_bubble.dart";
 import "package:ios_messenger/widgets/messages_composer.dart";
 import "package:ios_messenger/widgets/messages_overlays.dart";
+import "package:ios_messenger/widgets/photo_artwork.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -521,19 +522,26 @@ class _ConversationScreenState extends State<ConversationScreen>
                 });
               }
             },
-            child: AnimatedBuilder(
-              animation: sheetAnimations,
-              builder: (context, _) {
-                final bottomInset = baseComposerReserve +
-                    _formattingSheetHeight * _formattingSheetCurve.value +
-                    _sendLaterSheetHeight * _sendLaterSheetCurve.value;
-                return _buildTranscriptList(
-                  context: context,
-                  palette: palette,
-                  thread: thread,
-                  topInset: widget.showTopHeader ? topSafe + 98 : topSafe + 12,
-                  bottomInset: bottomInset,
-                  hasCustomBg: hasCustomBg,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: baseComposerReserve),
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              builder: (context, animatedBaseReserve, _) {
+                return AnimatedBuilder(
+                  animation: sheetAnimations,
+                  builder: (context, _) {
+                    final bottomInset = animatedBaseReserve +
+                        _formattingSheetHeight * _formattingSheetCurve.value +
+                        _sendLaterSheetHeight * _sendLaterSheetCurve.value;
+                    return _buildTranscriptList(
+                      context: context,
+                      palette: palette,
+                      thread: thread,
+                      topInset: widget.showTopHeader ? topSafe + 98 : topSafe + 12,
+                      bottomInset: bottomInset,
+                      hasCustomBg: hasCustomBg,
+                    );
+                  },
                 );
               },
             ),
@@ -761,15 +769,18 @@ class _ConversationScreenState extends State<ConversationScreen>
 
           // 15. Photo Lightbox Modal.
           Positioned.fill(
-            child: _AnimatedOverlayPresence(
-              enterDuration: const Duration(milliseconds: 240),
-              exitDuration: const Duration(milliseconds: 190),
-              builder: _lightboxPhoto == null
-                  ? null
-                  : (context, anim) => _fadeScaleOverlay(
-                        animation: anim,
-                        child: _buildPhotoLightbox(_lightboxPhoto!),
-                      ),
+            child: Builder(
+              builder: (context) {
+                final lightboxPhoto = _lightboxPhoto;
+                return _AnimatedOverlayPresence(
+                  enterDuration: const Duration(milliseconds: 280),
+                  exitDuration: const Duration(milliseconds: 210),
+                  builder: lightboxPhoto == null
+                      ? null
+                      : (context, anim) =>
+                          _buildPhotoLightbox(lightboxPhoto, anim),
+                );
+              },
             ),
           ),
         ],
@@ -1306,81 +1317,108 @@ class _ConversationScreenState extends State<ConversationScreen>
     );
   }
 
-  Widget _buildPhotoLightbox(PhotoAttachment photo) {
-    return GestureDetector(
-      onTap: () => setState(() => _lightboxPhoto = null),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          color: Colors.black.withValues(alpha: 0.85),
-          padding: const EdgeInsets.all(24),
+  Widget _buildPhotoLightbox(
+    PhotoAttachment photo,
+    Animation<double> animation,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return AnimatedBuilder(
+      animation: curved,
+      builder: (context, _) {
+        final t = curved.value.clamp(0.0, 1.0);
+        final sigma = 20.0 * t;
+        final cardScale = 0.88 + 0.12 * t;
+        final content = Container(
+          color: Colors.black.withValues(alpha: 0.78 * t),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
           child: SafeArea(
             child: Column(
               children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: GestureDetector(
-                    onTap: () => setState(() => _lightboxPhoto = null),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.2),
+                Opacity(
+                  opacity: t,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 36),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              photo.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Text(
+                              photo.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: const Icon(
-                        CupertinoIcons.xmark,
-                        size: 18,
-                        color: Colors.white,
+                      GestureDetector(
+                        key: const Key("photo_lightbox_close"),
+                        onTap: () => setState(() => _lightboxPhoto = null),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.22),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.26),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.xmark,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
                 const Spacer(),
-                AspectRatio(
-                  aspectRatio: photo.aspectRatio,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: photo.gradientColors,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x55000000),
-                          blurRadius: 30,
-                          offset: Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            photo.iconEmoji,
-                            style: const TextStyle(fontSize: 64),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            photo.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            photo.subtitle,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 14,
-                            ),
+                Opacity(
+                  opacity: t,
+                  child: Transform.scale(
+                    scale: cardScale,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x66000000),
+                            blurRadius: 32,
+                            offset: Offset(0, 14),
                           ),
                         ],
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: photo.aspectRatio,
+                        child: PhotoArtworkCard(
+                          photo: photo,
+                          borderRadius: 22,
+                          showCaption: false,
+                          showShadow: false,
+                        ),
                       ),
                     ),
                   ),
@@ -1389,8 +1427,18 @@ class _ConversationScreenState extends State<ConversationScreen>
               ],
             ),
           ),
-        ),
-      ),
+        );
+
+        return GestureDetector(
+          onTap: () => setState(() => _lightboxPhoto = null),
+          child: sigma > 0.05
+              ? BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  child: content,
+                )
+              : content,
+        );
+      },
     );
   }
 

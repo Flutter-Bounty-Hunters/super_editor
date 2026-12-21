@@ -8,6 +8,7 @@ import "package:ios_messenger/editor/messages_attributions.dart";
 import "package:ios_messenger/theme/messages_theme.dart";
 import "package:ios_messenger/widgets/animated_rich_message_text.dart";
 import "package:ios_messenger/widgets/message_avatar.dart";
+import "package:ios_messenger/widgets/photo_artwork.dart";
 import "package:material_ui/material_ui.dart";
 
 /// Renders a single Apple Messages transcript item (bubble, photo/stack, interactive Poll,
@@ -1294,12 +1295,13 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     required double maxWidth,
     required bool showTail,
   }) {
-    final width = math.min(maxWidth, 232.0);
+    final width = math.min(maxWidth, 218.0);
     if (photos.length == 1) {
       final photo = photos.first;
       return GestureDetector(
+        key: Key("photo_bubble_${photo.id}"),
         onTap: () => widget.onTapPhoto(photo),
-        child: _PhotoArtworkCard(
+        child: PhotoArtworkCard(
           photo: photo,
           width: width,
           height: width / photo.aspectRatio,
@@ -1308,23 +1310,27 @@ class _MessageBubbleRowState extends State<MessageBubbleRow>
     }
 
     // Fanned multi-photo stack (like iMessage photo stacks).
+    final cardWidth = width - 10;
+    final cardHeight = cardWidth / 1.32;
     return SizedBox(
       width: width + 14,
-      height: (width / 1.25) + 12,
+      height: cardHeight + 16,
       child: Stack(
         alignment: Alignment.center,
         children: [
           for (int i = photos.length - 1; i >= 0; i--)
             Transform.translate(
-              offset: Offset((i == 0 ? 0 : (i.isOdd ? 8 : -8)), i * 3.0),
+              offset: Offset(i == 0 ? -4 : (i.isOdd ? 10 : -10), i * 3.5),
               child: Transform.rotate(
-                angle: i == 0 ? 0 : (i.isOdd ? 0.055 : -0.055),
+                angle: i == 0 ? -0.015 : (i.isOdd ? 0.065 : -0.065),
                 child: GestureDetector(
+                  key: i == 0 ? Key("photo_stack_top_${photos[i].id}") : null,
                   onTap: () => widget.onTapPhoto(photos[i]),
-                  child: _PhotoArtworkCard(
+                  child: PhotoArtworkCard(
                     photo: photos[i],
-                    width: width - 8,
-                    height: (width - 8) / 1.25,
+                    width: cardWidth,
+                    height: cardHeight,
+                    showCaption: i == 0,
                     badgeLabel: i == 0 ? "${photos.length} Photos" : null,
                   ),
                 ),
@@ -1977,201 +1983,6 @@ class _PollOptionEntranceState extends State<_PollOptionEntrance>
       child: widget.child,
     );
   }
-}
-
-/// Renders a high-craft procedural photo card used inside photo bubbles and picker (`S08`).
-class _PhotoArtworkCard extends StatelessWidget {
-  const _PhotoArtworkCard({
-    required this.photo,
-    required this.width,
-    required this.height,
-    this.badgeLabel,
-  });
-
-  final PhotoAttachment photo;
-  final double width;
-  final double height;
-  final String? badgeLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: photo.gradientColors,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1F000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _ScenicPhotoPainter(
-                accentColor: photo.accentColor,
-                gradientColors: photo.gradientColors,
-              ),
-            ),
-          ),
-          // Soft bottom photographic vignette for crisp white caption legibility.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.45, 1.0],
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.42),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 12,
-            right: 12,
-            bottom: 10,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        photo.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          shadows: [Shadow(color: Color(0x66000000), blurRadius: 4)],
-                        ),
-                      ),
-                      Text(
-                        photo.subtitle,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.90),
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (badgeLabel != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      badgeLabel!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ScenicPhotoPainter extends CustomPainter {
-  const _ScenicPhotoPainter({
-    required this.accentColor,
-    required this.gradientColors,
-  });
-
-  final Color accentColor;
-  final List<Color> gradientColors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Warm sun / atmospheric glow in upper right sky.
-    final sunCenter = Offset(w * 0.76, h * 0.28);
-    final sunHalo = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          Colors.white.withValues(alpha: 0.55),
-          Colors.white.withValues(alpha: 0.16),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: sunCenter, radius: w * 0.36));
-    canvas
-      ..drawCircle(sunCenter, w * 0.36, sunHalo)
-      ..drawCircle(
-        sunCenter,
-        w * 0.075,
-        Paint()..color = Colors.white.withValues(alpha: 0.85),
-      );
-
-    // Distant hazy headland ridge.
-    final farRidge = Path()
-      ..moveTo(0, h * 0.62)
-      ..quadraticBezierTo(w * 0.24, h * 0.44, w * 0.52, h * 0.57)
-      ..quadraticBezierTo(w * 0.78, h * 0.47, w, h * 0.55)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      farRidge,
-      Paint()..color = Color.lerp(accentColor, Colors.black, 0.22)!.withValues(alpha: 0.42),
-    );
-
-    // Closer coastal cliff silhouette.
-    final nearCliff = Path()
-      ..moveTo(0, h * 0.72)
-      ..quadraticBezierTo(w * 0.18, h * 0.56, w * 0.42, h * 0.68)
-      ..quadraticBezierTo(w * 0.68, h * 0.78, w, h * 0.66)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      nearCliff,
-      Paint()..color = Color.lerp(accentColor, Colors.black, 0.45)!.withValues(alpha: 0.55),
-    );
-
-    // Subtle ocean horizon light shimmer lines.
-    final shimmerPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.26)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 4; i++) {
-      final y = h * (0.64 + i * 0.045);
-      final halfLen = w * (0.14 - i * 0.022);
-      canvas.drawLine(
-        Offset(w * 0.72 - halfLen, y),
-        Offset(w * 0.72 + halfLen, y),
-        shimmerPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScenicPhotoPainter oldDelegate) =>
-      oldDelegate.accentColor != accentColor;
 }
 
 /// Authentic iOS 26 thought-bubble Tapback badge (`S07`, `S11`).

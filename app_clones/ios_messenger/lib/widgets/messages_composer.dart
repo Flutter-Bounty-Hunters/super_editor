@@ -9,6 +9,7 @@ import "package:ios_messenger/editor/messages_editor_engine.dart";
 import "package:ios_messenger/theme/messages_theme.dart";
 import "package:ios_messenger/widgets/animated_rich_message_text.dart";
 import "package:ios_messenger/widgets/message_avatar.dart";
+import "package:ios_messenger/widgets/photo_artwork.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -47,6 +48,7 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
   var _recordSeconds = 0;
   final List<double> _recordedSamples = [];
   var _isRecordingAudio = false;
+  List<PhotoAttachment> _cachedStagedPhotos = const [];
   late final SuperEditorIosControlsController _iosControlsController;
 
   @override
@@ -551,60 +553,92 @@ class _MessagesComposerBarState extends State<MessagesComposerBar> {
                     ),
             ),
           ),
-          // Staged photo thumbnails with remove buttons
-          if (stagedPhotos.isNotEmpty) ...[
-            SizedBox(
-              height: 64,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: stagedPhotos.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final photo = stagedPhotos[index];
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: photo.gradientColors,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(photo.iconEmoji, style: const TextStyle(fontSize: 24)),
+          // Staged photo thumbnails with synchronized expand/collapse & remove buttons (`S08`)
+          Builder(
+            builder: (context) {
+              if (stagedPhotos.isNotEmpty) {
+                _cachedStagedPhotos = List<PhotoAttachment>.of(stagedPhotos);
+              }
+              final displayPhotos =
+                  stagedPhotos.isNotEmpty ? stagedPhotos : _cachedStagedPhotos;
+              return TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: stagedPhotos.isNotEmpty ? 1.0 : 0.0),
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                builder: (context, progress, child) {
+                  if (progress <= 0.005 || displayPhotos.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      heightFactor: progress.clamp(0.0, 1.0),
+                      child: Opacity(
+                        opacity: progress.clamp(0.0, 1.0),
+                        child: child,
                       ),
-                      Positioned(
-                        top: -4,
-                        right: -4,
-                        child: GestureDetector(
-                          onTap: () => widget.controller.removeStagedPhoto(photo.id),
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black87,
-                            ),
-                            child: const Icon(
-                              CupertinoIcons.xmark,
-                              size: 11,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   );
                 },
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 8),
+                  child: SizedBox(
+                    height: 68,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(top: 4, right: 8),
+                      itemCount: displayPhotos.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (context, index) {
+                        final photo = displayPhotos[index];
+                        return Stack(
+                          key: ValueKey("staged_thumb_${photo.id}"),
+                          clipBehavior: Clip.none,
+                          children: [
+                            PhotoArtworkCard(
+                              photo: photo,
+                              width: 60,
+                              height: 60,
+                              borderRadius: 12,
+                              showCaption: false,
+                              showShadow: false,
+                            ),
+                            Positioned(
+                              top: -5,
+                              right: -5,
+                              child: GestureDetector(
+                                key: Key("remove_staged_photo_${photo.id}"),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => widget.controller
+                                    .removeStagedPhoto(photo.id),
+                                child: Container(
+                                  width: 20,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0xD91C1C1E),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    CupertinoIcons.xmark,
+                                    size: 10.5,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

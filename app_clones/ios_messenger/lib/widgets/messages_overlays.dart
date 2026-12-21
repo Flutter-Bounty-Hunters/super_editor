@@ -12,6 +12,7 @@ import "package:ios_messenger/editor/messages_editor_engine.dart";
 import "package:ios_messenger/theme/messages_theme.dart";
 import "package:ios_messenger/widgets/message_avatar.dart";
 import "package:ios_messenger/widgets/message_bubble.dart";
+import "package:ios_messenger/widgets/photo_artwork.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
@@ -2522,11 +2523,49 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
 
     Widget sheet = const SizedBox.shrink();
     if (panel == ActiveComposerPanel.photoPicker) {
+      final stagedCount = widget.controller.stagedPhotos.length;
       sheet = _BottomActionSheetShell(
         key: const ValueKey("sheet_photo_picker"),
         title: "Photos",
         palette: palette,
         onClose: widget.controller.closePanels,
+        trailingAction: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, anim) => FadeTransition(
+            opacity: anim,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.90, end: 1.0).animate(anim),
+              child: child,
+            ),
+          ),
+          child: stagedCount > 0
+              ? GestureDetector(
+                  key: const Key("photo_picker_done"),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.controller.closePanels,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 5.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.sendButtonBlue,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      "Add ($stagedCount)",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey("photo_picker_done_none")),
+        ),
         child: GridView.builder(
           shrinkWrap: true,
           itemCount: samplePhotoGallery.length,
@@ -2537,69 +2576,66 @@ class _PlusAppsDrawerOverlayState extends State<PlusAppsDrawerOverlay> {
           ),
           itemBuilder: (context, index) {
             final photo = samplePhotoGallery[index];
-            final selected =
-                widget.controller.stagedPhotos.any((p) => p.id == photo.id);
+            final selectedIdx = widget.controller.stagedPhotos
+                .indexWhere((p) => p.id == photo.id);
+            final selected = selectedIdx >= 0;
             return GestureDetector(
               key: Key("photo_pick_${photo.id}"),
               onTap: () => widget.controller.toggleStagedPhoto(photo),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Container(
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: EdgeInsets.all(selected ? 2.5 : 0),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: photo.gradientColors,
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: selected
+                            ? palette.sendButtonBlue
+                            : Colors.transparent,
+                        width: 2.5,
                       ),
-                      border: selected
-                          ? Border.all(
-                              color: palette.sendButtonBlue,
-                              width: 2.5,
-                            )
-                          : null,
                     ),
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          photo.iconEmoji,
-                          style: const TextStyle(fontSize: 30),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          photo.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                    child: PhotoArtworkCard(
+                      photo: photo,
+                      borderRadius: selected ? 11.5 : 13.5,
+                      compactCaption: true,
+                      showShadow: false,
                     ),
                   ),
-                  if (selected)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: palette.sendButtonBlue,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Icon(
-                          CupertinoIcons.checkmark,
-                          size: 13,
-                          color: Colors.white,
+                  Positioned(
+                    right: 7,
+                    top: 7,
+                    child: AnimatedScale(
+                      scale: selected ? 1.0 : 0.72,
+                      duration: const Duration(milliseconds: 210),
+                      curve: Curves.easeOutBack,
+                      child: AnimatedOpacity(
+                        opacity: selected ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 170),
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: palette.sendButtonBlue,
+                            border: Border.all(color: Colors.white, width: 1.6),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            selected ? "${selectedIdx + 1}" : "",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                  ),
                 ],
               ),
             );
@@ -2958,12 +2994,14 @@ class _BottomActionSheetShell extends StatelessWidget {
     required this.palette,
     required this.onClose,
     required this.child,
+    this.trailingAction,
   });
 
   final String title;
   final MessagesPalette palette;
   final VoidCallback onClose;
   final Widget child;
+  final Widget? trailingAction;
 
   @override
   Widget build(BuildContext context) {
@@ -2998,6 +3036,10 @@ class _BottomActionSheetShell extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+                if (trailingAction != null) ...[
+                  trailingAction!,
+                  const SizedBox(width: 8),
+                ],
                 GestureDetector(
                   onTap: onClose,
                   child: Container(
