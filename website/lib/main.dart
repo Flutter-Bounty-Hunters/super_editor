@@ -7,6 +7,7 @@ import "package:website/feather/feather_page.dart";
 import "package:website/homepage/home_page.dart";
 import "package:website/spindle/spindle_page.dart";
 import "package:website/super_docs/super_docs_page.dart";
+import "package:website/super_messenger/super_messenger_page.dart";
 
 void main() {
   setUrlStrategy(PathUrlStrategy());
@@ -64,6 +65,12 @@ class MyApp extends StatelessWidget {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const SpindlePage(),
+      );
+    }
+    if (normalizedPath == SuperMessengerPage.routeName) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const SuperMessengerPage(),
       );
     }
 
