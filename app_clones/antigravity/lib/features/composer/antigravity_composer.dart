@@ -869,7 +869,7 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
                                     children: [
                                       Flexible(
                                         child: Text(
-                                          c.selectedModel.displayName,
+                                          c.selectedModelDisplayName,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             color: Color(0xFFD7D8E2),

@@ -2,6 +2,7 @@ import "package:flutter_web_plugins/flutter_web_plugins.dart";
 import "package:material_ui/material_ui.dart";
 import "package:website/amber/amber_page.dart";
 import "package:website/byline/byline_page.dart";
+import "package:website/elemental/elemental_page.dart";
 import "package:website/elephant/elephant_page.dart";
 import "package:website/feather/feather_page.dart";
 import "package:website/homepage/home_page.dart";
@@ -71,6 +72,12 @@ class MyApp extends StatelessWidget {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const SuperMessengerPage(),
+      );
+    }
+    if (normalizedPath == ElementalPage.routeName) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const ElementalPage(),
       );
     }
 

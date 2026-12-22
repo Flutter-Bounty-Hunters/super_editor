@@ -26,6 +26,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
     List<AntigravityProject>? initialProjects,
     List<AntigravityConversation>? initialConversations,
     bool openDefaultSidePanel = true,
+    this.customModelLabel,
   })  : _projects = initialProjects ?? AntigravitySeedData.createInitialProjects(),
         _conversations = initialConversations ?? AntigravitySeedData.createInitialConversations() {
     _activeConversationId = _conversations.first.id;
@@ -87,6 +88,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
   String? _activeSidePanelTabId;
 
   // Composer configuration
+  final String? customModelLabel;
   AntigravityModel _selectedModel = AntigravityModel.gemini4Neon;
   ReasoningEffort _reasoningEffort = ReasoningEffort.medium;
   PermissionPreset _permissionPreset = PermissionPreset.defaultMode;
@@ -166,6 +168,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
   }
 
   AntigravityModel get selectedModel => _selectedModel;
+  String get selectedModelDisplayName => customModelLabel ?? _selectedModel.displayName;
   ReasoningEffort get reasoningEffort => _reasoningEffort;
   PermissionPreset get permissionPreset => _permissionPreset;
   bool get isVoiceModeActive => _isVoiceModeActive;

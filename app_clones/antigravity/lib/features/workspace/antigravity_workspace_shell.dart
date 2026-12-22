@@ -23,9 +23,13 @@ class AntigravityWorkspaceShell extends StatefulWidget {
   const AntigravityWorkspaceShell({
     super.key,
     required this.controller,
+    this.brandMark,
+    this.brandName = "Antigravity",
   });
 
   final AntigravityWorkspaceController controller;
+  final Widget? brandMark;
+  final String brandName;
 
   @override
   State<AntigravityWorkspaceShell> createState() => _AntigravityWorkspaceShellState();
@@ -124,7 +128,11 @@ class _AntigravityWorkspaceShellState extends State<AntigravityWorkspaceShell> {
                   Column(
                     children: [
                       // Single unified `40 px` macOS window toolbar spanning Sidebar + Conversation + Side Panel
-                      _AntigravityUnifiedTopBar(controller: c),
+                      _AntigravityUnifiedTopBar(
+                        controller: c,
+                        brandMark: widget.brandMark,
+                        brandName: widget.brandName,
+                      ),
                       // Main body: Borderless Sidebar on `#111114` + Inset Rounded Workspace Card
                       Expanded(
                         child: Row(
@@ -304,9 +312,15 @@ class _AntigravityWorkspaceShellState extends State<AntigravityWorkspaceShell> {
 /// Single unified `40 px` macOS desktop toolbar across the entire window width (`S01`, `S02`, `S03`).
 /// Aligns pixel-for-pixel with the Sidebar (`257 px`) and the `638:1016` Conversation/Side Panel split below.
 class _AntigravityUnifiedTopBar extends StatelessWidget {
-  const _AntigravityUnifiedTopBar({required this.controller});
+  const _AntigravityUnifiedTopBar({
+    required this.controller,
+    this.brandMark,
+    this.brandName = "Antigravity",
+  });
 
   final AntigravityWorkspaceController controller;
+  final Widget? brandMark;
+  final String brandName;
 
   @override
   Widget build(BuildContext context) {
@@ -329,10 +343,10 @@ class _AntigravityUnifiedTopBar extends StatelessWidget {
                 child: Row(
                   children: [
                     // 28x28 Brand logo button (`x=14..42`)
-                    const SizedBox(
+                    SizedBox(
                       width: 28,
                       height: 28,
-                      child: Center(child: AntigravityLogoMark(size: 18)),
+                      child: Center(child: brandMark ?? const AntigravityLogoMark(size: 18)),
                     ),
                     const SizedBox(width: 8),
                     // Uniform 28x28 icon buttons on 32px pitch (`x=50, 82, 114, 146`)
@@ -394,9 +408,9 @@ class _AntigravityUnifiedTopBar extends StatelessWidget {
                             // Collapsed-sidebar controls live inline before breadcrumb (`S02`, `S03`)
                             if (!showSidebar) ...[
                               if (!c.isSidePanelOpen) ...[
-                                const Text(
-                                  "Antigravity",
-                                  style: TextStyle(
+                                Text(
+                                  brandName,
+                                  style: const TextStyle(
                                     color: AntigravityColors.textPrimary,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
