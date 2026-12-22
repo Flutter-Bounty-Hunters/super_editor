@@ -76,15 +76,9 @@ class AntigravityWorkspaceController extends ChangeNotifier {
   var _showArtifactOutlineRail = false;
   var _showReviewFileSidebar = true;
 
-  // Overview visible sections (matches S02 & docs: side-panel)
+  // Overview visible sections (matches S02 default; additional sections toggleable via `⋮`)
   final _visibleOverviewSections = {
-    "Subagents",
-    "Background Tasks",
-    "Goals",
-    "Documents",
     "Artifacts",
-    "Links",
-    "Pull Requests",
   };
 
   // Side panel tabs & undo close stack
@@ -124,6 +118,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
 
   // Counter for deterministic IDs
   var _idCounter = 100;
+  var _composerFocusRequestCount = 0;
 
   // ---------------------------------------------------------------------------
   // Getters
@@ -192,6 +187,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
   }
   List<QuotedContextChip> get pendingQuotes => List.unmodifiable(_pendingQuotes);
   List<String> get pendingAttachments => List.unmodifiable(_pendingAttachments);
+  int get composerFocusRequestCount => _composerFocusRequestCount;
 
   CommandPaletteCategory? get commandPaletteCategory => _commandPaletteCategory;
   bool get isCommandPaletteOpen => _commandPaletteCategory != null;
@@ -246,64 +242,124 @@ class AntigravityWorkspaceController extends ChangeNotifier {
     return _inlineComments.where((c) => c.targetId == targetId && !c.isSubmitted).length;
   }
 
-  /// Build all `@` mention candidates for the active project + conversation (`S06`).
+  /// Build all `@` mention candidates for the active project + conversation (`S06`, docs: `at-mentions`).
   List<MentionItem> mentionCandidates(String query) {
     final q = query.trim().toLowerCase();
     final items = <MentionItem>[];
 
-    // Bare `@` lists Rules & Conversation categories first (docs: at-mentions)
+    // Bare `@` lists ONLY the `Rules` and `Conversation` Browse categories (docs: at-mentions).
     if (q.isEmpty) {
-      items.addAll([
+      return const [
+        MentionItem(
+          id: "rule_browse",
+          label: "Rules",
+          subtitle: "Browse rules",
+          kind: MentionItemKind.rule,
+        ),
+        MentionItem(
+          id: "conv_browse",
+          label: "Conversation",
+          subtitle: "Reference a past conversation",
+          kind: MentionItemKind.conversation,
+        ),
+      ];
+    }
+
+    // Scoped `@rules:` sub-menu lists all workspace & global rules (including manual-trigger rules).
+    if (q.startsWith("rules:")) {
+      final sub = q.substring("rules:".length).trim();
+      for (final item in AntigravitySeedData.staticRulesAndPlugins) {
+        if (item.kind != MentionItemKind.rule || item.id == "rule_browse") {
+          continue;
+        }
+        if (sub.isEmpty || _fuzzyMatches(item.label, sub) || _fuzzyMatches(item.subtitle, sub)) {
+          items.add(item);
+        }
+      }
+      return items;
+    }
+
+    // Scoped `@conversation:` sub-menu searches past conversations by title AND message content.
+    if (q.startsWith("conversation:")) {
+      final sub = q.substring("conversation:".length).trim();
+      for (final conv in _conversations) {
+        if (conv.id == _activeConversationId || conv.isArchived) {
+          continue;
+        }
+        final matchesBody = sub.isNotEmpty &&
+            conv.turns.any((t) => t.markdownText.toLowerCase().contains(sub));
+        if (sub.isEmpty || _fuzzyMatches(conv.title, sub) || matchesBody) {
+          items.add(
+            MentionItem(
+              id: "conv_${conv.id}",
+              label: conv.title,
+              subtitle: projectById(conv.projectId)?.name ?? "",
+              kind: MentionItemKind.conversation,
+              path: conv.id,
+            ),
+          );
+        }
+      }
+      return items;
+    }
+
+    // General fuzzy search (`S06`): Browse (`Rules`, `Conversation`), Plugins, Files, Artifacts.
+    if (_fuzzyMatches("rules", q)) {
+      items.add(
         const MentionItem(
           id: "rule_browse",
           label: "Rules",
           subtitle: "Browse rules",
           kind: MentionItemKind.rule,
         ),
+      );
+    }
+    if (_fuzzyMatches("conversation", q)) {
+      items.add(
         const MentionItem(
           id: "conv_browse",
           label: "Conversation",
           subtitle: "Reference a past conversation",
           kind: MentionItemKind.conversation,
         ),
-      ]);
-      for (final file in activeProject.files) {
-        items.add(
-          MentionItem(
-            id: "file_${file.path}",
-            label: file.name,
-            subtitle: file.directory,
-            kind: file.isFolder ? MentionItemKind.folder : MentionItemKind.file,
-            path: file.path,
-          ),
-        );
-      }
-      return items;
+      );
     }
 
-    // Add rules & plugins
+    // Plugins match both label and description (e.g. `Firebase` matching `ru` in `run` in `S06`).
     for (final item in AntigravitySeedData.staticRulesAndPlugins) {
-      if (_fuzzyMatches(item.label, q) || _fuzzyMatches(item.subtitle, q)) {
+      if (item.kind == MentionItemKind.plugin &&
+          (_fuzzyMatches(item.label, q) || _fuzzyMatches(item.subtitle, q))) {
         items.add(item);
       }
     }
 
-    // Add project files & folders
+    // Project files & folders ranked by filename relevance (prefix > filename fuzzy > path-only).
+    final matchedFiles = <({ProjectFile file, int rank})>[];
     for (final file in activeProject.files) {
-      if (_fuzzyMatches(file.name, q) || _fuzzyMatches(file.path, q)) {
-        items.add(
-          MentionItem(
-            id: "file_${file.path}",
-            label: file.name,
-            subtitle: file.directory == "." ? activeProject.name : file.directory,
-            kind: file.isFolder ? MentionItemKind.folder : MentionItemKind.file,
-            path: file.path,
-          ),
-        );
+      final lowerName = file.name.toLowerCase();
+      if (lowerName.startsWith(q)) {
+        matchedFiles.add((file: file, rank: 0));
+      } else if (_fuzzyMatches(file.name, q)) {
+        matchedFiles.add((file: file, rank: 1));
+      } else if (_fuzzyMatches(file.path, q)) {
+        matchedFiles.add((file: file, rank: 2));
       }
     }
+    matchedFiles.sort((a, b) => a.rank.compareTo(b.rank));
+    for (final entry in matchedFiles) {
+      final file = entry.file;
+      items.add(
+        MentionItem(
+          id: "file_${file.path}",
+          label: file.name,
+          subtitle: file.directory == "." ? activeProject.name : file.directory,
+          kind: file.isFolder ? MentionItemKind.folder : MentionItemKind.file,
+          path: file.path,
+        ),
+      );
+    }
 
-    // Add conversation artifacts
+    // Current-conversation artifacts.
     for (final artifact in activeConversation.artifacts) {
       if (_fuzzyMatches(artifact.title, q)) {
         items.add(
@@ -313,21 +369,6 @@ class AntigravityWorkspaceController extends ChangeNotifier {
             subtitle: "Artifact",
             kind: MentionItemKind.artifact,
             path: artifact.id,
-          ),
-        );
-      }
-    }
-
-    // Add past conversations
-    for (final conv in _conversations) {
-      if (conv.id != _activeConversationId && _fuzzyMatches(conv.title, q)) {
-        items.add(
-          MentionItem(
-            id: "conv_${conv.id}",
-            label: conv.title,
-            subtitle: projectById(conv.projectId)?.name ?? "",
-            kind: MentionItemKind.conversation,
-            path: conv.id,
           ),
         );
       }
@@ -744,6 +785,11 @@ class AntigravityWorkspaceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void requestComposerFocus() {
+    _composerFocusRequestCount++;
+    notifyListeners();
+  }
+
   void addQuotedContext({required String sourceLabel, required String quotedText}) {
     final trimmed = quotedText.trim();
     if (trimmed.isEmpty) {
@@ -756,6 +802,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
         quotedText: trimmed,
       ),
     );
+    _composerFocusRequestCount++;
     notifyListeners();
   }
 
@@ -829,11 +876,13 @@ class AntigravityWorkspaceController extends ChangeNotifier {
     required String text,
     List<PromptChip> commandChips = const [],
     List<PromptChip> mentionChips = const [],
+    List<PromptInlineSegment> inlineSegments = const [],
   }) {
     final trimmed = text.trim();
     final submittedComments = pendingComments;
     if (trimmed.isEmpty &&
         commandChips.isEmpty &&
+        mentionChips.isEmpty &&
         submittedComments.isEmpty &&
         _pendingQuotes.isEmpty) {
       return;
@@ -861,11 +910,12 @@ class AntigravityWorkspaceController extends ChangeNotifier {
     final userTurn = ConversationTurn(
       id: "turn_u_${_idCounter++}",
       isUser: true,
-      markdownText: trimmed.isEmpty
+      markdownText: trimmed.isEmpty && commandChips.isEmpty && mentionChips.isEmpty
           ? "Please address the ${submittedComments.length} inline review ${submittedComments.length == 1 ? 'comment' : 'comments'}."
           : trimmed,
       commandChips: commandChips,
       mentionChips: mentionChips,
+      inlineSegments: inlineSegments,
       quotedChips: attachedQuotes,
       timestampLabel: "just now",
     );
@@ -960,13 +1010,31 @@ class AntigravityWorkspaceController extends ChangeNotifier {
         ..writeln();
     }
     if (attachedQuotes.isNotEmpty) {
-      buffer
-        ..writeln("Regarding your quoted selection (`${attachedQuotes.first.sourceLabel}`):")
-        ..writeln();
+      final firstQuote = attachedQuotes.first;
+      final source = firstQuote.sourceLabel.trim();
+      final quoteLower = firstQuote.quotedText.toLowerCase();
+      final promptLower = trimmed.toLowerCase();
+      if (quoteLower.contains("400") && (promptLower.contains("https") || promptLower.contains("url"))) {
+        buffer.write(
+          "Updated `POST /` in [bookmarks.js](file://src/routes/bookmarks.js) to return `400` when `url` is missing or lacks `https://`. Added a unit test in [bookmarks.test.js](file://test/bookmarks.test.js).",
+        );
+      } else {
+        buffer
+          ..writeln(
+            source.isEmpty
+                ? "Regarding your quoted selection:"
+                : "Regarding your quoted selection (`$source`):",
+          )
+          ..writeln()
+          ..write(
+            "Updated the implementation with ${_selectedModel.displayName} (${_reasoningEffort.label}) under **${_permissionPreset.label}** permissions. All unit tests pass (`5 / 5`).",
+          );
+      }
+    } else {
+      buffer.write(
+        "Updated the implementation with ${_selectedModel.displayName} (${_reasoningEffort.label}) under **${_permissionPreset.label}** permissions. All unit tests pass (`5 / 5`).",
+      );
     }
-    buffer.write(
-      "Updated the implementation with ${_selectedModel.displayName} (${_reasoningEffort.label}) under **${_permissionPreset.label}** permissions. All unit tests pass (`5 / 5`).",
-    );
 
     updatedTurns.add(
       ConversationTurn(
@@ -975,9 +1043,19 @@ class AntigravityWorkspaceController extends ChangeNotifier {
         workedForLabel: "Worked for 11s",
         workSteps: [
           AgentWorkStep(
-            title: "Analyzed prompt with ${_selectedModel.displayName}",
-            detail: "Checked active project context and verified changes",
-            durationLabel: "11s",
+            title: "Inspected workspace files",
+            detail: "Checked active routes, conventions, and test setup with ${_selectedModel.displayName}",
+            durationLabel: "3s",
+          ),
+          const AgentWorkStep(
+            title: "Updated route handler & validation",
+            detail: "Applied requested changes in src/routes/bookmarks.js",
+            durationLabel: "5s",
+          ),
+          const AgentWorkStep(
+            title: "Ran unit tests (5 / 5 passed)",
+            detail: "Verified success and 404 edge cases in test/bookmarks.test.js",
+            durationLabel: "3s",
           ),
         ],
         markdownText: buffer.toString(),
@@ -991,6 +1069,54 @@ class AntigravityWorkspaceController extends ChangeNotifier {
       turns: updatedTurns,
       artifacts: updatedArtifacts,
     );
+    notifyListeners();
+  }
+
+  /// Rewinds a conversation back to its first [turnCount] turns.
+  void rewindConversationToTurnCount(String conversationId, int turnCount) {
+    final convIdx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (convIdx == -1) {
+      return;
+    }
+    final conv = _conversations[convIdx];
+    final clamped = turnCount.clamp(0, conv.turns.length);
+    if (clamped == conv.turns.length) {
+      return;
+    }
+    _conversations[convIdx] = conv.copyWith(
+      turns: conv.turns.sublist(0, clamped),
+    );
+    notifyListeners();
+  }
+
+  /// Restores a conversation, its pending inline comments, and its side-panel artifact tab
+  /// back to the initial seed state (used for clean deterministic demo loop rewinds).
+  void restoreInitialConversationSeed(String conversationId) {
+    final seedConvs = AntigravitySeedData.createInitialConversations();
+    final seedIdx = seedConvs.indexWhere((c) => c.id == conversationId);
+    final convIdx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (seedIdx == -1 || convIdx == -1) {
+      return;
+    }
+    final seedConv = seedConvs[seedIdx];
+    _conversations[convIdx] = seedConv;
+    _inlineComments.clear();
+    _pendingQuotes.clear();
+    _pendingAttachments.clear();
+    _sidePanelTabs.clear();
+    if (seedConv.artifacts.isNotEmpty) {
+      final firstArtifact = seedConv.artifacts.first;
+      _sidePanelTabs.add(
+        SidePanelTab(
+          id: "tab_${firstArtifact.id}",
+          kind: SidePanelTabKind.artifact,
+          title: firstArtifact.title,
+          artifactId: firstArtifact.id,
+        ),
+      );
+      _activeSidePanelTabId = _sidePanelTabs.first.id;
+      _isSidePanelOpen = true;
+    }
     notifyListeners();
   }
 
@@ -1065,7 +1191,7 @@ class AntigravityWorkspaceController extends ChangeNotifier {
             ),
           ],
           markdownText:
-              "I will now implement the `GET /v1/bookmarks/:id` endpoint in [bookmarks.js](file://src/routes/bookmarks.js), update [README.md](file://README.md), and add the test cases (including non-numeric IDs such as `/v1/bookmarks/abc`) in [bookmarks.test.js](file://test/bookmarks.test.js).\n\nThe `GET /v1/bookmarks/:id` endpoint and tests have been implemented and verified. See the [walkthrough](artifact://$walkthroughId) for details.",
+              "Implementing `GET /v1/bookmarks/:id` in [bookmarks.js](file://src/routes/bookmarks.js), updating [README.md](file://README.md), and adding tests in [bookmarks.test.js](file://test/bookmarks.test.js).\n\nThe endpoint and tests are verified — see the [walkthrough](artifact://$walkthroughId) for details.",
           artifactCardId: walkthroughId,
           filesChangedCount: 3,
           linesAdded: 38,

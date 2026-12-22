@@ -143,7 +143,7 @@ class QuotedContextChip {
   final String quotedText;
 }
 
-/// An inline file or slash-command chip embedded inside a prompt (`S03`, `S07`).
+/// An inline file or slash-command token embedded inside a prompt (`S03`, `S07`, `S21`).
 @immutable
 class PromptChip {
   const PromptChip({
@@ -151,12 +151,125 @@ class PromptChip {
     required this.label,
     required this.isCommand,
     this.filePath,
+    this.mentionKind,
   });
 
   final String id;
   final String label;
   final bool isCommand;
   final String? filePath;
+  final MentionItemKind? mentionKind;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PromptChip &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          isCommand == other.isCommand &&
+          filePath == other.filePath &&
+          mentionKind == other.mentionKind;
+
+  @override
+  int get hashCode => Object.hash(id, label, isCommand, filePath, mentionKind);
+}
+
+/// Base class for atomic inline tokens inserted directly into the composer's `SuperEditor`
+/// `AttributedText` placeholders (`S03`, `S07`, `S21`).
+@immutable
+sealed class AntigravityInlineTokenPlaceholder {
+  const AntigravityInlineTokenPlaceholder({required this.id});
+
+  final String id;
+
+  PromptChip toPromptChip();
+}
+
+/// An inline borderless `@`-mention token inside the composer (`S07`).
+@immutable
+class MentionTokenPlaceholder extends AntigravityInlineTokenPlaceholder {
+  const MentionTokenPlaceholder({
+    required super.id,
+    required this.label,
+    required this.kind,
+    this.path,
+  });
+
+  final String label;
+  final MentionItemKind kind;
+  final String? path;
+
+  @override
+  PromptChip toPromptChip() => PromptChip(
+        id: id,
+        label: label,
+        isCommand: false,
+        filePath: path,
+        mentionKind: kind,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MentionTokenPlaceholder &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          kind == other.kind &&
+          path == other.path;
+
+  @override
+  int get hashCode => Object.hash(id, label, kind, path);
+}
+
+/// An inline borderless `/` slash-command token inside the composer (`S03`, `S21`).
+@immutable
+class SlashCommandTokenPlaceholder extends AntigravityInlineTokenPlaceholder {
+  const SlashCommandTokenPlaceholder({
+    required super.id,
+    required this.name,
+  });
+
+  final String name;
+
+  @override
+  PromptChip toPromptChip() => PromptChip(
+        id: id,
+        label: name,
+        isCommand: true,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SlashCommandTokenPlaceholder &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hash(id, name);
+}
+
+/// Ordered inline segment inside a sent user prompt bubble so inline tokens stay in-place (`S07`).
+@immutable
+sealed class PromptInlineSegment {
+  const PromptInlineSegment();
+}
+
+@immutable
+class PromptTextSegment extends PromptInlineSegment {
+  const PromptTextSegment(this.text);
+
+  final String text;
+}
+
+@immutable
+class PromptChipSegment extends PromptInlineSegment {
+  const PromptChipSegment(this.chip);
+
+  final PromptChip chip;
 }
 
 /// An anchored inline comment on an artifact passage or code diff line (`S10`, `S11`, `S16`).
@@ -276,6 +389,7 @@ class ConversationTurn {
     required this.timestampLabel,
     this.commandChips = const [],
     this.mentionChips = const [],
+    this.inlineSegments = const [],
     this.quotedChips = const [],
     this.workedForLabel,
     this.workSteps = const [],
@@ -293,6 +407,7 @@ class ConversationTurn {
   final String timestampLabel;
   final List<PromptChip> commandChips;
   final List<PromptChip> mentionChips;
+  final List<PromptInlineSegment> inlineSegments;
   final List<QuotedContextChip> quotedChips;
   final String? workedForLabel;
   final List<AgentWorkStep> workSteps;
@@ -312,12 +427,14 @@ class DiffLine {
     this.newLineNumber,
     required this.text,
     this.kind = DiffLineKind.context,
+    this.expandedLines = const [],
   });
 
   final int? oldLineNumber;
   final int? newLineNumber;
   final String text;
   final DiffLineKind kind;
+  final List<DiffLine> expandedLines;
 }
 
 enum DiffLineKind {

@@ -119,13 +119,13 @@ class AntigravityFileTabView extends StatelessWidget {
                       ),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: SelectableText(
-                          lines[index],
+                        child: SelectableText.rich(
+                          _highlightCodeLine(lines[index]),
                           style: const TextStyle(
                             fontFamily: AntigravityTypography.monoFamily,
                             fontSize: 12.5,
                             height: 1.5,
-                            color: AntigravityColors.textBody,
+                            color: AntigravityColors.textPrimary,
                           ),
                         ),
                       ),
@@ -139,6 +139,54 @@ class AntigravityFileTabView extends StatelessWidget {
       ],
     );
   }
+}
+
+TextSpan _highlightCodeLine(String text) {
+  final tokenRegex = RegExp(
+    r"('(?:\\.|[^'])*'|`(?:\\.|[^`])*`|\b(?:const|let|var|if|return|async|await|null|true|false|new|export|function|module|exports)\b|\b\d+\b|\b(?:require|prepare|get|all|post|status|json|describe|it|expect|request|Router)\b|\berror\b(?=:))",
+  );
+  final spans = <InlineSpan>[];
+  var cursor = 0;
+  for (final match in tokenRegex.allMatches(text)) {
+    if (match.start > cursor) {
+      spans.add(TextSpan(text: text.substring(cursor, match.start)));
+    }
+    final tok = match.group(0)!;
+    Color color;
+    if (tok.startsWith("'") || tok.startsWith("`")) {
+      color = const Color(0xFF98C379);
+    } else if (RegExp(r"^\d+$").hasMatch(tok)) {
+      color = const Color(0xFFC678DD);
+    } else if (tok == "error") {
+      color = const Color(0xFFE06C75);
+    } else if (const {
+      "const",
+      "let",
+      "var",
+      "if",
+      "return",
+      "async",
+      "await",
+      "null",
+      "true",
+      "false",
+      "new",
+      "export",
+      "function",
+      "module",
+      "exports",
+    }.contains(tok)) {
+      color = const Color(0xFF56B6C2);
+    } else {
+      color = const Color(0xFFE5C07B);
+    }
+    spans.add(TextSpan(text: tok, style: TextStyle(color: color)));
+    cursor = match.end;
+  }
+  if (cursor < text.length) {
+    spans.add(TextSpan(text: text.substring(cursor)));
+  }
+  return TextSpan(children: spans);
 }
 
 /// Interactive Workspace Terminal tab with simulated commands & Quote-to-Composer support.
@@ -251,22 +299,50 @@ class _AntigravityTerminalTabViewState extends State<AntigravityTerminalTabView>
               itemCount: _lines.length,
               itemBuilder: (context, index) {
                 final line = _lines[index];
-                final isPass = line.startsWith("✔");
+                final isPass = line.startsWith("✔") || line.startsWith("✓");
+                final isInfo = line.startsWith("ℹ");
                 final isPrompt = line.startsWith("\$");
+                final displayText = (isPass || isInfo) ? line.substring(1).trimLeft() : line;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: SelectableText(
-                    line,
-                    style: TextStyle(
-                      fontFamily: AntigravityTypography.monoFamily,
-                      fontSize: 12.5,
-                      height: 1.45,
-                      color: isPass
-                          ? AntigravityColors.diffAddedText
-                          : isPrompt
-                              ? AntigravityColors.textPrimary
-                              : AntigravityColors.textSecondary,
-                    ),
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (isPass) ...[
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2, right: 7),
+                          child: Icon(
+                            Icons.check_rounded,
+                            size: 13.5,
+                            color: AntigravityColors.diffStatAdd,
+                          ),
+                        ),
+                      ] else if (isInfo) ...[
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2, right: 7),
+                          child: Icon(
+                            Icons.info_outline_rounded,
+                            size: 13.5,
+                            color: AntigravityColors.linkBlue,
+                          ),
+                        ),
+                      ],
+                      Expanded(
+                        child: SelectableText(
+                          displayText,
+                          style: TextStyle(
+                            fontFamily: AntigravityTypography.monoFamily,
+                            fontSize: 12.5,
+                            height: 1.45,
+                            color: isPass
+                                ? AntigravityColors.diffAddedText
+                                : isPrompt
+                                    ? AntigravityColors.textPrimary
+                                    : AntigravityColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },

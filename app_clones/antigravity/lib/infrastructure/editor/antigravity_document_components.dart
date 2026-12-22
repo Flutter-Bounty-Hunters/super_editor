@@ -65,6 +65,14 @@ class AntigravityDocumentComponentBuilder implements ComponentBuilder {
           selectionColor: AntigravityColors.selectionHighlightBg,
         );
       }
+      if (blockType == blockquoteAttribution) {
+        return _AntigravityBlockquoteViewModel(
+          nodeId: node.id,
+          text: node.text,
+          textStyleBuilder: noStyleBuilder,
+          selectionColor: AntigravityColors.selectionHighlightBg,
+        );
+      }
     }
 
     return null;
@@ -97,6 +105,13 @@ class AntigravityDocumentComponentBuilder implements ComponentBuilder {
 
     if (componentViewModel is _AntigravityCalloutViewModel) {
       return _AntigravityCalloutComponent(
+        textKey: componentContext.componentKey,
+        viewModel: componentViewModel,
+      );
+    }
+
+    if (componentViewModel is _AntigravityBlockquoteViewModel) {
+      return _AntigravityBlockquoteComponent(
         textKey: componentContext.componentKey,
         viewModel: componentViewModel,
       );
@@ -470,6 +485,117 @@ class _AntigravityCalloutComponent extends StatelessWidget {
               highlightWhenEmpty: viewModel.highlightWhenEmpty,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Blockquote Component
+// -----------------------------------------------------------------------------
+
+class _AntigravityBlockquoteViewModel extends SingleColumnLayoutComponentViewModel
+    with TextComponentViewModel {
+  _AntigravityBlockquoteViewModel({
+    required super.nodeId,
+    required this.text,
+    required this.textStyleBuilder,
+    required this.selectionColor,
+    this.inlineWidgetBuilders = const [],
+    this.textDirection = TextDirection.ltr,
+    this.textAlignment = TextAlign.left,
+    this.maxLines,
+    this.overflow = TextOverflow.clip,
+    this.selection,
+    this.highlightWhenEmpty = false,
+    super.padding = EdgeInsets.zero,
+  }) : super(createdAt: null);
+
+  @override
+  AttributedText text;
+
+  @override
+  AttributionStyleBuilder textStyleBuilder;
+
+  @override
+  InlineWidgetBuilderChain inlineWidgetBuilders;
+
+  @override
+  TextDirection textDirection;
+
+  @override
+  TextAlign textAlignment;
+
+  @override
+  int? maxLines;
+
+  @override
+  TextOverflow overflow;
+
+  @override
+  TextSelection? selection;
+
+  @override
+  Color selectionColor;
+
+  @override
+  bool highlightWhenEmpty;
+
+  @override
+  SingleColumnLayoutComponentViewModel copy() {
+    return _AntigravityBlockquoteViewModel(
+      nodeId: nodeId,
+      text: text.copy(),
+      textStyleBuilder: textStyleBuilder,
+      inlineWidgetBuilders: inlineWidgetBuilders,
+      selectionColor: selectionColor,
+      textDirection: textDirection,
+      textAlignment: textAlignment,
+      maxLines: maxLines,
+      overflow: overflow,
+      selection: selection,
+      highlightWhenEmpty: highlightWhenEmpty,
+      padding: padding,
+    );
+  }
+}
+
+class _AntigravityBlockquoteComponent extends StatelessWidget {
+  const _AntigravityBlockquoteComponent({
+    required this.textKey,
+    required this.viewModel,
+  });
+
+  final GlobalKey textKey;
+  final _AntigravityBlockquoteViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            left: BorderSide(color: Color(0xFF3A3A44), width: 3),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 2, 8, 2),
+        child: TextComponent(
+          key: textKey,
+          text: viewModel.text,
+          textStyleBuilder: (attributions) => antigravityInlineTextStyler(
+            attributions: attributions,
+            baseStyle: const TextStyle(
+              fontFamily: AntigravityTypography.sansFamily,
+              fontSize: AntigravityTypography.baseBodySize,
+              height: AntigravityTypography.bodyLineHeight,
+              color: AntigravityColors.textSecondary,
+            ),
+          ),
+          textSelection: viewModel.selection,
+          selectionColor: viewModel.selectionColor,
+          highlightWhenEmpty: viewModel.highlightWhenEmpty,
         ),
       ),
     );

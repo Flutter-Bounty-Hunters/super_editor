@@ -21,6 +21,7 @@ class AntigravityModelPickerPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: const Key("antigravity_model_popover"),
       width: 310,
       decoration: BoxDecoration(
         color: AntigravityColors.elevatedCard,
@@ -35,10 +36,11 @@ class AntigravityModelPickerPopover extends StatelessWidget {
         ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(12, 2, 12, 6),
             child: Text(
@@ -54,6 +56,7 @@ class AntigravityModelPickerPopover extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               child: InkWell(
+                key: Key("antigravity_model_item_${model.name}"),
                 borderRadius: BorderRadius.circular(7),
                 onTap: () => onSelectModel(model),
                 child: Container(
@@ -122,6 +125,7 @@ class AntigravityModelPickerPopover extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: InkWell(
+                        key: Key("antigravity_effort_${effort.name}"),
                         borderRadius: BorderRadius.circular(7),
                         onTap: () => onSelectEffort(effort),
                         child: Container(
@@ -157,6 +161,7 @@ class AntigravityModelPickerPopover extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -175,15 +180,16 @@ class AntigravityPermissionsPopover extends StatelessWidget {
 
   IconData _iconFor(PermissionPreset preset) => switch (preset) {
         PermissionPreset.requestReview => Icons.visibility_outlined,
-        PermissionPreset.defaultMode => Icons.shield_outlined,
-        PermissionPreset.auto => Icons.auto_awesome_outlined,
-        PermissionPreset.turbo => Icons.bolt_rounded,
+        PermissionPreset.defaultMode => Icons.lock_outline_rounded,
+        PermissionPreset.auto => Icons.shield_outlined,
+        PermissionPreset.turbo => Icons.gpp_maybe_outlined,
       };
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 280,
+      key: const Key("antigravity_permissions_popover"),
+      width: 304,
       decoration: BoxDecoration(
         color: AntigravityColors.elevatedCard,
         borderRadius: BorderRadius.circular(AntigravityLayout.popoverRadius),
@@ -197,73 +203,72 @@ class AntigravityPermissionsPopover extends StatelessWidget {
         ],
       ),
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final preset in PermissionPreset.values)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => onSelectPreset(preset),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: preset == selectedPreset ? AntigravityColors.popoverHoverRow : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Icon(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final preset in PermissionPreset.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                child: InkWell(
+                  key: Key("antigravity_permission_item_${preset.name}"),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => onSelectPreset(preset),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: preset == selectedPreset ? AntigravityColors.popoverHoverRow : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
                           _iconFor(preset),
                           size: 16,
                           color: preset == selectedPreset
                               ? AntigravityColors.textPrimary
                               : AntigravityColors.textSecondary,
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              preset.label,
-                              style: const TextStyle(
-                                color: AntigravityColors.textPrimary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                preset.label,
+                                style: const TextStyle(
+                                  color: AntigravityColors.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              preset.description,
-                              style: const TextStyle(
-                                color: AntigravityColors.textMuted,
-                                fontSize: 11.5,
+                              const SizedBox(height: 2),
+                              Text(
+                                preset.description,
+                                style: const TextStyle(
+                                  color: AntigravityColors.textMuted,
+                                  fontSize: 11.5,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      if (preset == selectedPreset)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: Icon(
+                        if (preset == selectedPreset) ...[
+                          const SizedBox(width: 8),
+                          const Icon(
                             Icons.check_rounded,
                             size: 15,
                             color: AntigravityColors.textPrimary,
                           ),
-                        ),
-                    ],
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -392,8 +397,14 @@ class AntigravityPendingCommentsPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grouped = <String, List<InlineReviewComment>>{};
+    for (final comment in comments) {
+      grouped.putIfAbsent(comment.targetTitle, () => <InlineReviewComment>[]).add(comment);
+    }
+
     return Container(
-      width: 340,
+      key: const Key("antigravity_pending_comments_popover"),
+      width: 320,
       constraints: const BoxConstraints(maxHeight: 260),
       decoration: BoxDecoration(
         color: AntigravityColors.elevatedCard,
@@ -401,50 +412,68 @@ class AntigravityPendingCommentsPopover extends StatelessWidget {
         border: Border.all(color: AntigravityColors.hairlineBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x99000000),
+            color: Color(0xAA000000),
             blurRadius: 24,
             offset: Offset(0, 8),
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: ListView(
         shrinkWrap: true,
-        itemCount: comments.length,
-        separatorBuilder: (_, _) => const Divider(height: 1, color: AntigravityColors.dividerSubtle),
-        itemBuilder: (context, index) {
-          final comment = comments[index];
-          return InkWell(
-            onTap: () => onOpenTarget(comment),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        children: [
+          for (final entry in grouped.entries) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.chat_bubble_outline_rounded,
-                      size: 13,
-                      color: AntigravityColors.primaryBlue,
+                  const Icon(
+                    Icons.description_outlined,
+                    size: 13.5,
+                    color: AntigravityColors.textSecondary,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      entry.key,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AntigravityColors.textPrimary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF23232A),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      "${entry.value.length}",
+                      style: const TextStyle(
+                        color: AntigravityColors.textSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final comment in entry.value)
+              InkWell(
+                onTap: () => onOpenTarget(comment),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              comment.targetTitle,
-                              style: const TextStyle(
-                                color: AntigravityColors.textPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
                             Text(
                               comment.lineLabel,
                               style: const TextStyle(
@@ -453,34 +482,35 @@ class AntigravityPendingCommentsPopover extends StatelessWidget {
                                 fontFamily: AntigravityTypography.monoFamily,
                               ),
                             ),
+                            const SizedBox(height: 3),
+                            Text(
+                              comment.body,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AntigravityColors.textBody,
+                                fontSize: 12.5,
+                                height: 1.4,
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          comment.body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AntigravityColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
+                      ),
+                      const SizedBox(width: 6),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(4),
+                        onTap: () => onDeleteComment(comment.id),
+                        child: const Padding(
+                          padding: EdgeInsets.all(2),
+                          child: Icon(Icons.close_rounded, size: 13.5, color: AntigravityColors.textMuted),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: () => onDeleteComment(comment.id),
-                    child: const Padding(
-                      padding: EdgeInsets.all(2),
-                      child: Icon(Icons.close_rounded, size: 14, color: AntigravityColors.textMuted),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          );
-        },
+          ],
+        ],
       ),
     );
   }

@@ -102,6 +102,7 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                         onTap: c.openReviewTab,
                       ),
                       _OverviewActionRow(
+                        key: const Key("antigravity_overview_files_btn"),
                         icon: Icons.description_outlined,
                         label: "Files",
                         onTap: () {
@@ -112,11 +113,13 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                         },
                       ),
                       _OverviewActionRow(
+                        key: const Key("antigravity_overview_terminal_btn"),
                         icon: Icons.terminal_rounded,
                         label: "Terminal",
                         onTap: c.openTerminalTab,
                       ),
                       _OverviewActionRow(
+                        key: const Key("antigravity_overview_plugins_btn"),
                         icon: Icons.extension_outlined,
                         label: "Plugins",
                         trailing: const Icon(
@@ -126,10 +129,14 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                         ),
                         onTap: () => c.showTransientStatus("All 4 MCP plugins connected"),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                        child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
-                      ),
+                      if (visible.contains("Artifacts") ||
+                          visible.contains("Documents") ||
+                          visible.contains("Links") ||
+                          visible.contains("Pull Requests"))
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                          child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                        ),
                       // Artifacts section (`S02`): `Artifacts [2]` + Walkthrough / Implementation Plan
                       if (visible.contains("Artifacts")) ...[
                         Padding(
@@ -172,8 +179,9 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                             ),
                           )
                         else
-                          for (final artifact in conv.artifacts.reversed)
+                          for (final artifact in conv.artifacts)
                             _OverviewActionRow(
+                              key: Key("antigravity_overview_artifact_${artifact.id}"),
                               icon: artifact.kind == ArtifactKind.walkthrough
                                   ? Icons.menu_book_outlined
                                   : Icons.description_outlined,
@@ -181,11 +189,37 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                               onTap: () => c.openArtifactTab(artifact.id),
                             ),
                       ],
-                      if (visible.contains("Links")) ...[
+                      if (visible.contains("Documents")) ...[
+                        if (visible.contains("Artifacts"))
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                            child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                          ),
                         const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                          child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                          padding: EdgeInsets.fromLTRB(6, 0, 6, 6),
+                          child: Text(
+                            "Documents",
+                            style: TextStyle(
+                              color: AntigravityColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
+                        for (final docFile in project.files.where((f) => !f.isFolder).take(2))
+                          _OverviewActionRow(
+                            key: Key("antigravity_overview_doc_${docFile.name}"),
+                            icon: Icons.article_outlined,
+                            label: docFile.name,
+                            onTap: () => c.openFileTab(docFile.path),
+                          ),
+                      ],
+                      if (visible.contains("Links")) ...[
+                        if (visible.contains("Artifacts") || visible.contains("Documents"))
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                            child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                          ),
                         const Padding(
                           padding: EdgeInsets.fromLTRB(6, 0, 6, 6),
                           child: Text(
@@ -198,9 +232,36 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                           ),
                         ),
                         _OverviewActionRow(
+                          key: const Key("antigravity_overview_link_browser"),
                           icon: Icons.public_rounded,
                           label: "antigravity.google",
                           onTap: c.openBrowserTab,
+                        ),
+                      ],
+                      if (visible.contains("Pull Requests")) ...[
+                        if (visible.contains("Artifacts") ||
+                            visible.contains("Documents") ||
+                            visible.contains("Links"))
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                            child: Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                          ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(6, 0, 6, 6),
+                          child: Text(
+                            "Pull Requests",
+                            style: TextStyle(
+                              color: AntigravityColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        _OverviewActionRow(
+                          key: const Key("antigravity_overview_pr_btn"),
+                          icon: Icons.merge_type_rounded,
+                          label: "#42 GET /v1/bookmarks/:id",
+                          onTap: c.openReviewTab,
                         ),
                       ],
                     ],
@@ -215,6 +276,7 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
             top: 38,
             right: 8,
             child: Container(
+              key: const Key("antigravity_overview_customize_menu"),
               width: 210,
               decoration: BoxDecoration(
                 color: AntigravityColors.elevatedCard,
@@ -246,6 +308,7 @@ class _AntigravityOverviewPanelState extends State<AntigravityOverviewPanel> {
                   ),
                   for (final section in _allSections)
                     InkWell(
+                      key: Key("antigravity_overview_section_toggle_$section"),
                       onTap: () => c.toggleOverviewSection(section),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

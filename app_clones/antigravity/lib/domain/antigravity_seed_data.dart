@@ -3,54 +3,64 @@ import "package:antigravity/domain/antigravity_models.dart";
 abstract final class AntigravitySeedData {
   static const slashCommands = [
     SlashCommandItem(
-      name: "plan",
-      group: "Plan before you build",
-      description: "Explore the codebase and draft a reviewable implementation plan before editing.",
-    ),
-    SlashCommandItem(
-      name: "grill-me",
-      group: "Plan before you build",
-      description: "Interview you one question at a time on edge cases before starting work.",
+      name: "btw",
+      group: "",
+      description: "Ask a quick question without interrupting the main conversation.",
     ),
     SlashCommandItem(
       name: "goal",
-      group: "Delegate work",
-      description: "Keep working autonomously until the goal is verified complete.",
+      group: "",
+      description: "Run until the specified goal is completely finished.",
+    ),
+    SlashCommandItem(
+      name: "compact",
+      group: "",
+      description: "Compact the conversation now (summarize history to free up the context window).",
+    ),
+    SlashCommandItem(
+      name: "schedule",
+      group: "",
+      description: "Run an instruction on a recurring schedule or as a one-time timer.",
+    ),
+    SlashCommandItem(
+      name: "browser",
+      group: "",
+      description: "Invoke a browser agent for web tasks.",
+    ),
+    SlashCommandItem(
+      name: "plan",
+      group: "",
+      description: "Plan carefully before executing a task.",
+    ),
+    SlashCommandItem(
+      name: "grill-me",
+      group: "",
+      description: "Interview me to align on a plan.",
+    ),
+    SlashCommandItem(
+      name: "teamwork",
+      group: "",
+      description: "Invoke a team of agents to autonomously tackle large projects.",
+    ),
+    SlashCommandItem(
+      name: "learn",
+      group: "",
+      description: "Reflect on recent successes or corrections to capture reusable skills or rules.",
     ),
     SlashCommandItem(
       name: "boost",
-      group: "Delegate work",
+      group: "",
       description: "Run multi-agent deep reasoning on hard bugs and algorithms.",
     ),
     SlashCommandItem(
       name: "swarm",
-      group: "Delegate work",
+      group: "",
       description: "Split a task between named worker agents and a verifier on a shared board.",
     ),
     SlashCommandItem(
-      name: "browser",
-      group: "Delegate work",
-      description: "Hand UI testing, screenshots, and web checks to a browser subagent.",
-    ),
-    SlashCommandItem(
-      name: "btw",
-      group: "Get help",
-      description: "Ask a quick read-only side question without interrupting the active turn.",
-    ),
-    SlashCommandItem(
       name: "generative_ui",
-      group: "Get help",
+      group: "",
       description: "Build an interactive diagram, chart, or explainer in the side panel.",
-    ),
-    SlashCommandItem(
-      name: "compact",
-      group: "Review and manage sessions",
-      description: "Summarize the conversation so far into a checkpoint to free context.",
-    ),
-    SlashCommandItem(
-      name: "learn",
-      group: "Customize the agent",
-      description: "Turn corrections from this session into reusable workspace rules or skills.",
     ),
   ];
 
@@ -362,8 +372,19 @@ test('returns one of the caller\\'s bookmarks by id', async () => {
                 filePath: "src/routes/bookmarks.js",
               ),
             ],
-            markdownText:
-                "Which status codes can bookmarks.js return? My curl request keeps returning 401 even though I pass a key. Answer in a short bulleted list.",
+            inlineSegments: [
+              PromptTextSegment("Which status codes can "),
+              PromptChipSegment(
+                PromptChip(
+                  id: "chip_bjs",
+                  label: "bookmarks.js",
+                  isCommand: false,
+                  filePath: "src/routes/bookmarks.js",
+                ),
+              ),
+              PromptTextSegment(" return? Answer in a short bulleted list."),
+            ],
+            markdownText: "Which status codes can bookmarks.js return? Answer in a short bulleted list.",
             timestampLabel: "14m ago",
           ),
           ConversationTurn(
@@ -383,7 +404,7 @@ test('returns one of the caller\\'s bookmarks by id', async () => {
                 "- `201`: Returned on `POST /` when a new bookmark is created.\n"
                 "- `204`: Returned on `DELETE /:id` after deleting a bookmark.\n"
                 "- `400`: Returned on `POST /` when `url` is missing from the request body.\n"
-                "- `401`: Returned by `requireApiKey` middleware when the `X-API-Key` header is missing or revoked.\n"
+                "- `401`: Returned by `requireApiKey` when `X-API-Key` is missing or invalid.\n"
                 "- `404`: Returned on `GET /:id` when the requested bookmark is not found.",
             timestampLabel: "14m ago",
           ),
@@ -616,7 +637,22 @@ test('returns one of the caller\\'s bookmarks by id', async () => {
           DiffLine(oldLineNumber: 1, newLineNumber: 1, text: "const { Router } = require('express');"),
           DiffLine(oldLineNumber: 2, newLineNumber: 2, text: "const { db } = require('../db');"),
           DiffLine(oldLineNumber: 3, newLineNumber: 3, text: ""),
-          DiffLine(text: "+6 more lines", kind: DiffLineKind.hiddenExpander),
+          DiffLine(
+            text: "+6 more lines",
+            kind: DiffLineKind.hiddenExpander,
+            expandedLines: [
+              DiffLine(oldLineNumber: 4, newLineNumber: 4, text: "const router = Router();"),
+              DiffLine(oldLineNumber: 5, newLineNumber: 5, text: ""),
+              DiffLine(oldLineNumber: 6, newLineNumber: 6, text: "router.get('/', (req, res) => {"),
+              DiffLine(oldLineNumber: 7, newLineNumber: 7, text: "  const rows = db"),
+              DiffLine(
+                oldLineNumber: 8,
+                newLineNumber: 8,
+                text: "    .prepare('SELECT id, url, title, tags, unread, favorite, created_at FROM bookmarks WHERE user_id = ?')",
+              ),
+              DiffLine(oldLineNumber: 9, newLineNumber: 9, text: "    .all(req.user.id);"),
+            ],
+          ),
           DiffLine(oldLineNumber: 10, newLineNumber: 10, text: "  res.json(rows);"),
           DiffLine(oldLineNumber: 11, newLineNumber: 11, text: "});"),
           DiffLine(oldLineNumber: 12, newLineNumber: 12, text: ""),

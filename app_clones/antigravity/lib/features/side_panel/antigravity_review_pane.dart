@@ -25,7 +25,9 @@ class _AntigravityReviewPaneState extends State<AntigravityReviewPane> {
   String? _commentingFileId;
   int? _commentingLineNum;
   String? _commentingLineText;
+  String? _editingCommentId;
   final _commentController = TextEditingController();
+  final _diffScrollController = ScrollController();
   var _showCommitDialog = false;
   final _commitMessageController = TextEditingController(text: "Add GET /v1/bookmarks/:id endpoint");
   var _includeUnstaged = true;
@@ -33,6 +35,7 @@ class _AntigravityReviewPaneState extends State<AntigravityReviewPane> {
   @override
   void dispose() {
     _commentController.dispose();
+    _diffScrollController.dispose();
     _commitMessageController.dispose();
     super.dispose();
   }
@@ -42,21 +45,26 @@ class _AntigravityReviewPaneState extends State<AntigravityReviewPane> {
     if (body.isEmpty) {
       return;
     }
-    widget.controller.addInlineComment(
-      targetId: file.id,
-      targetTitle: file.filename,
-      lineLabel: "Line ${_commentingLineNum ?? 1}",
-      anchorNodeId: "${file.id}_L${_commentingLineNum ?? 1}",
-      startOffset: 0,
-      endOffset: (_commentingLineText ?? "").length,
-      quotedExcerpt: _commentingLineText ?? file.filename,
-      body: body,
-    );
+    if (_editingCommentId != null) {
+      widget.controller.updateInlineComment(_editingCommentId!, body);
+    } else {
+      widget.controller.addInlineComment(
+        targetId: file.id,
+        targetTitle: file.filename,
+        lineLabel: "L${_commentingLineNum ?? 1}",
+        anchorNodeId: "${file.id}_L${_commentingLineNum ?? 1}",
+        startOffset: 0,
+        endOffset: (_commentingLineText ?? "").length,
+        quotedExcerpt: _commentingLineText ?? file.filename,
+        body: body,
+      );
+    }
     _commentController.clear();
     setState(() {
       _commentingFileId = null;
       _commentingLineNum = null;
       _commentingLineText = null;
+      _editingCommentId = null;
     });
   }
 
@@ -310,73 +318,97 @@ class _AntigravityReviewPaneState extends State<AntigravityReviewPane> {
                         ],
                       ),
                     )
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemCount: files.length,
-                            itemBuilder: (context, index) {
-                              final file = files[index];
-                              final fileComments = c.commentsForTarget(file.id);
-                              return _DiffFileSection(
-                                file: file,
-                                comments: fileComments,
-                                commentingLineNum:
-                                    _commentingFileId == file.id ? _commentingLineNum : null,
-                                commentController: _commentController,
-                                onToggleStage: () => c.toggleStageFile(file.id),
-                                onExpandHidden: (lineIdx) => c.expandHiddenDiffHunk(file.id, lineIdx),
-                                onStartLineComment: (lineNum, lineText) {
-                                  setState(() {
-                                    _commentingFileId = file.id;
-                                    _commentingLineNum = lineNum;
-                                    _commentingLineText = lineText;
-                                    _commentController.clear();
-                                  });
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final sidebarWidth = constraints.maxWidth < 820 ? 212.0 : 224.0;
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: ListView.builder(
+                                key: const Key("antigravity_review_diff_list"),
+                                controller: _diffScrollController,
+                                padding: EdgeInsets.zero,
+                                itemCount: files.length,
+                                itemBuilder: (context, index) {
+                                  final file = files[index];
+                                  final fileComments = c.commentsForTarget(file.id);
+                                  return _DiffFileSection(
+                                    file: file,
+                                    comments: fileComments,
+                                    commentingLineNum:
+                                        _commentingFileId == file.id ? _commentingLineNum : null,
+                                    editingCommentId: _editingCommentId,
+                                    commentController: _commentController,
+                                    onToggleStage: () => c.toggleStageFile(file.id),
+                                    onExpandHidden: (lineIdx) => c.expandHiddenDiffHunk(file.id, lineIdx),
+                                    onStartLineComment: (lineNum, lineText) {
+                                      setState(() {
+                                        _commentingFileId = file.id;
+                                        _commentingLineNum = lineNum;
+                                        _commentingLineText = lineText;
+                                        _editingCommentId = null;
+                                        _commentController.clear();
+                                      });
+                                    },
+                                    onStartEditComment: (comment, lineNum) {
+                                      setState(() {
+                                        _commentingFileId = file.id;
+                                        _commentingLineNum = lineNum;
+                                        _commentingLineText = comment.quotedExcerpt;
+                                        _editingCommentId = comment.id;
+                                        _commentController.text = comment.body;
+                                        _commentController.selection = TextSelection.collapsed(
+                                          offset: comment.body.length,
+                                        );
+                                      });
+                                    },
+                                    onCancelLineComment: () {
+                                      setState(() {
+                                        _commentingFileId = null;
+                                        _commentingLineNum = null;
+                                        _editingCommentId = null;
+                                      });
+                                    },
+                                    onSubmitLineComment: () => _submitDiffComment(file),
+                                    onDeleteComment: c.deleteInlineComment,
+                                  );
                                 },
-                                onCancelLineComment: () {
-                                  setState(() {
-                                    _commentingFileId = null;
-                                    _commentingLineNum = null;
-                                  });
-                                },
-                                onSubmitLineComment: () => _submitDiffComment(file),
-                                onDeleteComment: c.deleteInlineComment,
-                              );
-                            },
-                          ),
-                        ),
-                        if (c.showReviewFileSidebar)
-                          Container(
-                            width: 224,
-                            decoration: const BoxDecoration(
-                              color: AntigravityColors.canvasPrimary,
-                              border: Border(left: BorderSide(color: AntigravityColors.dividerSubtle)),
+                              ),
                             ),
-                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (staged.isNotEmpty) ...[
-                                  const _SidebarFileGroupTitle(title: "Staged Changes"),
-                                  for (final f in staged)
-                                    _ChangedFileSidebarRow(
-                                      file: f,
-                                      onToggleStage: () => c.toggleStageFile(f.id),
-                                    ),
-                                  const SizedBox(height: 16),
-                                ],
-                                const _SidebarFileGroupTitle(title: "Changes"),
-                                for (final f in unstaged)
-                                  _ChangedFileSidebarRow(
-                                    file: f,
-                                    onToggleStage: () => c.toggleStageFile(f.id),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
+                            if (c.showReviewFileSidebar)
+                              Container(
+                                width: sidebarWidth,
+                                decoration: const BoxDecoration(
+                                  color: AntigravityColors.canvasPrimary,
+                                  border: Border(left: BorderSide(color: AntigravityColors.dividerSubtle)),
+                                ),
+                                padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (staged.isNotEmpty) ...[
+                                      const _SidebarFileGroupTitle(title: "Staged Changes"),
+                                      for (final f in staged)
+                                        _ChangedFileSidebarRow(
+                                          file: f,
+                                          onToggleStage: () => c.toggleStageFile(f.id),
+                                        ),
+                                      const SizedBox(height: 16),
+                                    ],
+                                    if (unstaged.isNotEmpty || staged.isEmpty) ...[
+                                      const _SidebarFileGroupTitle(title: "Changes"),
+                                      for (final f in unstaged)
+                                        _ChangedFileSidebarRow(
+                                          file: f,
+                                          onToggleStage: () => c.toggleStageFile(f.id),
+                                        ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
             ),
           ],
@@ -512,10 +544,12 @@ class _DiffFileSection extends StatelessWidget {
     required this.file,
     required this.comments,
     required this.commentingLineNum,
+    required this.editingCommentId,
     required this.commentController,
     required this.onToggleStage,
     required this.onExpandHidden,
     required this.onStartLineComment,
+    required this.onStartEditComment,
     required this.onCancelLineComment,
     required this.onSubmitLineComment,
     required this.onDeleteComment,
@@ -524,16 +558,107 @@ class _DiffFileSection extends StatelessWidget {
   final ReviewDiffFile file;
   final List<InlineReviewComment> comments;
   final int? commentingLineNum;
+  final String? editingCommentId;
   final TextEditingController commentController;
   final VoidCallback onToggleStage;
   final ValueChanged<int> onExpandHidden;
   final void Function(int lineNum, String lineText) onStartLineComment;
+  final void Function(InlineReviewComment comment, int lineNum) onStartEditComment;
   final VoidCallback onCancelLineComment;
   final VoidCallback onSubmitLineComment;
   final ValueChanged<String> onDeleteComment;
 
   @override
   Widget build(BuildContext context) {
+    final commentsByAnchor = <String, List<InlineReviewComment>>{};
+    for (final comment in comments) {
+      commentsByAnchor.putIfAbsent(comment.anchorNodeId, () => []).add(comment);
+    }
+    final renderedCommentIds = <String>{};
+
+    final lineWidgets = <Widget>[];
+    for (var i = 0; i < file.lines.length; i++) {
+      final line = file.lines[i];
+      if (line.kind == DiffLineKind.hiddenExpander) {
+        if (file.expandedHiddenHunks.contains(i)) {
+          if (line.expandedLines.isNotEmpty) {
+            for (var j = 0; j < line.expandedLines.length; j++) {
+              final expandedLine = line.expandedLines[j];
+              lineWidgets.addAll(
+                _buildCodeLineAndComments(
+                  expandedLine,
+                  fallbackIndex: i * 100 + j,
+                  commentsByAnchor: commentsByAnchor,
+                  renderedCommentIds: renderedCommentIds,
+                ),
+              );
+            }
+          } else {
+            lineWidgets.add(
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 4),
+                color: AntigravityColors.canvasPrimary,
+                child: const Text(
+                  "// Expanded context lines from module header…",
+                  style: TextStyle(
+                    fontFamily: AntigravityTypography.monoFamily,
+                    fontSize: 12,
+                    color: AntigravityColors.textMuted,
+                  ),
+                ),
+              ),
+            );
+          }
+        } else {
+          // Centered `+6 more lines` pill over hairline divider (`S15`)
+          lineWidgets.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Divider(height: 1, color: AntigravityColors.dividerSubtle),
+                  InkWell(
+                    key: Key("antigravity_diff_expand_${file.id}_$i"),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => onExpandHidden(i),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF18181E),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFF282832)),
+                      ),
+                      child: Text(
+                        line.text,
+                        style: const TextStyle(
+                          color: AntigravityColors.textSecondary,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        continue;
+      }
+
+      lineWidgets.addAll(
+        _buildCodeLineAndComments(
+          line,
+          fallbackIndex: i,
+          commentsByAnchor: commentsByAnchor,
+          renderedCommentIds: renderedCommentIds,
+        ),
+      );
+    }
+
+    final unanchoredComments =
+        comments.where((comment) => !renderedCommentIds.contains(comment.id)).toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -581,6 +706,7 @@ class _DiffFileSection extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               InkWell(
+                key: Key("antigravity_diff_stage_btn_${file.id}"),
                 borderRadius: BorderRadius.circular(999),
                 onTap: onToggleStage,
                 child: Container(
@@ -627,173 +753,209 @@ class _DiffFileSection extends StatelessWidget {
             ],
           ),
         ),
-        // Diff lines
-        for (var i = 0; i < file.lines.length; i++) ...[
-          _buildDiffLine(file.lines[i], i),
-          if (commentingLineNum != null && file.lines[i].newLineNumber == commentingLineNum)
-            Container(
-              margin: const EdgeInsets.fromLTRB(56, 8, 16, 8),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A1A20),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF2E2E36)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF23232A),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: TextField(
-                      key: const Key("antigravity_diff_comment_input"),
-                      controller: commentController,
-                      autofocus: true,
-                      minLines: 1,
-                      maxLines: 3,
-                      style: const TextStyle(color: AntigravityColors.textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: "Comment on ${file.filename}:$commentingLineNum…",
-                        hintStyle: const TextStyle(color: AntigravityColors.textMuted, fontSize: 13),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: onCancelLineComment,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                          child: Text("Cancel", style: TextStyle(color: AntigravityColors.textSecondary, fontSize: 12.5)),
-                        ),
-                      ),
-                      const Spacer(),
-                      InkWell(
-                        key: const Key("antigravity_diff_comment_submit"),
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: onSubmitLineComment,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: AntigravityColors.primaryBlue,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            "Add Comment",
-                            style: TextStyle(
-                              color: AntigravityColors.textPrimary,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-        ],
-        // Anchored comments on this diff file
-        for (final comment in comments)
-          Container(
-            margin: const EdgeInsets.fromLTRB(56, 6, 16, 10),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AntigravityColors.elevatedCard,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AntigravityColors.hairlineBorder),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.chat_bubble_outline_rounded, size: 13, color: AntigravityColors.primaryBlue),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        comment.lineLabel,
-                        style: const TextStyle(
-                          color: AntigravityColors.linkBlue,
-                          fontSize: 11,
-                          fontFamily: AntigravityTypography.monoFamily,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        comment.body,
-                        style: const TextStyle(color: AntigravityColors.textBody, fontSize: 12.5),
-                      ),
-                    ],
-                  ),
-                ),
-                InkWell(
-                  onTap: () => onDeleteComment(comment.id),
-                  child: const Icon(Icons.close_rounded, size: 14, color: AntigravityColors.textMuted),
-                ),
-              ],
-            ),
-          ),
+        // Diff lines + inline line-anchored comment cards (`S15`, `S16`)
+        ...lineWidgets,
+        // Fallback for any comments without a matching line number
+        for (final comment in unanchoredComments)
+          _buildSavedCommentCard(comment, lineNum: 1),
       ],
     );
   }
 
-  Widget _buildDiffLine(DiffLine line, int index) {
-    if (line.kind == DiffLineKind.hiddenExpander) {
-      if (file.expandedHiddenHunks.contains(index)) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 4),
-          color: AntigravityColors.canvasPrimary,
-          child: const Text(
-            "// Expanded context lines from module header…",
-            style: TextStyle(
-              fontFamily: AntigravityTypography.monoFamily,
-              fontSize: 12,
-              color: AntigravityColors.textMuted,
-            ),
-          ),
-        );
+  List<Widget> _buildCodeLineAndComments(
+    DiffLine line, {
+    required int fallbackIndex,
+    required Map<String, List<InlineReviewComment>> commentsByAnchor,
+    required Set<String> renderedCommentIds,
+  }) {
+    final lineNum = line.newLineNumber ?? fallbackIndex + 1;
+    final anchorId = "${file.id}_L$lineNum";
+    final lineComments = commentsByAnchor[anchorId] ?? const <InlineReviewComment>[];
+    final isComposingNewOnLine =
+        commentingLineNum != null &&
+        editingCommentId == null &&
+        line.newLineNumber == commentingLineNum;
+    final isLineHighlighted = lineComments.isNotEmpty ||
+        (commentingLineNum != null && line.newLineNumber == commentingLineNum);
+
+    final widgets = <Widget>[
+      _buildCodeLine(
+        line,
+        fallbackIndex: fallbackIndex,
+        isHighlighted: isLineHighlighted,
+      ),
+    ];
+
+    for (final comment in lineComments) {
+      renderedCommentIds.add(comment.id);
+      if (editingCommentId == comment.id) {
+        widgets.add(_buildCommentComposerCard(lineNum: lineNum, isEditing: true));
+      } else {
+        widgets.add(_buildSavedCommentCard(comment, lineNum: lineNum));
       }
-      // Centered `+6 more lines` pill over hairline divider (`S15`)
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Stack(
-          alignment: Alignment.center,
+    }
+
+    if (isComposingNewOnLine) {
+      widgets.add(_buildCommentComposerCard(lineNum: lineNum, isEditing: false));
+    }
+
+    return widgets;
+  }
+
+  Widget _buildCommentComposerCard({required int lineNum, required bool isEditing}) {
+    return Container(
+      color: AntigravityColors.canvasPrimary,
+      padding: const EdgeInsets.fromLTRB(56, 8, 16, 10),
+      child: Container(
+        key: const Key("antigravity_diff_comment_composer"),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF141419),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF2B2B34)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Divider(height: 1, color: AntigravityColors.dividerSubtle),
-            InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: () => onExpandHidden(index),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF18181E),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF282832)),
-                ),
-                child: Text(
-                  line.text,
-                  style: const TextStyle(
-                    color: AntigravityColors.textSecondary,
-                    fontSize: 11.5,
-                  ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E1E25),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: TextField(
+                key: const Key("antigravity_diff_comment_input"),
+                controller: commentController,
+                autofocus: true,
+                minLines: 1,
+                maxLines: 3,
+                style: const TextStyle(color: AntigravityColors.textPrimary, fontSize: 13),
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: "Comment on ${file.filename}:$lineNum…",
+                  hintStyle: const TextStyle(color: AntigravityColors.textMuted, fontSize: 13),
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: onCancelLineComment,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    child: Text("Cancel", style: TextStyle(color: AntigravityColors.textSecondary, fontSize: 12.5)),
+                  ),
+                ),
+                const Spacer(),
+                InkWell(
+                  key: const Key("antigravity_diff_comment_submit"),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: onSubmitLineComment,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AntigravityColors.primaryBlue,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      isEditing ? "Save Comment" : "Add Comment",
+                      style: const TextStyle(
+                        color: AntigravityColors.textPrimary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
+  /// Inline saved diff comment card matching `S16`:
+  /// Rounded `#101014` card directly below the highlighted diff line with `Delete`
+  /// on the left and a rounded dark `Edit Comment` pill on the right.
+  Widget _buildSavedCommentCard(InlineReviewComment comment, {required int lineNum}) {
+    return Container(
+      color: AntigravityColors.canvasPrimary,
+      padding: const EdgeInsets.fromLTRB(56, 8, 16, 10),
+      child: Container(
+        key: Key("antigravity_diff_comment_card_${comment.id}"),
+        padding: const EdgeInsets.fromLTRB(16, 13, 14, 11),
+        decoration: BoxDecoration(
+          color: const Color(0xFF101014),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF26262E)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              comment.body,
+              style: const TextStyle(
+                color: AntigravityColors.textPrimary,
+                fontSize: 13.5,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                InkWell(
+                  key: Key("antigravity_diff_comment_delete_${comment.id}"),
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => onDeleteComment(comment.id),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                    child: Text(
+                      "Delete",
+                      style: TextStyle(
+                        color: AntigravityColors.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                InkWell(
+                  key: Key("antigravity_diff_comment_edit_${comment.id}"),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => onStartEditComment(comment, lineNum),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF23232A),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      "Edit Comment",
+                      style: TextStyle(
+                        color: AntigravityColors.textPrimary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCodeLine(
+    DiffLine line, {
+    required int fallbackIndex,
+    required bool isHighlighted,
+  }) {
     final codeBg = switch (line.kind) {
       DiffLineKind.added => const Color(0xFF232A16),
       DiffLineKind.removed => AntigravityColors.diffRemovedBg,
@@ -806,8 +968,8 @@ class _DiffFileSection extends StatelessWidget {
         children: [
           // Dual line numbers on dark gutter; clicking adds an inline diff comment
           InkWell(
-            key: Key("antigravity_diff_add_comment_${file.id}_${line.newLineNumber ?? index}"),
-            onTap: () => onStartLineComment(line.newLineNumber ?? index + 1, line.text),
+            key: Key("antigravity_diff_add_comment_${file.id}_${line.newLineNumber ?? fallbackIndex}"),
+            onTap: () => onStartLineComment(line.newLineNumber ?? fallbackIndex + 1, line.text),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 6),
               child: Row(
@@ -842,17 +1004,23 @@ class _DiffFileSection extends StatelessWidget {
             ),
           ),
           // Syntax-highlighted code column with full-bleed `#232A16` green highlight (`S15`)
+          // and `#283E58` blue code tint on commented lines (`S16`)
           Expanded(
             child: Container(
               color: codeBg,
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 10),
-              child: Text.rich(
-                _highlightJsLine(line.text),
-                style: const TextStyle(
-                  fontFamily: AntigravityTypography.monoFamily,
-                  fontSize: 12.5,
-                  height: 1.5,
-                  color: AntigravityColors.textPrimary,
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: isHighlighted ? const EdgeInsets.symmetric(horizontal: 3) : EdgeInsets.zero,
+                color: isHighlighted ? const Color(0xFF283E58) : null,
+                child: Text.rich(
+                  _highlightJsLine(line.text),
+                  style: const TextStyle(
+                    fontFamily: AntigravityTypography.monoFamily,
+                    fontSize: 12.5,
+                    height: 1.5,
+                    color: AntigravityColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -940,6 +1108,7 @@ class _ChangedFileSidebarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
+      key: Key("antigravity_review_sidebar_file_${file.id}"),
       borderRadius: BorderRadius.circular(6),
       onTap: onToggleStage,
       child: Padding(

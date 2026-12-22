@@ -50,19 +50,66 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
   final _focusNode = FocusNode();
   final _composerScrollController = ScrollController();
 
-  final List<PromptChip> _commandChips = [];
-  final List<PromptChip> _mentionChips = [];
-
   _ComposerPopoverKind _activePopover = _ComposerPopoverKind.none;
   var _triggerQuery = "";
   var _triggerStartOffset = -1;
   String? _triggerNodeId;
   var _autocompleteIndex = 0;
+  var _tokenCounter = 0;
+  var _lastFocusRequestCount = 0;
 
   @override
   void initState() {
     super.initState();
+    _lastFocusRequestCount = widget.controller.composerFocusRequestCount;
+    widget.controller.addListener(_onControllerChanged);
     _initEditor();
+  }
+
+  @override
+  void didUpdateWidget(covariant AntigravityPromptComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      _lastFocusRequestCount = widget.controller.composerFocusRequestCount;
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  void _onControllerChanged() {
+    if (!mounted) {
+      return;
+    }
+    final count = widget.controller.composerFocusRequestCount;
+    if (count > _lastFocusRequestCount) {
+      _lastFocusRequestCount = count;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _focusComposerAtEnd();
+        }
+      });
+    }
+  }
+
+  void _focusComposerAtEnd() {
+    _focusNode.requestFocus();
+    if (_composer.selection == null && _document.nodeCount > 0) {
+      final lastNode = _document.getNodeAt(_document.nodeCount - 1);
+      if (lastNode is TextNode) {
+        _editor.execute([
+          ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(
+                nodeId: lastNode.id,
+                nodePosition: TextNodePosition(offset: lastNode.text.length),
+              ),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+      }
+    }
   }
 
   void _initEditor() {
@@ -79,6 +126,7 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
 
   @override
   void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
     _document.removeListener(_onDocumentOrSelectionChanged);
     _composer.selectionNotifier.removeListener(_onDocumentOrSelectionChanged);
     _composer.dispose();
@@ -95,16 +143,25 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
         if (i > 0) {
           buf.write("\n");
         }
-        buf.write(node.text.toPlainText());
+        buf.write(node.text.toPlainText(includePlaceholders: false));
       }
     }
     return buf.toString();
   }
 
+  bool get _hasInlineTokens {
+    for (var i = 0; i < _document.nodeCount; i++) {
+      final node = _document.getNodeAt(i);
+      if (node is TextNode && node.text.placeholders.isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   bool get _hasSendableContent {
     return _plainPromptText().trim().isNotEmpty ||
-        _commandChips.isNotEmpty ||
-        _mentionChips.isNotEmpty ||
+        _hasInlineTokens ||
         widget.controller.pendingComments.isNotEmpty ||
         widget.controller.pendingQuotes.isNotEmpty ||
         widget.controller.pendingAttachments.isNotEmpty;
@@ -116,6 +173,25 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
     }
     _detectInlineTrigger();
     setState(() {});
+  }
+
+  bool _isOnlyLeadingSlashCommands(TextNode node, int upToOffset) {
+    if (_document.getNodeIndexById(node.id) != 0) {
+      return false;
+    }
+    final plain = node.text.toPlainText();
+    for (var i = 0; i < upToOffset; i++) {
+      final ch = plain[i];
+      if (ch == " " || ch == "\t") {
+        continue;
+      }
+      if (ch == AttributedText.placeholderCharacter &&
+          node.text.placeholders[i] is SlashCommandTokenPlaceholder) {
+        continue;
+      }
+      return false;
+    }
+    return true;
   }
 
   void _detectInlineTrigger() {
@@ -137,33 +213,56 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
     final offset = pos.offset.clamp(0, plain.length);
     final beforeCaret = plain.substring(0, offset);
 
-    // Search backwards for `@` or `/` preceded by start-of-line or whitespace
-    final atMatch = RegExp(r"(?:^|\s)@([^\s@]*)$").firstMatch(beforeCaret);
-    if (atMatch != null) {
-      final full = atMatch.group(0)!;
+    // Scoped `@conversation:` or `@rules:` allows spaces inside the search query (e.g., `@conversation:rate limiter`).
+    final scopedAtMatch =
+        RegExp("(?:^|\\s|\\uFFFC)@((?:rules|conversation):[^@\\uFFFC]*)\$", caseSensitive: false)
+            .firstMatch(beforeCaret);
+    if (scopedAtMatch != null) {
+      final full = scopedAtMatch.group(0)!;
       final atIndex = beforeCaret.length - full.length + (full.startsWith("@") ? 0 : 1);
-      _triggerNodeId = node.id;
-      _triggerStartOffset = atIndex;
-      _triggerQuery = atMatch.group(1) ?? "";
-      if (_activePopover != _ComposerPopoverKind.mention) {
+      final nextQuery = scopedAtMatch.group(1) ?? "";
+      if (_activePopover != _ComposerPopoverKind.mention || _triggerQuery != nextQuery) {
         _autocompleteIndex = 0;
       }
+      _triggerNodeId = node.id;
+      _triggerStartOffset = atIndex;
+      _triggerQuery = nextQuery;
       _activePopover = _ComposerPopoverKind.mention;
       return;
     }
 
-    final slashMatch = RegExp(r"(?:^|\s)/([^\s/]*)$").firstMatch(beforeCaret);
+    // General `@` mention trigger preceded by start-of-line, whitespace, or an inline token placeholder.
+    final atMatch = RegExp("(?:^|\\s|\\uFFFC)@([^\\s@\\uFFFC]*)\$").firstMatch(beforeCaret);
+    if (atMatch != null) {
+      final full = atMatch.group(0)!;
+      final atIndex = beforeCaret.length - full.length + (full.startsWith("@") ? 0 : 1);
+      final nextQuery = atMatch.group(1) ?? "";
+      if (_activePopover != _ComposerPopoverKind.mention || _triggerQuery != nextQuery) {
+        _autocompleteIndex = 0;
+      }
+      _triggerNodeId = node.id;
+      _triggerStartOffset = atIndex;
+      _triggerQuery = nextQuery;
+      _activePopover = _ComposerPopoverKind.mention;
+      return;
+    }
+
+    // `/` slash command trigger ONLY at start of prompt or immediately after leading slash-command tokens.
+    final slashMatch = RegExp("(?:^|\\s|\\uFFFC)/([^\\s/\\uFFFC]*)\$").firstMatch(beforeCaret);
     if (slashMatch != null) {
       final full = slashMatch.group(0)!;
       final slashIndex = beforeCaret.length - full.length + (full.startsWith("/") ? 0 : 1);
-      _triggerNodeId = node.id;
-      _triggerStartOffset = slashIndex;
-      _triggerQuery = slashMatch.group(1) ?? "";
-      if (_activePopover != _ComposerPopoverKind.slash) {
-        _autocompleteIndex = 0;
+      if (_isOnlyLeadingSlashCommands(node, slashIndex)) {
+        final nextQuery = slashMatch.group(1) ?? "";
+        if (_activePopover != _ComposerPopoverKind.slash || _triggerQuery != nextQuery) {
+          _autocompleteIndex = 0;
+        }
+        _triggerNodeId = node.id;
+        _triggerStartOffset = slashIndex;
+        _triggerQuery = nextQuery;
+        _activePopover = _ComposerPopoverKind.slash;
+        return;
       }
-      _activePopover = _ComposerPopoverKind.slash;
-      return;
     }
 
     if (_activePopover == _ComposerPopoverKind.mention || _activePopover == _ComposerPopoverKind.slash) {
@@ -201,40 +300,55 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
   }
 
   void _selectMention(MentionItem item) {
+    // Selecting `Rules` or `Conversation` from bare `@` opens the scoped `@rules:` / `@conversation:` sub-menu.
+    if (item.id == "rule_browse" || item.id == "conv_browse") {
+      final prefix = item.id == "rule_browse" ? "@rules:" : "@conversation:";
+      _deleteTriggerRange();
+      _editor.execute([
+        InsertPlainTextAtCaretRequest(prefix),
+      ]);
+      setState(() {
+        _autocompleteIndex = 0;
+      });
+      _focusNode.requestFocus();
+      return;
+    }
+
     _deleteTriggerRange();
+    final placeholder = MentionTokenPlaceholder(
+      id: "${item.id}_${_tokenCounter++}",
+      label: item.label,
+      kind: item.kind,
+      path: item.path,
+    );
+    _editor.execute([
+      InsertInlinePlaceholderAtCaretRequest(placeholder),
+      const InsertPlainTextAtCaretRequest(" "),
+    ]);
     setState(() {
-      if (!_mentionChips.any((m) => m.id == item.id)) {
-        _mentionChips.add(
-          PromptChip(
-            id: item.id,
-            label: item.label,
-            isCommand: false,
-            filePath: item.path,
-          ),
-        );
-      }
       _activePopover = _ComposerPopoverKind.none;
       _triggerQuery = "";
       _triggerStartOffset = -1;
+      _triggerNodeId = null;
     });
     _focusNode.requestFocus();
   }
 
   void _selectSlashCommand(SlashCommandItem item) {
     _deleteTriggerRange();
+    final placeholder = SlashCommandTokenPlaceholder(
+      id: "cmd_${item.name}_${_tokenCounter++}",
+      name: item.name,
+    );
+    _editor.execute([
+      InsertInlinePlaceholderAtCaretRequest(placeholder),
+      const InsertPlainTextAtCaretRequest(" "),
+    ]);
     setState(() {
-      if (!_commandChips.any((c) => c.label == item.name)) {
-        _commandChips.add(
-          PromptChip(
-            id: "cmd_${item.name}",
-            label: item.name,
-            isCommand: true,
-          ),
-        );
-      }
       _activePopover = _ComposerPopoverKind.none;
       _triggerQuery = "";
       _triggerStartOffset = -1;
+      _triggerNodeId = null;
     });
     _focusNode.requestFocus();
   }
@@ -260,13 +374,104 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
     _focusNode.requestFocus();
   }
 
+  void _insertSlashTrigger() {
+    final firstNode = _document.getNodeAt(0);
+    if (firstNode is! TextNode) {
+      return;
+    }
+    // Place `/` immediately after any leading slash-command tokens (+ space) so the `/` menu always opens cleanly.
+    final plain = firstNode.text.toPlainText();
+    var insertOffset = 0;
+    while (insertOffset < plain.length) {
+      final ch = plain[insertOffset];
+      if (ch == " " ||
+          (ch == AttributedText.placeholderCharacter &&
+              firstNode.text.placeholders[insertOffset] is SlashCommandTokenPlaceholder)) {
+        insertOffset++;
+      } else {
+        break;
+      }
+    }
+    _editor.execute([
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: firstNode.id,
+            nodePosition: TextNodePosition(offset: insertOffset),
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+      const InsertPlainTextAtCaretRequest("/"),
+    ]);
+    _focusNode.requestFocus();
+  }
+
+  ({
+    String plainText,
+    List<PromptChip> commands,
+    List<PromptChip> mentions,
+    List<PromptInlineSegment> segments,
+  }) _extractPromptPayload() {
+    final textBuf = StringBuffer();
+    final commands = <PromptChip>[];
+    final mentions = <PromptChip>[];
+    final segments = <PromptInlineSegment>[];
+
+    for (var nodeIndex = 0; nodeIndex < _document.nodeCount; nodeIndex++) {
+      final node = _document.getNodeAt(nodeIndex);
+      if (node is! TextNode) {
+        continue;
+      }
+      if (nodeIndex > 0) {
+        textBuf.write("\n");
+        segments.add(const PromptTextSegment("\n"));
+      }
+      final attributed = node.text;
+      final plain = attributed.toPlainText();
+      final currentRun = StringBuffer();
+
+      void flushRun() {
+        if (currentRun.isNotEmpty) {
+          final chunk = currentRun.toString();
+          segments.add(PromptTextSegment(chunk));
+          textBuf.write(chunk);
+          currentRun.clear();
+        }
+      }
+
+      for (var i = 0; i < plain.length; i++) {
+        final placeholder = attributed.placeholders[i];
+        if (placeholder is AntigravityInlineTokenPlaceholder) {
+          flushRun();
+          final chip = placeholder.toPromptChip();
+          segments.add(PromptChipSegment(chip));
+          if (chip.isCommand) {
+            commands.add(chip);
+          } else {
+            mentions.add(chip);
+          }
+        } else if (plain[i] != AttributedText.placeholderCharacter) {
+          currentRun.write(plain[i]);
+        }
+      }
+      flushRun();
+    }
+
+    return (
+      plainText: textBuf.toString().trim(),
+      commands: commands,
+      mentions: mentions,
+      segments: segments,
+    );
+  }
+
   void _submit() {
     if (!_hasSendableContent) {
       return;
     }
-    final text = _plainPromptText();
-    final commands = List<PromptChip>.from(_commandChips);
-    final mentions = List<PromptChip>.from(_mentionChips);
+    final payload = _extractPromptPayload();
 
     // Reset document
     _document.removeListener(_onDocumentOrSelectionChanged);
@@ -275,17 +480,17 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
 
     _initEditor();
     setState(() {
-      _commandChips.clear();
-      _mentionChips.clear();
       _activePopover = _ComposerPopoverKind.none;
       _triggerQuery = "";
       _triggerStartOffset = -1;
+      _triggerNodeId = null;
     });
 
     widget.controller.submitPrompt(
-      text: text,
-      commandChips: commands,
-      mentionChips: mentions,
+      text: payload.plainText,
+      commandChips: payload.commands,
+      mentionChips: payload.mentions,
+      inlineSegments: payload.segments,
     );
   }
 
@@ -301,6 +506,15 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
 
     if (key == LogicalKeyboardKey.escape && _activePopover != _ComposerPopoverKind.none) {
       setState(() => _activePopover = _ComposerPopoverKind.none);
+      return ExecutionInstruction.haltExecution;
+    }
+
+    if (key == LogicalKeyboardKey.slash && HardwareKeyboard.instance.isMetaPressed) {
+      setState(() {
+        _activePopover = _activePopover == _ComposerPopoverKind.model
+            ? _ComposerPopoverKind.none
+            : _ComposerPopoverKind.model;
+      });
       return ExecutionInstruction.haltExecution;
     }
 
@@ -346,24 +560,6 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
       if (!isShift) {
         _submit();
         return ExecutionInstruction.haltExecution;
-      }
-    }
-
-    // Backspace at offset 0 removes last chip atomically
-    if (key == LogicalKeyboardKey.backspace) {
-      final sel = _composer.selection;
-      if (sel != null && sel.isCollapsed) {
-        final pos = sel.extent.nodePosition;
-        if (pos is TextNodePosition && pos.offset == 0 && _document.getNodeIndexById(sel.extent.nodeId) == 0) {
-          if (_mentionChips.isNotEmpty) {
-            setState(_mentionChips.removeLast);
-            return ExecutionInstruction.haltExecution;
-          }
-          if (_commandChips.isNotEmpty) {
-            setState(_commandChips.removeLast);
-            return ExecutionInstruction.haltExecution;
-          }
-        }
       }
     }
 
@@ -419,7 +615,7 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
           },
           onInsertSlash: () {
             setState(() => _activePopover = _ComposerPopoverKind.none);
-            _insertCharacterAtCaret("/");
+            _insertSlashTrigger();
           },
           onAttachFile: (filename) {
             widget.controller.addAttachment(filename);
@@ -456,53 +652,69 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
     final pendingComments = c.pendingComments;
     final pendingQuotes = c.pendingQuotes;
     final pendingAttachments = c.pendingAttachments;
-    final hasOtherDockedChips = pendingQuotes.isNotEmpty ||
-        pendingAttachments.isNotEmpty ||
-        _commandChips.isNotEmpty ||
-        _mentionChips.isNotEmpty;
+    final hasDockedContextChips = pendingQuotes.isNotEmpty || pendingAttachments.isNotEmpty;
     final popover = _buildActivePopover();
+
+    final Widget? alignedPopover = popover == null
+        ? null
+        : switch (_activePopover) {
+            _ComposerPopoverKind.model => Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 34, bottom: 8),
+                  child: popover,
+                ),
+              ),
+            _ComposerPopoverKind.permissions => Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 36, bottom: 8),
+                  child: popover,
+                ),
+              ),
+            _ComposerPopoverKind.addContext || _ComposerPopoverKind.pendingComments => Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: popover,
+                ),
+              ),
+            _ => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: popover,
+              ),
+          };
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (popover != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: popover,
-          ),
-        // Optional docked quote / attachment / command / mention chips
-        if (hasOtherDockedChips)
+        if (alignedPopover != null) Flexible(child: alignedPopover),
+        // Docked quote / file-attachment chips ONLY (never `@`-mentions or `/` slash commands)
+        if (hasDockedContextChips)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final quote in pendingQuotes)
+                for (var i = 0; i < pendingQuotes.length; i++)
                   _RemovableContextChip(
-                    icon: const Icon(Icons.format_quote_rounded, size: 13, color: AntigravityColors.textSecondary),
-                    label: '${quote.sourceLabel}: "${_truncate(quote.quotedText, 38)}"',
-                    onRemove: () => c.removeQuotedContext(quote.id),
+                    key: Key("antigravity_composer_quote_chip_$i"),
+                    removeKey: Key("antigravity_composer_quote_remove_$i"),
+                    tooltip: pendingQuotes[i].quotedText,
+                    maxWidth: 420,
+                    icon: const Icon(Icons.format_quote_rounded, size: 13.5, color: AntigravityColors.textSecondary),
+                    label: pendingQuotes[i].sourceLabel.trim().isEmpty
+                        ? '"${_truncate(pendingQuotes[i].quotedText, 54)}"'
+                        : '${pendingQuotes[i].sourceLabel}: "${_truncate(pendingQuotes[i].quotedText, 44)}"',
+                    onRemove: () => c.removeQuotedContext(pendingQuotes[i].id),
                   ),
                 for (final attachment in pendingAttachments)
                   _RemovableContextChip(
                     icon: const Icon(Icons.image_outlined, size: 13, color: AntigravityColors.textSecondary),
                     label: attachment,
                     onRemove: () => c.removeAttachment(attachment),
-                  ),
-                for (final cmd in _commandChips)
-                  _RemovableContextChip(
-                    icon: const Icon(Icons.bolt_rounded, size: 13, color: AntigravityColors.inlineCode),
-                    label: "/${cmd.label}",
-                    isCommand: true,
-                    onRemove: () => setState(() => _commandChips.removeWhere((x) => x.id == cmd.id)),
-                  ),
-                for (final mention in _mentionChips)
-                  _RemovableContextChip(
-                    icon: FileTypeBadge(filename: mention.label, size: 12),
-                    label: "@${mention.label}",
-                    onRemove: () => setState(() => _mentionChips.removeWhere((x) => x.id == mention.id)),
                   ),
               ],
             ),
@@ -589,6 +801,14 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
                             selectionStyle: const SelectionStyles(
                               selectionColor: AntigravityColors.selectionHighlightBg,
                             ),
+                            documentOverlayBuilders: const [
+                              DefaultCaretOverlayBuilder(
+                                caretStyle: CaretStyle(
+                                  color: AntigravityColors.textPrimary,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ],
                             keyboardActions: [
                               _handleComposerKey,
                               ...defaultKeyboardActions,
@@ -667,8 +887,10 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
                                         ),
                                       ),
                                       const SizedBox(width: 3),
-                                      const Icon(
-                                        Icons.keyboard_arrow_up_rounded,
+                                      Icon(
+                                        _activePopover == _ComposerPopoverKind.model
+                                            ? Icons.keyboard_arrow_down_rounded
+                                            : Icons.keyboard_arrow_up_rounded,
                                         size: 14,
                                         color: AntigravityColors.textMuted,
                                       ),
@@ -693,9 +915,12 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    c.permissionPreset == PermissionPreset.turbo
-                                        ? Icons.bolt_rounded
-                                        : Icons.lock_outline_rounded,
+                                    switch (c.permissionPreset) {
+                                      PermissionPreset.requestReview => Icons.visibility_outlined,
+                                      PermissionPreset.defaultMode => Icons.lock_outline_rounded,
+                                      PermissionPreset.auto => Icons.shield_outlined,
+                                      PermissionPreset.turbo => Icons.gpp_maybe_outlined,
+                                    },
                                     size: 13,
                                     color: AntigravityColors.textMuted,
                                   ),
@@ -709,8 +934,10 @@ class _AntigravityPromptComposerState extends State<AntigravityPromptComposer> {
                                     ),
                                   ),
                                   const SizedBox(width: 3),
-                                  const Icon(
-                                    Icons.keyboard_arrow_up_rounded,
+                                  Icon(
+                                    _activePopover == _ComposerPopoverKind.permissions
+                                        ? Icons.keyboard_arrow_down_rounded
+                                        : Icons.keyboard_arrow_up_rounded,
                                     size: 14,
                                     color: AntigravityColors.textMuted,
                                   ),
@@ -883,55 +1110,69 @@ class _AntigravityFloatingComposerPillState extends State<AntigravityFloatingCom
 
 class _RemovableContextChip extends StatelessWidget {
   const _RemovableContextChip({
+    super.key,
     required this.icon,
     required this.label,
     required this.onRemove,
-    this.isCommand = false,
+    this.removeKey,
+    this.tooltip,
+    this.maxWidth = 260,
   });
 
   final Widget icon;
   final String label;
   final VoidCallback onRemove;
-  final bool isCommand;
+  final Key? removeKey;
+  final String? tooltip;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: isCommand ? const Color(0xFF1A2233) : AntigravityColors.elevatedCard,
+        color: AntigravityColors.elevatedCard,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isCommand ? const Color(0xFF2B3B59) : AntigravityColors.hairlineBorder,
+          color: AntigravityColors.hairlineBorder,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           icon,
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 260),
+            constraints: BoxConstraints(maxWidth: maxWidth),
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: isCommand ? AntigravityColors.inlineCode : AntigravityColors.textBody,
+              style: const TextStyle(
+                color: AntigravityColors.textBody,
                 fontSize: 12,
-                fontWeight: isCommand ? FontWeight.w600 : FontWeight.w500,
-                fontFamily: isCommand ? AntigravityTypography.monoFamily : AntigravityTypography.sansFamily,
+                fontWeight: FontWeight.w500,
+                fontFamily: AntigravityTypography.sansFamily,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
           InkWell(
+            key: removeKey,
             borderRadius: BorderRadius.circular(6),
             onTap: onRemove,
-            child: const Icon(Icons.close_rounded, size: 13, color: AntigravityColors.textMuted),
+            child: const Padding(
+              padding: EdgeInsets.all(2),
+              child: Icon(Icons.close_rounded, size: 13, color: AntigravityColors.textMuted),
+            ),
           ),
         ],
       ),
     );
+    final tip = tooltip;
+    if (tip != null && tip.isNotEmpty) {
+      return Tooltip(message: tip, child: chip);
+    }
+    return chip;
   }
 }
 

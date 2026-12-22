@@ -163,6 +163,99 @@ class FileTypeBadge extends StatelessWidget {
   }
 }
 
+/// Returns the monochrome outline icon matching real Antigravity's `/` slash command menu (`S19`, `S21`).
+IconData slashCommandIcon(String commandName) {
+  switch (commandName) {
+    case "btw":
+      return Icons.add_comment_outlined;
+    case "goal":
+      return Icons.timer_outlined;
+    case "compact":
+      return Icons.unfold_less_rounded;
+    case "schedule":
+      return Icons.schedule_outlined;
+    case "browser":
+      return Icons.language_rounded;
+    case "plan":
+      return Icons.list_alt_rounded;
+    case "grill-me":
+      return Icons.chat_outlined;
+    case "teamwork":
+    case "swarm":
+      return Icons.account_tree_outlined;
+    case "learn":
+      return Icons.lightbulb_outline_rounded;
+    case "boost":
+      return Icons.bolt_rounded;
+    case "generative_ui":
+      return Icons.auto_awesome_outlined;
+    default:
+      return Icons.terminal_rounded;
+  }
+}
+
+/// Borderless, transparent inline token rendered directly inside the composer text flow
+/// and sent user prompt bubbles (`S03`, `S07`, `S21`).
+class AntigravityInlineTokenWidget extends StatelessWidget {
+  const AntigravityInlineTokenWidget({
+    super.key,
+    required this.label,
+    required this.isCommand,
+    this.isFolder = false,
+    this.isRule = false,
+    this.isPlugin = false,
+    this.isConversation = false,
+    this.fontSize = AntigravityTypography.composerFontSize,
+    this.fontWeight = FontWeight.w500,
+    this.iconSize = 14.5,
+  });
+
+  final String label;
+  final bool isCommand;
+  final bool isFolder;
+  final bool isRule;
+  final bool isPlugin;
+  final bool isConversation;
+  final double fontSize;
+  final FontWeight fontWeight;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isCommand)
+          Icon(
+            slashCommandIcon(label),
+            size: iconSize,
+            color: const Color(0xFF9A9BA5),
+          )
+        else
+          FileTypeBadge(
+            filename: label,
+            isFolder: isFolder,
+            isRule: isRule,
+            isPlugin: isPlugin,
+            isConversation: isConversation,
+            size: iconSize,
+          ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            color: AntigravityColors.textPrimary,
+            fontSize: fontSize,
+            fontWeight: fontWeight,
+            fontFamily: AntigravityTypography.sansFamily,
+            height: 1.15,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Circular Voice Mode button icon (waveform bars + sparkle) matching `S05` and `S08`.
 class VoiceOrbIcon extends StatelessWidget {
   const VoiceOrbIcon({

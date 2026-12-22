@@ -28,15 +28,108 @@ class AntigravityConversationStream extends StatefulWidget {
 
 class _AntigravityConversationStreamState extends State<AntigravityConversationStream> {
   final _scrollController = ScrollController();
+  final GlobalKey _streamStackKey = GlobalKey();
   final Map<String, GlobalKey> _turnKeys = {};
   final Set<String> _expandedWorkTurns = {};
   final Map<String, bool> _feedbackVotes = {}; // true = up, false = down
   String? _activeForkMenuTurnId;
 
+  String? _selectedReplyText;
+  Offset? _quotePillLocalAnchor;
+  VoidCallback? _clearActiveReplySelection;
+  String? _lastObservedConversationId;
+  var _lastObservedTurnCount = 0;
+  var _lastObservedPendingCommentCount = 0;
+
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _syncScrollWithConversation(AntigravityConversation conv, int pendingCommentCount) {
+    final prevConvId = _lastObservedConversationId;
+    final prevTurnCount = _lastObservedTurnCount;
+    final prevPendingComments = _lastObservedPendingCommentCount;
+    _lastObservedConversationId = conv.id;
+    _lastObservedTurnCount = conv.turns.length;
+    _lastObservedPendingCommentCount = pendingCommentCount;
+
+    if (prevConvId == null) {
+      return;
+    }
+
+    if (prevConvId != conv.id || conv.turns.length < prevTurnCount) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) {
+          _scrollController.jumpTo(0);
+        }
+      });
+    } else if (conv.turns.length > prevTurnCount || pendingCommentCount > prevPendingComments) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) {
+          final target = _scrollController.position.maxScrollExtent;
+          if (target > _scrollController.offset) {
+            _scrollController.animateTo(
+              target,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+            );
+          }
+        }
+      });
+    }
+  }
+
+  void _onReplySelectionChanged({
+    required String selectedText,
+    required Offset globalAnchor,
+    required VoidCallback clearSelection,
+  }) {
+    final stackBox = _streamStackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || !stackBox.hasSize) {
+      return;
+    }
+    final localAnchor = stackBox.globalToLocal(globalAnchor);
+    if (_clearActiveReplySelection != null && _clearActiveReplySelection != clearSelection) {
+      _clearActiveReplySelection!.call();
+    }
+    setState(() {
+      _selectedReplyText = selectedText;
+      _quotePillLocalAnchor = localAnchor;
+      _clearActiveReplySelection = clearSelection;
+    });
+  }
+
+  void _onReplySelectionCleared(VoidCallback clearSelection) {
+    if (_clearActiveReplySelection != clearSelection) {
+      return;
+    }
+    if (_selectedReplyText != null || _quotePillLocalAnchor != null) {
+      setState(() {
+        _selectedReplyText = null;
+        _quotePillLocalAnchor = null;
+        _clearActiveReplySelection = null;
+      });
+    }
+  }
+
+  void _quoteSelectedReply() {
+    final text = _selectedReplyText;
+    if (text == null || text.trim().isEmpty) {
+      return;
+    }
+    final clear = _clearActiveReplySelection;
+    setState(() {
+      _selectedReplyText = null;
+      _quotePillLocalAnchor = null;
+      _clearActiveReplySelection = null;
+    });
+    clear?.call();
+    widget.controller.addQuotedContext(
+      sourceLabel: "",
+      quotedText: text,
+    );
   }
 
   void _scrollToTurn(String turnId) {
@@ -56,161 +149,240 @@ class _AntigravityConversationStreamState extends State<AntigravityConversationS
     final c = widget.controller;
     final conv = widget.conversationOverride ?? c.activeConversation;
     final project = c.projectById(conv.projectId) ?? c.activeProject;
+    _syncScrollWithConversation(conv, c.pendingComments.length);
+    final hasExpandedComposer =
+        c.pendingComments.isNotEmpty || c.pendingQuotes.isNotEmpty || c.pendingAttachments.isNotEmpty;
 
-    return ColoredBox(
-      color: AntigravityColors.canvasPrimary,
-      child: Column(
-        children: [
-          // Secondary split pane compact header bar (primary pane uses the unified 40px window top bar)
-          if (widget.isSecondarySplitPane)
-            _SecondarySplitHeaderBar(
-              controller: c,
-              conversation: conv,
-              project: project,
-            ),
-          // Stream + left turn navigator
-          Expanded(
-            child: Stack(
-              children: [
-                if (conv.turns.isEmpty)
-                  _EmptyConversationState(project: project)
-                else
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: AntigravityLayout.conversationMaxWidth),
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(22, 24, 15, 24),
-                        itemCount: conv.turns.length + (conv.forkedFromTitle != null ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (conv.forkedFromTitle != null && index == 0) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: Center(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: AntigravityColors.elevatedCard,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(color: AntigravityColors.hairlineBorder),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.call_split_rounded,
-                                        size: 13,
-                                        color: AntigravityColors.textMuted,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          "Forked from ${conv.forkedFromTitle}",
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AntigravityColors.textMuted,
-                                            fontSize: 11.5,
-                                          ),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyL, meta: true): _quoteSelectedReply,
+        const SingleActivator(LogicalKeyboardKey.keyL, control: true): _quoteSelectedReply,
+      },
+      child: ColoredBox(
+        color: AntigravityColors.canvasPrimary,
+        child: Column(
+          children: [
+            // Secondary split pane compact header bar (primary pane uses the unified 40px window top bar)
+            if (widget.isSecondarySplitPane)
+              _SecondarySplitHeaderBar(
+                controller: c,
+                conversation: conv,
+                project: project,
+              ),
+            // Stream + left turn navigator + floating bottom composer (popovers overlay the stream cleanly)
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final composerMaxHeight = (constraints.maxHeight - 16).clamp(120.0, double.infinity);
+                  return Stack(
+                    key: _streamStackKey,
+                    children: [
+                      if (conv.turns.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: widget.isSecondarySplitPane ? 0 : 112),
+                          child: _EmptyConversationState(project: project),
+                        )
+                      else
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: AntigravityLayout.conversationMaxWidth),
+                            child: ListView.builder(
+                              controller: _scrollController,
+                              padding: EdgeInsets.fromLTRB(
+                                22,
+                                24,
+                                15,
+                                widget.isSecondarySplitPane
+                                    ? 24
+                                    : hasExpandedComposer
+                                        ? 182
+                                        : 132,
+                              ),
+                              itemCount: conv.turns.length + (conv.forkedFromTitle != null ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (conv.forkedFromTitle != null && index == 0) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: Center(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: AntigravityColors.elevatedCard,
+                                          borderRadius: BorderRadius.circular(999),
+                                          border: Border.all(color: AntigravityColors.hairlineBorder),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.call_split_rounded,
+                                              size: 13,
+                                              color: AntigravityColors.textMuted,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                "Forked from ${conv.forkedFromTitle}",
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: AntigravityColors.textMuted,
+                                                  fontSize: 11.5,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ],
+                                    ),
+                                  );
+                                }
+                                final turn = conv.turns[index - (conv.forkedFromTitle != null ? 1 : 0)];
+                                final turnKey = _turnKeys.putIfAbsent(turn.id, GlobalKey.new);
+                                return KeyedSubtree(
+                                  key: turnKey,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(bottom: turn.isUser ? 38 : 36),
+                                    child: turn.isUser
+                                        ? _UserTurnBubble(turn: turn)
+                                        : _AgentTurnView(
+                                            controller: c,
+                                            conversation: conv,
+                                            turn: turn,
+                                            isWorkExpanded: _expandedWorkTurns.contains(turn.id),
+                                            onToggleWorkExpanded: () {
+                                              setState(() {
+                                                if (!_expandedWorkTurns.add(turn.id)) {
+                                                  _expandedWorkTurns.remove(turn.id);
+                                                }
+                                              });
+                                            },
+                                            vote: _feedbackVotes[turn.id],
+                                            onVote: (isUp) => setState(() => _feedbackVotes[turn.id] = isUp),
+                                            showForkMenu: _activeForkMenuTurnId == turn.id,
+                                            onToggleForkMenu: () {
+                                              setState(() {
+                                                _activeForkMenuTurnId =
+                                                    _activeForkMenuTurnId == turn.id ? null : turn.id;
+                                              });
+                                            },
+                                            onFork: ({required bool newWorktree}) {
+                                              setState(() => _activeForkMenuTurnId = null);
+                                              c.forkConversation(
+                                                sourceConversationId: conv.id,
+                                                upToTurnId: turn.id,
+                                                newGitWorktree: newWorktree,
+                                              );
+                                            },
+                                            onReplySelectionChanged: _onReplySelectionChanged,
+                                            onReplySelectionCleared: _onReplySelectionCleared,
+                                          ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                    // Left-edge turn navigator dots (only when scrolled / long multi-turn conversation)
+                    if (conv.turns.length > 4)
+                      Positioned(
+                        left: 8,
+                        top: 140,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < conv.turns.length; i++)
+                              if (conv.turns[i].isUser)
+                                Tooltip(
+                                  message: conv.turns[i].markdownText.length > 48
+                                      ? "${conv.turns[i].markdownText.substring(0, 48)}…"
+                                      : conv.turns[i].markdownText,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => _scrollToTurn(conv.turns[i].id),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                                      child: Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: i == 0
+                                              ? AntigravityColors.textPrimary
+                                              : const Color(0xFF45464F),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }
-                          final turn = conv.turns[index - (conv.forkedFromTitle != null ? 1 : 0)];
-                          final turnKey = _turnKeys.putIfAbsent(turn.id, GlobalKey.new);
-                          return KeyedSubtree(
-                            key: turnKey,
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: turn.isUser ? 38 : 36),
-                              child: turn.isUser
-                                  ? _UserTurnBubble(turn: turn)
-                                  : _AgentTurnView(
-                                      controller: c,
-                                      conversation: conv,
-                                      turn: turn,
-                                      isWorkExpanded: _expandedWorkTurns.contains(turn.id),
-                                      onToggleWorkExpanded: () {
-                                        setState(() {
-                                          if (!_expandedWorkTurns.add(turn.id)) {
-                                            _expandedWorkTurns.remove(turn.id);
-                                          }
-                                        });
-                                      },
-                                      vote: _feedbackVotes[turn.id],
-                                      onVote: (isUp) => setState(() => _feedbackVotes[turn.id] = isUp),
-                                      showForkMenu: _activeForkMenuTurnId == turn.id,
-                                      onToggleForkMenu: () {
-                                        setState(() {
-                                          _activeForkMenuTurnId =
-                                              _activeForkMenuTurnId == turn.id ? null : turn.id;
-                                        });
-                                      },
-                                      onFork: ({required bool newWorktree}) {
-                                        setState(() => _activeForkMenuTurnId = null);
-                                        c.forkConversation(
-                                          sourceConversationId: conv.id,
-                                          upToTurnId: turn.id,
-                                          newGitWorktree: newWorktree,
-                                        );
-                                      },
-                                    ),
-                            ),
-                          );
-                        },
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                // Left-edge turn navigator dots (only when scrolled / long multi-turn conversation)
-                if (conv.turns.length > 4)
-                  Positioned(
-                    left: 8,
-                    top: 140,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < conv.turns.length; i++)
-                          if (conv.turns[i].isUser)
-                            Tooltip(
-                              message: conv.turns[i].markdownText.length > 48
-                                  ? "${conv.turns[i].markdownText.substring(0, 48)}…"
-                                  : conv.turns[i].markdownText,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(8),
-                                onTap: () => _scrollToTurn(conv.turns[i].id),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                                  child: Container(
-                                    width: 5,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      color: i == 0
-                                          ? AntigravityColors.textPrimary
-                                          : const Color(0xFF45464F),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                ),
+                    // Subtle bottom scrim + Docked Composer (`x=268..885, bottom=1060`)
+                    if (!widget.isSecondarySplitPane)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: IgnorePointer(
+                          child: Container(
+                            height: (c.pendingQuotes.isNotEmpty || c.pendingAttachments.isNotEmpty) ? 152 : 112,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AntigravityColors.canvasPrimary.withValues(alpha: 0.0),
+                                  AntigravityColors.canvasPrimary.withValues(alpha: 0.92),
+                                  AntigravityColors.canvasPrimary,
+                                ],
+                                stops: const [0.0, 0.45, 1.0],
                               ),
                             ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          // Docked Composer at bottom (`x=268..885, bottom=1060`)
-          if (!widget.isSecondarySplitPane)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 11),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: AntigravityLayout.conversationMaxWidth),
-                child: AntigravityPromptComposer(controller: c),
+                          ),
+                        ),
+                      ),
+                    if (!widget.isSecondarySplitPane)
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        bottom: 11,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: AntigravityLayout.conversationMaxWidth,
+                              maxHeight: composerMaxHeight,
+                            ),
+                            child: AntigravityPromptComposer(controller: c),
+                          ),
+                        ),
+                      ),
+                    // Floating `Quote ⌘L` selection action pill anchored next to selected agent reply text (`S07`)
+                    if (!widget.isSecondarySplitPane &&
+                        _selectedReplyText != null &&
+                        _quotePillLocalAnchor != null)
+                      Positioned(
+                        left: (_quotePillLocalAnchor!.dx - 16).clamp(
+                          16.0,
+                          (constraints.maxWidth - 104.0).clamp(16.0, double.infinity),
+                        ),
+                        top: (_quotePillLocalAnchor!.dy + 6).clamp(
+                          12.0,
+                          (constraints.maxHeight - 134.0).clamp(12.0, double.infinity),
+                        ),
+                        child: TextFieldTapRegion(
+                          child: _FloatingQuotePill(
+                            key: const Key("antigravity_stream_quote_pill"),
+                            onTap: _quoteSelectedReply,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -318,75 +490,59 @@ class _UserTurnBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxBubbleWidth = (constraints.maxWidth * 0.82).clamp(240.0, 486.0);
+        final maxBubbleWidth = (constraints.maxWidth * 0.86).clamp(240.0, 560.0);
         final spans = <InlineSpan>[];
 
-        for (final cmd in turn.commandChips) {
-          spans.add(
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 5),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.dashboard_customize_outlined,
-                      size: 13.5,
-                      color: AntigravityColors.textMuted,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      cmd.label,
-                      style: const TextStyle(
-                        color: AntigravityColors.textPrimary,
-                        fontSize: AntigravityTypography.baseBodySize,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        for (final m in turn.mentionChips) {
-          spans.add(
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FileTypeBadge(filename: m.label, size: 11.5),
-                    const SizedBox(width: 4),
-                    Text(
-                      m.label,
-                      style: const TextStyle(
-                        color: AntigravityColors.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        spans.add(
-          TextSpan(
-            text: turn.markdownText,
-            style: const TextStyle(
-              color: AntigravityColors.textBody,
-              fontSize: 13.0,
-              height: 1.48,
-            ),
-          ),
+        const bodyTextStyle = TextStyle(
+          color: AntigravityColors.textBody,
+          fontSize: 13.0,
+          height: 1.48,
         );
+
+        InlineSpan chipToSpan(PromptChip chip, {double leftPadding = 0, double rightPadding = 4}) {
+          return WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: EdgeInsets.only(left: leftPadding, right: rightPadding),
+              child: AntigravityInlineTokenWidget(
+                label: chip.label,
+                isCommand: chip.isCommand,
+                isFolder: chip.mentionKind == MentionItemKind.folder,
+                isRule: chip.mentionKind == MentionItemKind.rule,
+                isPlugin: chip.mentionKind == MentionItemKind.plugin,
+                isConversation: chip.mentionKind == MentionItemKind.conversation,
+                fontSize: 13.0,
+                fontWeight: chip.isCommand ? FontWeight.w600 : FontWeight.w500,
+                iconSize: chip.isCommand ? 13.5 : 12.5,
+              ),
+            ),
+          );
+        }
+
+        if (turn.inlineSegments.isNotEmpty) {
+          for (final segment in turn.inlineSegments) {
+            switch (segment) {
+              case PromptTextSegment(:final text):
+                spans.add(TextSpan(text: text, style: bodyTextStyle));
+              case PromptChipSegment(:final chip):
+                spans.add(
+                  chipToSpan(
+                    chip,
+                    leftPadding: chip.isCommand ? 0 : 2,
+                    rightPadding: 2.5,
+                  ),
+                );
+            }
+          }
+        } else {
+          for (final cmd in turn.commandChips) {
+            spans.add(chipToSpan(cmd, rightPadding: 6));
+          }
+          for (final m in turn.mentionChips) {
+            spans.add(chipToSpan(m, rightPadding: 6));
+          }
+          spans.add(TextSpan(text: turn.markdownText, style: bodyTextStyle));
+        }
 
         return Align(
           alignment: Alignment.centerRight,
@@ -410,29 +566,32 @@ class _UserTurnBubble extends StatelessWidget {
                       children: [
                         for (final q in turn.quotedChips)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                             decoration: BoxDecoration(
-                              color: AntigravityColors.canvasPrimary,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AntigravityColors.hairlineBorder),
+                              color: const Color(0xFF1B1C22),
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(color: const Color(0xFF2D2E38)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(
                                   Icons.format_quote_rounded,
-                                  size: 12,
-                                  color: AntigravityColors.textMuted,
+                                  size: 13,
+                                  color: Color(0xFF91939E),
                                 ),
-                                const SizedBox(width: 5),
+                                const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
-                                    "${q.sourceLabel}: ${q.quotedText}",
-                                    maxLines: 1,
+                                    q.sourceLabel.trim().isEmpty
+                                        ? '"${q.quotedText}"'
+                                        : "${q.sourceLabel}: ${q.quotedText}",
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: AntigravityColors.textSecondary,
+                                      color: Color(0xFFC4C6D0),
                                       fontSize: 12,
+                                      height: 1.35,
                                     ),
                                   ),
                                 ),
@@ -454,6 +613,12 @@ class _UserTurnBubble extends StatelessWidget {
   }
 }
 
+typedef _ReplySelectionCallback = void Function({
+  required String selectedText,
+  required Offset globalAnchor,
+  required VoidCallback clearSelection,
+});
+
 class _AgentTurnView extends StatelessWidget {
   const _AgentTurnView({
     required this.controller,
@@ -466,6 +631,8 @@ class _AgentTurnView extends StatelessWidget {
     required this.showForkMenu,
     required this.onToggleForkMenu,
     required this.onFork,
+    required this.onReplySelectionChanged,
+    required this.onReplySelectionCleared,
   });
 
   final AntigravityWorkspaceController controller;
@@ -478,6 +645,8 @@ class _AgentTurnView extends StatelessWidget {
   final bool showForkMenu;
   final VoidCallback onToggleForkMenu;
   final void Function({required bool newWorktree}) onFork;
+  final _ReplySelectionCallback onReplySelectionChanged;
+  final ValueChanged<VoidCallback> onReplySelectionCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -507,12 +676,15 @@ class _AgentTurnView extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 if (turn.proceededCommentCount > 0) ...[
-                  Text(
-                    "Proceeded with ${turn.proceededCommentCount} ${turn.proceededCommentCount == 1 ? 'comment' : 'comments'}",
-                    style: const TextStyle(
-                      color: AntigravityColors.textBody,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      "Proceeded with ${turn.proceededCommentCount} ${turn.proceededCommentCount == 1 ? 'comment' : 'comments'}",
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AntigravityColors.textBody,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ] else ...[
@@ -525,23 +697,28 @@ class _AgentTurnView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: () => controller.openArtifactTab(turn.proceededArtifactId!),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.description_outlined, size: 13.5, color: AntigravityColors.linkBlue),
-                        SizedBox(width: 4),
-                        Text(
-                          "Implementation Plan",
-                          style: TextStyle(
-                            color: AntigravityColors.linkBlue,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(4),
+                      onTap: () => controller.openArtifactTab(turn.proceededArtifactId!),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.description_outlined, size: 13.5, color: AntigravityColors.linkBlue),
+                          SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              "Implementation Plan",
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AntigravityColors.linkBlue,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -553,6 +730,7 @@ class _AgentTurnView extends StatelessWidget {
         // Expandable `Worked for Ns ›` trace (`S02`, `S03`)
         if (turn.workedForLabel != null) ...[
           InkWell(
+            key: Key("antigravity_work_steps_toggle_${turn.id}"),
             borderRadius: BorderRadius.circular(6),
             onTap: turn.workSteps.isNotEmpty ? onToggleWorkExpanded : null,
             child: Padding(
@@ -582,76 +760,87 @@ class _AgentTurnView extends StatelessWidget {
               ),
             ),
           ),
-          if (isWorkExpanded && turn.workSteps.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AntigravityColors.codeBlockBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AntigravityColors.dividerSubtle),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final step in turn.workSteps)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 3),
-                            child: Icon(Icons.check_rounded, size: 13, color: AntigravityColors.diffStatAdd),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  step.title,
-                                  style: const TextStyle(
-                                    color: AntigravityColors.textBody,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+          if (turn.workSteps.isNotEmpty)
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: isWorkExpanded
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: AntigravityColors.codeBlockBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AntigravityColors.dividerSubtle),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final step in turn.workSteps)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 3),
+                                      child: Icon(Icons.check_rounded, size: 13, color: AntigravityColors.diffStatAdd),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            step.title,
+                                            style: const TextStyle(
+                                              color: AntigravityColors.textBody,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Text(
+                                            step.detail,
+                                            style: const TextStyle(
+                                              color: AntigravityColors.textMuted,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      step.durationLabel,
+                                      style: const TextStyle(
+                                        color: AntigravityColors.textMuted,
+                                        fontSize: 11,
+                                        fontFamily: AntigravityTypography.monoFamily,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  step.detail,
-                                  style: const TextStyle(
-                                    color: AntigravityColors.textMuted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            step.durationLabel,
-                            style: const TextStyle(
-                              color: AntigravityColors.textMuted,
-                              fontSize: 11,
-                              fontFamily: AntigravityTypography.monoFamily,
-                            ),
-                          ),
-                        ],
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                    )
+                  : const SizedBox.shrink(),
             ),
-          ],
           const SizedBox(height: 8),
         ],
         // Agent reply body with inline code, bold, clickable file/artifact refs
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: _AgentMarkdownReply(
+            turnId: turn.id,
             markdown: turn.markdownText,
             onOpenFile: controller.openFileTab,
             onOpenArtifact: controller.openArtifactTab,
+            onReplySelectionChanged: onReplySelectionChanged,
+            onReplySelectionCleared: onReplySelectionCleared,
           ),
         ),
         // Inline Artifact Card (`S03`, `S12`)
@@ -814,9 +1003,9 @@ class _AgentTurnView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (turn.workedForLabel != null) ...[
-                const Text(
-                  "1m ago",
-                  style: TextStyle(
+                Text(
+                  turn.timestampLabel,
+                  style: const TextStyle(
                     color: Color(0xFF6B6C75),
                     fontSize: 11.5,
                   ),
@@ -966,14 +1155,20 @@ class _InlineArtifactCard extends StatelessWidget {
 
 class _AgentMarkdownReply extends StatelessWidget {
   const _AgentMarkdownReply({
+    required this.turnId,
     required this.markdown,
     required this.onOpenFile,
     required this.onOpenArtifact,
+    required this.onReplySelectionChanged,
+    required this.onReplySelectionCleared,
   });
 
+  final String turnId;
   final String markdown;
   final ValueChanged<String> onOpenFile;
   final ValueChanged<String> onOpenArtifact;
+  final _ReplySelectionCallback onReplySelectionChanged;
+  final ValueChanged<VoidCallback> onReplySelectionCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -983,13 +1178,13 @@ class _AgentMarkdownReply extends StatelessWidget {
       children: [
         for (var i = 0; i < blocks.length; i++) ...[
           if (i > 0) const SizedBox(height: 16),
-          _buildBlock(blocks[i].trim()),
+          _buildBlock(blocks[i].trim(), blockIndex: i),
         ],
       ],
     );
   }
 
-  Widget _buildBlock(String block) {
+  Widget _buildBlock(String block, {required int blockIndex}) {
     final lines = block.split("\n");
     final isList = lines.every((l) => l.trim().startsWith("- ") || l.trim().startsWith("* "));
     if (isList) {
@@ -1011,18 +1206,85 @@ class _AgentMarkdownReply extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                   ),
-                  Expanded(child: _buildRichText(lines[i].trim().substring(2))),
+                  Expanded(
+                    child: _buildRichText(
+                      lines[i].trim().substring(2),
+                      lineKey: Key("antigravity_reply_bullet_${turnId}_$i"),
+                    ),
+                  ),
                 ],
               ),
             ),
         ],
       );
     }
-    return _buildRichText(block);
+    return _buildRichText(
+      block,
+      lineKey: Key("antigravity_reply_block_${turnId}_$blockIndex"),
+    );
   }
 
-  Widget _buildRichText(String text) {
+  Widget _buildRichText(String text, {required Key lineKey}) {
+    return _SelectableMarkdownLine(
+      key: lineKey,
+      rawText: text,
+      onOpenFile: onOpenFile,
+      onOpenArtifact: onOpenArtifact,
+      onSelectionChanged: onReplySelectionChanged,
+      onSelectionCleared: onReplySelectionCleared,
+    );
+  }
+}
+
+class _SelectableMarkdownLine extends StatefulWidget {
+  const _SelectableMarkdownLine({
+    super.key,
+    required this.rawText,
+    required this.onOpenFile,
+    required this.onOpenArtifact,
+    required this.onSelectionChanged,
+    required this.onSelectionCleared,
+  });
+
+  final String rawText;
+  final ValueChanged<String> onOpenFile;
+  final ValueChanged<String> onOpenArtifact;
+  final _ReplySelectionCallback onSelectionChanged;
+  final ValueChanged<VoidCallback> onSelectionCleared;
+
+  @override
+  State<_SelectableMarkdownLine> createState() => _SelectableMarkdownLineState();
+}
+
+class _SelectableMarkdownLineState extends State<_SelectableMarkdownLine> {
+  final _focusNode = FocusNode();
+  var _selectionResetGen = 0;
+  var _isPointerDown = false;
+  Offset? _lastPointerGlobal;
+  var _selection = const TextSelection.collapsed(offset: -1);
+
+  late TextSpan _cachedTextSpan;
+  late Map<int, String> _placeholderTexts;
+
+  @override
+  void initState() {
+    super.initState();
+    _rebuildCachedSpan();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SelectableMarkdownLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.rawText != widget.rawText) {
+      _rebuildCachedSpan();
+    }
+  }
+
+  void _rebuildCachedSpan() {
+    final text = widget.rawText;
     final spans = <InlineSpan>[];
+    final placeholderTexts = <int, String>{};
+    var utf16Offset = 0;
     final tokenRegex = RegExp(
       "`([^`]+)`"
       r"|\[([^\]]+)\]\(([^)]+)\)"
@@ -1032,9 +1294,10 @@ class _AgentMarkdownReply extends StatelessWidget {
 
     for (final match in tokenRegex.allMatches(text)) {
       if (match.start > cursor) {
+        final chunk = text.substring(cursor, match.start);
         spans.add(
           TextSpan(
-            text: text.substring(cursor, match.start),
+            text: chunk,
             style: const TextStyle(
               color: AntigravityColors.textBody,
               fontSize: AntigravityTypography.baseBodySize,
@@ -1042,20 +1305,24 @@ class _AgentMarkdownReply extends StatelessWidget {
             ),
           ),
         );
+        utf16Offset += chunk.length;
       }
       if (match.group(1) != null) {
+        final codeText = match.group(1)!;
+        placeholderTexts[utf16Offset] = codeText;
+        utf16Offset += 1;
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0.5),
               decoration: BoxDecoration(
-                color: const Color(0xFF222328),
+                color: const Color(0xB822242C),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0xFF32333B)),
+                border: Border.all(color: const Color(0xAA3A3C48)),
               ),
               child: Text(
-                match.group(1)!,
+                codeText,
                 style: const TextStyle(
                   fontFamily: AntigravityTypography.monoFamily,
                   fontSize: 12,
@@ -1068,6 +1335,8 @@ class _AgentMarkdownReply extends StatelessWidget {
       } else if (match.group(2) != null && match.group(3) != null) {
         final label = match.group(2)!;
         final href = match.group(3)!;
+        placeholderTexts[utf16Offset] = label;
+        utf16Offset += 1;
         if (href.startsWith("file://")) {
           final target = href.substring("file://".length);
           spans.add(
@@ -1075,7 +1344,7 @@ class _AgentMarkdownReply extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),
-                onTap: () => onOpenFile(target),
+                onTap: () => widget.onOpenFile(target),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Row(
@@ -1104,7 +1373,7 @@ class _AgentMarkdownReply extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),
-                onTap: () => onOpenArtifact(artifactId),
+                onTap: () => widget.onOpenArtifact(artifactId),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Row(
@@ -1159,9 +1428,10 @@ class _AgentMarkdownReply extends StatelessWidget {
           );
         }
       } else if (match.group(4) != null) {
+        final boldText = match.group(4)!;
         spans.add(
           TextSpan(
-            text: match.group(4),
+            text: boldText,
             style: const TextStyle(
               color: AntigravityColors.textPrimary,
               fontSize: AntigravityTypography.baseBodySize,
@@ -1170,14 +1440,16 @@ class _AgentMarkdownReply extends StatelessWidget {
             ),
           ),
         );
+        utf16Offset += boldText.length;
       }
       cursor = match.end;
     }
 
     if (cursor < text.length) {
+      final tail = text.substring(cursor);
       spans.add(
         TextSpan(
-          text: text.substring(cursor),
+          text: tail,
           style: const TextStyle(
             color: AntigravityColors.textBody,
             fontSize: AntigravityTypography.baseBodySize,
@@ -1185,9 +1457,172 @@ class _AgentMarkdownReply extends StatelessWidget {
           ),
         ),
       );
+      utf16Offset += tail.length;
     }
 
-    return SelectableText.rich(TextSpan(children: spans));
+    _cachedTextSpan = TextSpan(children: spans);
+    _placeholderTexts = placeholderTexts;
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _clearSelection() {
+    if (!mounted) {
+      return;
+    }
+    _selection = const TextSelection.collapsed(offset: -1);
+    _focusNode.unfocus();
+    setState(() => _selectionResetGen++);
+  }
+
+  String _extractSelectedText(TextSelection selection) {
+    final full = _cachedTextSpan.toPlainText(includePlaceholders: true);
+    if (full.isEmpty || selection.isCollapsed) {
+      return "";
+    }
+    final start = selection.start.clamp(0, full.length);
+    final end = selection.end.clamp(0, full.length);
+    if (end <= start) {
+      return "";
+    }
+    final out = StringBuffer();
+    for (var i = start; i < end; i++) {
+      if (full.codeUnitAt(i) == 0xFFFC) {
+        out.write(_placeholderTexts[i] ?? "");
+      } else {
+        out.write(full[i]);
+      }
+    }
+    return out.toString().trim();
+  }
+
+  void _publishSelectionIfReady() {
+    if (!mounted || _isPointerDown) {
+      return;
+    }
+    if (_selection.isCollapsed) {
+      widget.onSelectionCleared(_clearSelection);
+      return;
+    }
+    final extracted = _extractSelectedText(_selection);
+    if (extracted.isEmpty) {
+      widget.onSelectionCleared(_clearSelection);
+      return;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) {
+      return;
+    }
+    final bottomLeft = box.localToGlobal(Offset(0, box.size.height));
+    final bottomRight = box.localToGlobal(Offset(box.size.width, box.size.height));
+    final anchorX = _lastPointerGlobal != null
+        ? _lastPointerGlobal!.dx.clamp(bottomLeft.dx, bottomRight.dx)
+        : bottomRight.dx;
+    widget.onSelectionChanged(
+      selectedText: extracted,
+      globalAnchor: Offset(anchorX, bottomLeft.dy),
+      clearSelection: _clearSelection,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextSelectionTheme(
+      data: const TextSelectionThemeData(
+        selectionColor: Color(0xFF1D3868),
+      ),
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (event) {
+          _isPointerDown = true;
+          _lastPointerGlobal = event.position;
+        },
+        onPointerMove: (event) {
+          _lastPointerGlobal = event.position;
+        },
+        onPointerUp: (event) {
+          _isPointerDown = false;
+          _lastPointerGlobal = event.position;
+          _publishSelectionIfReady();
+        },
+        onPointerCancel: (_) {
+          _isPointerDown = false;
+        },
+        child: SelectableText.rich(
+          _cachedTextSpan,
+          key: ValueKey(_selectionResetGen),
+          focusNode: _focusNode,
+          contextMenuBuilder: (_, _) => const SizedBox.shrink(),
+          onSelectionChanged: (selection, _) {
+            _selection = selection;
+            if (selection.isCollapsed) {
+              widget.onSelectionCleared(_clearSelection);
+            } else if (!_isPointerDown) {
+              _publishSelectionIfReady();
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating dark `Quote ⌘L` action pill anchored adjacent to selected reply text (`S07`).
+class _FloatingQuotePill extends StatelessWidget {
+  const _FloatingQuotePill({
+    super.key,
+    required this.onTap,
+  });
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFF141418),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0xFF2C2D35)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0xCC000000),
+                blurRadius: 16,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Quote",
+                style: TextStyle(
+                  color: Color(0xFFF0F1F4),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 6),
+              ShortcutKeyHint(
+                "⌘L",
+                color: Color(0xFF838590),
+                fontSize: 11.5,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

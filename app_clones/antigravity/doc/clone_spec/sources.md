@@ -32,3 +32,6 @@ All specifications, visual evidence, and interaction rules were harvested on **2
 11. **Conversation Forking Walkthrough Clip (`C01`):**
     - `https://antigravity.google/docs/fork/`
     - `https://antigravity.google/assets/video/antigravity-app-fork-walkthrough.mp4`
+12. **Inline Slash Command Popover & Composer Token Evidence (`S19`, `S20`, `S21`, harvested 2026-12-18):**
+    - `https://antigravity.google/assets/video/antigravity-app-btw-side-question-tools-v2.mp4` (frames cropped to `S19` full `/` menu, `S20` filtered `/btw` menu, `S21` inline borderless `btw` token in composer)
+    - `https://codelabs.developers.google.com/getting-started-google-antigravity` (corroborates flat ungrouped `/` menu and `@`-mention workflow)

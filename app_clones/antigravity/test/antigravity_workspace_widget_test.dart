@@ -1,8 +1,10 @@
 import "package:antigravity/app.dart";
 import "package:antigravity/domain/antigravity_models.dart";
 import "package:antigravity/domain/antigravity_workspace_controller.dart";
+import "package:antigravity/infrastructure/theme/antigravity_icons.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
 
 void main() {
   Future<void> pumpAntigravity(
@@ -58,12 +60,22 @@ void main() {
       await tester.tap(find.byKey(const Key("antigravity_inline_comment_submit")));
       await tester.pumpAndSettle();
 
-      // Comment card appears in artifact AND integrated '1 Comment' band appears inside composer
-      expect(find.text("Also test non-numeric IDs like /v1/bookmarks/abc"), findsOneWidget);
+      // Right-margin comment icon appears on artifact AND integrated '1 Comment' band appears inside composer
+      expect(controller.pendingComments.length, 1);
+      final savedCommentId = controller.pendingComments.first.id;
+      expect(find.byKey(Key("antigravity_margin_comment_btn_$savedCommentId")), findsOneWidget);
       expect(find.byKey(const Key("antigravity_composer_comments_chip")), findsOneWidget);
       expect(find.text("1 Comment"), findsOneWidget);
 
-      // Click Proceed button on the Implementation Plan artifact card
+      // Opening the '1 Comment' band previews the comment grouped under Implementation Plan (`S11`)
+      await tester.tap(find.byKey(const Key("antigravity_composer_comments_chip")));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("antigravity_pending_comments_popover")), findsOneWidget);
+      expect(find.text("Also test non-numeric IDs like /v1/bookmarks/abc"), findsOneWidget);
+
+      // Close popover and click Proceed button on the Implementation Plan artifact card
+      await tester.tap(find.byKey(const Key("antigravity_composer_comments_chip")));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("antigravity_proceed_btn_art_plan_bookmarks")));
       await tester.pumpAndSettle();
 
@@ -78,21 +90,27 @@ void main() {
       addTearDown(controller.dispose);
       await pumpAntigravity(tester, controller: controller);
 
-      // Switch model to Gemini 4 Carbon
+      // Switch model to Gemini 4 Carbon and effort to High
       await tester.tap(find.byKey(const Key("antigravity_composer_model_picker")));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("Gemini 4 Carbon"));
+      await tester.tap(find.byKey(const Key("antigravity_model_item_gemini4Carbon")));
       await tester.pumpAndSettle();
       expect(controller.selectedModel, AntigravityModel.gemini4Carbon);
+
+      await tester.tap(find.byKey(const Key("antigravity_composer_model_picker")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("antigravity_effort_high")));
+      await tester.pumpAndSettle();
+      expect(controller.reasoningEffort, ReasoningEffort.high);
 
       // Switch permission preset to Auto
       await tester.tap(find.byKey(const Key("antigravity_composer_permissions_picker")));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("Auto"));
+      await tester.tap(find.byKey(const Key("antigravity_permission_item_auto")));
       await tester.pumpAndSettle();
       expect(controller.permissionPreset, PermissionPreset.auto);
 
-      // Toggle Overview panel
+      // Toggle Overview panel & customize visible sections
       controller.toggleOverviewPanel();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("antigravity_overview_panel")), findsOneWidget);
@@ -101,6 +119,17 @@ void main() {
       expect(find.text("Files"), findsOneWidget);
       expect(find.text("Terminal"), findsOneWidget);
       expect(find.text("Plugins"), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("antigravity_overview_customize_btn")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("antigravity_overview_section_toggle_Documents")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("antigravity_overview_section_toggle_Links")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("antigravity_overview_customize_btn")));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("antigravity_overview_doc_bookmarks.js")), findsOneWidget);
+      expect(find.byKey(const Key("antigravity_overview_link_browser")), findsOneWidget);
     });
 
     testWidgets("supports Review Changes tab, inline diff comment, and Commit dialog", (tester) async {
@@ -118,8 +147,13 @@ void main() {
       expect(find.textContaining("bookmarks.js"), findsWidgets);
       expect(find.textContaining("bookmarks.test.js"), findsWidgets);
 
-      // Add an inline diff comment on line 10 of bookmarks.js
-      await tester.tap(find.byKey(const Key("antigravity_diff_add_comment_diff_bookmarks_js_10")));
+      // Expand `+6 more lines` hidden context hunk
+      await tester.tap(find.byKey(const Key("antigravity_diff_expand_diff_bookmarks_js_3")));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("const router = Router();"), findsOneWidget);
+
+      // Add an inline diff comment on line 18 of bookmarks.js (`S16`)
+      await tester.tap(find.byKey(const Key("antigravity_diff_add_comment_diff_bookmarks_js_18")));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key("antigravity_diff_comment_input")),
@@ -130,6 +164,27 @@ void main() {
 
       expect(find.text("Verify req.params.id sanitization"), findsOneWidget);
       expect(controller.pendingComments.length, 1);
+
+      // Edit the inline diff comment via its `Edit Comment` pill (`S16`)
+      final commentId = controller.pendingComments.first.id;
+      final editBtn = find.byKey(Key("antigravity_diff_comment_edit_$commentId"));
+      await tester.ensureVisible(editBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(editBtn);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key("antigravity_diff_comment_input")),
+        'Return 400 with { error: "invalid_id" } when the id is not a number.',
+      );
+      final saveBtn = find.byKey(const Key("antigravity_diff_comment_submit"));
+      await tester.ensureVisible(saveBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Return 400 with { error: "invalid_id" } when the id is not a number.'),
+        findsOneWidget,
+      );
 
       // Commit changes via Commit dialog
       await tester.tap(find.byKey(const Key("antigravity_review_commit_btn")));
@@ -192,40 +247,72 @@ void main() {
       expect(controller.activeConversation.branchName, contains("worktree"));
     });
 
-    testWidgets("supports composer Add Context (@ mention & / command) and submitting a prompt", (tester) async {
+    testWidgets("supports composer Add Context (inline @ mention & / command tokens) and submitting a prompt", (
+      tester,
+    ) async {
       final controller = AntigravityWorkspaceController();
       addTearDown(controller.dispose);
       await pumpAntigravity(tester, controller: controller);
 
       final initialTurns = controller.activeConversation.turns.length;
 
-      // Open '+' Add Context menu and trigger '@' file mention picker
+      // Open '+' Add Context menu and trigger bare '@' picker (`Rules` & `Conversation` only)
       await tester.tap(find.byKey(const Key("antigravity_composer_add_context")));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Mention File or Rule"));
       await tester.pumpAndSettle();
 
-      // Select first mention autocomplete item
+      expect(find.byKey(const Key("antigravity_mention_popover")), findsOneWidget);
+      expect(find.byKey(const Key("antigravity_mention_item_0")), findsOneWidget);
+      expect(find.byKey(const Key("antigravity_mention_item_1")), findsOneWidget);
+      expect(find.byKey(const Key("antigravity_mention_item_2")), findsNothing);
+
+      // Drill into `Rules` (`@rules:`), then select the first workspace rule as an inline token
+      await tester.tap(find.byKey(const Key("antigravity_mention_item_0")));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key("antigravity_mention_popover")), findsOneWidget);
       await tester.tap(find.byKey(const Key("antigravity_mention_item_0")));
       await tester.pumpAndSettle();
 
-      // Open '+' Add Context menu and trigger '/' slash command picker
+      expect(find.byKey(const Key("antigravity_mention_popover")), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("antigravity_composer_editor")),
+          matching: find.byType(AntigravityInlineTokenWidget),
+        ),
+        findsOneWidget,
+      );
+
+      // Open '+' Add Context menu and trigger flat '/' slash command picker (`S19`)
       await tester.tap(find.byKey(const Key("antigravity_composer_add_context")));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Run Slash Command"));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key("antigravity_slash_popover")), findsOneWidget);
+      expect(find.text("btw"), findsOneWidget);
       await tester.tap(find.byKey(const Key("antigravity_slash_item_0")));
       await tester.pumpAndSettle();
 
-      // Send button should now be active because chips are present
+      // Both slash command and mention tokens live inline inside SuperEditor
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("antigravity_composer_editor")),
+          matching: find.byType(AntigravityInlineTokenWidget),
+        ),
+        findsNWidgets(2),
+      );
+
+      // Send button should now be active because inline tokens are present
       await tester.tap(find.byKey(const Key("antigravity_composer_send_button")));
       await tester.pumpAndSettle();
 
-      // User turn + simulated agent turn appended
+      // User turn + simulated agent turn appended, preserving ordered inline segments
       expect(controller.activeConversation.turns.length, initialTurns + 2);
+      final userTurn = controller.activeConversation.turns[initialTurns];
+      expect(userTurn.commandChips.map((c) => c.label), contains("btw"));
+      expect(userTurn.mentionChips, hasLength(1));
+      expect(userTurn.inlineSegments.whereType<PromptChipSegment>(), hasLength(2));
     });
 
     testWidgets("renders Screen 1 browser showcase with interactive navigation, locale toggle, and banner dismissal", (
@@ -256,6 +343,89 @@ void main() {
       await tester.tap(find.byKey(const Key("antigravity_browser_dismiss_banner")));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("antigravity_browser_announcement")), findsNothing);
+    });
+
+    testWidgets("supports live Artifact Markdown editing with headings, lists, inline formatting, callouts, and code blocks", (
+      tester,
+    ) async {
+      final controller = AntigravityWorkspaceController();
+      addTearDown(controller.dispose);
+      await pumpAntigravity(tester, controller: controller);
+
+      // Enter Edit Markdown mode via the artifact `⋮` overflow menu
+      await tester.tap(find.byKey(const Key("antigravity_artifact_more_menu")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("antigravity_artifact_edit_toggle")));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key("antigravity_artifact_editing_badge")), findsOneWidget);
+      expect(find.byKey(const Key("antigravity_artifact_done_editing_btn")), findsOneWidget);
+
+      final editorFinder = find.byKey(const Key("antigravity_artifact_editor_art_plan_bookmarks"));
+      final se = tester.widget<SuperEditor>(editorFinder);
+      final editor = se.editor;
+      final doc = editor.document;
+
+      // Place caret at the end of the Goal Description body paragraph (`p_2`) and insert a new section
+      final goalPara = doc.getNodeAt(2)! as TextNode;
+      editor.execute([
+        ChangeSelectionRequest(
+          DocumentSelection.collapsed(
+            position: DocumentPosition(
+              nodeId: goalPara.id,
+              nodePosition: TextNodePosition(offset: goalPara.text.length),
+            ),
+          ),
+          SelectionChangeType.placeCaret,
+          SelectionReason.userInteraction,
+        ),
+      ]);
+      await tester.pump();
+
+      Future<void> typeChars(String text) async {
+        for (var i = 0; i < text.length; i++) {
+          editor.execute([InsertPlainTextAtCaretRequest(text[i])]);
+          await tester.pump();
+        }
+      }
+
+      // 1. Heading `## Edge Cases`
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      await typeChars("## Edge Cases");
+
+      // 2. Unordered bullet with live `**bold**` and `` `code` `` inline triggers
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      await typeChars("- Return `400` for **malformed** IDs");
+
+      // 3. Callout alert `> [!TIP] ` (second Enter on empty bullet exits list to paragraph)
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      await typeChars("> [!TIP] Validate `req.params.id` before querying SQLite.");
+
+      // 4. Fenced code block ```js + Enter
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      await typeChars("```js");
+      editor.execute([InsertNewlineAtCaretRequest()]);
+      await tester.pump();
+      await typeChars(r"if (!/^\d+$/.test(req.params.id)) return res.status(400);");
+
+      // Exit edit mode via the header `Done` button
+      await tester.tap(find.byKey(const Key("antigravity_artifact_done_editing_btn")));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key("antigravity_artifact_editing_badge")), findsNothing);
+
+      // Verify lossless Markdown serialization persisted back into the controller
+      final updatedMd = controller.artifactById("art_plan_bookmarks")!.markdownContent;
+      expect(updatedMd, contains("## Edge Cases"));
+      expect(updatedMd, contains("- Return `400` for **malformed** IDs"));
+      expect(updatedMd, contains("> [!TIP]\n> Validate `req.params.id` before querying SQLite."));
+      expect(updatedMd, contains("```js\n" r"if (!/^\d+$/.test(req.params.id)) return res.status(400);" "\n```"));
     });
   });
 }

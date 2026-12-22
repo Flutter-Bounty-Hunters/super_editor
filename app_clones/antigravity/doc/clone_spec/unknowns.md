@@ -14,10 +14,9 @@ Honest log of visual or behavioral micro-details that public documentation and s
    - Official static screenshots and the 12s fork clip (`C01`) show crisp, near-instant transitions for sidebar collapse, side-panel resize, popover appearance, and tab switching without exaggerated spring bounce.
    - **Guidance:** Use subtle `140–180 ms` `Curves.easeOutCubic` transitions for panel toggles and instant show/hide for autocomplete popovers and selection pills.
 
-4. **Slash-Command Popover Exact Visual Grouping:**
-   - `S06` captures the `@` mention popover in exact detail (`Browse`, `Plugins`, `Files`), while `slash-commands` docs describe the `/` menu textually (grouped commands + descriptions) without a dedicated screenshot of the open `/` menu.
-   - **Guidance:** Reuse the exact `#131317` bordered popover container, `#252528` active row highlight, muted section headers, and `#2F71E3` fuzzy-match tinting verified in `S06` and `S18`.
+4. **Slash-Command Popover Exact Visual Grouping *(Resolved 2026-12-18 via `S19`–`S21`)*:**
+   - Verified directly from Google Antigravity's official `/btw` video (`S19`, `S20`, `S21`) and confirmed against the official Google Codelab light-mode screenshot: the `/` menu is a **flat, ungrouped single list** (no section headers) with monochrome icon + command name **without a leading `/`** + muted inline description on one line, `#252528` active row highlight, and `#2F71E3` fuzzy-match tinting. Accepting a command inserts a **borderless, transparent inline token** inside the composer text flow (`S21`).
 
-5. **Composer Rich-Text Inline Markdown Behavior:**
-   - Public docs confirm multiline input (`⇧Enter`), `@` mention chips, `/` command chips, quoted chips, and comment chips, while not specifying whether typing `**bold**` inside the composer converts live or stays Markdown until sent.
-   - **Guidance:** Support seamless inline Markdown formatting & fenced code blocks inside the `SuperEditor` composer while keeping `@` mentions and `/` commands as first-class inline chips so both plain-markdown and rich-editor workflows feel effortless.
+5. **Composer `@`-Mention Token Hover/Selection Micro-State:**
+   - `S21` pixel-verifies that accepted `/` slash commands inside the composer are completely borderless and transparent (`rgb(22, 21, 26)` matching the composer surface, no pill fill/border/`×`), matching `S03` (sent `plan` bubble) and `S07` (sent `JS bookmarks.js` bubble). No public dark-mode screenshot shows an `@`-mention token *mid-edit* inside the composer while hovered or selected.
+   - **Guidance:** Render `@`-mention tokens in the composer with the exact same borderless inline anatomy as `S07` and `S21` (colored file/category icon + `#FFFFFF` w500 label + trailing space, no `@`, no pill box, no `×`), and apply a subtle `#252528` highlight only when explicitly selected/focused or hovered.

@@ -1,6 +1,6 @@
 # Google Antigravity App (v2.41.1) — Visual Blueprint
 
-Every window region, bar, button, and overlay below is grounded strictly in vetted official screenshots (`S01`–`S18`) and clip `C01` from `antigravity.google`. Zero invented chrome.
+Every window region, bar, button, and overlay below is grounded strictly in vetted official screenshots (`S01`–`S21`) and clip `C01` from `antigravity.google`. Zero invented chrome.
 
 ---
 
@@ -20,10 +20,10 @@ Antigravity App uses an ultra-clean, dark-first (`#070709` canvas, `#111114` rai
    - **Top Header Bar (`44 px`, `#111114` / `#070709` blend):** Breadcrumb `project-name / Conversation Title` on the left (with sidebar/back/forward/search icons when sidebar is hidden, `S02`, `S03`); on the right, More Actions (`⋮`) menu (includes Split Right/Down, Rename, Archive), Toggle Overview Panel button (`S02`, `S03`), and Toggle Side Panel button (`S02`, `S03`).
    - **Conversation Navigator (left margin dots, `S02`):** Vertical stack of tiny turn dots pinned near the left edge of the conversation viewport to jump between turns.
    - **Scrollable Conversation Stream (`max-width: 760 px` centered):**
-     - **User prompt bubbles:** Right-aligned dark rounded container (`#131317`, 1 px border `#252528`, radius `14 px`) supporting inline slash command chips (`plan`, `S03`), inline file mention chips (`JS bookmarks.js`, `S07`), quoted chips, and clickable URLs (`S02`).
+     - **User prompt bubbles:** Right-aligned dark rounded container (`#131317`, 1 px border `#252528`, radius `14 px`) rendering **inline borderless tokens** directly inside the prose flow — leading slash-command tokens (`[icon] plan` in `S03`, no `/` prefix, no pill border), inline file/rule/conversation mention tokens (`JS bookmarks.js` in `S07`, no `@` prefix, no pill border), quoted snippets, and clickable URLs (`S02`).
      - **Agent turn stream:** Left-aligned prose directly on `#070709` canvas with expandable `Worked for 45s ›` step-summary toggles (`S02`, `S03`, `S07`), rich Markdown (bullets, bold, inline code pills `#121214`, file links with `JS`/`M↓` badges, fenced code blocks), interactive **Artifact Cards** (`Implementation Plan` with optional blue `Proceed Ctrl+↵` CTA in `S03`, `Walkthrough` card in `S02`/`S12`), `Proceeded with ...` confirmation pills (`S02`, `S12`), and a subtle bottom action row (`1m ago`, Copy, Fork `C01`, Thumbs Up, Thumbs Down).
    - **Modified Files Review Strip (when edits exist, `S04`, `S12`):** Compact rounded row directly above the composer showing `3 files changed +38 -0 ›` on the left (`#61954D` / `#D85353`) and a `Review` button on the right.
-   - **Docked `SuperEditor` Message Composer (`S01`, `S05`, `S06`, `S10`):** Centered rounded card (`#15151A`, 1 px border `#252528`, radius `16 px`) pinned to the bottom of the center pane.
+   - **Docked `SuperEditor` Message Composer (`S01`, `S05`, `S06`, `S10`, `S21`):** Centered rounded card (`#15151A`, 1 px border `#252528`, radius `16 px`) pinned to the bottom of the center pane.
 
 3. **Right-Hand Overview Panel & Tabbed Side Panel (`S02`, `S03`, `S04`, `S15`):**
    - **Floating Overview Panel (`276 px`, `S02`):** When no side panel tab is open (or toggled via `⌘⌥O`), floats at top-right in a `#131317` bordered card (`radius: 12 px`) with header `Overview` + `⋮` (Customize Sections), launcher rows (`Review`, `Files`, `Terminal`, `Plugins ›`), hairline divider, and collapsible sections such as `Artifacts 2` (`Walkthrough`, `Implementation Plan`).
@@ -38,18 +38,18 @@ Antigravity App uses an ultra-clean, dark-first (`#070709` canvas, `#111114` rai
 
 ## 2. Toolbars & Formatting Controls
 
-Antigravity App intentionally keeps formatting toolbar chrome invisible and uses **inline command/context controls** inside the composer (`S05`, `S06`, `S08`, `S09`, `S10`):
+Antigravity App intentionally keeps formatting toolbar chrome invisible and uses **inline command/context tokens inside the editor text flow** paired with a subtle outer header strip strictly for comments/quotes/attachments (`S05`, `S06`, `S08`, `S09`, `S10`, `S21`):
 
 | Control | Position | Visual Spec | Ref |
 | :--- | :--- | :--- | :--- |
-| **Docked Context / Comment Chips** | Top strip inside composer above input | Outlined chips showing `💬 1 Comment` / `💬 2 Comments`, quoted snippets, or attached files; hovering `N Comments` reveals a floating preview card | `S10`, `S11` |
-| **Project & Branch Strip (optional/new convo)** | Directly above composer input box | `📁 bookmarks-api ⌄` and `⎇ add-get-bookmark ⌄` muted selectors | `S06`, `S08` |
-| **Composer Input Area (`SuperEditor`)** | Upper half of `#15151A` composer card | Single/multi-line rich text editor with placeholder `Ask anything, @ to mention, / for actions` in `#87888F`; supports inline mention chips, slash command chips, and Markdown syntax | `S01`, `S05`, `S06` |
+| **Docked Header Strip (Comments / Quotes / Attachments ONLY)** | Outer composer header strip above the inner editor card | Hosts `💬 1 Comment` / `💬 2 Comments` (hover opens floating preview card, `S10`, `S11`), removable quoted text chips (`Quote ⌘L`), and attached files/images. **Never used for `@`-mentions or `/` slash commands.** | `S10`, `S11` |
+| **Project & Branch Strip (optional/new convo)** | Outer composer header strip directly above inner editor card | `📁 bookmarks-api ⌄` and `⎇ add-get-bookmark ⌄` muted selectors | `S06`, `S08` |
+| **Composer Input Area (`SuperEditor`)** | Upper half of `#15151A` inner composer card | Single/multi-line rich text editor with placeholder `Ask anything, @ to mention, / for actions` in `#87888F`. Renders **`@`-mentions** (`JS bookmarks.js`, `S07`) and **`/` slash commands** (`[icon] btw` in `S21`, `[icon] plan` in `S03`) as **borderless, transparent inline tokens directly on the text baseline** (leading icon + `#FFFFFF` w500 label + trailing space; **no pill fill, no border, no `@`/`/` prefix, no `×`**). | `S01`, `S03`, `S05`, `S07`, `S21` |
 | **Add Context (`+`)** | Bottom-left of composer | Plain `+` icon button opening context attach menu (Mentions, Attach file/image) | `S05`, `S06` |
 | **Model Selector** | Next to `+` | `Gemini 4 Neon` (`#BCBDC6`) + effort level `Medium` (`#87888F`) + chevron `⌄` (`⌘/`) | `S01`, `S05`, `S09` |
 | **Permissions Picker** | Bottom-right (left of voice/send) | Lock/shield icon + `Default ⌄` opening popover (`Request Review`, `Default`, `Auto`, `Turbo`) | `S05`, `S08` |
 | **Dictation Mic** | Left of primary action button | Subtle microphone outline icon (`⌃M`) | `S05` |
-| **Primary Action Button** | Far bottom-right (`32×32 px` circle) | When empty: high-contrast white circle with waveform/sparkle **Start Voice mode** icon (`S05`) or muted arrow (`S02`). When text or pending comments exist: `#2F71E3` blue circle with white right/up arrow (`S06`, `S10`) | `S05`, `S06`, `S10` |
+| **Primary Action Button** | Far bottom-right (`32×32 px` circle) | When empty: high-contrast white circle with waveform/sparkle **Start Voice mode** icon (`S05`) or muted arrow (`S02`). When text or pending comments exist: `#2F71E3` blue circle with white right/up arrow (`S06`, `S10`, `S21`) | `S05`, `S06`, `S10`, `S21` |
 
 ---
 
@@ -57,8 +57,8 @@ Antigravity App intentionally keeps formatting toolbar chrome invisible and uses
 
 All overlays use `#131317` fill, 1 px `#252528` border, `12 px` radius, subtle drop shadow, and `#252528` active row highlight:
 
-1. **`@` Mention Autocomplete Popover (`S06`):** Anchored directly above the composer. Grouped sections (`Browse` -> Rules, `Plugins`, `Files`) with leading icons (document, folder, `{}` JSON, JS), blue `#2F71E3` fuzzy-matched characters, and muted relative folder path suffix.
-2. **`/` Slash Command Autocomplete Popover (docs: `slash-commands`):** Same popover chrome anchored above composer; lists grouped workflow commands (`/plan`, `/grill-me`, `/goal`, `/boost`, `/swarm`, `/browser`, `/btw`, `/compact`, `/learn`, `/diff`) with descriptions and inserts a leading command chip (`plan`, `S03`).
+1. **`@` Mention Autocomplete Popover (`S06`):** Anchored directly above the composer (full composer width). Bare `@` shows only `Browse` (`Rules`, `Conversation`). Typing characters reveals grouped sections (`Browse`, `Plugins`, `Files`, and current-conversation artifacts) with leading icons (document, folder, `{}` JSON, JS), blue `#2F71E3` fuzzy-matched characters, and muted relative folder path suffix. Accepting replaces `@query` in-place with a borderless inline token (`S07`).
+2. **`/` Slash Command Autocomplete Popover (`S19`, `S20`, `S21`):** Full-width popover anchored directly above the composer using the same `#131317` surface and `#252528` active row highlight, rendered as a **flat single list with NO section headers**. Each single-line row displays a `15–16 px` muted monochrome icon, the command name **without a leading `/`** (`btw`, `goal`, `compact`, `schedule`, `browser`, `plan`, `grill-me`, `teamwork`, plus custom workflows), and a muted inline description on the same line (`S19`). Filtered matches tint `#2F71E3` (`S20`). Accepting replaces `/query` in-place inside the composer with a borderless inline token (`[icon] btw `, `S21`).
 3. **Selection Action Popup (`Quote` / `Comment`, `S07`, docs: `at-mentions`):** Floating dark pill (`#131317`, bordered, rounded) positioned adjacent to text selection:
    - In conversation responses: `Quote ⌘L` (`S07`).
    - In Artifacts, Files, and Diffs: `Comment c` and `Quote ⌘L`.

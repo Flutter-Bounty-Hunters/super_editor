@@ -1,7 +1,47 @@
+import "package:antigravity/domain/antigravity_models.dart";
 import "package:antigravity/infrastructure/editor/antigravity_attributions.dart";
+import "package:antigravity/infrastructure/theme/antigravity_icons.dart";
 import "package:antigravity/infrastructure/theme/antigravity_theme.dart";
 import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
+
+/// Renders borderless inline `@`-mention and `/` slash-command tokens inside the
+/// `SuperEditor` composer text flow (`S03`, `S07`, `S21`).
+Widget? antigravityComposerInlineWidgetBuilder(
+  BuildContext context,
+  TextStyle textStyle,
+  Object placeholder,
+) {
+  if (placeholder is SlashCommandTokenPlaceholder) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 2.5),
+      child: AntigravityInlineTokenWidget(
+        key: Key("antigravity_inline_token_${placeholder.id}"),
+        label: placeholder.name,
+        isCommand: true,
+        fontSize: textStyle.fontSize ?? AntigravityTypography.composerFontSize,
+        iconSize: 14.5,
+      ),
+    );
+  }
+  if (placeholder is MentionTokenPlaceholder) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: AntigravityInlineTokenWidget(
+        key: Key("antigravity_inline_token_${placeholder.id}"),
+        label: placeholder.label,
+        isCommand: false,
+        isFolder: placeholder.kind == MentionItemKind.folder,
+        isRule: placeholder.kind == MentionItemKind.rule,
+        isPlugin: placeholder.kind == MentionItemKind.plugin,
+        isConversation: placeholder.kind == MentionItemKind.conversation,
+        fontSize: textStyle.fontSize ?? AntigravityTypography.composerFontSize,
+        iconSize: 13.5,
+      ),
+    );
+  }
+  return null;
+}
 
 /// Builds the [Stylesheet] for Antigravity's `SuperEditor` surfaces (Artifact viewer/editor
 /// and Prompt Composer).
@@ -15,6 +55,12 @@ Stylesheet buildAntigravityEditorStylesheet({
         baseStyle: baseStyle,
       );
     },
+    inlineWidgetBuilders: isComposer
+        ? [
+            antigravityComposerInlineWidgetBuilder,
+            ...defaultInlineWidgetBuilderChain,
+          ]
+        : defaultInlineWidgetBuilderChain,
     rules: [
       StyleRule(
         BlockSelector.all,
@@ -152,10 +198,10 @@ TextStyle antigravityInlineTextStyler({
       );
     } else if (attribution is InlineCommentHighlightAttribution) {
       style = style.copyWith(
-        backgroundColor: AntigravityColors.inlineCommentHighlightBg,
+        backgroundColor: const Color(0xFF132646),
         decoration: TextDecoration.underline,
-        decorationColor: AntigravityColors.primaryBlue,
-        decorationThickness: 1.5,
+        decorationColor: const Color(0xFF335CA8),
+        decorationThickness: 1.0,
       );
     }
   }

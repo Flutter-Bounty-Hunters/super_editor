@@ -206,6 +206,34 @@
           "Command Palette modal in Commands mode (Cmd+Shift+P)",
           "Right-aligned macOS keyboard shortcut hints (Cmd+N, Cmd+K, Cmd+D, Shift+Cmd+D)"
         ]
+      },
+      {
+        "id": "S19",
+        "path": "media/screenshots/19_composer_slash_menu.png",
+        "freshness": "v2.41+ / Dec 2026 (from official /btw video)",
+        "covers": [
+          "Flat, ungrouped slash-command autocomplete popover anchored above composer after typing /",
+          "Single-line rows with monochrome icon, command name without leading / (btw, goal, compact, schedule, browser, plan, grill-me, teamwork), and muted inline description",
+          "Active first-row highlight with no section headers"
+        ]
+      },
+      {
+        "id": "S20",
+        "path": "media/screenshots/20_composer_slash_menu_filtered.png",
+        "freshness": "v2.41+ / Dec 2026 (from official /btw video)",
+        "covers": [
+          "Filtered slash-command popover after typing /btw",
+          "Blue #2F71E3 match highlighting on btw command name with muted description"
+        ]
+      },
+      {
+        "id": "S21",
+        "path": "media/screenshots/21_composer_slash_token_inline.png",
+        "freshness": "v2.41+ / Dec 2026 (from official /btw video)",
+        "covers": [
+          "Accepted /btw command rendered as a borderless, transparent inline token inside the composer text flow",
+          "Monochrome icon + white btw label + trailing space + subsequent prompt text on the exact same baseline (no /, no pill fill/border, no x, not docked above composer)"
+        ]
       }
     ],
     "blueprints": [
@@ -240,6 +268,6 @@
     "content_and_formatting_matrix_complete": true,
     "colors_pixel_sampled": true,
     "non_document_features_excluded": true,
-    "total_media_size_bytes": 3461482
+    "total_media_size_bytes": 3623806
   }
 }
