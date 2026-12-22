@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:url_launcher/url_launcher.dart";
 import "package:website/amber/amber_page.dart";
 import "package:website/byline/byline_page.dart";
+import "package:website/elemental/elemental_page.dart";
 import "package:website/elephant/elephant_page.dart";
 import "package:website/feather/feather_page.dart";
 import "package:website/spindle/spindle_page.dart";
@@ -46,6 +47,10 @@ class Header extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
+        _RouteLink(
+          routeName: ElementalPage.routeName,
+          child: Text("Elemental Demo"),
+        ),
         _RouteLink(
           routeName: SuperMessengerPage.routeName,
           child: Text("Super Messenger Demo"),
@@ -166,6 +171,12 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                   Column(
                     children: [
                       const SizedBox(height: 16),
+                      _RouteLink(
+                        routeName: ElementalPage.routeName,
+                        onBeforeNavigate: _toggle,
+                        child: const Text("Elemental Demo"),
+                      ),
+                      const SizedBox(height: 8),
                       _RouteLink(
                         routeName: SuperMessengerPage.routeName,
                         onBeforeNavigate: _toggle,

@@ -1,0 +1,45 @@
+name: antigravity
+description: "A Flutter clone of Google Antigravity App built with Super Editor."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  super_editor:
+    path: ../../packages/super_editor
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/Open_Sans/OpenSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Open_Sans/OpenSans-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Open_Sans/OpenSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Open_Sans/OpenSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Open_Sans/OpenSans-Bold.ttf
+          weight: 700
+    - family: FiraMono
+      fonts:
+        - asset: assets/fonts/Fira_Mono/FiraMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Fira_Mono/FiraMono-Bold.ttf
+          weight: 700
