@@ -370,7 +370,11 @@ class _ReadOnlyDocumentMouseInteractorState extends State<ReadOnlyDocumentMouseI
     _clearSelection();
 
     if (docPosition != null) {
-      final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
+      final paragraphSelection = getTripleTapSelection(
+        document: widget.readerContext.document,
+        docPosition: docPosition,
+        docLayout: _docLayout,
+      );
       final didSelectParagraph = paragraphSelection != null;
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);

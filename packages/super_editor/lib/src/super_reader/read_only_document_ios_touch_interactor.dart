@@ -652,7 +652,11 @@ class _SuperReaderIosDocumentTouchInteractorState extends State<SuperReaderIosDo
         return;
       }
 
-      final paragraphSelection = getParagraphSelection(docPosition: docPosition, docLayout: _docLayout);
+      final paragraphSelection = getTripleTapSelection(
+        document: widget.readerContext.document,
+        docPosition: docPosition,
+        docLayout: _docLayout,
+      );
       if (paragraphSelection != null) {
         _setSelection(paragraphSelection);
       }
