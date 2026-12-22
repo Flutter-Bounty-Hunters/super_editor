@@ -33,9 +33,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Hero headline and 2x full-window screenshot
+    // Hero headline and 3 genuine 2x mobile phone screenshots
     expect(find.text("Conversations that feel alive."), findsOneWidget);
+    expect(find.byKey(SuperMessengerHero.heroInboxScreenshotKey), findsOneWidget);
     expect(find.byKey(SuperMessengerHero.heroScreenshotKey), findsOneWidget);
+    expect(find.byKey(SuperMessengerHero.heroBackdropScreenshotKey), findsOneWidget);
 
     // Header must remain 100% Super Messenger-focused with zero Super Editor upsell text
     expect(
@@ -94,7 +96,8 @@ void main() {
     }
   });
 
-  testWidgets("SuperMessengerPage mobile layout uses left-bleed hero window and working drawer", (tester) async {
+  testWidgets("SuperMessengerPage mobile layout shows centered uncropped mobile phone screenshot and working drawer",
+      (tester) async {
     _setViewport(tester, const Size(390, 844));
 
     await tester.pumpWidget(
@@ -104,16 +107,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Hero uses enlarged left-bleed full-window screenshot
+    // Hero shows a clean, uncropped portrait mobile phone screenshot centered in the viewport
     final heroFinder = find.byKey(SuperMessengerHero.heroScreenshotKey);
     expect(heroFinder, findsOneWidget);
+    expect(find.byKey(SuperMessengerHero.heroInboxScreenshotKey), findsNothing);
+    expect(find.byKey(SuperMessengerHero.heroBackdropScreenshotKey), findsNothing);
+
     final imageWidget = tester.widget<Image>(heroFinder);
-    expect((imageWidget.image as AssetImage).assetName, "assets/images/super_messenger_hero_window.png");
+    expect((imageWidget.image as AssetImage).assetName, SuperMessengerCatalog.heroConversationImageAsset);
 
     final rect = tester.getRect(heroFinder);
-    expect(rect.width, greaterThan(390));
-    expect(-rect.left / rect.width, closeTo(0.29, 0.04));
+    expect(rect.left, greaterThan(0));
     expect(rect.right, lessThan(390));
+    expect(rect.height, greaterThan(rect.width));
 
     // Mobile drawer opens and closes cleanly
     await tester.tap(find.bySemanticsLabel("Open menu"));

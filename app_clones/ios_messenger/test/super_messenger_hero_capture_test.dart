@@ -16,11 +16,11 @@ import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 void main() {
-  const heroOutPath = String.fromEnvironment("SUPER_MESSENGER_HERO_OUT");
+  const heroOutDir = String.fromEnvironment("SUPER_MESSENGER_HERO_DIR");
 
   testWidgets(
-    "captures 2x Retina split-window hero screenshot for Super Messenger webpage",
-    skip: heroOutPath.isEmpty,
+    "captures 2x Retina mobile phone hero screenshots for Super Messenger webpage",
+    skip: heroOutDir.isEmpty,
     (tester) async {
       await tester.runAsync(_loadRealTestFonts);
 
@@ -28,20 +28,28 @@ void main() {
       debugDisableShadows = false;
       addTearDown(() => debugDisableShadows = prevShadows);
 
-      final controller = _createSuperMessengerHeroController();
-      addTearDown(controller.dispose);
-
-      const logicalSize = Size(1200, 760);
-      await tester.binding.setSurfaceSize(logicalSize);
+      const phoneLogicalSize = Size(390, 780);
+      await tester.binding.setSurfaceSize(phoneLogicalSize);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() async {
         await tester.binding.setSurfaceSize(null);
         tester.view.resetDevicePixelRatio();
       });
 
-      final boundaryKey = GlobalKey();
-      await tester.pumpWidget(
-        MaterialApp(
+      final outDirectory = Directory(heroOutDir)..createSync(recursive: true);
+
+      Future<void> captureBoundary(GlobalKey key, String filename) async {
+        await tester.runAsync(() async {
+          final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 2.0);
+          final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
+          File("${outDirectory.path}/$filename").writeAsBytesSync(byteData!.buffer.asUint8List());
+        });
+      }
+
+      Widget wrapMobileApp(GlobalKey key, Widget child) {
+        return MaterialApp(
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
           theme: ThemeData(
@@ -56,93 +64,119 @@ void main() {
             useMaterial3: true,
           ),
           home: RepaintBoundary(
-            key: boundaryKey,
-            child: ColoredBox(
-              color: MessagesPalette.light.canvasBackground,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 350,
-                    child: MessagesInboxScreen(
-                      controller: controller,
-                      onOpenThread: controller.selectThread,
-                    ),
-                  ),
-                  const VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: Color(0xFFE5E5EA),
-                  ),
-                  Expanded(
-                    child: ConversationScreen(
-                      controller: controller,
-                      onNavigateToInbox: () {},
-                      showTopHeader: true,
-                      showTransportBanner: false,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            key: key,
+            child: child,
           ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 120));
-
-      // Populate an authentic in-progress SuperEditor composer draft so the blue
-      // send arrow lights up and no platform-trademark placeholder text appears.
-      final superEditor = tester.widget<SuperEditor>(
-        find.byKey(const Key("messages_super_editor")),
-      );
-      final nodeId = superEditor.editor.document.first.id;
-      superEditor.editor.execute([
-        ChangeSelectionRequest(
-          DocumentSelection.collapsed(
-            position: DocumentPosition(
-              nodeId: nodeId,
-              nodePosition: const TextNodePosition(offset: 0),
-            ),
-          ),
-          SelectionChangeType.placeCaret,
-          SelectionReason.userInteraction,
-        ),
-        const InsertPlainTextAtCaretRequest("Sounds perfect — bringing fresh croissants!"),
-      ]);
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 180));
-      await tester.pump(const Duration(milliseconds: 120));
-
-      // Scroll the conversation gently to the bottom so all showcase messages frame cleanly.
-      final listView = tester.widget<ListView>(
-        find.byKey(const Key("conversation_message_list")),
-      );
-      final scrollController = listView.controller;
-      if (scrollController != null && scrollController.hasClients) {
-        scrollController.jumpTo(scrollController.position.maxScrollExtent);
+        );
       }
 
+      // 1. Mobile Inbox Screen (390x780 @ 2x = 780x1560)
+      final inboxController = _createSuperMessengerHeroController();
+      addTearDown(inboxController.dispose);
+      final inboxKey = GlobalKey();
+      await tester.pumpWidget(
+        wrapMobileApp(
+          inboxKey,
+          MessagesInboxScreen(
+            controller: inboxController,
+            onOpenThread: inboxController.selectThread,
+          ),
+        ),
+      );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 160));
+      await captureBoundary(inboxKey, "super_messenger_hero_inbox.png");
 
-      await tester.runAsync(() async {
-        final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await boundary.toImage(pixelRatio: 2.0);
-        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-        image.dispose();
-        final file = File(heroOutPath);
-        file.parent.createSync(recursive: true);
-        file.writeAsBytesSync(byteData!.buffer.asUint8List());
-      });
+      // 2. Mobile Primary Group Conversation Screen (Coastline Crew)
+      final convoController = _createSuperMessengerHeroController();
+      addTearDown(convoController.dispose);
+      final convoKey = GlobalKey();
+      await tester.pumpWidget(
+        wrapMobileApp(
+          convoKey,
+          ConversationScreen(
+            controller: convoController,
+            onNavigateToInbox: () {},
+            showTopHeader: true,
+            showTransportBanner: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
 
-      expect(File(heroOutPath).existsSync(), isTrue);
+      _insertComposerDraft(tester, "Bringing fresh croissants!");
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 180));
+      _scrollConversationToBottom(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
+      await captureBoundary(convoKey, "super_messenger_hero_conversation.png");
+
+      // 3. Mobile Luminous Backdrop + Photo Stack Screen (Nora Alvarez, Aurora)
+      final backdropController = _createSuperMessengerHeroController(initialThreadId: "sm_nora");
+      addTearDown(backdropController.dispose);
+      final backdropKey = GlobalKey();
+      await tester.pumpWidget(
+        wrapMobileApp(
+          backdropKey,
+          ConversationScreen(
+            controller: backdropController,
+            onNavigateToInbox: () {},
+            showTopHeader: true,
+            showTransportBanner: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
+
+      _insertComposerDraft(tester, "Love how these turned out!");
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 180));
+      _scrollConversationToBottom(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
+      await captureBoundary(backdropKey, "super_messenger_hero_backdrop.png");
+
+      expect(File("${outDirectory.path}/super_messenger_hero_inbox.png").existsSync(), isTrue);
+      expect(File("${outDirectory.path}/super_messenger_hero_conversation.png").existsSync(), isTrue);
+      expect(File("${outDirectory.path}/super_messenger_hero_backdrop.png").existsSync(), isTrue);
     },
   );
 }
 
-MessagesController _createSuperMessengerHeroController() {
+void _insertComposerDraft(WidgetTester tester, String draftText) {
+  final superEditor = tester.widget<SuperEditor>(
+    find.byKey(const Key("messages_super_editor")),
+  );
+  final nodeId = superEditor.editor.document.first.id;
+  superEditor.editor.execute([
+    ChangeSelectionRequest(
+      DocumentSelection.collapsed(
+        position: DocumentPosition(
+          nodeId: nodeId,
+          nodePosition: const TextNodePosition(offset: 0),
+        ),
+      ),
+      SelectionChangeType.placeCaret,
+      SelectionReason.userInteraction,
+    ),
+    InsertPlainTextAtCaretRequest(draftText),
+  ]);
+}
+
+void _scrollConversationToBottom(WidgetTester tester) {
+  final listView = tester.widget<ListView>(
+    find.byKey(const Key("conversation_message_list")),
+  );
+  final scrollController = listView.controller;
+  if (scrollController != null && scrollController.hasClients) {
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+  }
+}
+
+MessagesController _createSuperMessengerHeroController({String initialThreadId = "sm_coastline"}) {
   final now = DateTime.now();
 
   const me = ChatParticipant(
@@ -213,7 +247,7 @@ MessagesController _createSuperMessengerHeroController() {
         senderId: "maya",
         sentAt: now.subtract(const Duration(minutes: 14)),
         text: AttributedText(
-          "Just confirmed the bluff cabin for Saturday — who's driving up early?",
+          "Bluff cabin is confirmed for Saturday — who's driving up early?",
         ),
         tapbacks: const [
           TapbackReaction(kind: TapbackKind.love, senderId: "devon"),
@@ -273,18 +307,47 @@ MessagesController _createSuperMessengerHeroController() {
     ],
   );
 
+  final auroraReply = AttributedText(
+    "Obsessed with these! That golden ridge shot is pure magic.",
+  )..addAttribution(boldAttribution, const SpanRange(0, 19));
+
   final noraThread = ConversationThread(
     id: "sm_nora",
     title: "Nora Alvarez",
     transport: MessageTransport.iMessage,
     participants: const [nora, me],
     unreadCount: 2,
+    backgroundStyle: ConversationBackgroundStyle.aurora,
     messages: [
       ChatMessage(
         id: "sm_n1",
         senderId: "nora",
+        sentAt: now.subtract(const Duration(minutes: 22)),
+        text: AttributedText("Just finished editing the Big Sur sunset selects!"),
+      ),
+      ChatMessage(
+        id: "sm_n2",
+        senderId: "nora",
+        sentAt: now.subtract(const Duration(minutes: 20)),
+        text: AttributedText(""),
+        photos: samplePhotoGallery.take(3).toList(),
+        tapbacks: const [
+          TapbackReaction(kind: TapbackKind.love, senderId: currentUserId),
+        ],
+      ),
+      ChatMessage(
+        id: "sm_n3",
+        senderId: currentUserId,
         sentAt: now.subtract(const Duration(minutes: 18)),
-        text: AttributedText("Sent over the sunset selects from Big Sur — pick your favorites!"),
+        text: auroraReply,
+        deliveryStatus: DeliveryStatus.read,
+        readAt: now.subtract(const Duration(minutes: 17)),
+      ),
+      ChatMessage(
+        id: "sm_n4",
+        senderId: "nora",
+        sentAt: now.subtract(const Duration(minutes: 14)),
+        text: AttributedText("Pick your favorite two and I'll print them for the cabin."),
       ),
     ],
   );
@@ -360,7 +423,7 @@ MessagesController _createSuperMessengerHeroController() {
       claraThread,
       owenThread,
     ],
-    initialThreadId: coastlineThread.id,
+    initialThreadId: initialThreadId,
   );
 }
 

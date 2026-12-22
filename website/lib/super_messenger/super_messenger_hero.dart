@@ -6,14 +6,13 @@ import "package:website/super_messenger/super_messenger_theme.dart";
 
 /// Hero section and 3-pillar value strip for Super Messenger.
 ///
-/// Features centered high-contrast display typography, clean pill CTAs, the
-/// genuine 2× split-window hero screenshot (`super_messenger_hero_window.png`)
-/// on desktop, and a mobile left-bleed frame that reveals the active
-/// conversation cleanly on narrow screens.
+/// Showcases Super Messenger exclusively as a mobile app: a poised 3-phone
+/// mobile triptych on wider viewports (Inbox, Group Conversation, Luminous
+/// Backdrop) and a clean, uncropped centered mobile phone screen on phones.
 class SuperMessengerHero extends StatelessWidget {
   static const heroScreenshotKey = Key("super_messenger_hero_screenshot");
-  static const _mobileOffScreenFraction = 0.29;
-  static const _mobileRightMargin = 16.0;
+  static const heroInboxScreenshotKey = Key("super_messenger_hero_inbox_screenshot");
+  static const heroBackdropScreenshotKey = Key("super_messenger_hero_backdrop_screenshot");
 
   const SuperMessengerHero({
     super.key,
@@ -53,7 +52,7 @@ class SuperMessengerHero extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   hPad,
-                  isMobile ? 34 : 64,
+                  isMobile ? 34 : 60,
                   hPad,
                   isMobile ? 28 : 44,
                 ),
@@ -107,8 +106,8 @@ class SuperMessengerHero extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 660),
                       child: Text(
-                        "Style single words with motion, react with expressive badges, "
-                        "run live group polls, and send full-screen celebrations—all inside one fluid chat.",
+                        "Style words with motion, react with expressive badges, "
+                        "run live group polls, and send full-screen celebrations—all in one mobile chat.",
                         textAlign: TextAlign.center,
                         style: SuperMessengerTheme.sansStyle(
                           fontSize: isMobile ? 16.5 : 19.5,
@@ -143,19 +142,18 @@ class SuperMessengerHero extends StatelessWidget {
             ),
           ),
 
-          // 2. Full-Window App Screenshot (Desktop framed bento stage vs. Mobile left-bleed)
-          if (isMobile)
-            const _MobileLeftBleedHeroWindow()
-          else
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: hPad),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1100),
-                  child: const _DesktopFramedHeroWindow(),
-                ),
-              ),
+          // 2. Genuine Mobile App Screenshots (3-phone triptych on desktop, centered phone on mobile)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: hPad),
+            child: Center(
+              child: isMobile
+                  ? const _MobileSinglePhoneHero()
+                  : ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1020),
+                      child: const _DesktopMobileTriptych(),
+                    ),
             ),
+          ),
 
           // 3. Signature 3-Pillar Product Value Strip
           Center(
@@ -178,88 +176,119 @@ class SuperMessengerHero extends StatelessWidget {
   }
 }
 
-class _DesktopFramedHeroWindow extends StatelessWidget {
-  const _DesktopFramedHeroWindow();
+class _DesktopMobileTriptych extends StatelessWidget {
+  const _DesktopMobileTriptych();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: SuperMessengerTheme.surfaceBento,
-        borderRadius: BorderRadius.circular(SuperMessengerTheme.bentoRadius),
-        border: Border.all(color: SuperMessengerTheme.hairline),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final gap = (maxWidth * 0.032).clamp(16.0, 32.0);
+        final centerWidth = ((maxWidth - gap * 2) * 0.365).clamp(180.0, 316.0);
+        final sideWidth = ((maxWidth - gap * 2) * 0.317).clamp(156.0, 274.0);
+        final sideDrop = (centerWidth * 0.11).clamp(16.0, 34.0);
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: sideDrop),
+              child: SizedBox(
+                width: sideWidth,
+                child: const _MobileDeviceScreenshot(
+                  assetPath: SuperMessengerCatalog.heroInboxImageAsset,
+                  imageKey: SuperMessengerHero.heroInboxScreenshotKey,
+                  isElevated: false,
+                ),
+              ),
+            ),
+            SizedBox(width: gap),
+            SizedBox(
+              width: centerWidth,
+              child: const _MobileDeviceScreenshot(
+                assetPath: SuperMessengerCatalog.heroConversationImageAsset,
+                imageKey: SuperMessengerHero.heroScreenshotKey,
+                isElevated: true,
+              ),
+            ),
+            SizedBox(width: gap),
+            Padding(
+              padding: EdgeInsets.only(top: sideDrop),
+              child: SizedBox(
+                width: sideWidth,
+                child: const _MobileDeviceScreenshot(
+                  assetPath: SuperMessengerCatalog.heroBackdropImageAsset,
+                  imageKey: SuperMessengerHero.heroBackdropScreenshotKey,
+                  isElevated: false,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MobileSinglePhoneHero extends StatelessWidget {
+  const _MobileSinglePhoneHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 300),
+      child: const _MobileDeviceScreenshot(
+        assetPath: SuperMessengerCatalog.heroConversationImageAsset,
+        imageKey: SuperMessengerHero.heroScreenshotKey,
+        isElevated: true,
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: SuperMessengerTheme.canvas,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: SuperMessengerTheme.hairlineStrong),
-          boxShadow: SuperMessengerTheme.heroWindowShadows,
+    );
+  }
+}
+
+class _MobileDeviceScreenshot extends StatelessWidget {
+  const _MobileDeviceScreenshot({
+    required this.assetPath,
+    required this.imageKey,
+    required this.isElevated,
+  });
+
+  final String assetPath;
+  final Key imageKey;
+  final bool isElevated;
+
+  @override
+  Widget build(BuildContext context) {
+    final outerRadius = isElevated ? 38.0 : 34.0;
+    final innerRadius = isElevated ? 30.0 : 27.0;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF1D1D1F),
+        borderRadius: BorderRadius.circular(outerRadius),
+        border: Border.all(
+          color: const Color(0xFFD2D2D7),
+          width: 1.4,
         ),
+        boxShadow: isElevated ? SuperMessengerTheme.heroWindowShadows : SuperMessengerTheme.phoneFrameShadows,
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(isElevated ? 8 : 7),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(17),
+          borderRadius: BorderRadius.circular(innerRadius),
           child: AspectRatio(
-            aspectRatio: SuperMessengerCatalog.heroAspectRatio,
+            aspectRatio: SuperMessengerCatalog.heroPhoneAspectRatio,
             child: Image.asset(
-              SuperMessengerCatalog.heroImageAsset,
-              key: SuperMessengerHero.heroScreenshotKey,
+              assetPath,
+              key: imageKey,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MobileLeftBleedHeroWindow extends StatelessWidget {
-  const _MobileLeftBleedHeroWindow();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final viewportWidth = constraints.maxWidth;
-        final visibleWidth = (viewportWidth - SuperMessengerHero._mobileRightMargin).clamp(240.0, double.infinity);
-        final screenshotWidth = visibleWidth / (1.0 - SuperMessengerHero._mobileOffScreenFraction);
-        final screenshotHeight = screenshotWidth / SuperMessengerCatalog.heroAspectRatio;
-        final leftOffset = -screenshotWidth * SuperMessengerHero._mobileOffScreenFraction;
-
-        return SizedBox(
-          width: viewportWidth,
-          height: screenshotHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: leftOffset,
-                top: 0,
-                width: screenshotWidth,
-                height: screenshotHeight,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: SuperMessengerTheme.canvas,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: SuperMessengerTheme.hairlineStrong),
-                    boxShadow: SuperMessengerTheme.heroWindowShadows,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(17),
-                    child: Image.asset(
-                      SuperMessengerCatalog.heroImageAsset,
-                      key: SuperMessengerHero.heroScreenshotKey,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

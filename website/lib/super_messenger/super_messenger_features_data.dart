@@ -75,8 +75,10 @@ class SuperMessengerPillar {
 /// Complete catalog of hero metadata, 4 feature chapters (14 recorded MP4 demos),
 /// 3 value pillars, and 6 user-facing highlights for Super Messenger.
 abstract final class SuperMessengerCatalog {
-  static const heroImageAsset = "assets/images/super_messenger_hero_window.png";
-  static const double heroAspectRatio = 2400 / 1520;
+  static const heroInboxImageAsset = "assets/images/super_messenger_hero_inbox.png";
+  static const heroConversationImageAsset = "assets/images/super_messenger_hero_conversation.png";
+  static const heroBackdropImageAsset = "assets/images/super_messenger_hero_backdrop.png";
+  static const double heroPhoneAspectRatio = 780 / 1560;
 
   static const pillars = <SuperMessengerPillar>[
     SuperMessengerPillar(
