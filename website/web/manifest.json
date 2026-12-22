@@ -1,0 +1,9 @@
+{
+  "name": "SuperEditor",
+  "short_name": "SuperEditor",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#003F51",
+  "theme_color": "#003F51",
+  "description": "A supercharged rich text editor for Flutter"
+}

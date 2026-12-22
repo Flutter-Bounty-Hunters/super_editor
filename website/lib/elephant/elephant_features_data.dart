@@ -1,6 +1,3 @@
-import "package:material_ui/material_ui.dart";
-import "package:website/elephant/elephant_theme.dart";
-
 /// Pastel backdrop theme used behind each alternating feature video card.
 enum FeatureBackdropStyle {
   blue,
@@ -10,26 +7,72 @@ enum FeatureBackdropStyle {
   blush,
 }
 
-extension FeatureBackdropColors on FeatureBackdropStyle {
-  Color get fillColor => switch (this) {
-        FeatureBackdropStyle.blue => ElephantTheme.pastelBlue,
-        FeatureBackdropStyle.lavender => ElephantTheme.pastelLavender,
-        FeatureBackdropStyle.mint => ElephantTheme.pastelMint,
-        FeatureBackdropStyle.butter => ElephantTheme.pastelButter,
-        FeatureBackdropStyle.blush => ElephantTheme.pastelBlush,
+extension FeatureBackdropTokens on FeatureBackdropStyle {
+  String get cssModifier => switch (this) {
+        FeatureBackdropStyle.blue => "blue",
+        FeatureBackdropStyle.lavender => "lavender",
+        FeatureBackdropStyle.mint => "mint",
+        FeatureBackdropStyle.butter => "butter",
+        FeatureBackdropStyle.blush => "blush",
       };
 
-  Color get accentColor => switch (this) {
-        FeatureBackdropStyle.blue => ElephantTheme.pastelBlueAccent,
-        FeatureBackdropStyle.lavender => ElephantTheme.pastelLavenderAccent,
-        FeatureBackdropStyle.mint => ElephantTheme.pastelMintAccent,
-        FeatureBackdropStyle.butter => ElephantTheme.pastelButterAccent,
-        FeatureBackdropStyle.blush => ElephantTheme.pastelBlushAccent,
+  String get fillHex => switch (this) {
+        FeatureBackdropStyle.blue => "#DEF0FF",
+        FeatureBackdropStyle.lavender => "#EDE5FD",
+        FeatureBackdropStyle.mint => "#DDF5E8",
+        FeatureBackdropStyle.butter => "#FEF3CE",
+        FeatureBackdropStyle.blush => "#FCE8E8",
+      };
+
+  String get accentHex => switch (this) {
+        FeatureBackdropStyle.blue => "#5BA4F5",
+        FeatureBackdropStyle.lavender => "#9673F0",
+        FeatureBackdropStyle.mint => "#43B581",
+        FeatureBackdropStyle.butter => "#E3AC2B",
+        FeatureBackdropStyle.blush => "#DD4C4F",
       };
 }
 
+/// Identifier for crisp inline SVG icons used on the Elephant showcase page.
+enum ElephantIcon {
+  layers,
+  bolt,
+  brush,
+  devices,
+  keyboard,
+  verified,
+  code,
+}
+
+extension ElephantIconSvg on ElephantIcon {
+  String svg({double size = 24}) {
+    final body = switch (this) {
+      ElephantIcon.layers =>
+        '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+      ElephantIcon.bolt =>
+        '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+      ElephantIcon.brush =>
+        '<path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/> '
+            '<path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+      ElephantIcon.devices =>
+        '<rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6"/><path d="M9 14v4"/> '
+            '<rect x="16" y="8" width="6" height="12" rx="1.5"/>',
+      ElephantIcon.keyboard =>
+        '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>',
+      ElephantIcon.verified =>
+        '<path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.6-1.1 3.2 1.1 3.2-3 1.6-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.6 1.1-3.2-1.1-3.2 3-1.6.9-3.3 3.4.5L12 2z"/> '
+            '<path d="M9 12l2 2 4-4"/>',
+      ElephantIcon.code =>
+        '<path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/>',
+    };
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" '
+        'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">$body</svg>';
+  }
+}
+
 /// Thematic chapter grouping several alternating feature sections.
-@immutable
 class ElephantFeatureChapter {
   const ElephantFeatureChapter({
     required this.id,
@@ -47,7 +90,6 @@ class ElephantFeatureChapter {
 }
 
 /// A single alternating feature section backed by a recorded looping MP4 clip.
-@immutable
 class ElephantFeatureItem {
   const ElephantFeatureItem({
     required this.number,
@@ -73,7 +115,6 @@ class ElephantFeatureItem {
 }
 
 /// Under-the-hood architectural highlight card in the ancillary section.
-@immutable
 class ElephantCapabilityCard {
   const ElephantCapabilityCard({
     required this.icon,
@@ -82,7 +123,7 @@ class ElephantCapabilityCard {
     required this.backdropStyle,
   });
 
-  final IconData icon;
+  final ElephantIcon icon;
   final String title;
   final String description;
   final FeatureBackdropStyle backdropStyle;
@@ -387,42 +428,42 @@ abstract final class ElephantCatalog {
 
   static const underTheHoodCards = [
     ElephantCapabilityCard(
-      icon: Icons.layers_outlined,
+      icon: ElephantIcon.layers,
       title: "Composable Document Model",
       description:
           "Tables, callouts, PDF previews, link cards, and footnotes aren't hacks—they're first-class DocumentNodes living cleanly beside rich text.",
       backdropStyle: FeatureBackdropStyle.blue,
     ),
     ElephantCapabilityCard(
-      icon: Icons.bolt_rounded,
+      icon: ElephantIcon.bolt,
       title: "Modular Edit Reactions",
       description:
           "Every live Markdown shortcut—from **bold** and - [ ] to > [!NOTE] and pipe tables—runs through composable, unit-testable EditReactions.",
       backdropStyle: FeatureBackdropStyle.lavender,
     ),
     ElephantCapabilityCard(
-      icon: Icons.brush_outlined,
+      icon: ElephantIcon.brush,
       title: "Pixel-Level Custom Painting",
       description:
           "Own every detail of caret color, active-span syntax reveal, Find & Replace highlight layers, and custom bullet glyphs.",
       backdropStyle: FeatureBackdropStyle.mint,
     ),
     ElephantCapabilityCard(
-      icon: Icons.devices_outlined,
+      icon: ElephantIcon.devices,
       title: "Cross-Platform Flutter",
       description:
           "No embedded WebViews or HTML wrappers. Share one customizable Super Editor codebase across macOS, Windows, Linux, Web, iOS, and Android.",
       backdropStyle: FeatureBackdropStyle.butter,
     ),
     ElephantCapabilityCard(
-      icon: Icons.keyboard_alt_outlined,
+      icon: ElephantIcon.keyboard,
       title: "Keyboard-First Commands",
       description:
           "Intercept Tab indentation, popover navigation, code-block exits, and Find & Replace shortcuts with Super Editor's clean command architecture.",
       backdropStyle: FeatureBackdropStyle.blush,
     ),
     ElephantCapabilityCard(
-      icon: Icons.verified_outlined,
+      icon: ElephantIcon.verified,
       title: "Deterministic Widget Tests",
       description:
           "Every single feature video on this page was rendered straight from automated Flutter widget tests—proving every interaction stays rock-solid.",

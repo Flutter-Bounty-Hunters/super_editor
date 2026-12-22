@@ -5,3 +5,5 @@ analyzer:
   exclude:
     - build/**
     - web/**
+    - "**/*.options.dart"
+    - "**/*.imports.dart"
