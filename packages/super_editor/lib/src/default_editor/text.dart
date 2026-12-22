@@ -1211,7 +1211,9 @@ class TextComponentState extends State<TextComponent> with DocumentComponent imp
   TextNodeSelection getContiguousTextSelectionAt(TextNodePosition textPosition) {
     final text = widget.text.toPlainText();
     if (text.isEmpty) {
-      return const TextNodeSelection.collapsed(offset: -1);
+      // Empty text has no contiguous text to select. A caret at offset 0 is
+      // its only valid position.
+      return const TextNodeSelection.collapsed(offset: 0);
     }
 
     int start = min(textPosition.offset, text.length - 1);

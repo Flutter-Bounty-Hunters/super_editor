@@ -654,7 +654,8 @@ class _ReadOnlyAndroidDocumentTouchInteractorState extends State<ReadOnlyAndroid
         return;
       }
 
-      final paragraphSelection = getParagraphSelection(
+      final paragraphSelection = getTripleTapSelection(
+        document: widget.readerContext.document,
         docPosition: docPosition,
         docLayout: _docLayout,
       );
