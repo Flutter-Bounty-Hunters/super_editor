@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "generated_at": "2026-12-15T23:15:00-05:00",
+  "clone_directory": "app_clones/ios_messenger",
+  "target": {
+    "app_name": "Apple Messages (iOS)",
+    "vendor": "Apple Inc.",
+    "platform": "ios_mobile",
+    "app_store_id": "1146560473",
+    "version": "iOS 26 (verified against iOS 26.5 Simulator 23F77 & Apple iOS 26 Support Docs)",
+    "version_release_date": "2025-09-15",
+    "visual_freshness_cutoff": "iOS 26.0 Liquid Glass redesign (September 2025)",
+    "default_theme": "iOS 26 Light (with full iOS 26 Dark & Conversation Backgrounds support)",
+    "reference_viewport": {
+      "width": 402,
+      "height": 874
+    }
+  },
+  "spec_files": {
+    "visual_spec": "visual_spec.md",
+    "design_tokens": "design_tokens.json",
+    "ux_behaviors": "ux_behaviors.md",
+    "content_and_formatting_matrix": "content_and_formatting_matrix.md",
+    "scope": "scope.md",
+    "unknowns": "unknowns.md",
+    "sources": "sources.md"
+  },
+  "media": {
+    "screenshots": [
+      {
+        "id": "S01",
+        "path": "media/screenshots/01_imessage_conversation_light.png",
+        "freshness": "iOS 26 (Apple Support KB 104972)",
+        "covers": [
+          "Liquid Glass circular back and FaceTime video buttons",
+          "Centered avatar overlapping floating contact name pill",
+          "iMessage Encrypted header and Today timestamp",
+          "Outgoing iMessage blue bubble with tail and Delivered receipt",
+          "Floating Liquid Glass plus button and iMessage composer pill with mic"
+        ]
+      },
+      {
+        "id": "S02",
+        "path": "media/screenshots/02_sim_composer_light.png",
+        "freshness": "iOS 26.5 Simulator (23F77)",
+        "covers": [
+          "iOS 26.5 Light Mode multi-line composer expansion",
+          "Liquid Glass composer pill surface and blue text caret",
+          "Capsule send button layout and iOS 26 predictive keyboard bar"
+        ]
+      },
+      {
+        "id": "S03",
+        "path": "media/screenshots/03_sim_composer_dark.png",
+        "freshness": "iOS 26.5 Simulator (23F77)",
+        "covers": [
+          "iOS 26.5 Dark Mode canvas, dark Liquid Glass composer pill and border",
+          "Dark Mode blue text caret and multi-line text rendering",
+          "Dark Mode iOS 26 keyboard surface palette"
+        ]
+      },
+      {
+        "id": "S04",
+        "path": "media/screenshots/04_text_formatting_and_effects.png",
+        "freshness": "iOS 26 (Apple Support KB 104970)",
+        "covers": [
+          "Grouped outgoing blue bubbles (tail only on last message) and incoming gray bubble",
+          "Standalone 1-3 large emojis rendered without bubble chrome",
+          "Selected composer text with blue selection handles and blue capsule Send button",
+          "Text Formatting & Effects sheet: B, I, U, S toggles + 8 animated effects (Big, Small, Shake, Nod, Explode, Ripple, Bloom, Jitter)"
+        ]
+      },
+      {
+        "id": "S05",
+        "path": "media/screenshots/05_send_with_effect_overlay.jpg",
+        "freshness": "iOS 26 (Apple Support KB 104970)",
+        "covers": [
+          "Send with effect frosted full-screen Liquid Glass overlay",
+          "Bubble / Screen segmented pill toggle",
+          "Slam, Loud, Gentle, Invisible Ink selector rail and circular close button"
+        ]
+      },
+      {
+        "id": "S06",
+        "path": "media/screenshots/06_tapbacks_and_context_menu.jpg",
+        "freshness": "iOS 26 (Apple Support inline reply guide)",
+        "covers": [
+          "Long-press dimmed backdrop with lifted bubble",
+          "Scrollable Liquid Glass Tapback bar (Heart, Thumbs Up/Down, HAHA, !!, ?, recent emoji, smiley picker bubble)",
+          "Liquid Glass vertical context menu (Reply, Attach Sticker, Copy, Translate, Select, More...)"
+        ]
+      },
+      {
+        "id": "S07",
+        "path": "media/screenshots/07_tapbacks_summary_and_replies.jpg",
+        "freshness": "iOS 26 (Apple iPhone User Guide)",
+        "covers": [
+          "Tapback summary popover with overlapping reactor avatars",
+          "Inline reply quoted parent preview, vertical thread connector, and blue '7 Replies' link",
+          "Bold @mention styling inside message bubbles",
+          "Audio waveform icon inside composer pill"
+        ]
+      },
+      {
+        "id": "S08",
+        "path": "media/screenshots/08_edit_and_unsend_inline.jpg",
+        "freshness": "iOS 26 (Apple iPhone User Guide)",
+        "covers": [
+          "Inline message editing mode with cancel X and blue checkmark confirm buttons",
+          "Delivered • Edited status with tappable blue Edited link",
+          "Centered 'You unsent a message' notice",
+          "Full-bleed photo bubble with iMessage tail",
+          "Text Effects (≡A) button on keyboard accessory row and Liquid Glass selection callout"
+        ]
+      },
+      {
+        "id": "S09",
+        "path": "media/screenshots/09_send_later_scheduler.jpg",
+        "freshness": "iOS 26 (Apple iPhone User Guide)",
+        "covers": [
+          "Send Later centered timestamp header with blue Edit action",
+          "Dashed blue outline bubbles for scheduled outgoing messages",
+          "In-composer dashed blue schedule pill with date/time and close X",
+          "Cupertino scroll-wheel date/time picker sheet"
+        ]
+      },
+      {
+        "id": "S10",
+        "path": "media/screenshots/10_group_polls_interactive.jpg",
+        "freshness": "iOS 26 (Apple Newsroom WWDC25)",
+        "covers": [
+          "Interactive iOS 26 Polls stacked amber option pills with voter avatar stacks",
+          "Selected/leading amber fill vs unselected cream pill with radio ring",
+          "Add Choice action link below poll options",
+          "Underlined interactive date/time data detectors inside incoming bubbles"
+        ]
+      },
+      {
+        "id": "S11",
+        "path": "media/screenshots/11_custom_conversation_background.jpg",
+        "freshness": "iOS 26 (Apple Newsroom Sept 2025)",
+        "covers": [
+          "Custom synced conversation wallpaper behind scrolling thread",
+          "Translucent frosted incoming bubbles with white text over wallpaper",
+          "Emoji Tapback thought-bubble badge attached to outgoing bubble",
+          "Liquid Glass header pills and bottom composer refracting wallpaper"
+        ]
+      },
+      {
+        "id": "S12",
+        "path": "media/screenshots/12_rcs_green_bubbles.png",
+        "freshness": "iOS 26 (Apple Support KB 104972)",
+        "covers": [
+          "RCS/SMS green outgoing bubble color and tail geometry",
+          "Text Message • RCS / Encrypted thread header and placeholder",
+          "Incoming light gray bubble with tail"
+        ]
+      },
+      {
+        "id": "S13",
+        "path": "media/screenshots/13_messages_inbox_list.jpg",
+        "freshness": "iOS 26 (Apple iPhone User Guide)",
+        "covers": [
+          "iOS 26 Messages conversation list with Liquid Glass Edit and Filter buttons",
+          "Blue unread indicator dots, circular avatars, timestamps, and disclosure chevrons",
+          "Bottom floating Liquid Glass Search pill and Compose button"
+        ]
+      },
+      {
+        "id": "S14",
+        "path": "media/screenshots/14_group_chat_and_collaboration.jpg",
+        "freshness": "iOS 26 (Apple Support KB group iMessage)",
+        "covers": [
+          "Group conversation header with group avatar and name pill",
+          "Sender name label above incoming bubbles and bottom-aligned sender avatar",
+          "Rich collaboration/link attachment card bubble"
+        ]
+      }
+    ],
+    "clips": []
+  },
+  "validation": {
+    "primary_states_covered": true,
+    "content_and_formatting_matrix_complete": true,
+    "colors_pixel_sampled": true,
+    "non_document_features_excluded": true,
+    "total_media_size_bytes": 1618000
+  }
+}
