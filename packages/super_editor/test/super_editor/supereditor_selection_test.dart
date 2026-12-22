@@ -223,6 +223,78 @@ void main() {
       });
     });
 
+    group("triple tap", () {
+      testWidgetsOnAllPlatforms("on an empty paragraph selects the paragraph and its line break", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(_createDocumentWithEmptyMiddleParagraph())
+            .pump();
+
+        await tester.tripleTapInParagraph("2", 0);
+
+        expect(
+          SuperEditorInspector.findDocumentSelection(),
+          const DocumentSelection(
+            base: DocumentPosition(nodeId: "2", nodePosition: TextNodePosition(offset: 0)),
+            extent: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 0)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("on an empty last paragraph places a caret in it", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(_createDocumentWithEmptyLastParagraph())
+            .pump();
+
+        await tester.tripleTapInParagraph("2", 0);
+
+        expect(
+          SuperEditorInspector.findDocumentSelection(),
+          const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "2", nodePosition: TextNodePosition(offset: 0)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("on an empty line inside a paragraph stays in that paragraph", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(
+              MutableDocument(
+                nodes: [
+                  ParagraphNode(id: "1", text: AttributedText("First\n\nThird")),
+                  ParagraphNode(id: "2", text: AttributedText("Next paragraph")),
+                ],
+              ),
+            )
+            .pump();
+
+        await tester.tripleTapInParagraph("1", 6);
+
+        final selection = SuperEditorInspector.findDocumentSelection()!;
+        expect(selection.base.nodeId, "1");
+        expect(selection.extent.nodeId, "1");
+      });
+
+      testWidgetsOnAllPlatforms("on a paragraph with text selects only that paragraph", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(_createDocumentWithEmptyMiddleParagraph())
+            .pump();
+
+        await tester.tripleTapInParagraph("3", 2);
+
+        expect(
+          SuperEditorInspector.findDocumentSelection(),
+          const DocumentSelection(
+            base: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 0)),
+            extent: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 15)),
+          ),
+        );
+      });
+    });
+
     testWidgetsOnArbitraryDesktop("calculates upstream document selection within a single node", (tester) async {
       await tester //
           .createDocument() //
@@ -1423,4 +1495,23 @@ Color _colorMappingSelectedTextColorStrategy({
     return Colors.blue;
   }
   return Colors.white;
+}
+
+MutableDocument _createDocumentWithEmptyMiddleParagraph() {
+  return MutableDocument(
+    nodes: [
+      ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+      ParagraphNode(id: "2", text: AttributedText()),
+      ParagraphNode(id: "3", text: AttributedText("Third paragraph")),
+    ],
+  );
+}
+
+MutableDocument _createDocumentWithEmptyLastParagraph() {
+  return MutableDocument(
+    nodes: [
+      ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+      ParagraphNode(id: "2", text: AttributedText()),
+    ],
+  );
 }
