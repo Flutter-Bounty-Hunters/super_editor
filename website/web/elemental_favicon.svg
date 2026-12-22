@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Plane 1: Deep Elemental Teal structural spine and lower base bar -->
+  <path d="M14 16 L25 10 L25 42 L52 42 L46 54 L14 54 Z" fill="#0F766E"/>
+  <!-- Plane 2: Vivid Elemental Teal upper crest bar -->
+  <path d="M28 10 L52 10 L46 21 L28 21 Z" fill="#14B8A6"/>
+  <!-- Plane 3: Luminous Cyan-Teal center core bar -->
+  <path d="M28 26.5 L46 26.5 L41 36.5 L28 36.5 Z" fill="#38BDF8"/>
+</svg>
