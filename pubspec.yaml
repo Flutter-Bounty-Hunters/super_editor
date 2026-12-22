@@ -21,6 +21,7 @@ workspace:
   - packages/super_keyboard/example
   - packages/super_text_layout
   - packages/super_text_layout/example
+  - app_clones/antigravity
   - app_clones/bear
   - app_clones/google_docs
   - app_clones/ios_messenger

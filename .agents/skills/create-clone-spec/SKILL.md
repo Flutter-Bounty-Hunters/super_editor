@@ -16,6 +16,8 @@ Build a complete, grounded, reusable reference dossier for any Super Editor app 
 - **Target-app behavior is the sole source of truth:** Never leave interaction transitions vague or assume `super_editor` defaults match the target app. For every formatting trigger, live preview/markdown rule, or interactive block, observe and specify the full editing lifecycle (*blank-document creation trigger & immediate empty/focused UI state → immediately after trigger while the caret stays on the line/span → when the caret leaves → when the caret re-enters → exit/deletion*), or log any unobserved transition in `unknowns.md`.
 - **Binary scope (no artificial feature tiers):** Draw a clean **In Scope** vs. **Out of Scope** boundary in `scope.md`. Every genuine primary-screen document-editor capability of the target app belongs **In Scope**—never split editor features into artificial "Tier 1 / Tier 2 / Tier 3" buckets that give downstream agents an excuse to quietly defer hard `super_editor` challenges. Exclude only non-document product plumbing (auth, sync, DB, billing, settings, AI LLM backends, export pipelines) and separate standalone applications embedded inside the host product.
 - **Exhaustive formatting & content coverage:** Because clones exist to prove `super_editor` can render and behave like the target app, never stop at surface chrome—explicitly capture **all** inline styles, block types, lists/todos, tables, link management/previews, image/file embeds, and popovers in `content_and_formatting_matrix.md`.
+- **Blueprint-first visual verification (wireframe → layout wireframe → painted spec):** Prose descriptions and hex palettes alone miss subtle shell nesting, header heights, button placements, and visual density. Before declaring a spec ready for cloning, ground every primary screen visually by building (1) a tight blue-on-white element wireframe overlaid directly on the real screenshot (using outlined rectangles for text labels—never rendered text glyphs), (2) a generalized layout wireframe (explicit icon touch boundaries, uniform available-space label containers, and single document container boundaries), and (3) paired **Pure Painted** and **Painted + Blueprint Overlay** specs verified against the real screenshot.
+- **Platform layout literacy & true-scale discipline:** Incorporate native platform conventions (e.g., standard macOS desktop windows where a rounded content surface floats over a continuous window backdrop with one unified header bar rather than mismatched split-pane headers), verify every single button position/label one-by-one against the screenshot, and lock font/icon proportions at 1:1 reference scale so the clone never drifts oversized.
 
 ---
 
@@ -53,13 +55,42 @@ List **all** pages/sections in the target app's official help center/editor docs
 Save all vetted assets inside `app_clones/<clone>/doc/clone_spec/media/`:
 - `media/screenshots/` — Numbered, descriptive stills (`01_main_window_light.png`, …, `16_link_edit_popover.jpg`). Keep crisp PNGs for primary screenshots used for pixel sampling; use compressed JPEGs/WebPs (`max-width: 1000–1400 px`) for secondary shots and multi-image composites.
 - `media/clips/` — Very short, muted MP4 clips (`3–20 s`, `≤ 1 MB` each) for dynamic micro-UX (e.g., live Markdown hiding/revealing, floating toolbar reveal), **paired with a vision-friendly filmstrip PNG** (`<clip>.strip.png`, 4–8 frames tiled) so any image-only vision agent can inspect motion step-by-step.
+- `media/blueprints/` — Generated in Step 6: verified wireframes, screenshot overlays, generalized layout wireframes, and paired painted specs (`<screen>_painted.png` and `<screen>_painted_with_blueprint.png`).
 - **Alpha-safety rule:** Whenever converting PNGs with transparency to JPEG or compositing them with `ffmpeg`, explicitly flatten onto a white background (`overlay` onto `color=white`) so transparent regions never render black.
-- **Mandatory Visual QA:** Open and inspect every curated screenshot, composite, and filmstrip with `view_file` to verify legibility, freshness, and clean framing.
-- **Size budget:** Keep total `media/` footprint compact and git-friendly (target `≤ 3 MB`).
+- **Mandatory Visual QA:** Open and inspect every curated screenshot, composite, filmstrip, blueprint overlay, and painted spec with `view_file` to verify legibility, freshness, alignment, and clean framing.
+- **Size budget:** Keep total `media/` footprint compact and git-friendly (target `≤ 4 MB` including blueprints).
 
-### Step 5 — Programmatic Pixel Sampling & Dossier Synthesis
-1. Run `scripts/sample_colors.py` on your primary light/dark and component screenshots to extract exact RGB hex values (canvas, sidebars, selected cards, accent colors, text hierarchy, highlights, callouts, borders, code/table backgrounds). Never guess hex codes by eye.
-2. Write all **8 required dossier files** following the exact schemas in [references/artifact-schemas.md](references/artifact-schemas.md):
+### Step 5 — Programmatic Pixel Sampling
+Run `scripts/sample_colors.py` on your primary light/dark and component screenshots to extract exact RGB hex values (window backdrop, rounded content surfaces, sidebars, selected cards, accent colors, text hierarchy, highlights, callouts, borders, code/table backgrounds). Never guess hex codes by eye.
+
+### Step 6 — Visual Blueprint & Painted Spec Pipeline (3-Stage Fidelity Verification)
+Before writing final prose specs or cloning UI code, execute the 3-stage visual grounding pipeline detailed in [references/blueprint-pipeline.md](references/blueprint-pipeline.md) for every primary window screenshot (`S01`, plus distinct major shell states):
+
+1. **Stage 6.1 — Tight Element-Boundary Wireframe + Screenshot Overlay:**
+   - Draw a crisp **blue-lines-on-white** wireframe at exact 1:1 reference pixel dimensions placing tight bounding boxes around every visible region, container, chrome bar, icon, button, badge, and text label/line.
+   - **Never render text glyphs in the wireframe** — always use outlined rectangles for text labels/lines so font metrics cannot obscure alignment.
+   - Overlay the wireframe directly on top of the authentic reference screenshot (`media/blueprints/<screen>_wireframe_overlay.png`) and inspect it with `view_file`.
+   - Audit shell nesting against native platform conventions (e.g., macOS rounded-content-well windows with a single shared header bar vs. separate split panes) and verify **every icon button's exact position and label** against the screenshot. Iterate until tight bounds lock cleanly onto the screenshot.
+2. **Stage 6.2 — Generalized Layout Wireframe & Cross-Screen Blueprint Policy:**
+   - Convert the tight element wireframe into an **actual buildable layout wireframe** (`media/blueprints/<screen>_layout_wireframe.png`):
+     - Add explicit **interactive touch / hit boundaries** around all icon buttons and small controls.
+     - Normalize text-label boxes from tight glyph widths to **uniform available layout space** (e.g., all sidebar items share identical full-row width/height; trailing timestamps/badges share an aligned slot sized for 3+ character labels like `"14m"`).
+     - Wrap entire rich document surfaces (e.g., a complete chat message, artifact document, or editor body) in a **single document container boundary** rather than independent per-line rectangles.
+   - When blueprinting multiple screenshots, consolidate recurring shell geometry, header heights, radii, and button slots into one **unified cross-screen blueprint policy**.
+3. **Stage 6.3 — Dual Painted Specs (Pure + Blueprint Overlay):**
+   - Paint and theme the verified generalized layout wireframe using the pixel-sampled tokens (`design_tokens.json`) and realistic representative content at 1:1 reference resolution to produce **both**:
+     - `media/blueprints/<screen>_painted.png` — **Pure Painted Spec** (clean visual target, no blueprint lines).
+     - `media/blueprints/<screen>_painted_with_blueprint.png` — **Painted + Blueprint Overlay** (structural construction reference with the generalized layout wireframe on top).
+   - Inspect `<screen>_painted.png` side-by-side with the real screenshot (`view_file`) to verify **scale, visual density, font sizing, and icon proportions** (catch oversized-looking UI immediately), and run `scripts/compare_visuals.py` to log baseline MAE / within-tolerance % and inspect any high-error grid regions:
+     ```bash
+     python3 .agents/skills/create-clone-spec/scripts/compare_visuals.py \
+       app_clones/<clone>/doc/clone_spec/media/blueprints/01_<name>_painted.png \
+       app_clones/<clone>/doc/clone_spec/media/screenshots/01_<name>.png \
+       --grid 4x3
+     ```
+
+### Step 7 — Synthesize Dossier Files & Downstream Clone QA Contract
+1. Write all **8 required dossier files** following the exact schemas in [references/artifact-schemas.md](references/artifact-schemas.md), grounding `visual_spec.md` §1–§2 in the verified cross-screen blueprint policy and registering `media/blueprints/` artifacts in `manifest.json`:
    - `manifest.json`
    - `design_tokens.json`
    - `visual_spec.md`
@@ -68,24 +99,31 @@ Save all vetted assets inside `app_clones/<clone>/doc/clone_spec/media/`:
    - `scope.md`
    - `unknowns.md`
    - `sources.md`
+2. **Downstream Cloning Workflow (when implementing the Flutter clone from this spec):**
+   - Take the **Pure Painted Spec** (`<screen>_painted.png`) as the visual target and the **Painted + Blueprint Overlay** (`<screen>_painted_with_blueprint.png`) as the structural/layout reference.
+   - **Routinely render and compare** the live interactive Flutter clone at exact 1:1 reference viewport dimensions against both the Pure Painted Spec and the real reference screenshot (visually via `view_file` and quantitatively via `scripts/compare_visuals.py`) at each major implementation milestone—not just at the end.
+   - Verify secondary states and narrow/fallback-font edge cases (`flutter test`) to catch clipped labels and `RenderFlex` overflows before finishing.
 3. Clean up any temporary staging files outside `clone_spec/`.
 
-### Step 6 — Validate Completeness & Loop on Gaps
+### Step 8 — Validate Completeness & Loop on Gaps
 Run the validator script:
 ```bash
 python3 .agents/skills/create-clone-spec/scripts/validate_clone_spec.py app_clones/<clone>/doc/clone_spec
 ```
 Then run a **Completeness Rubric Check** before declaring the dossier `status: "ready"`:
 - [ ] Primary window states covered from authentic target-app evidence (real live demo/playground capture for open web apps, or official marketing/App Store/docs/vetted community screenshots for non-local apps — idle document, active editing/caret, formatting toolbar/controls, key panels/popovers, dark mode if supported)?
-- [ ] Zero invented chrome: every window region, bar, switcher, button, and overlay in `visual_spec.md` §1–§3 visibly exists in a cited screenshot of the real target app (no invented host header bars, preset pickers, or debug drawers; API-only features are kept headless/test-verified)?
+- [ ] Blueprint pipeline completed for primary screen(s): tight rect-only wireframe overlaid on the real screenshot, generalized layout wireframe (hit targets, normalized available-space label slots, unified document containers), and paired **Pure Painted** + **Painted + Blueprint Overlay** PNGs verified visually and via `scripts/compare_visuals.py`?
+- [ ] Zero invented chrome & verified control placement: every window region, bar height, switcher, icon button, and label in `visual_spec.md` §1–§3 matches a cited screenshot and blueprint overlay (native platform conventions respected; no invented host bars or mislabeled buttons; API-only features kept headless/test-verified)?
 - [ ] Every applicable bucket in `content_and_formatting_matrix.md` has verified visual + behavioral coverage (inline styles, links + edit popover, images/embeds, tables, lists/todos, headings, quotes/callouts, code)?
 - [ ] All colors in `design_tokens.json` are programmatically pixel-sampled and cite a screenshot ID, and exact icon sources/SVG references (where publicly available) are documented in `visual_spec.md` / `sources.md`?
 - [ ] `scope.md` draws a clean binary **In Scope** vs. **Out of Scope** boundary (all genuine document-editor features included without artificial tier deferral; API-only/headless capabilities clearly noted as non-chrome; non-document product plumbing and separate embedded apps explicitly excluded)?
 - [ ] Any remaining uncaptured visual/behavioral edge cases are honestly logged in `unknowns.md`?
 
-If any rubric item fails, perform a targeted second harvest pass (max 2 retries) and re-run validation.
+If any rubric item fails, perform a targeted second harvest/blueprint pass (max 2 retries) and re-run validation.
 
 ---
 
-## Reference Example
-For a completed gold-standard output produced by this workflow, inspect `app_clones/bear/doc/clone_spec/`.
+## Reference Examples
+- For a completed dossier with verified `media/blueprints/` artifacts (wireframe overlay, generalized layout wireframe, pure painted spec, and painted + blueprint overlay), inspect `app_clones/antigravity/doc/clone_spec/`.
+- For an additional completed dossier structure, inspect `app_clones/bear/doc/clone_spec/`.
+- For the full blueprint-to-painted-spec-to-clone workflow guide, read [references/blueprint-pipeline.md](references/blueprint-pipeline.md).
