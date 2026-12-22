@@ -32,6 +32,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate a clone_spec/ directory.")
     parser.add_argument("spec_dir", help="Path to app_clones/<clone>/doc/clone_spec")
     parser.add_argument("--max-media-mb", type=float, default=4.0, help="Warn/fail threshold for total media MB")
+    parser.add_argument(
+        "--require-blueprints",
+        action="store_true",
+        help="Fail instead of warning if media.blueprints is empty (recommended for new specs)",
+    )
     args = parser.parse_args()
 
     spec_dir = os.path.abspath(args.spec_dir)
@@ -129,6 +134,7 @@ def main() -> int:
     # 4. Validate media files referenced in manifest.json exist & check size budget
     media = manifest.get("media", {})
     screenshots = media.get("screenshots", [])
+    blueprints = media.get("blueprints", [])
     clips = media.get("clips", [])
     if not screenshots:
         errors.append("manifest.json lists 0 screenshots; visual specs must be grounded in screenshots")
@@ -149,6 +155,39 @@ def main() -> int:
             total_bytes += sz
             if sz > 600 * 1024:
                 warnings.append(f"Screenshot {sid} ({rel}) is large ({sz // 1024} KB); consider compressing")
+
+    if not blueprints:
+        msg = (
+            "manifest.json lists 0 media.blueprints entries; run the 3-stage blueprint & painted spec "
+            "pipeline (references/blueprint-pipeline.md) to lock shell geometry, hit targets, and scale"
+        )
+        if args.require_blueprints:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
+    else:
+        seen_bp_ids: set[str] = set()
+        for bp in blueprints:
+            bid = bp.get("id", "<missing>")
+            if bid in seen_bp_ids:
+                errors.append(f"Duplicate blueprint id: {bid}")
+            seen_bp_ids.add(bid)
+            ref_sid = bp.get("screenshot_id", "")
+            if ref_sid and ref_sid not in seen_ids:
+                errors.append(f"Blueprint {bid} references unknown screenshot_id: {ref_sid}")
+            for field in ("wireframe_overlay", "layout_wireframe", "painted", "painted_with_blueprint"):
+                rel = bp.get(field, "")
+                if not rel:
+                    errors.append(f"Blueprint {bid} missing '{field}' path")
+                    continue
+                full = os.path.join(spec_dir, rel)
+                if not os.path.isfile(full):
+                    errors.append(f"Missing blueprint {bid} {field}: {rel}")
+                else:
+                    sz = os.path.getsize(full)
+                    total_bytes += sz
+                    if sz > 800 * 1024:
+                        warnings.append(f"Blueprint {bid} {field} ({rel}) is large ({sz // 1024} KB)")
 
     for c in clips:
         cid = c.get("id", "<missing>")
@@ -174,7 +213,10 @@ def main() -> int:
     target = manifest.get("target", {})
     print(f"Clone Spec: {target.get('app_name', '?')} ({target.get('version', '?')}) [{target.get('platform', '?')}]")
     print(f"Status: {manifest.get('status', '?')}")
-    print(f"Spec files: {len(spec_files_map)} | Screenshots: {len(screenshots)} | Clips: {len(clips)} | Media: {total_mb:.2f} MB")
+    print(
+        f"Spec files: {len(spec_files_map)} | Screenshots: {len(screenshots)} | "
+        f"Blueprints: {len(blueprints)} | Clips: {len(clips)} | Media: {total_mb:.2f} MB"
+    )
 
     for w in warnings:
         print(f"WARN: {w}")

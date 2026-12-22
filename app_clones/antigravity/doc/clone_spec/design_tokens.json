@@ -1,0 +1,70 @@
+{
+  "target_version": "Google Antigravity App v2.41.1 (December 2026)",
+  "sampling_method": "Programmatic RGB pixel-box and scanline sampling via sample_colors.py on official crisp PNG screenshots (S01, S02, S03, S06, S07, S10, S12, S14, S15) from antigravity.google/docs.",
+  "themes": {
+    "antigravity_dark": {
+      "surfaces": {
+        "canvas_primary": { "hex": "#070709", "source": "S10", "notes": "Primary conversation stream, artifact document canvas, and review diff background (#070708 in S01)" },
+        "sidebar_and_titlebar": { "hex": "#111114", "source": "S01", "notes": "Left project sidebar, top window header bar, and secondary chrome strips (S01, S02)" },
+        "sidebar_active_row": { "hex": "#1F1F24", "source": "S01", "notes": "Selected conversation pill in left project sidebar" },
+        "composer_surface": { "hex": "#15151A", "source": "S01", "notes": "Bottom SuperEditor prompt composer container background (S01, S06)" },
+        "elevated_card": { "hex": "#131317", "source": "S02", "notes": "User message bubble, Overview panel, Proceeded pill, @mention/permissions/model popovers, inline comment card (S01, S02, S06, S10)" },
+        "code_block_bg": { "hex": "#121214", "source": "S03", "notes": "Fenced code/diff block surface and inline code span pill fill" },
+        "active_tab_pill": { "hex": "#18191B", "source": "S03", "notes": "Selected tab pill in side-panel tab strip" },
+        "popover_hover_row": { "hex": "#252528", "source": "S06", "notes": "Highlighted autocomplete row and inline comment input background (S06, S10)" }
+      },
+      "accents_and_borders": {
+        "primary_blue": { "hex": "#2F71E3", "source": "S03", "notes": "Proceed CTA, Add Comment CTA, Commit CTA, active Send arrow button, fuzzy-match highlight (S03, S06, S10, S15)" },
+        "callout_note_bar": { "hex": "#1F6FEB", "source": "S14", "notes": "Left vertical bar and label tint on NOTE callout blocks" },
+        "selection_highlight_bg": { "hex": "#112242", "source": "S07", "notes": "Active text selection highlight in conversation responses and artifacts" },
+        "inline_comment_highlight_bg": { "hex": "#0F1D34", "source": "S10", "notes": "Anchored inline comment highlight span inside Implementation Plan / Walkthrough" },
+        "hairline_border": { "hex": "#252528", "source": "S06", "notes": "1px borders on composer, cards, popovers, and pane separators (#1F1F24 to #2C2C32 range)" },
+        "divider_subtle": { "hex": "#1C1C20", "source": "S02", "notes": "Section dividers inside Overview panel and artifact horizontal rules" },
+        "diff_added_bg": { "hex": "#252B18", "source": "S15", "notes": "Added line highlight surface in Review diff pane" },
+        "diff_added_text": { "hex": "#A6E22E", "source": "S15", "notes": "Diff + added lines in markdown diff blocks and syntax string highlights (S03, S15)" },
+        "diff_stat_add": { "hex": "#61954D", "source": "S12", "notes": "Positive +N line-count indicator in files-changed bar and Review header" },
+        "diff_stat_remove": { "hex": "#D85353", "source": "S12", "notes": "Negative -N line-count indicator in files-changed bar and Review header" }
+      },
+      "text": {
+        "primary": { "hex": "#FFFFFF", "source": "S02", "notes": "Headings, active conversation titles, primary labels, white button labels" },
+        "body": { "hex": "#F6F6F6", "source": "S10", "notes": "Conversation body prose and artifact document text" },
+        "secondary": { "hex": "#BCBDC6", "source": "S06", "notes": "Model selector name, sidebar item labels, Overview rows, descriptions" },
+        "muted": { "hex": "#87888F", "source": "S06", "notes": "Placeholder text, timestamps, Worked for Ns toggles, file path subtitles, shortcut hints" },
+        "inline_code": { "hex": "#92AEE0", "source": "S03", "notes": "Monospace inline code text and clickable link tint" },
+        "file_badge_js": { "hex": "#F0C643", "source": "S03", "notes": "JS file-type badge glyph in file chips and diff headers" },
+        "file_badge_md": { "hex": "#6098EC", "source": "S03", "notes": "Markdown M↓ badge glyph in inline file links" }
+      }
+    }
+  },
+  "typography": {
+    "ui_sans_family": "Google Sans / Inter / SF Pro Text (open-source fallback: Inter)",
+    "mono_code_family": "JetBrains Mono / SF Mono / Fira Mono (bundled fallback: FiraMono)",
+    "base_body_size_px": 14.0,
+    "body_line_height": 1.55,
+    "composer_font_size_px": 14.0,
+    "artifact_h1_size_px": 22.0,
+    "artifact_h2_size_px": 17.5,
+    "artifact_h3_size_px": 15.0,
+    "code_block_font_size_px": 12.5,
+    "inline_code_font_size_px": 12.5,
+    "sidebar_item_font_size_px": 13.0,
+    "metadata_font_size_px": 12.0,
+    "conversation_max_width_px": 760.0,
+    "artifact_column_max_width_px": 820.0
+  },
+  "layout_and_radii": {
+    "left_sidebar_width_px": 256.0,
+    "top_bar_height_px": 44.0,
+    "side_panel_tab_bar_height_px": 40.0,
+    "overview_panel_width_px": 276.0,
+    "artifact_outline_rail_width_px": 210.0,
+    "composer_corner_radius_px": 16.0,
+    "card_corner_radius_px": 12.0,
+    "popover_corner_radius_px": 12.0,
+    "user_bubble_corner_radius_px": 14.0,
+    "pill_button_radius_px": 999.0,
+    "inline_code_radius_px": 5.0,
+    "caret_width_px": 1.8,
+    "divider_thickness_px": 1.0
+  }
+}
