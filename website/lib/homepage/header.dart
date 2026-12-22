@@ -6,6 +6,7 @@ import "package:website/elephant/elephant_page.dart";
 import "package:website/feather/feather_page.dart";
 import "package:website/spindle/spindle_page.dart";
 import "package:website/super_docs/super_docs_page.dart";
+import "package:website/super_messenger/super_messenger_page.dart";
 
 class Header extends StatelessWidget {
   const Header({super.key, required this.displayCollapsedNavigation});
@@ -21,7 +22,10 @@ class Header extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildLogo(),
-          if (!displayCollapsedNavigation) _buildNavBar(context),
+          if (!displayCollapsedNavigation) ...[
+            const SizedBox(width: 16),
+            Flexible(child: _buildNavBar(context)),
+          ],
         ],
       ),
     );
@@ -36,48 +40,48 @@ class Header extends StatelessWidget {
   }
 
   Widget _buildNavBar(BuildContext context) {
-    return const Row(
+    return const Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
       children: [
+        _RouteLink(
+          routeName: SuperMessengerPage.routeName,
+          child: Text("Super Messenger Demo"),
+        ),
         _RouteLink(
           routeName: SpindlePage.routeName,
           child: Text("Spindle Demo"),
         ),
-        SizedBox(width: 4),
         _RouteLink(
           routeName: FeatherPage.routeName,
           child: Text("Feather Demo"),
         ),
-        SizedBox(width: 4),
         _RouteLink(
           routeName: SuperDocsPage.routeName,
           child: Text("Super Docs Demo"),
         ),
-        SizedBox(width: 4),
         _RouteLink(
           routeName: BylinePage.routeName,
           child: Text("Byline Demo"),
         ),
-        SizedBox(width: 4),
         _RouteLink(
           routeName: AmberPage.routeName,
           child: Text("Amber Demo"),
         ),
-        SizedBox(width: 4),
         _RouteLink(
           routeName: ElephantPage.routeName,
           child: Text("Elephant Demo"),
         ),
-        SizedBox(width: 4),
         _Link(
           url: "https://github.com/superlistapp/super_editor",
           child: Text("Github"),
         ),
-        SizedBox(width: 4),
         _Link(
           url: "https://github.com/superlistapp/super_editor/wiki",
           child: Text("Docs"),
         ),
-        SizedBox(width: 12),
         _DownloadButton(),
       ],
     );
@@ -162,6 +166,12 @@ class _DrawerLayoutState extends State<DrawerLayout> {
                   Column(
                     children: [
                       const SizedBox(height: 16),
+                      _RouteLink(
+                        routeName: SuperMessengerPage.routeName,
+                        onBeforeNavigate: _toggle,
+                        child: const Text("Super Messenger Demo"),
+                      ),
+                      const SizedBox(height: 8),
                       _RouteLink(
                         routeName: SpindlePage.routeName,
                         onBeforeNavigate: _toggle,
