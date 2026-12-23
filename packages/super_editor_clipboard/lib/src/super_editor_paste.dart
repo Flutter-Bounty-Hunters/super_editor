@@ -5,6 +5,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_clipboard/super_clipboard.dart";
 import "package:super_editor/super_editor.dart";
+import "package:super_editor_clipboard/src/document_copy.dart";
 import "package:super_editor_clipboard/src/editor_paste.dart";
 import "package:super_editor_clipboard/src/logging.dart";
 import "package:super_editor_clipboard/src/plugin/ios/super_editor_clipboard_ios_plugin.dart";
@@ -47,8 +48,13 @@ ExecutionInstruction pasteRichTextOnCmdCtrlV({
 /// before they reach Flutter, and redirects those calls to this controller. This controller
 /// then uses `super_clipboard` to inspect what's being pasted, and then take the appropriate
 /// [Editor] action.
+///
+/// It also intercepts "copy" and "cut" on the native iOS popover toolbar, which Flutter
+/// implements by copying the plain text of the IME, and instead copies the selection
+/// as rich text with a plain text fallback. Override [onUserRequestedCopy] and
+/// [onUserRequestedCut] to copy differently.
 class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosControlsController
-    implements CustomPasteDelegate {
+    implements CustomPasteDelegate, CustomCopyDelegate {
   SuperEditorIosControlsControllerWithNativePaste({
     required this.editor,
     required this.documentLayoutResolver,
@@ -75,6 +81,7 @@ class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosCont
       SECLog.pasteIOS.fine("SuperEditorIosControlsControllerWithNativePaste is releasing paste");
     }
     SuperEditorClipboardIosPlugin.disableCustomPaste(this);
+    SuperEditorClipboardIosPlugin.disableCustomCopy(this);
     SuperEditorClipboardIosPlugin.releasePasteOwnership(this);
 
     shouldShowToolbar.removeListener(_onToolbarVisibilityChange);
@@ -118,6 +125,7 @@ class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosCont
       SECLog.pasteIOS.fine("SuperEditorIosControlsControllerWithNativePaste is taking over paste on toolbar show");
       SuperEditorClipboardIosPlugin.takePasteOwnership(this);
       SuperEditorClipboardIosPlugin.enableCustomPaste(this, this);
+      SuperEditorClipboardIosPlugin.enableCustomCopy(this, this);
     } else {
       // The native iOS toolbar is no longer visible.
       SECLog.pasteIOS.fine("SuperEditorIosControlsControllerWithNativePaste is releasing paste on toolbar hide");
@@ -135,6 +143,37 @@ class SuperEditorIosControlsControllerWithNativePaste extends SuperEditorIosCont
       customValueInserters: _customValueInserters,
       ignoredHtmlTags: _ignoredHtmlTags,
     );
+  }
+
+  @override
+  Future<void> onUserRequestedCopy() async {
+    SECLog.pasteIOS.fine("User requested to copy - copying as rich text");
+    final selection = editor.composer.selection;
+    if (selection == null || selection.isCollapsed) {
+      return;
+    }
+
+    await editor.document.copyAsRichTextWithPlainTextFallback(selection: selection);
+  }
+
+  @override
+  Future<void> onUserRequestedCut() async {
+    SECLog.pasteIOS.fine("User requested to cut - copying as rich text and deleting the selection");
+    final selection = editor.composer.selection;
+    if (selection == null || selection.isCollapsed) {
+      return;
+    }
+
+    // The copy serializes the selection before it returns, so the selection can be
+    // deleted while the clipboard is written.
+    final copy = editor.document.copyAsRichTextWithPlainTextFallback(selection: selection);
+    CommonEditorOperations(
+      document: editor.document,
+      editor: editor,
+      composer: editor.composer,
+      documentLayoutResolver: documentLayoutResolver,
+    ).deleteSelection(TextAffinity.downstream);
+    await copy;
   }
 }
 

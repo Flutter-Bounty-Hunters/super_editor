@@ -12,7 +12,16 @@ class SuperEditorClipboardIosPlugin {
   static const messageToPlatformDisableCustomPaste = "disableCustomPaste";
 
   @visibleForTesting
+  static const messageToPlatformEnableCustomCopy = "enableCustomCopy";
+  @visibleForTesting
+  static const messageToPlatformDisableCustomCopy = "disableCustomCopy";
+
+  @visibleForTesting
   static const messageFromPlatformPaste = "paste";
+  @visibleForTesting
+  static const messageFromPlatformCopy = "copy";
+  @visibleForTesting
+  static const messageFromPlatformCut = "cut";
 
   /// Returns `true` if paste functionality currently has an owner, or `false` if nothing
   /// currently owns the native paste functionality.
@@ -36,7 +45,8 @@ class SuperEditorClipboardIosPlugin {
   static bool isPasteOwner(Object owner) => _pasteOwner == owner;
 
   /// Makes the [newOwner] the owner of native paste functionality, which can then
-  /// call [enableCustomPaste] and [disableCustomPaste].
+  /// call [enableCustomPaste], [disableCustomPaste], [enableCustomCopy] and
+  /// [disableCustomCopy].
   static void takePasteOwnership(Object newOwner) {
     _pasteOwner = newOwner;
   }
@@ -48,8 +58,9 @@ class SuperEditorClipboardIosPlugin {
     }
 
     // Paste ownership was released, so there's currently no paste owner.
-    // Therefore, disable custom native paste.
+    // Therefore, disable custom native paste, copy and cut.
     disableCustomPaste(_pasteOwner!);
+    disableCustomCopy(_pasteOwner!);
 
     _pasteOwner = null;
   }
@@ -77,16 +88,15 @@ class SuperEditorClipboardIosPlugin {
   }
 
   static Future<void> _onMessageFromPlatform(MethodCall call) async {
-    if (call.method != messageFromPlatformPaste) {
-      return;
+    switch (call.method) {
+      case messageFromPlatformPaste:
+        // TODO: Log a warning if we're missing a delegate
+        _customPasteDelegate?.onUserRequestedPaste();
+      case messageFromPlatformCopy:
+        _customCopyDelegate?.onUserRequestedCopy();
+      case messageFromPlatformCut:
+        _customCopyDelegate?.onUserRequestedCut();
     }
-
-    if (_customPasteDelegate == null) {
-      // TODO: Log a warning that we're missing a delegate
-      return;
-    }
-
-    _customPasteDelegate!.onUserRequestedPaste();
   }
 
   /// Disables our override of Flutter's iOS paste behavior, returning to Flutter's original
@@ -99,6 +109,49 @@ class SuperEditorClipboardIosPlugin {
     _customPasteDelegate = null;
     unawaited(methodChannel.invokeMethod(messageToPlatformDisableCustomPaste));
   }
+
+  static CustomCopyDelegate? _customCopyDelegate;
+
+  /// Overrides Flutter's built-in iOS copy and cut behavior by instead calling a
+  /// method on the [delegate] when the user presses "copy" or "cut".
+  ///
+  /// Flutter's own copy and cut put the plain text of the IME on the clipboard,
+  /// which loses everything that the IME's text can't represent, such as styles,
+  /// links and non-text content.
+  ///
+  /// Does nothing unless the given [owner] is currently the owner of this plugin.
+  static void enableCustomCopy(Object owner, CustomCopyDelegate delegate) {
+    if (owner != _pasteOwner) {
+      return;
+    }
+
+    if (_customCopyDelegate != null) {
+      // Custom copy is already enabled. Just replace the existing delegate
+      // with the new one.
+      _customCopyDelegate = delegate;
+      return;
+    }
+
+    _customCopyDelegate = delegate;
+
+    unawaited(methodChannel.invokeMethod(messageToPlatformEnableCustomCopy));
+    methodChannel.setMethodCallHandler(_onMessageFromPlatform);
+  }
+
+  /// Disables our override of Flutter's iOS copy and cut behavior, returning to
+  /// Flutter's original copy and cut behavior.
+  static void disableCustomCopy(Object owner) {
+    if (owner != _pasteOwner) {
+      return;
+    }
+
+    if (_customCopyDelegate == null) {
+      return;
+    }
+
+    _customCopyDelegate = null;
+    unawaited(methodChannel.invokeMethod(messageToPlatformDisableCustomCopy));
+  }
 }
 
 /// Delegate that implements the iOS paste behavior when the user taps on "paste"
@@ -108,4 +161,15 @@ class SuperEditorClipboardIosPlugin {
 /// with the content.
 abstract class CustomPasteDelegate {
   void onUserRequestedPaste();
+}
+
+/// Delegate that implements the iOS copy and cut behavior when the user taps on
+/// "copy" or "cut" on the native iOS popover toolbar.
+///
+/// It's the delegate's responsibility to write the selected content to the
+/// clipboard and, for cut, to delete it.
+abstract class CustomCopyDelegate {
+  void onUserRequestedCopy();
+
+  void onUserRequestedCut();
 }
