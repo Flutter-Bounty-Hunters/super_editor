@@ -87,6 +87,49 @@ void main() {
       // Release the gesture so the test system doesn't complain.
       await gesture.up();
     });
+
+    group("triple tap", () {
+      testWidgetsOnAllPlatforms("on an empty paragraph selects the paragraph and its line break", (tester) async {
+        final editor = await _pumpScaffold(tester, document: _createDocumentWithEmptyMiddleParagraph());
+
+        await tester.tripleTapInParagraph("2", 0);
+
+        expect(
+          editor.composer.selection,
+          const DocumentSelection(
+            base: DocumentPosition(nodeId: "2", nodePosition: TextNodePosition(offset: 0)),
+            extent: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 0)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("on an empty last paragraph places a caret in it", (tester) async {
+        final editor = await _pumpScaffold(tester, document: _createDocumentWithEmptyLastParagraph());
+
+        await tester.tripleTapInParagraph("2", 0);
+
+        expect(
+          editor.composer.selection,
+          const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "2", nodePosition: TextNodePosition(offset: 0)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("on a paragraph with text selects only that paragraph", (tester) async {
+        final editor = await _pumpScaffold(tester, document: _createDocumentWithEmptyMiddleParagraph());
+
+        await tester.tripleTapInParagraph("3", 2);
+
+        expect(
+          editor.composer.selection,
+          const DocumentSelection(
+            base: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 0)),
+            extent: DocumentPosition(nodeId: "3", nodePosition: TextNodePosition(offset: 15)),
+          ),
+        );
+      });
+    });
   });
 }
 
@@ -111,4 +154,23 @@ Future<Editor> _pumpScaffold(
   );
 
   return editor;
+}
+
+MutableDocument _createDocumentWithEmptyMiddleParagraph() {
+  return MutableDocument(
+    nodes: [
+      ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+      ParagraphNode(id: "2", text: AttributedText()),
+      ParagraphNode(id: "3", text: AttributedText("Third paragraph")),
+    ],
+  );
+}
+
+MutableDocument _createDocumentWithEmptyLastParagraph() {
+  return MutableDocument(
+    nodes: [
+      ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+      ParagraphNode(id: "2", text: AttributedText()),
+    ],
+  );
 }

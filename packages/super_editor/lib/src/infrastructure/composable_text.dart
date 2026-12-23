@@ -28,6 +28,8 @@ abstract class TextComposable {
 
   /// Returns a [TextNodeSelection] that encompasses all text surrounding
   /// [textPosition] that isn't broken by newlines.
+  ///
+  /// When the text is empty, returns a caret at offset 0.
   TextNodeSelection getContiguousTextSelectionAt(TextNodePosition textPosition);
 
   /// Returns the [TextNodePosition] that corresponds to a text location
