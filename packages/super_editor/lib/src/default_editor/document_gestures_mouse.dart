@@ -515,7 +515,11 @@ class _DocumentMouseInteractorState extends State<DocumentMouseInteractor> with 
     required DocumentPosition docPosition,
     required DocumentLayout docLayout,
   }) {
-    final newSelection = getParagraphSelection(docPosition: docPosition, docLayout: docLayout);
+    final newSelection = getTripleTapSelection(
+      document: widget.document,
+      docPosition: docPosition,
+      docLayout: docLayout,
+    );
     if (newSelection != null) {
       widget.editor.execute([
         ChangeSelectionRequest(

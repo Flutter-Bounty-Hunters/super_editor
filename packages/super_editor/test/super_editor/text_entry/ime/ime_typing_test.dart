@@ -217,6 +217,68 @@ void main() {
       });
     });
 
+    group("typing over a selection that ends at the start of the next paragraph >", () {
+      testWidgetsOnAllPlatforms("replaces the selection when the IME deletes and then inserts", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(_createDocumentWithEmptyMiddleParagraph())
+            .withInputSource(TextInputSource.ime)
+            .pump();
+
+        // Select the empty paragraph and its line break.
+        await tester.tripleTapInParagraph("2", 0);
+
+        // Type a character, which the IME reports as a deletion of the selection
+        // followed by an insertion.
+        await tester.typeImeText("x");
+
+        final document = SuperEditorInspector.findDocument()!;
+        expect(document.length, 2);
+        expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
+        expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "xThird paragraph");
+        expect(
+          SuperEditorInspector.findDocumentSelection(),
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: document.getNodeAt(1)!.id, nodePosition: const TextNodePosition(offset: 1)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("replaces the selection when the IME sends a replacement", (tester) async {
+        await tester //
+            .createDocument()
+            .withCustomContent(_createDocumentWithEmptyMiddleParagraph())
+            .withInputSource(TextInputSource.ime)
+            .pump();
+
+        // Select the empty paragraph and its line break.
+        await tester.tripleTapInParagraph("2", 0);
+
+        // Type a character, which the IME reports as a single replacement of the
+        // selection.
+        //
+        // We have to use implementation details to send the simulated IME deltas
+        // because Flutter doesn't have any testing tools for IME deltas.
+        final imeInteractor = find.byType(SuperEditorImeInteractor).evaluate().first;
+        final deltaClient = ((imeInteractor as StatefulElement).state as ImeInputOwner).imeClient;
+        final imeValue = deltaClient.currentTextEditingValue!;
+        await tester.ime.sendDeltas([
+          TextEditingDeltaReplacement(
+            oldText: imeValue.text,
+            replacementText: "x",
+            replacedRange: imeValue.selection,
+            selection: TextSelection.collapsed(offset: imeValue.selection.start + 1),
+            composing: TextRange.empty,
+          ),
+        ]);
+
+        final document = SuperEditorInspector.findDocument()!;
+        expect(document.length, 2);
+        expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
+        expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "xThird paragraph");
+      });
+    });
+
     group("deletion >", () {
       testWidgetsOnWebDesktop("merges paragraphs backspace at the beginning of a paragraph", (tester) async {
         await tester //
@@ -260,4 +322,14 @@ Paragraph two
       });
     });
   });
+}
+
+MutableDocument _createDocumentWithEmptyMiddleParagraph() {
+  return MutableDocument(
+    nodes: [
+      ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+      ParagraphNode(id: "2", text: AttributedText()),
+      ParagraphNode(id: "3", text: AttributedText("Third paragraph")),
+    ],
+  );
 }

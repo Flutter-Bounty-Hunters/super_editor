@@ -395,6 +395,17 @@ class TextDeltasDocumentEditor {
     // Update the local IME value that changes with each delta.
     _previousImeValue = delta.apply(_previousImeValue);
 
+    // Update the IME to document serialization based on the deletion. A
+    // deletion can remove whole nodes, e.g., an empty paragraph that's merged
+    // into the next one. A later delta in the same batch would otherwise map
+    // its offsets through ranges that point at nodes that no longer exist.
+    _serializedDoc = DocumentImeSerializer(
+      document,
+      selection.value!,
+      composingRegion.value,
+      _serializedDoc.didPrependPlaceholder ? PrependedCharacterPolicy.include : PrependedCharacterPolicy.exclude,
+    );
+
     editorImeLog.fine("Deletion operation complete");
   }
 
