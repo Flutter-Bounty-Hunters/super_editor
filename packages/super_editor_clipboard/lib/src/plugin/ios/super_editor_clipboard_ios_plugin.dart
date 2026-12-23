@@ -40,6 +40,8 @@ class SuperEditorClipboardIosPlugin {
 
   static CustomPasteDelegate? _customPasteDelegate;
 
+  static CustomCopyDelegate? _customCopyDelegate;
+
   /// Returns `true` if the given [owner] is currently the owner of the native paste functionality,
   /// or `false` if it's not.
   static bool isPasteOwner(Object owner) => _pasteOwner == owner;
@@ -109,8 +111,6 @@ class SuperEditorClipboardIosPlugin {
     _customPasteDelegate = null;
     unawaited(methodChannel.invokeMethod(messageToPlatformDisableCustomPaste));
   }
-
-  static CustomCopyDelegate? _customCopyDelegate;
 
   /// Overrides Flutter's built-in iOS copy and cut behavior by instead calling a
   /// method on the [delegate] when the user presses "copy" or "cut".
