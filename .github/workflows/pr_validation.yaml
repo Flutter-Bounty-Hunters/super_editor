@@ -465,7 +465,7 @@ jobs:
       - run: flutter analyze test
       - run: flutter analyze test_goldens
       - run: flutter analyze example
-      - run: flutter analyze pigeon
+      - run: flutter analyze tool
 
   analyze_super_editor_lints:
     runs-on: ubuntu-latest
