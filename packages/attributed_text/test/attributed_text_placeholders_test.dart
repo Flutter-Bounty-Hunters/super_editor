@@ -8,16 +8,16 @@ void main() {
       test("reports invalid placeholder positions", () {
         // Index less than zero.
         expect(
-          () => AttributedText("Hello, World!", null, {
-            -1: const _FakePlaceholder("bad-index"),
+          () => AttributedText("Hello, World!", null, const {
+            -1: _FakePlaceholder("bad-index"),
           }),
           throwsA(isA<AssertionError>()),
         );
 
         // Index beyond length.
         expect(
-          () => AttributedText("Hello, World!", null, {
-            14: const _FakePlaceholder("bad-index"),
+          () => AttributedText("Hello, World!", null, const {
+            14: _FakePlaceholder("bad-index"),
           }),
           throwsA(isA<AssertionError>()),
         );
@@ -28,33 +28,36 @@ void main() {
         // entry order isn't the same as content order, and also ensure that
         // equality doesn't care about the map order.
 
-        final order1 = AttributedText("Hello, World!", null, {
-          3: const _FakePlaceholder("first"),
-          6: const _FakePlaceholder("second"),
-          9: const _FakePlaceholder("third"),
+        final order1 = AttributedText("Hello, World!", null, const {
+          3: _FakePlaceholder("first"),
+          6: _FakePlaceholder("second"),
+          9: _FakePlaceholder("third"),
         });
 
-        final order2 = AttributedText("Hello, World!", null, {
-          6: const _FakePlaceholder("second"),
-          3: const _FakePlaceholder("first"),
-          9: const _FakePlaceholder("third"),
+        final order2 = AttributedText("Hello, World!", null, const {
+          6: _FakePlaceholder("second"),
+          3: _FakePlaceholder("first"),
+          9: _FakePlaceholder("third"),
         });
 
-        final order3 = AttributedText("Hello, World!", null, {
-          6: const _FakePlaceholder("second"),
-          9: const _FakePlaceholder("third"),
-          3: const _FakePlaceholder("first"),
+        final order3 = AttributedText("Hello, World!", null, const {
+          6: _FakePlaceholder("second"),
+          9: _FakePlaceholder("third"),
+          3: _FakePlaceholder("first"),
         });
 
-        final order4 = AttributedText("Hello, World!", null, {
-          9: const _FakePlaceholder("third"),
-          6: const _FakePlaceholder("second"),
-          3: const _FakePlaceholder("first"),
+        final order4 = AttributedText("Hello, World!", null, const {
+          9: _FakePlaceholder("third"),
+          6: _FakePlaceholder("second"),
+          3: _FakePlaceholder("first"),
         });
 
         expect(order1, equals(order2));
         expect(order1, equals(order3));
         expect(order1, equals(order4));
+        expect(order1.hashCode, equals(order2.hashCode));
+        expect(order1.hashCode, equals(order3.hashCode));
+        expect(order1.hashCode, equals(order4.hashCode));
       });
     });
 
@@ -64,8 +67,8 @@ void main() {
           AttributedText(
             "",
             null,
-            {
-              0: const _FakePlaceholder("only"),
+            const {
+              0: _FakePlaceholder("only"),
             },
           ).length,
           1,
@@ -77,10 +80,10 @@ void main() {
           AttributedText(
             "",
             null,
-            {
-              0: const _FakePlaceholder("one"),
-              1: const _FakePlaceholder("two"),
-              2: const _FakePlaceholder("three"),
+            const {
+              0: _FakePlaceholder("one"),
+              1: _FakePlaceholder("two"),
+              2: _FakePlaceholder("three"),
             },
           ).length,
           3,
@@ -92,8 +95,8 @@ void main() {
           AttributedText(
             "Hello, world! ",
             null,
-            {
-              14: const _FakePlaceholder("trailing"),
+            const {
+              14: _FakePlaceholder("trailing"),
             },
           ).length,
           15,
@@ -105,10 +108,10 @@ void main() {
           AttributedText(
             "Hello, world! ",
             null,
-            {
-              0: const _FakePlaceholder("leading"),
-              6: const _FakePlaceholder("middle"),
-              16: const _FakePlaceholder("trailing"),
+            const {
+              0: _FakePlaceholder("leading"),
+              6: _FakePlaceholder("middle"),
+              16: _FakePlaceholder("trailing"),
             },
           ).length,
           17,
@@ -117,10 +120,10 @@ void main() {
     });
 
     test("reports characters and placeholders at indices", () {
-      final text1 = AttributedText("HelloWorld", null, {
-        0: const _FakePlaceholder("one"),
-        6: const _FakePlaceholder("two"),
-        12: const _FakePlaceholder("three"),
+      final text1 = AttributedText("HelloWorld", null, const {
+        0: _FakePlaceholder("one"),
+        6: _FakePlaceholder("two"),
+        12: _FakePlaceholder("three"),
       });
 
       expect(text1.first, const _FakePlaceholder("one"));
@@ -129,8 +132,8 @@ void main() {
       expect(text1[11], "d");
       expect(text1.last, const _FakePlaceholder("three"));
 
-      final text2 = AttributedText("Hello World", null, {
-        0: const _FakePlaceholder("one"),
+      final text2 = AttributedText("Hello World", null, const {
+        0: _FakePlaceholder("one"),
       });
       expect(text2[11], "d");
       expect(text2.last, "d");
@@ -138,26 +141,26 @@ void main() {
 
     test("reports plain text value", () {
       expect(
-        AttributedText("", null, {
-          0: const _FakePlaceholder("only"),
+        AttributedText("", null, const {
+          0: _FakePlaceholder("only"),
         }).toPlainText(replacementCharacter: "�"),
         "�",
       );
 
       expect(
-        AttributedText("", null, {
-          0: const _FakePlaceholder("one"),
-          1: const _FakePlaceholder("two"),
-          2: const _FakePlaceholder("three"),
+        AttributedText("", null, const {
+          0: _FakePlaceholder("one"),
+          1: _FakePlaceholder("two"),
+          2: _FakePlaceholder("three"),
         }).toPlainText(replacementCharacter: "�"),
         "���",
       );
 
       expect(
-        AttributedText("HelloWorld", null, {
-          0: const _FakePlaceholder("one"),
-          6: const _FakePlaceholder("two"),
-          12: const _FakePlaceholder("three"),
+        AttributedText("HelloWorld", null, const {
+          0: _FakePlaceholder("one"),
+          6: _FakePlaceholder("two"),
+          12: _FakePlaceholder("three"),
         }).toPlainText(replacementCharacter: "�"),
         "�Hello�World�",
       );
@@ -166,10 +169,10 @@ void main() {
     group("plain text substring >", () {
       test("when placeholders are not in range", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            0: const _FakePlaceholder("leading"),
-            6: const _FakePlaceholder("middle"),
-            15: const _FakePlaceholder("trailing"),
+          AttributedText("Hello, world!", null, const {
+            0: _FakePlaceholder("leading"),
+            6: _FakePlaceholder("middle"),
+            15: _FakePlaceholder("trailing"),
           }).substring(1, 6),
           "Hello",
         );
@@ -177,10 +180,10 @@ void main() {
 
       test("with placeholders in the range", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            0: const _FakePlaceholder("leading"),
-            6: const _FakePlaceholder("middle"),
-            15: const _FakePlaceholder("trailing"),
+          AttributedText("Hello, world!", null, const {
+            0: _FakePlaceholder("leading"),
+            6: _FakePlaceholder("middle"),
+            15: _FakePlaceholder("trailing"),
           }).substring(0, 7),
           "Hello",
         );
@@ -190,19 +193,19 @@ void main() {
     group("equality >", () {
       test("only a single placeholder", () {
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("only"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("only"),
           }),
           equals(
-            AttributedText("", null, {
-              0: const _FakePlaceholder("only"),
+            AttributedText("", null, const {
+              0: _FakePlaceholder("only"),
             }),
           ),
         );
 
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("only"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("only"),
           }),
           isNot(
             equals(
@@ -215,8 +218,8 @@ void main() {
           AttributedText("", null),
           isNot(
             equals(
-              AttributedText("", null, {
-                0: const _FakePlaceholder("only"),
+              AttributedText("", null, const {
+                0: _FakePlaceholder("only"),
               }),
             ),
           ),
@@ -225,16 +228,16 @@ void main() {
 
       test("some of multiple placeholders", () {
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("one"),
-            1: const _FakePlaceholder("two"),
-            2: const _FakePlaceholder("three"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("one"),
+            1: _FakePlaceholder("two"),
+            2: _FakePlaceholder("three"),
           }),
           equals(
-            AttributedText("", null, {
-              0: const _FakePlaceholder("one"),
-              1: const _FakePlaceholder("two"),
-              2: const _FakePlaceholder("three"),
+            AttributedText("", null, const {
+              0: _FakePlaceholder("one"),
+              1: _FakePlaceholder("two"),
+              2: _FakePlaceholder("three"),
             }),
           ),
         );
@@ -243,20 +246,20 @@ void main() {
           AttributedText("", null),
           isNot(
             equals(
-              AttributedText("", null, {
-                0: const _FakePlaceholder("one"),
-                1: const _FakePlaceholder("two"),
-                2: const _FakePlaceholder("three"),
+              AttributedText("", null, const {
+                0: _FakePlaceholder("one"),
+                1: _FakePlaceholder("two"),
+                2: _FakePlaceholder("three"),
               }),
             ),
           ),
         );
 
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("one"),
-            1: const _FakePlaceholder("two"),
-            2: const _FakePlaceholder("three"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("one"),
+            1: _FakePlaceholder("two"),
+            2: _FakePlaceholder("three"),
           }),
           isNot(
             equals(
@@ -268,12 +271,12 @@ void main() {
 
       test("some text and a placeholder", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            5: const _FakePlaceholder("middle"),
+          AttributedText("Hello, world!", null, const {
+            5: _FakePlaceholder("middle"),
           }),
           equals(
-            AttributedText("Hello, world!", null, {
-              5: const _FakePlaceholder("middle"),
+            AttributedText("Hello, world!", null, const {
+              5: _FakePlaceholder("middle"),
             }),
           ),
         );
@@ -282,16 +285,16 @@ void main() {
           AttributedText("Hello, world!", null),
           isNot(
             equals(
-              AttributedText("Hello, world!", null, {
-                5: const _FakePlaceholder("middle"),
+              AttributedText("Hello, world!", null, const {
+                5: _FakePlaceholder("middle"),
               }),
             ),
           ),
         );
 
         expect(
-          AttributedText("Hello, world!", null, {
-            5: const _FakePlaceholder("middle"),
+          AttributedText("Hello, world!", null, const {
+            5: _FakePlaceholder("middle"),
           }),
           isNot(
             equals(
@@ -312,9 +315,9 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.bold, offset: 12, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            11: const _FakePlaceholder("trailing1"),
-            12: const _FakePlaceholder("trailing2"),
+          const {
+            11: _FakePlaceholder("trailing1"),
+            12: _FakePlaceholder("trailing2"),
           },
         );
 
@@ -341,8 +344,8 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 0, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                0: const _FakePlaceholder("only"),
+              const {
+                0: _FakePlaceholder("only"),
               }).copy(),
           AttributedText(
               "",
@@ -352,8 +355,8 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 0, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                0: const _FakePlaceholder("only"),
+              const {
+                0: _FakePlaceholder("only"),
               }),
         );
       });
@@ -368,10 +371,10 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 2, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                0: const _FakePlaceholder("one"),
-                1: const _FakePlaceholder("two"),
-                2: const _FakePlaceholder("three"),
+              const {
+                0: _FakePlaceholder("one"),
+                1: _FakePlaceholder("two"),
+                2: _FakePlaceholder("three"),
               }).copy(),
           AttributedText(
               "",
@@ -381,10 +384,10 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 2, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                0: const _FakePlaceholder("one"),
-                1: const _FakePlaceholder("two"),
-                2: const _FakePlaceholder("three"),
+              const {
+                0: _FakePlaceholder("one"),
+                1: _FakePlaceholder("two"),
+                2: _FakePlaceholder("three"),
               }),
         );
       });
@@ -399,8 +402,8 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 5, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                5: const _FakePlaceholder("middle"),
+              const {
+                5: _FakePlaceholder("middle"),
               }).copy(),
           AttributedText(
               "Hello, world!",
@@ -410,8 +413,8 @@ void main() {
                   SpanMarker(attribution: _bold, offset: 5, markerType: SpanMarkerType.end),
                 ],
               ),
-              {
-                5: const _FakePlaceholder("middle"),
+              const {
+                5: _FakePlaceholder("middle"),
               }),
         );
       });
@@ -420,58 +423,58 @@ void main() {
     group("copy span >", () {
       test("only a single placeholder", () {
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("only"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("only"),
           }).copyText(0, 1),
-          AttributedText("", null, {
-            0: const _FakePlaceholder("only"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("only"),
           }),
         );
       });
 
       test("some of multiple placeholders", () {
         expect(
-          AttributedText("", null, {
-            0: const _FakePlaceholder("one"),
-            1: const _FakePlaceholder("two"),
-            2: const _FakePlaceholder("three"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("one"),
+            1: _FakePlaceholder("two"),
+            2: _FakePlaceholder("three"),
           }).copyText(1, 3),
-          AttributedText("", null, {
-            0: const _FakePlaceholder("two"),
-            1: const _FakePlaceholder("three"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("two"),
+            1: _FakePlaceholder("three"),
           }),
         );
       });
 
       test("some text and a leading placeholder", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            0: const _FakePlaceholder("leading"),
+          AttributedText("Hello, world!", null, const {
+            0: _FakePlaceholder("leading"),
           }).copyText(0, 6),
-          AttributedText("Hello", null, {
-            0: const _FakePlaceholder("leading"),
+          AttributedText("Hello", null, const {
+            0: _FakePlaceholder("leading"),
           }),
         );
       });
 
       test("some text and a middle placeholder", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            5: const _FakePlaceholder("middle"),
+          AttributedText("Hello, world!", null, const {
+            5: _FakePlaceholder("middle"),
           }).copyText(0, 6),
-          AttributedText("Hello", null, {
-            5: const _FakePlaceholder("middle"),
+          AttributedText("Hello", null, const {
+            5: _FakePlaceholder("middle"),
           }),
         );
       });
 
       test("some text and a trailing placeholder", () {
         expect(
-          AttributedText("Hello, world!", null, {
-            13: const _FakePlaceholder("trailing"),
+          AttributedText("Hello, world!", null, const {
+            13: _FakePlaceholder("trailing"),
           }).copyText(7, 14),
-          AttributedText("world!", null, {
-            6: const _FakePlaceholder("trailing"),
+          AttributedText("world!", null, const {
+            6: _FakePlaceholder("trailing"),
           }),
         );
       });
@@ -494,8 +497,8 @@ void main() {
               ),
             ],
           ),
-          {
-            0: const _FakePlaceholder("leading"),
+          const {
+            0: _FakePlaceholder("leading"),
           },
         );
 
@@ -509,8 +512,8 @@ void main() {
                 SpanMarker(attribution: _bold, offset: 0, markerType: SpanMarkerType.end),
               ],
             ),
-            {
-              0: const _FakePlaceholder("leading"),
+            const {
+              0: _FakePlaceholder("leading"),
             },
           ),
         );
@@ -521,12 +524,12 @@ void main() {
       test("only a single placeholder", () {
         expect(
           AttributedText("Hello").copyAndAppend(
-            AttributedText("", null, {
-              0: const _FakePlaceholder("only"),
+            AttributedText("", null, const {
+              0: _FakePlaceholder("only"),
             }),
           ),
-          AttributedText("Hello", null, {
-            5: const _FakePlaceholder("only"),
+          AttributedText("Hello", null, const {
+            5: _FakePlaceholder("only"),
           }),
         );
       });
@@ -534,16 +537,16 @@ void main() {
       test("some of multiple placeholders", () {
         expect(
           AttributedText("Hello").copyAndAppend(
-            AttributedText("", null, {
-              0: const _FakePlaceholder("one"),
-              1: const _FakePlaceholder("two"),
-              2: const _FakePlaceholder("three"),
+            AttributedText("", null, const {
+              0: _FakePlaceholder("one"),
+              1: _FakePlaceholder("two"),
+              2: _FakePlaceholder("three"),
             }),
           ),
-          AttributedText("Hello", null, {
-            5: const _FakePlaceholder("one"),
-            6: const _FakePlaceholder("two"),
-            7: const _FakePlaceholder("three"),
+          AttributedText("Hello", null, const {
+            5: _FakePlaceholder("one"),
+            6: _FakePlaceholder("two"),
+            7: _FakePlaceholder("three"),
           }),
         );
       });
@@ -551,12 +554,12 @@ void main() {
       test("some text and a leading placeholder", () {
         expect(
           AttributedText("Hello").copyAndAppend(
-            AttributedText(", world!", null, {
-              0: const _FakePlaceholder("middle"),
+            AttributedText(", world!", null, const {
+              0: _FakePlaceholder("middle"),
             }),
           ),
-          AttributedText("Hello, world!", null, {
-            5: const _FakePlaceholder("middle"),
+          AttributedText("Hello, world!", null, const {
+            5: _FakePlaceholder("middle"),
           }),
         );
       });
@@ -564,12 +567,12 @@ void main() {
       test("some text and a middle placeholder", () {
         expect(
           AttributedText("Hello").copyAndAppend(
-            AttributedText(", world!", null, {
-              2: const _FakePlaceholder("middle"),
+            AttributedText(", world!", null, const {
+              2: _FakePlaceholder("middle"),
             }),
           ),
-          AttributedText("Hello, world!", null, {
-            7: const _FakePlaceholder("middle"),
+          AttributedText("Hello, world!", null, const {
+            7: _FakePlaceholder("middle"),
           }),
         );
       });
@@ -577,12 +580,12 @@ void main() {
       test("some text and a trailing placeholder", () {
         expect(
           AttributedText("Hello").copyAndAppend(
-            AttributedText(", world!", null, {
-              8: const _FakePlaceholder("trailing"),
+            AttributedText(", world!", null, const {
+              8: _FakePlaceholder("trailing"),
             }),
           ),
-          AttributedText("Hello, world!", null, {
-            13: const _FakePlaceholder("trailing"),
+          AttributedText("Hello, world!", null, const {
+            13: _FakePlaceholder("trailing"),
           }),
         );
       });
@@ -598,8 +601,8 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.bold, offset: 1, markerType: SpanMarkerType.start),
               SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
             ]),
-            {
-              0: const _FakePlaceholder("leading"),
+            const {
+              0: _FakePlaceholder("leading"),
             },
           ).copyAndAppend(
             AttributedText(", world!"),
@@ -610,8 +613,8 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.bold, offset: 1, markerType: SpanMarkerType.start),
               SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
             ]),
-            {
-              0: const _FakePlaceholder("leading"),
+            const {
+              0: _FakePlaceholder("leading"),
             },
           ),
         );
@@ -628,8 +631,8 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
               SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
             ]),
-            {
-              5: const _FakePlaceholder("trailing"),
+            const {
+              5: _FakePlaceholder("trailing"),
             },
           ).copyAndAppend(
             AttributedText(", world!"),
@@ -640,8 +643,8 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
               SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
             ]),
-            {
-              5: const _FakePlaceholder("trailing"),
+            const {
+              5: _FakePlaceholder("trailing"),
             },
           ),
         );
@@ -651,30 +654,30 @@ void main() {
     test("insert attributed text >", () {
       final empty = AttributedText("");
       final hello = empty.insert(
-        textToInsert: AttributedText("Hello", null, {
-          5: const _FakePlaceholder("middle"),
+        textToInsert: AttributedText("Hello", null, const {
+          5: _FakePlaceholder("middle"),
         }),
         startOffset: 0,
       );
       final helloWorld = hello.insert(
-        textToInsert: AttributedText(", World!", null, {
-          8: const _FakePlaceholder("trailing"),
+        textToInsert: AttributedText(", World!", null, const {
+          8: _FakePlaceholder("trailing"),
         }),
         startOffset: 6,
       );
 
       expect(
         hello,
-        AttributedText("Hello", null, {
-          5: const _FakePlaceholder("middle"),
+        AttributedText("Hello", null, const {
+          5: _FakePlaceholder("middle"),
         }),
       );
 
       expect(
         helloWorld,
-        AttributedText("Hello, World!", null, {
-          5: const _FakePlaceholder("middle"),
-          14: const _FakePlaceholder("trailing"),
+        AttributedText("Hello, World!", null, const {
+          5: _FakePlaceholder("middle"),
+          14: _FakePlaceholder("trailing"),
         }),
       );
     });
@@ -687,10 +690,10 @@ void main() {
             6: const _FakePlaceholder("middle"),
             14: const _FakePlaceholder("trailing"),
           }),
-          AttributedText("Hello, World!", null, {
-            0: const _FakePlaceholder("leading"),
-            6: const _FakePlaceholder("middle"),
-            14: const _FakePlaceholder("trailing"),
+          AttributedText("Hello, World!", null, const {
+            0: _FakePlaceholder("leading"),
+            6: _FakePlaceholder("middle"),
+            14: _FakePlaceholder("trailing"),
           }),
         );
       });
@@ -698,15 +701,15 @@ void main() {
       test("individual placeholder", () {
         expect(
           AttributedText().insertPlaceholder(0, const _FakePlaceholder("only")),
-          AttributedText("", null, {
-            0: const _FakePlaceholder("only"),
+          AttributedText("", null, const {
+            0: _FakePlaceholder("only"),
           }),
         );
 
         expect(
           AttributedText("Hello").insertPlaceholder(5, const _FakePlaceholder("only")),
-          AttributedText("Hello", null, {
-            5: const _FakePlaceholder("only"),
+          AttributedText("Hello", null, const {
+            5: _FakePlaceholder("only"),
           }),
         );
       });
@@ -722,15 +725,15 @@ void main() {
               SpanMarker(attribution: _bold, offset: 4, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            5: const _FakePlaceholder("middle"),
+          const {
+            5: _FakePlaceholder("middle"),
           },
         ).removeRegion(startOffset: 0, endOffset: 5),
         AttributedText(
           ", World!",
           null,
-          {
-            0: const _FakePlaceholder("middle"),
+          const {
+            0: _FakePlaceholder("middle"),
           },
         ),
       );
@@ -744,8 +747,8 @@ void main() {
               SpanMarker(attribution: _bold, offset: 5, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            5: const _FakePlaceholder("middle"),
+          const {
+            5: _FakePlaceholder("middle"),
           },
         ).removeRegion(startOffset: 3, endOffset: 10),
         AttributedText(
@@ -772,9 +775,9 @@ void main() {
               SpanMarker(attribution: ExpectedSpans.underline, offset: 12, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            11: const _FakePlaceholder("trailing1"),
-            12: const _FakePlaceholder("trailing2"),
+          const {
+            11: _FakePlaceholder("trailing1"),
+            12: _FakePlaceholder("trailing2"),
           },
         );
 

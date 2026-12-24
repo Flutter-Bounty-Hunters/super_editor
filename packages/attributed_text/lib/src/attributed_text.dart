@@ -17,8 +17,7 @@ final logging.Logger _log = attributionsLog;
 /// attributions. A common Flutter alternative is [TextSpan], but
 /// [TextSpan] does not support overlapping styles, and [TextSpan]
 /// is exclusively intended for visual text styles.
-// TODO: there is a mixture of mutable and immutable behavior in this class.
-//       Pick one or the other, or offer 2 classes: mutable and immutable (#113)
+@immutable
 class AttributedText {
   /// The default character that's inserted in place of placeholders when converting
   /// an [AttributedText] to plain text.
@@ -29,6 +28,63 @@ class AttributedText {
   /// `\uFFFD` is a similar character - it's the unicode character for replacing
   /// unknown characters, and looks like: �
   static const placeholderCharacter = "\uFFFC";
+
+  static String _buildTextWithPlaceholders(String text, Map<int, Object> placeholders) {
+    // ignore: prefer_asserts_with_message
+    assert(() {
+      // ^ Run this in an assert with a callback so that the validation doesn't run in
+      //   production and cost processor cycles.
+      _validatePlaceholderIndices(text, placeholders);
+      return true;
+    }());
+
+    if (placeholders.isEmpty) {
+      // There aren't any placeholders, so text with placeholders is the same as
+      // text without placeholders.
+      return text;
+    }
+
+    // Create a 2nd plain text representation that includes stand-in characters
+    // for placeholders.
+    final buffer = StringBuffer();
+    var start = 0;
+    var insertedPlaceholders = 0;
+
+    for (final entry in placeholders.entries) {
+      final textSegment = text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
+      buffer.write(textSegment);
+      start += textSegment.length;
+
+      buffer.write(placeholderCharacter);
+      start += 1;
+
+      insertedPlaceholders += 1;
+    }
+    if (start - insertedPlaceholders < text.length) {
+      buffer.write(text.substring(start - insertedPlaceholders, text.length));
+    }
+
+    return buffer.toString();
+  }
+
+  static void _validatePlaceholderIndices(String text, Map<int, Object> placeholders) {
+    // Ensure that none of the placeholders have negative indices.
+    assert(
+      placeholders.entries.where((entry) => entry.key < 0).isEmpty,
+      "All placeholders must have indices >= 0",
+    );
+
+    // Ensure that none of the placeholders sit beyond the end of the text and other
+    // placeholders.
+    int maxAllowableIndex = text.length;
+    for (final entry in placeholders.entries) {
+      if (entry.key > maxAllowableIndex) {
+        throw AssertionError("Invalid placeholder index. The index is too large. ${entry.key} -> ${entry.value}.");
+      }
+
+      maxAllowableIndex += 1;
+    }
+  }
 
   /// Constructs an [AttributedText] whose content is comprised by a combination
   /// of [text] and [placeholders], covered by the given attributed [spans].
@@ -51,77 +107,42 @@ class AttributedText {
     String? text,
     AttributedSpans? spans,
     Map<int, Object>? placeholders,
-  ])  : _text = text ?? "",
-        spans = spans ?? AttributedSpans() {
-    // Sort the placeholders map so that we can always assume the entries
-    // iterate in the placeholder content order. This knowledge is relied upon
-    // in multiple places in this class.
-    this.placeholders = Map.fromEntries(
-      placeholders?.entries.sorted((a, b) => a.key - b.key) ?? [],
-    );
+  ]) : this._fromSorted(
+          text: text ?? "",
+          spans: spans ?? AttributedSpans(),
+          // Sort the placeholders map so that we can always assume the entries
+          // iterate in the placeholder content order. This knowledge is relied upon
+          // in multiple places in this class.
+          placeholders: placeholders == null || placeholders.isEmpty
+              ? const {}
+              : Map<int, Object>.unmodifiable(
+                  Map<int, Object>.fromEntries(
+                    placeholders.entries.sorted((a, b) => a.key - b.key),
+                  ),
+                ),
+        );
 
-    // ignore: prefer_asserts_with_message
-    assert(() {
-      // ^ Run this in an assert with a callback so that the validation doesn't run in
-      //   production and cost processor cycles.
-      _validatePlaceholderIndices();
-      return true;
-    }());
+  AttributedText._fromSorted({
+    required String text,
+    required this.spans,
+    required this.placeholders,
+  })  : _text = text,
+        _textWithPlaceholders = _buildTextWithPlaceholders(text, placeholders);
 
-    if (this.placeholders.isEmpty) {
-      // There aren't any placeholders, so text with placeholders is the same as
-      // text without placeholders.
-      _textWithPlaceholders = _text;
-    } else {
-      // Create a 2nd plain text representation that includes stand-in characters
-      // for placeholders.
-      final buffer = StringBuffer();
-      var start = 0;
-      var insertedPlaceholders = 0;
-
-      for (final entry in this.placeholders.entries) {
-        final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
-        buffer.write(textSegment);
-        start += textSegment.length;
-
-        buffer.write(placeholderCharacter);
-        start += 1;
-
-        insertedPlaceholders += 1;
-      }
-      if (start - insertedPlaceholders < _text.length) {
-        buffer.write(_text.substring(start - insertedPlaceholders, _text.length));
-      }
-
-      _textWithPlaceholders = buffer.toString();
-    }
-  }
-
-  void _validatePlaceholderIndices() {
-    // Ensure that none of the placeholders have negative indices.
-    assert(
-      placeholders.entries.where((entry) => entry.key < 0).isEmpty,
-      "All placeholders must have indices >= 0",
-    );
-
-    // Ensure that none of the placeholders sit beyond the end of the text and other
-    // placeholders.
-    int maxAllowableIndex = _text.length;
-    for (final entry in placeholders.entries) {
-      if (entry.key > maxAllowableIndex) {
-        throw AssertionError("Invalid placeholder index. The index is too large. ${entry.key} -> ${entry.value}.");
-      }
-
-      maxAllowableIndex += 1;
-    }
-  }
+  const AttributedText._({
+    required String text,
+    required String textWithPlaceholders,
+    required this.spans,
+    required this.placeholders,
+  })  : _text = text,
+        _textWithPlaceholders = textWithPlaceholders;
 
   /// The text that this [AttributedText] attributes.
   @Deprecated("Use toPlainText() instead, so you can choose whether to include placeholder characters")
   String get text => _text;
   final String _text;
 
-  late final String _textWithPlaceholders;
+  final String _textWithPlaceholders;
 
   /// Returns the character or placeholder at offset zero.
   Object get first => placeholders[0] ?? _textWithPlaceholders[0];
@@ -169,7 +190,7 @@ class AttributedText {
   /// at index 3 comes before an entry whose placeholder is at index 5.
   ///
   /// In terms of [length], each placeholder is treated as a single character.
-  late final Map<int, Object> placeholders;
+  final Map<int, Object> placeholders;
 
   /// Returns the `length` of this [AttributedText], which includes the length
   /// of the plain text `String`, and the number of [placeholders].
@@ -368,10 +389,15 @@ class AttributedText {
   /// [AttributedSpans] with the given [newSpans].
   @useResult
   AttributedText replaceAttributions(AttributedSpans newSpans) {
-    return AttributedText(
-      _text,
-      newSpans,
-      Map.from(placeholders),
+    if (identical(newSpans, spans)) {
+      return this;
+    }
+
+    return AttributedText._(
+      text: _text,
+      textWithPlaceholders: _textWithPlaceholders,
+      spans: newSpans,
+      placeholders: placeholders,
     );
   }
 
@@ -402,10 +428,12 @@ class AttributedText {
 
   /// Copies all text and attributions from [range.start] to [range.end] (exclusive),
   /// and returns them as a new [AttributedText].
+  @useResult
   AttributedText copyTextInRange(SpanRange range) => copyText(range.start, range.end);
 
   /// Copies all text, attributions, and placeholders from [startOffset] to
   /// [endOffset], exclusive, and returns them as a new [AttributedText].
+  @useResult
   AttributedText copyText(int startOffset, [int? endOffset]) {
     _log.fine("start: $startOffset, end: $endOffset");
 
@@ -479,27 +507,20 @@ class AttributedText {
 
   /// Returns a copy of this [AttributedText] with the [other] text
   /// and attributions appended to the end.
+  @useResult
   AttributedText copyAndAppend(AttributedText other) {
     _log
       ..fine("our attributions before pushing them:")
       ..fine(spans.toString());
 
     if (other.isEmpty) {
-      _log.fine("`other` has no text. Returning a direct copy of ourselves.");
-      return AttributedText(
-        _text,
-        spans.copy(),
-        Map.from(placeholders),
-      );
+      _log.fine("`other` has no text. Returning ourselves.");
+      return this;
     }
 
     if (isEmpty) {
-      _log.fine("our `text` is empty. Returning a direct copy of the `other` text.");
-      return AttributedText(
-        other._text,
-        other.spans.copy(),
-        Map.from(other.placeholders),
-      );
+      _log.fine("our `text` is empty. Returning the `other` text.");
+      return other;
     }
 
     return AttributedText(
@@ -515,6 +536,7 @@ class AttributedText {
   /// Returns a copy of this [AttributedText] with [textToInsert] inserted
   /// at [startOffset], retaining whatever attributions are already applied
   /// to [textToInsert].
+  @useResult
   AttributedText insert({
     required AttributedText textToInsert,
     required int startOffset,
@@ -530,6 +552,7 @@ class AttributedText {
   /// Any attributions that span [startOffset] are applied to all
   /// of the inserted text. All spans that start after [startOffset]
   /// are pushed back by the length of [textToInsert].
+  @useResult
   AttributedText insertString({
     required String textToInsert,
     required int startOffset,
@@ -557,6 +580,7 @@ class AttributedText {
     return startText.copyAndAppend(insertedText).copyAndAppend(endText);
   }
 
+  @useResult
   AttributedText insertPlaceholders(Map<int, Object> placeholders) {
     var finalText = this;
     for (final entry in placeholders.entries) {
@@ -565,8 +589,9 @@ class AttributedText {
     return finalText;
   }
 
+  @useResult
   AttributedText insertPlaceholder(int index, Object placeholder) {
-    return AttributedText(_text, spans.copy(), {
+    return AttributedText(_text, spans, {
       // Insert existing placeholders that come before the new placeholder.
       ...Map.fromEntries(placeholders.entries.where((entry) => entry.key < index)),
       // Insert the new placeholder.
@@ -580,6 +605,7 @@ class AttributedText {
 
   /// Copies this [AttributedText] and removes  a region of text and attributions
   /// from [startOffset], inclusive, to [endOffset], exclusive.
+  @useResult
   AttributedText removeRegion({
     required int startOffset,
     required int endOffset,
@@ -711,16 +737,12 @@ class AttributedText {
   }
 
   /// Returns a copy of this [AttributedText].
-  AttributedText copy() {
-    return AttributedText(
-      _text,
-      spans.copy(),
-      Map.from(placeholders),
-    );
-  }
+  ///
+  /// Because [AttributedText] is immutable, this returns `this`.
+  @useResult
+  AttributedText copy() => this;
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is AttributedText &&
@@ -731,8 +753,11 @@ class AttributedText {
   }
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _text.hashCode ^ spans.hashCode ^ placeholders.hashCode;
+  int get hashCode => Object.hash(
+        _text,
+        spans,
+        const DeepCollectionEquality().hash(placeholders),
+      );
 
   @override
   String toString() {

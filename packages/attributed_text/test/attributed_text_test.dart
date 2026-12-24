@@ -199,7 +199,7 @@ void main() {
       });
 
       test("does not mutate original text on add, remove, toggle, or clear", () {
-        final original = AttributedText("abcdefghij", null, {5: "placeholder"});
+        final original = AttributedText("abcdefghij", null, const {5: "placeholder"});
 
         final added = original.addAttribution(ExpectedSpans.bold, const SpanRange(0, 10));
         expect(original.spans.markers, isEmpty);
@@ -232,32 +232,31 @@ void main() {
 
     group("equality", () {
       test("equivalent AttributedText are equal", () {
-        expect(
-          AttributedText(
-            "abcdefghij",
-            AttributedSpans(
-              attributions: const [
-                SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-              ],
-            ),
-          ),
-          equals(
-            AttributedText(
-              "abcdefghij",
-              AttributedSpans(
-                attributions: const [
-                  SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                  SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                  SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                  SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-                ],
-              ),
-            ),
+        final text1 = AttributedText(
+          "abcdefghij",
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+            ],
           ),
         );
+        final text2 = AttributedText(
+          "abcdefghij",
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+
+        expect(text1, equals(text2));
+        expect(text1.hashCode, equals(text2.hashCode));
       });
 
       test("different text are not equal", () {
@@ -853,7 +852,9 @@ void main() {
           "Sample Text",
         );
 
-        expect(attributedText.copy(), AttributedText("Sample Text"));
+        final copied = attributedText.copy();
+        expect(copied, AttributedText("Sample Text"));
+        expect(identical(copied, attributedText), isTrue);
       });
 
       test("copies an AttributedText with attributions", () {
@@ -885,8 +886,9 @@ void main() {
           ),
         );
 
+        final copied = attributedText.copy();
         expect(
-          attributedText.copy(),
+          copied,
           AttributedText(
             "abcdefghij",
             AttributedSpans(
@@ -915,6 +917,42 @@ void main() {
             ),
           ),
         );
+        expect(identical(copied, attributedText), isTrue);
+      });
+    });
+
+    group("immutability >", () {
+      test("mutating the input placeholders map does not affect AttributedText", () {
+        final inputPlaceholders = <int, Object>{
+          0: "first",
+          6: "second",
+        };
+
+        final text = AttributedText("Hello", null, inputPlaceholders);
+        inputPlaceholders.clear();
+
+        expect(text.placeholders, {0: "first", 6: "second"});
+        expect(text.length, 7);
+      });
+
+      test("placeholders map cannot be mutated externally", () {
+        final textWithPlaceholders = AttributedText("Hello", null, const {0: "first"});
+        expect(() => textWithPlaceholders.placeholders[1] = "second", throwsUnsupportedError);
+        expect(textWithPlaceholders.placeholders.clear, throwsUnsupportedError);
+
+        final textWithoutPlaceholders = AttributedText("Hello");
+        expect(() => textWithoutPlaceholders.placeholders[0] = "first", throwsUnsupportedError);
+        expect(textWithoutPlaceholders.placeholders.clear, throwsUnsupportedError);
+      });
+
+      test("replaceAttributions returns identical instance when spans are unchanged and shares placeholders", () {
+        final text = AttributedText("Hello", null, const {0: "first"});
+
+        expect(identical(text.replaceAttributions(text.spans), text), isTrue);
+
+        final updated = text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+        expect(identical(updated.placeholders, text.placeholders), isTrue);
+        expect(updated.toPlainText(), text.toPlainText());
       });
     });
   });
