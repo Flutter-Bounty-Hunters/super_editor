@@ -946,6 +946,64 @@ void main() {
         expect(collapsedSpans[2].attributions.length, 1);
         expect(collapsedSpans[2].attributions.first, ExpectedSpans.italics);
       });
+
+      test("returns spans with unmodifiable attribution sets", () {
+        final emptyCollapsed = AttributedSpans().collapseSpans(contentLength: 10);
+        expect(
+          () => emptyCollapsed.first.attributions.add(ExpectedSpans.bold),
+          throwsUnsupportedError,
+        );
+
+        final attributedCollapsed = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+          ],
+        ).collapseSpans(contentLength: 10);
+
+        for (final span in attributedCollapsed) {
+          expect(
+            () => span.attributions.add(ExpectedSpans.italics),
+            throwsUnsupportedError,
+          );
+          expect(
+            () => span.attributions.remove(ExpectedSpans.bold),
+            throwsUnsupportedError,
+          );
+        }
+      });
+    });
+
+    group("MultiAttributionSpan", () {
+      test("copyWith returns a span with an unmodifiable attribution set", () {
+        final span = MultiAttributionSpan(
+          attributions: {ExpectedSpans.bold},
+          start: 0,
+          end: 5,
+        );
+
+        final copied = span.copyWith(end: 8);
+        expect(
+          () => copied.attributions.add(ExpectedSpans.italics),
+          throwsUnsupportedError,
+        );
+      });
+
+      test("equal MultiAttributionSpans have equal hashCodes", () {
+        final span1 = MultiAttributionSpan(
+          attributions: {ExpectedSpans.bold, ExpectedSpans.italics},
+          start: 0,
+          end: 5,
+        );
+        final span2 = MultiAttributionSpan(
+          attributions: {ExpectedSpans.italics, ExpectedSpans.bold},
+          start: 0,
+          end: 5,
+        );
+
+        expect(span1, equals(span2));
+        expect(span1.hashCode, equals(span2.hashCode));
+      });
     });
 
     group("equality", () {

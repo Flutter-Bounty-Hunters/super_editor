@@ -1046,15 +1046,12 @@ class AttributedSpans {
 
     if (_markers.isEmpty || _markers.first.offset > contentLength - 1) {
       // There is content but no attributions that apply to it.
-      // A mutable set, like the spans built below, so callers can treat every returned span alike.
-      // ignore: prefer_const_literals_to_create_immutables
-      return [MultiAttributionSpan(attributions: {}, start: 0, end: contentLength - 1)];
+      return [MultiAttributionSpan(attributions: const {}, start: 0, end: contentLength - 1)];
     }
 
     final collapsedSpans = <MultiAttributionSpan>[];
-    // The set must be mutable, because the loop below adds and removes attributions as it walks the markers.
-    // ignore: prefer_const_literals_to_create_immutables
-    var currentSpan = MultiAttributionSpan(attributions: {}, start: 0, end: contentLength - 1);
+    final activeAttributions = <Attribution>{};
+    var currentStart = 0;
 
     _log.fine("walking list of markers to determine collapsed spans.");
     for (final marker in _markers) {
@@ -1065,52 +1062,61 @@ class AttributedSpans {
         break;
       }
 
-      if ((marker.isStart && marker.offset > currentSpan.start) ||
-          (marker.isEnd && marker.offset >= currentSpan.start)) {
-        // We reached the boundary between the current span and the next.  Finalize the current span, commit it, and
+      if ((marker.isStart && marker.offset > currentStart) ||
+          (marker.isEnd && marker.offset >= currentStart)) {
+        // We reached the boundary between the current span and the next. Finalize the current span, commit it, and
         // prepare the next one.
         _log.fine(
             'encountered a span boundary with ${marker.isStart ? "a start" : "an end"} marker at offset ${marker.offset}.');
 
         // Calculate the end of the current span.
         //
-        // If the current marker is an end marker, then the current span at that marker. Otherwise, if the
-        // marker is an start marker, the current span ends 1 unit before the marker.
+        // If the current marker is an end marker, then the current span ends at that marker. Otherwise, if the
+        // marker is a start marker, the current span ends 1 unit before the marker.
         final currentEnd = marker.isEnd ? marker.offset : marker.offset - 1;
 
         // Commit the completed span.
-        collapsedSpans.add(currentSpan.copyWith(end: currentEnd));
+        collapsedSpans.add(
+          MultiAttributionSpan(
+            attributions: Set.unmodifiable(activeAttributions),
+            start: currentStart,
+            end: currentEnd,
+          ),
+        );
         _log.fine("committed span ${collapsedSpans.last}");
 
         // Calculate the start of the next span.
         //
         // If the current marker is a start marker, then the next span begins at that marker. Otherwise, if the
         // marker is an end marker, the next span begins 1 unit after the marker.
-        final nextStart = marker.isStart ? marker.offset : marker.offset + 1;
-
-        // Create the next span and continue consumeing markers
-        currentSpan = currentSpan.copyWith(start: nextStart);
-        _log.fine("new current span is $currentSpan");
+        currentStart = marker.isStart ? marker.offset : marker.offset + 1;
+        _log.fine("new current start is $currentStart");
       }
 
-      // By the time we get here, we are guaranteed that the current marker should modify the current span. Apply
-      // changes based on the type of the marker.
+      // By the time we get here, we are guaranteed that the current marker should modify the active attributions.
+      // Apply changes based on the type of the marker.
       if (marker.isStart) {
-        // Add the new attribution to the current span.
-        currentSpan.attributions.add(marker.attribution);
-        _log.fine("merging ${marker.attribution}, current span is now $currentSpan.");
+        // Add the new attribution to the active set.
+        activeAttributions.add(marker.attribution);
+        _log.fine("merging ${marker.attribution}, active attributions are now $activeAttributions.");
       } else if (marker.isEnd) {
-        // Remove the ending attribution from the current span.
-        currentSpan.attributions.remove(marker.attribution);
-        _log.fine("removing attribution ${marker.attribution}, current span is now $currentSpan.");
+        // Remove the ending attribution from the active set.
+        activeAttributions.remove(marker.attribution);
+        _log.fine("removing attribution ${marker.attribution}, active attributions are now $activeAttributions.");
       }
     }
 
     if (collapsedSpans.isNotEmpty && collapsedSpans.last.end < contentLength - 1) {
       // The last span committed during the loop does not reach the end of the requested content range. We either ran
-      // out of markers or the remaining markers are outside the content range. In both cases the value in currentSpan
-      // should already have the correct start, end, and attributions values to cover the remaining content.
-      collapsedSpans.add(currentSpan);
+      // out of markers or the remaining markers are outside the content range. In both cases, currentStart and
+      // activeAttributions cover the remaining content.
+      collapsedSpans.add(
+        MultiAttributionSpan(
+          attributions: Set.unmodifiable(activeAttributions),
+          start: currentStart,
+          end: contentLength - 1,
+        ),
+      );
       _log.fine("committing last span to cover requested content length of $contentLength: ${collapsedSpans.last}");
     }
 
@@ -1299,7 +1305,7 @@ class MultiAttributionSpan {
     int? end,
   }) =>
       MultiAttributionSpan(
-        attributions: attributions ?? {...this.attributions},
+        attributions: Set.unmodifiable(attributions ?? this.attributions),
         start: start ?? this.start,
         end: end ?? this.end,
       );
@@ -1317,7 +1323,7 @@ class MultiAttributionSpan {
           const DeepCollectionEquality().equals(attributions, other.attributions);
 
   @override
-  int get hashCode => attributions.hashCode ^ start.hashCode ^ end.hashCode;
+  int get hashCode => const DeepCollectionEquality.unordered().hash(attributions) ^ start.hashCode ^ end.hashCode;
 }
 
 /// Returns `true` when the given [candidate] [Attribution] matches the desired condition.
