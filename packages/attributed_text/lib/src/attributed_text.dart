@@ -4,6 +4,7 @@ import "package:attributed_text/src/logging.dart";
 import "package:attributed_text/src/span_range.dart";
 import "package:collection/collection.dart";
 import "package:logging/logging.dart" as logging;
+import "package:meta/meta.dart";
 
 final logging.Logger _log = attributionsLog;
 
@@ -301,8 +302,8 @@ class AttributedText {
     return spans.getAttributedRange(attributions, offset);
   }
 
-  /// Adds the given [attribution] to all characters within the given
-  /// [range], inclusive.
+  /// Returns a copy of this [AttributedText] with the given [attribution]
+  /// applied to all characters within the given [range], inclusive.
   ///
   /// The effect of adding an attribution is straight forward when the text doesn't
   /// contain any other attributions with the same ID. However, there are various
@@ -334,29 +335,38 @@ class AttributedText {
   /// thrown. To overwrite the existing attribution with the new attribution, pass `true`
   /// for [overwriteConflictingSpans]. Otherwise, if [overwriteConflictingSpans]
   /// is `false`, an exception is thrown.
-  void addAttribution(
+  @useResult
+  AttributedText addAttribution(
     Attribution attribution,
     SpanRange range, {
     bool autoMerge = true,
     bool overwriteConflictingSpans = false,
   }) {
-    spans.addAttribution(
+    final newSpans = spans.addAttribution(
       newAttribution: attribution,
       start: range.start,
       end: range.end,
       autoMerge: autoMerge,
       overwriteConflictingSpans: overwriteConflictingSpans,
     );
+    return replaceAttributions(newSpans);
   }
 
-  /// Removes the given [attribution] from all characters within the
-  /// given [range], inclusive.
-  void removeAttribution(Attribution attribution, SpanRange range) {
-    spans.removeAttribution(attributionToRemove: attribution, start: range.start, end: range.end);
+  /// Returns a copy of this [AttributedText] with the given [attribution]
+  /// removed from all characters within the given [range], inclusive.
+  @useResult
+  AttributedText removeAttribution(Attribution attribution, SpanRange range) {
+    final newSpans = spans.removeAttribution(
+      attributionToRemove: attribution,
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
   /// Returns a copy of this [AttributedText], replacing the existing
   /// [AttributedSpans] with the given [newSpans].
+  @useResult
   AttributedText replaceAttributions(AttributedSpans newSpans) {
     return AttributedText(
       _text,
@@ -365,28 +375,29 @@ class AttributedText {
     );
   }
 
-  /// Removes all attributions within the given [range].
-  void clearAttributions(SpanRange range) {
-    // TODO: implement this capability within AttributedSpans
-    //       This implementation uses existing round-about functionality
-    //       to avoid adding new complexity to AttributedSpans while
-    //       working on unrelated behavior (mobile text fields - Sept 17, 2021).
-    //       Come back and implement clearAttributions in AttributedSpans
-    //       in an efficient manner and add tests for it.
-    final attributions = <Attribution>{};
-    for (var i = range.start; i <= range.end; i += 1) {
-      attributions.addAll(spans.getAllAttributionsAt(i));
-    }
-    for (final attribution in attributions) {
-      spans.removeAttribution(attributionToRemove: attribution, start: range.start, end: range.end);
-    }
+  /// Returns a copy of this [AttributedText] with all attributions removed
+  /// within the given [range], inclusive.
+  @useResult
+  AttributedText clearAttributions(SpanRange range) {
+    final newSpans = spans.clearAttributions(
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
-  /// If ALL of the text in [range], inclusive, contains the given [attribution],
-  /// that [attribution] is removed from the text in [range], inclusive.
-  /// Otherwise, all of the text in [range], inclusive, is given the [attribution].
-  void toggleAttribution(Attribution attribution, SpanRange range) {
-    spans.toggleAttribution(attribution: attribution, start: range.start, end: range.end);
+  /// Returns a copy of this [AttributedText] where if ALL of the text in [range],
+  /// inclusive, contains the given [attribution], that [attribution] is removed
+  /// from the text in [range], inclusive. Otherwise, all of the text in [range],
+  /// inclusive, is given the [attribution].
+  @useResult
+  AttributedText toggleAttribution(Attribution attribution, SpanRange range) {
+    final newSpans = spans.toggleAttribution(
+      attribution: attribution,
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
   /// Copies all text and attributions from [range.start] to [range.end] (exclusive),
@@ -535,10 +546,10 @@ class AttributedText {
     _log
       ..fine("endText: $endText")
       ..fine("creating new attributed text for insertion");
-    final insertedText = AttributedText(textToInsert);
+    var insertedText = AttributedText(textToInsert);
     final insertTextRange = SpanRange(0, textToInsert.length - 1);
     for (final attribution in applyAttributions) {
-      insertedText.addAttribution(attribution, insertTextRange);
+      insertedText = insertedText.addAttribution(attribution, insertTextRange);
     }
     _log
       ..fine("insertedText: $insertedText")

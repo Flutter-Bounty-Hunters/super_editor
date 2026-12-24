@@ -38,6 +38,24 @@ final logging.Logger _log = attributionsLog;
 /// Spans with equivalent [Attribution]s **cannot** overlap each other, but
 /// spans with different [Attribution]s **can** overlap each other.
 class AttributedSpans {
+  /// Inserts [newMarker] into [markers] in sorted order.
+  ///
+  /// Precondition: There must not already exist a marker with
+  /// the same attribution at the same offset.
+  static void _insertMarker(List<SpanMarker> markers, SpanMarker newMarker) {
+    final int indexOfFirstMarkerAfterInsertionPoint =
+        markers.indexWhere((existingMarker) => existingMarker.compareTo(newMarker) > 0);
+    // [indexWhere] returns -1 if no matching element is found.
+    final foundMarkerToInsertBefore = indexOfFirstMarkerAfterInsertionPoint >= 0;
+
+    if (foundMarkerToInsertBefore) {
+      markers.insert(indexOfFirstMarkerAfterInsertionPoint, newMarker);
+    } else {
+      // Insert the new marker at the end.
+      markers.add(newMarker);
+    }
+  }
+
   /// Constructs an [AttributedSpans] with the given [attributions].
   ///
   /// [attributions] may be omitted to create an [AttributedSpans]
@@ -309,9 +327,10 @@ class AttributedSpans {
         .firstWhereOrNull((marker) => marker.isEnd && marker.offset >= offset);
   }
 
-  /// Applies the [newAttribution] from [start] to [end], inclusive.
+  /// Returns a new [AttributedSpans] with [newAttribution] applied from [start]
+  /// to [end], inclusive.
   ///
-  /// If [start] is less than `0`, nothing happens.
+  /// If [start] is less than `0`, this [AttributedSpans] is returned unchanged.
   ///
   /// [AttributedSpans] doesn't have any knowledge about content length, so [end] can
   /// take any value that's desired. However, users of [AttributedSpans] should take
@@ -347,7 +366,8 @@ class AttributedSpans {
   /// thrown. To overwrite the existing attribution with the new attribution, pass `true`
   /// for [overwriteConflictingSpans]. Otherwise, if [overwriteConflictingSpans]
   /// is `false`, an exception is thrown.
-  void addAttribution({
+  @useResult
+  AttributedSpans addAttribution({
     required Attribution newAttribution,
     required int start,
     required int end,
@@ -356,7 +376,7 @@ class AttributedSpans {
   }) {
     if (start < 0 || start > end) {
       _log.warning("Tried to add an attribution ($newAttribution) at an invalid start/end: $start -> $end");
-      return;
+      return this;
     }
 
     _log
@@ -443,30 +463,39 @@ class AttributedSpans {
     //
     // After that, we can apply the desired attribution, because there isn't a conflicting attribution
     // in this range anymore.
+    var workingSpans = this;
     for (final conflict in conflicts) {
-      removeAttribution(
+      workingSpans = workingSpans.removeAttribution(
         attributionToRemove: conflict.existingAttribution,
         start: conflict.conflictStart,
         end: conflict.conflictEnd,
       );
     }
 
+    final nextMarkers = List<SpanMarker>.of(workingSpans._markers);
+
     if (!autoMerge) {
       // We don't want to merge this new attribution with any other nearby attribution.
       // Therefore, we can blindly create the new attribution range without any
       // further adjustments, and then be done.
-      _insertMarker(SpanMarker(
-        attribution: newAttribution,
-        offset: start,
-        markerType: SpanMarkerType.start,
-      ));
-      _insertMarker(SpanMarker(
-        attribution: newAttribution,
-        offset: end,
-        markerType: SpanMarkerType.end,
-      ));
+      _insertMarker(
+        nextMarkers,
+        SpanMarker(
+          attribution: newAttribution,
+          offset: start,
+          markerType: SpanMarkerType.start,
+        ),
+      );
+      _insertMarker(
+        nextMarkers,
+        SpanMarker(
+          attribution: newAttribution,
+          offset: end,
+          markerType: SpanMarkerType.end,
+        ),
+      );
 
-      return;
+      return AttributedSpans(attributions: nextMarkers);
     }
 
     // Start the new span, either by expanding an existing span, or by
@@ -474,38 +503,41 @@ class AttributedSpans {
     final endMarkerJustBefore =
         SpanMarker(attribution: newAttribution, offset: start - 1, markerType: SpanMarkerType.end);
     final endMarkerAtNewStart = SpanMarker(attribution: newAttribution, offset: start, markerType: SpanMarkerType.end);
-    if (_markers.contains(endMarkerJustBefore)) {
+    if (nextMarkers.contains(endMarkerJustBefore)) {
       // A compatible span ends immediately before this new span begins.
       // Remove the end marker so that the existing span flows into the new span.
       _log.fine("A compatible span already exists immediately before the new span range. Combining the spans.");
-      _markers.remove(endMarkerJustBefore);
-    } else if (!hasAttributionAt(start, attribution: newAttribution)) {
+      nextMarkers.remove(endMarkerJustBefore);
+    } else if (!workingSpans.hasAttributionAt(start, attribution: newAttribution)) {
       // The desired attribution does not yet exist at `start`, and no compatible
       // span sits immediately upstream. Therefore, we need to start a new span
       // for the given `newAttribution`.
       _log.fine("Adding start marker for new span at: $start");
-      _insertMarker(SpanMarker(
-        attribution: newAttribution,
-        offset: start,
-        markerType: SpanMarkerType.start,
-      ));
-    } else if (_markers.contains(endMarkerAtNewStart)) {
+      _insertMarker(
+        nextMarkers,
+        SpanMarker(
+          attribution: newAttribution,
+          offset: start,
+          markerType: SpanMarkerType.start,
+        ),
+      );
+    } else if (nextMarkers.contains(endMarkerAtNewStart)) {
       // There's an end marker for this span at the same place where
       // the new span wants to begin. Remove the end marker so that the
       // existing span flows into the new span.
       _log.fine("Removing existing end marker at $start because the new span should merge with an existing span");
-      _markers.remove(endMarkerAtNewStart);
+      nextMarkers.remove(endMarkerAtNewStart);
     }
 
     // Delete all markers of the same type between `range.start`
     // and `range.end`.
-    final markersToDelete = _markers
+    final markersToDelete = nextMarkers
         .where((attribution) => attribution.attribution == newAttribution)
         .where((attribution) => attribution.offset > start)
         .where((attribution) => attribution.offset <= end)
         .toList();
     _log.fine("Removing ${markersToDelete.length} markers between $start and $end");
-    _markers.removeWhere(markersToDelete.contains);
+    nextMarkers.removeWhere(markersToDelete.contains);
 
     final lastDeletedMarker = markersToDelete.isNotEmpty ? markersToDelete.last : null;
 
@@ -517,11 +549,14 @@ class AttributedSpans {
       // `end` marker, we still have an open-ended span and we
       // need to cap it off.
       _log.fine("Inserting ending marker at: $end");
-      _insertMarker(SpanMarker(
-        attribution: newAttribution,
-        offset: end,
-        markerType: SpanMarkerType.end,
-      ));
+      _insertMarker(
+        nextMarkers,
+        SpanMarker(
+          attribution: newAttribution,
+          offset: end,
+          markerType: SpanMarkerType.end,
+        ),
+      );
     }
     // Else, `range.end` is in the middle of larger span and
     // doesn't need to be inserted.
@@ -531,15 +566,19 @@ class AttributedSpans {
       // Only run this loop in debug mode to avoid unnecessary iteration
       // in a release build (when logging should be turned off, anyway).
       _log.fine("All attributions after:");
-      _markers.where((element) => element.attribution == newAttribution).forEach((element) {
+      nextMarkers.where((element) => element.attribution == newAttribution).forEach((element) {
         _log.fine("$element");
       });
       return true;
     }());
+
+    return AttributedSpans(attributions: nextMarkers);
   }
 
-  /// Removes [attributionToRemove] between [start] and [end], inclusive.
-  void removeAttribution({
+  /// Returns a new [AttributedSpans] with [attributionToRemove] removed between
+  /// [start] and [end], inclusive.
+  @useResult
+  AttributedSpans removeAttribution({
     required Attribution attributionToRemove,
     required int start,
     required int end,
@@ -551,7 +590,7 @@ class AttributedSpans {
 
     if (!hasAttributionsWithin(attributions: {attributionToRemove}, start: start, end: end)) {
       _log.fine("No such attribution exists in the given span range");
-      return;
+      return this;
     }
 
     // It's possible that a span we want to remove was started before the
@@ -604,43 +643,85 @@ class AttributedSpans {
       }
     }
 
+    final nextMarkers = List<SpanMarker>.of(_markers);
+
     // Insert new span end-caps immediately before and after
     // the removal region, if needed.
     for (final endCapMarker in endCapMarkersToInsert) {
       _log.finer("Inserting new cap marker: $endCapMarker");
-      _insertMarker(endCapMarker);
+      _insertMarker(nextMarkers, endCapMarker);
     }
 
     // Now that the end caps have been handled, remove all
     // relevant attribution markers between [start, end].
-    final markersToDelete = _markers
+    final markersToDelete = nextMarkers
         .where((attribution) => attribution.attribution == attributionToRemove)
         .where((attribution) => attribution.offset >= start)
         .where((attribution) => attribution.offset <= end)
         .toList();
     _log.finer("removing ${markersToDelete.length} markers between $start and $end");
-    _markers.removeWhere(markersToDelete.contains);
+    nextMarkers.removeWhere(markersToDelete.contains);
 
     _log.finer("all attributions after:");
-    _markers.where((element) => element.attribution == attributionToRemove).forEach((element) {
+    nextMarkers.where((element) => element.attribution == attributionToRemove).forEach((element) {
       _log.finer(" - $element");
     });
+
+    return AttributedSpans(attributions: nextMarkers);
   }
 
-  /// If ALL of the units between [start] and [end], inclusive, contain the
-  /// given [attribution], that attribution is removed from those units.
-  /// Otherwise, all of the units between [start] and [end], inclusive,
-  /// are assigned the [attribution].
-  void toggleAttribution({
-    required dynamic attribution,
+  /// Returns a new [AttributedSpans] with all attributions removed between
+  /// [start] and [end], inclusive.
+  @useResult
+  AttributedSpans clearAttributions({
+    required int start,
+    required int end,
+  }) {
+    if (start < 0 || start > end) {
+      return this;
+    }
+
+    final overlappingSpans = getAttributionSpansInRange(
+      attributionFilter: (_) => true,
+      start: start,
+      end: end,
+    );
+    if (overlappingSpans.isEmpty) {
+      return this;
+    }
+
+    final attributionsToRemove = {
+      for (final span in overlappingSpans) //
+        span.attribution,
+    };
+
+    var updatedSpans = this;
+    for (final attribution in attributionsToRemove) {
+      updatedSpans = updatedSpans.removeAttribution(
+        attributionToRemove: attribution,
+        start: start,
+        end: end,
+      );
+    }
+
+    return updatedSpans;
+  }
+
+  /// Returns a new [AttributedSpans] where if ALL of the units between [start]
+  /// and [end], inclusive, contain the given [attribution], that attribution is
+  /// removed from those units. Otherwise, all of the units between [start] and
+  /// [end], inclusive, are assigned the [attribution].
+  @useResult
+  AttributedSpans toggleAttribution({
+    required Attribution attribution,
     required int start,
     required int end,
   }) {
     _log.info("Toggling attribution $attribution from $start to $end");
-    if (_isContinuousAttribution(attribution: attribution as Attribution, start: start, end: end)) {
-      removeAttribution(attributionToRemove: attribution, start: start, end: end);
+    if (_isContinuousAttribution(attribution: attribution, start: start, end: end)) {
+      return removeAttribution(attributionToRemove: attribution, start: start, end: end);
     } else {
-      addAttribution(newAttribution: attribution, start: start, end: end);
+      return addAttribution(newAttribution: attribution, start: start, end: end);
     }
   }
 
@@ -718,24 +799,6 @@ class AttributedSpans {
         .where((marker) => marker.offset == offset)
         .where((marker) => type == null || marker.markerType == type)
         .toSet();
-  }
-
-  /// Inserts the [newMarker] into this [AttributedSpans].
-  ///
-  /// Precondition: There must not already exist a marker with
-  /// the same attribution at the same offset.
-  void _insertMarker(SpanMarker newMarker) {
-    final int indexOfFirstMarkerAfterInsertionPoint =
-        _markers.indexWhere((existingMarker) => existingMarker.compareTo(newMarker) > 0);
-    // [indexWhere] returns -1 if no matching element is found.
-    final foundMarkerToInsertBefore = indexOfFirstMarkerAfterInsertionPoint >= 0;
-
-    if (foundMarkerToInsertBefore) {
-      _markers.insert(indexOfFirstMarkerAfterInsertionPoint, newMarker);
-    } else {
-      // Insert the new marker at the end.
-      _markers.add(newMarker);
-    }
   }
 
   /// Returns a new [AttributedSpans] with all spans in [other] pushed back by

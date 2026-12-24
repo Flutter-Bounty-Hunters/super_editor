@@ -109,8 +109,8 @@ void main() {
       test("combines overlapping spans when adding from left to right", () {
         // Note: span overlaps at the boundary had a bug that was filed in #582.
         final text = AttributedText("01234567")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -126,8 +126,8 @@ void main() {
 
       test("combines overlapping spans when adding from left to right", () {
         final text = AttributedText("01234567")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -143,8 +143,8 @@ void main() {
 
       test("automatically combines back-to-back spans after addition", () {
         final text = AttributedText("ABCD")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
 
         // Ensure that we only have a single span
         expect(text.spans.markers.length, 2);
@@ -160,8 +160,8 @@ void main() {
 
       test("keeps back-to-back spans separate when requested", () {
         final text = AttributedText("#john#sally")
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
+            .addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
+            .addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
 
         // Ensure that the hash tag spans were kept separate
         expect(text.spans.markers.length, 2 * 2);
@@ -190,13 +190,43 @@ void main() {
       });
 
       test("throws exception when compatible attributions overlap but auto-merge is false", () {
-        final text = AttributedText("#john#sally")
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
+        final text = AttributedText("#john#sally").addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
 
         expect(
           () => text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 10), autoMerge: false),
           throwsA(isA<IncompatibleOverlappingAttributionsException>()),
         );
+      });
+
+      test("does not mutate original text on add, remove, toggle, or clear", () {
+        final original = AttributedText("abcdefghij", null, {5: "placeholder"});
+
+        final added = original.addAttribution(ExpectedSpans.bold, const SpanRange(0, 10));
+        expect(original.spans.markers, isEmpty);
+        expect(added.hasAttributionsThroughout(attributions: {ExpectedSpans.bold}, range: const SpanRange(0, 10)), true);
+        expect(added.placeholders, {5: "placeholder"});
+
+        final removed = added.removeAttribution(ExpectedSpans.bold, const SpanRange(2, 6));
+        expect(added.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
+        expect(removed.hasAttributionAt(4, attribution: ExpectedSpans.bold), false);
+        expect(removed.placeholders, {5: "placeholder"});
+
+        final toggledOff = added.toggleAttribution(ExpectedSpans.bold, const SpanRange(0, 10));
+        expect(added.hasAttributionAt(0, attribution: ExpectedSpans.bold), true);
+        expect(toggledOff.spans.markers, isEmpty);
+
+        final toggledOn = original.toggleAttribution(ExpectedSpans.italics, const SpanRange(1, 4));
+        expect(original.spans.markers, isEmpty);
+        expect(toggledOn.hasAttributionAt(2, attribution: ExpectedSpans.italics), true);
+
+        final withBoth = added.addAttribution(ExpectedSpans.italics, const SpanRange(3, 8));
+        final cleared = withBoth.clearAttributions(const SpanRange(2, 6));
+        expect(withBoth.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
+        expect(withBoth.hasAttributionAt(4, attribution: ExpectedSpans.italics), true);
+        expect(cleared.hasAttributionAt(4), false);
+        expect(cleared.hasAttributionAt(0, attribution: ExpectedSpans.bold), true);
+        expect(cleared.hasAttributionAt(7, attribution: ExpectedSpans.italics), true);
+        expect(cleared.placeholders, {5: "placeholder"});
       });
     });
 
