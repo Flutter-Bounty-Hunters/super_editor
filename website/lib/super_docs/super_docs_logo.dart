@@ -1,122 +1,38 @@
-import "package:flutter/material.dart";
-import "package:website/super_docs/super_docs_theme.dart";
+import "package:jaspr/dom.dart";
+import "package:jaspr/jaspr.dart";
 
-/// Super Docs twin-sheet geometric document emblem (`CustomPainter` matching
-/// `website/web/super_docs_favicon.svg` 1:1 on a 64×64 grid).
-class SuperDocsLogoMark extends StatelessWidget {
-  const SuperDocsLogoMark({
-    super.key,
-    this.size = 32,
-  });
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: const _SuperDocsLogoPainter(),
-    );
-  }
+/// Super Docs twin-sheet geometric document emblem matching
+/// `website/web/super_docs_favicon.svg` 1:1 on a 64x64 grid.
+String superDocsLogoMarkSvg({int size = 30}) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="$size" height="$size" aria-hidden="true"> '
+      '<rect x="6" y="10" width="40" height="50" rx="7" fill="#A8C7FA"/> '
+      '<path d="M 23 4 L 44 4 L 58 18 L 58 49 Q 58 56 51 56 L 23 56 Q 16 56 16 49 L 16 11 Q 16 4 23 4 Z" fill="#1B6EF3"/> '
+      '<path d="M 44 4 L 58 18 L 48 18 Q 44 18 44 14 Z" fill="#0B47B0"/> '
+      '<line x1="24" y1="28" x2="50" y2="28" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/> '
+      '<line x1="24" y1="37" x2="50" y2="37" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/> '
+      '<line x1="24" y1="46" x2="41" y2="46" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/> '
+      "</svg>";
 }
 
 /// Super Docs emblem paired with its clean geometric wordmark.
-class SuperDocsWordmark extends StatelessWidget {
+class SuperDocsWordmark extends StatelessComponent {
   const SuperDocsWordmark({
     super.key,
-    this.markSize = 28,
-    this.fontSize = 20,
-    this.inkColor = SuperDocsTheme.inkStrong,
+    this.markSize = 30,
+    this.classes,
   });
 
-  final double markSize;
-  final double fontSize;
-  final Color inkColor;
+  final int markSize;
+  final String? classes;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SuperDocsLogoMark(size: markSize),
-        SizedBox(width: markSize * 0.34),
-        Text(
-          "Super Docs",
-          style: SuperDocsTheme.sansStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.4,
-            height: 1.0,
-            color: inkColor,
-          ),
-        ),
+  Component build(BuildContext context) {
+    return span(
+      classes: classes == null ? "sd-wordmark" : "sd-wordmark $classes",
+      [
+        span(classes: "sd-wordmark-mark", [RawText(superDocsLogoMarkSvg(size: markSize))]),
+        const span(classes: "sd-wordmark-text", [Component.text("Super Docs")]),
       ],
     );
   }
-}
-
-class _SuperDocsLogoPainter extends CustomPainter {
-  const _SuperDocsLogoPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 64.0;
-    final sy = size.height / 64.0;
-    canvas
-      ..save()
-      ..scale(sx, sy);
-
-    // 1. Back layered sheet plane (suggests multi-tab collaborative documents)
-    final backSheet = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(6, 10, 40, 50),
-      const Radius.circular(7),
-    );
-    canvas.drawRRect(
-      backSheet,
-      Paint()..color = SuperDocsTheme.accentLightPlane,
-    );
-
-    // 2. Front cobalt document page with notched folded upper-right corner
-    final frontSheet = Path()
-      ..moveTo(23, 4)
-      ..lineTo(44, 4)
-      ..lineTo(58, 18)
-      ..lineTo(58, 49)
-      ..quadraticBezierTo(58, 56, 51, 56)
-      ..lineTo(23, 56)
-      ..quadraticBezierTo(16, 56, 16, 49)
-      ..lineTo(16, 11)
-      ..quadraticBezierTo(16, 4, 23, 4)
-      ..close();
-    canvas.drawPath(
-      frontSheet,
-      Paint()..color = SuperDocsTheme.accent,
-    );
-
-    // 3. Deeper cobalt folded corner plane
-    final foldPlane = Path()
-      ..moveTo(44, 4)
-      ..lineTo(58, 18)
-      ..lineTo(48, 18)
-      ..quadraticBezierTo(44, 18, 44, 14)
-      ..close();
-    canvas.drawPath(
-      foldPlane,
-      Paint()..color = SuperDocsTheme.accentDeep,
-    );
-
-    // 4. Three bold white editorial bars (legible down to 16×16 favicon scale)
-    final barPaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 4.2
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawLine(const Offset(24, 28), const Offset(50, 28), barPaint)
-      ..drawLine(const Offset(24, 37), const Offset(50, 37), barPaint)
-      ..drawLine(const Offset(24, 46), const Offset(41, 46), barPaint)
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

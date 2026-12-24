@@ -1,318 +1,124 @@
-import "package:flutter/material.dart";
+import "package:jaspr/dom.dart";
+import "package:jaspr/jaspr.dart";
 import "package:website/super_docs/super_docs_logo.dart";
-import "package:website/super_docs/super_docs_theme.dart";
 
-/// Sticky Material Design 3 top navigation bar for Super Docs.
-///
-/// Intentionally 100% Super Docs-focused (zero Super Editor upsell badges or
-/// developer CTAs in the header) so the showcase reads like an authentic
-/// flagship collaborative document product.
-class SuperDocsHeader extends StatelessWidget {
-  const SuperDocsHeader({
-    super.key,
-    required this.isCompact,
-    required this.isMenuOpen,
-    required this.isScrolled,
-    required this.onToggleMenu,
-    required this.onLogoTap,
-    required this.onFeaturesTap,
-    required this.onWhySuperDocsTap,
-    required this.onCommunityTap,
-  });
-
-  final bool isCompact;
-  final bool isMenuOpen;
-  final bool isScrolled;
-  final VoidCallback onToggleMenu;
-  final VoidCallback onLogoTap;
-  final VoidCallback onFeaturesTap;
-  final VoidCallback onWhySuperDocsTap;
-  final VoidCallback onCommunityTap;
+/// Sticky Material Design 3 top navigation bar and mobile slide-down menu
+/// for the Super Docs showcase page.
+@client
+class SuperDocsHeader extends StatefulComponent {
+  const SuperDocsHeader({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final isMobile = SuperDocsTheme.isMobile(context);
-    final hPad = SuperDocsTheme.horizontalPadding(context);
+  State<SuperDocsHeader> createState() => _SuperDocsHeaderState();
+}
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: BoxDecoration(
-        color: SuperDocsTheme.canvas,
-        border: Border(
-          bottom: BorderSide(
-            color: isScrolled || isMenuOpen ? SuperDocsTheme.hairline : Colors.transparent,
-          ),
-        ),
-        boxShadow: isScrolled && !isMenuOpen
-            ? [
-                BoxShadow(
-                  color: const Color(0xFF0B2545).withValues(alpha: 0.05),
-                  blurRadius: 12,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : const [],
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1240),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: hPad,
-              vertical: isMobile ? 10 : 14,
-            ),
-            child: Row(
-              children: [
-                MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onLogoTap,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: SuperDocsWordmark(
-                        markSize: isMobile ? 26 : 30,
-                        fontSize: isMobile ? 18 : 20,
-                      ),
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                if (!isCompact) ...[
-                  _HeaderNavLink(
-                    label: "Features",
-                    onTap: onFeaturesTap,
-                  ),
-                  const SizedBox(width: 4),
-                  _HeaderNavLink(
-                    label: "Why Super Docs",
-                    onTap: onWhySuperDocsTap,
-                  ),
-                  const SizedBox(width: 4),
-                  _HeaderNavLink(
-                    label: "Community",
-                    onTap: onCommunityTap,
-                  ),
-                  const SizedBox(width: 14),
-                  _HeaderPrimaryCta(
-                    label: "Explore Super Docs",
-                    onTap: onFeaturesTap,
-                  ),
-                ] else
-                  Semantics(
-                    button: true,
-                    label: isMenuOpen ? "Close menu" : "Open menu",
-                    child: IconButton(
-                      tooltip: isMenuOpen ? "Close menu" : "Open menu",
-                      onPressed: onToggleMenu,
-                      icon: Icon(
-                        isMenuOpen ? Icons.close_rounded : Icons.menu_rounded,
-                        color: SuperDocsTheme.inkStrong,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+class _SuperDocsHeaderState extends State<SuperDocsHeader> {
+  static const _menuIconSvg =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+  static const _closeIconSvg =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+  var _menuOpen = false;
+
+  void _toggleMenu() {
+    setState(() {
+      _menuOpen = !_menuOpen;
+    });
   }
-}
 
-/// Slide-down mobile navigation menu rendered above a tap-to-dismiss scrim.
-class SuperDocsMobileMenu extends StatelessWidget {
-  const SuperDocsMobileMenu({
-    super.key,
-    required this.onFeaturesTap,
-    required this.onWhySuperDocsTap,
-    required this.onCommunityTap,
-    required this.onBackToHomeTap,
-  });
-
-  final VoidCallback onFeaturesTap;
-  final VoidCallback onWhySuperDocsTap;
-  final VoidCallback onCommunityTap;
-  final VoidCallback onBackToHomeTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: SuperDocsTheme.canvas,
-      elevation: 10,
-      shadowColor: const Color(0xFF0B2545).withValues(alpha: 0.14),
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: SuperDocsTheme.hairline),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _MobileMenuItem(
-              label: "Features",
-              onTap: onFeaturesTap,
-            ),
-            _MobileMenuItem(
-              label: "Why Super Docs",
-              onTap: onWhySuperDocsTap,
-            ),
-            _MobileMenuItem(
-              label: "Community",
-              onTap: onCommunityTap,
-            ),
-            const Divider(
-              height: 22,
-              thickness: 1,
-              color: SuperDocsTheme.hairline,
-            ),
-            _MobileMenuItem(
-              label: "← Back to SuperEditor.dev",
-              color: SuperDocsTheme.inkMuted,
-              onTap: onBackToHomeTap,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: _HeaderPrimaryCta(
-                label: "Explore Super Docs",
-                onTap: onFeaturesTap,
-                fullWidth: true,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void _closeMenu() {
+    if (_menuOpen) {
+      setState(() {
+        _menuOpen = false;
+      });
+    }
   }
-}
-
-class _HeaderNavLink extends StatefulWidget {
-  const _HeaderNavLink({
-    required this.label,
-    required this.onTap,
-  });
-
-  final String label;
-  final VoidCallback onTap;
 
   @override
-  State<_HeaderNavLink> createState() => _HeaderNavLinkState();
-}
-
-class _HeaderNavLinkState extends State<_HeaderNavLink> {
-  var _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: _hovered ? SuperDocsTheme.surfaceBlueTint : Colors.transparent,
-            borderRadius: BorderRadius.circular(SuperDocsTheme.pillRadius),
+  Component build(BuildContext context) {
+    return div(classes: "sd-header-wrap", [
+      header(classes: _menuOpen ? "sd-header menu-open" : "sd-header", [
+        div(classes: "sd-header-inner", [
+          a(
+            href: "#top",
+            classes: "sd-header-brand",
+            events: {"click": (_) => _closeMenu()},
+            const [
+              SuperDocsWordmark(markSize: 30, classes: "sd-header-wordmark"),
+            ],
           ),
-          child: Text(
-            widget.label,
-            style: SuperDocsTheme.sansStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: _hovered ? SuperDocsTheme.inkStrong : SuperDocsTheme.ink,
+          const nav(
+            classes: "sd-nav",
+            attributes: {"aria-label": "Super Docs navigation"},
+            [
+              a(href: "#features", classes: "sd-nav-link", [Component.text("Features")]),
+              a(href: "#why-super-docs", classes: "sd-nav-link", [Component.text("Why Super Docs")]),
+              a(href: "#super-editor", classes: "sd-nav-link", [Component.text("Community")]),
+              a(href: "#features", classes: "sd-header-cta", [Component.text("Explore Super Docs")]),
+            ],
+          ),
+          button(
+            type: ButtonType.button,
+            classes: "sd-menu-toggle",
+            attributes: {
+              "aria-label": _menuOpen ? "Close menu" : "Open menu",
+              "aria-expanded": "$_menuOpen",
+            },
+            onClick: _toggleMenu,
+            [
+              RawText(_menuOpen ? _closeIconSvg : _menuIconSvg),
+            ],
+          ),
+        ]),
+      ]),
+      div(
+        classes: _menuOpen ? "sd-mobile-scrim open" : "sd-mobile-scrim",
+        events: {"click": (_) => _closeMenu()},
+        const [],
+      ),
+      nav(
+        classes: _menuOpen ? "sd-mobile-menu open" : "sd-mobile-menu",
+        attributes: {
+          "aria-label": "Mobile navigation",
+          "aria-hidden": "${!_menuOpen}",
+        },
+        [
+          div(classes: "sd-mobile-menu-inner", [
+            a(
+              href: "#features",
+              classes: "sd-mobile-menu-item",
+              events: {"click": (_) => _closeMenu()},
+              const [Component.text("Features")],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeaderPrimaryCta extends StatefulWidget {
-  const _HeaderPrimaryCta({
-    required this.label,
-    required this.onTap,
-    this.fullWidth = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool fullWidth;
-
-  @override
-  State<_HeaderPrimaryCta> createState() => _HeaderPrimaryCtaState();
-}
-
-class _HeaderPrimaryCtaState extends State<_HeaderPrimaryCta> {
-  var _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          alignment: widget.fullWidth ? Alignment.center : null,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-          decoration: BoxDecoration(
-            color: _hovered ? SuperDocsTheme.accentHover : SuperDocsTheme.accent,
-            borderRadius: BorderRadius.circular(SuperDocsTheme.pillRadius),
-          ),
-          child: Text(
-            widget.label,
-            style: SuperDocsTheme.sansStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+            a(
+              href: "#why-super-docs",
+              classes: "sd-mobile-menu-item",
+              events: {"click": (_) => _closeMenu()},
+              const [Component.text("Why Super Docs")],
             ),
-          ),
-        ),
+            a(
+              href: "#super-editor",
+              classes: "sd-mobile-menu-item",
+              events: {"click": (_) => _closeMenu()},
+              const [Component.text("Community")],
+            ),
+            const div(classes: "sd-mobile-menu-divider", []),
+            a(
+              href: "/",
+              classes: "sd-mobile-menu-item sd-mobile-menu-item--muted",
+              events: {"click": (_) => _closeMenu()},
+              const [Component.text("← Back to SuperEditor.dev")],
+            ),
+            a(
+              href: "#features",
+              classes: "sd-header-cta sd-mobile-menu-cta",
+              events: {"click": (_) => _closeMenu()},
+              const [Component.text("Explore Super Docs")],
+            ),
+          ]),
+        ],
       ),
-    );
-  }
-}
-
-class _MobileMenuItem extends StatelessWidget {
-  const _MobileMenuItem({
-    required this.label,
-    required this.onTap,
-    this.color = SuperDocsTheme.inkStrong,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
-        child: Text(
-          label,
-          style: SuperDocsTheme.sansStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: color,
-          ),
-        ),
-      ),
-    );
+    ]);
   }
 }
