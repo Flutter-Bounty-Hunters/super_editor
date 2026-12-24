@@ -200,17 +200,6 @@ void main() {
       });
     });
 
-    test("notifies listeners when style changes", () {
-      var listenerCalled = false;
-
-      (AttributedText("abcdefghij")
-        ..addListener(() {
-          listenerCalled = true;
-        })).addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
-
-      expect(listenerCalled, isTrue);
-    });
-
     group("equality", () {
       test("equivalent AttributedText are equal", () {
         expect(

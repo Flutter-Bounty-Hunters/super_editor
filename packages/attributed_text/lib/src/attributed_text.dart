@@ -115,10 +115,6 @@ class AttributedText {
     }
   }
 
-  void dispose() {
-    _listeners.clear();
-  }
-
   /// The text that this [AttributedText] attributes.
   @Deprecated("Use toPlainText() instead, so you can choose whether to include placeholder characters")
   String get text => _text;
@@ -192,24 +188,6 @@ class AttributedText {
 
   /// The attributes applied across the plain text and [placeholders].
   final AttributedSpans spans;
-
-  final _listeners = <VoidCallback>{};
-
-  bool get hasListeners => _listeners.isNotEmpty;
-
-  void addListener(VoidCallback listener) {
-    _listeners.add(listener);
-  }
-
-  void removeListener(VoidCallback listener) {
-    _listeners.remove(listener);
-  }
-
-  void _notifyListeners() {
-    for (final listener in _listeners) {
-      listener();
-    }
-  }
 
   /// Returns true if the given [attribution] is applied at [offset].
   ///
@@ -369,14 +347,12 @@ class AttributedText {
       autoMerge: autoMerge,
       overwriteConflictingSpans: overwriteConflictingSpans,
     );
-    _notifyListeners();
   }
 
   /// Removes the given [attribution] from all characters within the
   /// given [range], inclusive.
   void removeAttribution(Attribution attribution, SpanRange range) {
     spans.removeAttribution(attributionToRemove: attribution, start: range.start, end: range.end);
-    _notifyListeners();
   }
 
   /// Returns a copy of this [AttributedText], replacing the existing
@@ -411,7 +387,6 @@ class AttributedText {
   /// Otherwise, all of the text in [range], inclusive, is given the [attribution].
   void toggleAttribution(Attribution attribution, SpanRange range) {
     spans.toggleAttribution(attribution: attribution, start: range.start, end: range.end);
-    _notifyListeners();
   }
 
   /// Copies all text and attributions from [range.start] to [range.end] (exclusive),
