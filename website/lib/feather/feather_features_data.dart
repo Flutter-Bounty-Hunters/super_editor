@@ -1,5 +1,3 @@
-import "package:material_ui/material_ui.dart";
-
 /// A single recorded feature demonstration showcased on the Feather webpage.
 class FeatherFeature {
   const FeatherFeature({
@@ -47,12 +45,12 @@ class FeatherChapter {
 /// One of Feather's core architectural value propositions shown right beneath the hero.
 class FeatherPillar {
   const FeatherPillar({
-    required this.icon,
+    required this.iconId,
     required this.title,
     required this.description,
   });
 
-  final IconData icon;
+  final String iconId;
   final String title;
   final String description;
 }
@@ -60,12 +58,12 @@ class FeatherPillar {
 /// A concise highlight item rendered in the "Why Feather" section.
 class FeatherHighlight {
   const FeatherHighlight({
-    required this.icon,
+    required this.iconId,
     required this.title,
     required this.description,
   });
 
-  final IconData icon;
+  final String iconId;
   final String title;
   final String description;
 }
@@ -73,26 +71,26 @@ class FeatherHighlight {
 /// Complete catalog of Feather's pillars, 11 recorded feature demos (grouped into
 /// 4 balanced chapters), and user-facing product highlights.
 abstract final class FeatherCatalog {
-  static const heroImageAsset = "assets/images/feather_hero_window.png";
+  static const heroImageUrl = "/images/feather_hero_window.png";
   static const heroImageWidth = 2080;
   static const heroImageHeight = 1160;
   static const double heroAspectRatio = heroImageWidth / heroImageHeight;
 
   static const pillars = <FeatherPillar>[
     FeatherPillar(
-      icon: Icons.tune_rounded,
+      iconId: "tune",
       title: "Precision Formatting",
       description:
           "Every toolbar control—from inline styles and 35-swatch color grids to WYSIWYG font pickers—responds instantaneously with predictable state.",
     ),
     FeatherPillar(
-      icon: Icons.view_quilt_outlined,
+      iconId: "quilt",
       title: "Structured Rich Blocks",
       description:
           "Compose nested lists, interactive checklists, bidirectional RTL text, syntax-highlighted code, inline TeX math, media embeds, and tables in one canvas.",
     ),
     FeatherPillar(
-      icon: Icons.layers_outlined,
+      iconId: "layers",
       title: "Clean Document Architecture",
       description:
           "Behind the airy writing surface sits a clean, deterministic document model—keeping complex edits crisp, undoable, and free of fragile markup.",
@@ -114,7 +112,7 @@ abstract final class FeatherCatalog {
           title: "Inline Styles & Quick Clean",
           description:
               "Combine bold, italic, underline, and strikethrough freely, toggle mutually exclusive subscript and superscript, or strip all formatting back to plain text in a single click.",
-          videoUrl: "videos/feather/01_inline_formatting.mp4",
+          videoUrl: "/videos/feather/01_inline_formatting.mp4",
           videoWidth: 900,
           videoHeight: 402,
           bullets: [
@@ -129,7 +127,7 @@ abstract final class FeatherCatalog {
           title: "WYSIWYG Font & Size Pickers",
           description:
               "Preview every font family and text scale right inside the toolbar dropdowns before you apply them—pairing Sans Serif, Serif, and Monospace with four balanced typographic scales.",
-          videoUrl: "videos/feather/02_fonts_and_sizes.mp4",
+          videoUrl: "/videos/feather/02_fonts_and_sizes.mp4",
           videoWidth: 900,
           videoHeight: 444,
           bullets: [
@@ -144,7 +142,7 @@ abstract final class FeatherCatalog {
           title: "35-Swatch Color & Highlight Palettes",
           description:
               "Call out key decisions with balanced foreground ink and background highlight grids—complete with an active-color bar beneath each toolbar icon and one-tap reset.",
-          videoUrl: "videos/feather/03_colors_and_highlights.mp4",
+          videoUrl: "/videos/feather/03_colors_and_highlights.mp4",
           videoWidth: 900,
           videoHeight: 384,
           bullets: [
@@ -169,7 +167,7 @@ abstract final class FeatherCatalog {
           title: "Inline Hyperlinks & Preview Popover",
           description:
               "Attach links directly inside prose with automatic URL normalization, then inspect any link with a compact floating popover to visit, edit, or remove it on the spot.",
-          videoUrl: "videos/feather/04_hyperlinks_snow.mp4",
+          videoUrl: "/videos/feather/04_hyperlinks_snow.mp4",
           videoWidth: 900,
           videoHeight: 384,
           bullets: [
@@ -184,7 +182,7 @@ abstract final class FeatherCatalog {
           title: "Smart Lists & Multi-Level Nesting",
           description:
               "Kick off ordered or bulleted lists right from the keyboard by typing 1. or -, then indent across nested levels with automatic 1. → a. → i. counter styles.",
-          videoUrl: "videos/feather/05_lists_and_nesting.mp4",
+          videoUrl: "/videos/feather/05_lists_and_nesting.mp4",
           videoWidth: 900,
           videoHeight: 444,
           bullets: [
@@ -199,7 +197,7 @@ abstract final class FeatherCatalog {
           title: "Interactive Checklists",
           description:
               "Track launch milestones and review tasks with crisp interactive checkboxes that toggle directly on tap—keeping every completed item legible without distracting strikethrough.",
-          videoUrl: "videos/feather/06_checklists.mp4",
+          videoUrl: "/videos/feather/06_checklists.mp4",
           videoWidth: 900,
           videoHeight: 402,
           bullets: [
@@ -224,7 +222,7 @@ abstract final class FeatherCatalog {
           title: "Alignment & Bidirectional RTL",
           description:
               "Align paragraphs left, centered, right, or justified from a clean picker, and flip individual blocks into right-to-left writing direction with synchronized alignment.",
-          videoUrl: "videos/feather/07_alignment_and_rtl.mp4",
+          videoUrl: "/videos/feather/07_alignment_and_rtl.mp4",
           videoWidth: 900,
           videoHeight: 420,
           bullets: [
@@ -239,7 +237,7 @@ abstract final class FeatherCatalog {
           title: "Syntax-Highlighted Code Blocks",
           description:
               "Drop multi-line code into high-contrast dark blocks with live syntax tokenization and a floating language picker that updates highlighting across the entire block.",
-          videoUrl: "videos/feather/08_code_blocks.mp4",
+          videoUrl: "/videos/feather/08_code_blocks.mp4",
           videoWidth: 900,
           videoHeight: 444,
           bullets: [
@@ -254,7 +252,7 @@ abstract final class FeatherCatalog {
           title: "Inline Math Formulas",
           description:
               "Author TeX expressions in a focused inline popover and watch stacked fractions, square-root radicals, Greek symbols, and superscripts render smoothly inside prose.",
-          videoUrl: "videos/feather/09_formulas.mp4",
+          videoUrl: "/videos/feather/09_formulas.mp4",
           videoWidth: 900,
           videoHeight: 402,
           bullets: [
@@ -279,7 +277,7 @@ abstract final class FeatherCatalog {
           title: "Image & Video Embeds",
           description:
               "Insert images and video cards directly into the document flow via URL with automatic video link normalization and crisp block alignment.",
-          videoUrl: "videos/feather/10_media_embeds.mp4",
+          videoUrl: "/videos/feather/10_media_embeds.mp4",
           videoWidth: 900,
           videoHeight: 756,
           bullets: [
@@ -294,7 +292,7 @@ abstract final class FeatherCatalog {
           title: "Editable Tables & Keyboard Navigation",
           description:
               "Edit structured grids directly in place—gliding cell to cell with Tab, Shift+Tab, and Arrow keys while inserting or removing rows and columns on the fly.",
-          videoUrl: "videos/feather/11_tables.mp4",
+          videoUrl: "/videos/feather/11_tables.mp4",
           videoWidth: 900,
           videoHeight: 402,
           bullets: [
@@ -309,37 +307,37 @@ abstract final class FeatherCatalog {
 
   static const highlights = <FeatherHighlight>[
     FeatherHighlight(
-      icon: Icons.dashboard_customize_outlined,
+      iconId: "dashboard",
       title: "Focused, Familiar Toolbar",
       description:
           "Every formatting group sits in logical order with live active states—giving writers immediate visual feedback without hunting through nested menus.",
     ),
     FeatherHighlight(
-      icon: Icons.keyboard_outlined,
+      iconId: "keyboard",
       title: "Keyboard-First Editing Flow",
       description:
           "From list autofill triggers and Tab indentation to table cell traversal and link popovers, Feather rewards hands-on-keyboard writing.",
     ),
     FeatherHighlight(
-      icon: Icons.translate_rounded,
+      iconId: "translate",
       title: "Bidirectional & Multi-Script",
       description:
           "Mix left-to-right and right-to-left paragraphs cleanly within the same document, with alignment and indentation adapting automatically.",
     ),
     FeatherHighlight(
-      icon: Icons.functions_rounded,
+      iconId: "functions",
       title: "Technical Authoring Built In",
       description:
           "Move seamlessly from narrative prose to dark syntax-highlighted code blocks, inline TeX formulas, and structured data tables.",
     ),
     FeatherHighlight(
-      icon: Icons.data_object_rounded,
+      iconId: "data-object",
       title: "Structured Document State",
       description:
           "Every bold span, nested list, formula, media embed, and table cell maps cleanly to a predictable, serializable document model.",
     ),
     FeatherHighlight(
-      icon: Icons.bolt_rounded,
+      iconId: "bolt",
       title: "Crisp Flutter Rendering",
       description:
           "Built with Flutter and Super Editor for custom document layout without WebViews—delivering responsive typing and sharp typography everywhere.",
