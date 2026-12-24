@@ -1,7 +1,44 @@
-import "package:flutter/material.dart";
+/// Identifier for crisp inline SVG icons used in Amber's highlights grid.
+enum AmberIcon {
+  description,
+  visibility,
+  bolt,
+  hub,
+  viewCarousel,
+  speed,
+}
+
+extension AmberIconSvg on AmberIcon {
+  String svg({double size = 28}) {
+    final body = switch (this) {
+      AmberIcon.description =>
+        '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/> '
+            '<path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M8 9h2"/>',
+      AmberIcon.visibility =>
+        '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/> '
+            '<circle cx="12" cy="12" r="3"/>',
+      AmberIcon.bolt =>
+        '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+      AmberIcon.hub =>
+        '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/> '
+            '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/> '
+            '<path d="M9.7 10.2L6.6 7.4"/><path d="M14.3 10.2l3.1-2.8"/> '
+            '<path d="M9.7 13.8l-3.1 2.8"/><path d="M14.3 13.8l3.1 2.8"/>',
+      AmberIcon.viewCarousel =>
+        '<rect x="7" y="4" width="10" height="16" rx="1.5"/> '
+            '<path d="M2 7h2.5v10H2"/><path d="M22 7h-2.5v10H22"/>',
+      AmberIcon.speed =>
+        '<path d="M12 4a9 9 0 0 0-9 9c0 2.5 1 4.8 2.7 6.4h12.6A9 9 0 0 0 21 13a9 9 0 0 0-9-9z"/> '
+            '<path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.5"/>',
+    };
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" '
+        'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">$body</svg>';
+  }
+}
 
 /// Thematic chapter grouping feature showcase bento cards.
-@immutable
 class AmberFeatureChapter {
   const AmberFeatureChapter({
     required this.id,
@@ -19,7 +56,6 @@ class AmberFeatureChapter {
 }
 
 /// A single feature showcase card backed by a recorded looping MP4 clip.
-@immutable
 class AmberFeatureItem {
   const AmberFeatureItem({
     required this.number,
@@ -41,7 +77,6 @@ class AmberFeatureItem {
 }
 
 /// Under-the-hood architectural highlight in the 3-column dark icon grid.
-@immutable
 class AmberCapabilityCard {
   const AmberCapabilityCard({
     required this.icon,
@@ -49,7 +84,7 @@ class AmberCapabilityCard {
     required this.description,
   });
 
-  final IconData icon;
+  final AmberIcon icon;
   final String title;
   final String description;
 }
@@ -307,37 +342,37 @@ abstract final class AmberCatalog {
 
   static const highlightCards = [
     AmberCapabilityCard(
-      icon: Icons.description_outlined,
+      icon: AmberIcon.description,
       title: "Portable Plain-Text Files",
       description:
           "Every note stays clean standard Markdown with typed YAML frontmatter—readable anywhere, with zero lock-in.",
     ),
     AmberCapabilityCard(
-      icon: Icons.visibility_outlined,
+      icon: AmberIcon.visibility,
       title: "Caret-Aware Live Preview",
       description:
           "Formatting delimiters step aside while you read and reappear the instant your cursor enters a styled span.",
     ),
     AmberCapabilityCard(
-      icon: Icons.bolt_rounded,
+      icon: AmberIcon.bolt,
       title: "Instant Keyboard Flow",
       description:
           "Slash commands, wikilink autocomplete, smart list nesting, and a fuzzy Command Palette keep your hands on the keys.",
     ),
     AmberCapabilityCard(
-      icon: Icons.hub_outlined,
+      icon: AmberIcon.hub,
       title: "Connected Vault Memory",
       description:
           "Link ideas with [[wikilinks]], hover to preview linked notes inline, and embed live evergreen notes with transclusions.",
     ),
     AmberCapabilityCard(
-      icon: Icons.view_carousel_outlined,
+      icon: AmberIcon.viewCarousel,
       title: "Stacked Research Threads",
       description:
           "Open an entire trail of notes side by side in sliding stacked tabs, split panes, or distraction-free Reading view.",
     ),
     AmberCapabilityCard(
-      icon: Icons.speed_rounded,
+      icon: AmberIcon.speed,
       title: "Fast, Fluid Editing",
       description:
           "Crafted in Flutter with Super Editor for crisp typography, smooth scrolling, and zero WebView sluggishness.",

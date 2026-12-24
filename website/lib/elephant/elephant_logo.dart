@@ -1,175 +1,62 @@
-import "package:flutter/material.dart";
-import "package:website/elephant/elephant_theme.dart";
+import "package:jaspr/dom.dart";
+import "package:jaspr/jaspr.dart";
 
-/// Minimalist geometric Elephant mascot mark drawn with crisp vector paths.
-class ElephantLogoMark extends StatelessWidget {
+/// Minimalist geometric Elephant mascot mark drawn with crisp inline SVG paths.
+class ElephantLogoMark extends StatelessComponent {
   const ElephantLogoMark({
     super.key,
     this.size = 36,
-    this.color = ElephantTheme.accent,
-    this.eyeColor = Colors.white,
+    this.color = "#DD4C4F",
+    this.eyeColor = "#FFFFFF",
+    this.classes,
   });
 
   final double size;
-  final Color color;
-  final Color eyeColor;
+  final String color;
+  final String eyeColor;
+  final String? classes;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _ElephantMarkPainter(
-          color: color,
-          eyeColor: eyeColor,
-        ),
-      ),
+  Component build(BuildContext context) {
+    final svg = '''
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="$size" height="$size" aria-hidden="true">
+  <path fill="$color" d="M31 22 C15 14, 3 25, 5 44 C7 61, 18 70, 31 63 Z"/>
+  <path fill="$color" d="M69 22 C85 14, 97 25, 95 44 C93 61, 82 70, 69 63 Z"/>
+  <path fill="$eyeColor" fill-opacity="0.22" d="M27 30 C18 27, 13 35, 14 46 C15 55, 22 58, 27 54 Z"/>
+  <path fill="$eyeColor" fill-opacity="0.22" d="M73 30 C82 27, 87 35, 86 46 C85 55, 78 58, 73 54 Z"/>
+  <path fill="$color" d="M50 14 C68 14, 77 26, 75 45 C74 57, 68 65, 59 67 C58 75, 60 79, 66 79 C71 79, 73 74, 71 70 C70 67, 74 65, 77 68 C82 74, 79 87, 67 89 C52 91, 44 82, 43 68 C32 65, 26 57, 25 45 C23 26, 32 14, 50 14 Z"/>
+  <path fill="$eyeColor" d="M39 58 C34 62, 31 67, 33 72 C36 71, 40 66, 42 61 Z"/>
+  <path fill="$eyeColor" d="M61 58 C66 62, 69 67, 67 72 C64 71, 60 66, 58 61 Z"/>
+  <circle cx="39.5" cy="43" r="3.6" fill="$eyeColor"/>
+  <circle cx="60.5" cy="43" r="3.6" fill="$eyeColor"/>
+</svg>''';
+
+    return span(
+      classes: classes == null ? "el-logo-mark" : "el-logo-mark $classes",
+      [RawText(svg)],
     );
   }
 }
 
-/// Horizontal lockup pairing the [ElephantLogoMark] with the bold Elephant wordmark.
-class ElephantWordmark extends StatelessWidget {
+/// Horizontal lockup pairing [ElephantLogoMark] with the bold Elephant wordmark.
+class ElephantWordmark extends StatelessComponent {
   const ElephantWordmark({
     super.key,
-    this.markSize = 34,
-    this.fontSize = 22,
-    this.textColor = ElephantTheme.headingInk,
-    this.markColor = ElephantTheme.accent,
+    this.markSize = 32,
+    this.classes,
   });
 
   final double markSize;
-  final double fontSize;
-  final Color textColor;
-  final Color markColor;
+  final String? classes;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ElephantLogoMark(size: markSize, color: markColor),
-        const SizedBox(width: 10),
-        Text(
-          "Elephant",
-          style: TextStyle(
-            fontFamily: "Aeonik",
-            fontSize: fontSize,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.6,
-            color: textColor,
-            height: 1.0,
-          ),
-        ),
+  Component build(BuildContext context) {
+    return span(
+      classes: classes == null ? "el-wordmark" : "el-wordmark $classes",
+      [
+        ElephantLogoMark(size: markSize),
+        const span(classes: "el-wordmark-text", [Component.text("Elephant")]),
       ],
     );
-  }
-}
-
-class _ElephantMarkPainter extends CustomPainter {
-  const _ElephantMarkPainter({
-    required this.color,
-    required this.eyeColor,
-  });
-
-  final Color color;
-  final Color eyeColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 100.0;
-    final sy = size.height / 100.0;
-    canvas
-      ..save()
-      ..scale(sx, sy);
-
-    final mainPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final earDetailPaint = Paint()
-      ..color = eyeColor.withValues(alpha: 0.22)
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final negativePaint = Paint()
-      ..color = eyeColor
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    // Left broad fan ear
-    final leftEar = Path()
-      ..moveTo(31, 22)
-      ..cubicTo(15, 14, 3, 25, 5, 44)
-      ..cubicTo(7, 61, 18, 70, 31, 63)
-      ..close();
-    canvas.drawPath(leftEar, mainPaint);
-
-    // Right broad fan ear
-    final rightEar = Path()
-      ..moveTo(69, 22)
-      ..cubicTo(85, 14, 97, 25, 95, 44)
-      ..cubicTo(93, 61, 82, 70, 69, 63)
-      ..close();
-    canvas.drawPath(rightEar, mainPaint);
-
-    // Subtle inner ear softness
-    final leftInnerEar = Path()
-      ..moveTo(27, 30)
-      ..cubicTo(18, 27, 13, 35, 14, 46)
-      ..cubicTo(15, 55, 22, 58, 27, 54)
-      ..close();
-    canvas.drawPath(leftInnerEar, earDetailPaint);
-
-    final rightInnerEar = Path()
-      ..moveTo(73, 30)
-      ..cubicTo(82, 27, 87, 35, 86, 46)
-      ..cubicTo(85, 55, 78, 58, 73, 54)
-      ..close();
-    canvas.drawPath(rightInnerEar, earDetailPaint);
-
-    // Head dome + cheeks + gently curled trunk as one harmonious silhouette
-    final headAndTrunk = Path()
-      ..moveTo(50, 14)
-      ..cubicTo(68, 14, 77, 26, 75, 45)
-      ..cubicTo(74, 57, 68, 65, 59, 67)
-      // Right edge of trunk sweeping down and curling playfully upward
-      ..cubicTo(58, 75, 60, 79, 66, 79)
-      ..cubicTo(71, 79, 73, 74, 71, 70)
-      ..cubicTo(70, 67, 74, 65, 77, 68)
-      ..cubicTo(82, 74, 79, 87, 67, 89)
-      ..cubicTo(52, 91, 44, 82, 43, 68)
-      // Left cheek back up to crown
-      ..cubicTo(32, 65, 26, 57, 25, 45)
-      ..cubicTo(23, 26, 32, 14, 50, 14)
-      ..close();
-    canvas.drawPath(headAndTrunk, mainPaint);
-
-    // Cute subtle white tusks framing the trunk base
-    final leftTusk = Path()
-      ..moveTo(39, 58)
-      ..cubicTo(34, 62, 31, 67, 33, 72)
-      ..cubicTo(36, 71, 40, 66, 42, 61)
-      ..close();
-    canvas.drawPath(leftTusk, negativePaint);
-
-    final rightTusk = Path()
-      ..moveTo(61, 58)
-      ..cubicTo(66, 62, 69, 67, 67, 72)
-      ..cubicTo(64, 71, 60, 66, 58, 61)
-      ..close();
-    canvas
-      ..drawPath(rightTusk, negativePaint)
-      // Friendly crisp white eyes
-      ..drawCircle(const Offset(39.5, 43), 3.6, negativePaint)
-      ..drawCircle(const Offset(60.5, 43), 3.6, negativePaint)
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(_ElephantMarkPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.eyeColor != eyeColor;
   }
 }

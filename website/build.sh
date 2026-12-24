@@ -1,12 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Get flutter and set a shorthand command for it
-git clone https://github.com/flutter/flutter.git
-FLUTTER=flutter/bin/flutter
-
-# Make sure we're on the stable channel & precache web artifacts
-$FLUTTER channel stable
-$FLUTTER precache --web
-
-# Build the website in release mode
-$FLUTTER build web --release
+# Ensure Dart/Flutter and Jaspr CLI are available, then build the static Jaspr site.
+dart pub global activate jaspr_cli 0.24.0-beta.3
+flutter pub get
+jaspr build
