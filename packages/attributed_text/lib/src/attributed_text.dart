@@ -518,7 +518,7 @@ class AttributedText {
 
     return AttributedText(
       _text + other._text,
-      spans.copy()..addAt(other: other.spans, index: length),
+      spans.addAt(other: other.spans, index: length),
       {
         ...placeholders,
         ...other.placeholders.map((offset, placeholder) => MapEntry(offset + length, placeholder)),
@@ -604,11 +604,10 @@ class AttributedText {
       ..fine(spans.toString());
     final reducedText = substring(0, startOffset) + substring(endOffset, length);
 
-    final AttributedSpans contractedAttributions = spans.copy()
-      ..contractAttributions(
-        startOffset: startOffset,
-        count: endOffset - startOffset,
-      );
+    final AttributedSpans contractedAttributions = spans.contractAttributions(
+      startOffset: startOffset,
+      count: endOffset - startOffset,
+    );
     _log
       ..fine("reduced text length: ${reducedText.length}")
       ..fine("remaining attributions:")

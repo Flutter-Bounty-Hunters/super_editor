@@ -821,6 +821,139 @@ void main() {
       });
     });
 
+    group("structural transformations", () {
+      test("pushAttributionsBack returns shifted spans without mutating original", () {
+        final original = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+          ],
+        );
+
+        final shifted = original.pushAttributionsBack(5);
+
+        expect(
+          shifted,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+        expect(
+          original,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+      });
+
+      test("addAt returns combined and boundary-merged spans without mutating originals", () {
+        final left = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+          ],
+        );
+        final right = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
+            SpanMarker(attribution: ExpectedSpans.italics, offset: 1, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.italics, offset: 3, markerType: SpanMarkerType.end),
+          ],
+        );
+
+        final combined = left.addAt(other: right, index: 5);
+
+        expect(
+          combined,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 6, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 8, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+        expect(
+          left,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+        expect(
+          right,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 1, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 3, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+      });
+
+      test("addAt throws when index is not after final marker", () {
+        final left = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+          ],
+        );
+
+        expect(
+          () => left.addAt(other: AttributedSpans(), index: 4),
+          throwsException,
+        );
+      });
+
+      test("contractAttributions returns contracted spans without mutating original", () {
+        final original = AttributedSpans(
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+            SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.italics, offset: 12, markerType: SpanMarkerType.end),
+          ],
+        );
+
+        final contracted = original.contractAttributions(startOffset: 3, count: 5);
+
+        expect(
+          contracted,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 3, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+        expect(
+          original,
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 12, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+      });
+    });
+
     group("collapse spans", () {
       test("empty spans", () {
         // Make sure no exceptions are thrown when collapsing

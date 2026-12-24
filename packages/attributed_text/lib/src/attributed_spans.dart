@@ -738,12 +738,13 @@ class AttributedSpans {
     }
   }
 
-  /// Pushes back all the spans in [other] to [index], and then appends
-  /// the [other] spans to this [AttributedSpans].
+  /// Returns a new [AttributedSpans] with all spans in [other] pushed back by
+  /// [index] and appended to this [AttributedSpans].
   ///
   /// The [index] must be greater than the offset of the final marker
   /// within this [AttributedSpans].
-  void addAt({
+  @useResult
+  AttributedSpans addAt({
     required AttributedSpans other,
     required int index,
   }) {
@@ -764,7 +765,7 @@ class AttributedSpans {
       ..fine("pushing `other` markers by: $pushDistance")
       ..fine("`other` attributions before pushing them:")
       ..fine(other.toString());
-    final pushedSpans = other.copy()..pushAttributionsBack(pushDistance);
+    final pushedSpans = other.pushAttributionsBack(pushDistance);
 
     // Combine `this` and `other` attributions into one list.
     final List<SpanMarker> combinedAttributions = List.from(_markers)..addAll(pushedSpans._markers);
@@ -782,9 +783,7 @@ class AttributedSpans {
       _log.fine("   - $marker");
     }
 
-    _markers
-      ..clear()
-      ..addAll(combinedAttributions);
+    return AttributedSpans(attributions: combinedAttributions);
   }
 
   /// Given a list of [attributions], which includes two different lists of
@@ -930,18 +929,22 @@ class AttributedSpans {
     return AttributedSpans(attributions: cutAttributions);
   }
 
-  /// Changes all spans in this [AttributedSpans] by pushing
-  /// them back by [offset] amount.
-  void pushAttributionsBack(int offset) {
+  /// Returns a new [AttributedSpans] with all spans in this [AttributedSpans]
+  /// pushed back by [offset].
+  @useResult
+  AttributedSpans pushAttributionsBack(int offset) {
+    if (_markers.isEmpty || offset == 0) {
+      return this;
+    }
+
     final pushedAttributions = _markers.map((marker) => marker.copyWith(offset: marker.offset + offset)).toList();
-    _markers
-      ..clear()
-      ..addAll(pushedAttributions);
+    return AttributedSpans(attributions: pushedAttributions);
   }
 
-  /// Changes spans in this [AttributedSpans] by cutting out the
-  /// region from [startOffset] to [startOffset + count], exclusive.
-  void contractAttributions({
+  /// Returns a new [AttributedSpans] with the region from [startOffset] to
+  /// [startOffset + count], exclusive, cut out.
+  @useResult
+  AttributedSpans contractAttributions({
     required int startOffset,
     required int count,
   }) {
@@ -1012,9 +1015,7 @@ class AttributedSpans {
           .map((marker) => marker.copyWith(offset: marker.offset - count)),
     );
 
-    _markers
-      ..clear()
-      ..addAll(contractedAttributions);
+    return AttributedSpans(attributions: contractedAttributions);
   }
 
   /// Returns a copy of this [AttributedSpans].
