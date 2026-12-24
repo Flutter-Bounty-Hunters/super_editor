@@ -70,7 +70,33 @@ class AttributedText {
       return true;
     }());
 
-    _textWithPlaceholders = _buildTextWithPlaceholders();
+    if (this.placeholders.isEmpty) {
+      // There aren't any placeholders, so text with placeholders is the same as
+      // text without placeholders.
+      _textWithPlaceholders = _text;
+    } else {
+      // Create a 2nd plain text representation that includes stand-in characters
+      // for placeholders.
+      final buffer = StringBuffer();
+      var start = 0;
+      var insertedPlaceholders = 0;
+
+      for (final entry in this.placeholders.entries) {
+        final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
+        buffer.write(textSegment);
+        start += textSegment.length;
+
+        buffer.write(placeholderCharacter);
+        start += 1;
+
+        insertedPlaceholders += 1;
+      }
+      if (start - insertedPlaceholders < _text.length) {
+        buffer.write(_text.substring(start - insertedPlaceholders, _text.length));
+      }
+
+      _textWithPlaceholders = buffer.toString();
+    }
   }
 
   AttributedText._({
@@ -99,36 +125,6 @@ class AttributedText {
 
       maxAllowableIndex += 1;
     }
-  }
-
-  String _buildTextWithPlaceholders() {
-    if (placeholders.isEmpty) {
-      // There aren't any placeholders, so text with placeholders is the same as
-      // text without placeholders.
-      return _text;
-    }
-
-    // Create a 2nd plain text representation that includes stand-in characters
-    // for placeholders.
-    final buffer = StringBuffer();
-    var start = 0;
-    var insertedPlaceholders = 0;
-
-    for (final entry in placeholders.entries) {
-      final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
-      buffer.write(textSegment);
-      start += textSegment.length;
-
-      buffer.write(placeholderCharacter);
-      start += 1;
-
-      insertedPlaceholders += 1;
-    }
-    if (start - insertedPlaceholders < _text.length) {
-      buffer.write(_text.substring(start - insertedPlaceholders, _text.length));
-    }
-
-    return buffer.toString();
   }
 
   /// The text that this [AttributedText] attributes.
