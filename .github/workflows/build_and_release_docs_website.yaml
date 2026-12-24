@@ -1,48 +1,80 @@
 name: Build and Release Docs Website
 on: workflow_dispatch
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: ./doc/website
-
     steps:
-      # Checkout the PR branch
-      - uses: actions/checkout@v3
+      # Checkout the branch
+      - uses: actions/checkout@v4
 
-      # Setup Dart environemtn
-      - uses: dart-lang/setup-dart@v1
+      # Setup Flutter/Dart environment (stable channel matches website/pubspec.yaml)
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          architecture: x64
 
-      # Download all the packages that the app uses
-      - run: dart pub get
+      # Build the legacy docs site (preserves /super-editor/, /super-reader/,
+      # /super-text-field/, /contributing/, /dev/, and their styles/images)
+      - name: Build legacy docs website
+        working-directory: ./doc/website
+        run: |
+          dart pub get
+          dart run bin/super_editor_docs.dart
 
-      # Build the static site
-      - run: dart run bin/super_editor_docs.dart
+      # Build the new Jaspr marketing website and 8 app-clone showcases
+      - name: Build Jaspr marketing website
+        working-directory: ./website
+        run: |
+          dart pub global activate jaspr_cli 0.24.0-beta.3
+          flutter pub get
+          dart pub global run jaspr_cli:jaspr build
 
-      # Zip and upload the static site.
+      # Merge both builds into a single GitHub Pages output directory, with
+      # website/build/jaspr taking precedence for the site root (/) and clones
+      - name: Merge website outputs
+        run: |
+          rm -rf ./build/pages
+          mkdir -p ./build/pages
+          cp -R ./doc/website/build/. ./build/pages/
+          cp -R ./website/build/jaspr/. ./build/pages/
+          touch ./build/pages/.nojekyll
+
+          grep -q "Build any editor or composer in Flutter." ./build/pages/index.html
+          test -f ./build/pages/styles/home.css
+          test -f ./build/pages/styles/docs_page_layout.css
+          for route in \
+            elephant amber byline super-docs feather spindle super-messenger elemental \
+            super-editor/guides super-reader/guides super-text-field/guides contributing dev/style-guide; do
+            test -f "./build/pages/$route/index.html" || { echo "Missing ./build/pages/$route/index.html"; exit 1; }
+          done
+
+      # Zip and upload the merged static site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./doc/website/build
+          path: ./build/pages
 
   deploy:
     name: Deploy
     needs: build
     runs-on: ubuntu-latest
-    
+
     # Grant GITHUB_TOKEN the permissions required to make a Pages deployment
     permissions:
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
-    
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
- 

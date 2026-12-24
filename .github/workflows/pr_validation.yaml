@@ -532,3 +532,51 @@ jobs:
 
       # Build the static site
       - run: dart run bin/super_editor_docs.dart
+
+  build_website:
+    # Run this job only when the PR is targeting the main branch
+    if: ${{ github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v4
+
+      # Setup Flutter/Dart environment (stable channel matches website/pubspec.yaml)
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          architecture: x64
+
+      - name: Build legacy docs website
+        working-directory: ./doc/website
+        run: |
+          dart pub get
+          dart run bin/super_editor_docs.dart
+
+      - name: Analyze, test, and build Jaspr website
+        working-directory: ./website
+        run: |
+          dart pub global activate jaspr_cli 0.24.0-beta.3
+          flutter pub get
+          flutter analyze lib
+          flutter analyze test
+          flutter test
+          dart pub global run jaspr_cli:jaspr build
+
+      - name: Verify merged GitHub Pages output
+        run: |
+          rm -rf ./build/pages
+          mkdir -p ./build/pages
+          cp -R ./doc/website/build/. ./build/pages/
+          cp -R ./website/build/jaspr/. ./build/pages/
+          touch ./build/pages/.nojekyll
+
+          grep -q "Build any editor or composer in Flutter." ./build/pages/index.html
+          test -f ./build/pages/styles/home.css
+          test -f ./build/pages/styles/docs_page_layout.css
+          for route in \
+            elephant amber byline super-docs feather spindle super-messenger elemental \
+            super-editor/guides super-reader/guides super-text-field/guides contributing dev/style-guide; do
+            test -f "./build/pages/$route/index.html" || { echo "Missing ./build/pages/$route/index.html"; exit 1; }
+          done
