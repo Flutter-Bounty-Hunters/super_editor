@@ -29,63 +29,6 @@ class AttributedText {
   /// unknown characters, and looks like: �
   static const placeholderCharacter = "\uFFFC";
 
-  static String _buildTextWithPlaceholders(String text, Map<int, Object> placeholders) {
-    // ignore: prefer_asserts_with_message
-    assert(() {
-      // ^ Run this in an assert with a callback so that the validation doesn't run in
-      //   production and cost processor cycles.
-      _validatePlaceholderIndices(text, placeholders);
-      return true;
-    }());
-
-    if (placeholders.isEmpty) {
-      // There aren't any placeholders, so text with placeholders is the same as
-      // text without placeholders.
-      return text;
-    }
-
-    // Create a 2nd plain text representation that includes stand-in characters
-    // for placeholders.
-    final buffer = StringBuffer();
-    var start = 0;
-    var insertedPlaceholders = 0;
-
-    for (final entry in placeholders.entries) {
-      final textSegment = text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
-      buffer.write(textSegment);
-      start += textSegment.length;
-
-      buffer.write(placeholderCharacter);
-      start += 1;
-
-      insertedPlaceholders += 1;
-    }
-    if (start - insertedPlaceholders < text.length) {
-      buffer.write(text.substring(start - insertedPlaceholders, text.length));
-    }
-
-    return buffer.toString();
-  }
-
-  static void _validatePlaceholderIndices(String text, Map<int, Object> placeholders) {
-    // Ensure that none of the placeholders have negative indices.
-    assert(
-      placeholders.entries.where((entry) => entry.key < 0).isEmpty,
-      "All placeholders must have indices >= 0",
-    );
-
-    // Ensure that none of the placeholders sit beyond the end of the text and other
-    // placeholders.
-    int maxAllowableIndex = text.length;
-    for (final entry in placeholders.entries) {
-      if (entry.key > maxAllowableIndex) {
-        throw AssertionError("Invalid placeholder index. The index is too large. ${entry.key} -> ${entry.value}.");
-      }
-
-      maxAllowableIndex += 1;
-    }
-  }
-
   /// Constructs an [AttributedText] whose content is comprised by a combination
   /// of [text] and [placeholders], covered by the given attributed [spans].
   ///
@@ -107,42 +50,93 @@ class AttributedText {
     String? text,
     AttributedSpans? spans,
     Map<int, Object>? placeholders,
-  ]) : this._fromSorted(
-          text: text ?? "",
-          spans: spans ?? AttributedSpans(),
-          // Sort the placeholders map so that we can always assume the entries
-          // iterate in the placeholder content order. This knowledge is relied upon
-          // in multiple places in this class.
-          placeholders: placeholders == null || placeholders.isEmpty
-              ? const {}
-              : Map<int, Object>.unmodifiable(
-                  Map<int, Object>.fromEntries(
-                    placeholders.entries.sorted((a, b) => a.key - b.key),
-                  ),
+  ])  : _text = text ?? "",
+        spans = spans ?? AttributedSpans(),
+        // Sort the placeholders map so that we can always assume the entries
+        // iterate in the placeholder content order. This knowledge is relied upon
+        // in multiple places in this class.
+        placeholders = placeholders == null || placeholders.isEmpty
+            ? const {}
+            : Map<int, Object>.unmodifiable(
+                Map<int, Object>.fromEntries(
+                  placeholders.entries.sorted((a, b) => a.key - b.key),
                 ),
-        );
+              ) {
+    // ignore: prefer_asserts_with_message
+    assert(() {
+      // ^ Run this in an assert with a callback so that the validation doesn't run in
+      //   production and cost processor cycles.
+      _validatePlaceholderIndices();
+      return true;
+    }());
 
-  AttributedText._fromSorted({
-    required String text,
-    required this.spans,
-    required this.placeholders,
-  })  : _text = text,
-        _textWithPlaceholders = _buildTextWithPlaceholders(text, placeholders);
+    _textWithPlaceholders = _buildTextWithPlaceholders();
+  }
 
-  const AttributedText._({
+  AttributedText._({
     required String text,
     required String textWithPlaceholders,
     required this.spans,
     required this.placeholders,
-  })  : _text = text,
-        _textWithPlaceholders = textWithPlaceholders;
+  }) : _text = text {
+    _textWithPlaceholders = textWithPlaceholders;
+  }
+
+  void _validatePlaceholderIndices() {
+    // Ensure that none of the placeholders have negative indices.
+    assert(
+      placeholders.entries.where((entry) => entry.key < 0).isEmpty,
+      "All placeholders must have indices >= 0",
+    );
+
+    // Ensure that none of the placeholders sit beyond the end of the text and other
+    // placeholders.
+    int maxAllowableIndex = _text.length;
+    for (final entry in placeholders.entries) {
+      if (entry.key > maxAllowableIndex) {
+        throw AssertionError("Invalid placeholder index. The index is too large. ${entry.key} -> ${entry.value}.");
+      }
+
+      maxAllowableIndex += 1;
+    }
+  }
+
+  String _buildTextWithPlaceholders() {
+    if (placeholders.isEmpty) {
+      // There aren't any placeholders, so text with placeholders is the same as
+      // text without placeholders.
+      return _text;
+    }
+
+    // Create a 2nd plain text representation that includes stand-in characters
+    // for placeholders.
+    final buffer = StringBuffer();
+    var start = 0;
+    var insertedPlaceholders = 0;
+
+    for (final entry in placeholders.entries) {
+      final textSegment = _text.substring(start - insertedPlaceholders, entry.key - insertedPlaceholders);
+      buffer.write(textSegment);
+      start += textSegment.length;
+
+      buffer.write(placeholderCharacter);
+      start += 1;
+
+      insertedPlaceholders += 1;
+    }
+    if (start - insertedPlaceholders < _text.length) {
+      buffer.write(_text.substring(start - insertedPlaceholders, _text.length));
+    }
+
+    return buffer.toString();
+  }
 
   /// The text that this [AttributedText] attributes.
   @Deprecated("Use toPlainText() instead, so you can choose whether to include placeholder characters")
   String get text => _text;
   final String _text;
 
-  final String _textWithPlaceholders;
+  late final String _textWithPlaceholders;
 
   /// Returns the character or placeholder at offset zero.
   Object get first => placeholders[0] ?? _textWithPlaceholders[0];

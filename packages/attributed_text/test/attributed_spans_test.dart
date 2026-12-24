@@ -541,10 +541,10 @@ void main() {
         expect(empty.markers, isEmpty);
         expect(toggledOn.hasAttributionAt(2, attribution: ExpectedSpans.italics), true);
 
-        final multi = added.addAttribution(newAttribution: ExpectedSpans.italics, start: 3, end: 8);
-        final cleared = multi.clearAttributions(start: 2, end: 6);
-        expect(multi.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
-        expect(multi.hasAttributionAt(4, attribution: ExpectedSpans.italics), true);
+        final boldAndItalics = added.addAttribution(newAttribution: ExpectedSpans.italics, start: 3, end: 8);
+        final cleared = boldAndItalics.clearAttributions(start: 2, end: 6);
+        expect(boldAndItalics.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
+        expect(boldAndItalics.hasAttributionAt(4, attribution: ExpectedSpans.italics), true);
         expect(
           cleared,
           AttributedSpans(

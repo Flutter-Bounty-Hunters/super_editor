@@ -39,24 +39,6 @@ final logging.Logger _log = attributionsLog;
 /// spans with different [Attribution]s **can** overlap each other.
 @immutable
 class AttributedSpans {
-  /// Inserts [newMarker] into [markers] in sorted order.
-  ///
-  /// Precondition: There must not already exist a marker with
-  /// the same attribution at the same offset.
-  static void _insertMarker(List<SpanMarker> markers, SpanMarker newMarker) {
-    final int indexOfFirstMarkerAfterInsertionPoint =
-        markers.indexWhere((existingMarker) => existingMarker.compareTo(newMarker) > 0);
-    // [indexWhere] returns -1 if no matching element is found.
-    final foundMarkerToInsertBefore = indexOfFirstMarkerAfterInsertionPoint >= 0;
-
-    if (foundMarkerToInsertBefore) {
-      markers.insert(indexOfFirstMarkerAfterInsertionPoint, newMarker);
-    } else {
-      // Insert the new marker at the end.
-      markers.add(newMarker);
-    }
-  }
-
   /// Constructs an [AttributedSpans] with the given [attributions].
   ///
   /// [attributions] may be omitted to create an [AttributedSpans]
@@ -799,6 +781,24 @@ class AttributedSpans {
         .where((marker) => marker.offset == offset)
         .where((marker) => type == null || marker.markerType == type)
         .toSet();
+  }
+
+  /// Inserts [newMarker] into [markers] in sorted order.
+  ///
+  /// Precondition: There must not already exist a marker with
+  /// the same attribution at the same offset.
+  void _insertMarker(List<SpanMarker> markers, SpanMarker newMarker) {
+    final int indexOfFirstMarkerAfterInsertionPoint =
+        markers.indexWhere((existingMarker) => existingMarker.compareTo(newMarker) > 0);
+    // [indexWhere] returns -1 if no matching element is found.
+    final foundMarkerToInsertBefore = indexOfFirstMarkerAfterInsertionPoint >= 0;
+
+    if (foundMarkerToInsertBefore) {
+      markers.insert(indexOfFirstMarkerAfterInsertionPoint, newMarker);
+    } else {
+      // Insert the new marker at the end.
+      markers.add(newMarker);
+    }
   }
 
   /// Returns a new [AttributedSpans] with all spans in [other] pushed back by
