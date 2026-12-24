@@ -13,9 +13,10 @@ void main() {
 
   runApp(
     const Document(
-      title: "SuperEditor - A supercharged rich text editor for Flutter",
+      title: "Super Editor — Build any editor or composer in Flutter",
       meta: {
-        "description": "A supercharged rich text editor for Flutter",
+        "description":
+            "Open-source Flutter engine for document editing, document viewing, user chat composing, and AI chat composing across desktop, tablet, and phone.",
       },
       head: [
         link(rel: "manifest", href: "/manifest.json"),

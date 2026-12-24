@@ -36,7 +36,7 @@ abstract final class HomeFlutterEmbeds {
         ]),
         p([
           Component.text("Open source and "),
-          u([Component.text("written entirely in Dart.")]),
+          u([Component.text("built natively for Flutter.")]),
           Component.text(" Comes with a modular architecture that allows you to customize it to your needs."),
         ]),
         p([Component.text("Try it right here >>")]),

@@ -20,7 +20,7 @@ class App extends StatelessComponent {
       routes: [
         Route(
           path: HomePage.routeName,
-          title: "SuperEditor - A supercharged rich text editor for Flutter",
+          title: "Super Editor — Build any editor or composer in Flutter",
           builder: (context, state) => const HomePage(),
         ),
         Route(

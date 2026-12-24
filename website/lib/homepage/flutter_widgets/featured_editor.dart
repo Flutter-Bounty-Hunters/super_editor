@@ -237,7 +237,7 @@ MutableDocument _createInitialDocument() {
       ParagraphNode(
         id: Editor.createNodeId(),
         text: AttributedText(
-          "Open source and written entirely in Dart. Comes with a modular architecture that allows you to customize it to your needs.",
+          "Open source and built natively for Flutter. Comes with a modular architecture that allows you to customize it to your needs.",
           AttributedSpans(
             attributions: [
               const SpanMarker(

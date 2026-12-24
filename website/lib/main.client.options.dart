@@ -15,15 +15,7 @@ import 'package:website/elephant/elephant_header.dart'
     deferred as _elephant_header;
 import 'package:website/feather/feather_header.dart'
     deferred as _feather_header;
-import 'package:website/homepage/attributed_text_embed.dart'
-    deferred as _attributed_text_embed;
-import 'package:website/homepage/featured_editor_embed.dart'
-    deferred as _featured_editor_embed;
 import 'package:website/homepage/home_header.dart' deferred as _home_header;
-import 'package:website/homepage/selectable_text_embed.dart'
-    deferred as _selectable_text_embed;
-import 'package:website/homepage/super_text_field_embed.dart'
-    deferred as _super_text_field_embed;
 import 'package:website/spindle/spindle_header.dart'
     deferred as _spindle_header;
 import 'package:website/super_docs/super_docs_header.dart'
@@ -89,38 +81,10 @@ Map<String, ClientLoader> _$clients() => {
         ? 'package:website/feather/feather_header.dart'
         : null,
   ),
-  'attributed_text_embed': ClientLoader(
-    (p) => _attributed_text_embed.AttributedTextDemoEmbed(),
-    loader: _attributed_text_embed.loadLibrary,
-    libraryId: kDebugMode
-        ? 'package:website/homepage/attributed_text_embed.dart'
-        : null,
-  ),
-  'featured_editor_embed': ClientLoader(
-    (p) => _featured_editor_embed.FeaturedEditorEmbed(),
-    loader: _featured_editor_embed.loadLibrary,
-    libraryId: kDebugMode
-        ? 'package:website/homepage/featured_editor_embed.dart'
-        : null,
-  ),
   'home_header': ClientLoader(
     (p) => _home_header.HomeHeader(),
     loader: _home_header.loadLibrary,
     libraryId: kDebugMode ? 'package:website/homepage/home_header.dart' : null,
-  ),
-  'selectable_text_embed': ClientLoader(
-    (p) => _selectable_text_embed.SelectableTextDemoEmbed(),
-    loader: _selectable_text_embed.loadLibrary,
-    libraryId: kDebugMode
-        ? 'package:website/homepage/selectable_text_embed.dart'
-        : null,
-  ),
-  'super_text_field_embed': ClientLoader(
-    (p) => _super_text_field_embed.SuperTextFieldDemoEmbed(),
-    loader: _super_text_field_embed.loadLibrary,
-    libraryId: kDebugMode
-        ? 'package:website/homepage/super_text_field_embed.dart'
-        : null,
   ),
   'spindle_header': ClientLoader(
     (p) => _spindle_header.SpindleHeader(),
