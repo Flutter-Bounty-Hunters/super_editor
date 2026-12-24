@@ -37,6 +37,7 @@ final logging.Logger _log = attributionsLog;
 ///
 /// Spans with equivalent [Attribution]s **cannot** overlap each other, but
 /// spans with different [Attribution]s **can** overlap each other.
+@immutable
 class AttributedSpans {
   /// Inserts [newMarker] into [markers] in sorted order.
   ///
@@ -62,17 +63,16 @@ class AttributedSpans {
   /// with no spans.
   AttributedSpans({
     List<SpanMarker>? attributions,
-  }) : _markers = [...?attributions] {
-    _sortAttributions();
-  }
+  }) : _markers = attributions == null || attributions.isEmpty
+            ? const []
+            : List<SpanMarker>.unmodifiable(List<SpanMarker>.of(attributions)..sort());
+
+  AttributedSpans._fromSorted(List<SpanMarker> markers)
+      : _markers = markers.isEmpty ? const [] : List<SpanMarker>.unmodifiable(markers);
 
   // markers must always be in order from lowest marker offset to highest marker offset.
   Iterable<SpanMarker> get markers => _markers;
   final List<SpanMarker> _markers;
-
-  void _sortAttributions() {
-    _markers.sort();
-  }
 
   /// Returns `true` if this [AttributedSpans] contains at least one
   /// unit of attribution for each of the given [attributions]
@@ -495,7 +495,7 @@ class AttributedSpans {
         ),
       );
 
-      return AttributedSpans(attributions: nextMarkers);
+      return AttributedSpans._fromSorted(nextMarkers);
     }
 
     // Start the new span, either by expanding an existing span, or by
@@ -572,7 +572,7 @@ class AttributedSpans {
       return true;
     }());
 
-    return AttributedSpans(attributions: nextMarkers);
+    return AttributedSpans._fromSorted(nextMarkers);
   }
 
   /// Returns a new [AttributedSpans] with [attributionToRemove] removed between
@@ -667,7 +667,7 @@ class AttributedSpans {
       _log.finer(" - $element");
     });
 
-    return AttributedSpans(attributions: nextMarkers);
+    return AttributedSpans._fromSorted(nextMarkers);
   }
 
   /// Returns a new [AttributedSpans] with all attributions removed between
@@ -887,6 +887,7 @@ class AttributedSpans {
   ///
   /// If no [endOffset] is provided, a copy is made from [startOffset]
   /// to the [offset] of the last marker in this [AttributedSpans].
+  @useResult
   AttributedSpans copyAttributionRegion(int startOffset, [int? endOffset]) {
     final copyEndOffset = endOffset ?? _markers.lastOrNull?.offset ?? 0;
     _log.fine("start: $startOffset, end: $copyEndOffset");
@@ -1001,7 +1002,7 @@ class AttributedSpans {
     }
 
     final pushedAttributions = _markers.map((marker) => marker.copyWith(offset: marker.offset + offset)).toList();
-    return AttributedSpans(attributions: pushedAttributions);
+    return AttributedSpans._fromSorted(pushedAttributions);
   }
 
   /// Returns a new [AttributedSpans] with the region from [startOffset] to
@@ -1082,11 +1083,10 @@ class AttributedSpans {
   }
 
   /// Returns a copy of this [AttributedSpans].
-  AttributedSpans copy() {
-    return AttributedSpans(
-      attributions: List.from(_markers),
-    );
-  }
+  ///
+  /// Because [AttributedSpans] is immutable, this returns `this`.
+  @useResult
+  AttributedSpans copy() => this;
 
   /// Combines all spans of different types into a single
   /// list of spans that contain multiple types per segment.
@@ -1189,7 +1189,6 @@ class AttributedSpans {
   }
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AttributedSpans &&
@@ -1197,8 +1196,7 @@ class AttributedSpans {
           const DeepCollectionEquality.unordered().equals(_markers, other._markers);
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _markers.hashCode;
+  int get hashCode => const DeepCollectionEquality.unordered().hash(_markers);
 
   @override
   String toString() {
