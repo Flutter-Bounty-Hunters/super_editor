@@ -652,6 +652,24 @@ class AttributedSpans {
     return AttributedSpans._fromSorted(nextMarkers);
   }
 
+  /// Returns a new [AttributedSpans] where if ALL of the units between [start]
+  /// and [end], inclusive, contain the given [attribution], that attribution is
+  /// removed from those units. Otherwise, all of the units between [start] and
+  /// [end], inclusive, are assigned the [attribution].
+  @useResult
+  AttributedSpans toggleAttribution({
+    required Attribution attribution,
+    required int start,
+    required int end,
+  }) {
+    _log.info("Toggling attribution $attribution from $start to $end");
+    if (_isContinuousAttribution(attribution: attribution, start: start, end: end)) {
+      return removeAttribution(attributionToRemove: attribution, start: start, end: end);
+    } else {
+      return addAttribution(newAttribution: attribution, start: start, end: end);
+    }
+  }
+
   /// Returns a new [AttributedSpans] with all attributions removed between
   /// [start] and [end], inclusive.
   @useResult
@@ -687,24 +705,6 @@ class AttributedSpans {
     }
 
     return updatedSpans;
-  }
-
-  /// Returns a new [AttributedSpans] where if ALL of the units between [start]
-  /// and [end], inclusive, contain the given [attribution], that attribution is
-  /// removed from those units. Otherwise, all of the units between [start] and
-  /// [end], inclusive, are assigned the [attribution].
-  @useResult
-  AttributedSpans toggleAttribution({
-    required Attribution attribution,
-    required int start,
-    required int end,
-  }) {
-    _log.info("Toggling attribution $attribution from $start to $end");
-    if (_isContinuousAttribution(attribution: attribution, start: start, end: end)) {
-      return removeAttribution(attributionToRemove: attribution, start: start, end: end);
-    } else {
-      return addAttribution(newAttribution: attribution, start: start, end: end);
-    }
   }
 
   /// Returns [true] if the given [attribution] exists from [start] to

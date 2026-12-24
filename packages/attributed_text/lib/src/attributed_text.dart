@@ -395,17 +395,6 @@ class AttributedText {
     );
   }
 
-  /// Returns a copy of this [AttributedText] with all attributions removed
-  /// within the given [range], inclusive.
-  @useResult
-  AttributedText clearAttributions(SpanRange range) {
-    final newSpans = spans.clearAttributions(
-      start: range.start,
-      end: range.end,
-    );
-    return replaceAttributions(newSpans);
-  }
-
   /// Returns a copy of this [AttributedText] where if ALL of the text in [range],
   /// inclusive, contains the given [attribution], that [attribution] is removed
   /// from the text in [range], inclusive. Otherwise, all of the text in [range],
@@ -414,6 +403,17 @@ class AttributedText {
   AttributedText toggleAttribution(Attribution attribution, SpanRange range) {
     final newSpans = spans.toggleAttribution(
       attribution: attribution,
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
+  }
+
+  /// Returns a copy of this [AttributedText] with all attributions removed
+  /// within the given [range], inclusive.
+  @useResult
+  AttributedText clearAttributions(SpanRange range) {
+    final newSpans = spans.clearAttributions(
       start: range.start,
       end: range.end,
     );
