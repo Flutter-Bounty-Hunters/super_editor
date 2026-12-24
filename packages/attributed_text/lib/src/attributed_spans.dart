@@ -1085,6 +1085,7 @@ class AttributedSpans {
   /// Returns a copy of this [AttributedSpans].
   ///
   /// Because [AttributedSpans] is immutable, this returns `this`.
+  @Deprecated("AttributedSpans is immutable, so copying is no longer necessary.")
   @useResult
   AttributedSpans copy() => this;
 

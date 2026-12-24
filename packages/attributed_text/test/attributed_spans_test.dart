@@ -1282,6 +1282,7 @@ void main() {
           ],
         );
 
+        // ignore: deprecated_member_use_from_same_package
         final copied = spans.copy();
         expect(copied, equals(spans));
         expect(identical(copied, spans), isTrue);

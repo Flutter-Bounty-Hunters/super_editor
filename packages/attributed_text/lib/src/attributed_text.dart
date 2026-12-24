@@ -729,6 +729,7 @@ class AttributedText {
   /// Returns a copy of this [AttributedText].
   ///
   /// Because [AttributedText] is immutable, this returns `this`.
+  @Deprecated("AttributedText is immutable, so copying is no longer necessary.")
   @useResult
   AttributedText copy() => this;
 

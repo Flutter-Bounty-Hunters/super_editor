@@ -346,7 +346,9 @@ void main() {
               ),
               const {
                 0: _FakePlaceholder("only"),
-              }).copy(),
+              })
+              // ignore: deprecated_member_use_from_same_package
+              .copy(),
           AttributedText(
               "",
               AttributedSpans(
@@ -375,7 +377,9 @@ void main() {
                 0: _FakePlaceholder("one"),
                 1: _FakePlaceholder("two"),
                 2: _FakePlaceholder("three"),
-              }).copy(),
+              })
+              // ignore: deprecated_member_use_from_same_package
+              .copy(),
           AttributedText(
               "",
               AttributedSpans(
@@ -404,7 +408,9 @@ void main() {
               ),
               const {
                 5: _FakePlaceholder("middle"),
-              }).copy(),
+              })
+              // ignore: deprecated_member_use_from_same_package
+              .copy(),
           AttributedText(
               "Hello, world!",
               AttributedSpans(

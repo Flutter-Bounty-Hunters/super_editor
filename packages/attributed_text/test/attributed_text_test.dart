@@ -852,6 +852,7 @@ void main() {
           "Sample Text",
         );
 
+        // ignore: deprecated_member_use_from_same_package
         final copied = attributedText.copy();
         expect(copied, AttributedText("Sample Text"));
         expect(identical(copied, attributedText), isTrue);
@@ -886,6 +887,7 @@ void main() {
           ),
         );
 
+        // ignore: deprecated_member_use_from_same_package
         final copied = attributedText.copy();
         expect(
           copied,
