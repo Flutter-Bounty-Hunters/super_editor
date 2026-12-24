@@ -924,7 +924,7 @@ void main() {
     });
 
     group("immutability >", () {
-      test("mutating the input placeholders map does not affect AttributedText", () {
+      test("mutating the input placeholders map does not affect attributed text", () {
         final inputPlaceholders = <int, Object>{
           0: "first",
           6: "second",
@@ -947,7 +947,7 @@ void main() {
         expect(textWithoutPlaceholders.placeholders.clear, throwsUnsupportedError);
       });
 
-      test("replaceAttributions returns identical instance when spans are unchanged and shares placeholders", () {
+      test("replacing attributions returns identical instance when spans are unchanged and shares placeholders", () {
         final text = AttributedText("Hello", null, const {0: "first"});
 
         expect(identical(text.replaceAttributions(text.spans), text), isTrue);

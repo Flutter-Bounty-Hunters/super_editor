@@ -871,8 +871,8 @@ void main() {
       });
     });
 
-    group("structural transformations", () {
-      test("pushAttributionsBack returns shifted spans without mutating original", () {
+    group("structural transformations >", () {
+      test("pushing attributions back returns shifted spans without mutating original", () {
         final original = AttributedSpans(
           attributions: const [
             SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -902,7 +902,7 @@ void main() {
         );
       });
 
-      test("addAt returns combined and boundary-merged spans without mutating originals", () {
+      test("adding spans at an index returns combined and boundary-merged spans without mutating originals", () {
         final left = AttributedSpans(
           attributions: const [
             SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -953,7 +953,7 @@ void main() {
         );
       });
 
-      test("addAt throws when index is not after final marker", () {
+      test("adding spans at an index throws when index is not after final marker", () {
         final left = AttributedSpans(
           attributions: const [
             SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -967,7 +967,7 @@ void main() {
         );
       });
 
-      test("contractAttributions returns contracted spans without mutating original", () {
+      test("contracting attributions returns contracted spans without mutating original", () {
         final original = AttributedSpans(
           attributions: const [
             SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
@@ -1157,8 +1157,8 @@ void main() {
       });
     });
 
-    group("MultiAttributionSpan", () {
-      test("copyWith returns a span with an unmodifiable attribution set", () {
+    group("multi-attribution spans >", () {
+      test("copying with changes returns a span with an unmodifiable attribution set", () {
         final span = MultiAttributionSpan(
           attributions: {ExpectedSpans.bold},
           start: 0,
@@ -1172,7 +1172,7 @@ void main() {
         );
       });
 
-      test("equal MultiAttributionSpans have equal hashCodes", () {
+      test("equal multi-attribution spans have equal hash codes", () {
         final span1 = MultiAttributionSpan(
           attributions: {ExpectedSpans.bold, ExpectedSpans.italics},
           start: 0,
@@ -1228,8 +1228,8 @@ void main() {
       });
     });
 
-    group("immutability", () {
-      test("mutating the input marker list does not affect AttributedSpans", () {
+    group("immutability >", () {
+      test("mutating the input marker list does not affect spans", () {
         final markers = <SpanMarker>[
           const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
           const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
@@ -1263,7 +1263,7 @@ void main() {
         );
       });
 
-      test("empty AttributedSpans markers cannot be mutated externally", () {
+      test("empty spans markers cannot be mutated externally", () {
         final spans = AttributedSpans();
         final markersList = spans.markers as List<SpanMarker>;
         expect(
@@ -1274,7 +1274,7 @@ void main() {
         );
       });
 
-      test("copy returns an identical equal instance", () {
+      test("copying returns an identical equal instance", () {
         final spans = AttributedSpans(
           attributions: const [
             SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
