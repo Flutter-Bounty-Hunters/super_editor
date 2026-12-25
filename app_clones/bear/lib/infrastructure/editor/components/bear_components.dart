@@ -144,7 +144,7 @@ class BearHeadingComponentViewModel extends ParagraphComponentViewModel {
         canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -788,7 +788,7 @@ class _BearUnorderedListItemViewModel extends UnorderedListItemComponentViewMode
         isFolded: isFolded,
         createdAt: createdAt,
         indent: indent,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         textDirection: textDirection,
         textAlignment: textAlignment,
@@ -839,7 +839,7 @@ class _BearOrderedListItemViewModel extends OrderedListItemComponentViewModel {
         createdAt: createdAt,
         indent: indent,
         ordinalValue: ordinalValue,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         textDirection: textDirection,
         textAlignment: textAlignment,
@@ -1301,7 +1301,7 @@ class BearCodeBlockComponentBuilder implements ComponentBuilder {
   /// Applies subtle, non-destructive Bear-like syntax colors on the view model copy
   /// (keywords blue, strings/func names magenta, numbers sky blue, comments muted gray).
   AttributedText _applyLightweightSyntaxHighlighting(AttributedText source, BearThemeData theme) {
-    final copy = source.copy();
+    var copy = source;
     final plain = copy.toPlainText();
     if (plain.isEmpty) {
       return copy;
@@ -1325,7 +1325,7 @@ class BearCodeBlockComponentBuilder implements ComponentBuilder {
           continue;
         }
         painted.fillRange(match.start, match.end, true);
-        copy.addAttribution(
+        copy = copy.addAttribution(
           ColorAttribution(color),
           SpanRange(match.start, match.end - 1),
         );
@@ -1377,7 +1377,7 @@ class BearCodeBlockViewModel extends ParagraphComponentViewModel {
         nodeId: nodeId,
         language: language,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

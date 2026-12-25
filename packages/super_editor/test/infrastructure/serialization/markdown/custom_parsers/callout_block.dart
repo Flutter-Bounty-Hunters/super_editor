@@ -151,30 +151,30 @@ class _InlineMarkdownToDocument implements md.NodeVisitor {
   void visitElementAfter(md.Element element) {
     // Reset to normal text style because a plain text element does
     // not receive a call to visitElementBefore().
-    final styledText = _textStack.removeLast();
+    var styledText = _textStack.removeLast();
 
     if (element.tag == "strong") {
-      styledText.addAttribution(
+      styledText = styledText.addAttribution(
         boldAttribution,
         SpanRange(0, styledText.length - 1),
       );
     } else if (element.tag == "em") {
-      styledText.addAttribution(
+      styledText = styledText.addAttribution(
         italicsAttribution,
         SpanRange(0, styledText.length - 1),
       );
     } else if (element.tag == "del") {
-      styledText.addAttribution(
+      styledText = styledText.addAttribution(
         strikethroughAttribution,
         SpanRange(0, styledText.length - 1),
       );
     } else if (element.tag == "u") {
-      styledText.addAttribution(
+      styledText = styledText.addAttribution(
         underlineAttribution,
         SpanRange(0, styledText.length - 1),
       );
     } else if (element.tag == "a") {
-      styledText.addAttribution(
+      styledText = styledText.addAttribution(
         LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
         SpanRange(0, styledText.length - 1),
       );

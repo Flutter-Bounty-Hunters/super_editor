@@ -11,28 +11,28 @@ MutableDocument createQuillStandaloneDocument() {
   final introText = AttributedText(
     "Quill is a free, open source WYSIWYG editor built for the modern web. With its modular architecture and expressive Delta API, it is completely customizable to fit any need.",
   )
-    ..addAttribution(
-      LinkAttribution.fromUri(Uri.parse("https://quilljs.com")),
-      const SpanRange(17, 27),
-    )
-    ..addAttribution(
-      boldAttribution,
-      const SpanRange(79, 98),
-    )
-    ..addAttribution(
-      codeAttribution,
-      const SpanRange(115, 123),
-    );
+      .addAttribution(
+        LinkAttribution.fromUri(Uri.parse("https://quilljs.com")),
+        const SpanRange(17, 27),
+      )
+      .addAttribution(
+        boldAttribution,
+        const SpanRange(79, 98),
+      )
+      .addAttribution(
+        codeAttribution,
+        const SpanRange(115, 123),
+      );
 
   final footerText = AttributedText("Built with e = mc\u00B2 and precision formatting.")
-    ..addAttribution(
-      const QuillFormulaAttribution("e=mc^2"),
-      const SpanRange(11, 17),
-    )
-    ..addAttribution(
-      LinkAttribution.fromUri(Uri.parse("https://quilljs.com/docs/formats")),
-      const SpanRange(23, 42),
-    );
+      .addAttribution(
+        const QuillFormulaAttribution("e=mc^2"),
+        const SpanRange(11, 17),
+      )
+      .addAttribution(
+        LinkAttribution.fromUri(Uri.parse("https://quilljs.com/docs/formats")),
+        const SpanRange(23, 42),
+      );
 
   return MutableDocument(
     nodes: [
@@ -127,7 +127,7 @@ MutableDocument createQuillEmptyDocument() {
 MutableDocument createQuillBubbleDocument() {
   final body = AttributedText(
     "Select any phrase like formatted inline text to float the dark pill toolbar above or below the selection.",
-  )..addAttribution(boldAttribution, const SpanRange(23, 43));
+  ).addAttribution(boldAttribution, const SpanRange(23, 43));
 
   return MutableDocument(
     nodes: [

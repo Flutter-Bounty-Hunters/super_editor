@@ -571,7 +571,7 @@ mixin TextComponentViewModel on SingleColumnLayoutComponentViewModel {
       ..createdAt = createdAt
       ..maxWidth = maxWidth
       ..padding = padding
-      ..text = text.copy()
+      ..text = text
       ..maxLines = maxLines
       ..overflow = overflow
       ..textStyleBuilder = textStyleBuilder
@@ -1652,13 +1652,12 @@ class AddTextAttributionsCommand extends EditCommand {
                 // actual placeholders down below.
                 includePlaceholders: false,
               ),
-              node.text.spans.copy()
-                ..addAttribution(
-                  newAttribution: attribution,
-                  start: range.start,
-                  end: range.end,
-                  autoMerge: autoMerge,
-                ),
+              node.text.spans.addAttribution(
+                newAttribution: attribution,
+                start: range.start,
+                end: range.end,
+                autoMerge: autoMerge,
+              ),
               Map.from(node.text.placeholders),
             ),
           ),
@@ -1784,12 +1783,11 @@ class RemoveTextAttributionsCommand extends EditCommand {
               // actual placeholders down below.
               includePlaceholders: false,
             ),
-            node.text.spans.copy()
-              ..removeAttribution(
-                attributionToRemove: attribution,
-                start: range.start,
-                end: range.end,
-              ),
+            node.text.spans.removeAttribution(
+              attributionToRemove: attribution,
+              start: range.start,
+              end: range.end,
+            ),
             Map.from(node.text.placeholders),
           ),
         );
@@ -1943,11 +1941,10 @@ class ToggleTextAttributionsCommand extends EditCommand {
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
           node = node.copyTextNodeWith(
-            text: node.text.copy() //
-              ..removeAttribution(
-                attribution,
-                range,
-              ),
+            text: node.text.removeAttribution(
+              attribution,
+              range,
+            ),
           );
         } else {
           // Attribution isn't present throughout the user selection. Apply attribution.
@@ -1956,17 +1953,16 @@ class ToggleTextAttributionsCommand extends EditCommand {
           // Create a new AttributedText with updated attribution spans, so that the presentation system can
           // see that we made a change, and re-renders the text in the document.
           node = node.copyTextNodeWith(
-            text: node.text.copy() //
-              ..addAttribution(
-                attribution,
-                range,
-                autoMerge: true,
-                // FIXME: I noticed that the default value for overwriteConflictingSpans on
-                //        AttributedText.addAttribution is `false`, but the default on AttributedSpans.addAttribution()
-                //        is `true`. This seems like a likely bug. Should they actually be different? If not,
-                //        update one of them. If so, add a comment to both places mentioning why.
-                overwriteConflictingSpans: true,
-              ),
+            text: node.text.addAttribution(
+              attribution,
+              range,
+              autoMerge: true,
+              // FIXME: I noticed that the default value for overwriteConflictingSpans on
+              //        AttributedText.addAttribution is `false`, but the default on AttributedSpans.addAttribution()
+              //        is `true`. This seems like a likely bug. Should they actually be different? If not,
+              //        update one of them. If so, add a comment to both places mentioning why.
+              overwriteConflictingSpans: true,
+            ),
           );
         }
 
@@ -2802,11 +2798,10 @@ class InsertAttributedTextCommand extends EditCommand {
 
     late final AttributedText finalTextToInsert;
     if (createdAt != null) {
-      finalTextToInsert = textToInsert.copy()
-        ..addAttribution(
-          CreatedAtAttribution(start: createdAt!),
-          SpanRange(0, textToInsert.length - 1),
-        );
+      finalTextToInsert = textToInsert.addAttribution(
+        CreatedAtAttribution(start: createdAt!),
+        SpanRange(0, textToInsert.length - 1),
+      );
     } else {
       finalTextToInsert = textToInsert;
     }
@@ -2872,11 +2867,10 @@ class InsertStyledTextAtCaretCommand extends EditCommand {
 
     late final AttributedText textToInsert;
     if (createdAt != null) {
-      textToInsert = text.copy()
-        ..addAttribution(
-          CreatedAtAttribution(start: createdAt!),
-          SpanRange(0, text.length - 1),
-        );
+      textToInsert = text.addAttribution(
+        CreatedAtAttribution(start: createdAt!),
+        SpanRange(0, text.length - 1),
+      );
     } else {
       textToInsert = text;
     }
@@ -3021,11 +3015,10 @@ class InsertStyledTextAtEndOfDocumentCommand extends EditCommand {
   void execute(EditContext context, CommandExecutor executor) {
     late final AttributedText textToInsert;
     if (createdAt != null) {
-      textToInsert = text.copy()
-        ..addAttribution(
-          CreatedAtAttribution(start: createdAt!),
-          SpanRange(0, text.length - 1),
-        );
+      textToInsert = text.addAttribution(
+        CreatedAtAttribution(start: createdAt!),
+        SpanRange(0, text.length - 1),
+      );
     } else {
       textToInsert = text;
     }

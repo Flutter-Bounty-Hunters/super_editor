@@ -138,7 +138,7 @@ abstract final class ObsidianEditorCommands {
           existingNodeId: node.id,
           newNode: TaskNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             isComplete: !node.isComplete,
             indent: node.indent,
           ),
@@ -153,7 +153,7 @@ abstract final class ObsidianEditorCommands {
           existingNodeId: node.id,
           newNode: TaskNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             isComplete: false,
             indent: node.indent,
           ),
@@ -168,7 +168,7 @@ abstract final class ObsidianEditorCommands {
           existingNodeId: node.id,
           newNode: TaskNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             isComplete: false,
           ),
         ),
@@ -191,7 +191,7 @@ abstract final class ObsidianEditorCommands {
         existingNodeId: node.id,
         newNode: ParagraphNode(
           id: node.id,
-          text: node.text.copy(),
+          text: node.text,
           metadata: {NodeMetadata.blockType: attr},
         ),
       ),
@@ -210,7 +210,7 @@ abstract final class ObsidianEditorCommands {
     editor.execute([
       ReplaceNodeRequest(
         existingNodeId: node.id,
-        newNode: ParagraphNode(id: node.id, text: node.text.copy()),
+        newNode: ParagraphNode(id: node.id, text: node.text),
       ),
     ]);
   }
@@ -230,7 +230,7 @@ abstract final class ObsidianEditorCommands {
         existingNodeId: node.id,
         newNode: ParagraphNode(
           id: node.id,
-          text: node.text.copy(),
+          text: node.text,
           metadata: isQuote ? const {} : const {NodeMetadata.blockType: blockquoteAttribution},
         ),
       ),
@@ -254,7 +254,7 @@ abstract final class ObsidianEditorCommands {
     editor.execute([
       ReplaceNodeRequest(
         existingNodeId: node.id,
-        newNode: ListItemNode(id: node.id, itemType: type, indent: indent, text: node.text.copy()),
+        newNode: ListItemNode(id: node.id, itemType: type, indent: indent, text: node.text),
       ),
     ]);
   }
@@ -652,7 +652,7 @@ abstract final class ObsidianEditorCommands {
     }
 
     final rawOffset = (selection.extent.nodePosition as TextNodePosition).offset;
-    final cleanText = contentStart > 0 ? node.text.copyText(contentStart) : node.text.copy();
+    final cleanText = contentStart > 0 ? node.text.copyText(contentStart) : node.text;
     final cleanOffset = (rawOffset - contentStart).clamp(0, cleanText.length);
 
     // Pressing Enter on an empty `> ` line exits the blockquote to a plain paragraph.
@@ -1008,10 +1008,10 @@ abstract final class ObsidianEditorCommands {
 
   static DocumentNode _withIndent(DocumentNode node, int indent) {
     if (node is ListItemNode) {
-      return ListItemNode(id: node.id, itemType: node.type, indent: indent, text: node.text.copy());
+      return ListItemNode(id: node.id, itemType: node.type, indent: indent, text: node.text);
     }
     if (node is TaskNode) {
-      return TaskNode(id: node.id, isComplete: node.isComplete, indent: indent, text: node.text.copy());
+      return TaskNode(id: node.id, isComplete: node.isComplete, indent: indent, text: node.text);
     }
     return node;
   }

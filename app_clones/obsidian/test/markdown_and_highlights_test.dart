@@ -176,9 +176,9 @@ void main() {
           text: AttributedText(
             "Hello world",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 4, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 4, markerType: SpanMarkerType.end),
               ],
             ),
           ),

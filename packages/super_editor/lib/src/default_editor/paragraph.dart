@@ -262,7 +262,7 @@ class ParagraphComponentViewModel extends SingleColumnLayoutComponentViewModel w
         nodeId: nodeId,
         createdAt: createdAt,
         // FIXME: Do we need to send in the `text`? Isn't the superclass already doing it?
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -545,7 +545,7 @@ class HintComponentViewModel extends SingleColumnLayoutComponentViewModel with T
         nodeId: nodeId,
         createdAt: createdAt,
         padding: padding,
-        text: text.copy(),
+        text: text,
         inlineWidgetBuilders: inlineWidgetBuilders,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
@@ -973,7 +973,7 @@ class SplitParagraphCommand extends EditCommand {
 
     final text = node.text;
     final startText = text.copyText(0, splitPosition.offset);
-    final endText = text.copyText(splitPosition.offset);
+    var endText = text.copyText(splitPosition.offset);
     editorDocLog
       ..info("Splitting paragraph:")
       ..info(' - start text: "${startText.toPlainText()}"')
@@ -995,7 +995,7 @@ class SplitParagraphCommand extends EditCommand {
         }
 
         // This attribution shouldn't extend from one paragraph to another. Remove it.
-        endText.removeAttribution(
+        endText = endText.removeAttribution(
           attributionRange.attribution,
           attributionRange.range,
         );

@@ -19,11 +19,11 @@ class _InteractiveTextFieldDemoState extends State<InteractiveTextFieldDemo> {
     text: AttributedText(
       "Super Editor is an open source text editor for Flutter projects.",
       AttributedSpans(
-        attributions: [
-          const SpanMarker(attribution: brandAttribution, offset: 0, markerType: SpanMarkerType.start),
-          const SpanMarker(attribution: brandAttribution, offset: 11, markerType: SpanMarkerType.end),
-          const SpanMarker(attribution: flutterAttribution, offset: 47, markerType: SpanMarkerType.start),
-          const SpanMarker(attribution: flutterAttribution, offset: 53, markerType: SpanMarkerType.end),
+        attributions: const [
+          SpanMarker(attribution: brandAttribution, offset: 0, markerType: SpanMarkerType.start),
+          SpanMarker(attribution: brandAttribution, offset: 11, markerType: SpanMarkerType.end),
+          SpanMarker(attribution: flutterAttribution, offset: 47, markerType: SpanMarkerType.start),
+          SpanMarker(attribution: flutterAttribution, offset: 53, markerType: SpanMarkerType.end),
         ],
       ),
     ),

@@ -210,7 +210,7 @@ class _AntigravityCodeBlockViewModel extends SingleColumnLayoutComponentViewMode
   SingleColumnLayoutComponentViewModel copy() {
     return _AntigravityCodeBlockViewModel(
       nodeId: nodeId,
-      text: text.copy(),
+      text: text,
       language: language,
       textStyleBuilder: textStyleBuilder,
       inlineWidgetBuilders: inlineWidgetBuilders,
@@ -239,7 +239,7 @@ class _AntigravityCodeBlockComponent extends StatelessWidget {
 
   AttributedText _buildSyntaxStyledText() {
     final plain = viewModel.text.toPlainText();
-    final styled = viewModel.text.copy();
+    var styled = viewModel.text;
     if (viewModel.language.toLowerCase() != "diff") {
       return styled;
     }
@@ -248,12 +248,12 @@ class _AntigravityCodeBlockComponent extends StatelessWidget {
     for (final line in plain.split("\n")) {
       if (line.isNotEmpty) {
         if (line.startsWith("+")) {
-          styled.addAttribution(
+          styled = styled.addAttribution(
             const ColorAttribution(AntigravityColors.diffAddedText),
             SpanRange(offset, offset + line.length - 1),
           );
         } else if (line.startsWith("-")) {
-          styled.addAttribution(
+          styled = styled.addAttribution(
             const ColorAttribution(AntigravityColors.diffRemovedText),
             SpanRange(offset, offset + line.length - 1),
           );
@@ -411,7 +411,7 @@ class _AntigravityCalloutViewModel extends SingleColumnLayoutComponentViewModel
   SingleColumnLayoutComponentViewModel copy() {
     return _AntigravityCalloutViewModel(
       nodeId: nodeId,
-      text: text.copy(),
+      text: text,
       calloutKind: calloutKind,
       textStyleBuilder: textStyleBuilder,
       inlineWidgetBuilders: inlineWidgetBuilders,
@@ -546,7 +546,7 @@ class _AntigravityBlockquoteViewModel extends SingleColumnLayoutComponentViewMod
   SingleColumnLayoutComponentViewModel copy() {
     return _AntigravityBlockquoteViewModel(
       nodeId: nodeId,
-      text: text.copy(),
+      text: text,
       textStyleBuilder: textStyleBuilder,
       inlineWidgetBuilders: inlineWidgetBuilders,
       selectionColor: selectionColor,

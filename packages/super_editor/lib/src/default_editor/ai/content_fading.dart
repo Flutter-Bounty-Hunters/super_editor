@@ -121,7 +121,7 @@ class FadeInStyler extends SingleColumnLayoutStylePhase {
           ? 1.0
           : fadeCurve.transform(deltaTime.inMilliseconds / textSnippetFadeInDuration.inMilliseconds);
       if (opacity < 1) {
-        textViewModel.text.addAttribution(
+        textViewModel.text = textViewModel.text.addAttribution(
           OpacityAttribution(opacity),
           span.range,
         );

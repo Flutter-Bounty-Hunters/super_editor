@@ -281,11 +281,11 @@ This is some code
             text: AttributedText(
               "This is a paragraph.",
               AttributedSpans(
-                attributions: [
-                  const SpanMarker(attribution: boldAttribution, offset: 5, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
-                  const SpanMarker(attribution: codeAttribution, offset: 5, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: codeAttribution, offset: 8, markerType: SpanMarkerType.end),
+                attributions: const [
+                  SpanMarker(attribution: boldAttribution, offset: 5, markerType: SpanMarkerType.start),
+                  SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+                  SpanMarker(attribution: codeAttribution, offset: 5, markerType: SpanMarkerType.start),
+                  SpanMarker(attribution: codeAttribution, offset: 8, markerType: SpanMarkerType.end),
                 ],
               ),
             ),
@@ -462,9 +462,9 @@ Paragraph3""");
               text: AttributedText(
                 "",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -474,9 +474,9 @@ Paragraph3""");
               text: AttributedText(
                 "",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),

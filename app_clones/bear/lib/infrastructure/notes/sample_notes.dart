@@ -511,13 +511,13 @@ AttributedText _buildTextWithSpans(
   Map<String, int> footnotes = const {},
   List<String> wikiLinks = const [],
 }) {
-  final text = AttributedText(raw);
+  var text = AttributedText(raw);
 
   void applyAll(List<String> phrases, Attribution attribution) {
     for (final phrase in phrases) {
       final start = raw.indexOf(phrase);
       if (start >= 0) {
-        text.addAttribution(attribution, SpanRange(start, start + phrase.length - 1));
+        text = text.addAttribution(attribution, SpanRange(start, start + phrase.length - 1));
       }
     }
   }
@@ -533,7 +533,7 @@ AttributedText _buildTextWithSpans(
   for (final entry in links.entries) {
     final start = raw.indexOf(entry.key);
     if (start >= 0) {
-      text.addAttribution(
+      text = text.addAttribution(
         LinkAttribution.fromUri(Uri.parse(entry.value)),
         SpanRange(start, start + entry.key.length - 1),
       );
@@ -543,7 +543,7 @@ AttributedText _buildTextWithSpans(
   for (final entry in footnotes.entries) {
     final start = raw.indexOf(entry.key);
     if (start >= 0) {
-      text.addAttribution(
+      text = text.addAttribution(
         BearFootnoteRefAttribution(number: entry.value),
         SpanRange(start, start + entry.key.length - 1),
       );
@@ -561,13 +561,13 @@ AttributedText _buildTextWithSpans(
         targetNoteTitle: noteTitle,
         heading: (heading != null && heading.isNotEmpty) ? heading : null,
       );
-      text
-        ..addAttribution(bearWikiBracketAttribution, SpanRange(start, start + 1))
-        ..addAttribution(wikiAttr, SpanRange(start + 2, start + 2 + target.length - 1))
-        ..addAttribution(
-          bearWikiBracketAttribution,
-          SpanRange(start + token.length - 2, start + token.length - 1),
-        );
+      text = text
+          .addAttribution(bearWikiBracketAttribution, SpanRange(start, start + 1))
+          .addAttribution(wikiAttr, SpanRange(start + 2, start + 2 + target.length - 1))
+          .addAttribution(
+            bearWikiBracketAttribution,
+            SpanRange(start + token.length - 2, start + token.length - 1),
+          );
     }
   }
 

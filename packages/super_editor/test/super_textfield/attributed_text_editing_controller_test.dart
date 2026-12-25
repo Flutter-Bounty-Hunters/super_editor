@@ -150,9 +150,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -172,9 +172,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -194,9 +194,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -216,9 +216,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -473,9 +473,9 @@ void main() {
           text: AttributedText(
             "[]:unstyled text",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -494,9 +494,9 @@ void main() {
           text: AttributedText(
             "[]:unstyled text",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -515,9 +515,9 @@ void main() {
           text: AttributedText(
             "[]:unstyled text",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -611,9 +611,9 @@ void main() {
           text: AttributedText(
             "[replaceme]",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 10, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 10, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -621,9 +621,9 @@ void main() {
         final newText = AttributedText(
           "newtext",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: italicsAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: italicsAttribution, offset: 6, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: italicsAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: italicsAttribution, offset: 6, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -881,13 +881,9 @@ void main() {
 
       final controller = AttributedTextEditingController(text: text1);
       expect(controller.text, equals(text1));
-      expect(text1.hasListeners, true);
-      expect(text2.hasListeners, false);
 
       controller.text = text2;
       expect(controller.text, equals(text2));
-      expect(text1.hasListeners, false);
-      expect(text2.hasListeners, true);
     });
 
     group("composing attributions", () {

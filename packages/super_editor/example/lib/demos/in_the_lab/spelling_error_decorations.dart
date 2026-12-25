@@ -28,13 +28,13 @@ class _SpellingErrorDecorationsDemoState extends State<SpellingErrorDecorationsD
         text: AttributedText(
           "SuperEditor cna sytle spelling error attribtions with various decorations, including custom decorations.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 12, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 14, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 16, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 20, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 37, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: spellingErrorAttribution, offset: 47, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: spellingErrorAttribution, offset: 12, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: spellingErrorAttribution, offset: 14, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: spellingErrorAttribution, offset: 16, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: spellingErrorAttribution, offset: 20, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: spellingErrorAttribution, offset: 37, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: spellingErrorAttribution, offset: 47, markerType: SpanMarkerType.end),
             ],
           ),
         ),

@@ -13,13 +13,13 @@ void main() {
           text: AttributedText(
             "abcdefghij",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 0,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 9,
                   markerType: SpanMarkerType.end,
@@ -44,13 +44,13 @@ void main() {
           text: AttributedText(
             "abcdefghij",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 5,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 9,
                   markerType: SpanMarkerType.end,

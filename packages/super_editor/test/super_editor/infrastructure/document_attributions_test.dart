@@ -106,9 +106,9 @@ void main() {
               text: AttributedText(
                 "Text with attributions",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 7, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 7, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -140,9 +140,9 @@ void main() {
               text: AttributedText(
                 "Text with attributions",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 7, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 7, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -174,9 +174,9 @@ void main() {
               text: AttributedText(
                 "Text with attributions",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: FontSizeAttribution(14), offset: 8, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 5, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: FontSizeAttribution(14), offset: 8, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),

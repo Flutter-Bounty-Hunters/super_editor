@@ -641,10 +641,10 @@ void main() {
         expect(
           text.spans,
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                   attribution: _UserTagAttribution("123456"), offset: 36, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: _UserTagAttribution("123456"), offset: 46, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: _UserTagAttribution("123456"), offset: 46, markerType: SpanMarkerType.end),
             ],
           ),
         );

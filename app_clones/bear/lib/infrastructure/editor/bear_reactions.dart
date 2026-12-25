@@ -140,7 +140,7 @@ class BearTodoConversionReaction extends EditReaction {
           id: node.id,
           isComplete: isComplete,
           indent: indent,
-          text: node.text.copy().removeRegion(
+          text: node.text.removeRegion(
                 startOffset: 0,
                 endOffset: matchLength,
               ),
@@ -660,8 +660,9 @@ class BearInlineMarkdownReaction extends EditReaction {
       final delimLen = spec.delimiter.length;
 
       // Preserve any existing nested attributions on the inner text.
-      final styledInner = node.text.copyText(matchStart + delimLen, matchEnd - delimLen)
-        ..addAttribution(spec.attribution, SpanRange(0, innerText.length - 1));
+      final styledInner = node.text
+          .copyText(matchStart + delimLen, matchEnd - delimLen)
+          .addAttribution(spec.attribution, SpanRange(0, innerText.length - 1));
 
       requestDispatcher.execute([
         DeleteContentRequest(
