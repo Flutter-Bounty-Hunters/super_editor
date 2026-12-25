@@ -1,0 +1,173 @@
+# Automatically squash-merges clean cherry-pick PRs targeting "stable" or
+# "clickup_flutter-3.44.6" once all required CI workflows pass.
+#
+# Safety guards:
+#   - Only runs when a pull_request CI workflow completes with success.
+#   - Only considers open, non-draft PRs labeled "cherry-pick" targeting
+#     "stable" or "clickup_flutter-3.44.6" whose title does NOT contain "[CONFLICTS]".
+#   - Verifies the PR is mergeable (no conflicts) and that every pull_request CI
+#     workflow on the PR's head SHA — including all 3 required workflows
+#     ("Test project in a PR", "Build Clones", "Apple plugin builds") — has
+#     completed successfully.
+#   - Uses the exact head SHA when calling the merge API so untested commits can
+#     never be merged.
+name: Auto-merge clean cherry-pick PRs
+on:
+  workflow_run:
+    workflows:
+      - "Test project in a PR"
+      - "Build Clones"
+      - "Apple plugin builds"
+    types:
+      - completed
+
+concurrency:
+  group: auto-merge-cherry-pick-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Auto-merge clean cherry-pick PR if all CI workflows passed
+        env:
+          READ_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGE_TOKEN: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          import time
+
+          REPO = os.environ["REPO"]
+          HEAD_SHA = os.environ["HEAD_SHA"]
+          READ_TOKEN = os.environ["READ_TOKEN"]
+          MERGE_TOKEN = os.environ["MERGE_TOKEN"]
+          ALLOWED_BASES = {"stable", "clickup_flutter-3.44.6"}
+          REQUIRED_WORKFLOWS = {
+              "Test project in a PR",
+              "Build Clones",
+              "Apple plugin builds",
+          }
+
+          def gh_api(path, method="GET", fields=None, token=READ_TOKEN):
+              cmd = ["gh", "api", "-X", method, path]
+              if fields:
+                  for k, v in fields.items():
+                      cmd.extend(["-f", f"{k}={v}"])
+              env = {**os.environ, "GH_TOKEN": token}
+              res = subprocess.run(cmd, text=True, capture_output=True, env=env)
+              if res.returncode != 0:
+                  print(f"gh api {method} {path} failed ({res.returncode}):\n{res.stderr}", file=sys.stderr)
+                  sys.exit(res.returncode)
+              return json.loads(res.stdout) if res.stdout.strip() else {}
+
+          # Find open PRs whose head commit matches HEAD_SHA.
+          prs = gh_api(f"repos/{REPO}/commits/{HEAD_SHA}/pulls")
+          matching_prs = [
+              pr for pr in prs
+              if pr.get("state") == "open"
+              and not pr.get("draft", False)
+              and pr.get("head", {}).get("sha") == HEAD_SHA
+              and pr.get("base", {}).get("ref") in ALLOWED_BASES
+              and any(lbl.get("name") == "cherry-pick" for lbl in pr.get("labels", []))
+              and "[CONFLICTS]" not in pr.get("title", "")
+          ]
+
+          if not matching_prs:
+              print(f"No eligible open, non-draft, conflict-free cherry-pick PR found for {HEAD_SHA}. Skipping.")
+              sys.exit(0)
+
+          # Brief delay to let the triggering workflow_run status settle in the REST API.
+          time.sleep(5)
+
+          # Inspect all pull_request workflow runs for HEAD_SHA (latest run per workflow name).
+          runs_resp = gh_api(f"repos/{REPO}/actions/runs?head_sha={HEAD_SHA}&event=pull_request&per_page=100")
+          latest_by_workflow = {}
+          for run in runs_resp.get("workflow_runs", []):
+              name = run.get("name")
+              prev = latest_by_workflow.get(name)
+              if prev is None or run.get("run_number", 0) > prev.get("run_number", 0) or (
+                  run.get("run_number", 0) == prev.get("run_number", 0)
+                  and run.get("run_attempt", 0) > prev.get("run_attempt", 0)
+              ):
+                  latest_by_workflow[name] = run
+
+          missing = REQUIRED_WORKFLOWS - set(latest_by_workflow.keys())
+          if missing:
+              print(f"Waiting for required workflows to be created: {sorted(missing)}")
+              sys.exit(0)
+
+          for name, run in sorted(latest_by_workflow.items()):
+              status = run.get("status")
+              conclusion = run.get("conclusion")
+              print(f"Workflow '{name}': status={status}, conclusion={conclusion}")
+              if status != "completed":
+                  print(f"Workflow '{name}' is still {status}. Waiting.")
+                  sys.exit(0)
+              if name in REQUIRED_WORKFLOWS:
+                  if conclusion != "success":
+                      print(f"Required workflow '{name}' concluded with '{conclusion}'. Not merging.")
+                      sys.exit(0)
+              elif conclusion not in ("success", "skipped", "neutral"):
+                  print(f"Workflow '{name}' concluded with '{conclusion}'. Not merging.")
+                  sys.exit(0)
+
+          # All CI workflows are green. Verify mergeability and squash-merge each matching PR.
+          for pr_summary in matching_prs:
+              pr_number = pr_summary["number"]
+              base_ref = pr_summary["base"]["ref"]
+
+              pr = None
+              for attempt in range(5):
+                  pr = gh_api(f"repos/{REPO}/pulls/{pr_number}")
+                  if pr.get("state") != "open":
+                      print(f"PR #{pr_number} is no longer open (state={pr.get('state')}). Skipping.")
+                      break
+                  if pr.get("mergeable") is not None:
+                      break
+                  print(f"PR #{pr_number} mergeability is still computing (attempt {attempt + 1}/5)...")
+                  time.sleep(3)
+
+              if not pr or pr.get("state") != "open":
+                  continue
+
+              if pr.get("draft") or "[CONFLICTS]" in pr.get("title", ""):
+                  print(f"PR #{pr_number} is a draft or marked with conflicts. Skipping.")
+                  continue
+
+              if pr.get("head", {}).get("sha") != HEAD_SHA:
+                  print(f"PR #{pr_number} head SHA changed since CI ran. Skipping.")
+                  continue
+
+              if pr.get("mergeable") is not True or pr.get("mergeable_state") == "dirty":
+                  print(
+                      f"PR #{pr_number} is not mergeable "
+                      f"(mergeable={pr.get('mergeable')}, state={pr.get('mergeable_state')}). Skipping."
+                  )
+                  continue
+
+              print(f"All CI workflows green! Squash-merging PR #{pr_number} into {base_ref}...")
+              merge_resp = gh_api(
+                  f"repos/{REPO}/pulls/{pr_number}/merge",
+                  method="PUT",
+                  fields={
+                      "sha": HEAD_SHA,
+                      "merge_method": "squash",
+                  },
+                  token=MERGE_TOKEN,
+              )
+              print(f"Merged PR #{pr_number}: {merge_resp.get('message')} (sha={merge_resp.get('sha')})")
+          PY
