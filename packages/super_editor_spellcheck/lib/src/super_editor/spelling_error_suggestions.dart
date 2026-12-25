@@ -102,11 +102,6 @@ class SpellingErrorSuggestions with ChangeNotifier implements Editable {
 
   @override
   void onTransactionStart() {}
-
-  @override
-  void reset() {
-    clear();
-  }
 }
 
 @immutable

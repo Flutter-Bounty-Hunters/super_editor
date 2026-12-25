@@ -18,6 +18,8 @@ Editor createDefaultDocumentEditor({
   MutableDocument? document,
   MutableDocumentComposer? composer,
   HistoryGroupingPolicy historyGroupingPolicy = defaultMergePolicy,
+  int maxHistoryLength = Editor.defaultMaxHistoryLength,
+  EditHistory? history,
   bool isHistoryEnabled = false,
 }) {
   final editor = Editor(
@@ -27,6 +29,8 @@ Editor createDefaultDocumentEditor({
     },
     requestHandlers: List.from(defaultRequestHandlers),
     historyGroupingPolicy: historyGroupingPolicy,
+    maxHistoryLength: maxHistoryLength,
+    history: history,
     reactionPipeline: List.from(defaultEditorReactions),
     isHistoryEnabled: isHistoryEnabled,
   );
