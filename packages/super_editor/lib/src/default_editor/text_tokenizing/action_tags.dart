@@ -93,18 +93,61 @@ class ActionTagsPlugin extends SuperEditorPlugin {
 
   @override
   void attach(Editor editor) {
+    _historyListener = FunctionalEditListener((changeList) => _onEditorEdit(editor, changeList));
     editor
       ..context.put(actionTagId, composingActionTag)
       ..requestHandlers.insertAll(0, _requestHandlers)
-      ..reactionPipeline.insertAll(0, _reactions);
+      ..reactionPipeline.insertAll(0, _reactions)
+      ..addListener(_historyListener!);
   }
 
   @override
   void detach(Editor editor) {
+    if (_historyListener != null) {
+      editor.removeListener(_historyListener!);
+      _historyListener = null;
+    }
     editor
       ..context.remove(actionTagId, composingActionTag)
       ..requestHandlers.removeWhere((item) => _requestHandlers.contains(item))
       ..reactionPipeline.removeWhere((item) => _reactions.contains(item));
+  }
+
+  EditListener? _historyListener;
+
+  void _onEditorEdit(Editor editor, List<EditEvent> changeList) {
+    if (!changeList.any((event) => event is HistoryEditEvent)) {
+      return;
+    }
+
+    final selection = editor.composer.selection;
+    if (selection == null || !selection.isCollapsed) {
+      composingActionTag.value = null;
+      return;
+    }
+
+    final extentPosition = selection.extent.nodePosition;
+    if (extentPosition is! TextNodePosition) {
+      composingActionTag.value = null;
+      return;
+    }
+
+    final node = editor.document.getNodeById(selection.extent.nodeId);
+    if (node is! TextNode) {
+      composingActionTag.value = null;
+      return;
+    }
+
+    final tagAroundPosition = TagFinder.findTagUpstream(
+      tagRule: tagRule,
+      nodeId: node.id,
+      text: node.text,
+      caretPosition: extentPosition,
+      isTokenCandidate: (attributions) =>
+          attributions.contains(actionTagComposingAttribution) &&
+          !attributions.contains(actionTagCancelledAttribution),
+    );
+    composingActionTag.value = tagAroundPosition?.indexedTag;
   }
 
   late final List<EditRequestHandler> _requestHandlers;
@@ -642,11 +685,6 @@ class ComposingActionTag with ChangeNotifier implements Editable {
       _didChange = false;
       notifyListeners();
     }
-  }
-
-  @override
-  void reset() {
-    _value = null;
   }
 }
 

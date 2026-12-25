@@ -302,6 +302,16 @@ class TestSuperEditorConfigurator {
     return this;
   }
 
+  TestSuperEditorConfigurator withMaxHistoryLength(int maxHistoryLength) {
+    _config.maxHistoryLength = maxHistoryLength;
+    return this;
+  }
+
+  TestSuperEditorConfigurator withHistory(EditHistory history) {
+    _config.history = history;
+    return this;
+  }
+
   /// Configures the [SuperEditor] to constrain its maxHeight and maxWidth using the given [size].
   TestSuperEditorConfigurator withEditorSize(ui.Size? size) {
     _config.editorSize = size;
@@ -505,6 +515,8 @@ class TestSuperEditorConfigurator {
       composer: composer,
       historyGroupingPolicy: _config.historyGroupPolicy ?? neverMergePolicy,
       isHistoryEnabled: _config.isHistoryEnabled,
+      maxHistoryLength: _config.maxHistoryLength ?? Editor.defaultMaxHistoryLength,
+      history: _config.history,
     )
       ..requestHandlers.insertAll(0, _config.addedRequestHandlers)
       ..reactionPipeline.insertAll(0, _config.addedReactions);
@@ -781,6 +793,8 @@ class SuperEditorTestConfiguration {
   DocumentGestureMode? gestureMode;
   var isHistoryEnabled = false;
   HistoryGroupingPolicy? historyGroupPolicy;
+  int? maxHistoryLength;
+  EditHistory? history;
   TextInputSource? inputSource;
   SuperEditorSelectionPolicies? selectionPolicies;
   SelectionStyles? selectionStyles;

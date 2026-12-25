@@ -6,10 +6,12 @@ import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_composer.dart";
+import "package:super_editor/src/core/edit_history.dart";
 import "package:super_editor/src/default_editor/paragraph.dart";
-import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:uuid/uuid.dart";
+
+export "package:super_editor/src/core/edit_history.dart";
 
 /// Editor for a document editing experience.
 ///
@@ -27,6 +29,10 @@ import "package:uuid/uuid.dart";
 ///  - [EditListener] - is notified of all changes made by an [Editor].
 class Editor implements RequestDispatcher {
   static const _uuid = Uuid();
+
+  /// Default maximum number of undo steps retained when [Editor] creates a
+  /// [SnapshotEditHistory].
+  static const defaultMaxHistoryLength = 100;
 
   /// Service locator key to obtain a [Document] from [find], if a [Document]
   /// is available in the [EditContext].
@@ -52,21 +58,40 @@ class Editor implements RequestDispatcher {
   ///  - [reactionPipeline], which contains all possible [EditReaction]s in the order that they will
   ///    react.
   ///  - [listeners], which contains an initial set of [EditListener]s.
+  ///  - [isHistoryEnabled], which enables snapshot-based undo/redo using [SnapshotEditHistory]
+  ///    bounded to [maxHistoryLength] entries and grouped with [historyGroupingPolicy].
+  ///  - [history], an optional custom [EditHistory] implementation. Providing [history] enables
+  ///    history tracking regardless of [isHistoryEnabled].
   Editor({
     required Map<String, Editable> editables,
     List<EditRequestHandler>? requestHandlers,
     this.historyGroupingPolicy = neverMergePolicy,
+    int maxHistoryLength = defaultMaxHistoryLength,
+    EditHistory? history,
     List<EditReaction>? reactionPipeline,
     List<EditListener>? listeners,
-    this.isHistoryEnabled = false,
+    bool isHistoryEnabled = false,
   })  : requestHandlers = requestHandlers ?? [],
         reactionPipeline = reactionPipeline ?? [],
-        _changeListeners = listeners ?? [] {
+        _changeListeners = listeners ?? [],
+        isHistoryEnabled = isHistoryEnabled || history != null,
+        _ownsEditHistory = history == null && isHistoryEnabled {
     context = EditContext(editables);
     _commandExecutor = _DocumentEditorCommandExecutor(context);
+    if (history != null) {
+      _editHistory = history;
+    } else if (isHistoryEnabled) {
+      _editHistory = SnapshotEditHistory(
+        maxHistoryLength: maxHistoryLength,
+        groupingPolicy: historyGroupingPolicy,
+      );
+    }
   }
 
   void dispose() {
+    if (_ownsEditHistory) {
+      _editHistory?.dispose();
+    }
     reactionPipeline.clear();
     _changeListeners.clear();
   }
@@ -80,29 +105,35 @@ class Editor implements RequestDispatcher {
   /// Whether history tracking (and undo/redo) are enabled.
   ///
   /// When [isHistoryEnabled] is `false`, undo/redo is disabled, calling [undo] and [redo]
-  /// will have no effect, and [history] and [future] are always empty.
+  /// has no effect, [editHistory] is `null`, and [canUndo]/[canRedo] are always `false`.
   final bool isHistoryEnabled;
 
   /// Policies that determine when a new transaction of changes should be combined with the
-  /// previous transaction, impacting what is undone by undo.
+  /// previous transaction, impacting what is undone by [undo].
   final HistoryGroupingPolicy historyGroupingPolicy;
+
+  /// The [EditHistory] tracking undo/redo state for this editor, or `null` when
+  /// [isHistoryEnabled] is `false`.
+  ///
+  /// Clients can listen to [editHistory] (as a [Listenable]) to update undo/redo
+  /// UI controls whenever history changes.
+  EditHistory? get editHistory => _editHistory;
+  EditHistory? _editHistory;
+  final bool _ownsEditHistory;
+
+  /// Whether there is at least one recorded edit that can be undone.
+  bool get canUndo => _editHistory?.canUndo ?? false;
+
+  /// Whether there is at least one undone edit that can be redone.
+  bool get canRedo => _editHistory?.canRedo ?? false;
+
+  /// Discards all recorded undo and redo history.
+  void clearHistory() {
+    _editHistory?.clear();
+  }
 
   /// Executes [EditCommand]s and collects a list of changes.
   late final _DocumentEditorCommandExecutor _commandExecutor;
-
-  /// A list of editor transactions that were run previously, leading to the current
-  /// state of the document, and other editables.
-  List<CommandTransaction> get history => List.from(_history);
-  final _history = <CommandTransaction>[];
-
-  /// A list of editor transactions that were undone since the last time a change was
-  /// made.
-  ///
-  /// As soon as a new change is made through the editor, the [future] list is cleared
-  /// out, because the editor no longer knows if the [future] changes can be applied
-  /// to the document and other editables.
-  List<CommandTransaction> get future => List.from(_future);
-  final _future = <CommandTransaction>[];
 
   /// A pipeline of objects that receive change-lists from command execution
   /// and get the first opportunity to spawn additional commands before the
@@ -150,10 +181,14 @@ class Editor implements RequestDispatcher {
 
   var _isInTransaction = false;
   var _isImplicitTransaction = false;
-  CommandTransaction? _transaction;
 
   /// Whether the editor is currently running reactions for the current transaction.
   var _isReacting = false;
+
+  Map<String, Object>? _beforeTransactionSnapshots;
+  List<EditEvent>? _transactionHistoricalChanges;
+  DateTime? _transactionFirstChangeTime;
+  DateTime? _transactionLastChangeTime;
 
   /// Starts a transaction that runs across multiple calls to [execute], until [endTransaction]
   /// is called.
@@ -175,7 +210,9 @@ class Editor implements RequestDispatcher {
     editorEditsLog.info("Starting transaction");
     _isInTransaction = true;
     _activeChangeList = <EditEvent>[];
-    _transaction = CommandTransaction([], clock.now());
+    if (isHistoryEnabled) {
+      _beginHistorySegment();
+    }
 
     _onTransactionStart();
   }
@@ -193,42 +230,16 @@ class Editor implements RequestDispatcher {
       "Tried to end a transaction but the active change list is null. It should never be null during a transaction.",
     );
 
-    if (_transaction!.commands.isNotEmpty && isHistoryEnabled) {
-      if (_history.isEmpty) {
-        // Add this transaction onto the history stack.
-        _history.add(_transaction!);
-      } else {
-        final mergeChoice = historyGroupingPolicy.shouldMergeLatestTransaction(_transaction!, _history.last);
-        switch (mergeChoice) {
-          case TransactionMerge.noOpinion:
-          case TransactionMerge.doNotMerge:
-            // Don't alter the transaction history, just add the new transaction to the history.
-            _history.add(_transaction!);
-          case TransactionMerge.mergeOnTop:
-            // Merge this transaction with the transaction just before it. This is used, for example,
-            // to group repeated text input into a single undoable transaction.
-            _history.last
-              ..commands.addAll(_transaction!.commands)
-              ..changes.addAll(_transaction!.changes)
-              ..lastChangeTime = clock.now();
-          case TransactionMerge.replacePrevious:
-            // Replaces the most recent transaction with the new transaction. This is used, for example,
-            // to throw away unnecessary history about selection and composing region changes, for which
-            // only the most recent value is relevant.
-            _history
-              ..removeLast()
-              ..add(_transaction!);
-        }
-      }
-    }
-
-    // Now that an atomic set of changes have completed, let the reactions followup
-    // with more changes, such as auto-correction, tagging, etc.
+    // Let reactions modify content (recorded with the primary transaction), commit
+    // history, let reactions run standalone follow-up edits, and notify listeners.
     _reactToChanges();
 
     _isInTransaction = false;
     _isImplicitTransaction = false;
-    _transaction = null;
+    _beforeTransactionSnapshots = null;
+    _transactionHistoricalChanges = null;
+    _transactionFirstChangeTime = null;
+    _transactionLastChangeTime = null;
     _activeCommandCount = 0;
 
     // Note: We need to pass the changes to the `Editable`s when we report the end of
@@ -271,24 +282,22 @@ class Editor implements RequestDispatcher {
 
     _activeCommandCount += 1;
 
-    final undoableCommands = <EditCommand>[];
     for (final request in requests) {
       // Execute the given request.
       final command = _findCommandForRequest(request);
       final commandChanges = _executeCommand(command);
       _activeChangeList!.addAll(commandChanges);
 
-      if (command.historyBehavior == HistoryBehavior.undoable) {
-        undoableCommands.add(command);
-        _transaction!.changes.addAll(List.from(commandChanges));
+      if (isHistoryEnabled &&
+          _transactionHistoricalChanges != null &&
+          command.historyBehavior == HistoryBehavior.undoable) {
+        _transactionHistoricalChanges!.addAll(commandChanges);
       }
     }
 
-    // Log the time at the end of the actions in this transaction.
-    _transaction!.lastChangeTime = clock.now();
-
-    if (undoableCommands.isNotEmpty) {
-      _transaction!.commands.addAll(undoableCommands);
+    if (isHistoryEnabled && _transactionHistoricalChanges != null) {
+      // Log the time at the end of the actions in this transaction segment.
+      _transactionLastChangeTime = clock.now();
     }
 
     if (_activeCommandCount == 1 && _isImplicitTransaction && !_isReacting) {
@@ -321,10 +330,6 @@ class Editor implements RequestDispatcher {
     // don't lose the contents when we clear it.
     final changeList = _commandExecutor.copyChangeList();
 
-    // TODO: we could run the reactions here. Do we give them all a single chance
-    //       to respond? Or do we keep running them until there aren't any further
-    //       changes?
-
     // Reset the command executor so that it's ready for the next command
     // that comes in.
     _commandExecutor.reset();
@@ -338,6 +343,56 @@ class Editor implements RequestDispatcher {
     }
   }
 
+  void _beginHistorySegment() {
+    _beforeTransactionSnapshots = _captureSnapshots();
+    _transactionHistoricalChanges = <EditEvent>[];
+    final now = clock.now();
+    _transactionFirstChangeTime = now;
+    _transactionLastChangeTime = now;
+  }
+
+  Map<String, Object> _captureSnapshots() {
+    final snapshots = <String, Object>{};
+    for (final entry in context._resources.entries) {
+      final editable = entry.value;
+      if (editable is SnapshotEditable) {
+        snapshots[entry.key] = editable.captureSnapshot();
+      }
+    }
+    return snapshots;
+  }
+
+  void _commitHistorySegment({required bool allowMerge}) {
+    final editHistory = _editHistory;
+    final historicalChanges = _transactionHistoricalChanges;
+    final beforeSnapshots = _beforeTransactionSnapshots;
+    if (editHistory == null || historicalChanges == null || beforeSnapshots == null || historicalChanges.isEmpty) {
+      return;
+    }
+
+    final hasContentChange = historicalChanges.any(
+      (event) => event is! SelectionChangeEvent && event is! ComposingRegionChangeEvent,
+    );
+    if (!hasContentChange) {
+      // Selection-only and composing-only transactions do not create undo entries.
+      // Moving the selection breaks any active typing merge group so subsequent edits
+      // start a new undo entry.
+      if (historicalChanges.any((event) => event is SelectionChangeEvent)) {
+        editHistory.breakCurrentGroup();
+      }
+      return;
+    }
+
+    editHistory.recordTransaction(
+      beforeSnapshots: beforeSnapshots,
+      afterSnapshots: _captureSnapshots(),
+      changes: List<EditEvent>.from(historicalChanges),
+      firstChangeTime: _transactionFirstChangeTime!,
+      lastChangeTime: _transactionLastChangeTime!,
+      allowMerge: allowMerge,
+    );
+  }
+
   void _reactToChanges() {
     if (_activeChangeList!.isEmpty) {
       return;
@@ -346,132 +401,119 @@ class Editor implements RequestDispatcher {
     _isReacting = true;
 
     // First, let reactions modify the content of the active transaction.
+    // These modifications are recorded together with the triggering edit so they
+    // undo and redo as a single step.
     for (final reaction in reactionPipeline) {
-      // Note: we pass the active change list because reactions will cause more
-      // changes to be added to that list.
       reaction.modifyContent(context, this, _activeChangeList!);
     }
 
-    // Second, start a new transaction and let reactions add separate changes.
-    _transaction = CommandTransaction([], clock.now());
+    if (isHistoryEnabled) {
+      _commitHistorySegment(allowMerge: true);
+      // Prepare a separate history segment for standalone reaction edits.
+      _beginHistorySegment();
+    }
+
+    // Second, let reactions perform standalone follow-up changes (such as Markdown
+    // auto-conversions and auto-linkification) that undo independently first.
     for (final reaction in reactionPipeline) {
-      // Note: we pass the active change list because reactions will cause more
-      // changes to be added to that list.
       reaction.react(context, this, _activeChangeList!);
     }
 
-    if (_transaction!.commands.isNotEmpty && isHistoryEnabled) {
-      _history.add(_transaction!);
+    if (isHistoryEnabled) {
+      _commitHistorySegment(allowMerge: false);
     }
 
-    // FIXME: try removing this notify listeners
     // Notify all listeners that care about changes, but won't spawn additional requests.
     _notifyListeners(List<EditEvent>.from(_activeChangeList!, growable: false));
 
     _isReacting = false;
   }
 
+  /// Undoes the most recent recorded content edit, restoring all [SnapshotEditable]s
+  /// to their state prior to that edit.
+  ///
+  /// Does nothing if [isHistoryEnabled] is `false`, [canUndo] is `false`, or an
+  /// editor transaction is currently in progress.
   void undo() {
-    if (!isHistoryEnabled) {
-      // History is disabled, therefore undo/redo are disabled.
+    if (!isHistoryEnabled || _editHistory == null) {
+      return;
+    }
+    if (_isInTransaction) {
+      editorEditsLog.warning("Tried to call undo() while a transaction is in progress. Ignoring.");
+      assert(!_isInTransaction, "Cannot call undo() while an editor transaction is in progress.");
+      return;
+    }
+    if (!_editHistory!.canUndo) {
       return;
     }
 
     editorEditsLog.info("Running undo");
-    if (_history.isEmpty) {
-      return;
-    }
-
-    editorEditsLog.finer("History before undo:");
-    for (final transaction in _history) {
-      editorEditsLog.finer(" - transaction");
-      for (final command in transaction.commands) {
-        editorEditsLog.finer("   - ${command.runtimeType}: ${command.describe()}");
-      }
-    }
-    editorEditsLog.finer("---");
-
-    // Move the latest command from the history to the future.
-    final transactionToUndo = _history.removeLast();
-    _future.add(transactionToUndo);
-    editorEditsLog.finer("The commands being undone are:");
-    for (final command in transactionToUndo.commands) {
-      editorEditsLog.finer("  - ${command.runtimeType}: ${command.describe()}");
-    }
-
-    editorEditsLog.finer("Resetting all editables to their last checkpoint...");
-    for (final editable in context._resources.values) {
-      // Don't let editables notify listeners during undo.
-      editable
-        ..onTransactionStart()
-        // Revert all editables to the last snapshot.
-        ..reset();
-    }
-
-    // Replay all history except for the most recent command transaction.
-    editorEditsLog.finer("Replaying all command history except for the most recent transaction...");
-    final changeEvents = <EditEvent>[];
-    for (final commandTransaction in _history) {
-      for (final command in commandTransaction.commands) {
-        // We re-run the commands without tracking changes and without running reactions
-        // because any relevant reactions should have run the first time around, and already
-        // submitted their commands.
-        final commandChanges = _executeCommand(command);
-        changeEvents.addAll(commandChanges);
-      }
-    }
-
-    editorEditsLog
-      ..info("Finished undo")
-      ..finer("Ending transaction on all editables");
-    for (final editable in context._resources.values) {
-      // Let editables start notifying listeners again.
-      editable.onTransactionEnd(changeEvents);
-    }
-
-    // TODO: find out why this is needed. If it's not, remove it.
-    _notifyListeners([]);
+    _applyHistoryNavigation(
+      direction: HistoryDirection.undo,
+      navigate: () => _editHistory!.undo(context),
+    );
   }
 
+  /// Redoes the most recently undone content edit, restoring all [SnapshotEditable]s
+  /// to their state after that edit.
+  ///
+  /// Does nothing if [isHistoryEnabled] is `false`, [canRedo] is `false`, or an
+  /// editor transaction is currently in progress.
   void redo() {
-    if (!isHistoryEnabled) {
-      // History is disabled, therefore undo/redo are disabled.
+    if (!isHistoryEnabled || _editHistory == null) {
+      return;
+    }
+    if (_isInTransaction) {
+      editorEditsLog.warning("Tried to call redo() while a transaction is in progress. Ignoring.");
+      assert(!_isInTransaction, "Cannot call redo() while an editor transaction is in progress.");
+      return;
+    }
+    if (!_editHistory!.canRedo) {
       return;
     }
 
     editorEditsLog.info("Running redo");
-    if (_future.isEmpty) {
-      return;
+    _applyHistoryNavigation(
+      direction: HistoryDirection.redo,
+      navigate: () => _editHistory!.redo(context),
+    );
+  }
+
+  void _applyHistoryNavigation({
+    required HistoryDirection direction,
+    required List<EditEvent>? Function() navigate,
+  }) {
+    _isInTransaction = true;
+    _isReacting = true;
+    _activeChangeList = <EditEvent>[];
+    _onTransactionStart();
+
+    final restoredEvents = navigate();
+    final changeList = restoredEvents == null
+        ? const <EditEvent>[]
+        : List<EditEvent>.unmodifiable([
+            ...restoredEvents,
+            HistoryEditEvent(direction),
+          ]);
+    _activeChangeList!.addAll(changeList);
+
+    if (changeList.isNotEmpty) {
+      // Notify listeners while editables are still in the transaction so derived
+      // caches (such as tag indexes) batch their updates and notify once in
+      // onTransactionEnd, matching normal transaction ordering.
+      _notifyListeners(changeList);
     }
 
-    editorEditsLog.finer("Future transaction:");
-    for (final command in _future.last.commands) {
-      editorEditsLog.finer(" - ${command.runtimeType}");
-    }
+    _isReacting = false;
+    _isInTransaction = false;
+    _activeChangeList = null;
+    _activeCommandCount = 0;
 
     for (final editable in context._resources.values) {
-      // Don't let editables notify listeners during redo.
-      editable.onTransactionStart();
+      editable.onTransactionEnd(changeList);
     }
 
-    final commandTransaction = _future.removeLast();
-    final edits = <EditEvent>[];
-    for (final command in commandTransaction.commands) {
-      final commandEdits = _executeCommand(command);
-      edits.addAll(commandEdits);
-    }
-    _history.add(commandTransaction);
-
-    editorEditsLog
-      ..info("Finished redo")
-      ..finer("Ending transaction on all editables");
-    for (final editable in context._resources.values) {
-      // Let editables start notifying listeners again.
-      editable.onTransactionEnd(edits);
-    }
-
-    // TODO: find out why this is needed. If it's not, remove it.
-    _notifyListeners([]);
+    editorEditsLog.info("Finished ${direction.name}");
   }
 
   void _notifyListeners(List<EditEvent> changeList) {
@@ -481,204 +523,6 @@ class Editor implements RequestDispatcher {
       listener.onEdit(changeList);
     }
   }
-}
-
-/// The merge policies that are used in the standard [Editor] construction.
-const defaultMergePolicy = HistoryGroupingPolicyList(
-  [
-    mergeRepeatSelectionChangesPolicy,
-    mergeRapidTextInputPolicy,
-  ],
-);
-
-abstract interface class HistoryGroupingPolicy {
-  TransactionMerge shouldMergeLatestTransaction(
-    CommandTransaction newTransaction,
-    CommandTransaction previousTransaction,
-  );
-}
-
-enum TransactionMerge {
-  noOpinion,
-  doNotMerge,
-  mergeOnTop,
-  replacePrevious;
-
-  static TransactionMerge chooseMoreConservative(TransactionMerge a, TransactionMerge b) {
-    if (a == b) {
-      // They're the same. It doesn't matter.
-      return a;
-    }
-
-    switch (a) {
-      case TransactionMerge.noOpinion:
-        // No opinion has no particular conservative vs liberal metric. Return the other one.
-        return b;
-      case TransactionMerge.doNotMerge:
-        // Explicitly not merging is the most conservative. Return this one.
-        return a;
-      case TransactionMerge.mergeOnTop:
-        if (b == TransactionMerge.doNotMerge) {
-          // doNotMerge is the only more conservative choice than merging on top.
-          return b;
-        }
-
-        return a;
-      case TransactionMerge.replacePrevious:
-        if (b == TransactionMerge.noOpinion) {
-          return a;
-        }
-
-        // replacePrevious is the lease conservative option. The other one always wins.
-        return b;
-    }
-  }
-}
-
-/// A [HistoryGroupingPolicy] that defers to a list of other individual policies.
-///
-/// For most applications, an [Editor]'s transaction grouping policy should probably be
-/// a [HistoryGroupingPolicyList] because most applications will want a number of different
-/// heuristics that decide when to merge transactions.
-///
-/// You can change the way the list of policies make a decision by way of the [choice]
-/// property. You can either merge transactions when *any* of the policies want to merge
-/// ([HistoryGroupingPolicyListChoice.anyPass]), or you can merge transactions when *all*
-/// of the policies want to merge ([HistoryGroupingPolicyListChoice.allPass]).
-class HistoryGroupingPolicyList implements HistoryGroupingPolicy {
-  const HistoryGroupingPolicyList(this.policies);
-
-  final List<HistoryGroupingPolicy> policies;
-
-  @override
-  TransactionMerge shouldMergeLatestTransaction(
-    CommandTransaction newTransaction,
-    CommandTransaction previousTransaction,
-  ) {
-    TransactionMerge mostConservativeChoice = TransactionMerge.noOpinion;
-
-    for (final policy in policies) {
-      final newMergeChoice = policy.shouldMergeLatestTransaction(newTransaction, previousTransaction);
-      if (newMergeChoice == TransactionMerge.doNotMerge) {
-        // A policy has explicitly requested not to merge. Don't merge.
-        return TransactionMerge.doNotMerge;
-      }
-
-      mostConservativeChoice = TransactionMerge.chooseMoreConservative(mostConservativeChoice, newMergeChoice);
-    }
-
-    return mostConservativeChoice;
-  }
-}
-
-const neverMergePolicy = _NeverMergePolicy();
-
-class _NeverMergePolicy implements HistoryGroupingPolicy {
-  const _NeverMergePolicy();
-
-  @override
-  TransactionMerge shouldMergeLatestTransaction(
-          CommandTransaction newTransaction, CommandTransaction previousTransaction) =>
-      TransactionMerge.doNotMerge;
-}
-
-const mergeRepeatSelectionChangesPolicy = MergeRepeatSelectionChangesPolicy();
-
-class MergeRepeatSelectionChangesPolicy implements HistoryGroupingPolicy {
-  const MergeRepeatSelectionChangesPolicy();
-
-  @override
-  TransactionMerge shouldMergeLatestTransaction(
-      CommandTransaction newTransaction, CommandTransaction previousTransaction) {
-    final isNewTransactionAllSelectionAndComposing = newTransaction.changes
-        .where((change) => change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent)
-        .isEmpty;
-
-    if (!isNewTransactionAllSelectionAndComposing) {
-      // The new transaction contains meaningful changes. Let other policies decide
-      // what to do.
-      return TransactionMerge.noOpinion;
-    }
-
-    final isPreviousTransactionAllSelectionAndComposing = previousTransaction.changes
-        .where((change) => change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent)
-        .isEmpty;
-
-    if (!isPreviousTransactionAllSelectionAndComposing) {
-      // The previous transaction contains meaningful changes. Add the new selection/composing
-      // changes on top so that they're undone with the previous content change.
-      return TransactionMerge.mergeOnTop;
-    }
-
-    // The previous and new transactions are all selection and composing changes. We don't
-    // care about this history. Replaces the previous transaction with the new transaction.
-    return TransactionMerge.replacePrevious;
-  }
-}
-
-/// A sane default configuration of a [MergeRapidTextInputPolicy].
-///
-/// To customize the merge time, create a [MergeRapidTextInputPolicy] with the desired merge time.
-const mergeRapidTextInputPolicy = MergeRapidTextInputPolicy();
-
-class MergeRapidTextInputPolicy implements HistoryGroupingPolicy {
-  const MergeRapidTextInputPolicy([this._maxMergeTime = const Duration(milliseconds: 100)]);
-
-  final Duration _maxMergeTime;
-
-  @override
-  TransactionMerge shouldMergeLatestTransaction(
-      CommandTransaction newTransaction, CommandTransaction previousTransaction) {
-    final newContentEvents = newTransaction.changes
-        .where((change) => change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent)
-        .toList();
-    if (newContentEvents.isEmpty) {
-      return TransactionMerge.noOpinion;
-    }
-    final newTextInsertionEvents =
-        newContentEvents.where((change) => change is DocumentEdit && change.change is TextInsertionEvent).toList();
-    if (newTextInsertionEvents.length != newContentEvents.length) {
-      // There were 1+ new content changes that weren't text input. Don't merge transactions.
-      return TransactionMerge.noOpinion;
-    }
-
-    // At this point we know that all new content changes were text input.
-
-    // Check that the previous transaction was also all text input.
-    final previousContentEvents = previousTransaction.changes
-        .where((change) => change is! SelectionChangeEvent && change is! ComposingRegionChangeEvent)
-        .toList();
-    if (previousContentEvents.isEmpty) {
-      return TransactionMerge.noOpinion;
-    }
-    final previousTextInsertionEvents =
-        previousContentEvents.where((change) => change is DocumentEdit && change.change is TextInsertionEvent).toList();
-    if (previousTextInsertionEvents.length != previousContentEvents.length) {
-      // There were 1+ new content changes that weren't text input. Don't merge transactions.
-      return TransactionMerge.noOpinion;
-    }
-
-    if (newTransaction.firstChangeTime.difference(previousTransaction.lastChangeTime) > _maxMergeTime) {
-      // The text insertions were far enough apart in time that we don't want to merge them.
-      return TransactionMerge.noOpinion;
-    }
-
-    // The new and previous transactions were entirely text input. They happened quickly.
-    // Merge them together.
-    return TransactionMerge.mergeOnTop;
-  }
-}
-
-class CommandTransaction {
-  CommandTransaction(this.commands, this.firstChangeTime)
-      : changes = <EditEvent>[],
-        lastChangeTime = firstChangeTime;
-
-  final List<EditCommand> commands;
-  final List<EditEvent> changes;
-
-  final DateTime firstChangeTime;
-  DateTime lastChangeTime;
 }
 
 /// An implementation of [CommandExecutor], designed for [Editor].
@@ -726,28 +570,18 @@ class _DocumentEditorCommandExecutor implements CommandExecutor {
   }
 }
 
-/// An artifact that might be mutated during a request to a [Editor].
+/// An artifact that might be mutated during a request to an [Editor].
+///
+/// Editables that hold authoritative state and should participate in undo/redo
+/// should implement [SnapshotEditable].
 abstract mixin class Editable {
-  /// A [Editor] transaction just started, this [Editable] should avoid notifying
+  /// An [Editor] transaction just started; this [Editable] should avoid notifying
   /// any listeners of changes until the transaction ends.
   void onTransactionStart() {}
 
-  /// A transaction that was previously started with [onTransactionStart] has now ended, this
-  /// [Editable] should notify interested parties of changes.
+  /// A transaction that was previously started with [onTransactionStart] has now ended;
+  /// this [Editable] should notify interested parties of changes.
   void onTransactionEnd(List<EditEvent> edits) {}
-
-  // /// Creates and returns a snapshot of this [Editable]'s current state, or `null` if
-  // /// this [Editable] is in its initial state.
-  // ///
-  // /// The returned snapshot must be a deep copy of any relevant information. It must not
-  // /// hold any references to data outside the snapshot.
-  // Object? createSnapshot();
-  //
-  // /// Updates the state of this [Editable] to match the given [snapshot].
-  // void restoreSnapshot(Object snapshot);
-
-  /// Resets this [Editable] to its initial state.
-  void reset() {}
 }
 
 /// An object that processes [EditRequest]s.
@@ -1087,7 +921,7 @@ extension StandardEditablesInContext on EditContext {
 }
 
 /// An in-memory, mutable [Document].
-class MutableDocument with Iterable<DocumentNode> implements Document, Editable {
+class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotEditable {
   /// Creates an in-memory, mutable version of a [Document].
   ///
   /// Initializes the content of this [MutableDocument] with the given [nodes],
@@ -1096,8 +930,6 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
     List<DocumentNode>? nodes,
   }) : _nodes = nodes ?? [] {
     _refreshNodeIdCaches();
-
-    _latestNodesSnapshot = List.from(_nodes);
   }
 
   /// Creates an [Document] with a single [ParagraphNode].
@@ -1117,9 +949,6 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   void dispose() {
     _listeners.clear();
   }
-
-  late final List<DocumentNode> _latestNodesSnapshot;
-  var _didReset = false;
 
   final List<DocumentNode> _nodes;
 
@@ -1398,10 +1227,9 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   @override
   void onTransactionEnd(List<EditEvent> edits) {
     final documentChanges = edits.whereType<DocumentEdit>().map((edit) => edit.change).toList();
-    if (documentChanges.isEmpty && !_didReset) {
+    if (documentChanges.isEmpty) {
       return;
     }
-    _didReset = false;
 
     final changeLog = DocumentChangeLog(documentChanges);
     for (final listener in _listeners) {
@@ -1410,13 +1238,98 @@ class MutableDocument with Iterable<DocumentNode> implements Document, Editable 
   }
 
   @override
-  void reset() {
+  Object captureSnapshot() => List<DocumentNode>.unmodifiable(_nodes);
+
+  @override
+  List<EditEvent> restoreSnapshot(Object snapshot) {
+    if (snapshot is! List<DocumentNode>) {
+      throw ArgumentError.value(snapshot, "snapshot", "Expected a MutableDocument snapshot.");
+    }
+
+    if (_hasIdenticalNodes(snapshot)) {
+      return const [];
+    }
+
+    final targetNodesById = <String, DocumentNode>{};
+    final targetIndicesById = <String, int>{};
+    for (var i = 0; i < snapshot.length; i += 1) {
+      final node = snapshot[i];
+      targetNodesById[node.id] = node;
+      targetIndicesById[node.id] = i;
+    }
+
+    final events = <EditEvent>[];
+
+    // Emit removals for nodes present now that do not exist in the target snapshot.
+    for (final currentNode in _nodes) {
+      if (!targetNodesById.containsKey(currentNode.id)) {
+        events.add(DocumentEdit(NodeRemovedEvent(currentNode.id, currentNode)));
+      }
+    }
+
+    // Emit insertions for nodes in the target snapshot that do not exist now.
+    for (var i = 0; i < snapshot.length; i += 1) {
+      final targetNode = snapshot[i];
+      if (!_nodesById.containsKey(targetNode.id)) {
+        events.add(DocumentEdit(NodeInsertedEvent(targetNode.id, i)));
+      }
+    }
+
+    // Detect relative-order moves among nodes that survive in both states.
+    final survivingCurrentOrder = <String>[
+      for (final node in _nodes)
+        if (targetNodesById.containsKey(node.id)) node.id,
+    ];
+    final survivingTargetOrder = <String>[
+      for (final node in snapshot)
+        if (_nodesById.containsKey(node.id)) node.id,
+    ];
+    if (!const ListEquality<String>().equals(survivingCurrentOrder, survivingTargetOrder)) {
+      for (final nodeId in survivingTargetOrder) {
+        final fromIndex = _nodeIndicesById[nodeId]!;
+        final toIndex = targetIndicesById[nodeId]!;
+        if (fromIndex != toIndex) {
+          events.add(
+            DocumentEdit(
+              NodeMovedEvent(
+                nodeId: nodeId,
+                from: fromIndex,
+                to: toIndex,
+              ),
+            ),
+          );
+        }
+      }
+    }
+
+    // Emit node changes for surviving nodes whose immutable instance differs.
+    for (final targetNode in snapshot) {
+      final currentNode = _nodesById[targetNode.id];
+      if (currentNode != null && !identical(currentNode, targetNode)) {
+        events.add(DocumentEdit(NodeChangeEvent(targetNode.id)));
+      }
+    }
+
     _nodes
       ..clear()
-      ..addAll(_latestNodesSnapshot);
+      ..addAll(snapshot);
     _refreshNodeIdCaches();
 
-    _didReset = true;
+    return events;
+  }
+
+  bool _hasIdenticalNodes(List<DocumentNode> targetNodes) {
+    if (_nodes.length != targetNodes.length) {
+      return false;
+    }
+
+    for (var i = 0; i < _nodes.length; i += 1) {
+      if (!identical(_nodes[i], targetNodes[i])) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /// Updates all the maps which use the node id as the key.

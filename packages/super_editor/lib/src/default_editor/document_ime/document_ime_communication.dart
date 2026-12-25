@@ -3,6 +3,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_selection.dart";
+import "package:super_editor/src/core/editor.dart";
 import "package:super_editor/src/default_editor/document_ime/document_delta_editing.dart";
 import "package:super_editor/src/default_editor/document_ime/document_serialization.dart";
 import "package:super_editor/src/default_editor/document_ime/ime_decoration.dart";
@@ -37,6 +38,11 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     composingRegion.addListener(_onContentChange);
     imeConnection.addListener(_onImeConnectionChange);
 
+    // Undo and redo can restore document content without changing the selection, so also
+    // resync the IME whenever a HistoryEditEvent is emitted.
+    _historyEditListener = FunctionalEditListener(_onEditorEdit);
+    textDeltasDocumentEditor.editor.addListener(_historyEditListener);
+
     if (attached) {
       _sendDocumentToIme();
     }
@@ -46,7 +52,10 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
     selection.removeListener(_onContentChange);
     composingRegion.removeListener(_onContentChange);
     imeConnection.removeListener(_onImeConnectionChange);
+    textDeltasDocumentEditor.editor.removeListener(_historyEditListener);
   }
+
+  late final EditListener _historyEditListener;
 
   /// The document's current selection.
   final ValueListenable<DocumentSelection?> selection;
@@ -89,6 +98,14 @@ class DocumentImeInputClient extends TextInputConnectionDecorator with TextInput
 
   /// Whether or not a `TextInputAction.newline` was performed on the current frame.
   var _hasPerformedNewLineActionThisFrame = false;
+
+  void _onEditorEdit(List<EditEvent> changeList) {
+    if (!changeList.any((event) => event is HistoryEditEvent)) {
+      return;
+    }
+
+    _onContentChange();
+  }
 
   void _onContentChange() {
     if (!attached) {
