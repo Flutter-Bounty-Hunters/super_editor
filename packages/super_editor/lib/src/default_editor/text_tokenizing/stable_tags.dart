@@ -142,20 +142,119 @@ class StableTagPlugin extends SuperEditorPlugin {
 
   @override
   void attach(Editor editor) {
+    _historyListener = FunctionalEditListener((changeList) => _onEditorEdit(editor, changeList));
     editor
       ..context.put(StableTagPlugin.stableTagIndexKey, tagIndex)
       ..requestHandlers.insertAll(0, _requestHandlers)
-      ..reactionPipeline.insertAll(0, _reactions);
+      ..reactionPipeline.insertAll(0, _reactions)
+      ..addListener(_historyListener!);
 
     _initializeTagIndex(editor);
   }
 
   @override
   void detach(Editor editor) {
+    if (_historyListener != null) {
+      editor.removeListener(_historyListener!);
+      _historyListener = null;
+    }
     editor
       ..context.remove(StableTagPlugin.stableTagIndexKey, tagIndex)
       ..requestHandlers.removeWhere((item) => _requestHandlers.contains(item))
       ..reactionPipeline.removeWhere((item) => _reactions.contains(item));
+  }
+
+  EditListener? _historyListener;
+
+  void _onEditorEdit(Editor editor, List<EditEvent> changeList) {
+    if (!changeList.any((event) => event is HistoryEditEvent)) {
+      return;
+    }
+
+    final document = editor.document;
+    for (final event in changeList) {
+      if (event is! DocumentEdit) {
+        continue;
+      }
+
+      final change = event.change;
+      if (change is! NodeDocumentChange) {
+        continue;
+      }
+
+      if (change is NodeRemovedEvent) {
+        tagIndex
+          .._clearCommittedTagsInNode(change.nodeId)
+          .._clearCancelledTagsInNode(change.nodeId)
+          .._clearUnboundTagsInNode(change.nodeId);
+        continue;
+      }
+
+      final node = document.getNodeById(change.nodeId);
+      if (node is! TextNode) {
+        tagIndex
+          .._clearCommittedTagsInNode(change.nodeId)
+          .._clearCancelledTagsInNode(change.nodeId)
+          .._clearUnboundTagsInNode(change.nodeId);
+        continue;
+      }
+
+      if (change is NodeInsertedEvent || change is NodeChangeEvent) {
+        tagIndex
+          .._setCommittedTagsInNode(
+            change.nodeId,
+            _findAttributedTagsInTextNode(node, _tagRule, (a) => a is CommittedStableTagAttribution),
+          )
+          .._setCancelledTagsInNode(
+            change.nodeId,
+            _findAttributedTagsInTextNode(node, _tagRule, (a) => a == stableTagCancelledAttribution),
+          )
+          .._setUnboundTagsInNode(
+            change.nodeId,
+            _findAttributedTagsInTextNode(node, _tagRule, (a) => a == stableTagUnboundAttribution),
+          );
+      }
+    }
+
+    // Recompute active composing stable tag based on the restored selection and document.
+    tagIndex._onComposingStableTagFound(_findComposingStableTagAtSelection(editor));
+  }
+
+  ComposingStableTag? _findComposingStableTagAtSelection(Editor editor) {
+    final selection = editor.composer.selection;
+    if (selection == null || !selection.isCollapsed) {
+      return null;
+    }
+
+    final caretPosition = selection.extent.nodePosition;
+    if (caretPosition is! TextNodePosition) {
+      return null;
+    }
+
+    final node = editor.document.getNodeById(selection.extent.nodeId);
+    if (node is! TextNode || node.text.isEmpty) {
+      return null;
+    }
+
+    final composingSpans = node.text.getAttributionSpansInRange(
+      attributionFilter: (attribution) => attribution == stableTagComposingAttribution,
+      range: SpanRange(0, node.text.length - 1),
+    );
+    for (final span in composingSpans) {
+      if (caretPosition.offset < span.start + 1 || caretPosition.offset > span.end + 1) {
+        continue;
+      }
+
+      final raw = node.text.substring(span.start, span.end + 1);
+      final parsed = _tagRule.parseTag(raw) ?? Tag.fromRaw(raw);
+      return ComposingStableTag(
+        node.rangeBetween(span.start + parsed.trigger.length, span.end + 1),
+        parsed.trigger,
+        parsed.token,
+      );
+    }
+
+    return null;
   }
 
   void _initializeTagIndex(Editor editor) {
@@ -1607,14 +1706,6 @@ class StableTagIndex with ChangeNotifier implements Editable {
       _didChange = false;
       notifyListeners();
     }
-  }
-
-  @override
-  void reset() {
-    _composingStableTag.value = null;
-    _committedTags.clear();
-    _cancelledTags.clear();
-    _unboundTags.clear();
   }
 }
 

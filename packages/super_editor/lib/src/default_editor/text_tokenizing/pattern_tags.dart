@@ -65,12 +65,16 @@ class PatternTagPlugin extends SuperEditorPlugin {
 
   @override
   void attach(Editor editor) {
+    _historyListener = FunctionalEditListener((changeList) => _onEditorEdit(editor, changeList));
     editor
       ..context.put(patternTagIndexKey, tagIndex)
-      ..reactionPipeline.insert(0, _patternTagReaction);
+      ..reactionPipeline.insert(0, _patternTagReaction)
+      ..addListener(_historyListener!);
 
     _initializePatternTagIndex(editor);
   }
+
+  EditListener? _historyListener;
 
   void _initializePatternTagIndex(Editor editor) {
     final document = editor.context.document;
@@ -80,30 +84,75 @@ class PatternTagPlugin extends SuperEditorPlugin {
         continue;
       }
 
-      final tagSpans = node.text.getAttributionSpansInRange(
-        attributionFilter: (a) => a is PatternTagAttribution,
-        range: SpanRange(0, node.text.length - 1),
-      );
-
-      final tags = <IndexedTag>{};
-      for (final tagSpan in tagSpans) {
-        final parsedTag = _tagRule.parseTag(node.text.substring(tagSpan.start, tagSpan.end + 1));
-        if (parsedTag != null) {
-          tags.add(
-            IndexedTag(
-              parsedTag,
-              node.id,
-              tagSpan.start,
-            ),
-          );
-        }
-      }
-      tagIndex._setTagsInNode(node.id, tags);
+      tagIndex._setTagsInNode(node.id, _findTagsInNode(node));
     }
+  }
+
+  void _onEditorEdit(Editor editor, List<EditEvent> changeList) {
+    if (!changeList.any((event) => event is HistoryEditEvent)) {
+      return;
+    }
+
+    final document = editor.context.document;
+    for (final event in changeList) {
+      if (event is! DocumentEdit) {
+        continue;
+      }
+
+      final change = event.change;
+      if (change is! NodeDocumentChange) {
+        continue;
+      }
+
+      if (change is NodeRemovedEvent) {
+        tagIndex._clearNode(change.nodeId);
+        continue;
+      }
+
+      final node = document.getNodeById(change.nodeId);
+      if (node is! TextNode) {
+        tagIndex._clearNode(change.nodeId);
+        continue;
+      }
+
+      if (change is NodeInsertedEvent || change is NodeChangeEvent) {
+        tagIndex._setTagsInNode(change.nodeId, _findTagsInNode(node));
+      }
+    }
+  }
+
+  Set<IndexedTag> _findTagsInNode(TextNode node) {
+    if (node.text.isEmpty) {
+      return {};
+    }
+
+    final tagSpans = node.text.getAttributionSpansInRange(
+      attributionFilter: (a) => a is PatternTagAttribution,
+      range: SpanRange(0, node.text.length - 1),
+    );
+
+    final tags = <IndexedTag>{};
+    for (final tagSpan in tagSpans) {
+      final parsedTag = _tagRule.parseTag(node.text.substring(tagSpan.start, tagSpan.end + 1));
+      if (parsedTag != null) {
+        tags.add(
+          IndexedTag(
+            parsedTag,
+            node.id,
+            tagSpan.start,
+          ),
+        );
+      }
+    }
+    return tags;
   }
 
   @override
   void detach(Editor editor) {
+    if (_historyListener != null) {
+      editor.removeListener(_historyListener!);
+      _historyListener = null;
+    }
     editor
       ..context.remove(patternTagIndexKey, tagIndex)
       ..reactionPipeline.remove(_patternTagReaction);
@@ -137,12 +186,11 @@ class PatternTagIndex with ChangeNotifier implements Editable {
   }
 
   void _setTagsInNode(String nodeId, Set<IndexedTag> tags) {
-    if (const DeepCollectionEquality().equals(_tags[nodeId], tags)) {
+    if (const DeepCollectionEquality().equals(_tags[nodeId] ?? const <IndexedTag>{}, tags)) {
       return;
     }
 
-    _tags[nodeId] ??= <IndexedTag>{};
-    _tags[nodeId]!.addAll(tags);
+    _tags[nodeId] = Set<IndexedTag>.of(tags);
     _onChange();
   }
 
@@ -179,11 +227,6 @@ class PatternTagIndex with ChangeNotifier implements Editable {
       _didChange = false;
       notifyListeners();
     }
-  }
-
-  @override
-  void reset() {
-    _tags.clear();
   }
 }
 
@@ -627,26 +670,24 @@ class PatternTagReaction extends EditReaction {
 
       final change = event.change;
       if (change is! NodeDocumentChange) {
-        return;
-      }
-      if (document.getNodeById(change.nodeId) is! TextNode) {
-        return;
+        continue;
       }
 
       if (change is NodeRemovedEvent) {
         index._clearNode(change.nodeId);
-      } else if (change is NodeInsertedEvent) {
+        continue;
+      }
+
+      if (document.getNodeById(change.nodeId) is! TextNode) {
+        index._clearNode(change.nodeId);
+        continue;
+      }
+
+      if (change is NodeInsertedEvent || change is NodeChangeEvent) {
         index._setTagsInNode(
           change.nodeId,
           _findAllTagsInNode(document, change.nodeId),
         );
-      } else if (change is NodeChangeEvent) {
-        index
-          .._clearNode(change.nodeId)
-          .._setTagsInNode(
-            change.nodeId,
-            _findAllTagsInNode(document, change.nodeId),
-          );
       }
     }
   }

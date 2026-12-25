@@ -28,9 +28,6 @@ class DocumentLayoutEditable implements Editable {
 
   @override
   void onTransactionEnd(List<EditEvent> edits) {}
-
-  @override
-  void reset() {}
 }
 
 /// Abstract representation of a document layout.
