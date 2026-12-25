@@ -37,13 +37,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0    
+          fetch-depth: 0
+          token: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Cherry pick into stable
         uses: carloscastrojumo/github-cherry-pick-action@v1.0.9
         with:
+          token: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
           branch: stable
           cherry-pick-branch: "${{ env.CHERRY_PICK_BRANCH_NAME }}"
           title: "${{ env.CHERRY_PICK_PR_TITLE }}"
@@ -52,6 +54,4 @@ jobs:
             cherry-pick
           reviewers: |
             matthew-carroll
-            "${{ gitHub.event.pull_request.user.login }}"
-env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            ${{ github.event.pull_request.user.login }}
