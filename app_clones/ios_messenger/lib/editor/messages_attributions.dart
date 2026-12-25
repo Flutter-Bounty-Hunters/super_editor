@@ -175,14 +175,14 @@ List<DocumentNode> buildParagraphNodesFromAttributedText(AttributedText text) {
 /// Applies automatic URL and date/time data-detector attributions (`S10`) to a copy
 /// of [source] without overwriting existing rich styles.
 AttributedText applyDataDetectors(AttributedText source) {
-  final copy = cloneAttributedText(source);
+  var copy = cloneAttributedText(source);
   final plain = copy.toPlainText();
   if (plain.isEmpty) {
     return copy;
   }
 
   for (final match in _urlRegExp.allMatches(plain)) {
-    copy.addAttribution(
+    copy = copy.addAttribution(
       MessagesDataDetectorAttribution(
         kind: MessagesDataDetectorKind.url,
         value: match.group(0)!,
@@ -192,7 +192,7 @@ AttributedText applyDataDetectors(AttributedText source) {
   }
 
   for (final match in _dateTimeRegExp.allMatches(plain)) {
-    copy.addAttribution(
+    copy = copy.addAttribution(
       MessagesDataDetectorAttribution(
         kind: MessagesDataDetectorKind.dateTime,
         value: match.group(0)!,

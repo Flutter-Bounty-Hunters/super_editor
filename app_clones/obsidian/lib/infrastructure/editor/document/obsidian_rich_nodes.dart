@@ -191,7 +191,7 @@ class ObsidianTableNode extends EditableDocumentNode {
       for (final r in rows) List<AttributedText>.from(r),
     ]..insert(
         rowIndex + 1,
-        [for (final cell in rows[rowIndex]) cell.copy()],
+        [for (final cell in rows[rowIndex]) cell],
       );
     return ObsidianTableNode(
       id: id,
@@ -268,7 +268,7 @@ class ObsidianTableNode extends EditableDocumentNode {
         [
           for (var c = 0; c < rows[r].length; c++) ...[
             rows[r][c],
-            if (c == colIndex) rows[r][c].copy(),
+            if (c == colIndex) rows[r][c],
           ],
         ],
     ];
@@ -708,7 +708,7 @@ class ObsidianTableNode extends EditableDocumentNode {
     return ObsidianTableNode(
       id: id,
       rows: [
-        for (final row in rows) [for (final cell in row) cell.copy()],
+        for (final row in rows) [for (final cell in row) cell],
       ],
       columnAlignments: List<TextAlign>.from(columnAlignments),
       metadata: Map<String, dynamic>.from(_metadata),
@@ -1135,7 +1135,7 @@ class ObsidianFootnoteDefinitionNode extends ParagraphNode {
     return ObsidianFootnoteDefinitionNode(
       id: id ?? this.id,
       label: label,
-      text: text ?? this.text.copy(),
+      text: text ?? this.text,
       metadata: metadata ?? Map<String, dynamic>.from(this.metadata),
     );
   }
@@ -1145,7 +1145,7 @@ class ObsidianFootnoteDefinitionNode extends ParagraphNode {
     return ObsidianFootnoteDefinitionNode(
       id: id,
       label: label,
-      text: text.copy(),
+      text: text,
       metadata: Map<String, dynamic>.from(metadata),
     );
   }

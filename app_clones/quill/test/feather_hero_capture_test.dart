@@ -102,39 +102,39 @@ MutableDocument _createFeatherHeroDocument() {
     "Feather is a lightweight rich text editor built for crisp prose and structured thinking. "
     "Move effortlessly between expressive typography, inline formulas, and clean block layout, without fighting your tools.",
   )
-    ..addAttribution(boldAttribution, const SpanRange(0, 6))
-    ..addAttribution(
-      LinkAttribution.fromUri(Uri.parse("https://supereditor.dev/feather")),
-      const SpanRange(25, 40),
-    )
-    ..addAttribution(
-      const BackgroundColorAttribution(Color(0xFFCFFAFE)),
-      const SpanRange(52, 62),
-    )
-    ..addAttribution(
-      const ColorAttribution(Color(0xFF0F766E)),
-      const SpanRange(52, 62),
-    )
-    ..addAttribution(
-      const QuillFontAttribution("serif"),
-      const SpanRange(115, 134),
-    )
-    ..addAttribution(
-      italicsAttribution,
-      const SpanRange(115, 134),
-    )
-    ..addAttribution(
-      codeAttribution,
-      const SpanRange(158, 175),
-    );
+      .addAttribution(boldAttribution, const SpanRange(0, 6))
+      .addAttribution(
+        LinkAttribution.fromUri(Uri.parse("https://supereditor.dev/feather")),
+        const SpanRange(25, 40),
+      )
+      .addAttribution(
+        const BackgroundColorAttribution(Color(0xFFCFFAFE)),
+        const SpanRange(52, 62),
+      )
+      .addAttribution(
+        const ColorAttribution(Color(0xFF0F766E)),
+        const SpanRange(52, 62),
+      )
+      .addAttribution(
+        const QuillFontAttribution("serif"),
+        const SpanRange(115, 134),
+      )
+      .addAttribution(
+        italicsAttribution,
+        const SpanRange(115, 134),
+      )
+      .addAttribution(
+        codeAttribution,
+        const SpanRange(158, 175),
+      );
 
   final quoteText = AttributedText(
     "Good tools disappear beneath your fingers, leaving only the rhythm of the words and the structure of the page.",
-  )..addAttribution(const QuillFontAttribution("serif"), const SpanRange(0, 109));
+  ).addAttribution(const QuillFontAttribution("serif"), const SpanRange(0, 109));
 
   final formulaText = AttributedText("Render clean inline math like ")
       .insert(
-        textToInsert: AttributedText("", null, {0: const QuillFormulaPlaceholder(r"E = \frac{h c}{\lambda}")}),
+        textToInsert: AttributedText("", null, const {0: QuillFormulaPlaceholder(r"E = \frac{h c}{\lambda}")}),
         startOffset: 30,
       )
       .insertString(
@@ -143,7 +143,7 @@ MutableDocument _createFeatherHeroDocument() {
       );
 
   final closingText = AttributedText("Ready to draft your next specification, guide, or field note?")
-    ..addAttribution(italicsAttribution, const SpanRange(0, 60));
+      .addAttribution(italicsAttribution, const SpanRange(0, 60));
 
   List<List<QuillTableCell>> tableRows(List<List<String>> grid) {
     return [
@@ -153,7 +153,7 @@ MutableDocument _createFeatherHeroDocument() {
             QuillTableCell(
               id: "cell-$r-$c",
               text: r == 0
-                  ? (AttributedText(grid[r][c])..addAttribution(boldAttribution, SpanRange(0, grid[r][c].length - 1)))
+                  ? AttributedText(grid[r][c]).addAttribution(boldAttribution, SpanRange(0, grid[r][c].length - 1))
                   : AttributedText(grid[r][c]),
             ),
         ],

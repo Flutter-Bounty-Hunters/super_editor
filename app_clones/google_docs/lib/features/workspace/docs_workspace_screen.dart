@@ -1461,11 +1461,11 @@ class _DocsWorkspaceScreenState extends State<DocsWorkspaceScreen> {
     for (var i = 0; i < source.document.nodeCount; i++) {
       final n = source.document.getNodeAt(i)!;
       if (n is ParagraphNode) {
-        clonedNodes.add(ParagraphNode(id: Editor.createNodeId(), text: n.text.copy(), metadata: Map.of(n.metadata)));
+        clonedNodes.add(ParagraphNode(id: Editor.createNodeId(), text: n.text, metadata: Map.of(n.metadata)));
       } else if (n is ListItemNode) {
-        clonedNodes.add(ListItemNode(id: Editor.createNodeId(), itemType: n.type, text: n.text.copy(), indent: n.indent));
+        clonedNodes.add(ListItemNode(id: Editor.createNodeId(), itemType: n.type, text: n.text, indent: n.indent));
       } else if (n is TaskNode) {
-        clonedNodes.add(TaskNode(id: Editor.createNodeId(), text: n.text.copy(), isComplete: n.isComplete));
+        clonedNodes.add(TaskNode(id: Editor.createNodeId(), text: n.text, isComplete: n.isComplete));
       }
     }
     if (clonedNodes.isEmpty) {

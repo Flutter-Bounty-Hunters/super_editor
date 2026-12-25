@@ -212,7 +212,7 @@ class _UpdateSmartChipCommand extends EditCommand {
       nextPlaceholders[entry.key] = replacement;
       return AttributedText(
         source.toPlainText(includePlaceholders: false),
-        source.spans.copy(),
+        source.spans,
         nextPlaceholders,
       );
     }
@@ -682,7 +682,7 @@ class _ResolveSuggestionEditCommand extends EditCommand {
       if (accept) {
         // Accept: keep inserted text (strip insertion attr), remove deleted text.
         for (final span in insRanges) {
-          text.removeAttribution(insAttr, SpanRange(span.start, span.end));
+          text = text.removeAttribution(insAttr, SpanRange(span.start, span.end));
           modified = true;
         }
         for (final span in delRanges) {
@@ -692,7 +692,7 @@ class _ResolveSuggestionEditCommand extends EditCommand {
       } else {
         // Reject: remove inserted text, keep deleted text (strip deletion attr).
         for (final span in delRanges) {
-          text.removeAttribution(delAttr, SpanRange(span.start, span.end));
+          text = text.removeAttribution(delAttr, SpanRange(span.start, span.end));
           modified = true;
         }
         for (final span in insRanges) {
