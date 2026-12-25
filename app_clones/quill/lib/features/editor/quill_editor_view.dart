@@ -24,7 +24,6 @@ class QuillCloneController {
     required this.document,
     required this.composer,
     required this.editor,
-    required this.undoHistory,
     required this.focusNode,
     required this.scrollController,
     required this.documentLayoutKey,
@@ -33,10 +32,15 @@ class QuillCloneController {
   final MutableDocument document;
   final MutableDocumentComposer composer;
   final Editor editor;
-  final QuillUndoHistory undoHistory;
   final FocusNode focusNode;
   final ScrollController scrollController;
   final GlobalKey documentLayoutKey;
+
+  bool get canUndo => editor.canUndo;
+  bool get canRedo => editor.canRedo;
+
+  void undo() => editor.undo();
+  void redo() => editor.redo();
 
   DocumentLayout? get documentLayout {
     final state = documentLayoutKey.currentState;
@@ -85,7 +89,6 @@ class _QuillEditorViewState extends State<QuillEditorView> {
   late final MutableDocument _document;
   late final MutableDocumentComposer _composer;
   late final Editor _editor;
-  late final QuillUndoHistory _undoHistory;
   late final FocusNode _editorFocusNode;
   late final ScrollController _scrollController;
   final GlobalKey _documentLayoutKey = GlobalKey();
@@ -104,18 +107,18 @@ class _QuillEditorViewState extends State<QuillEditorView> {
     super.initState();
     _document = widget.initialDocument ?? createQuillStandaloneDocument();
     _composer = MutableDocumentComposer();
-    _undoHistory = QuillUndoHistory();
     _editorFocusNode = FocusNode();
     _scrollController = ScrollController();
 
     _editor = createDefaultDocumentEditor(
       document: _document,
       composer: _composer,
+      isHistoryEnabled: true,
+      maxHistoryLength: 100,
+      historyGroupingPolicy: const MergeRapidTextInputPolicy(Duration(milliseconds: 1000)),
     );
     _editor.requestHandlers.add(quillEditRequestHandler);
     _editor.reactionPipeline.add(const QuillListAutofillReaction());
-
-    _undoHistory.reset(_document, _composer.selection);
 
     _document.addListener(_onDocumentChanged);
     _composer.selectionNotifier.addListener(_onSelectionChanged);
@@ -126,7 +129,6 @@ class _QuillEditorViewState extends State<QuillEditorView> {
         document: _document,
         composer: _composer,
         editor: _editor,
-        undoHistory: _undoHistory,
         focusNode: _editorFocusNode,
         scrollController: _scrollController,
         documentLayoutKey: _documentLayoutKey,
@@ -139,6 +141,7 @@ class _QuillEditorViewState extends State<QuillEditorView> {
     _document.removeListener(_onDocumentChanged);
     _composer.selectionNotifier.removeListener(_onSelectionChanged);
     _composer.preferences.removeListener(_onPreferencesChanged);
+    _editor.dispose();
     _editorFocusNode.dispose();
     _scrollController.dispose();
     _composer.dispose();
@@ -147,7 +150,6 @@ class _QuillEditorViewState extends State<QuillEditorView> {
   }
 
   void _onDocumentChanged(DocumentChangeLog changeLog) {
-    _undoHistory.record(_document, _composer.selection);
     _syncFormatsAndOverlays();
   }
 
@@ -398,7 +400,6 @@ class _QuillEditorViewState extends State<QuillEditorView> {
                   ),
                   stylesheet: buildQuillStylesheet(),
                     keyboardActions: buildQuillKeyboardActions(
-                      undoHistory: _undoHistory,
                       onRequestLinkTooltip: _handleRequestLink,
                     ),
                     selectionStyle: const SelectionStyles(

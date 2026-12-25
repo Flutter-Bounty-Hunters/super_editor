@@ -61,7 +61,7 @@ void main() {
         expect(document.nodeCount, 1);
         expect(document.first, attachmentNode);
         expect(composer.selection, initialSelection);
-        expect(editor.history.expand((t) => t.changes).whereType<DocumentEdit>(), isEmpty);
+        expect(editor.canUndo, isFalse);
       });
 
       testWidgetsOnAllPlatforms("AttachmentListNode ignores typed IME text end-to-end without mutating document",
@@ -326,7 +326,7 @@ void main() {
           ),
         ]);
         expect((document.first as _TwoCellNode).left, "Locked");
-        expect(editor.history.expand((t) => t.changes).whereType<DocumentEdit>(), isEmpty);
+        expect(editor.canUndo, isFalse);
 
         // Cell 1 is editable: IME offset 13 (". Locked\uFFFCOpen" -> len 13).
         deltaEditor.applyDeltas([

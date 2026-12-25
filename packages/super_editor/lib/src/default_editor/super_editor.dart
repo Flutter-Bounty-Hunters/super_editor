@@ -403,7 +403,7 @@ class SuperEditor extends StatefulWidget {
 }
 
 @visibleForTesting
-class SuperEditorState extends State<SuperEditor> {
+class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
   // GlobalKey used to access the [DocumentLayoutState] to figure
   // out where in the document the user taps or drags.
   late GlobalKey _docLayoutKey;
@@ -500,6 +500,9 @@ class SuperEditorState extends State<SuperEditor> {
 
     _createEditContext();
     _createLayoutPresenter();
+
+    widget.editor.editHistory?.addListener(_syncPlatformUndoState);
+    _syncPlatformUndoClient();
   }
 
   @override
@@ -538,6 +541,8 @@ class SuperEditorState extends State<SuperEditor> {
     }
 
     if (widget.editor != oldWidget.editor) {
+      oldWidget.editor.editHistory?.removeListener(_syncPlatformUndoState);
+
       for (final plugin in oldWidget.plugins) {
         plugin._detachFromSuperEditor(oldWidget.editor);
       }
@@ -555,6 +560,9 @@ class SuperEditorState extends State<SuperEditor> {
 
       _createEditContext();
       _createLayoutPresenter();
+
+      widget.editor.editHistory?.addListener(_syncPlatformUndoState);
+      _syncPlatformUndoClient();
     } else {
       // The editor didn't change, but the plugin set may have. Detach any
       // plugins that were removed, and attach any plugins that were added.
@@ -594,6 +602,11 @@ class SuperEditorState extends State<SuperEditor> {
 
   @override
   void dispose() {
+    if (UndoManager.client == this) {
+      UndoManager.client = null;
+    }
+    widget.editor.editHistory?.removeListener(_syncPlatformUndoState);
+
     if (_contentTapHandlers != null) {
       for (final handler in _contentTapHandlers!) {
         handler.dispose();
@@ -710,10 +723,55 @@ class SuperEditorState extends State<SuperEditor> {
   void _onFocusChange() {
     _recomputeIfLayoutShouldShowCaret();
     _primaryFocusListener.value = _focusNode.hasPrimaryFocus;
+    _syncPlatformUndoClient();
 
     // Notify plugins about focus change.
     for (final plugin in widget.plugins) {
       plugin.onFocusChange(_focusNode);
+    }
+  }
+
+  @override
+  bool get canUndo => widget.editor.canUndo;
+
+  @override
+  bool get canRedo => widget.editor.canRedo;
+
+  @override
+  void undo() => widget.editor.undo();
+
+  @override
+  void redo() => widget.editor.redo();
+
+  @override
+  void handlePlatformUndo(UndoDirection direction) {
+    switch (direction) {
+      case UndoDirection.undo:
+        undo();
+      case UndoDirection.redo:
+        redo();
+    }
+  }
+
+  void _syncPlatformUndoClient() {
+    if (!_focusNode.hasFocus || !widget.editor.isHistoryEnabled) {
+      if (UndoManager.client == this) {
+        UndoManager.client = null;
+      }
+      return;
+    }
+
+    UndoManager.client = this;
+    _syncPlatformUndoState();
+  }
+
+  void _syncPlatformUndoState() {
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+
+    if (UndoManager.client == this) {
+      UndoManager.setUndoState(canUndo: canUndo, canRedo: canRedo);
     }
   }
 
@@ -1522,6 +1580,9 @@ const defaultSuperEditorDocumentOverlayBuilders = <SuperEditorLayerBuilder>[
 /// Keyboard actions for the standard [SuperEditor].
 final defaultKeyboardActions = <SuperEditorKeyboardAction>[
   toggleInteractionModeWhenCmdOrCtrlPressed,
+  undoWhenCmdZOrCtrlZIsPressed,
+  redoWhenCmdShiftZOrCtrlShiftZIsPressed,
+  redoWhenCtrlYIsPressed,
   doNothingWhenThereIsNoSelection,
   scrollOnPageUpKeyPress,
   scrollOnPageDownKeyPress,
@@ -1530,8 +1591,6 @@ final defaultKeyboardActions = <SuperEditorKeyboardAction>[
   pasteWhenCmdVIsPressed,
   copyWhenCmdCIsPressed,
   cutWhenCmdXIsPressed,
-  undoWhenCmdZOrCtrlZIsPressed,
-  redoWhenCmdShiftZOrCtrlShiftZIsPressed,
   collapseSelectionWhenEscIsPressed,
   selectAllWhenCmdAIsPressed,
   moveLeftAndRightWithArrowKeys,
@@ -1582,6 +1641,7 @@ final defaultImeKeyboardActions = <SuperEditorKeyboardAction>[
   cutWhenCmdXIsPressed,
   undoWhenCmdZOrCtrlZIsPressed,
   redoWhenCmdShiftZOrCtrlShiftZIsPressed,
+  redoWhenCtrlYIsPressed,
   selectAllWhenCmdAIsPressed,
   cmdBToToggleBold,
   cmdIToToggleItalics,

@@ -152,6 +152,11 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final historyEntries = switch (widget.editor.editHistory) {
+      SnapshotEditHistory(:final undoEntries) => undoEntries,
+      _ => const <HistoryEntry>[],
+    };
+
     return Theme(
       data: ThemeData(
         brightness: Brightness.dark,
@@ -166,14 +171,14 @@ class _EditorHistoryPanelState extends State<_EditorHistoryPanel> {
             padding: const EdgeInsets.symmetric(vertical: 24.0),
             child: Column(
               children: [
-                for (final history in widget.editor.history)
+                for (final entry in historyEntries)
                   ListTile(
-                    title: Text("${history.changes.length} changes"),
+                    title: Text("${entry.changes.length} changes"),
                     titleTextStyle: const TextStyle(
                       fontSize: 16,
                     ),
                     subtitle: Text(
-                      "${history.commands.map((command) => command.describe()).join("\n\n")}\n-------------\n${history.changes.map((event) => event.describe()).join("\n\n")}",
+                      entry.changes.map((event) => event.describe()).join("\n\n"),
                     ),
                     subtitleTextStyle: TextStyle(
                       color: Colors.white.withValues(alpha: 0.5),

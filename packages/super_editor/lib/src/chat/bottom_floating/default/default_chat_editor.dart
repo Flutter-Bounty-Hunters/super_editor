@@ -17,6 +17,8 @@ Editor createDefaultChatEditor({
   List<EditReaction> prependedReactions = const [],
   List<EditReaction> appendedReactions = const [],
   HistoryGroupingPolicy historyGroupingPolicy = defaultMergePolicy,
+  int maxHistoryLength = Editor.defaultMaxHistoryLength,
+  EditHistory? history,
   bool isHistoryEnabled = false,
 }) {
   final editor = Editor(
@@ -35,6 +37,8 @@ Editor createDefaultChatEditor({
       ...appendedReactions,
     ],
     historyGroupingPolicy: historyGroupingPolicy,
+    maxHistoryLength: maxHistoryLength,
+    history: history,
     isHistoryEnabled: isHistoryEnabled,
   );
 

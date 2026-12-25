@@ -193,6 +193,8 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
   @override
   List<SingleColumnLayoutStylePhase> get appendedStylePhases => [_styler];
 
+  EditListener? _historyListener;
+
   @override
   void attach(Editor editor) {
     editor.context.put(spellingErrorSuggestionsKey, _spellingErrorSuggestions);
@@ -206,8 +208,19 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
       _grammarCheckService,
       spellCheckDelayAfterEdit: _spellCheckDelayAfterEdit,
       clock: _clock,
-    );
+    )
+      ..isSpellCheckEnabled = _isSpellCheckEnabled
+      ..isGrammarCheckEnabled = _isGrammarCheckEnabled;
     editor.reactionPipeline.add(_reaction);
+
+    _historyListener = FunctionalEditListener((changeList) {
+      if (changeList.whereType<HistoryEditEvent>().isEmpty) {
+        return;
+      }
+
+      _reaction.onHistoryChange(editor.context, changeList);
+    });
+    editor.addListener(_historyListener!);
 
     // Do initial spelling and grammar analysis, in case the document already
     // contains some content.
@@ -216,6 +229,11 @@ class SpellingAndGrammarPlugin extends SuperEditorPlugin {
 
   @override
   void detach(Editor editor) {
+    if (_historyListener != null) {
+      editor.removeListener(_historyListener!);
+      _historyListener = null;
+    }
+
     _styler.clearAllErrors();
     editor.reactionPipeline.remove(_reaction);
     _reaction.dispose();
@@ -393,6 +411,57 @@ class SpellingAndGrammarReaction implements EditReaction {
       }
 
       unawaited(_findSpellingAndGrammarErrors(node));
+    }
+  }
+
+  /// Clears stale spelling and grammar state for nodes affected by an undo/redo
+  /// navigation and schedules fresh checks for restored or modified [TextNode]s.
+  void onHistoryChange(EditContext editorContext, List<EditEvent> changeList) {
+    if (kIsWeb ||
+        !const [TargetPlatform.macOS, TargetPlatform.android, TargetPlatform.iOS].contains(defaultTargetPlatform)) {
+      return;
+    }
+
+    final affectedNodeIds = <String>{};
+    for (final event in changeList) {
+      if (event is! DocumentEdit) {
+        continue;
+      }
+
+      final change = event.change;
+      if (change is NodeRemovedEvent) {
+        _styler.clearErrorsForNode(change.nodeId);
+        _suggestions.clearNode(change.nodeId);
+        _delayedChecks.remove(change.nodeId);
+        _asyncRequestIds.remove(change.nodeId);
+        affectedNodeIds.remove(change.nodeId);
+      } else if (change is NodeChangeEvent || change is NodeInsertedEvent) {
+        final nodeId = change is NodeChangeEvent ? change.nodeId : (change as NodeInsertedEvent).nodeId;
+        _styler.clearErrorsForNode(nodeId);
+        _suggestions.clearNode(nodeId);
+        _delayedChecks.remove(nodeId);
+        _asyncRequestIds.remove(nodeId);
+        affectedNodeIds.add(nodeId);
+      }
+    }
+
+    if (_delayedChecks.isEmpty) {
+      _delayedChecksTimer?.cancel();
+      _delayedChecksTimer = null;
+    }
+
+    if (!isSpellCheckEnabled && !isGrammarCheckEnabled) {
+      return;
+    }
+
+    final document = editorContext.document;
+    for (final nodeId in affectedNodeIds) {
+      final node = document.getNodeById(nodeId);
+      if (node is! TextNode) {
+        continue;
+      }
+
+      _scheduleSpellingAndGrammarCheck(node);
     }
   }
 
