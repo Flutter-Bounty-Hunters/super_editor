@@ -1,6 +1,6 @@
 name: attributed_text
 description: Text with metadata spans for easy text editing and styling.
-version: 0.4.7
+version: 0.5.0
 repository: https://github.com/Flutter-Bounty-Hunters/super_editor/tree/main/packages/attributed_text
 funding:
   - https://flutterbountyhunters.com

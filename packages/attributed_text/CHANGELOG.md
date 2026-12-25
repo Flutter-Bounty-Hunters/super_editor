@@ -1,3 +1,6 @@
+## [0.5.0] - Dec 24, 2026
+* BREAKING: [ADJUSTMENT] - `AttributedText` and `AttributedSpans` are now immutable. 
+
 ## [0.4.7] - May, 2026
 * [FIX] - Fixed regression in previous release.
 
