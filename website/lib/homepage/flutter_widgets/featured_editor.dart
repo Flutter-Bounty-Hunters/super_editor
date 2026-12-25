@@ -219,13 +219,13 @@ MutableDocument _createInitialDocument() {
         text: AttributedText(
           "The missing WYSIWYG editor for Flutter.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 25,
                 markerType: SpanMarkerType.end,
@@ -239,13 +239,13 @@ MutableDocument _createInitialDocument() {
         text: AttributedText(
           "Open source and built natively for Flutter. Comes with a modular architecture that allows you to customize it to your needs.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                 attribution: _underlineAttribution,
                 offset: 16,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: _underlineAttribution,
                 offset: 40,
                 markerType: SpanMarkerType.end,
