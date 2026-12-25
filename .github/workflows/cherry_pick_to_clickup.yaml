@@ -2,8 +2,9 @@
 # ClickUp branch ("clickup_flutter-3.44.6").
 # This GitHub action watches for merges to "main", creates a new branch off of
 # "clickup_flutter-3.44.6", cherry picks the latest commit from "main" to the new branch, and then
-# puts up a PR with the cherry pick. At that point, a reviewer waits until all tests pass, and then
-# merges in the cherry pick PR.
+# puts up a PR with the cherry pick. If the cherry pick hits merge conflicts, it commits the
+# conflict markers and opens a Draft PR listing the conflicted files so the cherry pick isn't
+# forgotten.
 #
 # Sometimes, a change to "main" shouldn't be cherry picked. In that case, tag the original PR with
 # a "no-cherry-pick" label, and this action won't cherry pick that merge.
@@ -22,19 +23,14 @@ jobs:
     # Only cherry pick merged PRs. Don't cherry pick PRs marked with "no-cherry-pick" label.
     if: ${{ github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'no-cherry-pick') }}
 
-    # These ENV variables can be accessed directly when they're used in shell commands, e.g.:
-    #
-    #     echo "My name is $NAME"
-    #
-    # When referencing ENV variables in declarative YAML, they must be accessed via "env.", e.g.:
-    #
-    #     someProperty: "My name is ${{ env.NAME }}"
-    #
-    # GitHub pull request data: https://docs.github.com/en/webhooks/webhook-events-and-payloads#pull_request
     env:
+      TARGET_BRANCH: clickup_flutter-3.44.6
+      MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
       CHERRY_PICK_BRANCH_NAME: "cherry-pick_clickup_flutter-3.44.6_${{ github.event.pull_request.head.ref }}_${{ github.event.pull_request.merge_commit_sha }}"
       CHERRY_PICK_PR_TITLE: "Cherry Pick (ClickUp): ${{ github.event.pull_request.title }}"
-      CHERRY_PICK_PR_BODY: "Cherry Pick: Original PR - #${{ github.event.pull_request.number }}"
+      CHERRY_PICK_CONFLICT_PR_TITLE: "Cherry Pick (ClickUp) [CONFLICTS]: ${{ github.event.pull_request.title }}"
 
     steps:
       - name: Checkout
@@ -43,16 +39,96 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
 
-      - name: Cherry pick into clickup_flutter-3.44.6
-        uses: carloscastrojumo/github-cherry-pick-action@v1.0.9
-        with:
-          token: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
-          branch: clickup_flutter-3.44.6
-          cherry-pick-branch: "${{ env.CHERRY_PICK_BRANCH_NAME }}"
-          title: "${{ env.CHERRY_PICK_PR_TITLE }}"
-          body: "${{ env.CHERRY_PICK_PR_BODY }}"
-          labels: |
-            cherry-pick
-          reviewers: |
-            matthew-carroll
-            ${{ github.event.pull_request.user.login }}
+      - name: Cherry pick into clickup_flutter-3.44.6 and open PR
+        env:
+          GH_TOKEN: ${{ secrets.CHERRY_PICK_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin "+refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH" "$MERGE_COMMIT_SHA"
+          git checkout -B "$CHERRY_PICK_BRANCH_NAME" "origin/$TARGET_BRANCH"
+
+          PARENT_COUNT=$(git rev-list --parents -n 1 "$MERGE_COMMIT_SHA" | awk '{print NF-1}')
+          if [ "$PARENT_COUNT" -gt 1 ]; then
+            CHERRY_PICK_ARGS=(-m 1)
+          else
+            CHERRY_PICK_ARGS=()
+          fi
+
+          HAS_CONFLICTS=false
+          CONFLICT_STATUS=""
+          if git cherry-pick "${CHERRY_PICK_ARGS[@]}" "$MERGE_COMMIT_SHA"; then
+            echo "Cherry-pick succeeded cleanly."
+          else
+            CONFLICT_STATUS=$(git status --short --untracked-files=no | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' || true)
+            if [ -n "$CONFLICT_STATUS" ]; then
+              HAS_CONFLICTS=true
+              echo "Cherry-pick hit conflicts:"
+              echo "$CONFLICT_STATUS"
+
+              git add -A
+              git commit --no-edit --allow-empty
+            elif git diff --cached --quiet && git diff --quiet; then
+              echo "Cherry-pick resulted in an empty commit (changes may already exist on $TARGET_BRANCH). Skipping PR creation."
+              git cherry-pick --abort || true
+              exit 0
+            else
+              echo "Cherry-pick failed for an unexpected reason."
+              git status
+              exit 1
+            fi
+          fi
+
+          git push -u origin "$CHERRY_PICK_BRANCH_NAME"
+
+          BODY_FILE=$(mktemp)
+          if [ "$HAS_CONFLICTS" = true ]; then
+            {
+              printf 'Cherry Pick: Original PR - #%s\n\n' "$PR_NUMBER"
+              printf '> [!WARNING]\n'
+              printf '> Automatic cherry-pick onto `%s` encountered merge conflicts.\n' "$TARGET_BRANCH"
+              printf '> Conflict markers have been committed to this Draft PR so it isn'\''t forgotten.\n'
+              printf '> Resolve the conflicts below, push your fix, and mark this PR ready for review.\n\n'
+              printf '### Conflicted files\n'
+              printf '```\n'
+              printf '%s\n' "$CONFLICT_STATUS"
+              printf '```\n\n'
+              printf '### How to resolve locally\n'
+              printf '```bash\n'
+              printf 'git fetch origin\n'
+              printf 'git checkout %s\n' "$CHERRY_PICK_BRANCH_NAME"
+              printf '# Resolve conflict markers / modify-delete conflicts in the files above, then:\n'
+              printf 'git add -A\n'
+              printf 'git commit -m "Resolve cherry-pick conflicts"\n'
+              printf 'git push\n'
+              printf '```\n'
+            } > "$BODY_FILE"
+
+            PR_URL=$(gh pr create \
+              --base "$TARGET_BRANCH" \
+              --head "$CHERRY_PICK_BRANCH_NAME" \
+              --title "$CHERRY_PICK_CONFLICT_PR_TITLE" \
+              --body-file "$BODY_FILE" \
+              --label "cherry-pick" \
+              --draft)
+          else
+            printf 'Cherry Pick: Original PR - #%s\n' "$PR_NUMBER" > "$BODY_FILE"
+
+            PR_URL=$(gh pr create \
+              --base "$TARGET_BRANCH" \
+              --head "$CHERRY_PICK_BRANCH_NAME" \
+              --title "$CHERRY_PICK_PR_TITLE" \
+              --body-file "$BODY_FILE" \
+              --label "cherry-pick")
+          fi
+          rm -f "$BODY_FILE"
+
+          echo "Created cherry-pick PR: $PR_URL"
+
+          gh pr edit "$PR_URL" --add-reviewer "matthew-carroll" || true
+          if [ -n "$PR_AUTHOR" ] && [ "$PR_AUTHOR" != "matthew-carroll" ]; then
+            gh pr edit "$PR_URL" --add-reviewer "$PR_AUTHOR" || true
+          fi
