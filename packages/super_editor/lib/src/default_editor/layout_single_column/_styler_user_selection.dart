@@ -274,13 +274,13 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
     SelectedTextColorStrategy selectedTextColorStrategy,
   ) {
     final selectedRange = SpanRange(textSelection.start, textSelection.end - 1);
-    final text = viewModel.text.copyText(0);
+    var text = viewModel.text;
 
     final componentTextColor = viewModel.textStyleBuilder({}).color;
     if (componentTextColor != null) {
       // Color all of the selected text based on the component's default text color.
       // This overrides any color attributions, which we re-color below.
-      text.addAttribution(
+      text = text.addAttribution(
         ColorAttribution(selectedTextColorStrategy(
           originalTextColor: componentTextColor,
           selectionHighlightColor: _selectionStyles.selectionColor,
@@ -298,7 +298,7 @@ class SingleColumnLayoutSelectionStyler extends SingleColumnLayoutStylePhase {
       resizeSpansToFitInRange: true,
     );
     for (final span in coloredSpans) {
-      text.addAttribution(
+      text = text.addAttribution(
         ColorAttribution(selectedTextColorStrategy(
           originalTextColor: (span.attribution as ColorAttribution).color,
           selectionHighlightColor: _selectionStyles.selectionColor,

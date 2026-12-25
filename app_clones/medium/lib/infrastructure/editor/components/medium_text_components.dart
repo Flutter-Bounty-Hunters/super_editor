@@ -101,7 +101,7 @@ class _MediumParagraphViewModel extends ParagraphComponentViewModel {
   _MediumParagraphViewModel copy() {
     final copy = _MediumParagraphViewModel(
       nodeId: nodeId,
-      text: text.copy(),
+      text: text,
       role: role,
       isDropCap: isDropCap,
       codeLanguage: codeLanguage,
@@ -247,7 +247,7 @@ class _MediumEditorialTextComponentState extends State<_MediumEditorialTextCompo
     AttributedText displayText = vm.text;
     TextStyle Function(Set<Attribution>) styleBuilder = vm.textStyleBuilder;
     if (isDropCap) {
-      displayText = vm.text.copy()..addAttribution(_dropCapHiddenCharAttribution, const SpanRange(0, 0));
+      displayText = vm.text.addAttribution(_dropCapHiddenCharAttribution, const SpanRange(0, 0));
       styleBuilder = (attributions) {
         final base = vm.textStyleBuilder(attributions);
         if (attributions.contains(_dropCapHiddenCharAttribution)) {
@@ -586,7 +586,7 @@ class _MediumCodeBlockComponentState extends State<_MediumCodeBlockComponent>
   }
 
   AttributedText _buildHighlightedText(String code, String language) {
-    final attributed = AttributedText(code);
+    var attributed = AttributedText(code);
     if (language == MediumCodeLanguages.noneValue || code.isEmpty) {
       return attributed;
     }
@@ -624,7 +624,7 @@ class _MediumCodeBlockComponentState extends State<_MediumCodeBlockComponent>
       final next = i < code.length ? tokenType[i] : null;
       if (i == code.length || next != current) {
         if (current != null) {
-          attributed.addAttribution(current, SpanRange(runStart, i - 1));
+          attributed = attributed.addAttribution(current, SpanRange(runStart, i - 1));
         }
         runStart = i;
         current = next;

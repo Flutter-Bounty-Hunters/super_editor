@@ -865,7 +865,7 @@ class SlackWorkspaceController extends ChangeNotifier {
           taskNodeId,
           TaskNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             isComplete: !node.isComplete,
             indent: node.indent,
           ),

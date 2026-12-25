@@ -634,12 +634,12 @@ class StyleUpstreamMarkdownToken implements UpstreamMarkdownToken {
     // want to remove the opening and closing "**" and then apply bold to the rest of
     // the text. We want to leave any other existing attributions alone.
     final syntaxLength = _closingSyntax.length;
-    final appliedText = existingText.copyText(
+    var appliedText = existingText.copyText(
       _currentIndex + syntaxLength,
       _triggerIndex - syntaxLength + 1,
     );
     for (final attribution in newStyles) {
-      appliedText.addAttribution(attribution, SpanRange(0, appliedText.length - 1));
+      appliedText = appliedText.addAttribution(attribution, SpanRange(0, appliedText.length - 1));
     }
 
     return appliedText;

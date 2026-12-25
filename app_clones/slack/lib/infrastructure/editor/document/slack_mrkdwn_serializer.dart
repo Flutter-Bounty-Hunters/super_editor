@@ -83,7 +83,7 @@ MutableDocument cloneSlackDocument(Document source) {
       nodes.add(
         ParagraphNode(
           id: Editor.createNodeId(),
-          text: node.text.copy(),
+          text: node.text,
           metadata: Map<String, dynamic>.from(node.metadata),
         ),
       );
@@ -93,7 +93,7 @@ MutableDocument cloneSlackDocument(Document source) {
           id: Editor.createNodeId(),
           itemType: node.type,
           indent: node.indent,
-          text: node.text.copy(),
+          text: node.text,
           metadata: Map<String, dynamic>.from(node.metadata),
         ),
       );
@@ -103,7 +103,7 @@ MutableDocument cloneSlackDocument(Document source) {
           id: Editor.createNodeId(),
           isComplete: node.isComplete,
           indent: node.indent,
-          text: node.text.copy(),
+          text: node.text,
         ),
       );
     } else if (node is HorizontalRuleNode) {
@@ -697,21 +697,25 @@ void autoLinkUrlsInSlackDocument(MutableDocument document) {
     if (plain.isEmpty) {
       continue;
     }
+    var updatedText = node.text;
     for (final m in slackUrlRegExp.allMatches(plain)) {
-      if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
+      if (updatedText.hasAttributionAt(m.start, attribution: codeAttribution)) {
         continue;
       }
-      final alreadyLinked = node.text.getAllAttributionsAt(m.start).any((a) => a is LinkAttribution);
+      final alreadyLinked = updatedText.getAllAttributionsAt(m.start).any((a) => a is LinkAttribution);
       if (alreadyLinked) {
         continue;
       }
       final uri = Uri.tryParse(m.group(0)!);
       if (uri != null && m.end > m.start) {
-        node.text.addAttribution(
+        updatedText = updatedText.addAttribution(
           LinkAttribution.fromUri(uri),
           SpanRange(m.start, m.end - 1),
         );
       }
+    }
+    if (updatedText != node.text) {
+      document.replaceNodeById(node.id, node.copyTextNodeWith(text: updatedText));
     }
   }
 }
@@ -728,29 +732,36 @@ void refreshHexColorsInSlackDocument(MutableDocument document) {
     if (plain.isEmpty) {
       continue;
     }
-    final existing = node.text
+    var updatedText = node.text;
+    final existing = updatedText
         .getAttributionSpansInRange(
           attributionFilter: (a) => a is SlackHexColorAttribution,
           range: SpanRange(0, plain.length - 1),
         )
         .toList();
     for (final span in existing) {
-      node.text.removeAttribution(span.attribution, SpanRange(span.start, span.end));
+      updatedText = updatedText.removeAttribution(span.attribution, SpanRange(span.start, span.end));
     }
     if (node is ParagraphNode && node.getMetadataValue(NodeMetadata.blockType) == codeAttribution) {
+      if (updatedText != node.text) {
+        document.replaceNodeById(node.id, node.copyTextNodeWith(text: updatedText));
+      }
       continue;
     }
     for (final m in slackHexColorRegExp.allMatches(plain)) {
-      if (node.text.hasAttributionAt(m.start, attribution: codeAttribution)) {
+      if (updatedText.hasAttributionAt(m.start, attribution: codeAttribution)) {
         continue;
       }
       final color = tryParseHexColor(m.group(1)!);
       if (color != null && m.end > m.start) {
-        node.text.addAttribution(
+        updatedText = updatedText.addAttribution(
           SlackHexColorAttribution(color),
           SpanRange(m.start, m.end - 1),
         );
       }
+    }
+    if (updatedText != node.text) {
+      document.replaceNodeById(node.id, node.copyTextNodeWith(text: updatedText));
     }
   }
 }

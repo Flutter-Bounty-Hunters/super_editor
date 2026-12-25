@@ -1155,7 +1155,7 @@ class BearFootnoteDefinitionViewModel extends ParagraphComponentViewModel {
         number: number,
         isFirstFootnote: isFirstFootnote,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

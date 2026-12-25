@@ -104,7 +104,7 @@ class _DocsCodeBlockViewModel extends SingleColumnLayoutComponentViewModel
     return _DocsCodeBlockViewModel(
       nodeId: nodeId,
       createdAt: createdAt,
-      text: text.copy(),
+      text: text,
       language: language,
       textStyleBuilder: textStyleBuilder,
       selectionColor: selectionColor,
@@ -308,7 +308,7 @@ AttributedText _syntaxHighlightedCode(AttributedText source, String language) {
     return AttributedText(plain);
   }
 
-  final spans = AttributedSpans();
+  var spans = AttributedSpans();
   final lang = language.toLowerCase();
 
   final Set<String> keywords;
@@ -377,7 +377,7 @@ AttributedText _syntaxHighlightedCode(AttributedText source, String language) {
       }
     }
     if (color != null && m.end > m.start) {
-      spans.addAttribution(
+      spans = spans.addAttribution(
         newAttribution: ColorAttribution(color),
         start: m.start,
         end: m.end - 1,

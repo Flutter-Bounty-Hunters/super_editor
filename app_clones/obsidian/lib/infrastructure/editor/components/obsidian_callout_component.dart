@@ -156,7 +156,7 @@ class ObsidianCalloutComponentViewModel extends ParagraphComponentViewModel {
         isFoldable: isFoldable,
         isCollapsed: isCollapsed,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

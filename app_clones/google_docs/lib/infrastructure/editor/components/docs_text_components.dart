@@ -199,7 +199,7 @@ class _DocsParagraphViewModel extends ParagraphComponentViewModel {
     return _DocsParagraphViewModel(
       nodeId: nodeId,
       createdAt: createdAt,
-      text: text.copy(),
+      text: text,
       textStyleBuilder: textStyleBuilder,
       textDirection: textDirection,
       textAlignment: textAlignment,
@@ -803,7 +803,7 @@ class _DocsTaskViewModel extends TaskComponentViewModel {
       createdAt: createdAt,
       isComplete: isComplete,
       setComplete: setComplete,
-      text: text.copy(),
+      text: text,
       textStyleBuilder: textStyleBuilder,
       selectionColor: selectionColor,
       strikethroughOnComplete: strikethroughOnComplete,

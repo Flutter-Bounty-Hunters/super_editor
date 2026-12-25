@@ -233,8 +233,8 @@ MessagesController _createSuperMessengerHeroController({String initialThreadId =
   final formattedReply = AttributedText(
     "Count me in! I'll pack the pour-over kit and leave at 6:30 sharp.",
   )
-    ..addAttribution(boldAttribution, const SpanRange(0, 11))
-    ..addAttribution(italicsAttribution, const SpanRange(53, 62));
+      .addAttribution(boldAttribution, const SpanRange(0, 11))
+      .addAttribution(italicsAttribution, const SpanRange(53, 62));
 
   final coastlineThread = ConversationThread(
     id: "sm_coastline",
@@ -309,7 +309,7 @@ MessagesController _createSuperMessengerHeroController({String initialThreadId =
 
   final auroraReply = AttributedText(
     "Obsessed with these! That golden ridge shot is pure magic.",
-  )..addAttribution(boldAttribution, const SpanRange(0, 19));
+  ).addAttribution(boldAttribution, const SpanRange(0, 19));
 
   final noraThread = ConversationThread(
     id: "sm_nora",

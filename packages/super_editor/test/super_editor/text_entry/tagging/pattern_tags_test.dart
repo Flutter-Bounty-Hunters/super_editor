@@ -729,13 +729,13 @@ void main() {
                 text: AttributedText(
                   "hello #flutter world",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(
+                    attributions: const [
+                      SpanMarker(
                         attribution: PatternTagAttribution(),
                         offset: 6,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: PatternTagAttribution(),
                         offset: 13,
                         markerType: SpanMarkerType.end,

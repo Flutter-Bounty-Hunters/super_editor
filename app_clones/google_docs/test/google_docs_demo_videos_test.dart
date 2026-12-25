@@ -1773,9 +1773,8 @@ void main() {
         const stageSize = Size(900, 490);
 
         Widget buildClip13Workspace() {
-          final p1AttrText = AttributedText(p1Text);
           final seedStart = p1Text.indexOf("Q3 rollout milestones");
-          p1AttrText.addAttribution(
+          final p1AttrText = AttributedText(p1Text).addAttribution(
             const DocsCommentAttribution("c_seed"),
             SpanRange(seedStart, seedStart + "Q3 rollout milestones".length - 1),
           );
@@ -1985,16 +1984,15 @@ void main() {
         const b5Text = "Reduce storage costs: Consolidate documents into a central repository, minimizing reliance on physical storage.";
 
         AttributedText boldLead(String text, String lead, {Attribution? extraAttr, String? extraSub}) {
-          final spans = AttributedSpans()
-            ..addAttribution(
-              newAttribution: boldAttribution,
-              start: 0,
-              end: lead.length - 1,
-            );
+          var spans = AttributedSpans().addAttribution(
+            newAttribution: boldAttribution,
+            start: 0,
+            end: lead.length - 1,
+          );
           if (extraAttr != null && extraSub != null) {
             final idx = text.indexOf(extraSub);
             if (idx >= 0) {
-              spans.addAttribution(
+              spans = spans.addAttribution(
                 newAttribution: extraAttr,
                 start: idx,
                 end: idx + extraSub.length - 1,

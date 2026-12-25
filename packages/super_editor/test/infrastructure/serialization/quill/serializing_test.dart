@@ -252,13 +252,13 @@ void main() {
               text: AttributedText(
                 "Inline embed @John Smith and bold and italics",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: userMentionAttribution, offset: 13, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: userMentionAttribution, offset: 23, markerType: SpanMarkerType.end),
-                    const SpanMarker(attribution: boldAttribution, offset: 29, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: boldAttribution, offset: 32, markerType: SpanMarkerType.end),
-                    const SpanMarker(attribution: italicsAttribution, offset: 38, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: italicsAttribution, offset: 44, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: userMentionAttribution, offset: 13, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: userMentionAttribution, offset: 23, markerType: SpanMarkerType.end),
+                    SpanMarker(attribution: boldAttribution, offset: 29, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: boldAttribution, offset: 32, markerType: SpanMarkerType.end),
+                    SpanMarker(attribution: italicsAttribution, offset: 38, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: italicsAttribution, offset: 44, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -304,9 +304,9 @@ void main() {
                 text: AttributedText(
                   "Before images >< in between images >< after images.",
                   null,
-                  {
-                    15: const _InlineImage("http://www.somedomain.com/image1.png"),
-                    37: const _InlineImage("http://www.somedomain.com/image2.png"),
+                  const {
+                    15: _InlineImage("http://www.somedomain.com/image1.png"),
+                    37: _InlineImage("http://www.somedomain.com/image2.png"),
                   },
                 ),
               ),
@@ -346,9 +346,9 @@ void main() {
                 text: AttributedText(
                   " < Text between images > ",
                   null,
-                  {
-                    0: const _InlineImage("http://www.somedomain.com/image1.png"),
-                    26: const _InlineImage("http://www.somedomain.com/image2.png"),
+                  const {
+                    0: _InlineImage("http://www.somedomain.com/image1.png"),
+                    26: _InlineImage("http://www.somedomain.com/image2.png"),
                   },
                 ),
               ),
@@ -387,23 +387,23 @@ void main() {
                 text: AttributedText(
                   "Before attribution |< text >< text >| after attribution.",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(
+                    attributions: const [
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 20,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 38,
                         markerType: SpanMarkerType.end,
                       ),
                     ],
                   ),
-                  {
-                    20: const _InlineImage("http://www.somedomain.com/image1.png"),
-                    29: const _InlineImage("http://www.somedomain.com/image2.png"),
-                    38: const _InlineImage("http://www.somedomain.com/image3.png"),
+                  const {
+                    20: _InlineImage("http://www.somedomain.com/image1.png"),
+                    29: _InlineImage("http://www.somedomain.com/image2.png"),
+                    38: _InlineImage("http://www.somedomain.com/image3.png"),
                   },
                 ),
               ),

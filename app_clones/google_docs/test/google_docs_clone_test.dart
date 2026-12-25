@@ -1079,9 +1079,8 @@ void main() {
 
         const p1Text = "Review Q3 rollout milestones with engineering and legal before launch.";
         const p2Text = "Eliminate document silos across every department with real-time co-authoring.";
-        final p1AttrText = AttributedText(p1Text);
         final seedStart = p1Text.indexOf("Q3 rollout milestones");
-        p1AttrText.addAttribution(
+        final p1AttrText = AttributedText(p1Text).addAttribution(
           const DocsCommentAttribution("c_seed"),
           SpanRange(seedStart, seedStart + "Q3 rollout milestones".length - 1),
         );
@@ -1228,12 +1227,11 @@ void main() {
         final seedAddStart = b2Text.indexOf("and mobile ");
         final seedAddEnd = seedAddStart + "and mobile ".length;
 
-        final b2Spans = AttributedSpans()
-          ..addAttribution(
-            newAttribution: const DocsSuggestedInsertionAttribution("sug_seed"),
-            start: seedAddStart,
-            end: seedAddEnd - 1,
-          );
+        final b2Spans = AttributedSpans().addAttribution(
+          newAttribution: const DocsSuggestedInsertionAttribution("sug_seed"),
+          start: seedAddStart,
+          end: seedAddEnd - 1,
+        );
 
         final doc = MutableDocument(
           nodes: [

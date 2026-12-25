@@ -121,7 +121,7 @@ class BearCalloutNode extends TextNode {
       id: id,
       calloutType: nextType,
       title: title,
-      text: text.copy(),
+      text: text,
       metadata: metadata,
     );
   }

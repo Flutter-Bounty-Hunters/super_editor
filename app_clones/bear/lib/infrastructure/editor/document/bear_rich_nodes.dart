@@ -608,7 +608,7 @@ class BearTableNode extends EditableDocumentNode {
     return BearTableNode(
       id: id,
       rows: [
-        for (final row in rows) [for (final cell in row) cell.copy()],
+        for (final row in rows) [for (final cell in row) cell],
       ],
       columnAlignments: List<TextAlign>.from(columnAlignments),
       metadata: Map<String, dynamic>.from(_metadata),

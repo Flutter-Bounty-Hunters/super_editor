@@ -4,6 +4,7 @@ import "package:attributed_text/src/logging.dart";
 import "package:attributed_text/src/span_range.dart";
 import "package:collection/collection.dart";
 import "package:logging/logging.dart" as logging;
+import "package:meta/meta.dart";
 
 final logging.Logger _log = attributionsLog;
 
@@ -16,8 +17,7 @@ final logging.Logger _log = attributionsLog;
 /// attributions. A common Flutter alternative is [TextSpan], but
 /// [TextSpan] does not support overlapping styles, and [TextSpan]
 /// is exclusively intended for visual text styles.
-// TODO: there is a mixture of mutable and immutable behavior in this class.
-//       Pick one or the other, or offer 2 classes: mutable and immutable (#113)
+@immutable
 class AttributedText {
   /// The default character that's inserted in place of placeholders when converting
   /// an [AttributedText] to plain text.
@@ -51,14 +51,17 @@ class AttributedText {
     AttributedSpans? spans,
     Map<int, Object>? placeholders,
   ])  : _text = text ?? "",
-        spans = spans ?? AttributedSpans() {
-    // Sort the placeholders map so that we can always assume the entries
-    // iterate in the placeholder content order. This knowledge is relied upon
-    // in multiple places in this class.
-    this.placeholders = Map.fromEntries(
-      placeholders?.entries.sorted((a, b) => a.key - b.key) ?? [],
-    );
-
+        spans = spans ?? AttributedSpans(),
+        // Sort the placeholders map so that we can always assume the entries
+        // iterate in the placeholder content order. This knowledge is relied upon
+        // in multiple places in this class.
+        placeholders = placeholders == null || placeholders.isEmpty
+            ? const {}
+            : Map<int, Object>.unmodifiable(
+                Map<int, Object>.fromEntries(
+                  placeholders.entries.sorted((a, b) => a.key - b.key),
+                ),
+              ) {
     // ignore: prefer_asserts_with_message
     assert(() {
       // ^ Run this in an assert with a callback so that the validation doesn't run in
@@ -96,6 +99,15 @@ class AttributedText {
     }
   }
 
+  AttributedText._({
+    required String text,
+    required String textWithPlaceholders,
+    required this.spans,
+    required this.placeholders,
+  }) : _text = text {
+    _textWithPlaceholders = textWithPlaceholders;
+  }
+
   void _validatePlaceholderIndices() {
     // Ensure that none of the placeholders have negative indices.
     assert(
@@ -113,10 +125,6 @@ class AttributedText {
 
       maxAllowableIndex += 1;
     }
-  }
-
-  void dispose() {
-    _listeners.clear();
   }
 
   /// The text that this [AttributedText] attributes.
@@ -172,7 +180,7 @@ class AttributedText {
   /// at index 3 comes before an entry whose placeholder is at index 5.
   ///
   /// In terms of [length], each placeholder is treated as a single character.
-  late final Map<int, Object> placeholders;
+  final Map<int, Object> placeholders;
 
   /// Returns the `length` of this [AttributedText], which includes the length
   /// of the plain text `String`, and the number of [placeholders].
@@ -192,24 +200,6 @@ class AttributedText {
 
   /// The attributes applied across the plain text and [placeholders].
   final AttributedSpans spans;
-
-  final _listeners = <VoidCallback>{};
-
-  bool get hasListeners => _listeners.isNotEmpty;
-
-  void addListener(VoidCallback listener) {
-    _listeners.add(listener);
-  }
-
-  void removeListener(VoidCallback listener) {
-    _listeners.remove(listener);
-  }
-
-  void _notifyListeners() {
-    for (final listener in _listeners) {
-      listener();
-    }
-  }
 
   /// Returns true if the given [attribution] is applied at [offset].
   ///
@@ -323,8 +313,8 @@ class AttributedText {
     return spans.getAttributedRange(attributions, offset);
   }
 
-  /// Adds the given [attribution] to all characters within the given
-  /// [range], inclusive.
+  /// Returns a copy of this [AttributedText] with the given [attribution]
+  /// applied to all characters within the given [range], inclusive.
   ///
   /// The effect of adding an attribution is straight forward when the text doesn't
   /// contain any other attributions with the same ID. However, there are various
@@ -356,70 +346,84 @@ class AttributedText {
   /// thrown. To overwrite the existing attribution with the new attribution, pass `true`
   /// for [overwriteConflictingSpans]. Otherwise, if [overwriteConflictingSpans]
   /// is `false`, an exception is thrown.
-  void addAttribution(
+  @useResult
+  AttributedText addAttribution(
     Attribution attribution,
     SpanRange range, {
     bool autoMerge = true,
     bool overwriteConflictingSpans = false,
   }) {
-    spans.addAttribution(
+    final newSpans = spans.addAttribution(
       newAttribution: attribution,
       start: range.start,
       end: range.end,
       autoMerge: autoMerge,
       overwriteConflictingSpans: overwriteConflictingSpans,
     );
-    _notifyListeners();
+    return replaceAttributions(newSpans);
   }
 
-  /// Removes the given [attribution] from all characters within the
-  /// given [range], inclusive.
-  void removeAttribution(Attribution attribution, SpanRange range) {
-    spans.removeAttribution(attributionToRemove: attribution, start: range.start, end: range.end);
-    _notifyListeners();
+  /// Returns a copy of this [AttributedText] with the given [attribution]
+  /// removed from all characters within the given [range], inclusive.
+  @useResult
+  AttributedText removeAttribution(Attribution attribution, SpanRange range) {
+    final newSpans = spans.removeAttribution(
+      attributionToRemove: attribution,
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
   /// Returns a copy of this [AttributedText], replacing the existing
   /// [AttributedSpans] with the given [newSpans].
+  @useResult
   AttributedText replaceAttributions(AttributedSpans newSpans) {
-    return AttributedText(
-      _text,
-      newSpans,
-      Map.from(placeholders),
+    if (identical(newSpans, spans)) {
+      return this;
+    }
+
+    return AttributedText._(
+      text: _text,
+      textWithPlaceholders: _textWithPlaceholders,
+      spans: newSpans,
+      placeholders: placeholders,
     );
   }
 
-  /// Removes all attributions within the given [range].
-  void clearAttributions(SpanRange range) {
-    // TODO: implement this capability within AttributedSpans
-    //       This implementation uses existing round-about functionality
-    //       to avoid adding new complexity to AttributedSpans while
-    //       working on unrelated behavior (mobile text fields - Sept 17, 2021).
-    //       Come back and implement clearAttributions in AttributedSpans
-    //       in an efficient manner and add tests for it.
-    final attributions = <Attribution>{};
-    for (var i = range.start; i <= range.end; i += 1) {
-      attributions.addAll(spans.getAllAttributionsAt(i));
-    }
-    for (final attribution in attributions) {
-      spans.removeAttribution(attributionToRemove: attribution, start: range.start, end: range.end);
-    }
+  /// Returns a copy of this [AttributedText] where if ALL of the text in [range],
+  /// inclusive, contains the given [attribution], that [attribution] is removed
+  /// from the text in [range], inclusive. Otherwise, all of the text in [range],
+  /// inclusive, is given the [attribution].
+  @useResult
+  AttributedText toggleAttribution(Attribution attribution, SpanRange range) {
+    final newSpans = spans.toggleAttribution(
+      attribution: attribution,
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
-  /// If ALL of the text in [range], inclusive, contains the given [attribution],
-  /// that [attribution] is removed from the text in [range], inclusive.
-  /// Otherwise, all of the text in [range], inclusive, is given the [attribution].
-  void toggleAttribution(Attribution attribution, SpanRange range) {
-    spans.toggleAttribution(attribution: attribution, start: range.start, end: range.end);
-    _notifyListeners();
+  /// Returns a copy of this [AttributedText] with all attributions removed
+  /// within the given [range], inclusive.
+  @useResult
+  AttributedText clearAttributions(SpanRange range) {
+    final newSpans = spans.clearAttributions(
+      start: range.start,
+      end: range.end,
+    );
+    return replaceAttributions(newSpans);
   }
 
   /// Copies all text and attributions from [range.start] to [range.end] (exclusive),
   /// and returns them as a new [AttributedText].
+  @useResult
   AttributedText copyTextInRange(SpanRange range) => copyText(range.start, range.end);
 
   /// Copies all text, attributions, and placeholders from [startOffset] to
   /// [endOffset], exclusive, and returns them as a new [AttributedText].
+  @useResult
   AttributedText copyText(int startOffset, [int? endOffset]) {
     _log.fine("start: $startOffset, end: $endOffset");
 
@@ -493,32 +497,25 @@ class AttributedText {
 
   /// Returns a copy of this [AttributedText] with the [other] text
   /// and attributions appended to the end.
+  @useResult
   AttributedText copyAndAppend(AttributedText other) {
     _log
       ..fine("our attributions before pushing them:")
       ..fine(spans.toString());
 
     if (other.isEmpty) {
-      _log.fine("`other` has no text. Returning a direct copy of ourselves.");
-      return AttributedText(
-        _text,
-        spans.copy(),
-        Map.from(placeholders),
-      );
+      _log.fine("`other` has no text. Returning ourselves.");
+      return this;
     }
 
     if (isEmpty) {
-      _log.fine("our `text` is empty. Returning a direct copy of the `other` text.");
-      return AttributedText(
-        other._text,
-        other.spans.copy(),
-        Map.from(other.placeholders),
-      );
+      _log.fine("our `text` is empty. Returning the `other` text.");
+      return other;
     }
 
     return AttributedText(
       _text + other._text,
-      spans.copy()..addAt(other: other.spans, index: length),
+      spans.addAt(other: other.spans, index: length),
       {
         ...placeholders,
         ...other.placeholders.map((offset, placeholder) => MapEntry(offset + length, placeholder)),
@@ -529,6 +526,7 @@ class AttributedText {
   /// Returns a copy of this [AttributedText] with [textToInsert] inserted
   /// at [startOffset], retaining whatever attributions are already applied
   /// to [textToInsert].
+  @useResult
   AttributedText insert({
     required AttributedText textToInsert,
     required int startOffset,
@@ -544,6 +542,7 @@ class AttributedText {
   /// Any attributions that span [startOffset] are applied to all
   /// of the inserted text. All spans that start after [startOffset]
   /// are pushed back by the length of [textToInsert].
+  @useResult
   AttributedText insertString({
     required String textToInsert,
     required int startOffset,
@@ -560,10 +559,10 @@ class AttributedText {
     _log
       ..fine("endText: $endText")
       ..fine("creating new attributed text for insertion");
-    final insertedText = AttributedText(textToInsert);
+    var insertedText = AttributedText(textToInsert);
     final insertTextRange = SpanRange(0, textToInsert.length - 1);
     for (final attribution in applyAttributions) {
-      insertedText.addAttribution(attribution, insertTextRange);
+      insertedText = insertedText.addAttribution(attribution, insertTextRange);
     }
     _log
       ..fine("insertedText: $insertedText")
@@ -571,6 +570,7 @@ class AttributedText {
     return startText.copyAndAppend(insertedText).copyAndAppend(endText);
   }
 
+  @useResult
   AttributedText insertPlaceholders(Map<int, Object> placeholders) {
     var finalText = this;
     for (final entry in placeholders.entries) {
@@ -579,8 +579,9 @@ class AttributedText {
     return finalText;
   }
 
+  @useResult
   AttributedText insertPlaceholder(int index, Object placeholder) {
-    return AttributedText(_text, spans.copy(), {
+    return AttributedText(_text, spans, {
       // Insert existing placeholders that come before the new placeholder.
       ...Map.fromEntries(placeholders.entries.where((entry) => entry.key < index)),
       // Insert the new placeholder.
@@ -594,6 +595,7 @@ class AttributedText {
 
   /// Copies this [AttributedText] and removes  a region of text and attributions
   /// from [startOffset], inclusive, to [endOffset], exclusive.
+  @useResult
   AttributedText removeRegion({
     required int startOffset,
     required int endOffset,
@@ -604,11 +606,10 @@ class AttributedText {
       ..fine(spans.toString());
     final reducedText = substring(0, startOffset) + substring(endOffset, length);
 
-    final AttributedSpans contractedAttributions = spans.copy()
-      ..contractAttributions(
-        startOffset: startOffset,
-        count: endOffset - startOffset,
-      );
+    final AttributedSpans contractedAttributions = spans.contractAttributions(
+      startOffset: startOffset,
+      count: endOffset - startOffset,
+    );
     _log
       ..fine("reduced text length: ${reducedText.length}")
       ..fine("remaining attributions:")
@@ -726,16 +727,13 @@ class AttributedText {
   }
 
   /// Returns a copy of this [AttributedText].
-  AttributedText copy() {
-    return AttributedText(
-      _text,
-      spans.copy(),
-      Map.from(placeholders),
-    );
-  }
+  ///
+  /// Because [AttributedText] is immutable, this returns `this`.
+  @Deprecated("AttributedText is immutable, so copying is no longer necessary.")
+  @useResult
+  AttributedText copy() => this;
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is AttributedText &&
@@ -746,8 +744,11 @@ class AttributedText {
   }
 
   @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _text.hashCode ^ spans.hashCode ^ placeholders.hashCode;
+  int get hashCode => Object.hash(
+        _text,
+        spans,
+        const DeepCollectionEquality().hash(placeholders),
+      );
 
   @override
   String toString() {
