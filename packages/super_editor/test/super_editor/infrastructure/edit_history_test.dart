@@ -37,8 +37,12 @@ void main() {
 
         fixture.editor.dispose();
 
-        // Adding a listener to a disposed ChangeNotifier throws in debug mode.
-        expect(() => history!.addListener(() {}), throwsStateError);
+        // Adding a listener to a disposed ChangeNotifier throws in debug mode
+        // (FlutterError on Flutter <= 3.44, StateError on Flutter >= 3.50 via package:listen).
+        expect(
+          () => history!.addListener(() {}),
+          throwsA(anyOf(isA<FlutterError>(), isA<StateError>())),
+        );
       });
 
       test("injecting a custom EditHistory enables history without taking ownership on dispose", () {
