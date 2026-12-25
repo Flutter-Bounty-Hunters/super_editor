@@ -208,13 +208,13 @@ MutableDocument _singleParagraphWithLinkDoc() {
         text: AttributedText(
           "https://google.com",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                 attribution: LinkAttribution("https://google.com"),
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: LinkAttribution("https://google.com"),
                 offset: 17,
                 markerType: SpanMarkerType.end,

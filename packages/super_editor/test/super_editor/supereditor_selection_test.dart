@@ -56,10 +56,10 @@ void main() {
                     text: AttributedText(
                       "Lorem ipsum dolor",
                       AttributedSpans(
-                        attributions: [
-                          const SpanMarker(
+                        attributions: const [
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 0, markerType: SpanMarkerType.start),
-                          const SpanMarker(
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 16, markerType: SpanMarkerType.end),
                         ],
                       ),
@@ -104,14 +104,14 @@ void main() {
                     text: AttributedText(
                       "Lorem ipsum dolor",
                       AttributedSpans(
-                        attributions: [
-                          const SpanMarker(
+                        attributions: const [
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 0, markerType: SpanMarkerType.start),
-                          const SpanMarker(
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 5, markerType: SpanMarkerType.end),
-                          const SpanMarker(
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.yellow), offset: 6, markerType: SpanMarkerType.start),
-                          const SpanMarker(
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.yellow), offset: 11, markerType: SpanMarkerType.end),
                         ],
                       ),
@@ -155,10 +155,10 @@ void main() {
                     text: AttributedText(
                       "Lorem ipsum dolor",
                       AttributedSpans(
-                        attributions: [
-                          const SpanMarker(
+                        attributions: const [
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 0, markerType: SpanMarkerType.start),
-                          const SpanMarker(
+                          SpanMarker(
                               attribution: ColorAttribution(Colors.green), offset: 10, markerType: SpanMarkerType.end),
                         ],
                       ),

@@ -183,9 +183,9 @@ void main() {
         text: AttributedText(
           "before [] after",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -214,9 +214,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -246,9 +246,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),
@@ -278,9 +278,9 @@ void main() {
           text: AttributedText(
             "before [] after",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
+              attributions: const [
+                SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+                SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.end),
               ],
             ),
           ),

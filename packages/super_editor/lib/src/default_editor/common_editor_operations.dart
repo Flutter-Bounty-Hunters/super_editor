@@ -2644,7 +2644,7 @@ class PasteEditorCommand extends EditCommand {
   /// Finds all URLs in the [pastedText] and returns an [AttributedSpans], which
   /// contains [LinkAttribution]s that span each URL.
   AttributedSpans _findUrlSpansInText({required String pastedText}) {
-    final linkAttributionSpans = AttributedSpans();
+    var linkAttributionSpans = AttributedSpans();
 
     final wordBoundaries = pastedText.calculateAllWordBoundaries();
 
@@ -2664,7 +2664,7 @@ class PasteEditorCommand extends EditCommand {
       final endOffset = wordBoundary.start + url.range.end - 1;
 
       // Add link attribution.
-      linkAttributionSpans.addAttribution(
+      linkAttributionSpans = linkAttributionSpans.addAttribution(
         newAttribution: LinkAttribution.fromUri(url.uri),
         start: startOffset,
         end: endOffset,

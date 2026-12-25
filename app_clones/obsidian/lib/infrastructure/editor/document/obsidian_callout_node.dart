@@ -149,7 +149,7 @@ class ObsidianCalloutNode extends ParagraphNode {
       customTitle: customTitle ?? this.customTitle,
       isFoldable: isFoldable ?? this.isFoldable,
       isCollapsed: isCollapsed ?? this.isCollapsed,
-      text: text ?? this.text.copy(),
+      text: text ?? this.text,
       metadata: Map<String, dynamic>.from(metadata),
     );
   }
@@ -166,7 +166,7 @@ class ObsidianCalloutNode extends ParagraphNode {
       customTitle: customTitle,
       isFoldable: isFoldable,
       isCollapsed: isCollapsed,
-      text: text ?? this.text.copy(),
+      text: text ?? this.text,
       metadata: metadata ?? Map<String, dynamic>.from(this.metadata),
     );
   }
@@ -179,7 +179,7 @@ class ObsidianCalloutNode extends ParagraphNode {
       customTitle: customTitle,
       isFoldable: isFoldable,
       isCollapsed: isCollapsed,
-      text: text.copy(),
+      text: text,
       metadata: {
         ...metadata,
         ...newProperties,
@@ -195,7 +195,7 @@ class ObsidianCalloutNode extends ParagraphNode {
       customTitle: customTitle,
       isFoldable: isFoldable,
       isCollapsed: isCollapsed,
-      text: text.copy(),
+      text: text,
       metadata: newMetadata,
     );
   }
@@ -208,7 +208,7 @@ class ObsidianCalloutNode extends ParagraphNode {
       customTitle: customTitle,
       isFoldable: isFoldable,
       isCollapsed: isCollapsed,
-      text: text.copy(),
+      text: text,
       metadata: Map<String, dynamic>.from(metadata),
     );
   }

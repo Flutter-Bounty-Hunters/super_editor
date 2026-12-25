@@ -85,7 +85,7 @@ void main() {
           targetNode.id,
           ParagraphNode(
             id: targetNode.id,
-            text: sourceNode.text.copy(),
+            text: sourceNode.text,
             metadata: Map<String, dynamic>.from(sourceNode.metadata),
           ),
         );

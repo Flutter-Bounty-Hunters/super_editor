@@ -123,7 +123,7 @@ AttributedText? boldHtmlSyntax(md.Element element, AttributedText text) {
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       boldAttribution,
       SpanRange(0, text.length - 1),
     );
@@ -135,7 +135,7 @@ AttributedText? italicHtmlSyntax(md.Element element, AttributedText text) {
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       italicsAttribution,
       SpanRange(0, text.length - 1),
     );
@@ -147,7 +147,7 @@ AttributedText? underlineHtmlSyntax(md.Element element, AttributedText text) {
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       underlineAttribution,
       SpanRange(0, text.length - 1),
     );
@@ -159,7 +159,7 @@ AttributedText? strikethroughHtmlSyntax(md.Element element, AttributedText text)
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       strikethroughAttribution,
       SpanRange(0, text.length - 1),
     );
@@ -171,7 +171,7 @@ AttributedText? anchorHtmlSyntax(md.Element element, AttributedText text) {
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       LinkAttribution.fromUri(Uri.parse(element.attributes["href"]!)),
       SpanRange(0, text.length - 1),
     );
@@ -183,7 +183,7 @@ AttributedText? codeInlineHtmlSyntax(md.Element element, AttributedText text) {
   }
 
   return text
-    ..addAttribution(
+    .addAttribution(
       codeAttribution,
       SpanRange(0, text.length - 1),
     );

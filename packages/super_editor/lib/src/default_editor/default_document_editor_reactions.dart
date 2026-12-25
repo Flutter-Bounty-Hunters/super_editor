@@ -148,7 +148,7 @@ class UnorderedListItemConversionReaction extends ParagraphPrefixConversionReact
         existingNodeId: paragraph.id,
         newNode: ListItemNode.unordered(
           id: paragraph.id,
-          text: paragraph.text.copy().removeRegion(
+          text: paragraph.text.removeRegion(
                 startOffset: 0, //
                 endOffset: match.length,
               ),
@@ -284,7 +284,7 @@ class OrderedListItemConversionReaction extends ParagraphPrefixConversionReactio
   }) {
     return ListItemNode.ordered(
       id: paragraph.id,
-      text: paragraph.text.copy().removeRegion(
+      text: paragraph.text.removeRegion(
             startOffset: 0,
             endOffset: match.length,
           ),
@@ -709,7 +709,7 @@ class LinkifyReaction extends EditReaction {
           linkifyCandidate = null;
           continue;
         }
-        _extractUpstreamWordAndLinkify(textNode.text, linkifyCandidate.offset);
+        _extractUpstreamWordAndLinkify(requestDispatcher, textNode, linkifyCandidate.offset);
       } else if ((edit is SubmitParagraphIntention && edit.isStart) ||
           (edit is SplitParagraphIntention && edit.isStart) ||
           (edit is SplitListItemIntention && edit.isStart) ||
@@ -727,7 +727,7 @@ class LinkifyReaction extends EditReaction {
         if (nextEdit is DocumentEdit && nextEdit.change is NodeChangeEvent) {
           final editedNode = document.getNodeById((nextEdit.change as NodeChangeEvent).nodeId);
           if (editedNode is TextNode) {
-            _extractUpstreamWordAndLinkify(editedNode.text, editedNode.text.length);
+            _extractUpstreamWordAndLinkify(requestDispatcher, editedNode, editedNode.text.length);
           }
         }
       }
@@ -740,7 +740,8 @@ class LinkifyReaction extends EditReaction {
   }
 
   /// Extracts a word ending at [endOffset] tries to linkify it.
-  void _extractUpstreamWordAndLinkify(AttributedText text, int endOffset) {
+  void _extractUpstreamWordAndLinkify(RequestDispatcher requestDispatcher, TextNode node, int endOffset) {
+    final text = node.text;
     final wordStartOffset = _moveOffsetByWord(text.toPlainText(), endOffset, true) ?? 0;
     final word = text.substring(wordStartOffset, endOffset);
 
@@ -764,10 +765,23 @@ class LinkifyReaction extends EditReaction {
     }
 
     // We found a link. Attribute it.
-    text.addAttribution(
-      LinkAttribution.fromUri(url.uri),
-      SpanRange(wordStartOffset + url.range.start, wordStartOffset + url.range.end - 1),
-    );
+    requestDispatcher.execute([
+      AddTextAttributionsRequest(
+        documentRange: DocumentRange(
+          start: DocumentPosition(
+            nodeId: node.id,
+            nodePosition: TextNodePosition(offset: wordStartOffset + url.range.start),
+          ),
+          end: DocumentPosition(
+            nodeId: node.id,
+            nodePosition: TextNodePosition(offset: wordStartOffset + url.range.end),
+          ),
+        ),
+        attributions: {
+          LinkAttribution.fromUri(url.uri),
+        },
+      ),
+    ]);
   }
 
   int? _moveOffsetByWord(String text, int textOffset, bool upstream) {

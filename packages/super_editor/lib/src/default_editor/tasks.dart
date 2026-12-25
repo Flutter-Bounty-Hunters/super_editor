@@ -279,7 +279,7 @@ class TaskComponentViewModel extends SingleColumnLayoutComponentViewModel with T
         nodeId: nodeId,
         createdAt: createdAt,
         padding: padding,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

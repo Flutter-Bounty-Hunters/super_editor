@@ -104,25 +104,25 @@ void main() {
                 text: AttributedText(
                   "A bold text and another bold text",
                   AttributedSpans(
-                    attributions: [
+                    attributions: const [
                       // First "bold" word.
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 2,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 5,
                         markerType: SpanMarkerType.end,
                       ),
                       // Second "bold" word.
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 24,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 27,
                         markerType: SpanMarkerType.end,
@@ -156,25 +156,25 @@ void main() {
                 text: AttributedText(
                   "A link and another link",
                   AttributedSpans(
-                    attributions: [
+                    attributions: const [
                       // First link.
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: LinkAttribution("https://www.google.com"),
                         offset: 2,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: LinkAttribution("https://www.google.com"),
                         offset: 5,
                         markerType: SpanMarkerType.end,
                       ),
                       // Second link.
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: LinkAttribution("https://www.youtube.com"),
                         offset: 19,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: LinkAttribution("https://www.youtube.com"),
                         offset: 22,
                         markerType: SpanMarkerType.end,

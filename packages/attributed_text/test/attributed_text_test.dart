@@ -9,9 +9,9 @@ void main() {
       final initialText = AttributedText(
         "abcdefghij",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+          attributions: const [
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
           ],
         ),
       );
@@ -34,11 +34,11 @@ void main() {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -54,11 +54,11 @@ void main() {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -74,11 +74,11 @@ void main() {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -91,11 +91,11 @@ void main() {
         final text = AttributedText(
           "this that other",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 14, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -109,8 +109,8 @@ void main() {
       test("combines overlapping spans when adding from left to right", () {
         // Note: span overlaps at the boundary had a bug that was filed in #582.
         final text = AttributedText("01234567")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 4))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(4, 8));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -126,8 +126,8 @@ void main() {
 
       test("combines overlapping spans when adding from left to right", () {
         final text = AttributedText("01234567")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(4, 8))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
 
         // Ensure that the spans were merged into a single span.
         expect(text.spans.markers.length, 2);
@@ -143,8 +143,8 @@ void main() {
 
       test("automatically combines back-to-back spans after addition", () {
         final text = AttributedText("ABCD")
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
-          ..addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
+            .addAttribution(ExpectedSpans.bold, const SpanRange(0, 1))
+            .addAttribution(ExpectedSpans.bold, const SpanRange(2, 3));
 
         // Ensure that we only have a single span
         expect(text.spans.markers.length, 2);
@@ -160,8 +160,8 @@ void main() {
 
       test("keeps back-to-back spans separate when requested", () {
         final text = AttributedText("#john#sally")
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
+            .addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4))
+            .addAttribution(ExpectedSpans.hashTag, const SpanRange(5, 10), autoMerge: false);
 
         // Ensure that the hash tag spans were kept separate
         expect(text.spans.markers.length, 2 * 2);
@@ -190,55 +190,73 @@ void main() {
       });
 
       test("throws exception when compatible attributions overlap but auto-merge is false", () {
-        final text = AttributedText("#john#sally")
-          ..addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
+        final text = AttributedText("#john#sally").addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 4));
 
         expect(
           () => text.addAttribution(ExpectedSpans.hashTag, const SpanRange(0, 10), autoMerge: false),
           throwsA(isA<IncompatibleOverlappingAttributionsException>()),
         );
       });
-    });
 
-    test("notifies listeners when style changes", () {
-      var listenerCalled = false;
+      test("does not mutate original text on add, remove, toggle, or clear", () {
+        final original = AttributedText("abcdefghij", null, const {5: "placeholder"});
 
-      (AttributedText("abcdefghij")
-        ..addListener(() {
-          listenerCalled = true;
-        })).addAttribution(ExpectedSpans.bold, const SpanRange(1, 1));
+        final added = original.addAttribution(ExpectedSpans.bold, const SpanRange(0, 10));
+        expect(original.spans.markers, isEmpty);
+        expect(added.hasAttributionsThroughout(attributions: {ExpectedSpans.bold}, range: const SpanRange(0, 10)), true);
+        expect(added.placeholders, {5: "placeholder"});
 
-      expect(listenerCalled, isTrue);
+        final removed = added.removeAttribution(ExpectedSpans.bold, const SpanRange(2, 6));
+        expect(added.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
+        expect(removed.hasAttributionAt(4, attribution: ExpectedSpans.bold), false);
+        expect(removed.placeholders, {5: "placeholder"});
+
+        final toggledOff = added.toggleAttribution(ExpectedSpans.bold, const SpanRange(0, 10));
+        expect(added.hasAttributionAt(0, attribution: ExpectedSpans.bold), true);
+        expect(toggledOff.spans.markers, isEmpty);
+
+        final toggledOn = original.toggleAttribution(ExpectedSpans.italics, const SpanRange(1, 4));
+        expect(original.spans.markers, isEmpty);
+        expect(toggledOn.hasAttributionAt(2, attribution: ExpectedSpans.italics), true);
+
+        final withBoth = added.addAttribution(ExpectedSpans.italics, const SpanRange(3, 8));
+        final cleared = withBoth.clearAttributions(const SpanRange(2, 6));
+        expect(withBoth.hasAttributionAt(4, attribution: ExpectedSpans.bold), true);
+        expect(withBoth.hasAttributionAt(4, attribution: ExpectedSpans.italics), true);
+        expect(cleared.hasAttributionAt(4), false);
+        expect(cleared.hasAttributionAt(0, attribution: ExpectedSpans.bold), true);
+        expect(cleared.hasAttributionAt(7, attribution: ExpectedSpans.italics), true);
+        expect(cleared.placeholders, {5: "placeholder"});
+      });
     });
 
     group("equality", () {
       test("equivalent AttributedText are equal", () {
-        expect(
-          AttributedText(
-            "abcdefghij",
-            AttributedSpans(
-              attributions: [
-                const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-              ],
-            ),
-          ),
-          equals(
-            AttributedText(
-              "abcdefghij",
-              AttributedSpans(
-                attributions: [
-                  const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                  const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-                ],
-              ),
-            ),
+        final text1 = AttributedText(
+          "abcdefghij",
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+            ],
           ),
         );
+        final text2 = AttributedText(
+          "abcdefghij",
+          AttributedSpans(
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+            ],
+          ),
+        );
+
+        expect(text1, equals(text2));
+        expect(text1.hashCode, equals(text2.hashCode));
       });
 
       test("different text are not equal", () {
@@ -246,22 +264,22 @@ void main() {
           AttributedText(
                 "jihgfedcba",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
                   ],
                 ),
               ) ==
               AttributedText(
                 "abcdefghij",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -274,20 +292,20 @@ void main() {
           AttributedText(
                 "abcdefghij",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
-                    const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+                    SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
                   ],
                 ),
               ) ==
               AttributedText(
                 "abcdefghij",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-                    const SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
+                  attributions: const [
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+                    SpanMarker(attribution: ExpectedSpans.bold, offset: 5, markerType: SpanMarkerType.end),
                   ],
                 ),
               ),
@@ -301,13 +319,13 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 7, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 7, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -329,15 +347,15 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 7, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 5, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 9, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 7, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 5, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 9, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -360,9 +378,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 3, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -376,9 +394,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -391,13 +409,13 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 9, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 7, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -412,13 +430,13 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 1, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 3, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 4, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 1, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.strikethrough, offset: 3, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -470,9 +488,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -503,9 +521,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -536,11 +554,11 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -573,11 +591,11 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 8, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 8, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -610,9 +628,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -635,9 +653,9 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -662,11 +680,11 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 6, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 4, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 10, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -691,11 +709,11 @@ void main() {
         final attributedText = AttributedText(
           "Hello world",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: ExpectedSpans.italics, offset: 8, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.bold, offset: 8, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: ExpectedSpans.italics, offset: 8, markerType: SpanMarkerType.end),
             ],
           ),
         );
@@ -834,30 +852,33 @@ void main() {
           "Sample Text",
         );
 
-        expect(attributedText.copy(), AttributedText("Sample Text"));
+        // ignore: deprecated_member_use_from_same_package
+        final copied = attributedText.copy();
+        expect(copied, AttributedText("Sample Text"));
+        expect(identical(copied, attributedText), isTrue);
       });
 
       test("copies an AttributedText with attributions", () {
         final attributedText = AttributedText(
           "abcdefghij",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                 attribution: ExpectedSpans.bold,
                 offset: 2,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: ExpectedSpans.italics,
                 offset: 4,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: ExpectedSpans.bold,
                 offset: 5,
                 markerType: SpanMarkerType.end,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: ExpectedSpans.italics,
                 offset: 7,
                 markerType: SpanMarkerType.end,
@@ -866,28 +887,30 @@ void main() {
           ),
         );
 
+        // ignore: deprecated_member_use_from_same_package
+        final copied = attributedText.copy();
         expect(
-          attributedText.copy(),
+          copied,
           AttributedText(
             "abcdefghij",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: ExpectedSpans.bold,
                   offset: 2,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ExpectedSpans.italics,
                   offset: 4,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ExpectedSpans.bold,
                   offset: 5,
                   markerType: SpanMarkerType.end,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ExpectedSpans.italics,
                   offset: 7,
                   markerType: SpanMarkerType.end,
@@ -896,6 +919,42 @@ void main() {
             ),
           ),
         );
+        expect(identical(copied, attributedText), isTrue);
+      });
+    });
+
+    group("immutability >", () {
+      test("mutating the input placeholders map does not affect attributed text", () {
+        final inputPlaceholders = <int, Object>{
+          0: "first",
+          6: "second",
+        };
+
+        final text = AttributedText("Hello", null, inputPlaceholders);
+        inputPlaceholders.clear();
+
+        expect(text.placeholders, {0: "first", 6: "second"});
+        expect(text.length, 7);
+      });
+
+      test("placeholders map cannot be mutated externally", () {
+        final textWithPlaceholders = AttributedText("Hello", null, const {0: "first"});
+        expect(() => textWithPlaceholders.placeholders[1] = "second", throwsUnsupportedError);
+        expect(textWithPlaceholders.placeholders.clear, throwsUnsupportedError);
+
+        final textWithoutPlaceholders = AttributedText("Hello");
+        expect(() => textWithoutPlaceholders.placeholders[0] = "first", throwsUnsupportedError);
+        expect(textWithoutPlaceholders.placeholders.clear, throwsUnsupportedError);
+      });
+
+      test("replacing attributions returns identical instance when spans are unchanged and shares placeholders", () {
+        final text = AttributedText("Hello", null, const {0: "first"});
+
+        expect(identical(text.replaceAttributions(text.spans), text), isTrue);
+
+        final updated = text.addAttribution(ExpectedSpans.bold, const SpanRange(0, 4));
+        expect(identical(updated.placeholders, text.placeholders), isTrue);
+        expect(updated.toPlainText(), text.toPlainText());
       });
     });
   });

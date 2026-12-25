@@ -96,9 +96,9 @@ void main() {
       final boldPhrase = AttributedText(
         "my new 3D printer",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 16, markerType: SpanMarkerType.end),
+          attributions: const [
+            SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 16, markerType: SpanMarkerType.end),
           ],
         ),
       );

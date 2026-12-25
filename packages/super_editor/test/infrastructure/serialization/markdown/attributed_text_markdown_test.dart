@@ -55,11 +55,11 @@ void main() {
         AttributedText(
           "This is overlapping styles.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 13, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: italicsAttribution, offset: 11, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: italicsAttribution, offset: 18, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 8, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 13, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: italicsAttribution, offset: 11, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: italicsAttribution, offset: 18, markerType: SpanMarkerType.end),
             ],
           ),
         ).toMarkdown(),
@@ -147,9 +147,9 @@ void main() {
 
 /// Returns [text] with each attribution in [styles] applied to its [SpanRange].
 AttributedText _styledText(String text, Map<Attribution, SpanRange> styles) {
-  final attributedText = AttributedText(text);
+  var attributedText = AttributedText(text);
   for (final entry in styles.entries) {
-    attributedText.addAttribution(entry.key, entry.value);
+    attributedText = attributedText.addAttribution(entry.key, entry.value);
   }
   return attributedText;
 }

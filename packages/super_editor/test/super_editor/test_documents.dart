@@ -57,13 +57,13 @@ MutableDocument singleParagraphWithLinkDoc() => MutableDocument(
             // "link" is 26->30
             "This paragraph includes a link that the user can tap",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: LinkAttribution("https://fake.url"),
                   offset: 26,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: LinkAttribution("https://fake.url"),
                   offset: 30,
                   markerType: SpanMarkerType.end,
@@ -88,13 +88,13 @@ MutableDocument singleParagraphWithPartialColor() => MutableDocument(
           text: AttributedText(
             "abcdefghij",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 5,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 9,
                   markerType: SpanMarkerType.end,
@@ -113,13 +113,13 @@ MutableDocument singleParagraphFullColor() => MutableDocument(
           text: AttributedText(
             "abcdefghij",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 0,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 9,
                   markerType: SpanMarkerType.end,
@@ -137,13 +137,13 @@ MutableDocument singleParagraphDocAllBold() => MutableDocument(
           id: "1",
           text: AttributedText(
             "This is the first node in a document.",
-            AttributedSpans(attributions: [
-              const SpanMarker(
+            AttributedSpans(attributions: const [
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 36,
                 markerType: SpanMarkerType.end,
@@ -184,13 +184,13 @@ MutableDocument twoParagraphDocAllBold() => MutableDocument(
           id: "1",
           text: AttributedText(
             "This is the first node in a document.",
-            AttributedSpans(attributions: [
-              const SpanMarker(
+            AttributedSpans(attributions: const [
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 36,
                 markerType: SpanMarkerType.end,
@@ -202,13 +202,13 @@ MutableDocument twoParagraphDocAllBold() => MutableDocument(
           id: "2",
           text: AttributedText(
             "This is the second node in a document.",
-            AttributedSpans(attributions: [
-              const SpanMarker(
+            AttributedSpans(attributions: const [
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: boldAttribution,
                 offset: 37,
                 markerType: SpanMarkerType.end,
