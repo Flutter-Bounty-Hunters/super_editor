@@ -116,7 +116,7 @@ class _SlackBlockPrefixReaction extends EditReaction {
     final fenceMatch = _codeFencePrefix.firstMatch(prefix);
     if (fenceMatch != null) {
       final lang = (fenceMatch.group(1) ?? "").trim();
-      final remainder = node.text.copy().removeRegion(startOffset: 0, endOffset: pos.offset);
+      final remainder = node.text.removeRegion(startOffset: 0, endOffset: pos.offset);
       requestDispatcher.execute([
         ReplaceNodeRequest(
           existingNodeId: node.id,
@@ -145,7 +145,7 @@ class _SlackBlockPrefixReaction extends EditReaction {
 
     // 2. Blockquote >
     if (_blockquotePrefix.hasMatch(prefix)) {
-      final remainder = node.text.copy().removeRegion(startOffset: 0, endOffset: pos.offset);
+      final remainder = node.text.removeRegion(startOffset: 0, endOffset: pos.offset);
       requestDispatcher.execute([
         ReplaceNodeRequest(
           existingNodeId: node.id,
@@ -171,7 +171,7 @@ class _SlackBlockPrefixReaction extends EditReaction {
 
     // 3. Bulleted list (*  or - )
     if (_bulletPrefix.hasMatch(prefix)) {
-      final remainder = node.text.copy().removeRegion(startOffset: 0, endOffset: pos.offset);
+      final remainder = node.text.removeRegion(startOffset: 0, endOffset: pos.offset);
       requestDispatcher.execute([
         ReplaceNodeRequest(
           existingNodeId: node.id,
@@ -193,7 +193,7 @@ class _SlackBlockPrefixReaction extends EditReaction {
 
     // 4. Ordered list (1. )
     if (_orderedPrefix.hasMatch(prefix)) {
-      final remainder = node.text.copy().removeRegion(startOffset: 0, endOffset: pos.offset);
+      final remainder = node.text.removeRegion(startOffset: 0, endOffset: pos.offset);
       requestDispatcher.execute([
         ReplaceNodeRequest(
           existingNodeId: node.id,
@@ -222,7 +222,7 @@ class _SlackBlockPrefixReaction extends EditReaction {
         2 => header2Attribution,
         _ => header3Attribution,
       };
-      final remainder = node.text.copy().removeRegion(startOffset: 0, endOffset: pos.offset);
+      final remainder = node.text.removeRegion(startOffset: 0, endOffset: pos.offset);
       requestDispatcher.execute([
         ReplaceNodeRequest(
           existingNodeId: node.id,

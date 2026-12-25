@@ -340,7 +340,7 @@ class ObsidianTodoConversionReaction extends EditReaction {
           id: node.id,
           isComplete: isComplete,
           indent: indent,
-          text: node.text.copy().removeRegion(startOffset: 0, endOffset: matchLength),
+          text: node.text.removeRegion(startOffset: 0, endOffset: matchLength),
         ),
       ),
       ChangeSelectionRequest(
@@ -1401,7 +1401,7 @@ class ObsidianLivePreviewRevealController {
       if (i > 1) {
         bodyText = bodyText.copyAndAppend(AttributedText("\n"));
       }
-      bodyText = bodyText.copyAndAppend(groupNodes[i].text.copy());
+      bodyText = bodyText.copyAndAppend(groupNodes[i].text);
     }
 
     final requests = <EditRequest>[

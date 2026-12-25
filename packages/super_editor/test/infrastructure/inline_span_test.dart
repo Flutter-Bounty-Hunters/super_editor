@@ -14,14 +14,14 @@ void main() {
       final text = AttributedText(
         "Welcome to SuperEditor",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(attribution: boldAttribution, offset: 1, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.end),
-            const SpanMarker(attribution: boldAttribution, offset: 12, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
+          attributions: const [
+            SpanMarker(attribution: boldAttribution, offset: 1, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 7, markerType: SpanMarkerType.end),
+            SpanMarker(attribution: boldAttribution, offset: 12, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
           ],
         ),
-        {0: const _ExamplePlaceholder()},
+        const {0: _ExamplePlaceholder()},
       );
 
       final inlineSpan = text.computeInlineSpan(
@@ -68,14 +68,14 @@ void main() {
       final text = AttributedText(
         "Welcome to SuperEditor",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 6, markerType: SpanMarkerType.end),
-            const SpanMarker(attribution: boldAttribution, offset: 12, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
+          attributions: const [
+            SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 6, markerType: SpanMarkerType.end),
+            SpanMarker(attribution: boldAttribution, offset: 12, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
           ],
         ),
-        {10: const _ExamplePlaceholder()},
+        const {10: _ExamplePlaceholder()},
       );
 
       final inlineSpan = text.computeInlineSpan(
@@ -126,14 +126,14 @@ void main() {
       final text = AttributedText(
         "Welcome to SuperEditor",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 6, markerType: SpanMarkerType.end),
-            const SpanMarker(attribution: boldAttribution, offset: 11, markerType: SpanMarkerType.start),
-            const SpanMarker(attribution: boldAttribution, offset: 21, markerType: SpanMarkerType.end),
+          attributions: const [
+            SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 6, markerType: SpanMarkerType.end),
+            SpanMarker(attribution: boldAttribution, offset: 11, markerType: SpanMarkerType.start),
+            SpanMarker(attribution: boldAttribution, offset: 21, markerType: SpanMarkerType.end),
           ],
         ),
-        {22: const _ExamplePlaceholder()},
+        const {22: _ExamplePlaceholder()},
       );
 
       final inlineSpan = text.computeInlineSpan(

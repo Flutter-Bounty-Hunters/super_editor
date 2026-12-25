@@ -5,6 +5,7 @@ import "package:meta/meta.dart";
 ///
 /// To attribute a span with a name, consider using a
 /// [NamedAttribution].
+@immutable
 abstract class Attribution {
   /// Attributions with different IDs can overlap each
   /// other, but attributions with the same ID cannot

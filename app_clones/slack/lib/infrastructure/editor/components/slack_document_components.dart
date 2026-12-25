@@ -228,7 +228,7 @@ class _SlackTextBlockViewModel extends SingleColumnLayoutComponentViewModel with
     return internalCopy(
       _SlackTextBlockViewModel(
         nodeId: nodeId,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         selectionColor: selectionColor,
         kind: kind,

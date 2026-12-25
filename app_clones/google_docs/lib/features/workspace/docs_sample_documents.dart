@@ -34,9 +34,8 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
   // Paragraph with a commented span ("identify key risks or milestones")
   const introPlain =
       "Project Beta aligns our desktop document experience around Material Design 3 surfaces, real-time Smart Chips, and seamless multi-tab workflows. In the following phases we will identify key risks or milestones and share progress directly inline.";
-  final introSpans = AttributedSpans();
   final c1Start = introPlain.indexOf("identify key risks or milestones");
-  introSpans.addAttribution(
+  final introSpans = AttributedSpans().addAttribution(
     newAttribution: const DocsCommentAttribution(comment1Id),
     start: c1Start,
     end: c1Start + "identify key risks or milestones".length - 1,
@@ -46,24 +45,24 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
   const bullet2Plain =
       "Enhanced improved collaboration: Facilitate seamless document sharing, comments, and inline suggestions across teams.";
   final bullet2Spans = AttributedSpans()
-    ..addAttribution(newAttribution: boldAttribution, start: 0, end: 32)
-    ..addAttribution(
-      newAttribution: const DocsSuggestedInsertionAttribution(suggestion1Id),
-      start: 0,
-      end: "Enhanced ".length - 1,
-    )
-    ..addAttribution(
-      newAttribution: const DocsSuggestedDeletionAttribution(suggestion1Id),
-      start: "Enhanced ".length,
-      end: "Enhanced improved".length - 1,
-    );
+      .addAttribution(newAttribution: boldAttribution, start: 0, end: 32)
+      .addAttribution(
+        newAttribution: const DocsSuggestedInsertionAttribution(suggestion1Id),
+        start: 0,
+        end: "Enhanced ".length - 1,
+      )
+      .addAttribution(
+        newAttribution: const DocsSuggestedDeletionAttribution(suggestion1Id),
+        start: "Enhanced ".length,
+        end: "Enhanced improved".length - 1,
+      );
 
   // Paragraph with inline People + Date Smart Chips + second comment anchor
   final ownerLine = AttributedText(
     "Owner: ",
     null,
-    {
-      7: const PeopleChipPlaceholder(
+    const {
+      7: PeopleChipPlaceholder(
         id: "chip_owner_amanda",
         name: "Amanda Hayes",
         email: "ahayes@cymbal.com",
@@ -86,12 +85,11 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
 
   // Title with comment highlight
   const titlePlain = "Enterprise Content Management System";
-  final titleSpans = AttributedSpans()
-    ..addAttribution(
-      newAttribution: const DocsCommentAttribution(comment2Id),
-      start: 0,
-      end: titlePlain.length - 1,
-    );
+  final titleSpans = AttributedSpans().addAttribution(
+    newAttribution: const DocsCommentAttribution(comment2Id),
+    start: 0,
+    end: titlePlain.length - 1,
+  );
 
   final overviewDoc = MutableDocument(
     nodes: [
@@ -128,9 +126,9 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
         text: AttributedText(
           "Improve document organization: Consolidate specs, timelines, and research notes inside nested Document Tabs.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 29, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 29, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -144,9 +142,9 @@ AttributedText chipText(DocsSmartChipPlaceholder chip) {
         text: AttributedText(
           "Accelerate review cycles: Pair inline @ Smart Chips with color-coded status dropdowns and decision logs.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 24, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 24, markerType: SpanMarkerType.end),
             ],
           ),
         ),

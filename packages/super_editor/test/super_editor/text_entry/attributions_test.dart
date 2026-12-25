@@ -7,37 +7,36 @@ void main() {
     group("links", () {
       test("different link attributions cannot overlap", () {
         final text = AttributedText("one two three")
-          // Add link across "one two"
-          ..addAttribution(
-            const LinkAttribution("https://flutter.dev"),
-            const SpanRange(0, 6),
-          );
+            // Add link across "one two"
+            .addAttribution(
+          const LinkAttribution("https://flutter.dev"),
+          const SpanRange(0, 6),
+        );
 
         // Try to add a different link across "two three" and expect
         // an exception
-        expect(() {
-          text.addAttribution(
+        expect(
+          () => text.addAttribution(
             const LinkAttribution("https://pub.dev"),
             const SpanRange(4, 12),
-          );
-        }, throwsA(isA<IncompatibleOverlappingAttributionsException>()));
+          ),
+          throwsA(isA<IncompatibleOverlappingAttributionsException>()),
+        );
       });
 
       test("identical link attributions can overlap", () {
-        final text = AttributedText("one two three");
-
         const linkAttribution = LinkAttribution("https://flutter.dev");
 
         // Add link across "one two"
-        text
-          ..addAttribution(
-            linkAttribution,
-            const SpanRange(0, 6),
-          )
-          ..addAttribution(
-            const LinkAttribution("https://flutter.dev"),
-            const SpanRange(4, 12),
-          );
+        final text = AttributedText("one two three")
+            .addAttribution(
+              linkAttribution,
+              const SpanRange(0, 6),
+            )
+            .addAttribution(
+              const LinkAttribution("https://flutter.dev"),
+              const SpanRange(4, 12),
+            );
 
         expect(text.spans.hasAttributionsWithin(attributions: {linkAttribution}, start: 0, end: 12), true);
       });

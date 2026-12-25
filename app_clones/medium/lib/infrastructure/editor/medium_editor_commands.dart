@@ -191,7 +191,7 @@ abstract final class MediumEditorCommands {
         existingNodeId: node.id,
         newNode: ParagraphNode(
           id: node.id,
-          text: node.text.copy(),
+          text: node.text,
           metadata: nextMeta,
         ),
       ),
@@ -291,7 +291,7 @@ abstract final class MediumEditorCommands {
         existingNodeId: nodeId,
         newNode: ParagraphNode(
           id: nodeId,
-          text: node.text.copy(),
+          text: node.text,
           metadata: nextMeta,
         ),
       ),
@@ -559,7 +559,7 @@ abstract final class MediumEditorCommands {
     editor.execute([
       ReplaceNodeRequest(
         existingNodeId: nodeId,
-        newNode: ParagraphNode(id: nodeId, text: node.text.copy(), metadata: nextMeta),
+        newNode: ParagraphNode(id: nodeId, text: node.text, metadata: nextMeta),
       ),
     ]);
   }
@@ -683,15 +683,15 @@ abstract final class MediumEditorCommands {
     }
 
     // Strip bold/italic attributions when converting to Heading or Pull Quote (`S03`, `C03`).
-    var nextText = node.text.copy();
+    var nextText = node.text;
     if (nextBlockType == header1Attribution ||
         nextBlockType == header2Attribution ||
         nextBlockType == mediumPullQuoteAttribution) {
       if (nextText.isNotEmpty) {
         nextText = nextText
-          ..removeAttribution(boldAttribution, SpanRange(0, nextText.length - 1))
-          ..removeAttribution(italicsAttribution, SpanRange(0, nextText.length - 1))
-          ..removeAttribution(mediumInverseItalicsAttribution, SpanRange(0, nextText.length - 1));
+            .removeAttribution(boldAttribution, SpanRange(0, nextText.length - 1))
+            .removeAttribution(italicsAttribution, SpanRange(0, nextText.length - 1))
+            .removeAttribution(mediumInverseItalicsAttribution, SpanRange(0, nextText.length - 1));
       }
     }
 
