@@ -1,3 +1,6 @@
+## [0.5.0] - Dec 24, 2026
+* BREAKING: [ADJUSTMENT] - `AttributedText` and `AttributedSpans` are now immutable.
+
 ## [0.3.2] - June, 2024
  * Fix crash when adding attributions that overlap others - you can now control whether a new attribution overwrites conflicting spans when you add it.
 
