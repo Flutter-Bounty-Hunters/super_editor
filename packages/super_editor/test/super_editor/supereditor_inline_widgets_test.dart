@@ -15,8 +15,8 @@ void main() {
               nodes: [
                 ParagraphNode(
                   id: "1",
-                  text: AttributedText("Hello, world!", null, {
-                    7: const _NamedPlaceHolder("world"),
+                  text: AttributedText("Hello, world!", null, const {
+                    7: _NamedPlaceHolder("world"),
                   }),
                 ),
               ],

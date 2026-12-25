@@ -2289,23 +2289,23 @@ void main() {
               text: AttributedText(
                 "@alice @bob ",
                 AttributedSpans(
-                  attributions: [
-                    const SpanMarker(
+                  attributions: const [
+                    SpanMarker(
                       attribution: CommittedStableTagAttribution("alice"),
                       offset: 0,
                       markerType: SpanMarkerType.start,
                     ),
-                    const SpanMarker(
+                    SpanMarker(
                       attribution: CommittedStableTagAttribution("alice"),
                       offset: 5,
                       markerType: SpanMarkerType.end,
                     ),
-                    const SpanMarker(
+                    SpanMarker(
                       attribution: stableTagUnboundAttribution,
                       offset: 7,
                       markerType: SpanMarkerType.start,
                     ),
-                    const SpanMarker(
+                    SpanMarker(
                       attribution: stableTagUnboundAttribution,
                       offset: 10,
                       markerType: SpanMarkerType.end,

@@ -193,13 +193,13 @@ void main() {
                 text: AttributedText(
                   "header 1",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(
+                    attributions: const [
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 0,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 7,
                         markerType: SpanMarkerType.end,
@@ -219,12 +219,12 @@ void main() {
                 text: AttributedText(
                   "link",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(
+                    attributions: const [
+                      SpanMarker(
                           attribution: LinkAttribution("https://example.org"),
                           offset: 0,
                           markerType: SpanMarkerType.start),
-                      const SpanMarker(
+                      SpanMarker(
                           attribution: LinkAttribution("https://example.org"),
                           offset: 3,
                           markerType: SpanMarkerType.end),
@@ -317,13 +317,13 @@ void main() {
                 text: AttributedText(
                   "header |1",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(
+                    attributions: const [
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 7,
                         markerType: SpanMarkerType.start,
                       ),
-                      const SpanMarker(
+                      SpanMarker(
                         attribution: boldAttribution,
                         offset: 8,
                         markerType: SpanMarkerType.end,

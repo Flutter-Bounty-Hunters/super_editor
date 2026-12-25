@@ -816,9 +816,9 @@ void main() {
                 text: AttributedText(
                   "This paragraph contains custom styling.",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(attribution: _customStyle, offset: 24, markerType: SpanMarkerType.start),
-                      const SpanMarker(attribution: _customStyle, offset: 37, markerType: SpanMarkerType.end),
+                    attributions: const [
+                      SpanMarker(attribution: _customStyle, offset: 24, markerType: SpanMarkerType.start),
+                      SpanMarker(attribution: _customStyle, offset: 37, markerType: SpanMarkerType.end),
                     ],
                   ),
                 ),

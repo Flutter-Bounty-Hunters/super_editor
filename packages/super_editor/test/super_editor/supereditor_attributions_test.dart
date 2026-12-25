@@ -47,13 +47,13 @@ void main() {
                         text: AttributedText(
                           "Color text",
                           AttributedSpans(
-                            attributions: [
-                              const SpanMarker(
+                            attributions: const [
+                              SpanMarker(
                                 attribution: ColorAttribution(Colors.orange),
                                 offset: 0,
                                 markerType: SpanMarkerType.start,
                               ),
-                              const SpanMarker(
+                              SpanMarker(
                                 attribution: ColorAttribution(Colors.orange),
                                 offset: 4,
                                 markerType: SpanMarkerType.end,
@@ -80,13 +80,13 @@ void main() {
             expect(text.toPlainText(), "Colors text");
             expect(
               text.spans,
-              AttributedSpans(attributions: [
-                const SpanMarker(
+              AttributedSpans(attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 0,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 5,
                   markerType: SpanMarkerType.end,
@@ -138,13 +138,13 @@ void main() {
                         text: AttributedText(
                           "Color text",
                           AttributedSpans(
-                            attributions: [
-                              const SpanMarker(
+                            attributions: const [
+                              SpanMarker(
                                 attribution: ColorAttribution(Colors.orange),
                                 offset: 0,
                                 markerType: SpanMarkerType.start,
                               ),
-                              const SpanMarker(
+                              SpanMarker(
                                 attribution: ColorAttribution(Colors.orange),
                                 offset: 4,
                                 markerType: SpanMarkerType.end,
@@ -178,13 +178,13 @@ void main() {
             expect(text.toPlainText(), "Colors");
             expect(
               text.spans,
-              AttributedSpans(attributions: [
-                const SpanMarker(
+              AttributedSpans(attributions: const [
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 0,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: ColorAttribution(Colors.orange),
                   offset: 5,
                   markerType: SpanMarkerType.end,
@@ -1716,7 +1716,7 @@ void main() {
                   text: AttributedText(
                     "this [] orange [] that",
                     null,
-                    {
+                    const {
                       6: "first",
                       17: "second",
                     },

@@ -149,9 +149,9 @@ class _TextWithHintDemoState extends State<TextWithHintDemo> {
             AttributedText(
               "Header goes here...",
               AttributedSpans(
-                attributions: [
-                  const SpanMarker(attribution: italicsAttribution, offset: 12, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: italicsAttribution, offset: 15, markerType: SpanMarkerType.end),
+                attributions: const [
+                  SpanMarker(attribution: italicsAttribution, offset: 12, markerType: SpanMarkerType.start),
+                  SpanMarker(attribution: italicsAttribution, offset: 15, markerType: SpanMarkerType.end),
                 ],
               ),
             ),

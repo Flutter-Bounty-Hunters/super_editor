@@ -141,33 +141,33 @@ class _SuperEditorSpellcheckScreenState extends State<_SuperEditorSpellcheckScre
             "The spellchecking can be configured to ignore spelling errors for some situation, like links: https://www.populr.com, "
             "tags: #framwork, or text with specific attributions, like bold attbution.",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: LinkAttribution("https://www.populr.com"),
                   offset: 94,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: LinkAttribution("https://www.populr.com"),
                   offset: 115,
                   markerType: SpanMarkerType.end,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: PatternTagAttribution(),
                   offset: 124,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: PatternTagAttribution(),
                   offset: 132,
                   markerType: SpanMarkerType.end,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: boldAttribution,
                   offset: 176,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: boldAttribution,
                   offset: 189,
                   markerType: SpanMarkerType.end,

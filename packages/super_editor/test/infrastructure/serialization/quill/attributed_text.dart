@@ -6,13 +6,13 @@ void main() {
     final text = AttributedText(
       "Line one\nLine two\nLine three",
       AttributedSpans(
-        attributions: [
-          const SpanMarker(
+        attributions: const [
+          SpanMarker(
             attribution: boldAttribution,
             offset: 14,
             markerType: SpanMarkerType.start,
           ),
-          const SpanMarker(
+          SpanMarker(
             attribution: boldAttribution,
             offset: 21,
             markerType: SpanMarkerType.end,
@@ -29,13 +29,13 @@ void main() {
       AttributedText(
         "Line two",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(
+          attributions: const [
+            SpanMarker(
               attribution: boldAttribution,
               offset: 5,
               markerType: SpanMarkerType.start,
             ),
-            const SpanMarker(
+            SpanMarker(
               attribution: boldAttribution,
               offset: 7,
               markerType: SpanMarkerType.end,
@@ -49,13 +49,13 @@ void main() {
       AttributedText(
         "Line three",
         AttributedSpans(
-          attributions: [
-            const SpanMarker(
+          attributions: const [
+            SpanMarker(
               attribution: boldAttribution,
               offset: 0,
               markerType: SpanMarkerType.start,
             ),
-            const SpanMarker(
+            SpanMarker(
               attribution: boldAttribution,
               offset: 3,
               markerType: SpanMarkerType.end,

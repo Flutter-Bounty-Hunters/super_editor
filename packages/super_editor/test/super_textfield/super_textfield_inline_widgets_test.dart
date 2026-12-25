@@ -14,8 +14,8 @@ void main() {
         text: AttributedText(
           "Hello",
           null,
-          {
-            0: const _NamedPlaceHolder("1"),
+          const {
+            0: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -41,8 +41,8 @@ void main() {
         text: AttributedText(
           "inline",
           null,
-          {
-            3: const _NamedPlaceHolder("1"),
+          const {
+            3: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -65,8 +65,8 @@ void main() {
         text: AttributedText(
           "Hello",
           null,
-          {
-            5: const _NamedPlaceHolder("1"),
+          const {
+            5: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -92,9 +92,9 @@ void main() {
         text: AttributedText(
           "Hello",
           null,
-          {
-            0: const _NamedPlaceHolder("1"),
-            6: const _NamedPlaceHolder("2"),
+          const {
+            0: _NamedPlaceHolder("1"),
+            6: _NamedPlaceHolder("2"),
           },
         ),
       );
@@ -133,8 +133,8 @@ void main() {
         text: AttributedText(
           "inline",
           null,
-          {
-            3: const _NamedPlaceHolder("1"),
+          const {
+            3: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -157,8 +157,8 @@ void main() {
         text: AttributedText(
           "inline",
           null,
-          {
-            3: const _NamedPlaceHolder("1"),
+          const {
+            3: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -199,8 +199,8 @@ void main() {
         text: AttributedText(
           "inline",
           null,
-          {
-            3: const _NamedPlaceHolder("1"),
+          const {
+            3: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -237,8 +237,8 @@ void main() {
         text: AttributedText(
           "inline",
           null,
-          {
-            3: const _NamedPlaceHolder("1"),
+          const {
+            3: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -275,8 +275,8 @@ void main() {
         text: AttributedText(
           "before inline after",
           null,
-          {
-            10: const _NamedPlaceHolder("1"),
+          const {
+            10: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -327,8 +327,8 @@ void main() {
         text: AttributedText(
           "< inline",
           null,
-          {
-            0: const _NamedPlaceHolder("1"),
+          const {
+            0: _NamedPlaceHolder("1"),
           },
         ),
       );
@@ -355,8 +355,8 @@ void main() {
         text: AttributedText(
           "Hello",
           null,
-          {
-            5: const _NamedPlaceHolder("1"),
+          const {
+            5: _NamedPlaceHolder("1"),
           },
         ),
       );

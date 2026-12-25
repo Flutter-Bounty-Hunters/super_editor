@@ -474,7 +474,7 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
   /// so that the Markdown syntax for the style is placed around the styled words.
   static AttributedText _withoutStylesOnSurroundingWhitespace(AttributedText attributedText) {
     final text = attributedText.toPlainText();
-    final trimmedText = attributedText.copyText(0);
+    var trimmedText = attributedText;
 
     for (final style in _stylesThatCantSurroundWhitespace) {
       for (final run in _findStyleRuns(attributedText, style)) {
@@ -494,10 +494,10 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
         }
 
         if (start > run.start) {
-          trimmedText.removeAttribution(style, SpanRange(run.start, start - 1));
+          trimmedText = trimmedText.removeAttribution(style, SpanRange(run.start, start - 1));
         }
         if (end < run.end) {
-          trimmedText.removeAttribution(style, SpanRange(end + 1, run.end));
+          trimmedText = trimmedText.removeAttribution(style, SpanRange(end + 1, run.end));
         }
       }
     }
