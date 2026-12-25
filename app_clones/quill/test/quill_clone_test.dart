@@ -32,10 +32,15 @@ const _kVisualOutDir = String.fromEnvironment(
 ({MutableDocument document, MutableDocumentComposer composer, Editor editor}) _createHeadlessEditor(
   List<DocumentNode> nodes, {
   DocumentSelection? selection,
+  bool isHistoryEnabled = false,
 }) {
   final document = MutableDocument(nodes: nodes);
   final composer = MutableDocumentComposer(initialSelection: selection);
-  final editor = createDefaultDocumentEditor(document: document, composer: composer);
+  final editor = createDefaultDocumentEditor(
+    document: document,
+    composer: composer,
+    isHistoryEnabled: isHistoryEnabled,
+  );
   editor.requestHandlers.add(quillEditRequestHandler);
   editor.reactionPipeline.add(const QuillListAutofillReaction());
   return (document: document, composer: composer, editor: editor);
@@ -196,11 +201,10 @@ void main() {
         selection: const DocumentSelection.collapsed(
           position: DocumentPosition(nodeId: "p1", nodePosition: TextNodePosition(offset: 0)),
         ),
+        isHistoryEnabled: true,
       );
-      final history = QuillUndoHistory(coalesceDelay: Duration.zero)..reset(env.document, env.composer.selection);
 
       env.editor.execute([const QuillInsertTableCommand(rowCount: 2, columnCount: 2)]);
-      history.record(env.document, env.composer.selection, forceNewEntry: true);
 
       final table = env.document.getNodeAt(1)! as QuillTableNode;
       expect(table.rowCount, 2);
@@ -224,7 +228,6 @@ void main() {
           text: AttributedText("Cell A1"),
         ),
       ]);
-      history.record(env.document, env.composer.selection, forceNewEntry: true);
 
       final mutated = env.document.getNodeById(table.id)! as QuillTableNode;
       expect(mutated.rowCount, 3);
@@ -232,13 +235,15 @@ void main() {
       expect(mutated.rows[0][0].text.toPlainText(), "Cell A1");
 
       // Undo reverts to 2x2 table.
-      expect(history.undo(env.editor), isTrue);
+      expect(env.editor.canUndo, isTrue);
+      env.editor.undo();
       final afterUndo = env.document.getNodeById(table.id)! as QuillTableNode;
       expect(afterUndo.rowCount, 2);
       expect(afterUndo.columnCount, 2);
 
       // Redo restores 3x3 table with Cell A1.
-      expect(history.redo(env.editor), isTrue);
+      expect(env.editor.canRedo, isTrue);
+      env.editor.redo();
       final afterRedo = env.document.getNodeById(table.id)! as QuillTableNode;
       expect(afterRedo.rowCount, 3);
       expect(afterRedo.rows[0][0].text.toPlainText(), "Cell A1");

@@ -39,6 +39,7 @@ export "src/core/document_interaction.dart";
 export "src/core/document_layout.dart";
 export "src/core/document_selection.dart";
 export "src/core/edit_context.dart";
+export "src/core/edit_history.dart";
 export "src/core/editor.dart";
 export "src/core/styles.dart";
 export "src/default_editor/ai/content_fading.dart";

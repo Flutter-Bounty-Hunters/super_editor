@@ -6,9 +6,9 @@ import "package:super_editor/super_editor.dart";
 class AttachmentListNode extends EditableDocumentNode {
   AttachmentListNode({
     required this.id,
-    required this.attachments,
+    required List<Object> attachments,
     Map<String, dynamic>? metadata,
-  }) {
+  }) : attachments = List<Object>.unmodifiable(attachments) {
     initAddToMetadata({
       ...?metadata,
       "blockType": attachmentListBlockAttribution,
