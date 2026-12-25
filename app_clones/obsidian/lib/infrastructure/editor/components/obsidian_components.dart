@@ -158,7 +158,7 @@ class _ObsidianHeadingViewModel extends ParagraphComponentViewModel {
         canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -388,7 +388,7 @@ class _ObsidianListItemViewModel extends ParagraphComponentViewModel {
         canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -648,7 +648,7 @@ class _ObsidianTaskViewModel extends ParagraphComponentViewModel {
         canFold: canFold,
         isFolded: isFolded,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -707,7 +707,7 @@ class _ObsidianTaskComponentState extends State<_ObsidianTaskComponent> {
           id: node.id,
           isComplete: !node.isComplete,
           indent: node.indent,
-          text: node.text.copy(),
+          text: node.text,
         ),
       ),
     ]);
@@ -914,7 +914,7 @@ class _ObsidianBlockquoteViewModel extends ParagraphComponentViewModel {
       _ObsidianBlockquoteViewModel(
         nodeId: nodeId,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -1044,7 +1044,7 @@ class _ObsidianCodeBlockViewModel extends ParagraphComponentViewModel {
         nodeId: nodeId,
         language: language,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -1327,7 +1327,7 @@ AttributedText _highlightCodeBlockText(AttributedText source, String language, {
     isDark ? const Color(0xFFD19A66) : const Color(0xFFB35300),
   );
 
-  final copy = source.copy();
+  var highlighted = source;
   for (final m in _codeTokenRegex.allMatches(plain)) {
     if (m.end <= m.start) {
       continue;
@@ -1348,10 +1348,10 @@ AttributedText _highlightCodeBlockText(AttributedText source, String language, {
       attr = numberAttr;
     }
     if (attr != null) {
-      copy.addAttribution(attr, SpanRange(m.start, m.end - 1));
+      highlighted = highlighted.addAttribution(attr, SpanRange(m.start, m.end - 1));
     }
   }
-  return copy;
+  return highlighted;
 }
 
 // ---------------------------------------------------------------------------

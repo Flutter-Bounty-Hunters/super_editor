@@ -21,8 +21,8 @@ void main() {
         AttributedText(
           "Hello  inline widgets",
           null,
-          {
-            6: const _TestPlaceholder(),
+          const {
+            6: _TestPlaceholder(),
           },
         ),
       );
@@ -44,8 +44,8 @@ void main() {
         AttributedText(
           "Hello ",
           null,
-          {
-            6: const _TestPlaceholder(),
+          const {
+            6: _TestPlaceholder(),
           },
         ),
       );
@@ -59,7 +59,7 @@ void main() {
         AttributedText(
           "Hello ",
           null,
-          {},
+          const {},
         ),
       );
     });
@@ -109,8 +109,8 @@ void main() {
               SpanMarker(attribution: boldAttribution, offset: 13, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            6: const _TestPlaceholder(),
+          const {
+            6: _TestPlaceholder(),
           },
         ),
       );
@@ -124,8 +124,8 @@ void main() {
         AttributedText(
           "Hello  inline widgets",
           null,
-          {
-            6: const _TestPlaceholder(),
+          const {
+            6: _TestPlaceholder(),
           },
         ),
       );
@@ -141,21 +141,21 @@ void main() {
           AttributedText(
               "",
               AttributedSpans(
-                attributions: [
-                  const SpanMarker(
+                attributions: const [
+                  SpanMarker(
                     attribution: _emojiAttribution,
                     offset: 0,
                     markerType: SpanMarkerType.start,
                   ),
-                  const SpanMarker(
+                  SpanMarker(
                     attribution: _emojiAttribution,
                     offset: 0,
                     markerType: SpanMarkerType.end,
                   ),
                 ],
               ),
-              {
-                0: const _TestPlaceholder(),
+              const {
+                0: _TestPlaceholder(),
               }),
         ),
       ]);
@@ -176,8 +176,8 @@ void main() {
               SpanMarker(attribution: _emojiAttribution, offset: 0, markerType: SpanMarkerType.end),
             ],
           ),
-          {
-            0: const _TestPlaceholder(),
+          const {
+            0: _TestPlaceholder(),
           },
         ),
       );

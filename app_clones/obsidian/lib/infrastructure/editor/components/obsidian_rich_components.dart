@@ -1524,7 +1524,7 @@ class _ObsidianFootnoteViewModel extends ParagraphComponentViewModel {
         label: label,
         showTopDivider: showTopDivider,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

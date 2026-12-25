@@ -168,34 +168,34 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "Samples of styles: bold, italics, underline, strikethrough, text color, background color, font change, link",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 19, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: italicsAttribution, offset: 25, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: italicsAttribution, offset: 31, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: underlineAttribution, offset: 34, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: underlineAttribution, offset: 42, markerType: SpanMarkerType.end),
-              const SpanMarker(attribution: strikethroughAttribution, offset: 45, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: strikethroughAttribution, offset: 57, markerType: SpanMarkerType.end),
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 19, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 22, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: italicsAttribution, offset: 25, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: italicsAttribution, offset: 31, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: underlineAttribution, offset: 34, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: underlineAttribution, offset: 42, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: strikethroughAttribution, offset: 45, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: strikethroughAttribution, offset: 57, markerType: SpanMarkerType.end),
+              SpanMarker(
                   attribution: ColorAttribution(Color(0xFFe60000)), offset: 60, markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: ColorAttribution(Color(0xFFe60000)), offset: 69, markerType: SpanMarkerType.end),
-              const SpanMarker(
+              SpanMarker(
                   attribution: BackgroundColorAttribution(Color(0xFFe60000)),
                   offset: 72,
                   markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: BackgroundColorAttribution(Color(0xFFe60000)),
                   offset: 87,
                   markerType: SpanMarkerType.end),
-              const SpanMarker(
+              SpanMarker(
                   attribution: FontFamilyAttribution("serif"), offset: 90, markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: FontFamilyAttribution("serif"), offset: 100, markerType: SpanMarkerType.end),
-              const SpanMarker(
+              SpanMarker(
                   attribution: LinkAttribution("google.com"), offset: 103, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: LinkAttribution("google.com"), offset: 106, markerType: SpanMarkerType.end),
+              SpanMarker(attribution: LinkAttribution("google.com"), offset: 106, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -223,9 +223,9 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "Some contentThis is a subscript",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: subscriptAttribution, offset: 12, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: subscriptAttribution, offset: 30, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: subscriptAttribution, offset: 12, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: subscriptAttribution, offset: 30, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -235,9 +235,9 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "Some contentThis is a superscript",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: superscriptAttribution, offset: 12, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: superscriptAttribution, offset: 32, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: superscriptAttribution, offset: 12, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: superscriptAttribution, offset: 32, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -248,10 +248,10 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "HUGE",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("huge"), offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("huge"), offset: 3, markerType: SpanMarkerType.end),
             ],
           ),
@@ -262,10 +262,10 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "Large",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("large"), offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("large"), offset: 4, markerType: SpanMarkerType.end),
             ],
           ),
@@ -276,10 +276,10 @@ MutableDocument createAllTextStylesSuperEditorDocument() {
         text: AttributedText(
           "small",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("small"), offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(
+              SpanMarker(
                   attribution: NamedFontSizeAttribution("small"), offset: 4, markerType: SpanMarkerType.end),
             ],
           ),

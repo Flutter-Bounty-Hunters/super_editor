@@ -367,18 +367,29 @@ class _EditorToolbarState extends State<EditorToolbar> {
           (overlappingLinkSpan.start >= selectionRange.start && overlappingLinkSpan.start <= selectionRange.end) ||
               (overlappingLinkSpan.end >= selectionRange.start && overlappingLinkSpan.end <= selectionRange.end);
 
-      if (isLinkSelectionOnTrailingEdge) {
-        // The selected text covers the beginning, or the end, or the entire
-        // existing link. Remove the link attribution from the selected text.
-        text.removeAttribution(overlappingLinkSpan.attribution, selectionRange);
-      } else {
-        // The selected text sits somewhere within the existing link. Remove
-        // the entire link attribution.
-        text.removeAttribution(
-          overlappingLinkSpan.attribution,
-          overlappingLinkSpan.range,
-        );
-      }
+      final rangeToRemove = isLinkSelectionOnTrailingEdge
+          // The selected text covers the beginning, or the end, or the entire
+          // existing link. Remove the link attribution from the selected text.
+          ? selectionRange
+          // The selected text sits somewhere within the existing link. Remove
+          // the entire link attribution.
+          : overlappingLinkSpan.range;
+
+      widget.editor!.execute([
+        RemoveTextAttributionsRequest(
+          documentRange: DocumentRange(
+            start: DocumentPosition(
+              nodeId: textNode.id,
+              nodePosition: TextNodePosition(offset: rangeToRemove.start),
+            ),
+            end: DocumentPosition(
+              nodeId: textNode.id,
+              nodePosition: TextNodePosition(offset: rangeToRemove.end + 1),
+            ),
+          ),
+          attributions: {overlappingLinkSpan.attribution},
+        ),
+      ]);
     } else {
       // There are no other links in the selection. Show the URL text field.
       setState(() {

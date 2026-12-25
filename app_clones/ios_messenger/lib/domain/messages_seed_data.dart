@@ -198,9 +198,9 @@ List<ConversationThread> createSeedConversations() {
     String text, {
     List<({int start, int end, Attribution attr})> spans = const [],
   }) {
-    final attributed = AttributedText(text);
+    var attributed = AttributedText(text);
     for (final s in spans) {
-      attributed.addAttribution(s.attr, SpanRange(s.start, s.end));
+      attributed = attributed.addAttribution(s.attr, SpanRange(s.start, s.end));
     }
     return applyDataDetectors(attributed);
   }

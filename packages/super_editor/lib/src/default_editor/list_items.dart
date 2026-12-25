@@ -365,7 +365,7 @@ class UnorderedListItemComponentViewModel extends ListItemComponentViewModel {
       UnorderedListItemComponentViewModel(
         nodeId: nodeId,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -440,7 +440,7 @@ class OrderedListItemComponentViewModel extends ListItemComponentViewModel {
       OrderedListItemComponentViewModel(
         nodeId: nodeId,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,

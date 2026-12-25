@@ -86,7 +86,7 @@ class BearCalloutComponentViewModel extends ParagraphComponentViewModel {
         calloutType: calloutType,
         displayTitle: displayTitle,
         createdAt: createdAt,
-        text: text.copy(),
+        text: text,
         textStyleBuilder: textStyleBuilder,
         opacity: opacity,
         selectionColor: selectionColor,
@@ -149,7 +149,7 @@ class _BearCalloutComponentState extends State<_BearCalloutComponent> {
     widget.editor.execute([
       ReplaceNodeRequest(
         existingNodeId: node.id,
-        newNode: ParagraphNode(id: node.id, text: node.text.copy()),
+        newNode: ParagraphNode(id: node.id, text: node.text),
       ),
     ]);
   }

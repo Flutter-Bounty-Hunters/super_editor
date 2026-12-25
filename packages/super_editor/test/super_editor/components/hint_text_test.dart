@@ -14,7 +14,7 @@ void main() {
             nodes: [
               ParagraphNode(
                   id: "1",
-                  text: AttributedText("Hello to ", null, {
+                  text: AttributedText("Hello to ", null, const {
                     9: "fake_mention",
                   }))
             ],
@@ -143,9 +143,9 @@ void main() {
               "This is a hint",
               // The word "hint" has italics.
               AttributedSpans(
-                attributions: [
-                  const SpanMarker(attribution: italicsAttribution, offset: 10, markerType: SpanMarkerType.start),
-                  const SpanMarker(attribution: italicsAttribution, offset: 13, markerType: SpanMarkerType.end),
+                attributions: const [
+                  SpanMarker(attribution: italicsAttribution, offset: 10, markerType: SpanMarkerType.start),
+                  SpanMarker(attribution: italicsAttribution, offset: 13, markerType: SpanMarkerType.end),
                 ],
               ),
             ),

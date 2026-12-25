@@ -250,7 +250,7 @@ abstract final class AntigravityMarkdownSerializer {
       if (node is! TextNode) {
         continue;
       }
-      final text = node.text;
+      var text = node.text;
       final plain = text.toPlainText();
 
       for (final comment in inlineComments) {
@@ -258,7 +258,7 @@ abstract final class AntigravityMarkdownSerializer {
             comment.startOffset >= 0 &&
             comment.endOffset > comment.startOffset &&
             comment.endOffset <= plain.length) {
-          text.addAttribution(
+          text = text.addAttribution(
             InlineCommentHighlightAttribution(comment.id),
             SpanRange(comment.startOffset, comment.endOffset - 1),
           );
@@ -274,12 +274,16 @@ abstract final class AntigravityMarkdownSerializer {
           if (found == -1) {
             break;
           }
-          text.addAttribution(
+          text = text.addAttribution(
             findMatchAttribution,
             SpanRange(found, found + needle.length - 1),
           );
           start = found + needle.length;
         }
+      }
+
+      if (!identical(text, node.text)) {
+        nodes[n] = node.copyTextNodeWith(text: text);
       }
     }
 
@@ -461,10 +465,10 @@ abstract final class AntigravityMarkdownSerializer {
       buffer.write(input.substring(cursor));
     }
 
-    final result = AttributedText(buffer.toString());
+    var result = AttributedText(buffer.toString());
     for (final span in spans) {
       if (span.end >= span.start) {
-        result.addAttribution(span.attribution, SpanRange(span.start, span.end));
+        result = result.addAttribution(span.attribution, SpanRange(span.start, span.end));
       }
     }
     return result;

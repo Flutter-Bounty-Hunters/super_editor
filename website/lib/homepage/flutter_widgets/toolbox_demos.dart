@@ -123,18 +123,18 @@ class _AttributedTextDemoState extends State<_AttributedTextDemo> {
   }
 
   void _computeStyledText() {
-    final text = AttributedText(
+    var text = AttributedText(
       "This is some text styled with AttributedText",
     );
 
     for (final range in _boldRanges) {
-      text.addAttribution(boldAttribution, range);
+      text = text.addAttribution(boldAttribution, range);
     }
     for (final range in _italicsRanges) {
-      text.addAttribution(italicsAttribution, range);
+      text = text.addAttribution(italicsAttribution, range);
     }
     for (final range in _strikethroughRanges) {
-      text.addAttribution(strikethroughAttribution, range);
+      text = text.addAttribution(strikethroughAttribution, range);
     }
 
     setState(() {

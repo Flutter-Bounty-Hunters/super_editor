@@ -556,11 +556,11 @@ void main() {
           SuperEditorInspector.findTextInComponent(nodeId),
           AttributedText(
             "Hello",
-            AttributedSpans(attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 4, markerType: SpanMarkerType.end),
+            AttributedSpans(attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 4, markerType: SpanMarkerType.end),
             ]),
-            {5: const _TestPlaceholder()},
+            const {5: _TestPlaceholder()},
           ),
         );
       });
@@ -583,11 +583,11 @@ void main() {
           SuperEditorInspector.findTextInComponent(nodeId),
           AttributedText(
             " bold",
-            AttributedSpans(attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 5, markerType: SpanMarkerType.end),
+            AttributedSpans(attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 5, markerType: SpanMarkerType.end),
             ]),
-            {0: const _TestPlaceholder()},
+            const {0: _TestPlaceholder()},
           ),
         );
       });
@@ -610,11 +610,11 @@ void main() {
           SuperEditorInspector.findTextInComponent(nodeId),
           AttributedText(
             "ab",
-            AttributedSpans(attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
+            AttributedSpans(attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 2, markerType: SpanMarkerType.end),
             ]),
-            {1: const _TestPlaceholder()},
+            const {1: _TestPlaceholder()},
           ),
         );
       });

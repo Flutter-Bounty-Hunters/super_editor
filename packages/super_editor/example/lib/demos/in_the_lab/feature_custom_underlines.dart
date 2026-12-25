@@ -85,33 +85,33 @@ MutableDocument _createDocument() {
         text: AttributedText(
           "Super Editor supports custom painted underlines across text spans.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(
+            attributions: const [
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_brandUnderline),
                 offset: 0,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_brandUnderline),
                 offset: 11,
                 markerType: SpanMarkerType.end,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_dottedUnderline),
                 offset: 22,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_dottedUnderline),
                 offset: 35,
                 markerType: SpanMarkerType.end,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_squiggleUnderline),
                 offset: 48,
                 markerType: SpanMarkerType.start,
               ),
-              const SpanMarker(
+              SpanMarker(
                 attribution: CustomUnderlineAttribution(_squiggleUnderline),
                 offset: 64,
                 markerType: SpanMarkerType.end,

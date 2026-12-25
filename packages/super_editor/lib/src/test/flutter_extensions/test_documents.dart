@@ -63,13 +63,13 @@ MutableDocument singleParagraphWithLinkDoc() => MutableDocument(
             // "link" is 26->30
             "This paragraph includes a link that the user can tap",
             AttributedSpans(
-              attributions: [
-                const SpanMarker(
+              attributions: const [
+                SpanMarker(
                   attribution: LinkAttribution("https://fake.url"),
                   offset: 26,
                   markerType: SpanMarkerType.start,
                 ),
-                const SpanMarker(
+                SpanMarker(
                   attribution: LinkAttribution("https://fake.url"),
                   offset: 30,
                   markerType: SpanMarkerType.end,

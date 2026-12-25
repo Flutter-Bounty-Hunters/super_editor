@@ -158,7 +158,7 @@ abstract final class SlackEditorCommands {
           existingNodeId: node.id,
           newNode: ParagraphNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             metadata: {NodeMetadata.blockType: targetBlockAttr},
           ),
         ),
@@ -198,7 +198,7 @@ abstract final class SlackEditorCommands {
           existingNodeId: node.id,
           newNode: ParagraphNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             metadata: const {NodeMetadata.blockType: blockquoteAttribution},
           ),
         ),
@@ -238,7 +238,7 @@ abstract final class SlackEditorCommands {
           existingNodeId: node.id,
           newNode: ParagraphNode(
             id: node.id,
-            text: node.text.copy(),
+            text: node.text,
             metadata: const {NodeMetadata.blockType: codeAttribution},
           ),
         ),

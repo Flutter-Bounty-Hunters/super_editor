@@ -181,8 +181,8 @@ Future<void> _pumpSingleLineTestApp(
     text: AttributedText(
       "before  after",
       null,
-      {
-        7: const _NamedPlaceHolder("1"),
+      const {
+        7: _NamedPlaceHolder("1"),
       },
     ),
     selection: initialSelection,
@@ -200,8 +200,8 @@ Future<void> _pumpMultiLineTestApp(
     text: AttributedText(
       "first line of text \nbefore  after\nthird line of text",
       null,
-      {
-        27: const _NamedPlaceHolder("1"),
+      const {
+        27: _NamedPlaceHolder("1"),
       },
     ),
     selection: initialSelection,

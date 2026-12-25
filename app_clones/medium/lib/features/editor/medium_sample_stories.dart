@@ -204,11 +204,11 @@ abstract final class MediumSampleStories {
   }
 
   static AttributedText _attributedSubstrings(String text, List<(Attribution, String)> entries) {
-    final result = AttributedText(text);
+    var result = AttributedText(text);
     for (final (attribution, needle) in entries) {
       final start = text.indexOf(needle);
       if (start >= 0) {
-        result.addAttribution(attribution, SpanRange(start, start + needle.length - 1));
+        result = result.addAttribution(attribution, SpanRange(start, start + needle.length - 1));
       }
     }
     return result;

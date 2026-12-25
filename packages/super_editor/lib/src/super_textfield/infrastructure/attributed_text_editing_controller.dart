@@ -20,7 +20,6 @@ class AttributedTextEditingController with ChangeNotifier {
         _selection = selection ?? const TextSelection.collapsed(offset: -1),
         _composingRegion = composingRegion ?? TextRange.empty {
     _updateComposingAttributions();
-    text?.addListener(notifyListeners);
   }
 
   TextSelection _selection;
@@ -118,7 +117,7 @@ class AttributedTextEditingController with ChangeNotifier {
     }
 
     for (final attribution in attributions) {
-      _text.toggleAttribution(
+      _text = _text.toggleAttribution(
         attribution,
         SpanRange(selection.start, selection.end - 1),
       );
@@ -133,7 +132,7 @@ class AttributedTextEditingController with ChangeNotifier {
       return;
     }
 
-    _text.clearAttributions(
+    _text = _text.clearAttributions(
       SpanRange(selection.start, selection.end - 1),
     );
 
@@ -157,7 +156,7 @@ class AttributedTextEditingController with ChangeNotifier {
       return;
     }
 
-    _switchText(text);
+    _text = text;
     _selection = selection;
 
     _updateComposingAttributions();
@@ -169,7 +168,7 @@ class AttributedTextEditingController with ChangeNotifier {
   AttributedText get text => _text;
   set text(AttributedText newValue) {
     if (newValue != _text) {
-      _switchText(newValue);
+      _text = newValue;
 
       // Ensure that the existing selection does not overshoot
       // the end of the new text value
@@ -182,12 +181,6 @@ class AttributedTextEditingController with ChangeNotifier {
 
       notifyListeners();
     }
-  }
-
-  void _switchText(AttributedText newText) {
-    _text.removeListener(notifyListeners);
-    _text = newText;
-    _text.addListener(notifyListeners);
   }
 
   /// Inserts the given [text] at the current caret position.
@@ -642,7 +635,7 @@ class AttributedTextEditingController with ChangeNotifier {
     }
 
     if (text != null) {
-      _switchText(text);
+      _text = text;
     }
     if (selection != null) {
       _selection = selection;

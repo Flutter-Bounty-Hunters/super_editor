@@ -202,9 +202,8 @@ void main() {
       "Autumn brings our new multi-tab canvas to every team across desktop and web. "
       "Before Friday's design sign-off, we want to finalize offline sync latency and "
       "share interactive milestone updates directly inline.";
-  final introSpans = AttributedSpans();
   final highlightStart = introPlain.indexOf("finalize offline sync latency");
-  introSpans.addAttribution(
+  final introSpans = AttributedSpans().addAttribution(
     newAttribution: const DocsCommentAttribution(commentId),
     start: highlightStart,
     end: highlightStart + "finalize offline sync latency".length - 1,
@@ -213,8 +212,8 @@ void main() {
   final metaLine = AttributedText(
     "Lead: ",
     null,
-    {
-      6: const PeopleChipPlaceholder(
+    const {
+      6: PeopleChipPlaceholder(
         id: "hero_chip_maya",
         name: "Maya Lin",
         email: "maya@northstar.studio",
@@ -276,9 +275,9 @@ void main() {
         text: AttributedText(
           "Instant Smart Chips: Insert People, Dates, Status Dropdowns, and Voting chips inline with the @ menu.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 19, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 19, markerType: SpanMarkerType.end),
             ],
           ),
         ),
@@ -288,9 +287,9 @@ void main() {
         text: AttributedText(
           "Keyboard-first review: Accept tracked suggestions, resolve comment threads, and jump between tabs without leaving the home row.",
           AttributedSpans(
-            attributions: [
-              const SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
-              const SpanMarker(attribution: boldAttribution, offset: 21, markerType: SpanMarkerType.end),
+            attributions: const [
+              SpanMarker(attribution: boldAttribution, offset: 0, markerType: SpanMarkerType.start),
+              SpanMarker(attribution: boldAttribution, offset: 21, markerType: SpanMarkerType.end),
             ],
           ),
         ),

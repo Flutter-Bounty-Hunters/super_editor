@@ -475,9 +475,9 @@ void main() {
                 text: AttributedText(
                   "https://google.com",
                   AttributedSpans(
-                    attributions: [
-                      const SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
-                      const SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
+                    attributions: const [
+                      SpanMarker(attribution: urlAttribution, offset: 0, markerType: SpanMarkerType.start),
+                      SpanMarker(attribution: urlAttribution, offset: 17, markerType: SpanMarkerType.end),
                     ],
                   ),
                 ),
@@ -529,9 +529,9 @@ void main() {
                   text: AttributedText(
                     "Hello, https://google.com world",
                     AttributedSpans(
-                      attributions: [
-                        const SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
-                        const SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
+                      attributions: const [
+                        SpanMarker(attribution: urlAttribution, offset: 7, markerType: SpanMarkerType.start),
+                        SpanMarker(attribution: urlAttribution, offset: 24, markerType: SpanMarkerType.end),
                       ],
                     ),
                   ),
