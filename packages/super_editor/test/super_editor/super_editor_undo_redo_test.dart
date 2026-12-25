@@ -504,7 +504,7 @@ This is paragraph 3""");
       });
 
       group("selection and composing >", () {
-        testWidgetsOnMac("merges transactions with only selection and composing changes", (tester) async {
+        testWidgetsOnMac("does not record transactions with only selection and composing changes", (tester) async {
           final testContext = await tester //
               .createDocument()
               .withLongDoc()
@@ -514,9 +514,9 @@ This is paragraph 3""");
 
           await tester.placeCaretInParagraph("1", 0);
 
-          // Ensure we start with one history transaction for placing the caret.
           final editor = testContext.editor;
-          expect(editor.history.length, 1);
+          expect(editor.canUndo, isFalse);
+          expect(editor.editHistory!.undoCount, 0);
 
           // Move the selection around a few times.
           await tester.placeCaretInParagraph("2", 5);
@@ -525,11 +525,12 @@ This is paragraph 3""");
 
           await tester.placeCaretInParagraph("4", 0);
 
-          // Ensure that all selection changes were merged into the initial transaction.
-          expect(editor.history.length, 1);
+          // Ensure that selection-only changes do not create undo entries.
+          expect(editor.canUndo, isFalse);
+          expect(editor.editHistory!.undoCount, 0);
         });
 
-        testWidgetsOnMac("does not merge transactions when non-selection changes are present", (tester) async {
+        testWidgetsOnMac("breaks active typing merge group when selection moves between edits", (tester) async {
           final testContext = await tester //
               .createDocument()
               .withLongDoc()
@@ -539,9 +540,8 @@ This is paragraph 3""");
 
           await tester.placeCaretInParagraph("1", 0);
 
-          // Ensure we start with one history transaction for placing the caret.
           final editor = testContext.editor;
-          expect(editor.history.length, 1);
+          expect(editor.editHistory!.undoCount, 0);
 
           // Type a few characters.
           await tester.typeImeText("Hello ");
@@ -552,12 +552,223 @@ This is paragraph 3""");
           // Type a few more characters.
           await tester.typeImeText("World ");
 
-          // Ensure we have 4 transactions: selection, typing+selection, typing.
-          expect(editor.history.length, 3);
+          // Ensure the two typing bursts separated by a selection move remain separate undo entries.
+          expect(editor.editHistory!.undoCount, 2);
         });
       });
     });
+
+    group("keyboard shortcuts >", () {
+      testWidgetsOnWindows("redoes with Ctrl+Y on Windows", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(true)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("Hello");
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hello");
+
+        await _pressCtrlZ(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hell");
+
+        await _pressCtrlY(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hello");
+      });
+
+      testWidgetsOnLinux("redoes with Ctrl+Y on Linux", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(true)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("Hi");
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hi");
+
+        await _pressCtrlZ(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "H");
+
+        await _pressCtrlY(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hi");
+      });
+
+      testWidgetsOnMac("ignores Ctrl+Y on macOS", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(true)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("Hi");
+        await tester.pressCmdZ();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "H");
+
+        await _pressCtrlY(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "H");
+      });
+
+      testWidgetsOnMac("ignores Cmd+Alt+Z so alt-modified combos do not trigger undo", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(true)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeImeText("Hi");
+
+        await _pressCmdAltZ(tester);
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hi");
+      });
+
+      testWidgetsOnMac("allows undo and redo in keyboard input mode even when selection is cleared", (tester) async {
+        final testContext = await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .withInputSource(TextInputSource.keyboard)
+            .enableHistory(true)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.typeKeyboardText("A");
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "A");
+
+        // Clear selection while keeping editor focused.
+        testContext.editor.execute([const ClearSelectionRequest()]);
+        await tester.pump();
+        expect(SuperEditorInspector.findDocumentSelection(), isNull);
+
+        await tester.pressCmdZ();
+        await tester.pump();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "");
+
+        await tester.pressCmdShiftZ();
+        await tester.pump();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "A");
+      });
+
+      testWidgetsOnMac("passes Cmd+Z through when history is disabled", (tester) async {
+        var trailingHandlerSawCmdZ = false;
+
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(false)
+            .withAddedKeyboardActions(
+          append: [
+            ({required SuperEditorContext editContext, required KeyEvent keyEvent}) {
+              if (keyEvent is KeyDownEvent &&
+                  keyEvent.logicalKey == LogicalKeyboardKey.keyZ &&
+                  HardwareKeyboard.instance.isMetaPressed) {
+                trailingHandlerSawCmdZ = true;
+                return ExecutionInstruction.haltExecution;
+              }
+              return ExecutionInstruction.continueExecution;
+            },
+          ],
+        ).pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        await tester.pressCmdZ();
+
+        expect(trailingHandlerSawCmdZ, isTrue);
+      });
+    });
+
+    group("platform UndoManager integration >", () {
+      testWidgetsOnIos("registers UndoManager.client when focused, syncs state, and handles platform undo/redo",
+          (tester) async {
+        final recordedUndoStates = <Map<String, dynamic>>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.undoManager,
+          (methodCall) async {
+            if (methodCall.method == "UndoManager.setUndoState") {
+              recordedUndoStates.add(Map<String, dynamic>.from(methodCall.arguments as Map));
+            }
+            return null;
+          },
+        );
+        addTearDown(() {
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.undoManager, null);
+        });
+
+        final testContext = await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(true)
+            .pump();
+
+        // Unfocused editor does not claim UndoManager.client.
+        expect(UndoManager.client, isNull);
+
+        await tester.placeCaretInParagraph("1", 0);
+        expect(UndoManager.client, isNotNull);
+        expect(recordedUndoStates.last, {"canUndo": false, "canRedo": false});
+
+        await tester.typeImeText("Hi");
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hi");
+        expect(recordedUndoStates.last, {"canUndo": true, "canRedo": false});
+
+        // Trigger platform undo.
+        UndoManager.client!.handlePlatformUndo(UndoDirection.undo);
+        await tester.pump();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "H");
+        expect(recordedUndoStates.last, {"canUndo": true, "canRedo": true});
+
+        // Trigger platform redo.
+        UndoManager.client!.handlePlatformUndo(UndoDirection.redo);
+        await tester.pump();
+        expect(SuperEditorInspector.findTextInComponent("1").toPlainText(), "Hi");
+        expect(recordedUndoStates.last, {"canUndo": true, "canRedo": false});
+
+        // Unfocusing releases UndoManager.client.
+        testContext.focusNode.unfocus();
+        await tester.pump();
+        expect(UndoManager.client, isNull);
+      });
+
+      testWidgetsOnIos("does not claim UndoManager.client when history is disabled", (tester) async {
+        await tester //
+            .createDocument()
+            .withSingleEmptyParagraph()
+            .enableHistory(false)
+            .pump();
+
+        await tester.placeCaretInParagraph("1", 0);
+        expect(UndoManager.client, isNull);
+      });
+    });
   });
+}
+
+Future<void> _pressCtrlZ(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.pump();
+}
+
+Future<void> _pressCtrlY(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.keyY);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.keyY);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.pump();
+}
+
+Future<void> _pressCmdAltZ(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+  await tester.pump();
 }
 
 void _expectDocumentWithCaret(String documentContent, String caretNodeId, int caretOffset) {

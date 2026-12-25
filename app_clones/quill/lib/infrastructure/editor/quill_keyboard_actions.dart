@@ -6,7 +6,6 @@ import "package:super_editor/super_editor.dart";
 
 /// Builds Quill v2.0.3 keyboard handlers (`modules/keyboard.ts` + `snow.ts` + `history.ts`).
 List<SuperEditorKeyboardAction> buildQuillKeyboardActions({
-  required QuillUndoHistory undoHistory,
   required VoidCallback onRequestLinkTooltip,
 }) {
   return [
@@ -20,30 +19,6 @@ List<SuperEditorKeyboardAction> buildQuillKeyboardActions({
       }
       onRequestLinkTooltip();
       return ExecutionInstruction.haltExecution;
-    },
-
-    // Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z / Ctrl+Y -> Undo / Redo
-    ({required SuperEditorContext editContext, required KeyEvent keyEvent}) {
-      if (keyEvent is! KeyDownEvent) {
-        return ExecutionInstruction.continueExecution;
-      }
-      if (!_isPrimaryModifierPressed()) {
-        return ExecutionInstruction.continueExecution;
-      }
-      final isShift = HardwareKeyboard.instance.isShiftPressed;
-      if (keyEvent.logicalKey == LogicalKeyboardKey.keyZ) {
-        if (isShift) {
-          undoHistory.redo(editContext.editor);
-        } else {
-          undoHistory.undo(editContext.editor);
-        }
-        return ExecutionInstruction.haltExecution;
-      }
-      if (keyEvent.logicalKey == LogicalKeyboardKey.keyY && !isShift) {
-        undoHistory.redo(editContext.editor);
-        return ExecutionInstruction.haltExecution;
-      }
-      return ExecutionInstruction.continueExecution;
     },
 
     // Tab / Shift+Tab -> Code block 2-space indent/outdent OR list/paragraph indent

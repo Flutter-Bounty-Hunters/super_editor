@@ -2,6 +2,7 @@ import "dart:async";
 import "dart:ui";
 
 import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/core/document_selection.dart";
@@ -97,7 +98,7 @@ abstract class DocumentComposer with ChangeNotifier {
   ComposerPreferences get preferences => _preferences;
 }
 
-class MutableDocumentComposer extends DocumentComposer implements Editable {
+class MutableDocumentComposer extends DocumentComposer implements SnapshotEditable {
   MutableDocumentComposer({
     super.initialSelection,
     @Deprecated("The composer doesn't use imeConfiguration. Pass it to SuperEditor instead. This parameter will be removed in a future release.")
@@ -106,13 +107,12 @@ class MutableDocumentComposer extends DocumentComposer implements Editable {
 
   var _isInTransaction = false;
   var _didChangeSelectionDuringTransaction = false;
-  var _didReset = false;
 
   /// Sets the current [selection] for a [Document].
   ///
   /// [reason] represents what caused the selection change to happen.
   void setSelectionWithReason(DocumentSelection? newSelection, [Object reason = SelectionReason.userInteraction]) {
-    if (_isInTransaction && newSelection != _latestSelectionChange?.selection) {
+    if (_isInTransaction && newSelection != _selectionNotifier.value) {
       _didChangeSelectionDuringTransaction = true;
     }
 
@@ -156,24 +156,70 @@ class MutableDocumentComposer extends DocumentComposer implements Editable {
     }
     _composingRegion.resumeNotifications();
     _isInInteractionMode.resumeNotifications();
-
-    if (_didReset) {
-      // Our state was reset (possibly for to undo an operation). Anything may have changed.
-      // Force notify all listeners.
-      _didReset = false;
-      _selectionNotifier.notifyListeners();
-      _composingRegion.notifyListeners();
-      _isInInteractionMode.notifyListeners();
-    }
   }
 
   @override
-  void reset() {
-    _selectionNotifier.value = null;
-    _latestSelectionChange = null;
-    _composingRegion.value = null;
-    _didReset = true;
+  Object captureSnapshot() {
+    return _ComposerSnapshot(
+      selection: selection,
+      composingRegion: composingRegion.value,
+      preferencesAttributions: Set<Attribution>.unmodifiable(preferences.currentAttributions),
+    );
   }
+
+  @override
+  List<EditEvent> restoreSnapshot(Object snapshot) {
+    if (snapshot is! _ComposerSnapshot) {
+      throw ArgumentError.value(snapshot, "snapshot", "Expected a MutableDocumentComposer snapshot.");
+    }
+
+    final events = <EditEvent>[];
+
+    final previousSelection = selection;
+    if (previousSelection != snapshot.selection) {
+      setSelectionWithReason(snapshot.selection, SelectionReason.contentChange);
+      events.add(
+        SelectionChangeEvent(
+          oldSelection: previousSelection,
+          newSelection: snapshot.selection,
+          changeType: snapshot.selection == null
+              ? SelectionChangeType.clearSelection
+              : SelectionChangeType.alteredContent,
+          reason: SelectionReason.contentChange,
+        ),
+      );
+    }
+
+    final previousComposingRegion = composingRegion.value;
+    if (previousComposingRegion != snapshot.composingRegion) {
+      setComposingRegion(snapshot.composingRegion);
+      events.add(
+        ComposingRegionChangeEvent(
+          oldComposingRegion: previousComposingRegion,
+          newComposingRegion: snapshot.composingRegion,
+        ),
+      );
+    }
+
+    if (!const SetEquality<Attribution>().equals(preferences.currentAttributions, snapshot.preferencesAttributions)) {
+      preferences._replaceStyles(snapshot.preferencesAttributions);
+    }
+
+    return events;
+  }
+}
+
+@immutable
+class _ComposerSnapshot {
+  const _ComposerSnapshot({
+    required this.selection,
+    required this.composingRegion,
+    required this.preferencesAttributions,
+  });
+
+  final DocumentSelection? selection;
+  final DocumentRange? composingRegion;
+  final Set<Attribution> preferencesAttributions;
 }
 
 /// Holds preferences about user input, to be used for the
@@ -238,6 +284,13 @@ class ComposerPreferences with ChangeNotifier {
   /// Removes all styles from [currentAttributions].
   void clearStyles() {
     _currentAttributions.clear();
+    notifyListeners();
+  }
+
+  void _replaceStyles(Set<Attribution> attributions) {
+    _currentAttributions
+      ..clear()
+      ..addAll(attributions);
     notifyListeners();
   }
 }
