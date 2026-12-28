@@ -4,6 +4,7 @@ import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/text/custom_underlines.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/presentation/invalidation.dart";
 
 /// Stylesheet for styling content within a document.
 ///
@@ -150,10 +151,21 @@ class StyleRule {
   bool get hasDocumentDependency => _documentStyler != null;
 
   /// Styles the blocks that this rule applies to.
-  Styler get styler => _documentStyler ?? resolveStyles;
+  ///
+  /// Callers invoking [styler] directly should verify `selector.matches(document, node)`
+  /// first, or call [resolveStylesIfMatched] instead.
+  Styler get styler => _documentStyler ?? _resolveStyles;
 
-  /// Evaluates this rule for [node] within [document].
-  Map<String, dynamic> resolveStyles(Document document, DocumentNode node) {
+  /// Returns this rule's styles for [node] within [document] if [selector] matches
+  /// [node], or `null` if this rule does not apply to [node].
+  Map<String, dynamic>? resolveStylesIfMatched(Document document, DocumentNode node) {
+    if (!selector.matches(document, node)) {
+      return null;
+    }
+    return _resolveStyles(document, node);
+  }
+
+  Map<String, dynamic> _resolveStyles(Document document, DocumentNode node) {
     if (_staticStyles != null) {
       return _staticStyles;
     }
@@ -194,16 +206,8 @@ class BlockSelector {
   /// The desired type of block, or `null` to match any block.
   final String? _blockType;
 
-  /// The desired `"blockType"` metadata name, or `null` if this selector matches
-  /// any block type.
-  String? get blockType => _blockType;
-
   /// Type of block that appears immediately before the desired block.
   final String? _precedingBlockType;
-
-  /// The `"blockType"` metadata name required on the immediately preceding block,
-  /// or `null` if this selector has no `.after(...)` constraint.
-  String? get precedingBlockType => _precedingBlockType;
 
   /// Returns a modified version of this selector that only selects blocks
   /// that appear immediately after the given [_blockType].
@@ -217,10 +221,6 @@ class BlockSelector {
   /// Type of block that appears immediately after the desired block.
   final String? _followingBlockType;
 
-  /// The `"blockType"` metadata name required on the immediately following block,
-  /// or `null` if this selector has no `.before(...)` constraint.
-  String? get followingBlockType => _followingBlockType;
-
   /// Returns a modified version of this selector that only selects blocks
   /// that appear immediately before the given [_blockType].
   BlockSelector before(String followingBlockType) => BlockSelector._(
@@ -231,16 +231,6 @@ class BlockSelector {
       );
 
   final _BlockMatcher? _indexMatcher;
-
-  /// Returns `true` if this selector only matches the first block in the document.
-  bool get matchesFirst => _indexMatcher is _FirstBlockMatcher;
-
-  /// Returns `true` if this selector only matches the last block in the document.
-  bool get matchesLast => _indexMatcher is _LastBlockMatcher;
-
-  /// Returns the specific 0-based index matched by `.atIndex(...)`, or `null`
-  /// if this selector does not match a fixed index.
-  int? get matchedIndex => _indexMatcher is _IndexBlockMatcher ? _indexMatcher._index : null;
 
   BlockSelector first() => BlockSelector._(
         blockType: _blockType,
@@ -266,7 +256,7 @@ class BlockSelector {
   /// Returns `true` if this selector matches the block for the given [node], or
   /// `false`, otherwise.
   bool matches(Document document, DocumentNode node) {
-    if (_blockType != null && (node.getMetadataValue("blockType") as NamedAttribution?)?.name != _blockType) {
+    if (_blockType != null && _blockTypeOf(node) != _blockType) {
       return false;
     }
 
@@ -276,21 +266,109 @@ class BlockSelector {
 
     if (_precedingBlockType != null) {
       final nodeBefore = document.getNodeBeforeById(node.id);
-      if (nodeBefore == null ||
-          (nodeBefore.getMetadataValue("blockType") as NamedAttribution?)?.name != _precedingBlockType) {
+      if (nodeBefore == null || _blockTypeOf(nodeBefore) != _precedingBlockType) {
         return false;
       }
     }
 
     if (_followingBlockType != null) {
       final nodeAfter = document.getNodeAfterById(node.id);
-      if (nodeAfter == null ||
-          (nodeAfter.getMetadataValue("blockType") as NamedAttribution?)?.name != _followingBlockType) {
+      if (nodeAfter == null || _blockTypeOf(nodeAfter) != _followingBlockType) {
         return false;
       }
     }
 
     return true;
+  }
+
+  /// Appends to [affectedNodeIds] any additional nodes in [document] whose match
+  /// status for this selector may have changed due to [changeContext].
+  ///
+  /// Nodes that were directly inserted or modified in `changeContext.changeLog`
+  /// are assumed to already be invalidated by the caller and do not need to be
+  /// re-added here.
+  void collectAffectedNodeIds(
+    Document document,
+    DocumentChangeContext changeContext,
+    Set<String> affectedNodeIds,
+  ) {
+    void addIfMatchingBlockType(DocumentNode? candidate) {
+      if (candidate == null) {
+        return;
+      }
+      if (_blockType != null && _blockTypeOf(candidate) != _blockType) {
+        return;
+      }
+      affectedNodeIds.add(candidate.id);
+    }
+
+    void addByIdIfMatchingBlockType(String? candidateId) {
+      if (candidateId == null) {
+        return;
+      }
+      addIfMatchingBlockType(document.getNodeById(candidateId));
+    }
+
+    if (_indexMatcher != null) {
+      _indexMatcher.collectAffectedNodeIds(
+        document,
+        changeContext,
+        addByIdIfMatchingBlockType,
+      );
+    }
+
+    if (_precedingBlockType == null && _followingBlockType == null) {
+      return;
+    }
+
+    for (final change in changeContext.changeLog.changes) {
+      if (change is NodeInsertedEvent) {
+        if (_precedingBlockType != null) {
+          addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
+        }
+        if (_followingBlockType != null) {
+          addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
+        }
+      } else if (change is NodeRemovedEvent) {
+        if (_precedingBlockType != null) {
+          addByIdIfMatchingBlockType(changeContext.previousNodeAfter(change.nodeId));
+        }
+        if (_followingBlockType != null) {
+          addByIdIfMatchingBlockType(changeContext.previousNodeBefore(change.nodeId));
+        }
+      } else if (change is NodeMovedEvent) {
+        addByIdIfMatchingBlockType(change.nodeId);
+        if (_precedingBlockType != null) {
+          addByIdIfMatchingBlockType(changeContext.previousNodeAfter(change.nodeId));
+          addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
+        }
+        if (_followingBlockType != null) {
+          addByIdIfMatchingBlockType(changeContext.previousNodeBefore(change.nodeId));
+          addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
+        }
+      } else if (change is NodeChangeEvent) {
+        final currentNode = document.getNodeById(change.nodeId);
+        final previousBlockType = changeContext.previousBlockTypeByNodeId[change.nodeId];
+        final currentBlockType = _blockTypeOf(currentNode);
+
+        if (previousBlockType == currentBlockType) {
+          continue;
+        }
+
+        if (_precedingBlockType != null &&
+            (previousBlockType == _precedingBlockType || currentBlockType == _precedingBlockType)) {
+          addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
+        }
+        if (_followingBlockType != null &&
+            (previousBlockType == _followingBlockType || currentBlockType == _followingBlockType)) {
+          addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
+        }
+      }
+    }
+  }
+
+  String? _blockTypeOf(DocumentNode? node) {
+    return (node?.getMetadataValue("blockType") as NamedAttribution?)?.name;
   }
 
   @override
@@ -300,6 +378,12 @@ class BlockSelector {
 
 abstract class _BlockMatcher {
   bool matches(Document document, DocumentNode node);
+
+  void collectAffectedNodeIds(
+    Document document,
+    DocumentChangeContext changeContext,
+    void Function(String? nodeId) addAffectedNodeId,
+  );
 }
 
 class _FirstBlockMatcher implements _BlockMatcher {
@@ -309,6 +393,22 @@ class _FirstBlockMatcher implements _BlockMatcher {
   bool matches(Document document, DocumentNode node) {
     return document.getNodeById(node.id) == document.firstOrNull;
   }
+
+  @override
+  void collectAffectedNodeIds(
+    Document document,
+    DocumentChangeContext changeContext,
+    void Function(String? nodeId) addAffectedNodeId,
+  ) {
+    final previousFirst = changeContext.previousFirstNodeId;
+    final currentFirst = document.firstOrNull?.id;
+    if (previousFirst == currentFirst) {
+      return;
+    }
+
+    addAffectedNodeId(previousFirst);
+    addAffectedNodeId(currentFirst);
+  }
 }
 
 class _LastBlockMatcher implements _BlockMatcher {
@@ -317,6 +417,22 @@ class _LastBlockMatcher implements _BlockMatcher {
   @override
   bool matches(Document document, DocumentNode node) {
     return document.getNodeById(node.id) == document.lastOrNull;
+  }
+
+  @override
+  void collectAffectedNodeIds(
+    Document document,
+    DocumentChangeContext changeContext,
+    void Function(String? nodeId) addAffectedNodeId,
+  ) {
+    final previousLast = changeContext.previousLastNodeId;
+    final currentLast = document.lastOrNull?.id;
+    if (previousLast == currentLast) {
+      return;
+    }
+
+    addAffectedNodeId(previousLast);
+    addAffectedNodeId(currentLast);
   }
 }
 
@@ -328,6 +444,22 @@ class _IndexBlockMatcher implements _BlockMatcher {
   @override
   bool matches(Document document, DocumentNode node) {
     return document.getNodeIndexById(node.id) == _index;
+  }
+
+  @override
+  void collectAffectedNodeIds(
+    Document document,
+    DocumentChangeContext changeContext,
+    void Function(String? nodeId) addAffectedNodeId,
+  ) {
+    final previousAtIndex = changeContext.previousNodeIdAt(_index);
+    final currentAtIndex = document.getNodeAt(_index)?.id;
+    if (previousAtIndex == currentAtIndex) {
+      return;
+    }
+
+    addAffectedNodeId(previousAtIndex);
+    addAffectedNodeId(currentAtIndex);
   }
 }
 

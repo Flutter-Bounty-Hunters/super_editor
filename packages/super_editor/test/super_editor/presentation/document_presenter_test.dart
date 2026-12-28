@@ -255,12 +255,33 @@ void main() {
     });
 
     group("StylesheetComponentStyler static invalidation >", () {
+      test("StyleRule.resolveStylesIfMatched only returns styles when selector matches the node", () {
+        final headerNode = ParagraphNode(
+          id: "title",
+          text: AttributedText("Title"),
+          metadata: const {NodeMetadata.blockType: header1Attribution},
+        );
+        final bodyNode = ParagraphNode(
+          id: "body",
+          text: AttributedText("Body"),
+        );
+        final document = MutableDocument(nodes: [headerNode, bodyNode]);
+
+        const headerRule = StyleRule.styles(
+          BlockSelector("header1"),
+          {Styles.padding: CascadingPadding.only(top: 40)},
+        );
+
+        expect(headerRule.resolveStylesIfMatched(document, headerNode), isNotNull);
+        expect(headerRule.resolveStylesIfMatched(document, bodyNode), isNull);
+      });
+
       test("invalidates following node for .after() on blockType change, insert, delete, and move", () {
         final document = MutableDocument(nodes: [
-          ParagraphNode(id: "n0", text: AttributedText("Title")),
-          ParagraphNode(id: "n1", text: AttributedText("Body 1")),
-          ParagraphNode(id: "n2", text: AttributedText("Body 2")),
-          ParagraphNode(id: "n3", text: AttributedText("Body 3")),
+          ParagraphNode(id: "title", text: AttributedText("Title")),
+          ParagraphNode(id: "first_body", text: AttributedText("Body 1")),
+          ParagraphNode(id: "second_body", text: AttributedText("Body 2")),
+          ParagraphNode(id: "third_body", text: AttributedText("Body 3")),
         ]);
         final composer = MutableDocumentComposer();
         final editor = createDefaultDocumentEditor(document: document, composer: composer);
@@ -281,74 +302,74 @@ void main() {
         }
 
         // Initially all paragraphs have top padding 24.
-        expect(topPaddingOf("n1"), 24);
-        expect(topPaddingOf("n2"), 24);
+        expect(topPaddingOf("first_body"), 24);
+        expect(topPaddingOf("second_body"), 24);
 
-        // 1. Plain text edit in n0 must NOT invalidate n1.
+        // 1. Plain text edit in title must NOT invalidate first_body.
         stylesheetStyler.reset();
         editor.execute([
           InsertTextRequest(
-            documentPosition: const DocumentPosition(nodeId: "n0", nodePosition: TextNodePosition(offset: 5)),
+            documentPosition: const DocumentPosition(nodeId: "title", nodePosition: TextNodePosition(offset: 5)),
             textToInsert: "!",
             attributions: const {},
           ),
         ]);
-        expect(stylesheetStyler.styledNodeIds, ["n0"]);
+        expect(stylesheetStyler.styledNodeIds, ["title"]);
 
-        // 2. Converting n0 to header1 must invalidate n0 AND n1 (n1's top padding becomes 0).
+        // 2. Converting title to header1 must invalidate title AND first_body (top padding becomes 0).
         stylesheetStyler.reset();
         editor.execute([
-          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+          const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
-        expect(stylesheetStyler.styledNodeIds.toSet(), {"n0", "n1"});
-        expect(topPaddingOf("n1"), 0);
-        expect(topPaddingOf("n2"), 24);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"title", "first_body"});
+        expect(topPaddingOf("first_body"), 0);
+        expect(topPaddingOf("second_body"), 24);
 
-        // 3. Converting n0 back to paragraph must invalidate n0 AND n1 (n1's top padding restores to 24).
+        // 3. Converting title back to paragraph must invalidate title AND first_body (top padding restores to 24).
         stylesheetStyler.reset();
         editor.execute([
-          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: paragraphAttribution),
+          const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: paragraphAttribution),
         ]);
-        expect(stylesheetStyler.styledNodeIds.toSet(), {"n0", "n1"});
-        expect(topPaddingOf("n1"), 24);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"title", "first_body"});
+        expect(topPaddingOf("first_body"), 24);
 
-        // 4. Inserting a header1 before n2 must invalidate n2 (n2's top padding becomes 0).
+        // 4. Inserting a header1 before second_body must invalidate second_body (top padding becomes 0).
         stylesheetStyler.reset();
         editor.execute([
           InsertNodeBeforeNodeRequest(
-            existingNodeId: "n2",
+            existingNodeId: "second_body",
             newNode: ParagraphNode(
-              id: "h_inserted",
+              id: "inserted_header",
               text: AttributedText("Section"),
               metadata: const {NodeMetadata.blockType: header1Attribution},
             ),
           ),
         ]);
-        expect(stylesheetStyler.styledNodeIds.toSet(), {"h_inserted", "n2"});
-        expect(topPaddingOf("n2"), 0);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"inserted_header", "second_body"});
+        expect(topPaddingOf("second_body"), 0);
 
-        // 5. Deleting that header1 must invalidate n2 (n2's top padding restores to 24).
+        // 5. Deleting that header1 must invalidate second_body (top padding restores to 24).
         stylesheetStyler.reset();
         editor.execute([
-          DeleteNodeRequest(nodeId: "h_inserted"),
+          DeleteNodeRequest(nodeId: "inserted_header"),
         ]);
-        expect(stylesheetStyler.styledNodeIds, ["n2"]);
-        expect(topPaddingOf("n2"), 24);
+        expect(stylesheetStyler.styledNodeIds, ["second_body"]);
+        expect(topPaddingOf("second_body"), 24);
 
         // 6. Moving a header1 from index 0 to index 2 invalidates old and new following nodes.
         editor.execute([
-          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+          const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
-        expect(topPaddingOf("n1"), 0);
-        expect(topPaddingOf("n3"), 24);
+        expect(topPaddingOf("first_body"), 0);
+        expect(topPaddingOf("third_body"), 24);
 
         stylesheetStyler.reset();
         editor.execute([
-          const MoveNodeRequest(nodeId: "n0", newIndex: 2),
+          const MoveNodeRequest(nodeId: "title", newIndex: 2),
         ]);
-        // Document order is now: [n1, n2, n0(header1), n3].
-        expect(topPaddingOf("n1"), 24);
-        expect(topPaddingOf("n3"), 0);
+        // Document order is now: [first_body, second_body, title(header1), third_body].
+        expect(topPaddingOf("first_body"), 24);
+        expect(topPaddingOf("third_body"), 0);
 
         presenter.dispose();
       });
@@ -369,9 +390,9 @@ void main() {
         );
 
         final document = MutableDocument(nodes: [
-          ParagraphNode(id: "p0", text: AttributedText("First")),
-          ParagraphNode(id: "p1", text: AttributedText("Second")),
-          ParagraphNode(id: "p2", text: AttributedText("Third")),
+          ParagraphNode(id: "first_paragraph", text: AttributedText("First")),
+          ParagraphNode(id: "second_paragraph", text: AttributedText("Second")),
+          ParagraphNode(id: "third_paragraph", text: AttributedText("Third")),
         ]);
         final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
 
@@ -388,24 +409,24 @@ void main() {
         double bottomPaddingOf(String nodeId) =>
             presenter.viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr).bottom;
 
-        expect(bottomPaddingOf("p0"), 8);
-        expect(bottomPaddingOf("p1"), 8);
+        expect(bottomPaddingOf("first_paragraph"), 8);
+        expect(bottomPaddingOf("second_paragraph"), 8);
 
-        // Convert p1 to header1 -> p0 is now before header1.
+        // Convert second_paragraph to header1 -> first_paragraph is now before header1.
         stylesheetStyler.reset();
         editor.execute([
-          const ChangeParagraphBlockTypeRequest(nodeId: "p1", blockType: header1Attribution),
+          const ChangeParagraphBlockTypeRequest(nodeId: "second_paragraph", blockType: header1Attribution),
         ]);
-        expect(stylesheetStyler.styledNodeIds.toSet(), {"p0", "p1"});
-        expect(bottomPaddingOf("p0"), 32);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"first_paragraph", "second_paragraph"});
+        expect(bottomPaddingOf("first_paragraph"), 32);
 
-        // Delete p1 -> p0 is no longer before header1.
+        // Delete second_paragraph -> first_paragraph is no longer before header1.
         stylesheetStyler.reset();
         editor.execute([
-          DeleteNodeRequest(nodeId: "p1"),
+          DeleteNodeRequest(nodeId: "second_paragraph"),
         ]);
-        expect(stylesheetStyler.styledNodeIds, ["p0"]);
-        expect(bottomPaddingOf("p0"), 8);
+        expect(stylesheetStyler.styledNodeIds, ["first_paragraph"]);
+        expect(bottomPaddingOf("first_paragraph"), 8);
 
         presenter.dispose();
       });
@@ -706,7 +727,7 @@ void main() {
 
       test("HintComponentBuilder invalidates first node only when crossing single-node boundary", () {
         final document = MutableDocument(nodes: [
-          ParagraphNode(id: "p0", text: AttributedText()),
+          ParagraphNode(id: "first_paragraph", text: AttributedText()),
         ]);
         final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
 
@@ -728,38 +749,44 @@ void main() {
         );
 
         // Initially single node -> HintComponentViewModel.
-        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<HintComponentViewModel>());
+        expect(presenter.viewModel.getComponentViewModelByNodeId("first_paragraph"), isA<HintComponentViewModel>());
 
-        // Insert 2nd node -> crosses 1 -> 2 boundary -> p0 becomes normal ParagraphComponentViewModel.
+        // Insert 2nd node -> crosses 1 -> 2 boundary -> first_paragraph becomes normal ParagraphComponentViewModel.
         hintBuilder.reset();
         paragraphBuilder.reset();
         editor.execute([
           InsertNodeAtIndexRequest(
             nodeIndex: 1,
-            newNode: ParagraphNode(id: "p1", text: AttributedText("Second")),
+            newNode: ParagraphNode(id: "second_paragraph", text: AttributedText("Second")),
           ),
         ]);
-        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<ParagraphComponentViewModel>());
-        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isNot(isA<HintComponentViewModel>()));
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("first_paragraph"),
+          isA<ParagraphComponentViewModel>(),
+        );
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("first_paragraph"),
+          isNot(isA<HintComponentViewModel>()),
+        );
 
-        // Insert 3rd node -> does NOT cross 1-node boundary -> only p2 is built; p0 is NOT rebuilt.
+        // Insert 3rd node -> does NOT cross 1-node boundary -> only third_paragraph is built; first_paragraph is NOT rebuilt.
         hintBuilder.reset();
         paragraphBuilder.reset();
         editor.execute([
           InsertNodeAtIndexRequest(
             nodeIndex: 2,
-            newNode: ParagraphNode(id: "p2", text: AttributedText("Third")),
+            newNode: ParagraphNode(id: "third_paragraph", text: AttributedText("Third")),
           ),
         ]);
         expect(hintBuilder.createdNodeIds, isEmpty);
-        expect(paragraphBuilder.createdNodeIds, ["p2"]);
+        expect(paragraphBuilder.createdNodeIds, ["third_paragraph"]);
 
-        // Delete p2 and p1 -> crosses 2 -> 1 boundary -> p0 becomes HintComponentViewModel again.
+        // Delete third_paragraph and second_paragraph -> crosses 2 -> 1 boundary -> first_paragraph becomes HintComponentViewModel again.
         editor.execute([
-          DeleteNodeRequest(nodeId: "p2"),
-          DeleteNodeRequest(nodeId: "p1"),
+          DeleteNodeRequest(nodeId: "third_paragraph"),
+          DeleteNodeRequest(nodeId: "second_paragraph"),
         ]);
-        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<HintComponentViewModel>());
+        expect(presenter.viewModel.getComponentViewModelByNodeId("first_paragraph"), isA<HintComponentViewModel>());
 
         presenter.dispose();
       });
@@ -877,8 +904,8 @@ void main() {
     group("undo and redo integration >", () {
       test("restores document and styles accurately across undo and redo", () {
         final document = MutableDocument(nodes: [
-          ParagraphNode(id: "n0", text: AttributedText("Hello")),
-          ParagraphNode(id: "n1", text: AttributedText("World")),
+          ParagraphNode(id: "title", text: AttributedText("Hello")),
+          ParagraphNode(id: "body", text: AttributedText("World")),
         ]);
         final composer = MutableDocumentComposer();
         final editor = createDefaultDocumentEditor(
@@ -904,22 +931,22 @@ void main() {
         );
 
         editor.execute([
-          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+          const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
         expect(
-          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          presenter.viewModel.getComponentViewModelByNodeId("body")!.padding.resolve(TextDirection.ltr).top,
           0,
         );
 
         editor.undo();
         expect(
-          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          presenter.viewModel.getComponentViewModelByNodeId("body")!.padding.resolve(TextDirection.ltr).top,
           24,
         );
 
         editor.redo();
         expect(
-          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          presenter.viewModel.getComponentViewModelByNodeId("body")!.padding.resolve(TextDirection.ltr).top,
           0,
         );
 
