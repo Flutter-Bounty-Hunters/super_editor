@@ -16,6 +16,8 @@ import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/presentation/invalidation.dart";
+import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 final _log = Logger(scope: "list_items.dart");
@@ -146,8 +148,54 @@ enum ListItemType {
   unordered,
 }
 
-class ListItemComponentBuilder implements ComponentBuilder {
+class ListItemComponentBuilder extends NodeComponentBuilder {
   const ListItemComponentBuilder();
+
+  @override
+  InvalidationScope computeInvalidation(
+    Document document,
+    DocumentChangeContext changeContext,
+  ) {
+    final dirtyIds = <String>{};
+
+    void markFollowingOrderedListItems(DocumentNode? startNode) {
+      var current = startNode;
+      while (current is ListItemNode) {
+        if (current.type == ListItemType.ordered) {
+          dirtyIds.add(current.id);
+        }
+        current = document.getNodeAfterById(current.id);
+      }
+    }
+
+    for (final change in changeContext.changeLog.changes) {
+      if (change is NodeInsertedEvent) {
+        markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+      } else if (change is NodeRemovedEvent) {
+        final nextId = changeContext.previousNodeAfter(change.nodeId);
+        if (nextId != null) {
+          markFollowingOrderedListItems(document.getNodeById(nextId));
+        }
+      } else if (change is NodeMovedEvent) {
+        final oldNextId = changeContext.previousNodeAfter(change.nodeId);
+        if (oldNextId != null) {
+          markFollowingOrderedListItems(document.getNodeById(oldNextId));
+        }
+        markFollowingOrderedListItems(document.getNodeById(change.nodeId));
+      } else if (change is NodeChangeEvent) {
+        // Pure text or attribution edits cannot change list item type or indent.
+        if (change is TextInsertionEvent || change is TextDeletedEvent || change is AttributionChangeEvent) {
+          continue;
+        }
+        markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+      }
+    }
+
+    if (dirtyIds.isEmpty) {
+      return const InvalidationScope.none();
+    }
+    return InvalidationScope.nodes(dirtyIds);
+  }
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {

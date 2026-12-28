@@ -35,7 +35,7 @@ class SingleColumnDocumentLayout extends StatefulWidget {
 
   /// Presenter that provides a view model for a complete single-column
   /// document layout.
-  final SingleColumnLayoutPresenter presenter;
+  final DocumentLayoutPresenter presenter;
 
   /// Builders for every type of component that this layout displays.
   ///
@@ -76,6 +76,7 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   final List<GlobalKey> _topToBottomComponentKeys = [];
 
   late SingleColumnLayoutPresenterChangeListener _presenterListener;
+  EdgeInsetsGeometry? _lastPadding;
 
   // The key for the renderBox that contains the actual document layout.
   final GlobalKey _boxKey = GlobalKey();
@@ -125,7 +126,8 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
     required List<String> changedComponents,
     required List<String> removedComponents,
   }) {
-    if (addedComponents.isNotEmpty || movedComponents.isNotEmpty || removedComponents.isNotEmpty) {
+    final paddingChanged = _lastPadding != widget.presenter.viewModel.padding;
+    if (paddingChanged || addedComponents.isNotEmpty || movedComponents.isNotEmpty || removedComponents.isNotEmpty) {
       setState(() {
         // Re-flow the whole layout.
       });
@@ -733,9 +735,10 @@ class _SingleColumnDocumentLayoutState extends State<SingleColumnDocumentLayout>
   @override
   Widget build(BuildContext context) {
     editorLayoutLog.fine("Building document layout");
+    _lastPadding = widget.presenter.viewModel.padding;
     Widget result = Padding(
       key: _boxKey,
-      padding: widget.presenter.viewModel.padding,
+      padding: _lastPadding!,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -899,7 +902,7 @@ class _PresenterComponentBuilder extends StatefulWidget {
     required this.builder,
   });
 
-  final SingleColumnLayoutPresenter presenter;
+  final DocumentLayoutPresenter presenter;
   final String watchNode;
   final Widget Function(BuildContext, SingleColumnLayoutComponentViewModel) builder;
 
@@ -908,45 +911,33 @@ class _PresenterComponentBuilder extends StatefulWidget {
 }
 
 class _PresenterComponentBuilderState extends State<_PresenterComponentBuilder> {
-  late SingleColumnLayoutPresenterChangeListener _presenterListener;
-
   @override
   void initState() {
     super.initState();
 
-    _presenterListener = SingleColumnLayoutPresenterChangeListener(
-      onViewModelChange: _onViewModelChange,
-    );
-    widget.presenter.addChangeListener(_presenterListener);
+    widget.presenter.addNodeChangeListener(widget.watchNode, _onNodeViewModelChange);
   }
 
   @override
   void didUpdateWidget(_PresenterComponentBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.presenter != oldWidget.presenter) {
-      oldWidget.presenter.removeChangeListener(_presenterListener);
-      widget.presenter.addChangeListener(_presenterListener);
+    if (widget.presenter != oldWidget.presenter || widget.watchNode != oldWidget.watchNode) {
+      oldWidget.presenter.removeNodeChangeListener(oldWidget.watchNode, _onNodeViewModelChange);
+      widget.presenter.addNodeChangeListener(widget.watchNode, _onNodeViewModelChange);
     }
   }
 
   @override
   void dispose() {
-    widget.presenter.removeChangeListener(_presenterListener);
+    widget.presenter.removeNodeChangeListener(widget.watchNode, _onNodeViewModelChange);
     super.dispose();
   }
 
-  void _onViewModelChange({
-    required List<String> addedComponents,
-    required List<String> movedComponents,
-    required List<String> changedComponents,
-    required List<String> removedComponents,
-  }) {
-    if (changedComponents.contains(widget.watchNode)) {
-      setState(() {
-        // Re-build.
-      });
-    }
+  void _onNodeViewModelChange() {
+    setState(() {
+      // Re-build.
+    });
   }
 
   @override

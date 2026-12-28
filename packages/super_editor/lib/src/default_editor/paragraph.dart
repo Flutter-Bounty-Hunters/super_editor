@@ -21,6 +21,8 @@ import "package:super_editor/src/infrastructure/composable_text.dart";
 import "package:super_editor/src/infrastructure/key_event_extensions.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/presentation/invalidation.dart";
+import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 @immutable
@@ -119,7 +121,7 @@ class ParagraphNode extends TextNode {
   int get hashCode => super.hashCode ^ indent.hashCode;
 }
 
-class ParagraphComponentBuilder implements ComponentBuilder {
+class ParagraphComponentBuilder extends NodeComponentBuilder {
   const ParagraphComponentBuilder();
 
   @override
@@ -402,6 +404,24 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       return _hintStyleBuilder(context, attributions, baseStyle);
     }
     return _hintTextStyle ?? const TextStyle();
+  }
+
+  @override
+  InvalidationScope computeInvalidation(
+    Document document,
+    DocumentChangeContext changeContext,
+  ) {
+    if (shouldShowHint != showHintInOnlyNode) {
+      // Custom `shouldShowHint` delegates may inspect arbitrary nodes in the document.
+      return const InvalidationScope.all();
+    }
+
+    final wasSingleNode = changeContext.previousNodeOrder.length == 1;
+    final isSingleNode = document.nodeCount == 1;
+    if (wasSingleNode != isSingleNode && document.firstOrNull != null) {
+      return InvalidationScope.nodes({document.firstOrNull!.id});
+    }
+    return const InvalidationScope.none();
   }
 
   @override

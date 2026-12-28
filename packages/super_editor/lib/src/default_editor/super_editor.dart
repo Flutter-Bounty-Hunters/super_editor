@@ -1,5 +1,5 @@
 import "package:attributed_text/attributed_text.dart";
-import "package:flutter/foundation.dart" show ValueListenable, defaultTargetPlatform;
+import "package:flutter/foundation.dart" show ValueListenable, defaultTargetPlatform, listEquals;
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
@@ -51,6 +51,7 @@ import "package:super_editor/src/infrastructure/platforms/platform.dart";
 import "package:super_editor/src/infrastructure/render_sliver_ext.dart";
 import "package:super_editor/src/infrastructure/signal_notifier.dart";
 import "package:super_editor/src/infrastructure/text_input.dart";
+import "package:super_editor/src/presentation/presentation.dart";
 import "package:super_editor/src/undo_redo.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
@@ -115,7 +116,10 @@ class SuperEditor extends StatefulWidget {
     this.documentLayoutKey,
     Stylesheet? stylesheet,
     this.customStylePhases = const [],
+    this.componentStylers = const [],
+    this.useIncrementalPresenter = false,
     List<ComponentBuilder>? componentBuilders,
+    List<NodeComponentBuilder>? nodeComponentBuilders,
     SelectionStyles? selectionStyle,
     this.selectionPolicies = const SuperEditorSelectionPolicies(),
     this.inputSource,
@@ -150,11 +154,23 @@ class SuperEditor extends StatefulWidget {
     this.debugPaint = const DebugPaintConfig(),
     this.shrinkWrap = false,
     this.log = const SuperEditorPrintLog(),
-  })  : stylesheet = stylesheet ?? defaultStylesheet,
+  })  : assert(
+          componentStylers.isEmpty || customStylePhases.isEmpty,
+          "Provide either componentStylers (incremental presenter) or customStylePhases (legacy presenter), not both.",
+        ),
+        assert(
+          nodeComponentBuilders == null || componentBuilders == null,
+          "Provide either nodeComponentBuilders or componentBuilders, not both.",
+        ),
+        stylesheet = stylesheet ?? defaultStylesheet,
         selectionStyles = selectionStyle ?? defaultSelectionStyle,
+        _explicitIncrementalOptIn =
+            useIncrementalPresenter || componentStylers.isNotEmpty || nodeComponentBuilders != null,
         componentBuilders = [
           for (final plugin in plugins) ...plugin.componentBuilders,
-          if (componentBuilders != null)
+          if (nodeComponentBuilders != null)
+            ...nodeComponentBuilders
+          else if (componentBuilders != null)
             ...componentBuilders
           else ...[...defaultComponentBuilders, TaskComponentBuilder(editor)],
           const UnknownComponentBuilder(),
@@ -244,6 +260,22 @@ class SuperEditor extends StatefulWidget {
   /// table styleable. To accomplish this, you add a custom style phase that
   /// knows how to interpret and apply table styles for your visual table component.
   final List<SingleColumnLayoutStylePhase> customStylePhases;
+
+  /// Incremental per-node [ComponentStyler]s applied after the standard stylers
+  /// when using [DocumentPresenter].
+  ///
+  /// Supplying non-empty [componentStylers] automatically enables
+  /// [DocumentPresenter] (equivalent to setting [useIncrementalPresenter] to `true`).
+  final List<ComponentStyler> componentStylers;
+
+  /// Whether to use the incremental [DocumentPresenter] instead of the legacy
+  /// [SingleColumnLayoutPresenter].
+  ///
+  /// Automatically enabled when [componentStylers] is non-empty or
+  /// `nodeComponentBuilders` is provided.
+  final bool useIncrementalPresenter;
+
+  final bool _explicitIncrementalOptIn;
 
   /// The `SuperEditor` input source, e.g., keyboard or Input Method Engine.
   final TextInputSource? inputSource;
@@ -408,15 +440,16 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
   // out where in the document the user taps or drags.
   late GlobalKey _docLayoutKey;
   final _documentLayoutLink = LayerLink();
-  SingleColumnLayoutPresenter? _docLayoutPresenter;
-  late SingleColumnStylesheetStyler _docStylesheetStyler;
+  DocumentLayoutPresenter? _docLayoutPresenter;
+  SingleColumnStylesheetStyler? _docStylesheetStyler;
+  StylesheetComponentStyler? _stylesheetComponentStyler;
 
   /// The enclosing [DefaultTextStyle], which the stylesheet styler applies when the
   /// stylesheet inherits the default text style.
   TextStyle? _defaultTextStyle;
-  late SingleColumnLayoutCustomComponentStyler _docLayoutPerComponentBlockStyler;
   final _customUnderlineStyler = CustomUnderlineStyler();
-  late SingleColumnLayoutSelectionStyler _docLayoutSelectionStyler;
+  SingleColumnLayoutSelectionStyler? _docLayoutSelectionStyler;
+  SelectionComponentStyler? _selectionComponentStyler;
 
   @visibleForTesting
   FocusNode get focusNode => _focusNode;
@@ -458,7 +491,7 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
   late SelectionLayerLinks _selectionLinks;
 
   @visibleForTesting
-  SingleColumnLayoutPresenter get presenter => _docLayoutPresenter!;
+  DocumentLayoutPresenter get presenter => _docLayoutPresenter!;
 
   late SoftwareKeyboardController _softwareKeyboardController;
 
@@ -511,7 +544,8 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
 
     // The default text style might have changed. Update it in the stylesheet styler.
     _defaultTextStyle = DefaultTextStyle.of(context).style;
-    _docStylesheetStyler.defaultTextStyle = _defaultTextStyle;
+    _docStylesheetStyler?.defaultTextStyle = _defaultTextStyle;
+    _stylesheetComponentStyler?.defaultTextStyle = _defaultTextStyle;
   }
 
   @override
@@ -566,22 +600,37 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
     } else {
       // The editor didn't change, but the plugin set may have. Detach any
       // plugins that were removed, and attach any plugins that were added.
+      var pluginsChanged = false;
       for (final oldPlugin in oldWidget.plugins) {
         if (!widget.plugins.contains(oldPlugin)) {
           oldPlugin._detachFromSuperEditor(widget.editor);
+          pluginsChanged = true;
         }
       }
       for (final newPlugin in widget.plugins) {
         if (!oldWidget.plugins.contains(newPlugin)) {
           newPlugin._attachToSuperEditor(widget.editor);
+          pluginsChanged = true;
         }
       }
 
-      if (widget.selectionStyles != oldWidget.selectionStyles) {
-        _docLayoutSelectionStyler.selectionStyles = widget.selectionStyles;
-      }
-      if (widget.stylesheet != oldWidget.stylesheet) {
+      if (widget._explicitIncrementalOptIn != oldWidget._explicitIncrementalOptIn ||
+          pluginsChanged ||
+          !listEquals(widget.componentStylers, oldWidget.componentStylers)) {
         _createLayoutPresenter();
+      } else {
+        if (widget.selectionStyles != oldWidget.selectionStyles) {
+          _docLayoutSelectionStyler?.selectionStyles = widget.selectionStyles;
+          _selectionComponentStyler?.selectionStyles = widget.selectionStyles;
+        }
+        if (widget.stylesheet != oldWidget.stylesheet) {
+          if (_stylesheetComponentStyler != null) {
+            _stylesheetComponentStyler!.stylesheet = widget.stylesheet;
+            _selectionComponentStyler?.selectedTextColorStrategy = widget.stylesheet.selectedTextColorStrategy;
+          } else {
+            _createLayoutPresenter();
+          }
+        }
       }
     }
 
@@ -606,6 +655,8 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
       UndoManager.client = null;
     }
     widget.editor.editHistory?.removeListener(_syncPlatformUndoState);
+
+    _docLayoutPresenter?.dispose();
 
     if (_contentTapHandlers != null) {
       for (final handler in _contentTapHandlers!) {
@@ -675,47 +726,83 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
     }
 
     final document = editContext.document;
-
-    _docStylesheetStyler = SingleColumnStylesheetStyler(
-      stylesheet: widget.stylesheet,
-      defaultTextStyle: _defaultTextStyle,
-    );
-
-    _docLayoutPerComponentBlockStyler = SingleColumnLayoutCustomComponentStyler();
-
-    _docLayoutSelectionStyler = SingleColumnLayoutSelectionStyler(
-      document: document,
-      selection: editContext.composer.selectionNotifier,
-      selectionStyles: widget.selectionStyles,
-      selectedTextColorStrategy: widget.stylesheet.selectedTextColorStrategy,
-    );
-
     final showComposingUnderline = defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
 
-    _docLayoutPresenter = SingleColumnLayoutPresenter(
-      document: document,
-      componentBuilders: widget.componentBuilders,
-      pipeline: [
-        _docStylesheetStyler,
-        _docLayoutPerComponentBlockStyler,
-        _customUnderlineStyler,
-        ...widget.customStylePhases,
-        if (showComposingUnderline)
-          SingleColumnLayoutComposingRegionStyler(
-            document: document,
-            composingRegion: editContext.composer.composingRegion,
-            showComposingUnderline: true,
-          ),
-        // Selection changes are very volatile. Put that phase last,
-        // just before the phases that the app wants to be at the end
-        // to minimize view model recalculations.
-        _docLayoutSelectionStyler,
-        for (final plugin in widget.plugins) //
-          ...plugin.appendedStylePhases,
-      ],
-    );
+    if (widget._explicitIncrementalOptIn) {
+      _docStylesheetStyler = null;
+      _docLayoutSelectionStyler = null;
+
+      _stylesheetComponentStyler = StylesheetComponentStyler(
+        stylesheet: widget.stylesheet,
+        defaultTextStyle: _defaultTextStyle,
+      );
+
+      _selectionComponentStyler = SelectionComponentStyler(
+        document: document,
+        selection: editContext.composer.selectionNotifier,
+        selectionStyles: widget.selectionStyles,
+        selectedTextColorStrategy: widget.stylesheet.selectedTextColorStrategy,
+      );
+
+      _docLayoutPresenter = DocumentPresenter(
+        document: document,
+        componentBuilders: widget.componentBuilders,
+        stylers: [
+          _stylesheetComponentStyler!,
+          CustomComponentStylesStyler(),
+          CustomUnderlineComponentStyler(),
+          ...widget.componentStylers,
+          if (showComposingUnderline)
+            ComposingRegionComponentStyler(
+              composingRegion: editContext.composer.composingRegion,
+              showComposingUnderline: true,
+            ),
+          _selectionComponentStyler!,
+          for (final plugin in widget.plugins) //
+            ...plugin.appendedComponentStylers,
+        ],
+      );
+    } else {
+      _stylesheetComponentStyler = null;
+      _selectionComponentStyler = null;
+
+      _docStylesheetStyler = SingleColumnStylesheetStyler(
+        stylesheet: widget.stylesheet,
+        defaultTextStyle: _defaultTextStyle,
+      );
+
+      _docLayoutSelectionStyler = SingleColumnLayoutSelectionStyler(
+        document: document,
+        selection: editContext.composer.selectionNotifier,
+        selectionStyles: widget.selectionStyles,
+        selectedTextColorStrategy: widget.stylesheet.selectedTextColorStrategy,
+      );
+
+      _docLayoutPresenter = SingleColumnLayoutPresenter(
+        document: document,
+        componentBuilders: widget.componentBuilders,
+        pipeline: [
+          _docStylesheetStyler!,
+          SingleColumnLayoutCustomComponentStyler(),
+          _customUnderlineStyler,
+          ...widget.customStylePhases,
+          if (showComposingUnderline)
+            SingleColumnLayoutComposingRegionStyler(
+              document: document,
+              composingRegion: editContext.composer.composingRegion,
+              showComposingUnderline: true,
+            ),
+          // Selection changes are very volatile. Put that phase last,
+          // just before the phases that the app wants to be at the end
+          // to minimize view model recalculations.
+          _docLayoutSelectionStyler!,
+          for (final plugin in widget.plugins) //
+            ...plugin.appendedStylePhases,
+        ],
+      );
+    }
 
     _recomputeIfLayoutShouldShowCaret();
   }
@@ -776,7 +863,9 @@ class SuperEditorState extends State<SuperEditor> with UndoManagerClient {
   }
 
   void _recomputeIfLayoutShouldShowCaret() {
-    _docLayoutSelectionStyler.shouldDocumentShowCaret = _focusNode.hasFocus && gestureMode == DocumentGestureMode.mouse;
+    final shouldShowCaret = _focusNode.hasFocus && gestureMode == DocumentGestureMode.mouse;
+    _docLayoutSelectionStyler?.shouldDocumentShowCaret = shouldShowCaret;
+    _selectionComponentStyler?.shouldDocumentShowCaret = shouldShowCaret;
   }
 
   @visibleForTesting
@@ -1390,6 +1479,10 @@ abstract class SuperEditorPlugin {
 
   /// Custom style phases that are added to the very end of the [SuperEditor] style phases.
   List<SingleColumnLayoutStylePhase> get appendedStylePhases => const [];
+
+  /// Custom incremental [ComponentStyler]s added to the end of the [SuperEditor]
+  /// [DocumentPresenter] pipeline when incremental presentation is enabled.
+  List<ComponentStyler> get appendedComponentStylers => const [];
 }
 
 /// A collection of policies that dictate how a [SuperEditor]'s selection will change
@@ -1755,118 +1848,96 @@ const defaultEditorSelectorHandlers = <String, SuperEditorSelectorHandler>{
 /// Stylesheet applied to all [SuperEditor]s by default.
 final defaultStylesheet = Stylesheet(
   rules: [
-    StyleRule(
+    const StyleRule.styles(
       BlockSelector.all,
-      (doc, docNode) {
-        return {
-          Styles.maxWidth: 640.0,
-          Styles.padding: const CascadingPadding.symmetric(horizontal: 24),
-          Styles.textStyle: const TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            height: 1.4,
-          ),
-        };
+      {
+        Styles.maxWidth: 640.0,
+        Styles.padding: CascadingPadding.symmetric(horizontal: 24),
+        Styles.textStyle: TextStyle(
+          color: Colors.black,
+          fontSize: 18,
+          height: 1.4,
+        ),
       },
     ),
-    StyleRule(
-      const BlockSelector("header1"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 40),
-          Styles.textStyle: const TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 38,
-            fontWeight: FontWeight.bold,
-          ),
-        };
+    const StyleRule.styles(
+      BlockSelector("header1"),
+      {
+        Styles.padding: CascadingPadding.only(top: 40),
+        Styles.textStyle: TextStyle(
+          color: Color(0xFF333333),
+          fontSize: 38,
+          fontWeight: FontWeight.bold,
+        ),
       },
     ),
-    StyleRule(
-      const BlockSelector("header2"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 32),
-          Styles.textStyle: const TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-          ),
-        };
+    const StyleRule.styles(
+      BlockSelector("header2"),
+      {
+        Styles.padding: CascadingPadding.only(top: 32),
+        Styles.textStyle: TextStyle(
+          color: Color(0xFF333333),
+          fontSize: 26,
+          fontWeight: FontWeight.bold,
+        ),
       },
     ),
-    StyleRule(
-      const BlockSelector("header3"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 28),
-          Styles.textStyle: const TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        };
+    const StyleRule.styles(
+      BlockSelector("header3"),
+      {
+        Styles.padding: CascadingPadding.only(top: 28),
+        Styles.textStyle: TextStyle(
+          color: Color(0xFF333333),
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
       },
     ),
-    StyleRule(
-      const BlockSelector("paragraph"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 24),
-        };
+    const StyleRule.styles(
+      BlockSelector("paragraph"),
+      {
+        Styles.padding: CascadingPadding.only(top: 24),
       },
     ),
-    StyleRule(
+    StyleRule.styles(
       const BlockSelector("paragraph").after("header1"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 0),
-        };
+      const {
+        Styles.padding: CascadingPadding.only(top: 0),
       },
     ),
-    StyleRule(
+    StyleRule.styles(
       const BlockSelector("paragraph").after("header2"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 0),
-        };
+      const {
+        Styles.padding: CascadingPadding.only(top: 0),
       },
     ),
-    StyleRule(
+    StyleRule.styles(
       const BlockSelector("paragraph").after("header3"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 0),
-        };
+      const {
+        Styles.padding: CascadingPadding.only(top: 0),
       },
     ),
-    StyleRule(
-      const BlockSelector("listItem"),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(top: 24),
-        };
+    const StyleRule.styles(
+      BlockSelector("listItem"),
+      {
+        Styles.padding: CascadingPadding.only(top: 24),
       },
     ),
-    StyleRule(
-      const BlockSelector("blockquote"),
-      (doc, docNode) {
-        return {
-          Styles.textStyle: const TextStyle(
-            color: Colors.grey,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            height: 1.4,
-          ),
-        };
+    const StyleRule.styles(
+      BlockSelector("blockquote"),
+      {
+        Styles.textStyle: TextStyle(
+          color: Colors.grey,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          height: 1.4,
+        ),
       },
     ),
-    StyleRule(
+    StyleRule.styles(
       BlockSelector.all.last(),
-      (doc, docNode) {
-        return {
-          Styles.padding: const CascadingPadding.only(bottom: 96),
-        };
+      const {
+        Styles.padding: CascadingPadding.only(bottom: 96),
       },
     ),
   ],

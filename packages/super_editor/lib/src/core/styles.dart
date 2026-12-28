@@ -108,19 +108,72 @@ typedef AttributionStyleAdjuster = TextStyle Function(Set<Attribution> attributi
 /// on top of it. A `null` value means that the rule has no opinion about that
 /// key, so it leaves any earlier value in place.
 class StyleRule {
-  const StyleRule(this.selector, this.styler);
+  /// Creates a rule whose styles are generated from both the [Document] and [DocumentNode].
+  ///
+  /// Prefer [StyleRule.styles] or [StyleRule.forNode] so incremental presenters can
+  /// rely solely on [selector] for cross-node invalidation without falling back to
+  /// document-wide restyling.
+  const StyleRule(this.selector, Styler styler)
+      : _documentStyler = styler,
+        _nodeStyler = null,
+        _staticStyles = null;
+
+  /// Creates a rule that applies a static map of [styles] to every block matching
+  /// [selector].
+  ///
+  /// Because this rule never reads other nodes from the document, incremental
+  /// presenters can restrict invalidation strictly to nodes affected by [selector].
+  const StyleRule.styles(this.selector, Map<String, dynamic> styles)
+      : _staticStyles = styles,
+        _nodeStyler = null,
+        _documentStyler = null;
+
+  /// Creates a rule that computes styles for a single matching [DocumentNode]
+  /// without reading other nodes in the document.
+  ///
+  /// Because cross-node dependencies live exclusively in [selector], incremental
+  /// presenters can restrict invalidation strictly to nodes affected by [selector].
+  const StyleRule.forNode(this.selector, NodeStyler styler)
+      : _nodeStyler = styler,
+        _staticStyles = null,
+        _documentStyler = null;
 
   /// Selector that identifies document blocks that this rule should apply to.
   final BlockSelector selector;
 
+  final Styler? _documentStyler;
+  final NodeStyler? _nodeStyler;
+  final Map<String, dynamic>? _staticStyles;
+
+  /// Returns `true` if this rule's styler receives the whole [Document] and may
+  /// read arbitrary other nodes beyond what [selector] declares.
+  bool get hasDocumentDependency => _documentStyler != null;
+
   /// Styles the blocks that this rule applies to.
-  final Styler styler;
+  Styler get styler => _documentStyler ?? resolveStyles;
+
+  /// Evaluates this rule for [node] within [document].
+  Map<String, dynamic> resolveStyles(Document document, DocumentNode node) {
+    if (_staticStyles != null) {
+      return _staticStyles;
+    }
+    if (_nodeStyler != null) {
+      return _nodeStyler(node);
+    }
+    return _documentStyler!(document, node);
+  }
 }
 
 /// Generates style metadata for the given [DocumentNode] within the [Document].
 ///
 /// See [Styles] for the list of available keys.
 typedef Styler = Map<String, dynamic> Function(Document, DocumentNode);
+
+/// Generates style metadata for a single [DocumentNode] without reading other
+/// nodes in the document.
+///
+/// See [Styles] for the list of available keys.
+typedef NodeStyler = Map<String, dynamic> Function(DocumentNode node);
 
 /// Selects blocks in a document that matches a given rule.
 class BlockSelector {
@@ -141,8 +194,16 @@ class BlockSelector {
   /// The desired type of block, or `null` to match any block.
   final String? _blockType;
 
+  /// The desired `"blockType"` metadata name, or `null` if this selector matches
+  /// any block type.
+  String? get blockType => _blockType;
+
   /// Type of block that appears immediately before the desired block.
   final String? _precedingBlockType;
+
+  /// The `"blockType"` metadata name required on the immediately preceding block,
+  /// or `null` if this selector has no `.after(...)` constraint.
+  String? get precedingBlockType => _precedingBlockType;
 
   /// Returns a modified version of this selector that only selects blocks
   /// that appear immediately after the given [_blockType].
@@ -150,10 +211,15 @@ class BlockSelector {
         blockType: _blockType,
         precedingBlockType: precedingBlockType,
         followingBlockType: _followingBlockType,
+        indexMatcher: _indexMatcher,
       );
 
   /// Type of block that appears immediately after the desired block.
   final String? _followingBlockType;
+
+  /// The `"blockType"` metadata name required on the immediately following block,
+  /// or `null` if this selector has no `.before(...)` constraint.
+  String? get followingBlockType => _followingBlockType;
 
   /// Returns a modified version of this selector that only selects blocks
   /// that appear immediately before the given [_blockType].
@@ -161,9 +227,20 @@ class BlockSelector {
         blockType: _blockType,
         precedingBlockType: _precedingBlockType,
         followingBlockType: followingBlockType,
+        indexMatcher: _indexMatcher,
       );
 
   final _BlockMatcher? _indexMatcher;
+
+  /// Returns `true` if this selector only matches the first block in the document.
+  bool get matchesFirst => _indexMatcher is _FirstBlockMatcher;
+
+  /// Returns `true` if this selector only matches the last block in the document.
+  bool get matchesLast => _indexMatcher is _LastBlockMatcher;
+
+  /// Returns the specific 0-based index matched by `.atIndex(...)`, or `null`
+  /// if this selector does not match a fixed index.
+  int? get matchedIndex => _indexMatcher is _IndexBlockMatcher ? _indexMatcher._index : null;
 
   BlockSelector first() => BlockSelector._(
         blockType: _blockType,

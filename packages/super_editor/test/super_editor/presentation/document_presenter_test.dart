@@ -1,0 +1,1122 @@
+import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
+import "package:super_editor/super_editor.dart";
+
+void main() {
+  group("DocumentPresenter >", () {
+    group("incremental O(dirty) updates >", () {
+      test("editing 1 node in a 500-node document only rebuilds and styles that 1 node", () {
+        final document = _createLargeParagraphDocument(500);
+        final composer = MutableDocumentComposer();
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+
+        final countingBuilder = _CountingComponentBuilder(const ParagraphComponentBuilder());
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: defaultStylesheet);
+        final selectionStyler = _CountingSelectionStyler(
+          document: document,
+          selection: composer.selectionNotifier,
+          selectionStyles: defaultSelectionStyle,
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [countingBuilder, const UnknownComponentBuilder()],
+          stylers: [stylesheetStyler, selectionStyler],
+        );
+
+        expect(countingBuilder.createdNodeIds.length, 500);
+        expect(stylesheetStyler.styledNodeIds.length, 500);
+        expect(selectionStyler.styledNodeIds.length, 500);
+
+        countingBuilder.reset();
+        stylesheetStyler.reset();
+        selectionStyler.reset();
+
+        // Register per-node listeners on all 500 nodes.
+        final notifiedNodeIds = <String>[];
+        for (var i = 0; i < 500; i += 1) {
+          final id = "node_$i";
+          presenter.addNodeChangeListener(id, () => notifiedNodeIds.add(id));
+        }
+
+        final layoutChanges = <_LayoutChangeRecord>[];
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(
+            onPresenterMarkedDirty: presenter.updateViewModel,
+            onViewModelChange: ({
+              required addedComponents,
+              required movedComponents,
+              required changedComponents,
+              required removedComponents,
+            }) {
+              layoutChanges.add(
+                _LayoutChangeRecord(
+                  added: addedComponents,
+                  moved: movedComponents,
+                  changed: changedComponents,
+                  removed: removedComponents,
+                ),
+              );
+            },
+          ),
+        );
+
+        // Edit only node_250.
+        editor.execute([
+          InsertTextRequest(
+            documentPosition: const DocumentPosition(
+              nodeId: "node_250",
+              nodePosition: TextNodePosition(offset: 0),
+            ),
+            textToInsert: "Edited: ",
+            attributions: const {},
+          ),
+        ]);
+
+        // Only node_250 was rebuilt, styled, and notified.
+        expect(countingBuilder.createdNodeIds, ["node_250"]);
+        expect(stylesheetStyler.styledNodeIds, ["node_250"]);
+        // SelectionComponentStyler runs for node_250 (once for the text edit and
+        // once when InsertTextRequest updates the composer caret on node_250).
+        expect(selectionStyler.styledNodeIds.toSet(), {"node_250"});
+        expect(notifiedNodeIds.toSet(), {"node_250"});
+
+        expect(layoutChanges, isNotEmpty);
+        for (final change in layoutChanges) {
+          expect(change.added, isEmpty);
+          expect(change.moved, isEmpty);
+          expect(change.removed, isEmpty);
+          expect(change.changed, ["node_250"]);
+        }
+
+        final updatedVm = presenter.viewModel.getComponentViewModelByNodeId("node_250")! as ParagraphComponentViewModel;
+        expect(updatedVm.text.toPlainText(), startsWith("Edited: Paragraph 250"));
+
+        presenter.dispose();
+      });
+
+      test("moving collapsed selection only runs SelectionComponentStyler on old and new nodes", () {
+        final document = _createLargeParagraphDocument(500);
+        final composer = MutableDocumentComposer(
+          initialSelection: const DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: "node_10", nodePosition: TextNodePosition(offset: 0)),
+          ),
+        );
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+
+        final countingBuilder = _CountingComponentBuilder(const ParagraphComponentBuilder());
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: defaultStylesheet);
+        final selectionStyler = _CountingSelectionStyler(
+          document: document,
+          selection: composer.selectionNotifier,
+          selectionStyles: defaultSelectionStyle,
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [countingBuilder, const UnknownComponentBuilder()],
+          stylers: [stylesheetStyler, selectionStyler],
+        );
+
+        countingBuilder.reset();
+        stylesheetStyler.reset();
+        selectionStyler.reset();
+
+        final notifiedNodeIds = <String>[];
+        for (var i = 0; i < 500; i += 1) {
+          final id = "node_$i";
+          presenter.addNodeChangeListener(id, () => notifiedNodeIds.add(id));
+        }
+
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(
+            onPresenterMarkedDirty: presenter.updateViewModel,
+          ),
+        );
+
+        // Move caret from node_10 to node_420.
+        editor.execute([
+          const ChangeSelectionRequest(
+            DocumentSelection.collapsed(
+              position: DocumentPosition(nodeId: "node_420", nodePosition: TextNodePosition(offset: 3)),
+            ),
+            SelectionChangeType.placeCaret,
+            SelectionReason.userInteraction,
+          ),
+        ]);
+
+        // Stage 0 and StylesheetComponentStyler did ZERO work.
+        expect(countingBuilder.createdNodeIds, isEmpty);
+        expect(stylesheetStyler.styledNodeIds, isEmpty);
+
+        // Only node_10 (deselected) and node_420 (selected) ran SelectionComponentStyler.
+        expect(selectionStyler.styledNodeIds.toSet(), {"node_10", "node_420"});
+        expect(notifiedNodeIds.toSet(), {"node_10", "node_420"});
+
+        final oldNodeVm = presenter.viewModel.getComponentViewModelByNodeId("node_10")! as ParagraphComponentViewModel;
+        final newNodeVm = presenter.viewModel.getComponentViewModelByNodeId("node_420")! as ParagraphComponentViewModel;
+        expect(oldNodeVm.selection, isNull);
+        expect(newNodeVm.selection, const TextSelection.collapsed(offset: 3));
+
+        presenter.dispose();
+      });
+
+      test("moving composing region only runs ComposingRegionComponentStyler on old and new nodes", () {
+        final document = _createLargeParagraphDocument(100);
+        final composingRegion = ValueNotifier<DocumentRange?>(
+          const DocumentRange(
+            start: DocumentPosition(nodeId: "node_5", nodePosition: TextNodePosition(offset: 0)),
+            end: DocumentPosition(nodeId: "node_5", nodePosition: TextNodePosition(offset: 4)),
+          ),
+        );
+
+        final countingBuilder = _CountingComponentBuilder(const ParagraphComponentBuilder());
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: defaultStylesheet);
+        final composingStyler = _CountingComposingStyler(
+          composingRegion: composingRegion,
+          showComposingUnderline: true,
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [countingBuilder, const UnknownComponentBuilder()],
+          stylers: [stylesheetStyler, composingStyler],
+        );
+
+        expect(
+          (presenter.viewModel.getComponentViewModelByNodeId("node_5")! as ParagraphComponentViewModel).composingRegion,
+          const TextRange(start: 0, end: 4),
+        );
+
+        countingBuilder.reset();
+        stylesheetStyler.reset();
+        composingStyler.reset();
+
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(
+            onPresenterMarkedDirty: presenter.updateViewModel,
+          ),
+        );
+
+        // Move composing region to node_80.
+        composingRegion.value = const DocumentRange(
+          start: DocumentPosition(nodeId: "node_80", nodePosition: TextNodePosition(offset: 1)),
+          end: DocumentPosition(nodeId: "node_80", nodePosition: TextNodePosition(offset: 5)),
+        );
+
+        expect(countingBuilder.createdNodeIds, isEmpty);
+        expect(stylesheetStyler.styledNodeIds, isEmpty);
+        expect(composingStyler.styledNodeIds.toSet(), {"node_5", "node_80"});
+
+        expect(
+          (presenter.viewModel.getComponentViewModelByNodeId("node_5")! as ParagraphComponentViewModel).composingRegion,
+          isNull,
+        );
+        expect(
+          (presenter.viewModel.getComponentViewModelByNodeId("node_80")! as ParagraphComponentViewModel).composingRegion,
+          const TextRange(start: 1, end: 5),
+        );
+
+        presenter.dispose();
+        composingRegion.dispose();
+      });
+
+      test("early cutoff stops downstream stylers when a stage produces an equal view model", () {
+        final document = _createLargeParagraphDocument(20);
+        final upstreamStyler = _TriggerableNoOpStyler();
+        final downstreamStyler = _CountingRecordingStyler();
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [upstreamStyler, downstreamStyler],
+        );
+
+        upstreamStyler.styledNodeIds.clear();
+        downstreamStyler.reset();
+
+        var notifiedCount = 0;
+        presenter.addNodeChangeListener("node_3", () => notifiedCount += 1);
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(
+            onPresenterMarkedDirty: presenter.updateViewModel,
+          ),
+        );
+
+        // Trigger upstream styler on node_3 without changing its output.
+        upstreamStyler.invalidateNodes(["node_3"]);
+
+        expect(upstreamStyler.styledNodeIds, ["node_3"]);
+        expect(downstreamStyler.styledNodeIds, isEmpty);
+        expect(notifiedCount, 0);
+
+        presenter.dispose();
+      });
+    });
+
+    group("StylesheetComponentStyler static invalidation >", () {
+      test("invalidates following node for .after() on blockType change, insert, delete, and move", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "n0", text: AttributedText("Title")),
+          ParagraphNode(id: "n1", text: AttributedText("Body 1")),
+          ParagraphNode(id: "n2", text: AttributedText("Body 2")),
+          ParagraphNode(id: "n3", text: AttributedText("Body 3")),
+        ]);
+        final composer = MutableDocumentComposer();
+        final editor = createDefaultDocumentEditor(document: document, composer: composer);
+
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: defaultStylesheet);
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        double topPaddingOf(String nodeId) {
+          final vm = presenter.viewModel.getComponentViewModelByNodeId(nodeId)!;
+          return vm.padding.resolve(TextDirection.ltr).top;
+        }
+
+        // Initially all paragraphs have top padding 24.
+        expect(topPaddingOf("n1"), 24);
+        expect(topPaddingOf("n2"), 24);
+
+        // 1. Plain text edit in n0 must NOT invalidate n1.
+        stylesheetStyler.reset();
+        editor.execute([
+          InsertTextRequest(
+            documentPosition: const DocumentPosition(nodeId: "n0", nodePosition: TextNodePosition(offset: 5)),
+            textToInsert: "!",
+            attributions: const {},
+          ),
+        ]);
+        expect(stylesheetStyler.styledNodeIds, ["n0"]);
+
+        // 2. Converting n0 to header1 must invalidate n0 AND n1 (n1's top padding becomes 0).
+        stylesheetStyler.reset();
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"n0", "n1"});
+        expect(topPaddingOf("n1"), 0);
+        expect(topPaddingOf("n2"), 24);
+
+        // 3. Converting n0 back to paragraph must invalidate n0 AND n1 (n1's top padding restores to 24).
+        stylesheetStyler.reset();
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: paragraphAttribution),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"n0", "n1"});
+        expect(topPaddingOf("n1"), 24);
+
+        // 4. Inserting a header1 before n2 must invalidate n2 (n2's top padding becomes 0).
+        stylesheetStyler.reset();
+        editor.execute([
+          InsertNodeBeforeNodeRequest(
+            existingNodeId: "n2",
+            newNode: ParagraphNode(
+              id: "h_inserted",
+              text: AttributedText("Section"),
+              metadata: const {NodeMetadata.blockType: header1Attribution},
+            ),
+          ),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"h_inserted", "n2"});
+        expect(topPaddingOf("n2"), 0);
+
+        // 5. Deleting that header1 must invalidate n2 (n2's top padding restores to 24).
+        stylesheetStyler.reset();
+        editor.execute([
+          DeleteNodeRequest(nodeId: "h_inserted"),
+        ]);
+        expect(stylesheetStyler.styledNodeIds, ["n2"]);
+        expect(topPaddingOf("n2"), 24);
+
+        // 6. Moving a header1 from index 0 to index 2 invalidates old and new following nodes.
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+        ]);
+        expect(topPaddingOf("n1"), 0);
+        expect(topPaddingOf("n3"), 24);
+
+        stylesheetStyler.reset();
+        editor.execute([
+          const MoveNodeRequest(nodeId: "n0", newIndex: 2),
+        ]);
+        // Document order is now: [n1, n2, n0(header1), n3].
+        expect(topPaddingOf("n1"), 24);
+        expect(topPaddingOf("n3"), 0);
+
+        presenter.dispose();
+      });
+
+      test("invalidates preceding node for .before() on insert, delete, and blockType change", () {
+        final stylesheet = Stylesheet(
+          rules: [
+            const StyleRule.styles(
+              BlockSelector.all,
+              {Styles.padding: CascadingPadding.only(bottom: 8)},
+            ),
+            StyleRule.styles(
+              const BlockSelector("paragraph").before("header1"),
+              const {Styles.padding: CascadingPadding.only(bottom: 32)},
+            ),
+          ],
+          inlineTextStyler: defaultInlineTextStyler,
+        );
+
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "p0", text: AttributedText("First")),
+          ParagraphNode(id: "p1", text: AttributedText("Second")),
+          ParagraphNode(id: "p2", text: AttributedText("Third")),
+        ]);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: stylesheet);
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        double bottomPaddingOf(String nodeId) =>
+            presenter.viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr).bottom;
+
+        expect(bottomPaddingOf("p0"), 8);
+        expect(bottomPaddingOf("p1"), 8);
+
+        // Convert p1 to header1 -> p0 is now before header1.
+        stylesheetStyler.reset();
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "p1", blockType: header1Attribution),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"p0", "p1"});
+        expect(bottomPaddingOf("p0"), 32);
+
+        // Delete p1 -> p0 is no longer before header1.
+        stylesheetStyler.reset();
+        editor.execute([
+          DeleteNodeRequest(nodeId: "p1"),
+        ]);
+        expect(stylesheetStyler.styledNodeIds, ["p0"]);
+        expect(bottomPaddingOf("p0"), 8);
+
+        presenter.dispose();
+      });
+
+      test("invalidates old and new .first(), .last(), and .atIndex() nodes without restyling untouched nodes", () {
+        final stylesheet = Stylesheet(
+          rules: [
+            const StyleRule.styles(
+              BlockSelector.all,
+              {Styles.padding: CascadingPadding.all(0)},
+            ),
+            StyleRule.styles(
+              BlockSelector.all.first(),
+              const {Styles.padding: CascadingPadding.only(top: 50)},
+            ),
+            StyleRule.styles(
+              BlockSelector.all.last(),
+              const {Styles.padding: CascadingPadding.only(bottom: 96)},
+            ),
+            StyleRule.styles(
+              BlockSelector.all.atIndex(2),
+              const {Styles.padding: CascadingPadding.only(left: 40)},
+            ),
+          ],
+          inlineTextStyler: defaultInlineTextStyler,
+        );
+
+        final document = _createLargeParagraphDocument(10);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: stylesheet);
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        EdgeInsets paddingOf(String nodeId) =>
+            presenter.viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr);
+
+        expect(paddingOf("node_0").top, 50);
+        expect(paddingOf("node_2").left, 40);
+        expect(paddingOf("node_9").bottom, 96);
+
+        // Append node_10 -> only node_9 (old last) and node_10 (new last) are styled!
+        stylesheetStyler.reset();
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 10,
+            newNode: ParagraphNode(id: "node_10", text: AttributedText("Last")),
+          ),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"node_9", "node_10"});
+        expect(paddingOf("node_9").bottom, 0);
+        expect(paddingOf("node_10").bottom, 96);
+
+        // Prepend node_first -> node_first, node_0 (old first), node_1 (new atIndex(2)), node_2 (old atIndex(2)).
+        stylesheetStyler.reset();
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 0,
+            newNode: ParagraphNode(id: "node_first", text: AttributedText("First")),
+          ),
+        ]);
+        expect(stylesheetStyler.styledNodeIds.toSet(), {"node_first", "node_0", "node_1", "node_2"});
+        expect(paddingOf("node_first").top, 50);
+        expect(paddingOf("node_0").top, 0);
+        expect(paddingOf("node_1").left, 40);
+        expect(paddingOf("node_2").left, 0);
+
+        presenter.dispose();
+      });
+
+      test("supports StyleRule.forNode without document-wide fallback", () {
+        final stylesheet = Stylesheet(
+          rules: [
+            StyleRule.forNode(
+              const BlockSelector("paragraph"),
+              (node) => {
+                Styles.padding: CascadingPadding.only(
+                  left: ((node as ParagraphNode).indent * 24).toDouble(),
+                ),
+              },
+            ),
+          ],
+          inlineTextStyler: defaultInlineTextStyler,
+        );
+
+        final document = _createLargeParagraphDocument(25);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: stylesheet);
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        stylesheetStyler.reset();
+        editor.execute([
+          const IndentParagraphRequest("node_5"),
+        ]);
+
+        // Only node_5 was restyled.
+        expect(stylesheetStyler.styledNodeIds, ["node_5"]);
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("node_5")!.padding.resolve(TextDirection.ltr).left,
+          24,
+        );
+
+        presenter.dispose();
+      });
+
+      test("falls back safely to document-wide restyling when a legacy document-dependent StyleRule is present", () {
+        final stylesheet = Stylesheet(
+          rules: [
+            StyleRule(
+              BlockSelector.all,
+              (doc, node) => {
+                // Deliberately reads arbitrary document-wide state.
+                Styles.padding: CascadingPadding.only(top: doc.nodeCount * 2.0),
+              },
+            ),
+          ],
+          inlineTextStyler: defaultInlineTextStyler,
+        );
+
+        final document = _createLargeParagraphDocument(5);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final stylesheetStyler = _CountingStylesheetStyler(stylesheet: stylesheet);
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("node_0")!.padding.resolve(TextDirection.ltr).top,
+          10,
+        );
+
+        stylesheetStyler.reset();
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 5,
+            newNode: ParagraphNode(id: "node_5", text: AttributedText("Sixth")),
+          ),
+        ]);
+
+        // All 6 nodes were restyled because of the legacy document-dependent StyleRule.
+        expect(stylesheetStyler.styledNodeIds.length, 6);
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("node_0")!.padding.resolve(TextDirection.ltr).top,
+          12,
+        );
+
+        presenter.dispose();
+      });
+
+      test("swapping stylesheet preserves Stage 0 base cache and updates documentPadding", () {
+        final document = _createLargeParagraphDocument(15);
+        final countingBuilder = _CountingComponentBuilder(const ParagraphComponentBuilder());
+        final stylesheetStyler = StylesheetComponentStyler(
+          stylesheet: defaultStylesheet.copyWith(
+            documentPadding: const EdgeInsets.all(12),
+          ),
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [countingBuilder, const UnknownComponentBuilder()],
+          stylers: [stylesheetStyler],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        expect(presenter.viewModel.padding, const EdgeInsets.all(12));
+        countingBuilder.reset();
+
+        // Replace stylesheet with new documentPadding and font size.
+        stylesheetStyler.stylesheet = const Stylesheet(
+          documentPadding: EdgeInsets.all(32),
+          rules: [
+            StyleRule.styles(
+              BlockSelector.all,
+              {Styles.textStyle: TextStyle(fontSize: 24)},
+            ),
+          ],
+          inlineTextStyler: defaultInlineTextStyler,
+        );
+
+        // Stage 0 base view models were NOT rebuilt.
+        expect(countingBuilder.createdNodeIds, isEmpty);
+        expect(presenter.viewModel.padding, const EdgeInsets.all(32));
+        final vm = presenter.viewModel.getComponentViewModelByNodeId("node_0")! as ParagraphComponentViewModel;
+        expect(vm.textStyleBuilder({}).fontSize, 24);
+
+        presenter.dispose();
+      });
+    });
+
+    group("cross-node builders and plugins >", () {
+      test("ListItemComponentBuilder renumbers only affected ordered list items and skips siblings on plain typing", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "p_before", text: AttributedText("Intro")),
+          ListItemNode.ordered(id: "li_1", text: AttributedText("Item 1")),
+          ListItemNode.ordered(id: "li_2", text: AttributedText("Item 2")),
+          ListItemNode.ordered(id: "li_3", text: AttributedText("Item 3")),
+          ParagraphNode(id: "p_middle", text: AttributedText("Separator")),
+          ListItemNode.ordered(id: "li_other_1", text: AttributedText("Other 1")),
+          ListItemNode.ordered(id: "li_other_2", text: AttributedText("Other 2")),
+        ]);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final listBuilder = _CountingNodeComponentBuilder(const ListItemComponentBuilder());
+        final paragraphBuilder = _CountingNodeComponentBuilder(const ParagraphComponentBuilder());
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [paragraphBuilder, listBuilder, const UnknownComponentBuilder()],
+          stylers: [StylesheetComponentStyler(stylesheet: defaultStylesheet)],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        int ordinalOf(String nodeId) =>
+            (presenter.viewModel.getComponentViewModelByNodeId(nodeId)! as OrderedListItemComponentViewModel)
+                .ordinalValue!;
+
+        expect(ordinalOf("li_1"), 1);
+        expect(ordinalOf("li_2"), 2);
+        expect(ordinalOf("li_3"), 3);
+        expect(ordinalOf("li_other_1"), 1);
+        expect(ordinalOf("li_other_2"), 2);
+
+        // 1. Typing plain text inside li_1 rebuilds ONLY li_1.
+        listBuilder.reset();
+        paragraphBuilder.reset();
+        editor.execute([
+          InsertTextRequest(
+            documentPosition: const DocumentPosition(nodeId: "li_1", nodePosition: TextNodePosition(offset: 6)),
+            textToInsert: "!",
+            attributions: const {},
+          ),
+        ]);
+        expect(listBuilder.createdNodeIds, ["li_1"]);
+        expect(paragraphBuilder.createdNodeIds, isEmpty);
+
+        // 2. Inserting li_inserted after li_1 rebuilds li_inserted, li_2, li_3 — NOT p_before, p_middle, or li_other_*.
+        listBuilder.reset();
+        paragraphBuilder.reset();
+        editor.execute([
+          InsertNodeAfterNodeRequest(
+            existingNodeId: "li_1",
+            newNode: ListItemNode.ordered(id: "li_inserted", text: AttributedText("Inserted")),
+          ),
+        ]);
+        expect(listBuilder.createdNodeIds.toSet(), {"li_inserted", "li_2", "li_3"});
+        expect(paragraphBuilder.createdNodeIds, isEmpty);
+        expect(ordinalOf("li_1"), 1);
+        expect(ordinalOf("li_inserted"), 2);
+        expect(ordinalOf("li_2"), 3);
+        expect(ordinalOf("li_3"), 4);
+        expect(ordinalOf("li_other_1"), 1);
+
+        // 3. Deleting li_inserted renumbers li_2 and li_3 back to 2 and 3.
+        listBuilder.reset();
+        editor.execute([
+          DeleteNodeRequest(nodeId: "li_inserted"),
+        ]);
+        expect(listBuilder.createdNodeIds.toSet(), {"li_2", "li_3"});
+        expect(ordinalOf("li_2"), 2);
+        expect(ordinalOf("li_3"), 3);
+
+        // 4. Indenting li_2 renumbers li_3 to 2 without touching li_other_*.
+        listBuilder.reset();
+        editor.execute([
+          IndentListItemRequest(nodeId: "li_2"),
+        ]);
+        expect(listBuilder.createdNodeIds.toSet(), {"li_2", "li_3"});
+        expect(ordinalOf("li_2"), 1);
+        expect(ordinalOf("li_3"), 2);
+
+        presenter.dispose();
+      });
+
+      test("HintComponentBuilder invalidates first node only when crossing single-node boundary", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "p0", text: AttributedText()),
+        ]);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final hintBuilder = _CountingNodeComponentBuilder(
+          const HintComponentBuilder.plainText(
+            "Type here...",
+            hintTextStyle: TextStyle(color: Colors.grey),
+          ),
+        );
+        final paragraphBuilder = _CountingNodeComponentBuilder(const ParagraphComponentBuilder());
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: [hintBuilder, paragraphBuilder, const UnknownComponentBuilder()],
+          stylers: [StylesheetComponentStyler(stylesheet: defaultStylesheet)],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        // Initially single node -> HintComponentViewModel.
+        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<HintComponentViewModel>());
+
+        // Insert 2nd node -> crosses 1 -> 2 boundary -> p0 becomes normal ParagraphComponentViewModel.
+        hintBuilder.reset();
+        paragraphBuilder.reset();
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 1,
+            newNode: ParagraphNode(id: "p1", text: AttributedText("Second")),
+          ),
+        ]);
+        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<ParagraphComponentViewModel>());
+        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isNot(isA<HintComponentViewModel>()));
+
+        // Insert 3rd node -> does NOT cross 1-node boundary -> only p2 is built; p0 is NOT rebuilt.
+        hintBuilder.reset();
+        paragraphBuilder.reset();
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 2,
+            newNode: ParagraphNode(id: "p2", text: AttributedText("Third")),
+          ),
+        ]);
+        expect(hintBuilder.createdNodeIds, isEmpty);
+        expect(paragraphBuilder.createdNodeIds, ["p2"]);
+
+        // Delete p2 and p1 -> crosses 2 -> 1 boundary -> p0 becomes HintComponentViewModel again.
+        editor.execute([
+          DeleteNodeRequest(nodeId: "p2"),
+          DeleteNodeRequest(nodeId: "p1"),
+        ]);
+        expect(presenter.viewModel.getComponentViewModelByNodeId("p0"), isA<HintComponentViewModel>());
+
+        presenter.dispose();
+      });
+
+      test("SpellingAndGrammarComponentStyler only restyles the single affected node", () {
+        final document = _createLargeParagraphDocument(100);
+        final spellingStyler = _CountingSpellingStyler();
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [
+            StylesheetComponentStyler(stylesheet: defaultStylesheet),
+            spellingStyler,
+          ],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        spellingStyler
+          ..reset()
+          ..addErrors("node_42", {
+            const TextError.spelling(
+              nodeId: "node_42",
+              range: TextRange(start: 0, end: 5),
+              value: "Parag",
+            ),
+          });
+
+        expect(spellingStyler.styledNodeIds, ["node_42"]);
+        final vmWithError =
+            presenter.viewModel.getComponentViewModelByNodeId("node_42")! as ParagraphComponentViewModel;
+        expect(vmWithError.spellingErrors, [const TextRange(start: 0, end: 5)]);
+
+        spellingStyler
+          ..reset()
+          ..clearErrorsForNode("node_42");
+        expect(spellingStyler.styledNodeIds, ["node_42"]);
+        final vmCleared = presenter.viewModel.getComponentViewModelByNodeId("node_42")! as ParagraphComponentViewModel;
+        expect(vmCleared.spellingErrors, isEmpty);
+
+        presenter.dispose();
+      });
+
+      test("ChatPreviewComponentStyler hides and restores nodes by returning null", () {
+        final document = _createLargeParagraphDocument(4);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+        final previewStyler = ChatPreviewComponentStyler(
+          previewAdjusters: ChatPreviewModePlugin.defaultPreviewAdjusters,
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [
+            StylesheetComponentStyler(stylesheet: defaultStylesheet),
+            previewStyler,
+          ],
+        );
+
+        final changes = <_LayoutChangeRecord>[];
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(
+            onPresenterMarkedDirty: presenter.updateViewModel,
+            onViewModelChange: ({
+              required addedComponents,
+              required movedComponents,
+              required changedComponents,
+              required removedComponents,
+            }) {
+              changes.add(
+                _LayoutChangeRecord(
+                  added: addedComponents,
+                  moved: movedComponents,
+                  changed: changedComponents,
+                  removed: removedComponents,
+                ),
+              );
+            },
+          ),
+        );
+
+        expect(presenter.viewModel.componentViewModels.length, 4);
+
+        // Enable preview mode -> only node_0 remains visible.
+        previewStyler.isInPreviewMode = true;
+        expect(presenter.viewModel.componentViewModels.map((vm) => vm.nodeId), ["node_0"]);
+        expect(
+          (presenter.viewModel.getComponentViewModelByNodeId("node_0")! as ParagraphComponentViewModel).maxLines,
+          1,
+        );
+        expect(changes.last.removed.toSet(), {"node_1", "node_2", "node_3"});
+
+        // Prepend a new first node while in preview mode -> new node becomes sole visible node.
+        editor.execute([
+          InsertNodeAtIndexRequest(
+            nodeIndex: 0,
+            newNode: ParagraphNode(id: "new_first", text: AttributedText("New first")),
+          ),
+        ]);
+        expect(presenter.viewModel.componentViewModels.map((vm) => vm.nodeId), ["new_first"]);
+
+        // Disable preview mode -> all 5 nodes become visible again.
+        previewStyler.isInPreviewMode = false;
+        expect(
+          presenter.viewModel.componentViewModels.map((vm) => vm.nodeId),
+          ["new_first", "node_0", "node_1", "node_2", "node_3"],
+        );
+
+        presenter.dispose();
+      });
+    });
+
+    group("undo and redo integration >", () {
+      test("restores document and styles accurately across undo and redo", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "n0", text: AttributedText("Hello")),
+          ParagraphNode(id: "n1", text: AttributedText("World")),
+        ]);
+        final composer = MutableDocumentComposer();
+        final editor = createDefaultDocumentEditor(
+          document: document,
+          composer: composer,
+          isHistoryEnabled: true,
+        );
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [
+            StylesheetComponentStyler(stylesheet: defaultStylesheet),
+            SelectionComponentStyler(
+              document: document,
+              selection: composer.selectionNotifier,
+              selectionStyles: defaultSelectionStyle,
+            ),
+          ],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "n0", blockType: header1Attribution),
+        ]);
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          0,
+        );
+
+        editor.undo();
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          24,
+        );
+
+        editor.redo();
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("n1")!.padding.resolve(TextDirection.ltr).top,
+          0,
+        );
+
+        presenter.dispose();
+      });
+    });
+  });
+}
+
+MutableDocument _createLargeParagraphDocument(int nodeCount) {
+  return MutableDocument(
+    nodes: [
+      for (var i = 0; i < nodeCount; i += 1)
+        ParagraphNode(
+          id: "node_$i",
+          text: AttributedText("Paragraph $i content"),
+        ),
+    ],
+  );
+}
+
+class _LayoutChangeRecord {
+  const _LayoutChangeRecord({
+    required this.added,
+    required this.moved,
+    required this.changed,
+    required this.removed,
+  });
+
+  final List<String> added;
+  final List<String> moved;
+  final List<String> changed;
+  final List<String> removed;
+}
+
+class _CountingComponentBuilder extends ComponentBuilder {
+  _CountingComponentBuilder(this._delegate);
+
+  final ComponentBuilder _delegate;
+  final List<String> createdNodeIds = [];
+
+  void reset() => createdNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
+    final vm = _delegate.createViewModel(document, node);
+    if (vm != null) {
+      createdNodeIds.add(node.id);
+    }
+    return vm;
+  }
+
+  @override
+  Widget? createComponent(
+    SingleColumnDocumentComponentContext componentContext,
+    SingleColumnLayoutComponentViewModel componentViewModel,
+  ) {
+    return _delegate.createComponent(componentContext, componentViewModel);
+  }
+}
+
+class _CountingNodeComponentBuilder extends NodeComponentBuilder {
+  _CountingNodeComponentBuilder(this._delegate);
+
+  final NodeComponentBuilder _delegate;
+  final List<String> createdNodeIds = [];
+
+  void reset() => createdNodeIds.clear();
+
+  @override
+  InvalidationScope computeInvalidation(Document document, DocumentChangeContext changeContext) {
+    return _delegate.computeInvalidation(document, changeContext);
+  }
+
+  @override
+  SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {
+    final vm = _delegate.createViewModel(document, node);
+    if (vm != null) {
+      createdNodeIds.add(node.id);
+    }
+    return vm;
+  }
+
+  @override
+  Widget? createComponent(
+    SingleColumnDocumentComponentContext componentContext,
+    SingleColumnLayoutComponentViewModel componentViewModel,
+  ) {
+    return _delegate.createComponent(componentContext, componentViewModel);
+  }
+}
+
+class _CountingStylesheetStyler extends StylesheetComponentStyler {
+  _CountingStylesheetStyler({required super.stylesheet});
+
+  final List<String> styledNodeIds = [];
+
+  void reset() => styledNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return super.styleComponent(document, node, viewModel);
+  }
+}
+
+class _CountingSelectionStyler extends SelectionComponentStyler {
+  _CountingSelectionStyler({
+    required super.document,
+    required super.selection,
+    required super.selectionStyles,
+  });
+
+  final List<String> styledNodeIds = [];
+
+  void reset() => styledNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return super.styleComponent(document, node, viewModel);
+  }
+}
+
+class _CountingComposingStyler extends ComposingRegionComponentStyler {
+  _CountingComposingStyler({
+    required super.composingRegion,
+    required super.showComposingUnderline,
+  });
+
+  final List<String> styledNodeIds = [];
+
+  void reset() => styledNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return super.styleComponent(document, node, viewModel);
+  }
+}
+
+class _CountingSpellingStyler extends SpellingAndGrammarComponentStyler {
+  final List<String> styledNodeIds = [];
+
+  void reset() => styledNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return super.styleComponent(document, node, viewModel);
+  }
+}
+
+class _TriggerableNoOpStyler extends ComponentStyler {
+  final List<String> styledNodeIds = [];
+
+  void invalidateNodes(Iterable<String> nodeIds) => markNodesDirty(nodeIds);
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return viewModel;
+  }
+}
+
+class _CountingRecordingStyler extends ComponentStyler {
+  final List<String> styledNodeIds = [];
+
+  void reset() => styledNodeIds.clear();
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    styledNodeIds.add(node.id);
+    return viewModel;
+  }
+}
