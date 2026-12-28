@@ -122,6 +122,94 @@ class DocumentChangeLog {
     }
     return false;
   }
+
+  /// Computes the document's node count before the events in this change log
+  /// were applied, given [currentNodeCount].
+  int previousNodeCount(int currentNodeCount) {
+    var insertedCount = 0;
+    var removedCount = 0;
+    for (final change in changes) {
+      if (change is NodeInsertedEvent) {
+        insertedCount += 1;
+      } else if (change is NodeRemovedEvent) {
+        removedCount += 1;
+      }
+    }
+    return currentNodeCount - insertedCount + removedCount;
+  }
+
+  /// Projects a 0-based index that was valid immediately after `changes[afterChangeIndex]`
+  /// forward through all subsequent structural events in [changes] to its 0-based index
+  /// in the current document.
+  ///
+  /// Returns `-1` if the node at that index was removed by a subsequent event, or
+  /// `null` if a subsequent [NodeRemovedEvent] lacks a [NodeRemovedEvent.removalIndex]
+  /// and cannot be projected accurately.
+  int? projectIndexToCurrentDocument(
+    int indexAfterEvent, {
+    required int afterChangeIndex,
+  }) {
+    if (indexAfterEvent < 0) {
+      return -1;
+    }
+
+    var projectedIndex = indexAfterEvent;
+    var step = afterChangeIndex + 1;
+    while (step < changes.length) {
+      final change = changes[step];
+      if (change is NodeInsertedEvent) {
+        if (change.insertionIndex <= projectedIndex) {
+          projectedIndex += 1;
+        }
+        step += 1;
+      } else if (change is NodeRemovedEvent) {
+        final removalIndex = change.removalIndex;
+        if (removalIndex == null) {
+          return null;
+        }
+        if (removalIndex == projectedIndex) {
+          return -1;
+        }
+        if (removalIndex < projectedIndex) {
+          projectedIndex -= 1;
+        }
+        step += 1;
+      } else if (change is NodeMovedEvent) {
+        // Group consecutive NodeMovedEvents (e.g., from MoveNodeCommand or restoreSnapshot)
+        // as a single permutation step so shifted nodes aren't double-counted.
+        final batchStart = step;
+        while (step < changes.length && changes[step] is NodeMovedEvent) {
+          step += 1;
+        }
+        final batchLength = step - batchStart;
+
+        int? mappedDestination;
+        for (var moveIndex = batchStart; moveIndex < step; moveIndex += 1) {
+          final move = changes[moveIndex] as NodeMovedEvent;
+          if (move.from != projectedIndex) {
+            continue;
+          }
+          mappedDestination = move.to;
+          break;
+        }
+
+        if (mappedDestination != null) {
+          projectedIndex = mappedDestination;
+        } else if (batchLength == 1) {
+          final singleMove = changes[batchStart] as NodeMovedEvent;
+          if (singleMove.from < projectedIndex && projectedIndex <= singleMove.to) {
+            projectedIndex -= 1;
+          } else if (singleMove.to <= projectedIndex && projectedIndex < singleMove.from) {
+            projectedIndex += 1;
+          }
+        }
+      } else {
+        step += 1;
+      }
+    }
+
+    return projectedIndex;
+  }
 }
 
 /// Marker interface for all document changes.
@@ -203,25 +291,46 @@ class NodeMovedEvent extends NodeDocumentChange {
 /// A [DocumentNode] was removed from the [Document].
 @immutable
 class NodeRemovedEvent extends NodeDocumentChange {
-  const NodeRemovedEvent(this.nodeId, this.removedNode);
+  const NodeRemovedEvent(
+    this.nodeId,
+    this.removedNode, {
+    this.removalIndex,
+  });
 
   @override
   final String nodeId;
 
   final DocumentNode removedNode;
 
+  /// The 0-based index of [removedNode] in the [Document] immediately before it
+  /// was removed, or `null` if not provided.
+  final int? removalIndex;
+
+  /// Returns a copy of this event with [removalIndex] populated.
+  NodeRemovedEvent withRemovalIndex(int removalIndex) {
+    return NodeRemovedEvent(
+      nodeId,
+      removedNode,
+      removalIndex: removalIndex,
+    );
+  }
+
   @override
   String describe() => "Removed node: $nodeId";
 
   @override
-  String toString() => "NodeRemovedEvent ($nodeId)";
+  String toString() => "NodeRemovedEvent ($nodeId${removalIndex != null ? " @ $removalIndex" : ""})";
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is NodeRemovedEvent && runtimeType == other.runtimeType && nodeId == other.nodeId;
+      identical(this, other) ||
+      other is NodeRemovedEvent &&
+          runtimeType == other.runtimeType &&
+          nodeId == other.nodeId &&
+          removalIndex == other.removalIndex;
 
   @override
-  int get hashCode => nodeId.hashCode;
+  int get hashCode => nodeId.hashCode ^ removalIndex.hashCode;
 }
 
 /// The content of a [DocumentNode] changed.
@@ -231,10 +340,25 @@ class NodeRemovedEvent extends NodeDocumentChange {
 /// to an image.
 @immutable
 class NodeChangeEvent extends NodeDocumentChange {
-  const NodeChangeEvent(this.nodeId);
+  const NodeChangeEvent(
+    this.nodeId, {
+    this.previousNode,
+  });
 
   @override
   final String nodeId;
+
+  /// The immutable [DocumentNode] state before this change occurred, or `null`
+  /// if not captured.
+  final DocumentNode? previousNode;
+
+  /// Returns a copy of this event with [previousNode] populated.
+  NodeChangeEvent withPreviousNode(DocumentNode previousNode) {
+    return NodeChangeEvent(
+      nodeId,
+      previousNode: previousNode,
+    );
+  }
 
   @override
   String describe() => "Changed node: $nodeId";

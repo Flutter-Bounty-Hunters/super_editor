@@ -1,10 +1,9 @@
-import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
 import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/presentation/component_styler.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 import "package:super_editor/src/presentation/node_component_builder.dart";
 
 /// Incrementally produces [SingleColumnLayoutViewModel]s for a
@@ -20,7 +19,7 @@ import "package:super_editor/src/presentation/node_component_builder.dart";
 ///   [ComponentStyler.markNodesDirty] / [ComponentStyler.markAllDirty] calls.
 /// - Equal stage outputs stop propagating downstream (early cutoff).
 /// - In-place edits update the layout view model and notify matching per-node
-///   widget listeners in O(dirty) without scanning untouched nodes.
+///   widget listeners without scanning untouched nodes.
 class DocumentPresenter implements DocumentLayoutPresenter {
   DocumentPresenter({
     required this._document,
@@ -31,10 +30,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
           stylers.length,
           (_) => <String, SingleColumnLayoutComponentViewModel?>{},
         ),
-        _pendingDirtyNodesByStyler = List.generate(
-          stylers.length,
-          (_) => <String>{},
-        ),
+        _pendingDirtyNodesByStyler = List.generate(stylers.length, (_) => <String>{}),
         _pendingAllDirtyByStyler = List.filled(stylers.length, false) {
     _attachStylers();
     _buildInitialViewModel();
@@ -48,11 +44,6 @@ class DocumentPresenter implements DocumentLayoutPresenter {
   // Per-stage caches indexed by nodeId.
   final Map<String, SingleColumnLayoutComponentViewModel> _baseCache = {};
   final List<Map<String, SingleColumnLayoutComponentViewModel?>> _stylerCaches;
-
-  // Topology snapshot as of the last completed presentation pass.
-  List<String> _orderedNodeIds = [];
-  Map<String, int> _nodeIndexById = {};
-  Map<String, String?> _blockTypeByNodeId = {};
 
   // Live storage backing `_viewModel`.
   List<SingleColumnLayoutComponentViewModel> _visibleViewModels = [];
@@ -149,8 +140,6 @@ class DocumentPresenter implements DocumentLayoutPresenter {
   }
 
   void _buildInitialViewModel() {
-    _refreshTopologySnapshot();
-
     // Stage 0: build base view models for all initial nodes.
     for (final node in _document) {
       _baseCache[node.id] = _buildBaseViewModel(node);
@@ -201,19 +190,15 @@ class DocumentPresenter implements DocumentLayoutPresenter {
 
     _isDirty = false;
 
-    DocumentChangeContext? changeContext;
+    DocumentChangeLog? changeLog;
     var hasStructuralDocumentChange = false;
     var rebuildAllBase = false;
     final directDirtyBase = <String>{};
+    final metadataChangedIds = <String>{};
     final removedIds = <String>{};
 
     if (pendingChanges.isNotEmpty) {
-      changeContext = DocumentChangeContext(
-        changeLog: DocumentChangeLog(pendingChanges),
-        previousNodeOrder: _orderedNodeIds,
-        previousNodeIndexById: _nodeIndexById,
-        previousBlockTypeByNodeId: _blockTypeByNodeId,
-      );
+      changeLog = DocumentChangeLog(pendingChanges);
 
       for (final change in pendingChanges) {
         if (change is NodeInsertedEvent) {
@@ -226,6 +211,13 @@ class DocumentPresenter implements DocumentLayoutPresenter {
           hasStructuralDocumentChange = true;
         } else if (change is NodeChangeEvent) {
           directDirtyBase.add(change.nodeId);
+          final currentNode = _document.getNodeById(change.nodeId);
+          final previousNode = change.previousNode;
+          if (currentNode != null &&
+              (previousNode == null ||
+                  !const MapEquality<String, dynamic>().equals(previousNode.metadata, currentNode.metadata))) {
+            metadataChangedIds.add(change.nodeId);
+          }
         } else {
           // Unknown document-wide change event: conservatively rebuild all.
           hasStructuralDocumentChange = true;
@@ -250,7 +242,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
           if (builder is! NodeComponentBuilder) {
             continue;
           }
-          final scope = builder.computeInvalidation(_document, changeContext);
+          final scope = builder.computeInvalidation(_document, changeLog);
           if (scope.invalidateAll) {
             rebuildAllBase = true;
             break;
@@ -274,13 +266,10 @@ class DocumentPresenter implements DocumentLayoutPresenter {
         final newBase = _buildBaseViewModel(node);
         _baseCache[nodeId] = newBase;
 
-        final previousBlockType = _blockTypeByNodeId[nodeId];
-        final currentBlockType = _blockTypeOf(node);
-
         if (previousBase == null ||
             previousBase.runtimeType != newBase.runtimeType ||
             previousBase != newBase ||
-            previousBlockType != currentBlockType) {
+            metadataChangedIds.contains(nodeId)) {
           stage0ChangedIds.add(nodeId);
         }
       }
@@ -297,8 +286,8 @@ class DocumentPresenter implements DocumentLayoutPresenter {
       var stylerAllDirty = pendingStylerAll[i];
       final stylerDirtyIds = pendingStylerNodes[i];
 
-      if (changeContext != null && !stylerAllDirty) {
-        final scope = styler.computeInvalidation(_document, changeContext);
+      if (changeLog != null && !stylerAllDirty) {
+        final scope = styler.computeInvalidation(_document, changeLog);
         if (scope.invalidateAll) {
           stylerAllDirty = true;
         } else if (scope.nodeIds.isNotEmpty) {
@@ -358,21 +347,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
         hasStructuralDocumentChange || _hasVisibilityOrTypeChange(flowingDirtyIds, finalCache);
 
     if (!needsStructuralUpdate) {
-      // Fast O(dirty) path: update only changed blockTypes and visible entries in place.
-      if (rebuildAllBase) {
-        for (final node in _document) {
-          _blockTypeByNodeId[node.id] = _blockTypeOf(node);
-        }
-      } else {
-        for (final nodeId in directDirtyBase) {
-          final node = _document.getNodeById(nodeId);
-          if (node == null) {
-            continue;
-          }
-          _blockTypeByNodeId[nodeId] = _blockTypeOf(node);
-        }
-      }
-
+      // Fast path: update only changed visible entries in place.
       final changedComponents = <String>[];
       for (final nodeId in flowingDirtyIds) {
         final newFinal = finalCache[nodeId];
@@ -408,11 +383,10 @@ class DocumentPresenter implements DocumentLayoutPresenter {
       return;
     }
 
-    // Structural update path: refresh topology and diff old vs new visible list.
+    // Structural update path: diff old vs new visible list.
     final oldVisibleById = _visibleViewModelsByNodeId;
     final oldVisibleIndexById = _visibleIndexByNodeId;
 
-    _refreshTopologySnapshot();
     _rebuildVisibleViewModels();
 
     final addedComponents = <String>[];
@@ -524,31 +498,14 @@ class DocumentPresenter implements DocumentLayoutPresenter {
     throw Exception("Couldn't find ComponentBuilder to create view model for document node: ${node.runtimeType}");
   }
 
-  void _refreshTopologySnapshot() {
-    final newOrder = <String>[];
-    final newIndices = <String, int>{};
-    final newBlockTypes = <String, String?>{};
-
-    var index = 0;
-    for (final node in _document) {
-      newOrder.add(node.id);
-      newIndices[node.id] = index;
-      newBlockTypes[node.id] = _blockTypeOf(node);
-      index += 1;
-    }
-
-    _orderedNodeIds = newOrder;
-    _nodeIndexById = newIndices;
-    _blockTypeByNodeId = newBlockTypes;
-  }
-
   void _rebuildVisibleViewModels() {
     final finalCache = _stylers.isEmpty ? _baseCache : _stylerCaches.last;
     final visible = <SingleColumnLayoutComponentViewModel>[];
     final visibleById = <String, SingleColumnLayoutComponentViewModel>{};
     final visibleIndexById = <String, int>{};
 
-    for (final nodeId in _orderedNodeIds) {
+    for (final node in _document) {
+      final nodeId = node.id;
       final viewModel = finalCache[nodeId];
       if (viewModel == null) {
         continue;
@@ -583,9 +540,5 @@ class DocumentPresenter implements DocumentLayoutPresenter {
       }
     }
     return false;
-  }
-
-  String? _blockTypeOf(DocumentNode node) {
-    return (node.getMetadataValue(NodeMetadata.blockType) as NamedAttribution?)?.name;
   }
 }

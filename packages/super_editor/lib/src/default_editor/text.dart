@@ -1996,11 +1996,23 @@ class AttributionChangeEvent extends NodeChangeEvent {
     required this.change,
     required this.range,
     required this.attributions,
+    super.previousNode,
   }) : super(nodeId);
 
   final AttributionChange change;
   final SpanRange range;
   final Set<Attribution> attributions;
+
+  @override
+  AttributionChangeEvent withPreviousNode(DocumentNode previousNode) {
+    return AttributionChangeEvent(
+      nodeId: nodeId,
+      change: change,
+      range: range,
+      attributions: attributions,
+      previousNode: previousNode,
+    );
+  }
 
   @override
   String describe() =>
@@ -2257,10 +2269,21 @@ class TextInsertionEvent extends NodeChangeEvent {
     required String nodeId,
     required this.offset,
     required this.text,
+    super.previousNode,
   }) : super(nodeId);
 
   final int offset;
   final AttributedText text;
+
+  @override
+  TextInsertionEvent withPreviousNode(DocumentNode previousNode) {
+    return TextInsertionEvent(
+      nodeId: nodeId,
+      offset: offset,
+      text: text,
+      previousNode: previousNode,
+    );
+  }
 
   @override
   String describe() => "Inserted text ($nodeId) @ $offset: '${text.toPlainText()}'";
@@ -2287,10 +2310,21 @@ class TextDeletedEvent extends NodeChangeEvent {
     super.nodeId, {
     required this.offset,
     required this.deletedText,
+    super.previousNode,
   });
 
   final int offset;
   final AttributedText deletedText;
+
+  @override
+  TextDeletedEvent withPreviousNode(DocumentNode previousNode) {
+    return TextDeletedEvent(
+      nodeId,
+      offset: offset,
+      deletedText: deletedText,
+      previousNode: previousNode,
+    );
+  }
 
   @override
   String describe() => "Deleted text ($nodeId) @ $offset: ${deletedText.toPlainText()}";

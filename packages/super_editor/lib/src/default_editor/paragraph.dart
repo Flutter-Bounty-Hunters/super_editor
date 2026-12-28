@@ -409,14 +409,14 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
   @override
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     if (shouldShowHint != showHintInOnlyNode) {
       // Custom `shouldShowHint` delegates may inspect arbitrary nodes in the document.
       return const InvalidationScope.all();
     }
 
-    final wasSingleNode = changeContext.previousNodeOrder.length == 1;
+    final wasSingleNode = changeLog.previousNodeCount(document.nodeCount) == 1;
     final isSingleNode = document.nodeCount == 1;
     if (wasSingleNode != isSingleNode && document.firstOrNull != null) {
       return InvalidationScope.nodes({document.firstOrNull!.id});

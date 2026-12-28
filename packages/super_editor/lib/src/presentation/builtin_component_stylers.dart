@@ -239,7 +239,7 @@ class SelectionComponentStyler extends ComponentStyler {
   @override
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     final selection = _selection.value;
     if (selection == null && _previouslySelectedNodeIds.isEmpty) {

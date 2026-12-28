@@ -964,6 +964,14 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   /// Maps a node id to its node.
   final Map<String, DocumentNode> _nodesById = {};
 
+  /// Transient map of pre-transaction immutable node instances for nodes replaced
+  /// during the current transaction. Cleared on transaction boundaries.
+  final Map<String, DocumentNode> _preTransactionNodesById = {};
+
+  /// Transient map of 0-based indices at the moment nodes were removed during the
+  /// current transaction. Cleared on transaction boundaries.
+  final Map<String, int> _removedIndicesByNodeId = {};
+
   final _listeners = <DocumentChangeListener>[];
 
   @override
@@ -1096,6 +1104,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   /// Deletes the node at the given [index].
   void deleteNodeAt(int index) {
     if (index >= 0 && index < _nodes.length) {
+      _removedIndicesByNodeId[_nodes[index].id] = index;
       _nodes.removeAt(index);
       _refreshNodeIdCaches();
     } else {
@@ -1113,6 +1122,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
       return false;
     }
 
+    _removedIndicesByNodeId[nodeId] = index;
     _nodes.removeAt(index);
     _refreshNodeIdCaches();
 
@@ -1121,6 +1131,9 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
   /// Deletes all nodes from the [Document].
   void clear() {
+    for (var index = 0; index < _nodes.length; index += 1) {
+      _removedIndicesByNodeId[_nodes[index].id] = index;
+    }
     _nodes.clear();
     _refreshNodeIdCaches();
   }
@@ -1150,6 +1163,11 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     final index = _nodes.indexOf(oldNode);
 
     if (index >= 0) {
+      if (oldNode.id == newNode.id) {
+        _preTransactionNodesById.putIfAbsent(oldNode.id, () => oldNode);
+      } else {
+        _removedIndicesByNodeId[oldNode.id] = index;
+      }
       _nodes
         ..removeAt(index)
         ..insert(index, newNode);
@@ -1169,6 +1187,12 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     final index = getNodeIndexById(nodeId);
 
     if (index >= 0) {
+      final oldNode = _nodes[index];
+      if (oldNode.id == newNode.id) {
+        _preTransactionNodesById.putIfAbsent(nodeId, () => oldNode);
+      } else {
+        _removedIndicesByNodeId[oldNode.id] = index;
+      }
       _nodes
         ..removeAt(index)
         ..insert(index, newNode);
@@ -1221,12 +1245,35 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
   @override
   void onTransactionStart() {
-    // no-op
+    _preTransactionNodesById.clear();
+    _removedIndicesByNodeId.clear();
   }
 
   @override
   void onTransactionEnd(List<EditEvent> edits) {
-    final documentChanges = edits.whereType<DocumentEdit>().map((edit) => edit.change).toList();
+    final documentChanges = <DocumentChange>[];
+    for (final edit in edits) {
+      if (edit is! DocumentEdit) {
+        continue;
+      }
+      var change = edit.change;
+      if (change is NodeRemovedEvent && change.removalIndex == null) {
+        final recordedIndex = _removedIndicesByNodeId[change.nodeId];
+        if (recordedIndex != null) {
+          change = change.withRemovalIndex(recordedIndex);
+        }
+      } else if (change is NodeChangeEvent && change.previousNode == null) {
+        final previousNode = _preTransactionNodesById[change.nodeId];
+        if (previousNode != null) {
+          change = change.withPreviousNode(previousNode);
+        }
+      }
+      documentChanges.add(change);
+    }
+
+    _preTransactionNodesById.clear();
+    _removedIndicesByNodeId.clear();
+
     if (documentChanges.isEmpty) {
       return;
     }
@@ -1260,10 +1307,20 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
     final events = <EditEvent>[];
 
-    // Emit removals for nodes present now that do not exist in the target snapshot.
-    for (final currentNode in _nodes) {
+    // Emit removals in descending index order so each removalIndex is valid both
+    // in the original document and when replayed sequentially.
+    for (var index = _nodes.length - 1; index >= 0; index -= 1) {
+      final currentNode = _nodes[index];
       if (!targetNodesById.containsKey(currentNode.id)) {
-        events.add(DocumentEdit(NodeRemovedEvent(currentNode.id, currentNode)));
+        events.add(
+          DocumentEdit(
+            NodeRemovedEvent(
+              currentNode.id,
+              currentNode,
+              removalIndex: index,
+            ),
+          ),
+        );
       }
     }
 
@@ -1306,7 +1363,14 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     for (final targetNode in snapshot) {
       final currentNode = _nodesById[targetNode.id];
       if (currentNode != null && !identical(currentNode, targetNode)) {
-        events.add(DocumentEdit(NodeChangeEvent(targetNode.id)));
+        events.add(
+          DocumentEdit(
+            NodeChangeEvent(
+              targetNode.id,
+              previousNode: currentNode,
+            ),
+          ),
+        );
       }
     }
 

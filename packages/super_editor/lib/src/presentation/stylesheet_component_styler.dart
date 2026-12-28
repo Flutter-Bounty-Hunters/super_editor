@@ -65,7 +65,7 @@ class StylesheetComponentStyler extends ComponentStyler {
   @override
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     if (_hasDocumentDependentRule) {
       return const InvalidationScope.all();
@@ -73,7 +73,10 @@ class StylesheetComponentStyler extends ComponentStyler {
 
     final affectedNodeIds = <String>{};
     for (final rule in _stylesheet.rules) {
-      rule.selector.collectAffectedNodeIds(document, changeContext, affectedNodeIds);
+      final isIncremental = rule.selector.collectAffectedNodeIds(document, changeLog, affectedNodeIds);
+      if (!isIncremental) {
+        return const InvalidationScope.all();
+      }
     }
 
     if (affectedNodeIds.isEmpty) {

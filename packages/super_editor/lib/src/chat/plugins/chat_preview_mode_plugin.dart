@@ -3,6 +3,7 @@ import "dart:ui";
 import "package:flutter/widgets.dart" show EdgeInsets, FocusNode;
 import "package:material_ui/material_ui.dart" show TextOverflow;
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
 import "package:super_editor/src/default_editor/list_items.dart";
 import "package:super_editor/src/default_editor/super_editor.dart";
@@ -221,26 +222,21 @@ class ChatPreviewComponentStyler extends ComponentStyler {
   @override
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     if (!_isInPreviewMode) {
       return const InvalidationScope.none();
     }
 
-    final previousFirst = changeContext.previousFirstNodeId;
-    final currentFirst = document.firstOrNull?.id;
-    if (previousFirst == currentFirst) {
+    final affectedNodeIds = <String>{};
+    final isIncremental = BlockSelector.all.first().collectAffectedNodeIds(document, changeLog, affectedNodeIds);
+    if (!isIncremental) {
+      return const InvalidationScope.all();
+    }
+    if (affectedNodeIds.isEmpty) {
       return const InvalidationScope.none();
     }
-
-    final dirty = <String>{
-      if (previousFirst != null && document.getNodeById(previousFirst) != null) previousFirst,
-      ?currentFirst,
-    };
-    if (dirty.isEmpty) {
-      return const InvalidationScope.none();
-    }
-    return InvalidationScope.nodes(dirty);
+    return InvalidationScope.nodes(affectedNodeIds);
   }
 
   @override

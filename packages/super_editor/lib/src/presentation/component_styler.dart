@@ -52,14 +52,14 @@ abstract class ComponentStyler {
   }
 
   /// Returns any additional nodes whose styling in this styler may have been
-  /// invalidated by [changeContext] beyond nodes already marked dirty by
-  /// earlier stages.
+  /// invalidated by [changeLog] beyond nodes already marked dirty by earlier
+  /// stages.
   ///
   /// Defaults to [InvalidationScope.none]. Override this when a styler has
   /// cross-node dependencies (for example, sibling or positional selectors).
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     return const InvalidationScope.none();
   }

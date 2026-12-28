@@ -4,7 +4,6 @@ import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/text/custom_underlines.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 
 /// Stylesheet for styling content within a document.
 ///
@@ -282,14 +281,18 @@ class BlockSelector {
   }
 
   /// Appends to [affectedNodeIds] any additional nodes in [document] whose match
-  /// status for this selector may have changed due to [changeContext].
+  /// status for this selector may have changed due to [changeLog].
   ///
-  /// Nodes that were directly inserted or modified in `changeContext.changeLog`
-  /// are assumed to already be invalidated by the caller and do not need to be
-  /// re-added here.
-  void collectAffectedNodeIds(
+  /// Nodes that were directly inserted or modified in [changeLog] are assumed to
+  /// already be invalidated by the caller and do not need to be re-added here.
+  ///
+  /// Returns `true` if affected nodes were computed incrementally, or `false` if
+  /// [changeLog] lacked information required to narrow the scope (such as a
+  /// [NodeRemovedEvent] without a `removalIndex`) and the caller should fall back
+  /// to invalidating all nodes.
+  bool collectAffectedNodeIds(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
     Set<String> affectedNodeIds,
   ) {
     void addIfMatchingBlockType(DocumentNode? candidate) {
@@ -310,18 +313,22 @@ class BlockSelector {
     }
 
     if (_indexMatcher != null) {
-      _indexMatcher.collectAffectedNodeIds(
+      final isIncremental = _indexMatcher.collectAffectedNodeIds(
         document,
-        changeContext,
+        changeLog,
         addByIdIfMatchingBlockType,
       );
+      if (!isIncremental) {
+        return false;
+      }
     }
 
     if (_precedingBlockType == null && _followingBlockType == null) {
-      return;
+      return true;
     }
 
-    for (final change in changeContext.changeLog.changes) {
+    for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
+      final change = changeLog.changes[changeIndex];
       if (change is NodeInsertedEvent) {
         if (_precedingBlockType != null) {
           addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
@@ -330,25 +337,60 @@ class BlockSelector {
           addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
         }
       } else if (change is NodeRemovedEvent) {
+        final removalIndex = change.removalIndex;
+        if (removalIndex == null) {
+          return false;
+        }
         if (_precedingBlockType != null) {
-          addByIdIfMatchingBlockType(changeContext.previousNodeAfter(change.nodeId));
+          final projectedAfter = changeLog.projectIndexToCurrentDocument(
+            removalIndex,
+            afterChangeIndex: changeIndex,
+          );
+          if (projectedAfter == null) {
+            return false;
+          }
+          if (projectedAfter >= 0) {
+            addIfMatchingBlockType(document.getNodeAt(projectedAfter));
+          }
         }
         if (_followingBlockType != null) {
-          addByIdIfMatchingBlockType(changeContext.previousNodeBefore(change.nodeId));
+          final projectedBefore = changeLog.projectIndexToCurrentDocument(
+            removalIndex - 1,
+            afterChangeIndex: changeIndex,
+          );
+          if (projectedBefore == null) {
+            return false;
+          }
+          if (projectedBefore >= 0) {
+            addIfMatchingBlockType(document.getNodeAt(projectedBefore));
+          }
         }
       } else if (change is NodeMovedEvent) {
         addByIdIfMatchingBlockType(change.nodeId);
         if (_precedingBlockType != null) {
-          addByIdIfMatchingBlockType(changeContext.previousNodeAfter(change.nodeId));
           addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
+          addIfMatchingBlockType(document.getNodeAt(change.from));
+          addIfMatchingBlockType(document.getNodeAt(change.from + 1));
         }
         if (_followingBlockType != null) {
-          addByIdIfMatchingBlockType(changeContext.previousNodeBefore(change.nodeId));
           addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
+          addIfMatchingBlockType(document.getNodeAt(change.from - 1));
+          addIfMatchingBlockType(document.getNodeAt(change.from));
         }
       } else if (change is NodeChangeEvent) {
         final currentNode = document.getNodeById(change.nodeId);
-        final previousBlockType = changeContext.previousBlockTypeByNodeId[change.nodeId];
+        final previousNode = change.previousNode;
+        if (previousNode == null) {
+          if (_precedingBlockType != null) {
+            addIfMatchingBlockType(document.getNodeAfterById(change.nodeId));
+          }
+          if (_followingBlockType != null) {
+            addIfMatchingBlockType(document.getNodeBeforeById(change.nodeId));
+          }
+          continue;
+        }
+
+        final previousBlockType = _blockTypeOf(previousNode);
         final currentBlockType = _blockTypeOf(currentNode);
 
         if (previousBlockType == currentBlockType) {
@@ -365,6 +407,8 @@ class BlockSelector {
         }
       }
     }
+
+    return true;
   }
 
   String? _blockTypeOf(DocumentNode? node) {
@@ -379,9 +423,9 @@ class BlockSelector {
 abstract class _BlockMatcher {
   bool matches(Document document, DocumentNode node);
 
-  void collectAffectedNodeIds(
+  bool collectAffectedNodeIds(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
     void Function(String? nodeId) addAffectedNodeId,
   );
 }
@@ -395,19 +439,28 @@ class _FirstBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  void collectAffectedNodeIds(
+  bool collectAffectedNodeIds(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
     void Function(String? nodeId) addAffectedNodeId,
   ) {
-    final previousFirst = changeContext.previousFirstNodeId;
-    final currentFirst = document.firstOrNull?.id;
-    if (previousFirst == currentFirst) {
-      return;
+    for (final change in changeLog.changes) {
+      if (change is NodeInsertedEvent && change.insertionIndex == 0) {
+        addAffectedNodeId(document.firstOrNull?.id);
+        addAffectedNodeId(document.getNodeAfterById(change.nodeId)?.id);
+      } else if (change is NodeRemovedEvent) {
+        if (change.removalIndex == null) {
+          return false;
+        }
+        if (change.removalIndex == 0) {
+          addAffectedNodeId(document.firstOrNull?.id);
+        }
+      } else if (change is NodeMovedEvent && (change.from == 0 || change.to == 0)) {
+        addAffectedNodeId(change.nodeId);
+        addAffectedNodeId(document.firstOrNull?.id);
+      }
     }
-
-    addAffectedNodeId(previousFirst);
-    addAffectedNodeId(currentFirst);
+    return true;
   }
 }
 
@@ -420,19 +473,36 @@ class _LastBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  void collectAffectedNodeIds(
+  bool collectAffectedNodeIds(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
     void Function(String? nodeId) addAffectedNodeId,
   ) {
-    final previousLast = changeContext.previousLastNodeId;
-    final currentLast = document.lastOrNull?.id;
-    if (previousLast == currentLast) {
-      return;
+    var runningCount = changeLog.previousNodeCount(document.nodeCount);
+    for (final change in changeLog.changes) {
+      if (change is NodeInsertedEvent) {
+        if (change.insertionIndex >= runningCount) {
+          addAffectedNodeId(document.lastOrNull?.id);
+          addAffectedNodeId(document.getNodeBeforeById(change.nodeId)?.id);
+        }
+        runningCount += 1;
+      } else if (change is NodeRemovedEvent) {
+        final removalIndex = change.removalIndex;
+        if (removalIndex == null) {
+          return false;
+        }
+        if (removalIndex == runningCount - 1) {
+          addAffectedNodeId(document.lastOrNull?.id);
+        }
+        runningCount -= 1;
+      } else if (change is NodeMovedEvent) {
+        if (change.from == runningCount - 1 || change.to == runningCount - 1) {
+          addAffectedNodeId(change.nodeId);
+          addAffectedNodeId(document.lastOrNull?.id);
+        }
+      }
     }
-
-    addAffectedNodeId(previousLast);
-    addAffectedNodeId(currentLast);
+    return true;
   }
 }
 
@@ -447,19 +517,82 @@ class _IndexBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  void collectAffectedNodeIds(
+  bool collectAffectedNodeIds(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
     void Function(String? nodeId) addAffectedNodeId,
   ) {
-    final previousAtIndex = changeContext.previousNodeIdAt(_index);
-    final currentAtIndex = document.getNodeAt(_index)?.id;
-    if (previousAtIndex == currentAtIndex) {
-      return;
+    final previousCount = changeLog.previousNodeCount(document.nodeCount);
+    final initialTrackedIndex = _index < previousCount ? _index : null;
+    var trackedOldIndex = initialTrackedIndex;
+    var indexAffected = false;
+
+    var step = 0;
+    while (step < changeLog.changes.length) {
+      final change = changeLog.changes[step];
+      if (change is NodeInsertedEvent) {
+        if (trackedOldIndex != null && change.insertionIndex <= trackedOldIndex) {
+          trackedOldIndex += 1;
+        } else if (trackedOldIndex == null && change.insertionIndex <= _index) {
+          indexAffected = true;
+        }
+        step += 1;
+      } else if (change is NodeRemovedEvent) {
+        final removalIndex = change.removalIndex;
+        if (removalIndex == null) {
+          return false;
+        }
+        if (trackedOldIndex != null) {
+          if (removalIndex == trackedOldIndex) {
+            trackedOldIndex = null;
+            indexAffected = true;
+          } else if (removalIndex < trackedOldIndex) {
+            trackedOldIndex -= 1;
+          }
+        }
+        step += 1;
+      } else if (change is NodeMovedEvent) {
+        final batchStart = step;
+        while (step < changeLog.changes.length && changeLog.changes[step] is NodeMovedEvent) {
+          step += 1;
+        }
+        final batchLength = step - batchStart;
+
+        int? mappedDestination;
+        for (var moveIndex = batchStart; moveIndex < step; moveIndex += 1) {
+          final move = changeLog.changes[moveIndex] as NodeMovedEvent;
+          if (move.from == _index || move.to == _index) {
+            addAffectedNodeId(move.nodeId);
+            indexAffected = true;
+          }
+          if (trackedOldIndex != null && move.from == trackedOldIndex) {
+            mappedDestination = move.to;
+          }
+        }
+
+        if (mappedDestination != null) {
+          trackedOldIndex = mappedDestination;
+        } else if (batchLength == 1 && trackedOldIndex != null) {
+          final singleMove = changeLog.changes[batchStart] as NodeMovedEvent;
+          if (singleMove.from < trackedOldIndex && trackedOldIndex <= singleMove.to) {
+            trackedOldIndex -= 1;
+          } else if (singleMove.to <= trackedOldIndex && trackedOldIndex < singleMove.from) {
+            trackedOldIndex += 1;
+          }
+        }
+      } else {
+        step += 1;
+      }
     }
 
-    addAffectedNodeId(previousAtIndex);
-    addAffectedNodeId(currentAtIndex);
+    if (indexAffected || trackedOldIndex != initialTrackedIndex) {
+      addAffectedNodeId(document.getNodeAt(_index)?.id);
+      if (trackedOldIndex != null) {
+        addAffectedNodeId(document.getNodeAt(trackedOldIndex)?.id);
+      }
+    }
+
+    return true;
   }
 }
 

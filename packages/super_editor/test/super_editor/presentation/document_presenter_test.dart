@@ -953,6 +953,83 @@ void main() {
         presenter.dispose();
       });
     });
+
+    group("DocumentChangeLog enrichment >", () {
+      test("MutableDocument populates NodeRemovedEvent.removalIndex and NodeChangeEvent.previousNode", () {
+        final originalTitle = ParagraphNode(id: "title", text: AttributedText("Title"));
+        final originalBody = ParagraphNode(id: "body", text: AttributedText("Body"));
+        final originalFooter = ParagraphNode(id: "footer", text: AttributedText("Footer"));
+        final document = MutableDocument(nodes: [originalTitle, originalBody, originalFooter]);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final observedLogs = <DocumentChangeLog>[];
+        document.addListener(observedLogs.add);
+
+        // 1. Change blockType of title -> NodeChangeEvent carries immutable previousNode.
+        editor.execute([
+          const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
+        ]);
+        expect(observedLogs.length, 1);
+        final blockTypeChange = observedLogs.single.changes.single as NodeChangeEvent;
+        expect(blockTypeChange.nodeId, "title");
+        expect(blockTypeChange.previousNode, same(originalTitle));
+        expect(blockTypeChange.previousNode!.getMetadataValue(NodeMetadata.blockType), paragraphAttribution);
+
+        // 2. Delete body at index 1 -> NodeRemovedEvent carries removalIndex == 1.
+        observedLogs.clear();
+        editor.execute([
+          DeleteNodeRequest(nodeId: "body"),
+        ]);
+        expect(observedLogs.length, 1);
+        final removeEvent = observedLogs.single.changes.single as NodeRemovedEvent;
+        expect(removeEvent.nodeId, "body");
+        expect(removeEvent.removedNode, same(originalBody));
+        expect(removeEvent.removalIndex, 1);
+      });
+
+      test("deleting multiple non-adjacent nodes in one transaction still invalidates surviving .after() neighbors", () {
+        final document = MutableDocument(nodes: [
+          ParagraphNode(id: "first_paragraph", text: AttributedText("First")),
+          ParagraphNode(
+            id: "section_header",
+            text: AttributedText("Section"),
+            metadata: const {NodeMetadata.blockType: header1Attribution},
+          ),
+          ParagraphNode(id: "section_body", text: AttributedText("Body under header")),
+          ParagraphNode(id: "trailing_paragraph", text: AttributedText("Trailing")),
+        ]);
+        final editor = createDefaultDocumentEditor(document: document, composer: MutableDocumentComposer());
+
+        final presenter = DocumentPresenter(
+          document: document,
+          componentBuilders: const [ParagraphComponentBuilder(), UnknownComponentBuilder()],
+          stylers: [StylesheetComponentStyler(stylesheet: defaultStylesheet)],
+        );
+        presenter.addChangeListener(
+          SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
+        );
+
+        // Initially section_body is directly after section_header -> top padding 0.
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("section_body")!.padding.resolve(TextDirection.ltr).top,
+          0,
+        );
+
+        // Delete section_header (index 1) AND first_paragraph (index 0) in a single transaction.
+        editor.execute([
+          DeleteNodeRequest(nodeId: "section_header"),
+          DeleteNodeRequest(nodeId: "first_paragraph"),
+        ]);
+
+        // section_body is no longer after a header1 -> top padding restores to 24.
+        expect(
+          presenter.viewModel.getComponentViewModelByNodeId("section_body")!.padding.resolve(TextDirection.ltr).top,
+          24,
+        );
+
+        presenter.dispose();
+      });
+    });
   });
 }
 
@@ -1017,8 +1094,8 @@ class _CountingNodeComponentBuilder extends NodeComponentBuilder {
   void reset() => createdNodeIds.clear();
 
   @override
-  InvalidationScope computeInvalidation(Document document, DocumentChangeContext changeContext) {
-    return _delegate.computeInvalidation(document, changeContext);
+  InvalidationScope computeInvalidation(Document document, DocumentChangeLog changeLog) {
+    return _delegate.computeInvalidation(document, changeLog);
   }
 
   @override

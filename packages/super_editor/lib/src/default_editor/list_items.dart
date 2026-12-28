@@ -154,7 +154,7 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
   @override
   InvalidationScope computeInvalidation(
     Document document,
-    DocumentChangeContext changeContext,
+    DocumentChangeLog changeLog,
   ) {
     final dirtyIds = <String>{};
 
@@ -168,21 +168,47 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
       }
     }
 
-    for (final change in changeContext.changeLog.changes) {
+    for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
+      final change = changeLog.changes[changeIndex];
       if (change is NodeInsertedEvent) {
         markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
       } else if (change is NodeRemovedEvent) {
-        final nextId = changeContext.previousNodeAfter(change.nodeId);
-        if (nextId != null) {
-          markFollowingOrderedListItems(document.getNodeById(nextId));
+        final removalIndex = change.removalIndex;
+        if (removalIndex == null) {
+          return const InvalidationScope.all();
+        }
+        final projectedAfter = changeLog.projectIndexToCurrentDocument(
+          removalIndex,
+          afterChangeIndex: changeIndex,
+        );
+        if (projectedAfter == null) {
+          return const InvalidationScope.all();
+        }
+        if (projectedAfter >= 0) {
+          markFollowingOrderedListItems(document.getNodeAt(projectedAfter));
         }
       } else if (change is NodeMovedEvent) {
-        final oldNextId = changeContext.previousNodeAfter(change.nodeId);
-        if (oldNextId != null) {
-          markFollowingOrderedListItems(document.getNodeById(oldNextId));
-        }
         markFollowingOrderedListItems(document.getNodeById(change.nodeId));
+        markFollowingOrderedListItems(document.getNodeAt(change.from));
+        markFollowingOrderedListItems(document.getNodeAt(change.from + 1));
       } else if (change is NodeChangeEvent) {
+        final previousNode = change.previousNode;
+        final currentNode = document.getNodeById(change.nodeId);
+        if (previousNode != null && currentNode != null) {
+          if (previousNode is ListItemNode &&
+              currentNode is ListItemNode &&
+              previousNode.type == currentNode.type &&
+              previousNode.indent == currentNode.indent) {
+            // Content-only edit inside a list item cannot affect sibling ordinals.
+            continue;
+          }
+          if (previousNode is! ListItemNode && currentNode is! ListItemNode) {
+            continue;
+          }
+          markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+          continue;
+        }
+
         // Pure text or attribution edits cannot change list item type or indent.
         if (change is TextInsertionEvent || change is TextDeletedEvent || change is AttributionChangeEvent) {
           continue;
