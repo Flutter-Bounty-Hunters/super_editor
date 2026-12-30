@@ -81,8 +81,10 @@ class TextDeltasDocumentEditor {
     // application is considered a single undo-able change.
     editor.startTransaction();
 
+    final deltasToApply = _mergeInsertionsTypedOnBlock(textEditingDeltas);
+
     try {
-      for (final delta in textEditingDeltas) {
+      for (final delta in deltasToApply) {
         editorImeLog
           ..info("---------------------------------------------------")
           ..info("Applying delta: $delta");
@@ -179,6 +181,64 @@ class TextDeltasDocumentEditor {
     editorImeLog.fine("Document composing region: ${composingRegion.value}");
 
     _nextImeValue = null;
+  }
+
+  /// Returns [deltas] with its insertions merged into one when the caret sits
+  /// on a block node and the IME typed several characters in one batch, or
+  /// [deltas] unchanged otherwise.
+  ///
+  /// The IME serializes a block node as a placeholder character. Typing on the
+  /// block replaces it with a new paragraph, whose serialization lacks the
+  /// placeholder, so every later delta in the batch, computed against the IME's
+  /// text with the placeholder, maps one character too far and is dropped.
+  /// Merged, the batch inserts all of its text into the new paragraph.
+  ///
+  /// Only batches of plain, contiguous insertions that start on the caret are
+  /// merged: any other batch keeps today's behavior.
+  List<TextEditingDelta> _mergeInsertionsTypedOnBlock(List<TextEditingDelta> deltas) {
+    if (deltas.length < 2) {
+      return deltas;
+    }
+
+    final documentSelection = selection.value;
+    if (documentSelection == null ||
+        !documentSelection.isCollapsed ||
+        documentSelection.extent.nodePosition is! UpstreamDownstreamNodePosition) {
+      return deltas;
+    }
+
+    var imeValue = _previousImeValue;
+    if (!imeValue.selection.isCollapsed) {
+      return deltas;
+    }
+
+    final insertedText = StringBuffer();
+    for (final delta in deltas) {
+      if (delta is! TextEditingDeltaInsertion ||
+          delta.oldText != imeValue.text ||
+          delta.insertionOffset != imeValue.selection.extentOffset ||
+          delta.composing.isValid ||
+          delta.textInserted.contains("\n") ||
+          delta.textInserted.contains("\t")) {
+        return deltas;
+      }
+
+      insertedText.write(delta.textInserted);
+      imeValue = delta.apply(imeValue);
+    }
+
+    editorImeLog.fine("Merging ${deltas.length} insertion deltas typed with the caret on a block node.");
+    final first = deltas.first as TextEditingDeltaInsertion;
+    final last = deltas.last as TextEditingDeltaInsertion;
+    return [
+      TextEditingDeltaInsertion(
+        oldText: first.oldText,
+        textInserted: insertedText.toString(),
+        insertionOffset: first.insertionOffset,
+        selection: last.selection,
+        composing: last.composing,
+      ),
+    ];
   }
 
   /// Returns `true` if we believe the given batch of [deltas] represent a GBoard

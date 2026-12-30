@@ -279,6 +279,54 @@ void main() {
       });
     });
 
+    group("typing with the caret on a block node >", () {
+      testWidgetsOnAllPlatforms("types one character into a new paragraph after the block", (tester) async {
+        await _pumpParagraphThenHorizontalRule(tester, caret: const UpstreamDownstreamNodePosition.downstream());
+
+        await tester.typeImeText("h");
+
+        final document = SuperEditorInspector.findDocument()!;
+        expect(document.length, 3);
+        expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
+        expect((document.getNodeAt(2)! as ParagraphNode).text.toPlainText(), "h");
+      });
+
+      testWidgetsOnAllPlatforms("types every character of one batch into a new paragraph after the block",
+          (tester) async {
+        await _pumpParagraphThenHorizontalRule(tester, caret: const UpstreamDownstreamNodePosition.downstream());
+
+        // When characters arrive faster than the app answers, iOS reports them
+        // in one batch. Each delta is computed against the IME's own text, which
+        // still holds the block's placeholder.
+        await tester.ime.sendDeltas(_contiguousInsertionDeltas(_currentImeValue(), "hey"));
+
+        final document = SuperEditorInspector.findDocument()!;
+        expect(document.length, 3);
+        expect(document.getNodeAt(1), isA<HorizontalRuleNode>());
+        final paragraph = document.getNodeAt(2)! as ParagraphNode;
+        expect(paragraph.text.toPlainText(), "hey");
+        expect(
+          SuperEditorInspector.findDocumentSelection(),
+          DocumentSelection.collapsed(
+            position: DocumentPosition(nodeId: paragraph.id, nodePosition: const TextNodePosition(offset: 3)),
+          ),
+        );
+      });
+
+      testWidgetsOnAllPlatforms("types every character of one batch into a new paragraph before the block",
+          (tester) async {
+        await _pumpParagraphThenHorizontalRule(tester, caret: const UpstreamDownstreamNodePosition.upstream());
+
+        await tester.ime.sendDeltas(_contiguousInsertionDeltas(_currentImeValue(), "hey"));
+
+        final document = SuperEditorInspector.findDocument()!;
+        expect(document.length, 3);
+        expect((document.getNodeAt(0)! as ParagraphNode).text.toPlainText(), "First paragraph");
+        expect((document.getNodeAt(1)! as ParagraphNode).text.toPlainText(), "hey");
+        expect(document.getNodeAt(2), isA<HorizontalRuleNode>());
+      });
+    });
+
     group("deletion >", () {
       testWidgetsOnWebDesktop("merges paragraphs backspace at the beginning of a paragraph", (tester) async {
         await tester //
@@ -332,4 +380,58 @@ MutableDocument _createDocumentWithEmptyMiddleParagraph() {
       ParagraphNode(id: "3", text: AttributedText("Third paragraph")),
     ],
   );
+}
+
+Future<void> _pumpParagraphThenHorizontalRule(
+  WidgetTester tester, {
+  required UpstreamDownstreamNodePosition caret,
+}) async {
+  await tester //
+      .createDocument()
+      .withCustomContent(
+        MutableDocument(
+          nodes: [
+            ParagraphNode(id: "1", text: AttributedText("First paragraph")),
+            HorizontalRuleNode(id: "hr"),
+          ],
+        ),
+      )
+      .withInputSource(TextInputSource.ime)
+      .autoFocus(true)
+      .withSelection(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(nodeId: "hr", nodePosition: caret),
+        ),
+      )
+      .pump();
+}
+
+/// Returns the value the editor last sent to the IME.
+///
+/// Flutter has no test tools for IME deltas, so this reaches into the editor's
+/// IME client.
+TextEditingValue _currentImeValue() {
+  final imeInteractor = find.byType(SuperEditorImeInteractor).evaluate().first;
+  final deltaClient = ((imeInteractor as StatefulElement).state as ImeInputOwner).imeClient;
+  return deltaClient.currentTextEditingValue!;
+}
+
+/// Returns one insertion delta per character of [text], each computed against
+/// the IME's text after the previous one, as iOS reports characters it batches.
+List<TextEditingDelta> _contiguousInsertionDeltas(TextEditingValue imeValue, String text) {
+  final deltas = <TextEditingDelta>[];
+  var value = imeValue;
+  for (final character in text.split("")) {
+    final offset = value.selection.extentOffset;
+    final delta = TextEditingDeltaInsertion(
+      oldText: value.text,
+      textInserted: character,
+      insertionOffset: offset,
+      selection: TextSelection.collapsed(offset: offset + 1),
+      composing: TextRange.empty,
+    );
+    deltas.add(delta);
+    value = delta.apply(value);
+  }
+  return deltas;
 }
