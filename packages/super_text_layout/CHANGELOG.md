@@ -1,3 +1,7 @@
+## [0.1.24]
+### Dec  30, 2026
+* Upgrade `attributed_text` to `^0.5.0` (makes all of `attributed_text` immutable).
+
 ## [0.1.23]
 ### Dec, 2026
 * [FEATURE]: Add opt-in fade animation support (`animate`, `fadeDuration`, `isVisible`) to `BlinkController`, including optional `tickerProvider` support on `BlinkController.withTimer`.
