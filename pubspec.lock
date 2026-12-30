@@ -265,6 +265,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  ffigen:
+    dependency: transitive
+    description:
+      name: ffigen
+      sha256: "6f55d99ac1857fc063b58c3b31753df2bba417028ba98d30c6d625a385855064"
+      url: "https://pub.dev"
+    source: hosted
+    version: "23.0.0"
   file:
     dependency: transitive
     description:
@@ -423,14 +431,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.3.3"
-  graphs:
-    dependency: transitive
-    description:
-      name: graphs
-      sha256: "741bbf84165310a68ff28fe9e727332eef1407342fca52759cb21ad8177bb8d0"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.3.2"
   hooks:
     dependency: transitive
     description:
@@ -684,6 +684,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.8.1"
+  native_toolchain_c:
+    dependency: transitive
+    description:
+      name: native_toolchain_c
+      sha256: "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.19.6"
   node_preamble:
     dependency: transitive
     description:
@@ -796,14 +804,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.3.0"
-  pigeon:
-    dependency: transitive
-    description:
-      name: pigeon
-      sha256: "4f2c60d92f2e1c21a8b4ee130fcc0c49327357ae55524675080da471e3bea14c"
-      url: "https://pub.dev"
-    source: hosted
-    version: "29.2.0"
   pixel_snap:
     dependency: transitive
     description:
