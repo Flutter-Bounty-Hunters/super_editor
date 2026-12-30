@@ -8,6 +8,10 @@ public class SuperEditorClipboardPlugin: NSObject, FlutterPlugin {
   // standard Flutter paste behavior.
   static var doCustomPaste = false
 
+  // `true` to send copy and cut to Dart, or `false` to defer to the standard
+  // Flutter copy and cut behavior, which copies the IME's plain text.
+  static var doCustomCopy = false
+
   public static func register(with registrar: FlutterPluginRegistrar) {
     log("Registering SuperEditorClipboardPlugin")
     let channel = FlutterMethodChannel(name: "super_editor_clipboard.ios", binaryMessenger: registrar.messenger())
@@ -16,8 +20,10 @@ public class SuperEditorClipboardPlugin: NSObject, FlutterPlugin {
     let instance = SuperEditorClipboardPlugin()
     registrar.addMethodCallDelegate(instance, channel: channel)
 
-    // Swizzle both the action execution (paste) and the validation (canPerformAction)
+    // Swizzle the action execution (paste, copy, cut) and the validation (canPerformAction)
     swizzleFlutterPaste()
+    swizzleFlutterCopy()
+    swizzleFlutterCut()
     swizzleCanPerformAction()
   }
 
@@ -27,9 +33,19 @@ public class SuperEditorClipboardPlugin: NSObject, FlutterPlugin {
     case "enableCustomPaste":
       SuperEditorClipboardPlugin.log("iOS platform - enabling custom paste")
       SuperEditorClipboardPlugin.doCustomPaste = true
+      result(nil)
     case "disableCustomPaste":
       SuperEditorClipboardPlugin.log("iOS platform - disabling custom paste")
       SuperEditorClipboardPlugin.doCustomPaste = false
+      result(nil)
+    case "enableCustomCopy":
+      SuperEditorClipboardPlugin.log("iOS platform - enabling custom copy and cut")
+      SuperEditorClipboardPlugin.doCustomCopy = true
+      result(nil)
+    case "disableCustomCopy":
+      SuperEditorClipboardPlugin.log("iOS platform - disabling custom copy and cut")
+      SuperEditorClipboardPlugin.doCustomCopy = false
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -42,6 +58,22 @@ public class SuperEditorClipboardPlugin: NSObject, FlutterPlugin {
         clsName: "FlutterTextInputView",
         originalSelector: #selector(UIResponder.paste(_:)),
         customSelector: #selector(customPaste(_:))
+    )
+  }
+
+  private static func swizzleFlutterCopy() {
+    swizzle(
+        clsName: "FlutterTextInputView",
+        originalSelector: #selector(UIResponder.copy(_:)),
+        customSelector: #selector(customCopy(_:))
+    )
+  }
+
+  private static func swizzleFlutterCut() {
+    swizzle(
+        clsName: "FlutterTextInputView",
+        originalSelector: #selector(UIResponder.cut(_:)),
+        customSelector: #selector(customCut(_:))
     )
   }
 
@@ -99,6 +131,38 @@ public class SuperEditorClipboardPlugin: NSObject, FlutterPlugin {
 
     SuperEditorClipboardPlugin.log("Running custom paste")
     SuperEditorClipboardPlugin.channel?.invokeMethod("paste", arguments: nil)
+  }
+
+  /// This method replaces `copy(_:)` at runtime.
+  @objc func customCopy(_ sender: Any?) {
+    if (!SuperEditorClipboardPlugin.doCustomCopy) {
+      SuperEditorClipboardPlugin.log("Running regular Flutter copy")
+      // FALLBACK: Call original implementation (which is now mapped to customCopy)
+      if self.responds(to: #selector(customCopy(_:))) {
+        self.perform(#selector(customCopy(_:)), with: sender)
+      }
+      return
+    }
+
+    SuperEditorClipboardPlugin.log("Running custom copy")
+    SuperEditorClipboardPlugin.channel?.invokeMethod("copy", arguments: nil)
+  }
+
+  /// This method replaces `cut(_:)` at runtime.
+  @objc func customCut(_ sender: Any?) {
+    if (!SuperEditorClipboardPlugin.doCustomCopy) {
+      SuperEditorClipboardPlugin.log("Running regular Flutter cut")
+      // FALLBACK: Call original implementation (which is now mapped to customCut)
+      if self.responds(to: #selector(customCut(_:))) {
+        self.perform(#selector(customCut(_:)), with: sender)
+      }
+      return
+    }
+
+    // Dart copies the selection and deletes it. The IME's text follows the
+    // document, so the original cut, which edits the IME's text, must not run.
+    SuperEditorClipboardPlugin.log("Running custom cut")
+    SuperEditorClipboardPlugin.channel?.invokeMethod("cut", arguments: nil)
   }
 
   /// This method replaces `canPerformAction(_:withSender:)` at runtime.

@@ -2,6 +2,10 @@
 
 * Add Swift Package Manager support while retaining CocoaPods support.
 * Require Flutter 3.41 and Dart 3.11 or later.
+* Feature: On iOS, `SuperEditorIosControlsControllerWithNativePaste` now also intercepts "Copy" and
+  "Cut" on the native popover toolbar, and copies the selection as rich text with a plain text
+  fallback, instead of Flutter's copy of the IME's plain text. Override `onUserRequestedCopy()`
+  and `onUserRequestedCut()` to copy differently. Other text fields keep Flutter's behavior.
 
 ## [0.2.10]
 ### March 28, 2026
