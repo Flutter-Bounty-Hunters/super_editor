@@ -11,10 +11,8 @@ resolution: workspace
 
 dependencies:
   cupertino_icons: ^1.0.8
-  cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
-  material_ui: ^1.0.0
   super_editor:
     path: ../
   super_keyboard: ^0.4.0

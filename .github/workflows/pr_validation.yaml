@@ -496,6 +496,45 @@ jobs:
 
 
 
+  ensure_flutter_material_and_cupertino:
+    # This branch ships to ClickUp, whose apps build their MaterialApp from
+    # package:flutter/material.dart. The material_ui and cupertino_ui packages
+    # declare their own types, e.g., MaterialLocalizations and Theme, which
+    # that MaterialApp doesn't provide, so a widget that looks one of them up
+    # throws at runtime, even though everything compiles on this branch's
+    # Flutter version. Keep both packages off this branch.
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout the PR branch
+      - uses: actions/checkout@v3
+
+      # Setup Flutter environment
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.44.6"
+
+      # Resolve the Pub workspace, so that the lock file shows transitive
+      # dependencies, too.
+      - run: flutter pub get
+
+      - name: Ensure no package uses material_ui or cupertino_ui
+        run: |
+          found=0
+          if git grep -nE "^[[:space:]]+(material_ui|cupertino_ui):" -- 'pubspec.yaml' '*/pubspec.yaml'; then
+            echo "::error::A pubspec depends on material_ui or cupertino_ui. Use Flutter's own material and cupertino libraries on this branch."
+            found=1
+          fi
+          if git grep -nE "package:(material_ui|cupertino_ui)/" -- '*.dart'; then
+            echo "::error::Dart code imports material_ui or cupertino_ui. Import package:flutter/material.dart or package:flutter/cupertino.dart instead."
+            found=1
+          fi
+          if grep -nE "^  (material_ui|cupertino_ui):" pubspec.lock; then
+            echo "::error::material_ui or cupertino_ui is resolved as a dependency, possibly a transitive one. Find what pulls it in with: flutter pub deps"
+            found=1
+          fi
+          exit $found
+
   build_docs_websiste:
     # Run this job only when the PR is targeting the main branch
     if: ${{ github.base_ref == 'main' }}

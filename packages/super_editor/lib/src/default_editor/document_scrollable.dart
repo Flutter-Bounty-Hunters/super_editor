@@ -2,8 +2,8 @@ import "dart:async";
 import "dart:math";
 import "dart:ui";
 
+import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/document_gestures.dart";
 import "package:super_editor/src/infrastructure/documents/document_scroller.dart";

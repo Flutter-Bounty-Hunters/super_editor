@@ -1,7 +1,7 @@
 import "dart:ui";
 
+import "package:flutter/material.dart" show TextOverflow;
 import "package:flutter/widgets.dart" show EdgeInsets, FocusNode;
-import "package:material_ui/material_ui.dart" show TextOverflow;
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
 import "package:super_editor/src/default_editor/list_items.dart";

@@ -1,4 +1,4 @@
-import "package:material_ui/material_ui.dart";
+import "package:flutter/material.dart";
 
 const iOSToolbarDarkBackgroundColor = Color(0xFF333333);
 const Color iOSToolbarLightBackgroundColor = Colors.white;

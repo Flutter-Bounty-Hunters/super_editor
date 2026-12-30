@@ -1,5 +1,5 @@
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
+import "package:flutter/material.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_example/demos/example_editor/_example_document.dart";
 import "package:super_editor_example/demos/example_editor/_toolbar.dart";

@@ -2,10 +2,10 @@ import "dart:async";
 import "dart:math";
 import "dart:ui";
 
+import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:logging/logging.dart" as logging;
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 import "package:super_editor/src/infrastructure/flutter/geometry.dart";

@@ -25,7 +25,6 @@ resolution: workspace
 dependencies:
   charcode: ^1.1.3
   cupertino_icons: ^1.0.1
-  cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -36,7 +35,6 @@ dependencies:
   intl: any
   linkify: ^5.0.0
   logging: ^1.3.0
-  material_ui: ^1.0.0
   overlord: 0.4.2
   super_editor:
     git:

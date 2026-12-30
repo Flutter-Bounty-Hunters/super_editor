@@ -1,6 +1,6 @@
 import "dart:io";
 
-import "package:material_ui/material_ui.dart";
+import "package:flutter/material.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_example/demos/editor_configs/keyboard_overlay_clipper.dart";
 

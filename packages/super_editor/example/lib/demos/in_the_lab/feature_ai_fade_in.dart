@@ -1,7 +1,7 @@
 import "dart:async";
 import "dart:math";
 
-import "package:material_ui/material_ui.dart" hide ListenableBuilder;
+import "package:flutter/material.dart" hide ListenableBuilder;
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_example/demos/in_the_lab/in_the_lab_scaffold.dart";
 

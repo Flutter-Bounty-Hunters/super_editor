@@ -2,10 +2,10 @@ import "dart:async";
 import "dart:math";
 
 import "package:flutter/gestures.dart";
+import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:logging/logging.dart" as logging;
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/flutter/flutter_scheduler.dart";
 import "package:super_editor/src/infrastructure/multi_listenable_builder.dart";

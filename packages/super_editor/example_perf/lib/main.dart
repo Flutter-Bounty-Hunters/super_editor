@@ -1,6 +1,7 @@
 import "package:example_perf/demos/long_doc_demo.dart";
 import "package:example_perf/demos/rebuild_demo.dart";
-import "package:material_ui/material_ui.dart";
+import "package:flutter/material.dart";
+import "package:flutter_localizations/flutter_localizations.dart";
 
 void main() {
   runApp(const SuperEditorPerfDemoApp());

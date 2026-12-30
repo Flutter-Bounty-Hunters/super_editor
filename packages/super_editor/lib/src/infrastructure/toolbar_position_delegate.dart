@@ -1,6 +1,6 @@
 import "dart:math";
 
-import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/cupertino.dart";
 import "package:flutter/widgets.dart";
 import "package:logging/logging.dart" as logging;
 import "package:super_editor/src/infrastructure/_logging.dart";
