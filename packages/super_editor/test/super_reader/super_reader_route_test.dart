@@ -1,8 +1,8 @@
 import "dart:async";
 
+import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter_test_runners/flutter_test_runners.dart";
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/test/super_reader_test/reader_test_tools.dart";
 
 void main() {

@@ -1,4 +1,4 @@
-import "package:material_ui/material_ui.dart" hide SelectableText;
+import "package:flutter/material.dart" hide SelectableText;
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_example/demos/supertextfield/_emojis_demo.dart";
 import "package:super_editor_example/demos/supertextfield/_expanding_multi_line_demo.dart";

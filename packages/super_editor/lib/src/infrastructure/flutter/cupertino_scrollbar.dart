@@ -1,5 +1,5 @@
 import "dart:async";
-import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/cupertino.dart";
 import "package:flutter/services.dart";
 import "package:super_editor/src/infrastructure/flutter/scrollbar.dart";
 

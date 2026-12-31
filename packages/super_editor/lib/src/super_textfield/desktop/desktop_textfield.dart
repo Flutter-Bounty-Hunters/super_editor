@@ -4,10 +4,10 @@ import "dart:ui" as ui;
 
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
+import "package:flutter/material.dart" hide SelectableText;
 import "package:flutter/scheduler.dart";
 import "package:flutter/services.dart";
 import "package:logging/logging.dart" as logging;
-import "package:material_ui/material_ui.dart" hide SelectableText;
 import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";

@@ -1,7 +1,7 @@
 import "dart:async";
 
+import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/super_editor.dart";
 
 import "../infrastructure/keyboard_panel_scaffold_test.dart";

@@ -1,5 +1,5 @@
+import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
-import "package:material_ui/material_ui.dart";
 
 /// Widget that constrains its [child]s width in different ways depending on the
 /// incoming width constraint.

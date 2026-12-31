@@ -1,8 +1,9 @@
 import "dart:async";
+
+import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
 import "package:logging/logging.dart" as logging;
-import "package:material_ui/material_ui.dart";
 import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";

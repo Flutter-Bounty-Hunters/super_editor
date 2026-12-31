@@ -1,11 +1,12 @@
 import "dart:async";
+
 import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
+import "package:flutter/material.dart" show Colors, Theme;
 import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:follow_the_leader/follow_the_leader.dart";
-import "package:material_ui/material_ui.dart" show Colors, Theme;
 import "package:overlord/follow_the_leader.dart";
 import "package:super_editor/src/chat/super_message.dart";
 import "package:super_editor/src/chat/super_message_android_touch_interactor.dart";

@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:material_ui/material_ui.dart";
+import "package:flutter/material.dart";
 import "package:super_editor/super_editor.dart";
 import "package:super_editor_example/demos/mobile_chat/giphy_keyboard_panel.dart";
 import "package:super_keyboard/super_keyboard.dart";
