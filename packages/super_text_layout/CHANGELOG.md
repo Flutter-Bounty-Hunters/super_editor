@@ -1,3 +1,7 @@
+## [0.1.24]
+### Dec  30, 2026
+* Upgrade `attributed_text` to `^0.5.0` (makes all of `attributed_text` immutable).
+
 ## [0.1.21]
 ### June, 2026
 * [FIX]: `BlinkController` correctly preserves and re-uses its `Ticker` after stopping and starting.
