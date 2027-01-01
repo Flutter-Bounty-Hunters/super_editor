@@ -453,18 +453,13 @@ void main() {
         final focusNode = FocusNode()..requestFocus();
         addTearDown(focusNode.dispose);
 
-        Widget buildField({required bool animateCaretBlink}) {
-          return _buildScaffold(
-            child: SuperTextField(
-              focusNode: focusNode,
-              textController: controller,
-              blinkTimingMode: BlinkTimingMode.timer,
-              animateCaretBlink: animateCaretBlink,
-            ),
-          );
-        }
-
-        await tester.pumpWidget(buildField(animateCaretBlink: true));
+        await tester.pumpWidget(
+          _buildAnimatedBlinkField(
+            focusNode: focusNode,
+            controller: controller,
+            animateCaretBlink: true,
+          ),
+        );
         await tester.pump();
 
         expect(_caretOpacity(tester), 1.0);
@@ -486,7 +481,13 @@ void main() {
         await tester.pump(fadeDuration ~/ 2);
         expect(_caretOpacity(tester), closeTo(0.5, 0.01));
 
-        await tester.pumpWidget(buildField(animateCaretBlink: false));
+        await tester.pumpWidget(
+          _buildAnimatedBlinkField(
+            focusNode: focusNode,
+            controller: controller,
+            animateCaretBlink: false,
+          ),
+        );
         expect(_caretOpacity(tester), 1.0);
 
         // Next blink snaps directly to 0.0.
@@ -659,4 +660,19 @@ double _caretOpacity(WidgetTester tester) {
   final customPaint = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is CaretPainter);
   final caretPainter = tester.widget<CustomPaint>(customPaint.last).painter! as CaretPainter;
   return caretPainter.blinkController!.opacity;
+}
+
+Widget _buildAnimatedBlinkField({
+  required FocusNode focusNode,
+  required AttributedTextEditingController controller,
+  required bool animateCaretBlink,
+}) {
+  return _buildScaffold(
+    child: SuperTextField(
+      focusNode: focusNode,
+      textController: controller,
+      blinkTimingMode: BlinkTimingMode.timer,
+      animateCaretBlink: animateCaretBlink,
+    ),
+  );
 }

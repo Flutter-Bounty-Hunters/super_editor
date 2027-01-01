@@ -18,18 +18,11 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(iosChannel, null);
     });
 
-    void reportSnapshot(MethodChannel channel, Map<String, Object?> snapshot) {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, "getKeyboardSnapshot");
-        return snapshot;
-      });
-    }
-
     group("on Android >", () {
       setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
 
       test("reports the current keyboard, its version and language, and physical keyboards", () async {
-        reportSnapshot(androidChannel, {
+        _reportSnapshot(androidChannel, {
           "currentInputMethodInfo": _gboardInputMethodInfo,
           "currentInputMethodSubtype": _subtype(languageTag: "en-US"),
           "defaultInputMethod": _gboardId,
@@ -47,7 +40,7 @@ void main() {
       });
 
       test("reports the default keyboard before Android 14, and only alphabetic, non-virtual keyboards", () async {
-        reportSnapshot(androidChannel, {
+        _reportSnapshot(androidChannel, {
           "currentInputMethodInfo": null,
           "currentInputMethodSubtype": _subtype(languageTag: "ko-KR"),
           "defaultInputMethod": _gboardId,
@@ -79,7 +72,7 @@ void main() {
       });
 
       test("reports when there's no active keyboard, language, or physical keyboard", () async {
-        reportSnapshot(androidChannel, {
+        _reportSnapshot(androidChannel, {
           "currentInputMethodInfo": null,
           "currentInputMethodSubtype": null,
           "defaultInputMethod": null,
@@ -110,7 +103,7 @@ void main() {
       setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
 
       test("reports the keyboard language and the physical keyboard", () async {
-        reportSnapshot(iosChannel, {
+        _reportSnapshot(iosChannel, {
           "textInputMode": {"primaryLanguage": "en-US"},
           "coalesced": {"vendorName": "Magic Keyboard", "productCategory": "Keyboard"},
         });
@@ -122,7 +115,7 @@ void main() {
       });
 
       test("reports when no text input has focus, and no physical keyboard is connected", () async {
-        reportSnapshot(iosChannel, {
+        _reportSnapshot(iosChannel, {
           "textInputMode": null,
           "coalesced": null,
         });
@@ -134,7 +127,7 @@ void main() {
       });
 
       test("reports a connected physical keyboard without a vendor name", () async {
-        reportSnapshot(iosChannel, {
+        _reportSnapshot(iosChannel, {
           "textInputMode": {"primaryLanguage": null},
           "coalesced": {"vendorName": null, "productCategory": "Keyboard"},
         });
@@ -237,3 +230,10 @@ Map<String, Object?> _inputDevice({
         AndroidInputDevice.sourceTouchscreen: !isKeyboardSource,
       },
     };
+
+void _reportSnapshot(MethodChannel channel, Map<String, Object?> snapshot) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+    expect(call.method, "getKeyboardSnapshot");
+    return snapshot;
+  });
+}

@@ -1576,15 +1576,15 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
   }
 
   void _debugAssertIsValidOrientation(ScrollbarOrientation orientation) {
-    assert(() {
-      bool isVerticalOrientation(ScrollbarOrientation orientation) =>
-          orientation == ScrollbarOrientation.left || orientation == ScrollbarOrientation.right;
-      return (_isVertical && isVerticalOrientation(orientation)) ||
-          (!_isVertical && !isVerticalOrientation(orientation));
-    }(),
-        "The given ScrollbarOrientation: $orientation is incompatible with the "
-        "current AxisDirection: $_lastAxisDirection.");
+    assert(
+      (_isVertical && _isVerticalOrientation(orientation)) || (!_isVertical && !_isVerticalOrientation(orientation)),
+      "The given ScrollbarOrientation: $orientation is incompatible with the "
+      "current AxisDirection: $_lastAxisDirection.",
+    );
   }
+
+  bool _isVerticalOrientation(ScrollbarOrientation orientation) =>
+      orientation == ScrollbarOrientation.left || orientation == ScrollbarOrientation.right;
 
   // - Updating
 
@@ -1608,12 +1608,13 @@ class ScrollbarPainter extends ChangeNotifier implements CustomPainter {
     _lastMetrics = metrics;
     _lastAxisDirection = axisDirection;
 
-    bool needPaint(ScrollMetrics? metrics) => metrics != null && metrics.maxScrollExtent > metrics.minScrollExtent;
-    if (!needPaint(oldMetrics) && !needPaint(metrics)) {
+    if (!_needsPaint(oldMetrics) && !_needsPaint(metrics)) {
       return;
     }
     notifyListeners();
   }
+
+  bool _needsPaint(ScrollMetrics? metrics) => metrics != null && metrics.maxScrollExtent > metrics.minScrollExtent;
 
   /// Update and redraw with new scrollbar thickness and radius.
   void updateThickness(double nextThickness, Radius nextRadius) {

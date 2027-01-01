@@ -714,29 +714,11 @@ void main() {
       (tester) async {
         final disposedLayers = <String>[];
 
-        Future<void> pumpLayers(List<String> layerIds) async {
-          await _pumpScaffold(
-            tester,
-            _layoutVariant.currentValue!,
-            child: _buildContentLayers(
-              _layoutVariant.currentValue!,
-              underlays: [
-                for (final id in layerIds) //
-                  (context) => _DisposeTrackingLayer(id: "underlay-$id", onDispose: disposedLayers.add),
-              ],
-              overlays: [
-                for (final id in layerIds) //
-                  (context) => _DisposeTrackingLayer(id: "overlay-$id", onDispose: disposedLayers.add),
-              ],
-            ),
-          );
-        }
-
-        await pumpLayers(["1", "2"]);
+        await _pumpDisposeTrackingLayers(tester, ["1", "2"], disposedLayers);
         expect(disposedLayers, isEmpty);
 
         // Remove the last underlay and overlay.
-        await pumpLayers(["1"]);
+        await _pumpDisposeTrackingLayers(tester, ["1"], disposedLayers);
 
         expect(disposedLayers, unorderedEquals(["underlay-2", "overlay-2"]));
       },
@@ -746,36 +728,15 @@ void main() {
     testWidgets(
       "releases inherited widget dependencies of layers that are removed",
       (tester) async {
-        Future<void> pumpLayers({required Key inheritedKey, required bool withLayers}) async {
-          await _pumpScaffold(
-            tester,
-            _layoutVariant.currentValue!,
-            child: _TestInheritedWidget(
-              key: inheritedKey,
-              child: _buildContentLayers(
-                _layoutVariant.currentValue!,
-                underlays: [
-                  if (withLayers) //
-                    (context) => const ContentLayerProxyWidget(child: _InheritedDependentWidget()),
-                ],
-                overlays: [
-                  if (withLayers) //
-                    (context) => const ContentLayerProxyWidget(child: _InheritedDependentWidget()),
-                ],
-              ),
-            ),
-          );
-        }
-
         final inheritedKey = GlobalKey();
-        await pumpLayers(inheritedKey: inheritedKey, withLayers: true);
+        await _pumpInheritedDependentLayers(tester, inheritedKey: inheritedKey, withLayers: true);
 
         // Remove the layers, which should drop their dependency on the inherited widget.
-        await pumpLayers(inheritedKey: inheritedKey, withLayers: false);
+        await _pumpInheritedDependentLayers(tester, inheritedKey: inheritedKey, withLayers: false);
 
         // Replace the inherited widget. If a removed layer is still registered as one
         // of its dependents, Flutter fails an assertion when deactivating it.
-        await pumpLayers(inheritedKey: GlobalKey(), withLayers: false);
+        await _pumpInheritedDependentLayers(tester, inheritedKey: GlobalKey(), withLayers: false);
 
         expect(tester.takeException(), isNull);
       },
@@ -1241,4 +1202,51 @@ class _InheritedDependentWidget extends StatelessWidget {
     context.dependOnInheritedWidgetOfExactType<_TestInheritedWidget>();
     return const SizedBox();
   }
+}
+
+Future<void> _pumpDisposeTrackingLayers(
+  WidgetTester tester,
+  List<String> layerIds,
+  List<String> disposedLayers,
+) async {
+  await _pumpScaffold(
+    tester,
+    _layoutVariant.currentValue!,
+    child: _buildContentLayers(
+      _layoutVariant.currentValue!,
+      underlays: [
+        for (final id in layerIds) //
+          (context) => _DisposeTrackingLayer(id: "underlay-$id", onDispose: disposedLayers.add),
+      ],
+      overlays: [
+        for (final id in layerIds) //
+          (context) => _DisposeTrackingLayer(id: "overlay-$id", onDispose: disposedLayers.add),
+      ],
+    ),
+  );
+}
+
+Future<void> _pumpInheritedDependentLayers(
+  WidgetTester tester, {
+  required Key inheritedKey,
+  required bool withLayers,
+}) async {
+  await _pumpScaffold(
+    tester,
+    _layoutVariant.currentValue!,
+    child: _TestInheritedWidget(
+      key: inheritedKey,
+      child: _buildContentLayers(
+        _layoutVariant.currentValue!,
+        underlays: [
+          if (withLayers) //
+            (context) => const ContentLayerProxyWidget(child: _InheritedDependentWidget()),
+        ],
+        overlays: [
+          if (withLayers) //
+            (context) => const ContentLayerProxyWidget(child: _InheritedDependentWidget()),
+        ],
+      ),
+    ),
+  );
 }

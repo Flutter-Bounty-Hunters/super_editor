@@ -1,5 +1,6 @@
 import "package:analysis_server_plugin/plugin.dart";
 import "package:analysis_server_plugin/registry.dart";
+import "package:super_editor_lints/src/rules/avoid_local_functions.dart";
 import "package:super_editor_lints/src/rules/prefer_guard_clauses.dart";
 import "package:super_editor_lints/src/rules/sort_statics_and_constructors_first.dart";
 
@@ -14,6 +15,7 @@ class SuperEditorLintsPlugin extends Plugin {
   @override
   void register(PluginRegistry registry) {
     registry
+      ..registerLintRule(AvoidLocalFunctions())
       ..registerLintRule(PreferGuardClauses())
       ..registerLintRule(SortStaticsAndConstructorsFirst());
   }

@@ -157,20 +157,10 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
   ) {
     final dirtyIds = <String>{};
 
-    void markFollowingOrderedListItems(DocumentNode? startNode) {
-      var current = startNode;
-      while (current is ListItemNode) {
-        if (current.type == ListItemType.ordered) {
-          dirtyIds.add(current.id);
-        }
-        current = document.getNodeAfterById(current.id);
-      }
-    }
-
     for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
       final change = changeLog.changes[changeIndex];
       if (change is NodeInsertedEvent) {
-        markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+        _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
       } else if (change is NodeRemovedEvent) {
         final removalIndex = change.removalIndex;
         if (removalIndex == null) {
@@ -184,12 +174,12 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
           return const InvalidationScope.all();
         }
         if (projectedAfter >= 0) {
-          markFollowingOrderedListItems(document.getNodeAt(projectedAfter));
+          _markFollowingOrderedListItems(document, document.getNodeAt(projectedAfter), dirtyIds);
         }
       } else if (change is NodeMovedEvent) {
-        markFollowingOrderedListItems(document.getNodeById(change.nodeId));
-        markFollowingOrderedListItems(document.getNodeAt(change.from));
-        markFollowingOrderedListItems(document.getNodeAt(change.from + 1));
+        _markFollowingOrderedListItems(document, document.getNodeById(change.nodeId), dirtyIds);
+        _markFollowingOrderedListItems(document, document.getNodeAt(change.from), dirtyIds);
+        _markFollowingOrderedListItems(document, document.getNodeAt(change.from + 1), dirtyIds);
       } else if (change is NodeChangeEvent) {
         final previousNode = change.previousNode;
         final currentNode = document.getNodeById(change.nodeId);
@@ -204,7 +194,7 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
           if (previousNode is! ListItemNode && currentNode is! ListItemNode) {
             continue;
           }
-          markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+          _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
           continue;
         }
 
@@ -212,7 +202,7 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
         if (change is TextInsertionEvent || change is TextDeletedEvent || change is AttributionChangeEvent) {
           continue;
         }
-        markFollowingOrderedListItems(document.getNodeAfterById(change.nodeId));
+        _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
       }
     }
 
@@ -220,6 +210,16 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
       return const InvalidationScope.none();
     }
     return InvalidationScope.nodes(dirtyIds);
+  }
+
+  void _markFollowingOrderedListItems(Document document, DocumentNode? startNode, Set<String> dirtyIds) {
+    var current = startNode;
+    while (current is ListItemNode) {
+      if (current.type == ListItemType.ordered) {
+        dirtyIds.add(current.id);
+      }
+      current = document.getNodeAfterById(current.id);
+    }
   }
 
   @override

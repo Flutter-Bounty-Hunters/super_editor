@@ -9,6 +9,37 @@ The plugin is enabled for every project from the repo's root
 
 ## Rules
 
+### `avoid_local_functions`
+
+Disallows declaring functions inside other functions or methods, whether as a
+local function declaration (`void helper() {}`) or by binding a function literal
+to a local variable (`final helper = () {};`). Inline callbacks passed directly
+to other functions (e.g., `list.map((e) => ...)` or `onPressed: () {}`) are
+unaffected.
+
+```dart
+// Reported.
+void outer() {
+  void helper() {}
+  final other = () {};
+  helper();
+  other();
+}
+
+// Preferred: extract to a private method or top-level function.
+void outer() {
+  _helper();
+}
+
+void _helper() {}
+```
+
+To suppress the rule for a declaration:
+
+```dart
+// ignore: super_editor_lints/avoid_local_functions
+```
+
 ### `sort_statics_and_constructors_first`
 
 Orders the members of classes, enums, mixins, extensions, and extension types:

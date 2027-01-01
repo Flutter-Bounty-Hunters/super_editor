@@ -285,22 +285,26 @@ class RenderSliverContentLayers extends RenderSliver with RenderSliverHelpers im
       return;
     }
 
-    void paintChild(RenderObject child) {
-      final childParentData = child.parentData! as SliverLogicalParentData;
-      context.paintChild(
-        child,
-        offset + Offset(0, childParentData.layoutOffset!),
-      );
+    // First, paint the underlays.
+    for (final underlay in _underlays) {
+      _paintChild(context, offset, underlay);
     }
 
-    // First, paint the underlays.
-    _underlays.forEach(paintChild);
-
     // Second, paint the content.
-    paintChild(_content!);
+    _paintChild(context, offset, _content!);
 
     // Third, paint the overlays.
-    _overlays.forEach(paintChild);
+    for (final overlay in _overlays) {
+      _paintChild(context, offset, overlay);
+    }
+  }
+
+  void _paintChild(PaintingContext context, Offset offset, RenderObject child) {
+    final childParentData = child.parentData! as SliverLogicalParentData;
+    context.paintChild(
+      child,
+      offset + Offset(0, childParentData.layoutOffset!),
+    );
   }
 
   @override

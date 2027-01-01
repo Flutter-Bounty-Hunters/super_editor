@@ -1173,13 +1173,6 @@ class TagUserReaction extends EditReaction {
     }
 
     // 3. Look for a newly created unattributed tag around/upstream of the caret.
-    bool isUnattributedTagCandidate(Set<Attribution> tokenAttributions) {
-      return !tokenAttributions.contains(stableTagComposingAttribution) &&
-          !tokenAttributions.contains(stableTagCancelledAttribution) &&
-          !tokenAttributions.contains(stableTagUnboundAttribution) &&
-          !tokenAttributions.any((attribution) => attribution is CommittedStableTagAttribution);
-    }
-
     TagAroundPosition? nonAttributedTagAroundCaret;
     if (_allowsSpaces) {
       // In space-allowing mode, only start a new composing tag on a TextInsertionEvent
@@ -1190,7 +1183,7 @@ class TagUserReaction extends EditReaction {
         nodeId: selectedNode.id,
         text: selectedNode.text,
         caretPosition: caretPosition,
-        isTokenCandidate: isUnattributedTagCandidate,
+        isTokenCandidate: _isUnattributedTagCandidate,
       );
 
       if (candidate != null) {
@@ -1219,7 +1212,7 @@ class TagUserReaction extends EditReaction {
         nodeId: selectedNode.id,
         text: selectedNode.text,
         expansionPosition: caretPosition,
-        isTokenCandidate: isUnattributedTagCandidate,
+        isTokenCandidate: _isUnattributedTagCandidate,
       );
 
       if (candidate != null &&
@@ -1284,6 +1277,13 @@ class TagUserReaction extends EditReaction {
     ]);
 
     return composingStableTag;
+  }
+
+  bool _isUnattributedTagCandidate(Set<Attribution> tokenAttributions) {
+    return !tokenAttributions.contains(stableTagComposingAttribution) &&
+        !tokenAttributions.contains(stableTagCancelledAttribution) &&
+        !tokenAttributions.contains(stableTagUnboundAttribution) &&
+        !tokenAttributions.any((attribution) => attribution is CommittedStableTagAttribution);
   }
 
   /// Finds an attributed tag span in [node] matching [attributionFilter] where [caretPosition]

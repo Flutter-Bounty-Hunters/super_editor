@@ -296,14 +296,9 @@ void main() {
           SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
         );
 
-        double topPaddingOf(String nodeId) {
-          final vm = presenter.viewModel.getComponentViewModelByNodeId(nodeId)!;
-          return vm.padding.resolve(TextDirection.ltr).top;
-        }
-
         // Initially all paragraphs have top padding 24.
-        expect(topPaddingOf("first_body"), 24);
-        expect(topPaddingOf("second_body"), 24);
+        expect(presenter.topPaddingOf("first_body"), 24);
+        expect(presenter.topPaddingOf("second_body"), 24);
 
         // 1. Plain text edit in title must NOT invalidate first_body.
         stylesheetStyler.reset();
@@ -322,8 +317,8 @@ void main() {
           const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"title", "first_body"});
-        expect(topPaddingOf("first_body"), 0);
-        expect(topPaddingOf("second_body"), 24);
+        expect(presenter.topPaddingOf("first_body"), 0);
+        expect(presenter.topPaddingOf("second_body"), 24);
 
         // 3. Converting title back to paragraph must invalidate title AND first_body (top padding restores to 24).
         stylesheetStyler.reset();
@@ -331,7 +326,7 @@ void main() {
           const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: paragraphAttribution),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"title", "first_body"});
-        expect(topPaddingOf("first_body"), 24);
+        expect(presenter.topPaddingOf("first_body"), 24);
 
         // 4. Inserting a header1 before second_body must invalidate second_body (top padding becomes 0).
         stylesheetStyler.reset();
@@ -346,7 +341,7 @@ void main() {
           ),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"inserted_header", "second_body"});
-        expect(topPaddingOf("second_body"), 0);
+        expect(presenter.topPaddingOf("second_body"), 0);
 
         // 5. Deleting that header1 must invalidate second_body (top padding restores to 24).
         stylesheetStyler.reset();
@@ -354,22 +349,22 @@ void main() {
           DeleteNodeRequest(nodeId: "inserted_header"),
         ]);
         expect(stylesheetStyler.styledNodeIds, ["second_body"]);
-        expect(topPaddingOf("second_body"), 24);
+        expect(presenter.topPaddingOf("second_body"), 24);
 
         // 6. Moving a header1 from index 0 to index 2 invalidates old and new following nodes.
         editor.execute([
           const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
-        expect(topPaddingOf("first_body"), 0);
-        expect(topPaddingOf("third_body"), 24);
+        expect(presenter.topPaddingOf("first_body"), 0);
+        expect(presenter.topPaddingOf("third_body"), 24);
 
         stylesheetStyler.reset();
         editor.execute([
           const MoveNodeRequest(nodeId: "title", newIndex: 2),
         ]);
         // Document order is now: [first_body, second_body, title(header1), third_body].
-        expect(topPaddingOf("first_body"), 24);
-        expect(topPaddingOf("third_body"), 0);
+        expect(presenter.topPaddingOf("first_body"), 24);
+        expect(presenter.topPaddingOf("third_body"), 0);
 
         presenter.dispose();
       });
@@ -406,11 +401,8 @@ void main() {
           SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
         );
 
-        double bottomPaddingOf(String nodeId) =>
-            presenter.viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr).bottom;
-
-        expect(bottomPaddingOf("first_paragraph"), 8);
-        expect(bottomPaddingOf("second_paragraph"), 8);
+        expect(presenter.bottomPaddingOf("first_paragraph"), 8);
+        expect(presenter.bottomPaddingOf("second_paragraph"), 8);
 
         // Convert second_paragraph to header1 -> first_paragraph is now before header1.
         stylesheetStyler.reset();
@@ -418,7 +410,7 @@ void main() {
           const ChangeParagraphBlockTypeRequest(nodeId: "second_paragraph", blockType: header1Attribution),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"first_paragraph", "second_paragraph"});
-        expect(bottomPaddingOf("first_paragraph"), 32);
+        expect(presenter.bottomPaddingOf("first_paragraph"), 32);
 
         // Delete second_paragraph -> first_paragraph is no longer before header1.
         stylesheetStyler.reset();
@@ -426,7 +418,7 @@ void main() {
           DeleteNodeRequest(nodeId: "second_paragraph"),
         ]);
         expect(stylesheetStyler.styledNodeIds, ["first_paragraph"]);
-        expect(bottomPaddingOf("first_paragraph"), 8);
+        expect(presenter.bottomPaddingOf("first_paragraph"), 8);
 
         presenter.dispose();
       });
@@ -467,12 +459,9 @@ void main() {
           SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
         );
 
-        EdgeInsets paddingOf(String nodeId) =>
-            presenter.viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr);
-
-        expect(paddingOf("node_0").top, 50);
-        expect(paddingOf("node_2").left, 40);
-        expect(paddingOf("node_9").bottom, 96);
+        expect(presenter.paddingOf("node_0").top, 50);
+        expect(presenter.paddingOf("node_2").left, 40);
+        expect(presenter.paddingOf("node_9").bottom, 96);
 
         // Append node_10 -> only node_9 (old last) and node_10 (new last) are styled!
         stylesheetStyler.reset();
@@ -483,8 +472,8 @@ void main() {
           ),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"node_9", "node_10"});
-        expect(paddingOf("node_9").bottom, 0);
-        expect(paddingOf("node_10").bottom, 96);
+        expect(presenter.paddingOf("node_9").bottom, 0);
+        expect(presenter.paddingOf("node_10").bottom, 96);
 
         // Prepend node_first -> node_first, node_0 (old first), node_1 (new atIndex(2)), node_2 (old atIndex(2)).
         stylesheetStyler.reset();
@@ -495,10 +484,10 @@ void main() {
           ),
         ]);
         expect(stylesheetStyler.styledNodeIds.toSet(), {"node_first", "node_0", "node_1", "node_2"});
-        expect(paddingOf("node_first").top, 50);
-        expect(paddingOf("node_0").top, 0);
-        expect(paddingOf("node_1").left, 40);
-        expect(paddingOf("node_2").left, 0);
+        expect(presenter.paddingOf("node_first").top, 50);
+        expect(presenter.paddingOf("node_0").top, 0);
+        expect(presenter.paddingOf("node_1").left, 40);
+        expect(presenter.paddingOf("node_2").left, 0);
 
         presenter.dispose();
       });
@@ -664,15 +653,11 @@ void main() {
           SingleColumnLayoutPresenterChangeListener(onPresenterMarkedDirty: presenter.updateViewModel),
         );
 
-        int ordinalOf(String nodeId) =>
-            (presenter.viewModel.getComponentViewModelByNodeId(nodeId)! as OrderedListItemComponentViewModel)
-                .ordinalValue!;
-
-        expect(ordinalOf("li_1"), 1);
-        expect(ordinalOf("li_2"), 2);
-        expect(ordinalOf("li_3"), 3);
-        expect(ordinalOf("li_other_1"), 1);
-        expect(ordinalOf("li_other_2"), 2);
+        expect(presenter.ordinalOf("li_1"), 1);
+        expect(presenter.ordinalOf("li_2"), 2);
+        expect(presenter.ordinalOf("li_3"), 3);
+        expect(presenter.ordinalOf("li_other_1"), 1);
+        expect(presenter.ordinalOf("li_other_2"), 2);
 
         // 1. Typing plain text inside li_1 rebuilds ONLY li_1.
         listBuilder.reset();
@@ -698,11 +683,11 @@ void main() {
         ]);
         expect(listBuilder.createdNodeIds.toSet(), {"li_inserted", "li_2", "li_3"});
         expect(paragraphBuilder.createdNodeIds, isEmpty);
-        expect(ordinalOf("li_1"), 1);
-        expect(ordinalOf("li_inserted"), 2);
-        expect(ordinalOf("li_2"), 3);
-        expect(ordinalOf("li_3"), 4);
-        expect(ordinalOf("li_other_1"), 1);
+        expect(presenter.ordinalOf("li_1"), 1);
+        expect(presenter.ordinalOf("li_inserted"), 2);
+        expect(presenter.ordinalOf("li_2"), 3);
+        expect(presenter.ordinalOf("li_3"), 4);
+        expect(presenter.ordinalOf("li_other_1"), 1);
 
         // 3. Deleting li_inserted renumbers li_2 and li_3 back to 2 and 3.
         listBuilder.reset();
@@ -710,8 +695,8 @@ void main() {
           DeleteNodeRequest(nodeId: "li_inserted"),
         ]);
         expect(listBuilder.createdNodeIds.toSet(), {"li_2", "li_3"});
-        expect(ordinalOf("li_2"), 2);
-        expect(ordinalOf("li_3"), 3);
+        expect(presenter.ordinalOf("li_2"), 2);
+        expect(presenter.ordinalOf("li_3"), 3);
 
         // 4. Indenting li_2 renumbers li_3 to 2 without touching li_other_*.
         listBuilder.reset();
@@ -719,8 +704,8 @@ void main() {
           IndentListItemRequest(nodeId: "li_2"),
         ]);
         expect(listBuilder.createdNodeIds.toSet(), {"li_2", "li_3"});
-        expect(ordinalOf("li_2"), 1);
-        expect(ordinalOf("li_3"), 2);
+        expect(presenter.ordinalOf("li_2"), 1);
+        expect(presenter.ordinalOf("li_3"), 2);
 
         presenter.dispose();
       });
@@ -1223,4 +1208,16 @@ class _CountingRecordingStyler extends ComponentStyler {
     styledNodeIds.add(node.id);
     return viewModel;
   }
+}
+
+extension on DocumentPresenter {
+  EdgeInsets paddingOf(String nodeId) =>
+      viewModel.getComponentViewModelByNodeId(nodeId)!.padding.resolve(TextDirection.ltr);
+
+  double topPaddingOf(String nodeId) => paddingOf(nodeId).top;
+
+  double bottomPaddingOf(String nodeId) => paddingOf(nodeId).bottom;
+
+  int ordinalOf(String nodeId) =>
+      (viewModel.getComponentViewModelByNodeId(nodeId)! as OrderedListItemComponentViewModel).ordinalValue!;
 }
