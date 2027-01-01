@@ -1,6 +1,214 @@
+import "dart:math";
+
 import "package:collection/collection.dart";
 import "package:flutter/widgets.dart";
+import "package:meta/meta.dart";
 import "package:super_editor/src/default_editor/text_ai.dart";
+
+/// A read-only, point-in-time snapshot of a document's nodes.
+///
+/// Unlike [Document], a [DocumentSnapshot] does not emit change notifications
+/// (there are no `addListener`/`removeListener` methods). [Document] implements
+/// [DocumentSnapshot], so any live [Document] can also be queried through this
+/// interface.
+abstract class DocumentSnapshot implements Iterable<DocumentNode> {
+  /// Creates an immutable [DocumentSnapshot] containing [nodes].
+  factory DocumentSnapshot.fromNodes(Iterable<DocumentNode> nodes) = ImmutableDocumentSnapshot;
+
+  /// Creates an empty immutable [DocumentSnapshot].
+  const factory DocumentSnapshot.empty() = _EmptyDocumentSnapshot;
+
+  /// The number of [DocumentNode]s in this [DocumentSnapshot].
+  int get nodeCount;
+
+  /// Returns `true` if this [DocumentSnapshot] has zero nodes, or `false` if it
+  /// has `1+` nodes.
+  @override
+  bool get isEmpty;
+
+  /// Returns the first [DocumentNode] in this [DocumentSnapshot], or `null` if
+  /// this snapshot is empty.
+  DocumentNode? get firstOrNull;
+
+  /// Returns the last [DocumentNode] in this [DocumentSnapshot], or `null` if
+  /// this snapshot is empty.
+  DocumentNode? get lastOrNull;
+
+  /// Returns the [DocumentNode] with the given [nodeId], or `null` if no such
+  /// node exists.
+  DocumentNode? getNodeById(String nodeId);
+
+  /// Returns the [DocumentNode] at the given [index], or `null` if no such
+  /// node exists.
+  DocumentNode? getNodeAt(int index);
+
+  /// Returns the index of the [DocumentNode] in this snapshot that has the
+  /// given [nodeId], or `-1` if the node does not exist.
+  int getNodeIndexById(String nodeId);
+
+  /// Returns the [DocumentNode] that appears immediately before the node with
+  /// the given [nodeId], or `null` if the matching node is the first node in
+  /// the snapshot, or no such node exists.
+  DocumentNode? getNodeBeforeById(String nodeId);
+
+  /// Returns the [DocumentNode] that appears immediately after the node with
+  /// the given [nodeId], or `null` if the matching node is the last node in
+  /// the snapshot, or no such node exists.
+  DocumentNode? getNodeAfterById(String nodeId);
+
+  /// Returns the [DocumentNode] at the given [position], or `null` if no such
+  /// node exists.
+  DocumentNode? getNode(DocumentPosition position);
+
+  /// Returns all [DocumentNode]s from [position1] to [position2], including
+  /// the nodes at [position1] and [position2].
+  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2);
+}
+
+/// An immutable [DocumentSnapshot] backed by an unmodifiable list of
+/// [DocumentNode]s.
+@immutable
+class ImmutableDocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapshot {
+  static Map<String, int> _buildIndexMap(List<DocumentNode> nodes) {
+    final map = <String, int>{};
+    for (var i = 0; i < nodes.length; i += 1) {
+      map[nodes[i].id] = i;
+    }
+    return map;
+  }
+
+  /// Creates an [ImmutableDocumentSnapshot] containing a shallow unmodifiable
+  /// copy of [nodes].
+  ImmutableDocumentSnapshot(Iterable<DocumentNode> nodes)
+      : _nodes = List<DocumentNode>.unmodifiable(nodes),
+        _prebuiltNodeIndicesById = null;
+
+  /// Creates an [ImmutableDocumentSnapshot] from an already-unmodifiable
+  /// [nodes] list and a non-mutated [nodeIndicesById] map.
+  @internal
+  ImmutableDocumentSnapshot.fromUnmodifiable(
+    List<DocumentNode> nodes,
+    Map<String, int> nodeIndicesById,
+  )   : _nodes = nodes,
+        _prebuiltNodeIndicesById = nodeIndicesById;
+
+  final List<DocumentNode> _nodes;
+  final Map<String, int>? _prebuiltNodeIndicesById;
+  late final Map<String, int> _nodeIndicesById = _prebuiltNodeIndicesById ?? _buildIndexMap(_nodes);
+
+  @override
+  Iterator<DocumentNode> get iterator => _nodes.iterator;
+
+  @override
+  int get nodeCount => _nodes.length;
+
+  @override
+  bool get isEmpty => _nodes.isEmpty;
+
+  @override
+  DocumentNode? get firstOrNull => _nodes.firstOrNull;
+
+  @override
+  DocumentNode? get lastOrNull => _nodes.lastOrNull;
+
+  @override
+  DocumentNode? getNodeById(String nodeId) {
+    final index = _nodeIndicesById[nodeId];
+    if (index == null) {
+      return null;
+    }
+    return _nodes[index];
+  }
+
+  @override
+  DocumentNode? getNodeAt(int index) {
+    if (index < 0 || index >= _nodes.length) {
+      return null;
+    }
+    return _nodes[index];
+  }
+
+  @override
+  int getNodeIndexById(String nodeId) => _nodeIndicesById[nodeId] ?? -1;
+
+  @override
+  DocumentNode? getNodeBeforeById(String nodeId) {
+    final nodeIndex = getNodeIndexById(nodeId);
+    return nodeIndex > 0 ? getNodeAt(nodeIndex - 1) : null;
+  }
+
+  @override
+  DocumentNode? getNodeAfterById(String nodeId) {
+    final nodeIndex = getNodeIndexById(nodeId);
+    return nodeIndex >= 0 && nodeIndex < _nodes.length - 1 ? getNodeAt(nodeIndex + 1) : null;
+  }
+
+  @override
+  DocumentNode? getNode(DocumentPosition position) => getNodeById(position.nodeId);
+
+  @override
+  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
+    final node1 = getNode(position1);
+    if (node1 == null) {
+      throw Exception("No such position in document: $position1");
+    }
+    final index1 = getNodeIndexById(node1.id);
+
+    final node2 = getNode(position2);
+    if (node2 == null) {
+      throw Exception("No such position in document: $position2");
+    }
+    final index2 = getNodeIndexById(node2.id);
+
+    final from = min(index1, index2);
+    final to = max(index1, index2);
+
+    return _nodes.sublist(from, to + 1);
+  }
+}
+
+@immutable
+class _EmptyDocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapshot {
+  const _EmptyDocumentSnapshot();
+
+  @override
+  Iterator<DocumentNode> get iterator => const <DocumentNode>[].iterator;
+
+  @override
+  int get nodeCount => 0;
+
+  @override
+  bool get isEmpty => true;
+
+  @override
+  DocumentNode? get firstOrNull => null;
+
+  @override
+  DocumentNode? get lastOrNull => null;
+
+  @override
+  DocumentNode? getNodeById(String nodeId) => null;
+
+  @override
+  DocumentNode? getNodeAt(int index) => null;
+
+  @override
+  int getNodeIndexById(String nodeId) => -1;
+
+  @override
+  DocumentNode? getNodeBeforeById(String nodeId) => null;
+
+  @override
+  DocumentNode? getNodeAfterById(String nodeId) => null;
+
+  @override
+  DocumentNode? getNode(DocumentPosition position) => null;
+
+  @override
+  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
+    throw Exception("No such position in document: $position1");
+  }
+}
 
 /// A read-only document with styled text and multimedia elements.
 ///
@@ -18,39 +226,11 @@ import "package:super_editor/src/default_editor/text_ai.dart";
 /// content.
 ///
 /// To edit the content of a document, see [DocumentEditor].
-abstract class Document implements Iterable<DocumentNode> {
-  /// The number of [DocumentNode]s in this [Document].
-  int get nodeCount;
-
-  /// Returns `true` if this [Document] has zero nodes, or `false` if it
-  /// has `1+ nodes.
-  @override
-  bool get isEmpty;
-
-  /// Returns the first [DocumentNode] in this [Document], or `null` if this
-  /// [Document] is empty.
-  DocumentNode? get firstOrNull;
-
-  /// Returns the last [DocumentNode] in this [Document], or `null` if this
-  /// [Document] is empty.
-  DocumentNode? get lastOrNull;
-
-  /// Returns the [DocumentNode] with the given [nodeId], or [null]
-  /// if no such node exists.
-  DocumentNode? getNodeById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [index], or [null]
-  /// if no such node exists.
-  DocumentNode? getNodeAt(int index);
-
+abstract class Document implements DocumentSnapshot {
   /// Returns the index of the given [node], or [-1] if the [node]
   /// does not exist within this [Document].
   @Deprecated("Use getNodeIndexById() instead")
   int getNodeIndex(DocumentNode node);
-
-  /// Returns the index of the `DocumentNode` in this `Document` that
-  /// has the given [nodeId], or `-1` if the node does not exist.
-  int getNodeIndexById(String nodeId);
 
   /// Returns the [DocumentNode] that appears immediately before the
   /// given [node] in this [Document], or null if the given [node]
@@ -59,32 +239,12 @@ abstract class Document implements Iterable<DocumentNode> {
   @Deprecated("Use getNodeBeforeById() instead")
   DocumentNode? getNodeBefore(DocumentNode node);
 
-  /// Returns the [DocumentNode] that appears immediately before the
-  /// node with the given [nodeId] in this [Document], or `null` if
-  /// the matching node is the first node in the document, or no such
-  /// node exists.
-  DocumentNode? getNodeBeforeById(String nodeId);
-
   /// Returns the [DocumentNode] that appears immediately after the
   /// given [node] in this [Document], or null if the given [node]
   /// is the last node, or the given [node] does not exist in this
   /// [Document].
   @Deprecated("Use getNodeAfterById() instead")
   DocumentNode? getNodeAfter(DocumentNode node);
-
-  /// Returns the [DocumentNode] that appears immediately after the
-  /// node with the given [nodeId] in this [Document], or `null` if
-  /// the matching node is the last node in the document, or no such
-  /// node exists.
-  DocumentNode? getNodeAfterById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [position], or [null] if
-  /// no such node exists in this [Document].
-  DocumentNode? getNode(DocumentPosition position);
-
-  /// Returns all [DocumentNode]s from [position1] to [position2], including
-  /// the nodes at [position1] and [position2].
-  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2);
 
   /// Returns [true] if the content in the [other] document is equivalent to
   /// the content in this document, ignoring any details that are unrelated
@@ -108,9 +268,16 @@ typedef DocumentChangeListener = void Function(DocumentChangeLog changeLog);
 ///
 /// A [DocumentChangeLog] can be used to rebuild only the parts of a document that changed.
 class DocumentChangeLog {
-  DocumentChangeLog(this.changes);
+  DocumentChangeLog(
+    this.changes, {
+    required this.previousDocument,
+  });
 
   final List<DocumentChange> changes;
+
+  /// An immutable snapshot of the document as it existed immediately before
+  /// the [changes] in this log were applied.
+  final DocumentSnapshot previousDocument;
 
   /// Returns `true` if the [DocumentNode] with the given [nodeId] was altered in any way
   /// by the events in this change log.
@@ -121,94 +288,6 @@ class DocumentChangeLog {
       }
     }
     return false;
-  }
-
-  /// Computes the document's node count before the events in this change log
-  /// were applied, given [currentNodeCount].
-  int previousNodeCount(int currentNodeCount) {
-    var insertedCount = 0;
-    var removedCount = 0;
-    for (final change in changes) {
-      if (change is NodeInsertedEvent) {
-        insertedCount += 1;
-      } else if (change is NodeRemovedEvent) {
-        removedCount += 1;
-      }
-    }
-    return currentNodeCount - insertedCount + removedCount;
-  }
-
-  /// Projects a 0-based index that was valid immediately after `changes[afterChangeIndex]`
-  /// forward through all subsequent structural events in [changes] to its 0-based index
-  /// in the current document.
-  ///
-  /// Returns `-1` if the node at that index was removed by a subsequent event, or
-  /// `null` if a subsequent [NodeRemovedEvent] lacks a [NodeRemovedEvent.removalIndex]
-  /// and cannot be projected accurately.
-  int? projectIndexToCurrentDocument(
-    int indexAfterEvent, {
-    required int afterChangeIndex,
-  }) {
-    if (indexAfterEvent < 0) {
-      return -1;
-    }
-
-    var projectedIndex = indexAfterEvent;
-    var step = afterChangeIndex + 1;
-    while (step < changes.length) {
-      final change = changes[step];
-      if (change is NodeInsertedEvent) {
-        if (change.insertionIndex <= projectedIndex) {
-          projectedIndex += 1;
-        }
-        step += 1;
-      } else if (change is NodeRemovedEvent) {
-        final removalIndex = change.removalIndex;
-        if (removalIndex == null) {
-          return null;
-        }
-        if (removalIndex == projectedIndex) {
-          return -1;
-        }
-        if (removalIndex < projectedIndex) {
-          projectedIndex -= 1;
-        }
-        step += 1;
-      } else if (change is NodeMovedEvent) {
-        // Group consecutive NodeMovedEvents (e.g., from MoveNodeCommand or restoreSnapshot)
-        // as a single permutation step so shifted nodes aren't double-counted.
-        final batchStart = step;
-        while (step < changes.length && changes[step] is NodeMovedEvent) {
-          step += 1;
-        }
-        final batchLength = step - batchStart;
-
-        int? mappedDestination;
-        for (var moveIndex = batchStart; moveIndex < step; moveIndex += 1) {
-          final move = changes[moveIndex] as NodeMovedEvent;
-          if (move.from != projectedIndex) {
-            continue;
-          }
-          mappedDestination = move.to;
-          break;
-        }
-
-        if (mappedDestination != null) {
-          projectedIndex = mappedDestination;
-        } else if (batchLength == 1) {
-          final singleMove = changes[batchStart] as NodeMovedEvent;
-          if (singleMove.from < projectedIndex && projectedIndex <= singleMove.to) {
-            projectedIndex -= 1;
-          } else if (singleMove.to <= projectedIndex && projectedIndex < singleMove.from) {
-            projectedIndex += 1;
-          }
-        }
-      } else {
-        step += 1;
-      }
-    }
-
-    return projectedIndex;
   }
 }
 
@@ -291,46 +370,26 @@ class NodeMovedEvent extends NodeDocumentChange {
 /// A [DocumentNode] was removed from the [Document].
 @immutable
 class NodeRemovedEvent extends NodeDocumentChange {
-  const NodeRemovedEvent(
-    this.nodeId,
-    this.removedNode, {
-    this.removalIndex,
-  });
+  const NodeRemovedEvent(this.nodeId, this.removedNode);
 
   @override
   final String nodeId;
 
   final DocumentNode removedNode;
 
-  /// The 0-based index of [removedNode] in the [Document] immediately before it
-  /// was removed, or `null` if not provided.
-  final int? removalIndex;
-
-  /// Returns a copy of this event with [removalIndex] populated.
-  NodeRemovedEvent withRemovalIndex(int removalIndex) {
-    return NodeRemovedEvent(
-      nodeId,
-      removedNode,
-      removalIndex: removalIndex,
-    );
-  }
-
   @override
   String describe() => "Removed node: $nodeId";
 
   @override
-  String toString() => "NodeRemovedEvent ($nodeId${removalIndex != null ? " @ $removalIndex" : ""})";
+  String toString() => "NodeRemovedEvent ($nodeId)";
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is NodeRemovedEvent &&
-          runtimeType == other.runtimeType &&
-          nodeId == other.nodeId &&
-          removalIndex == other.removalIndex;
+      other is NodeRemovedEvent && runtimeType == other.runtimeType && nodeId == other.nodeId;
 
   @override
-  int get hashCode => nodeId.hashCode ^ removalIndex.hashCode;
+  int get hashCode => nodeId.hashCode;
 }
 
 /// The content of a [DocumentNode] changed.
@@ -340,25 +399,10 @@ class NodeRemovedEvent extends NodeDocumentChange {
 /// to an image.
 @immutable
 class NodeChangeEvent extends NodeDocumentChange {
-  const NodeChangeEvent(
-    this.nodeId, {
-    this.previousNode,
-  });
+  const NodeChangeEvent(this.nodeId);
 
   @override
   final String nodeId;
-
-  /// The immutable [DocumentNode] state before this change occurred, or `null`
-  /// if not captured.
-  final DocumentNode? previousNode;
-
-  /// Returns a copy of this event with [previousNode] populated.
-  NodeChangeEvent withPreviousNode(DocumentNode previousNode) {
-    return NodeChangeEvent(
-      nodeId,
-      previousNode: previousNode,
-    );
-  }
 
   @override
   String describe() => "Changed node: $nodeId";
@@ -368,7 +412,8 @@ class NodeChangeEvent extends NodeDocumentChange {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is NodeChangeEvent && runtimeType == other.runtimeType && nodeId == other.nodeId;
+      identical(this, other) ||
+      other is NodeChangeEvent && runtimeType == other.runtimeType && nodeId == other.nodeId;
 
   @override
   int get hashCode => nodeId.hashCode;

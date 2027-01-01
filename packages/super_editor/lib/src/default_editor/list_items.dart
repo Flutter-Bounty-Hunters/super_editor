@@ -156,50 +156,38 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
     DocumentChangeLog changeLog,
   ) {
     final dirtyIds = <String>{};
+    final previousDocument = changeLog.previousDocument;
 
-    for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
-      final change = changeLog.changes[changeIndex];
+    for (final change in changeLog.changes) {
       if (change is NodeInsertedEvent) {
         _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
       } else if (change is NodeRemovedEvent) {
-        final removalIndex = change.removalIndex;
-        if (removalIndex == null) {
-          return const InvalidationScope.all();
-        }
-        final projectedAfter = changeLog.projectIndexToCurrentDocument(
-          removalIndex,
-          afterChangeIndex: changeIndex,
+        _markFollowingOrderedListItems(
+          document,
+          _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+          dirtyIds,
         );
-        if (projectedAfter == null) {
-          return const InvalidationScope.all();
-        }
-        if (projectedAfter >= 0) {
-          _markFollowingOrderedListItems(document, document.getNodeAt(projectedAfter), dirtyIds);
-        }
       } else if (change is NodeMovedEvent) {
         _markFollowingOrderedListItems(document, document.getNodeById(change.nodeId), dirtyIds);
-        _markFollowingOrderedListItems(document, document.getNodeAt(change.from), dirtyIds);
-        _markFollowingOrderedListItems(document, document.getNodeAt(change.from + 1), dirtyIds);
+        _markFollowingOrderedListItems(
+          document,
+          _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+          dirtyIds,
+        );
       } else if (change is NodeChangeEvent) {
-        final previousNode = change.previousNode;
+        final previousNode = previousDocument.getNodeById(change.nodeId);
         final currentNode = document.getNodeById(change.nodeId);
-        if (previousNode != null && currentNode != null) {
-          if (previousNode is ListItemNode &&
-              currentNode is ListItemNode &&
-              previousNode.type == currentNode.type &&
-              previousNode.indent == currentNode.indent) {
-            // Content-only edit inside a list item cannot affect sibling ordinals.
-            continue;
-          }
-          if (previousNode is! ListItemNode && currentNode is! ListItemNode) {
-            continue;
-          }
-          _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
+        if (previousNode == null || currentNode == null) {
           continue;
         }
-
-        // Pure text or attribution edits cannot change list item type or indent.
-        if (change is TextInsertionEvent || change is TextDeletedEvent || change is AttributionChangeEvent) {
+        if (previousNode is ListItemNode &&
+            currentNode is ListItemNode &&
+            previousNode.type == currentNode.type &&
+            previousNode.indent == currentNode.indent) {
+          // Content-only edit inside a list item cannot affect sibling ordinals.
+          continue;
+        }
+        if (previousNode is! ListItemNode && currentNode is! ListItemNode) {
           continue;
         }
         _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
@@ -210,6 +198,22 @@ class ListItemComponentBuilder extends NodeComponentBuilder {
       return const InvalidationScope.none();
     }
     return InvalidationScope.nodes(dirtyIds);
+  }
+
+  DocumentNode? _findSurvivingNodeAfter(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeAfterById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeAfterById(candidate.id);
+    }
+    return null;
   }
 
   void _markFollowingOrderedListItems(Document document, DocumentNode? startNode, Set<String> dirtyIds) {

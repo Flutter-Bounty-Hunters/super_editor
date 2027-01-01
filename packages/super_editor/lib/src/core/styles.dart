@@ -318,8 +318,9 @@ class BlockSelector {
       return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
     }
 
-    for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
-      final change = changeLog.changes[changeIndex];
+    final previousDocument = changeLog.previousDocument;
+
+    for (final change in changeLog.changes) {
       if (change is NodeInsertedEvent) {
         if (_precedingBlockType != null) {
           _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
@@ -328,62 +329,43 @@ class BlockSelector {
           _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
         }
       } else if (change is NodeRemovedEvent) {
-        final removalIndex = change.removalIndex;
-        if (removalIndex == null) {
-          return const InvalidationScope.all();
-        }
         if (_precedingBlockType != null) {
-          final projectedAfter = changeLog.projectIndexToCurrentDocument(
-            removalIndex,
-            afterChangeIndex: changeIndex,
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
           );
-          if (projectedAfter == null) {
-            return const InvalidationScope.all();
-          }
-          if (projectedAfter >= 0) {
-            _addNodeIfMatchingBlockType(document.getNodeAt(projectedAfter), affectedNodeIds);
-          }
         }
         if (_followingBlockType != null) {
-          final projectedBefore = changeLog.projectIndexToCurrentDocument(
-            removalIndex - 1,
-            afterChangeIndex: changeIndex,
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
           );
-          if (projectedBefore == null) {
-            return const InvalidationScope.all();
-          }
-          if (projectedBefore >= 0) {
-            _addNodeIfMatchingBlockType(document.getNodeAt(projectedBefore), affectedNodeIds);
-          }
         }
       } else if (change is NodeMovedEvent) {
         _addNodeIdIfMatchingBlockType(document, change.nodeId, affectedNodeIds);
         if (_precedingBlockType != null) {
           _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
-          _addNodeIfMatchingBlockType(document.getNodeAt(change.from), affectedNodeIds);
-          _addNodeIfMatchingBlockType(document.getNodeAt(change.from + 1), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
         }
         if (_followingBlockType != null) {
           _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
-          _addNodeIfMatchingBlockType(document.getNodeAt(change.from - 1), affectedNodeIds);
-          _addNodeIfMatchingBlockType(document.getNodeAt(change.from), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
         }
       } else if (change is NodeChangeEvent) {
+        final previousNode = previousDocument.getNodeById(change.nodeId);
         final currentNode = document.getNodeById(change.nodeId);
-        final previousNode = change.previousNode;
-        if (previousNode == null) {
-          if (_precedingBlockType != null) {
-            _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
-          }
-          if (_followingBlockType != null) {
-            _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
-          }
+        if (previousNode == null || currentNode == null) {
           continue;
         }
 
         final previousBlockType = previousNode.blockType;
-        final currentBlockType = currentNode?.blockType;
-
+        final currentBlockType = currentNode.blockType;
         if (previousBlockType == currentBlockType) {
           continue;
         }
@@ -391,10 +373,18 @@ class BlockSelector {
         if (_precedingBlockType != null &&
             (previousBlockType == _precedingBlockType || currentBlockType == _precedingBlockType)) {
           _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
         }
         if (_followingBlockType != null &&
             (previousBlockType == _followingBlockType || currentBlockType == _followingBlockType)) {
           _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
         }
       }
     }
@@ -417,6 +407,38 @@ class BlockSelector {
       return;
     }
     _addNodeIfMatchingBlockType(document.getNodeById(candidateId), affectedNodeIds);
+  }
+
+  DocumentNode? _findSurvivingNodeAfter(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeAfterById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeAfterById(candidate.id);
+    }
+    return null;
+  }
+
+  DocumentNode? _findSurvivingNodeBefore(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeBeforeById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeBeforeById(candidate.id);
+    }
+    return null;
   }
 
   @override
@@ -446,28 +468,11 @@ class _FirstBlockMatcher implements _BlockMatcher {
     Document document,
     DocumentChangeLog changeLog,
   ) {
-    final affectedNodeIds = <String>{};
-
-    for (final change in changeLog.changes) {
-      if (change is NodeInsertedEvent && change.insertionIndex == 0) {
-        affectedNodeIds
-          ..addIfNotNull(document.firstOrNull?.id)
-          ..addIfNotNull(document.getNodeAfterById(change.nodeId)?.id);
-      } else if (change is NodeRemovedEvent) {
-        if (change.removalIndex == null) {
-          return const InvalidationScope.all();
-        }
-        if (change.removalIndex == 0) {
-          affectedNodeIds.addIfNotNull(document.firstOrNull?.id);
-        }
-      } else if (change is NodeMovedEvent && (change.from == 0 || change.to == 0)) {
-        affectedNodeIds
-          ..add(change.nodeId)
-          ..addIfNotNull(document.firstOrNull?.id);
-      }
-    }
-
-    return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.firstOrNull?.id,
+      currentNodeId: document.firstOrNull?.id,
+    );
   }
 }
 
@@ -484,36 +489,11 @@ class _LastBlockMatcher implements _BlockMatcher {
     Document document,
     DocumentChangeLog changeLog,
   ) {
-    final affectedNodeIds = <String>{};
-
-    var runningCount = changeLog.previousNodeCount(document.nodeCount);
-    for (final change in changeLog.changes) {
-      if (change is NodeInsertedEvent) {
-        if (change.insertionIndex >= runningCount) {
-          affectedNodeIds
-            ..addIfNotNull(document.lastOrNull?.id)
-            ..addIfNotNull(document.getNodeBeforeById(change.nodeId)?.id);
-        }
-        runningCount += 1;
-      } else if (change is NodeRemovedEvent) {
-        final removalIndex = change.removalIndex;
-        if (removalIndex == null) {
-          return const InvalidationScope.all();
-        }
-        if (removalIndex == runningCount - 1) {
-          affectedNodeIds.addIfNotNull(document.lastOrNull?.id);
-        }
-        runningCount -= 1;
-      } else if (change is NodeMovedEvent) {
-        if (change.from == runningCount - 1 || change.to == runningCount - 1) {
-          affectedNodeIds
-            ..add(change.nodeId)
-            ..addIfNotNull(document.lastOrNull?.id);
-        }
-      }
-    }
-
-    return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.lastOrNull?.id,
+      currentNodeId: document.lastOrNull?.id,
+    );
   }
 }
 
@@ -532,80 +512,32 @@ class _IndexBlockMatcher implements _BlockMatcher {
     Document document,
     DocumentChangeLog changeLog,
   ) {
-    final affectedNodeIds = <String>{};
-
-    final previousCount = changeLog.previousNodeCount(document.nodeCount);
-    final initialTrackedIndex = _index < previousCount ? _index : null;
-    var trackedOldIndex = initialTrackedIndex;
-    var indexAffected = false;
-
-    var step = 0;
-    while (step < changeLog.changes.length) {
-      final change = changeLog.changes[step];
-      if (change is NodeInsertedEvent) {
-        if (trackedOldIndex != null && change.insertionIndex <= trackedOldIndex) {
-          trackedOldIndex += 1;
-        } else if (trackedOldIndex == null && change.insertionIndex <= _index) {
-          indexAffected = true;
-        }
-        step += 1;
-      } else if (change is NodeRemovedEvent) {
-        final removalIndex = change.removalIndex;
-        if (removalIndex == null) {
-          return const InvalidationScope.all();
-        }
-        if (trackedOldIndex != null) {
-          if (removalIndex == trackedOldIndex) {
-            trackedOldIndex = null;
-            indexAffected = true;
-          } else if (removalIndex < trackedOldIndex) {
-            trackedOldIndex -= 1;
-          }
-        }
-        step += 1;
-      } else if (change is NodeMovedEvent) {
-        final batchStart = step;
-        while (step < changeLog.changes.length && changeLog.changes[step] is NodeMovedEvent) {
-          step += 1;
-        }
-        final batchLength = step - batchStart;
-
-        int? mappedDestination;
-        for (var moveIndex = batchStart; moveIndex < step; moveIndex += 1) {
-          final move = changeLog.changes[moveIndex] as NodeMovedEvent;
-          if (move.from == _index || move.to == _index) {
-            affectedNodeIds.add(move.nodeId);
-            indexAffected = true;
-          }
-          if (trackedOldIndex != null && move.from == trackedOldIndex) {
-            mappedDestination = move.to;
-          }
-        }
-
-        if (mappedDestination != null) {
-          trackedOldIndex = mappedDestination;
-        } else if (batchLength == 1 && trackedOldIndex != null) {
-          final singleMove = changeLog.changes[batchStart] as NodeMovedEvent;
-          if (singleMove.from < trackedOldIndex && trackedOldIndex <= singleMove.to) {
-            trackedOldIndex -= 1;
-          } else if (singleMove.to <= trackedOldIndex && trackedOldIndex < singleMove.from) {
-            trackedOldIndex += 1;
-          }
-        }
-      } else {
-        step += 1;
-      }
-    }
-
-    if (indexAffected || trackedOldIndex != initialTrackedIndex) {
-      affectedNodeIds.addIfNotNull(document.getNodeAt(_index)?.id);
-      if (trackedOldIndex != null) {
-        affectedNodeIds.addIfNotNull(document.getNodeAt(trackedOldIndex)?.id);
-      }
-    }
-
-    return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.getNodeAt(_index)?.id,
+      currentNodeId: document.getNodeAt(_index)?.id,
+    );
   }
+}
+
+InvalidationScope _invalidateSlotOccupantChange(
+  Document document, {
+  required String? previousNodeId,
+  required String? currentNodeId,
+}) {
+  if (previousNodeId == currentNodeId) {
+    return const InvalidationScope.none();
+  }
+
+  final affectedNodeIds = <String>{};
+  if (previousNodeId != null && document.getNodeById(previousNodeId) != null) {
+    affectedNodeIds.add(previousNodeId);
+  }
+  if (currentNodeId != null) {
+    affectedNodeIds.add(currentNodeId);
+  }
+
+  return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
 }
 
 /// Padding that accepts null padding values for desired sides, so that this
@@ -838,12 +770,4 @@ final class FullDocumentInvalidation extends InvalidationScope {
 
 extension on DocumentNode {
   String? get blockType => (getMetadataValue(NodeMetadata.blockType) as NamedAttribution?)?.name;
-}
-
-extension on Set<String> {
-  void addIfNotNull(String? value) {
-    if (value != null) {
-      add(value);
-    }
-  }
 }

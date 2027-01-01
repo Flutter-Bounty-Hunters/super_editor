@@ -416,7 +416,7 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       return const InvalidationScope.all();
     }
 
-    final wasSingleNode = changeLog.previousNodeCount(document.nodeCount) == 1;
+    final wasSingleNode = changeLog.previousDocument.nodeCount == 1;
     final isSingleNode = document.nodeCount == 1;
     if (wasSingleNode != isSingleNode && document.firstOrNull != null) {
       return InvalidationScope.nodes({document.firstOrNull!.id});

@@ -56,6 +56,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
 
   // Pending invalidations accumulated since the last `updateViewModel()`.
   final List<DocumentChange> _pendingDocumentChanges = [];
+  DocumentSnapshot? _pendingPreviousDocument;
   final List<Set<String>> _pendingDirtyNodesByStyler;
   final List<bool> _pendingAllDirtyByStyler;
   var _isDirty = false;
@@ -73,6 +74,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
   void dispose() {
     _listeners.clear();
     _nodeListeners.clear();
+    _pendingPreviousDocument = null;
     _document.removeListener(_onDocumentChange);
     for (final styler in _stylers) {
       styler.dispose();
@@ -125,6 +127,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
 
   void _onDocumentChange(DocumentChangeLog changeLog) {
     editorLayoutLog.info("The document changed (${changeLog.changes.length} events). Marking DocumentPresenter dirty.");
+    _pendingPreviousDocument ??= changeLog.previousDocument;
     _pendingDocumentChanges.addAll(changeLog.changes);
     _markPresenterDirty();
   }
@@ -178,6 +181,8 @@ class DocumentPresenter implements DocumentLayoutPresenter {
     // notifying listeners so any re-entrant changes schedule another pass.
     final pendingChanges = List<DocumentChange>.of(_pendingDocumentChanges);
     _pendingDocumentChanges.clear();
+    final pendingPreviousDocument = _pendingPreviousDocument;
+    _pendingPreviousDocument = null;
 
     final pendingStylerNodes = <Set<String>>[
       for (final set in _pendingDirtyNodesByStyler) Set<String>.of(set),
@@ -199,7 +204,10 @@ class DocumentPresenter implements DocumentLayoutPresenter {
     final removedIds = <String>{};
 
     if (pendingChanges.isNotEmpty) {
-      changeLog = DocumentChangeLog(pendingChanges);
+      changeLog = DocumentChangeLog(
+        pendingChanges,
+        previousDocument: pendingPreviousDocument!,
+      );
 
       for (final change in pendingChanges) {
         if (change is NodeInsertedEvent) {
@@ -213,7 +221,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
         } else if (change is NodeChangeEvent) {
           directDirtyBase.add(change.nodeId);
           final currentNode = _document.getNodeById(change.nodeId);
-          final previousNode = change.previousNode;
+          final previousNode = changeLog.previousDocument.getNodeById(change.nodeId);
           if (currentNode != null &&
               (previousNode == null ||
                   !const MapEquality<String, dynamic>().equals(previousNode.metadata, currentNode.metadata))) {

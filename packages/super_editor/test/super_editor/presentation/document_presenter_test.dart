@@ -939,8 +939,8 @@ void main() {
       });
     });
 
-    group("DocumentChangeLog enrichment >", () {
-      test("MutableDocument populates NodeRemovedEvent.removalIndex and NodeChangeEvent.previousNode", () {
+    group("DocumentChangeLog.previousDocument >", () {
+      test("MutableDocument attaches an immutable pre-transaction DocumentSnapshot", () {
         final originalTitle = ParagraphNode(id: "title", text: AttributedText("Title"));
         final originalBody = ParagraphNode(id: "body", text: AttributedText("Body"));
         final originalFooter = ParagraphNode(id: "footer", text: AttributedText("Footer"));
@@ -950,26 +950,37 @@ void main() {
         final observedLogs = <DocumentChangeLog>[];
         document.addListener(observedLogs.add);
 
-        // 1. Change blockType of title -> NodeChangeEvent carries immutable previousNode.
+        // 1. Change blockType of title -> previousDocument retains originalTitle.
         editor.execute([
           const ChangeParagraphBlockTypeRequest(nodeId: "title", blockType: header1Attribution),
         ]);
         expect(observedLogs.length, 1);
-        final blockTypeChange = observedLogs.single.changes.single as NodeChangeEvent;
-        expect(blockTypeChange.nodeId, "title");
-        expect(blockTypeChange.previousNode, same(originalTitle));
-        expect(blockTypeChange.previousNode!.getMetadataValue(NodeMetadata.blockType), paragraphAttribution);
+        final firstSnapshot = observedLogs.single.previousDocument;
+        expect(firstSnapshot.nodeCount, 3);
+        expect(firstSnapshot.getNodeById("title"), same(originalTitle));
+        expect(firstSnapshot.getNodeById("title")!.getMetadataValue(NodeMetadata.blockType), paragraphAttribution);
+        expect(firstSnapshot.getNodeIndexById("body"), 1);
+        expect(firstSnapshot.getNodeBeforeById("body"), same(originalTitle));
+        expect(firstSnapshot.getNodeAfterById("body"), same(originalFooter));
 
-        // 2. Delete body at index 1 -> NodeRemovedEvent carries removalIndex == 1.
-        observedLogs.clear();
+        // 2. Delete body at index 1 -> second snapshot sees 3 nodes before deletion,
+        // and firstSnapshot remains completely unaffected by the structural mutation.
         editor.execute([
           DeleteNodeRequest(nodeId: "body"),
         ]);
-        expect(observedLogs.length, 1);
-        final removeEvent = observedLogs.single.changes.single as NodeRemovedEvent;
-        expect(removeEvent.nodeId, "body");
-        expect(removeEvent.removedNode, same(originalBody));
-        expect(removeEvent.removalIndex, 1);
+        expect(observedLogs.length, 2);
+        final secondSnapshot = observedLogs.last.previousDocument;
+        expect(secondSnapshot.nodeCount, 3);
+        expect(secondSnapshot.getNodeById("body"), same(originalBody));
+        expect(secondSnapshot.getNodeIndexById("body"), 1);
+        expect(secondSnapshot.getNodeAfterById("body"), same(originalFooter));
+        expect(secondSnapshot.getNodeById("title")!.getMetadataValue(NodeMetadata.blockType), header1Attribution);
+
+        // Verify firstSnapshot's shared index map was not mutated when body was deleted.
+        expect(firstSnapshot.nodeCount, 3);
+        expect(firstSnapshot.getNodeIndexById("footer"), 2);
+        expect(firstSnapshot.getNodeById("footer"), same(originalFooter));
+        expect(firstSnapshot.getNodeById("title"), same(originalTitle));
       });
 
       test("deleting multiple non-adjacent nodes in one transaction still invalidates surviving .after() neighbors", () {
