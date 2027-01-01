@@ -7,71 +7,7 @@ import "package:super_editor/src/default_editor/text_ai.dart";
 
 /// An immutable, point-in-time snapshot of a document's nodes.
 @immutable
-abstract class DocumentSnapshot implements Iterable<DocumentNode> {
-  /// Creates an immutable [DocumentSnapshot] containing a shallow unmodifiable
-  /// copy of [nodes].
-  factory DocumentSnapshot(Iterable<DocumentNode> nodes) = _DocumentSnapshot;
-
-  /// Creates an empty immutable [DocumentSnapshot].
-  const factory DocumentSnapshot.empty() = _EmptyDocumentSnapshot;
-
-  /// Creates a [DocumentSnapshot] from an already-unmodifiable [nodes] list
-  /// and a non-mutated [nodeIndicesById] map.
-  @internal
-  factory DocumentSnapshot.fromUnmodifiable(
-    List<DocumentNode> nodes,
-    Map<String, int> nodeIndicesById,
-  ) = _DocumentSnapshot.fromUnmodifiable;
-
-  /// The number of [DocumentNode]s in this [DocumentSnapshot].
-  int get nodeCount;
-
-  /// Returns `true` if this [DocumentSnapshot] has zero nodes, or `false` if it
-  /// has `1+` nodes.
-  @override
-  bool get isEmpty;
-
-  /// Returns the first [DocumentNode] in this [DocumentSnapshot], or `null` if
-  /// this snapshot is empty.
-  DocumentNode? get firstOrNull;
-
-  /// Returns the last [DocumentNode] in this [DocumentSnapshot], or `null` if
-  /// this snapshot is empty.
-  DocumentNode? get lastOrNull;
-
-  /// Returns the [DocumentNode] with the given [nodeId], or `null` if no such
-  /// node exists.
-  DocumentNode? getNodeById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [index], or `null` if no such
-  /// node exists.
-  DocumentNode? getNodeAt(int index);
-
-  /// Returns the index of the [DocumentNode] in this snapshot that has the
-  /// given [nodeId], or `-1` if the node does not exist.
-  int getNodeIndexById(String nodeId);
-
-  /// Returns the [DocumentNode] that appears immediately before the node with
-  /// the given [nodeId], or `null` if the matching node is the first node in
-  /// the snapshot, or no such node exists.
-  DocumentNode? getNodeBeforeById(String nodeId);
-
-  /// Returns the [DocumentNode] that appears immediately after the node with
-  /// the given [nodeId], or `null` if the matching node is the last node in
-  /// the snapshot, or no such node exists.
-  DocumentNode? getNodeAfterById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [position], or `null` if no such
-  /// node exists.
-  DocumentNode? getNode(DocumentPosition position);
-
-  /// Returns all [DocumentNode]s from [position1] to [position2], including
-  /// the nodes at [position1] and [position2].
-  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2);
-}
-
-@immutable
-class _DocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapshot {
+class DocumentSnapshot extends Iterable<DocumentNode> {
   static Map<String, int> _buildIndexMap(List<DocumentNode> nodes) {
     final map = <String, int>{};
     for (var i = 0; i < nodes.length; i += 1) {
@@ -80,36 +16,53 @@ class _DocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapsh
     return map;
   }
 
-  _DocumentSnapshot(Iterable<DocumentNode> nodes)
-      : _nodes = List<DocumentNode>.unmodifiable(nodes),
-        _prebuiltNodeIndicesById = null;
+  /// Creates an immutable [DocumentSnapshot] containing a shallow unmodifiable
+  /// copy of [nodes].
+  DocumentSnapshot(Iterable<DocumentNode> nodes)
+      : this._fromList(List<DocumentNode>.unmodifiable(nodes));
 
-  _DocumentSnapshot.fromUnmodifiable(
+  /// Creates an empty immutable [DocumentSnapshot].
+  const DocumentSnapshot.empty()
+      : _nodes = const [],
+        _nodeIndicesById = const {};
+
+  /// Creates a [DocumentSnapshot] from an already-unmodifiable [nodes] list
+  /// and a non-mutated [nodeIndicesById] map.
+  @internal
+  const DocumentSnapshot.fromUnmodifiable(
     List<DocumentNode> nodes,
     Map<String, int> nodeIndicesById,
   )   : _nodes = nodes,
-        _prebuiltNodeIndicesById = nodeIndicesById;
+        _nodeIndicesById = nodeIndicesById;
+
+  DocumentSnapshot._fromList(List<DocumentNode> nodes)
+      : _nodes = nodes,
+        _nodeIndicesById = _buildIndexMap(nodes);
 
   final List<DocumentNode> _nodes;
-  final Map<String, int>? _prebuiltNodeIndicesById;
-  late final Map<String, int> _nodeIndicesById = _prebuiltNodeIndicesById ?? _buildIndexMap(_nodes);
+  final Map<String, int> _nodeIndicesById;
 
   @override
   Iterator<DocumentNode> get iterator => _nodes.iterator;
 
-  @override
+  /// The number of [DocumentNode]s in this [DocumentSnapshot].
   int get nodeCount => _nodes.length;
 
+  /// Returns `true` if this [DocumentSnapshot] has zero nodes, or `false` if it
+  /// has `1+` nodes.
   @override
   bool get isEmpty => _nodes.isEmpty;
 
-  @override
+  /// Returns the first [DocumentNode] in this [DocumentSnapshot], or `null` if
+  /// this snapshot is empty.
   DocumentNode? get firstOrNull => _nodes.firstOrNull;
 
-  @override
+  /// Returns the last [DocumentNode] in this [DocumentSnapshot], or `null` if
+  /// this snapshot is empty.
   DocumentNode? get lastOrNull => _nodes.lastOrNull;
 
-  @override
+  /// Returns the [DocumentNode] with the given [nodeId], or `null` if no such
+  /// node exists.
   DocumentNode? getNodeById(String nodeId) {
     final index = _nodeIndicesById[nodeId];
     if (index == null) {
@@ -118,7 +71,8 @@ class _DocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapsh
     return _nodes[index];
   }
 
-  @override
+  /// Returns the [DocumentNode] at the given [index], or `null` if no such
+  /// node exists.
   DocumentNode? getNodeAt(int index) {
     if (index < 0 || index >= _nodes.length) {
       return null;
@@ -126,25 +80,32 @@ class _DocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapsh
     return _nodes[index];
   }
 
-  @override
+  /// Returns the index of the [DocumentNode] in this snapshot that has the
+  /// given [nodeId], or `-1` if the node does not exist.
   int getNodeIndexById(String nodeId) => _nodeIndicesById[nodeId] ?? -1;
 
-  @override
+  /// Returns the [DocumentNode] that appears immediately before the node with
+  /// the given [nodeId], or `null` if the matching node is the first node in
+  /// the snapshot, or no such node exists.
   DocumentNode? getNodeBeforeById(String nodeId) {
     final nodeIndex = getNodeIndexById(nodeId);
     return nodeIndex > 0 ? getNodeAt(nodeIndex - 1) : null;
   }
 
-  @override
+  /// Returns the [DocumentNode] that appears immediately after the node with
+  /// the given [nodeId], or `null` if the matching node is the last node in
+  /// the snapshot, or no such node exists.
   DocumentNode? getNodeAfterById(String nodeId) {
     final nodeIndex = getNodeIndexById(nodeId);
     return nodeIndex >= 0 && nodeIndex < _nodes.length - 1 ? getNodeAt(nodeIndex + 1) : null;
   }
 
-  @override
+  /// Returns the [DocumentNode] at the given [position], or `null` if no such
+  /// node exists.
   DocumentNode? getNode(DocumentPosition position) => getNodeById(position.nodeId);
 
-  @override
+  /// Returns all [DocumentNode]s from [position1] to [position2], including
+  /// the nodes at [position1] and [position2].
   List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
     final node1 = getNode(position1);
     if (node1 == null) {
@@ -162,49 +123,6 @@ class _DocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapsh
     final to = max(index1, index2);
 
     return _nodes.sublist(from, to + 1);
-  }
-}
-
-@immutable
-class _EmptyDocumentSnapshot extends Iterable<DocumentNode> implements DocumentSnapshot {
-  const _EmptyDocumentSnapshot();
-
-  @override
-  Iterator<DocumentNode> get iterator => const <DocumentNode>[].iterator;
-
-  @override
-  int get nodeCount => 0;
-
-  @override
-  bool get isEmpty => true;
-
-  @override
-  DocumentNode? get firstOrNull => null;
-
-  @override
-  DocumentNode? get lastOrNull => null;
-
-  @override
-  DocumentNode? getNodeById(String nodeId) => null;
-
-  @override
-  DocumentNode? getNodeAt(int index) => null;
-
-  @override
-  int getNodeIndexById(String nodeId) => -1;
-
-  @override
-  DocumentNode? getNodeBeforeById(String nodeId) => null;
-
-  @override
-  DocumentNode? getNodeAfterById(String nodeId) => null;
-
-  @override
-  DocumentNode? getNode(DocumentPosition position) => null;
-
-  @override
-  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2) {
-    throw Exception("No such position in document: $position1");
   }
 }
 
