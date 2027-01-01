@@ -14,12 +14,12 @@ sealed class InvalidationScope {
   /// Every node in the document must be invalidated.
   const factory InvalidationScope.all() = FullDocumentInvalidation;
 
-  const InvalidationScope();
+  const InvalidationScope._();
 }
 
 /// An [InvalidationScope] indicating that no additional nodes were invalidated.
 final class NoInvalidation extends InvalidationScope {
-  const NoInvalidation();
+  const NoInvalidation() : super._();
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is NoInvalidation;
@@ -33,7 +33,7 @@ final class NoInvalidation extends InvalidationScope {
 
 /// An [InvalidationScope] indicating that a specific subset of [nodeIds] were invalidated.
 final class PartialDocumentInvalidation extends InvalidationScope {
-  const PartialDocumentInvalidation(this.nodeIds);
+  const PartialDocumentInvalidation(this.nodeIds) : super._();
 
   /// The IDs of the specific document nodes that need invalidation.
   final Set<String> nodeIds;
@@ -52,7 +52,7 @@ final class PartialDocumentInvalidation extends InvalidationScope {
 
 /// An [InvalidationScope] indicating that every node in the document must be invalidated.
 final class FullDocumentInvalidation extends InvalidationScope {
-  const FullDocumentInvalidation();
+  const FullDocumentInvalidation() : super._();
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is FullDocumentInvalidation;
