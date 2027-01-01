@@ -13,7 +13,6 @@ import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/default_editor/text/custom_underlines.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/presentation/component_styler.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 
 /// A [ComponentStyler] that applies per-node width and padding overrides stored
 /// in `node.metadata` via [SingleColumnLayoutComponentStyles].

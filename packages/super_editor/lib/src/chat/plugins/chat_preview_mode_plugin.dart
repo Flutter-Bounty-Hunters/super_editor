@@ -9,7 +9,6 @@ import "package:super_editor/src/default_editor/list_items.dart";
 import "package:super_editor/src/default_editor/super_editor.dart";
 import "package:super_editor/src/default_editor/text.dart";
 import "package:super_editor/src/presentation/component_styler.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 
 /// A [SuperEditorPlugin] that adds the concept of a "preview mode", intended for chat use-cases,
 /// where a user might open a chat screen with a draft message, and only the beginning of the

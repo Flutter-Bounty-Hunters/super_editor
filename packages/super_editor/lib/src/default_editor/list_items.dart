@@ -16,7 +16,6 @@ import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 

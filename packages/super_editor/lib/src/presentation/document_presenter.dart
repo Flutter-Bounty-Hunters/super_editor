@@ -1,10 +1,10 @@
 import "package:collection/collection.dart";
 import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/presentation/component_styler.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 import "package:super_editor/src/presentation/node_component_builder.dart";
 
 /// Incrementally produces [SingleColumnLayoutViewModel]s for a

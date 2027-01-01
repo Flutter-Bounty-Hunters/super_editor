@@ -7,6 +7,7 @@ import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/core/edit_context.dart";
 import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/attributions.dart";
 import "package:super_editor/src/default_editor/blocks/indentation.dart";
 import "package:super_editor/src/default_editor/box_component.dart";
@@ -21,7 +22,6 @@ import "package:super_editor/src/infrastructure/composable_text.dart";
 import "package:super_editor/src/infrastructure/key_event_extensions.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 

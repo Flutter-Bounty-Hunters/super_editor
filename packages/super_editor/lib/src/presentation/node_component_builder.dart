@@ -1,6 +1,6 @@
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
-import "package:super_editor/src/presentation/invalidation.dart";
 
 /// A [ComponentBuilder] that can declare cross-node base view model invalidations
 /// for incremental presentation via [DocumentPresenter].
