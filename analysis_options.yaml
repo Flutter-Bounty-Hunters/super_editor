@@ -23,6 +23,7 @@ plugins:
     path: packages/super_editor_lints
     diagnostics:
       avoid_local_functions: true
+      avoid_unnecessary_static_methods: true
       prefer_guard_clauses: true
       sort_statics_and_constructors_first: true
 

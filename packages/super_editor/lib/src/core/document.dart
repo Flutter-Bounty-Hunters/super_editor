@@ -112,11 +112,6 @@ class DocumentSnapshot extends Iterable<DocumentNode> {
     return map;
   }
 
-  /// Creates an immutable [DocumentSnapshot] containing a shallow unmodifiable
-  /// copy of [nodes].
-  DocumentSnapshot(Iterable<DocumentNode> nodes)
-      : this._fromList(List<DocumentNode>.unmodifiable(nodes));
-
   /// Creates an empty immutable [DocumentSnapshot].
   const DocumentSnapshot.empty()
       : _nodes = const [],
@@ -130,6 +125,11 @@ class DocumentSnapshot extends Iterable<DocumentNode> {
     Map<String, int> nodeIndicesById,
   )   : _nodes = nodes,
         _nodeIndicesById = nodeIndicesById;
+
+  /// Creates an immutable [DocumentSnapshot] containing a shallow unmodifiable
+  /// copy of [nodes].
+  DocumentSnapshot(Iterable<DocumentNode> nodes)
+      : this._fromList(List<DocumentNode>.unmodifiable(nodes));
 
   DocumentSnapshot._fromList(List<DocumentNode> nodes)
       : _nodes = nodes,
