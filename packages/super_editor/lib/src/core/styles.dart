@@ -255,7 +255,7 @@ class BlockSelector {
   /// Returns `true` if this selector matches the block for the given [node], or
   /// `false`, otherwise.
   bool matches(Document document, DocumentNode node) {
-    if (_blockType != null && _blockTypeOf(node) != _blockType) {
+    if (_blockType != null && node.blockType != _blockType) {
       return false;
     }
 
@@ -265,14 +265,14 @@ class BlockSelector {
 
     if (_precedingBlockType != null) {
       final nodeBefore = document.getNodeBeforeById(node.id);
-      if (nodeBefore == null || _blockTypeOf(nodeBefore) != _precedingBlockType) {
+      if (nodeBefore == null || nodeBefore.blockType != _precedingBlockType) {
         return false;
       }
     }
 
     if (_followingBlockType != null) {
       final nodeAfter = document.getNodeAfterById(node.id);
-      if (nodeAfter == null || _blockTypeOf(nodeAfter) != _followingBlockType) {
+      if (nodeAfter == null || nodeAfter.blockType != _followingBlockType) {
         return false;
       }
     }
@@ -299,7 +299,7 @@ class BlockSelector {
       if (candidate == null) {
         return;
       }
-      if (_blockType != null && _blockTypeOf(candidate) != _blockType) {
+      if (_blockType != null && candidate.blockType != _blockType) {
         return;
       }
       affectedNodeIds.add(candidate.id);
@@ -390,8 +390,8 @@ class BlockSelector {
           continue;
         }
 
-        final previousBlockType = _blockTypeOf(previousNode);
-        final currentBlockType = _blockTypeOf(currentNode);
+        final previousBlockType = previousNode.blockType;
+        final currentBlockType = currentNode?.blockType;
 
         if (previousBlockType == currentBlockType) {
           continue;
@@ -409,10 +409,6 @@ class BlockSelector {
     }
 
     return true;
-  }
-
-  String? _blockTypeOf(DocumentNode? node) {
-    return (node?.getMetadataValue("blockType") as NamedAttribution?)?.name;
   }
 
   @override
@@ -759,4 +755,8 @@ class Styles {
 
   /// Applies a [OrderedListNumeralStyle] to an ordered list item.
   static const listNumeralStyle = "listNumeralStyle";
+}
+
+extension on DocumentNode {
+  String? get blockType => (getMetadataValue(NodeMetadata.blockType) as NamedAttribution?)?.name;
 }
