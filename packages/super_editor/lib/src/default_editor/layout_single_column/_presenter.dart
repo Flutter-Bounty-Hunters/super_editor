@@ -27,6 +27,40 @@ class SingleColumnDocumentComponentContext {
   final GlobalKey componentKey;
 }
 
+/// Interface for a presenter that produces [SingleColumnLayoutViewModel]s for
+/// a [SingleColumnDocumentLayout].
+///
+/// Implemented by both the legacy [SingleColumnLayoutPresenter] and the
+/// incremental `DocumentPresenter`.
+abstract interface class DocumentLayoutPresenter {
+  /// Returns `true` if pending document or style changes have not yet been
+  /// reflected in [viewModel].
+  bool get isDirty;
+
+  /// The most recently computed layout view model.
+  SingleColumnLayoutViewModel get viewModel;
+
+  /// Recomputes [viewModel] if [isDirty] is `true`, and notifies listeners
+  /// of any resulting changes.
+  void updateViewModel();
+
+  /// Registers a [listener] for layout-wide presenter notifications.
+  void addChangeListener(SingleColumnLayoutPresenterChangeListener listener);
+
+  /// Unregisters a previously added [listener].
+  void removeChangeListener(SingleColumnLayoutPresenterChangeListener listener);
+
+  /// Registers a [listener] that is invoked only when the component view model
+  /// for [nodeId] changes.
+  void addNodeChangeListener(String nodeId, VoidCallback listener);
+
+  /// Unregisters a previously added node-specific [listener] for [nodeId].
+  void removeNodeChangeListener(String nodeId, VoidCallback listener);
+
+  /// Releases resources held by this presenter.
+  void dispose();
+}
+
 /// Produces [SingleColumnLayoutViewModel]s to be displayed by a
 /// [SingleColumnDocumentLayout].
 ///
@@ -45,7 +79,7 @@ class SingleColumnDocumentComponentContext {
 /// something other than the document changes, like the user's selection,
 /// only some of the pipeline phases are re-run. For this reason, the most
 /// volatile phases should be placed at the end of the [pipeline].
-class SingleColumnLayoutPresenter {
+class SingleColumnLayoutPresenter implements DocumentLayoutPresenter {
   SingleColumnLayoutPresenter({
     required this._document,
     required this._componentBuilders,
@@ -56,8 +90,10 @@ class SingleColumnLayoutPresenter {
     _document.addListener(_onDocumentChange);
   }
 
+  @override
   void dispose() {
     _listeners.clear();
+    _nodeListeners.clear();
     _document.removeListener(_onDocumentChange);
     _disassemblePipeline();
   }
@@ -68,19 +104,42 @@ class SingleColumnLayoutPresenter {
   final List<SingleColumnLayoutViewModel?> _phaseViewModels = [];
   var _earliestDirtyPhase = 0;
 
+  @override
   bool get isDirty => _earliestDirtyPhase < _pipeline.length;
 
   late SingleColumnLayoutViewModel _viewModel;
+  @override
   SingleColumnLayoutViewModel get viewModel => _viewModel;
 
   final _listeners = <SingleColumnLayoutPresenterChangeListener>{};
+  final _nodeListeners = <String, Set<VoidCallback>>{};
 
+  @override
   void addChangeListener(SingleColumnLayoutPresenterChangeListener listener) {
     _listeners.add(listener);
   }
 
+  @override
   void removeChangeListener(SingleColumnLayoutPresenterChangeListener listener) {
     _listeners.remove(listener);
+  }
+
+  @override
+  void addNodeChangeListener(String nodeId, VoidCallback listener) {
+    _nodeListeners.putIfAbsent(nodeId, () => <VoidCallback>{}).add(listener);
+  }
+
+  @override
+  void removeNodeChangeListener(String nodeId, VoidCallback listener) {
+    final listenersForNode = _nodeListeners[nodeId];
+    if (listenersForNode == null) {
+      return;
+    }
+
+    listenersForNode.remove(listener);
+    if (listenersForNode.isEmpty) {
+      _nodeListeners.remove(nodeId);
+    }
   }
 
   void _onDocumentChange(_) {
@@ -133,6 +192,7 @@ class SingleColumnLayoutPresenter {
     }
   }
 
+  @override
   void updateViewModel() {
     editorLayoutLog.info("Calculating an updated view model for document layout.");
     if (_earliestDirtyPhase == _pipeline.length) {
@@ -295,7 +355,12 @@ class SingleColumnLayoutPresenter {
       }
     }
 
-    if (addedComponents.isEmpty && movedComponents.isEmpty && changedComponents.isEmpty && removedComponents.isEmpty) {
+    final paddingChanged = oldViewModel.padding != newViewModel.padding;
+    if (!paddingChanged &&
+        addedComponents.isEmpty &&
+        movedComponents.isEmpty &&
+        changedComponents.isEmpty &&
+        removedComponents.isEmpty) {
       // No changes to report.
       editorLayoutLog.fine("Nothing has changed in the view model. Not notifying any listeners.");
       return;
@@ -304,7 +369,7 @@ class SingleColumnLayoutPresenter {
     editorLayoutLog
       ..fine("Notifying layout presenter listeners of changes:")
       ..fine(" - added: $addedComponents")
-      ..fine(" - added: $movedComponents")
+      ..fine(" - moved: $movedComponents")
       ..fine(" - changed: $changedComponents")
       ..fine(" - removed: $removedComponents");
     for (final listener in _listeners.toList()) {
@@ -314,6 +379,16 @@ class SingleColumnLayoutPresenter {
         changedComponents: changedComponents,
         removedComponents: removedComponents,
       );
+    }
+
+    for (final nodeId in changedComponents) {
+      final listenersForNode = _nodeListeners[nodeId];
+      if (listenersForNode == null) {
+        continue;
+      }
+      for (final listener in listenersForNode.toList()) {
+        listener();
+      }
     }
   }
 }
@@ -356,6 +431,8 @@ typedef ViewModelChangeCallback = void Function({
 /// Creates view models and components to display various [DocumentNode]s
 /// in a [Document].
 abstract class ComponentBuilder {
+  const ComponentBuilder();
+
   /// Produces a [SingleColumnLayoutComponentViewModel] with default styles for the given
   /// [node], or returns `null` if this builder doesn't apply to the given node.
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node);
@@ -419,10 +496,19 @@ TextStyle noStyleBuilder(Set<Attribution> attributions) {
 
 /// View model for an entire [SingleColumnDocumentLayout].
 class SingleColumnLayoutViewModel {
+  /// Creates a view model backed directly by a pre-indexed list and map of
+  /// component view models, avoiding an O(N) re-indexing pass on incremental
+  /// updates.
+  const SingleColumnLayoutViewModel.indexed({
+    this.padding = EdgeInsets.zero,
+    required this._componentViewModels,
+    required this._viewModelsByNodeId,
+  });
+
   SingleColumnLayoutViewModel({
     this.padding = EdgeInsets.zero,
     required this._componentViewModels,
-  })  : _viewModelsByNodeId = {} {
+  }) : _viewModelsByNodeId = {} {
     for (final componentViewModel in _componentViewModels) {
       _viewModelsByNodeId[componentViewModel.nodeId] = componentViewModel;
     }

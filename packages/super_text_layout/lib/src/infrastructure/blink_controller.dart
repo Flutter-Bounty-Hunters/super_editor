@@ -15,24 +15,6 @@ class BlinkController with ChangeNotifier {
   @visibleForTesting
   static var indeterminateAnimationsEnabled = true;
 
-  /// Creates a [BlinkController] that uses a [Ticker] to switch between visible
-  /// and invisible.
-  ///
-  /// If [animate] is `true`, the [opacity] smoothly fades over [fadeDuration]
-  /// when switching between visible and invisible. If [animate] is `false`, the
-  /// [opacity] snaps between `1.0` and `0.0`.
-  BlinkController({
-    required TickerProvider tickerProvider,
-    Duration flashPeriod = const Duration(milliseconds: 500),
-    bool animate = false,
-    Duration fadeDuration = const Duration(milliseconds: 200),
-  })  : _flashPeriod = flashPeriod,
-        _fadeDuration = fadeDuration,
-        _animate = animate,
-        _useTimer = false {
-    _ticker = tickerProvider.createTicker(_onTick);
-  }
-
   /// Creates a [BlinkController] that uses a [Timer] to wait during each
   /// opaque/transparent hold period.
   ///
@@ -50,6 +32,24 @@ class BlinkController with ChangeNotifier {
         _animate = animate,
         _useTimer = true {
     _ticker = tickerProvider?.createTicker(_onTick);
+  }
+
+  /// Creates a [BlinkController] that uses a [Ticker] to switch between visible
+  /// and invisible.
+  ///
+  /// If [animate] is `true`, the [opacity] smoothly fades over [fadeDuration]
+  /// when switching between visible and invisible. If [animate] is `false`, the
+  /// [opacity] snaps between `1.0` and `0.0`.
+  BlinkController({
+    required TickerProvider tickerProvider,
+    Duration flashPeriod = const Duration(milliseconds: 500),
+    bool animate = false,
+    Duration fadeDuration = const Duration(milliseconds: 200),
+  })  : _flashPeriod = flashPeriod,
+        _fadeDuration = fadeDuration,
+        _animate = animate,
+        _useTimer = false {
+    _ticker = tickerProvider.createTicker(_onTick);
   }
 
   @override

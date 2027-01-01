@@ -3,10 +3,12 @@ import "dart:ui";
 import "package:flutter/widgets.dart" show EdgeInsets, FocusNode;
 import "package:material_ui/material_ui.dart" show TextOverflow;
 import "package:super_editor/src/core/document.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/layout_single_column/layout_single_column.dart";
 import "package:super_editor/src/default_editor/list_items.dart";
 import "package:super_editor/src/default_editor/super_editor.dart";
 import "package:super_editor/src/default_editor/text.dart";
+import "package:super_editor/src/presentation/component_styler.dart";
 
 /// A [SuperEditorPlugin] that adds the concept of a "preview mode", intended for chat use-cases,
 /// where a user might open a chat screen with a draft message, and only the beginning of the
@@ -59,22 +61,32 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
     _previewStylePhase = ChatPreviewStylePhase(
       previewAdjusters: previewAdjusters,
     );
+    _previewComponentStyler = ChatPreviewComponentStyler(
+      previewAdjusters: previewAdjusters,
+    );
   }
 
   set previewAdjusters(List<PreviewComponentViewModelAdjuster> previewAdjusters) {
     _previewStylePhase.previewAdjusters
       ..clear()
       ..addAll(previewAdjusters);
+    _previewComponentStyler.previewAdjusters
+      ..clear()
+      ..addAll(previewAdjusters);
   }
 
   late final ChatPreviewStylePhase _previewStylePhase;
+  late final ChatPreviewComponentStyler _previewComponentStyler;
 
   /// Returns `true` if this plugin is currently restricting the editor visuals
   /// to "preview mode", or `false` if this plugin is doing nothing.
   bool get isInPreviewMode => _previewStylePhase.isInPreviewMode;
-  set isInPreviewMode(bool newValue) => _previewStylePhase.isInPreviewMode = newValue;
+  set isInPreviewMode(bool newValue) {
+    _previewStylePhase.isInPreviewMode = newValue;
+    _previewComponentStyler.isInPreviewMode = newValue;
+  }
 
-  set _isInPreviewMode(bool newValue) => _previewStylePhase.isInPreviewMode = newValue;
+  set _isInPreviewMode(bool newValue) => isInPreviewMode = newValue;
 
   var _isModeLocked = false;
 
@@ -119,6 +131,11 @@ class ChatPreviewModePlugin extends SuperEditorPlugin {
   @override
   List<SingleColumnLayoutStylePhase> get appendedStylePhases => <SingleColumnLayoutStylePhase>[
         _previewStylePhase,
+      ];
+
+  @override
+  List<ComponentStyler> get appendedComponentStylers => <ComponentStyler>[
+        _previewComponentStyler,
       ];
 }
 
@@ -177,6 +194,62 @@ class ChatPreviewStylePhase extends SingleColumnLayoutStylePhase {
       ],
       padding: viewModel.padding,
     );
+  }
+}
+
+/// An incremental [ComponentStyler] counterpart to [ChatPreviewStylePhase]
+/// that hides all nodes except the first node while [isInPreviewMode] is `true`.
+class ChatPreviewComponentStyler extends ComponentStyler {
+  ChatPreviewComponentStyler({
+    this._isInPreviewMode = false,
+    List<PreviewComponentViewModelAdjuster> previewAdjusters = const [],
+  }) : previewAdjusters = [...previewAdjusters];
+
+  bool _isInPreviewMode;
+  bool get isInPreviewMode => _isInPreviewMode;
+  set isInPreviewMode(bool newValue) {
+    if (newValue == _isInPreviewMode) {
+      return;
+    }
+
+    _isInPreviewMode = newValue;
+    markAllDirty();
+  }
+
+  final List<PreviewComponentViewModelAdjuster> previewAdjusters;
+
+  @override
+  InvalidationScope computeInvalidation(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    if (!_isInPreviewMode) {
+      return const InvalidationScope.none();
+    }
+
+    return BlockSelector.all.first().findAffectedNodes(document, changeLog);
+  }
+
+  @override
+  SingleColumnLayoutComponentViewModel? styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    if (!_isInPreviewMode) {
+      return viewModel;
+    }
+
+    if (document.firstOrNull?.id != node.id) {
+      // Omit all nodes after the first while in preview mode.
+      return null;
+    }
+
+    var firstViewModel = viewModel.copy();
+    for (final adjuster in previewAdjusters) {
+      firstViewModel = adjuster(document, firstViewModel);
+    }
+    return firstViewModel;
   }
 }
 

@@ -22,6 +22,8 @@ plugins:
   super_editor_lints:
     path: packages/super_editor_lints
     diagnostics:
+      avoid_local_functions: true
+      avoid_unnecessary_static_methods: true
       prefer_guard_clauses: true
       sort_statics_and_constructors_first: true
 
@@ -181,7 +183,6 @@ linter:
     - prefer_final_locals
     - prefer_for_elements_to_map_fromiterable
     - prefer_foreach
-    - prefer_function_declarations_over_variables
     - prefer_generic_function_type_aliases
     - prefer_if_elements_to_conditional_expressions
     - prefer_if_null_operators
@@ -299,6 +300,7 @@ linter:
 #   - omit_local_variable_types
 #   - package_prefixed_library_names
 #   - prefer_expression_function_bodies
+#   - prefer_function_declarations_over_variables (replaced by super_editor_lints/avoid_local_functions)
 #   - prefer_int_literals
 #   - prefer_mixin
 #   - prefer_relative_imports

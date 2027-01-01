@@ -9,17 +9,85 @@ The plugin is enabled for every project from the repo's root
 
 ## Rules
 
+### `avoid_local_functions`
+
+Disallows declaring functions inside other functions or methods, whether as a
+local function declaration (`void helper() {}`) or by binding a function literal
+to a local variable (`final helper = () {};`). Inline callbacks passed directly
+to other functions (e.g., `list.map((e) => ...)` or `onPressed: () {}`) are
+unaffected.
+
+```dart
+// Reported.
+void outer() {
+  void helper() {}
+  final other = () {};
+  helper();
+  other();
+}
+
+// Preferred: extract to a private method or top-level function.
+void outer() {
+  _helper();
+}
+
+void _helper() {}
+```
+
+To suppress the rule for a declaration:
+
+```dart
+// ignore: super_editor_lints/avoid_local_functions
+```
+
+### `avoid_unnecessary_static_methods`
+
+Disallows making private methods `static` when they are only used in instance
+contexts of their enclosing declaration and don't depend on non-`const` static
+state.
+
+Private `static` methods that are required to be `static` — such as methods
+referenced from constructor initializer lists, `factory` constructors, default
+parameter values, non-`late` or `static` field initializers, `const`
+expressions, annotations, public `static` members, outside their enclosing
+declaration, or methods accessing non-`const` static state — are unaffected.
+
+```dart
+// Reported.
+class A {
+  static int _double(int x) => x * 2;
+
+  int compute(int x) => _double(x);
+}
+
+// Preferred: make it an instance method.
+class A {
+  int compute(int x) => _double(x);
+
+  int _double(int x) => x * 2;
+}
+```
+
+To suppress the rule for a declaration:
+
+```dart
+// ignore: super_editor_lints/avoid_unnecessary_static_methods
+```
+
 ### `sort_statics_and_constructors_first`
 
 Orders the members of classes, enums, mixins, extensions, and extension types:
 
 1. Static fields, getters, and setters
 2. Static methods
-3. Constructors
-4. Everything else (instance fields, getters, setters, and methods)
+3. Factory constructors
+4. Non-private named constructors
+5. Default (unnamed) constructor
+6. Private named constructors
+7. Everything else (instance fields, getters, setters, and methods)
 
-This replaces the standard `sort_constructors_first` rule, which requires
-constructors to come before static members.
+This replaces the standard `sort_constructors_first` and
+`sort_unnamed_constructors_first` rules.
 
 ```dart
 class Good {
@@ -27,7 +95,13 @@ class Good {
 
   static Good fromJson(Map<String, Object?> json) => Good(json["size"] as int);
 
+  factory Good.zero() => Good(0);
+
+  Good.small() : this(1);
+
   Good(this.size);
+
+  Good._internal(this.size);
 
   final int size;
 }

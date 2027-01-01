@@ -285,15 +285,15 @@ class _TextSelectionToolbarItemsLayout extends MultiChildRenderObjectWidget {
 }
 
 class _TextSelectionToolbarItemsLayoutElement extends MultiChildRenderObjectElement {
-  static bool _shouldPaint(Element child) {
-    return (child.renderObject!.parentData! as ToolbarItemsParentData).shouldPaint;
-  }
-
   _TextSelectionToolbarItemsLayoutElement(super.widget);
 
   @override
   void debugVisitOnstageChildren(ElementVisitor visitor) {
     children.where(_shouldPaint).forEach(visitor);
+  }
+
+  bool _shouldPaint(Element child) {
+    return (child.renderObject!.parentData! as ToolbarItemsParentData).shouldPaint;
   }
 }
 
@@ -638,13 +638,6 @@ class AndroidPopoverToolbarContainer extends StatelessWidget {
   static const _defaultColorLight = Color(0xFFE2E2EA);
   static const _defaultColorDark = Color(0xFF33343A);
 
-  static Color _getColor(ColorScheme colorScheme) {
-    return switch (colorScheme.brightness) {
-      Brightness.light => _defaultColorLight,
-      Brightness.dark => _defaultColorDark,
-    };
-  }
-
   const AndroidPopoverToolbarContainer({super.key, required this.child});
 
   final Widget child;
@@ -662,6 +655,13 @@ class AndroidPopoverToolbarContainer extends StatelessWidget {
       type: MaterialType.card,
       child: child,
     );
+  }
+
+  Color _getColor(ColorScheme colorScheme) {
+    return switch (colorScheme.brightness) {
+      Brightness.light => _defaultColorLight,
+      Brightness.dark => _defaultColorDark,
+    };
   }
 }
 

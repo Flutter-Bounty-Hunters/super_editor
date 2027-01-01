@@ -16,6 +16,7 @@ import "package:super_editor/src/default_editor/text_tools.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
+import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 final _log = Logger(scope: "list_items.dart");
@@ -146,8 +147,84 @@ enum ListItemType {
   unordered,
 }
 
-class ListItemComponentBuilder implements ComponentBuilder {
+class ListItemComponentBuilder extends NodeComponentBuilder {
   const ListItemComponentBuilder();
+
+  @override
+  InvalidationScope computeInvalidation(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    final dirtyIds = <String>{};
+    final previousDocument = changeLog.previousDocument;
+
+    for (final change in changeLog.changes) {
+      if (change is NodeInsertedEvent) {
+        _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
+      } else if (change is NodeRemovedEvent) {
+        _markFollowingOrderedListItems(
+          document,
+          _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+          dirtyIds,
+        );
+      } else if (change is NodeMovedEvent) {
+        _markFollowingOrderedListItems(document, document.getNodeById(change.nodeId), dirtyIds);
+        _markFollowingOrderedListItems(
+          document,
+          _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+          dirtyIds,
+        );
+      } else if (change is NodeChangeEvent) {
+        final previousNode = previousDocument.getNodeById(change.nodeId);
+        final currentNode = document.getNodeById(change.nodeId);
+        if (previousNode == null || currentNode == null) {
+          continue;
+        }
+        if (previousNode is ListItemNode &&
+            currentNode is ListItemNode &&
+            previousNode.type == currentNode.type &&
+            previousNode.indent == currentNode.indent) {
+          // Content-only edit inside a list item cannot affect sibling ordinals.
+          continue;
+        }
+        if (previousNode is! ListItemNode && currentNode is! ListItemNode) {
+          continue;
+        }
+        _markFollowingOrderedListItems(document, document.getNodeAfterById(change.nodeId), dirtyIds);
+      }
+    }
+
+    if (dirtyIds.isEmpty) {
+      return const InvalidationScope.none();
+    }
+    return InvalidationScope.nodes(dirtyIds);
+  }
+
+  DocumentNode? _findSurvivingNodeAfter(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeAfterById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeAfterById(candidate.id);
+    }
+    return null;
+  }
+
+  void _markFollowingOrderedListItems(Document document, DocumentNode? startNode, Set<String> dirtyIds) {
+    var current = startNode;
+    while (current is ListItemNode) {
+      if (current.type == ListItemType.ordered) {
+        dirtyIds.add(current.id);
+      }
+      current = document.getNodeAfterById(current.id);
+    }
+  }
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(Document document, DocumentNode node) {

@@ -29,20 +29,17 @@ void main() {
       });
 
       testWidgets("can switch between clipping and not clipping at runtime", (tester) async {
-        Widget sheet(Clip clip) =>
-            FloatingShadowSheet(style: _style, editorSheetClipBehavior: clip, editorSheet: const _OverflowingBox());
-
         // Each call re-pumps the same tree, so the existing render object is updated
         // rather than replaced.
-        final hardEdge = await _pumpSheet(tester, sheet(Clip.hardEdge));
+        final hardEdge = await _pumpSheet(tester, _buildOverflowingSheet(Clip.hardEdge));
         final renderSheet = tester.renderObject(find.byType(FloatingShadowSheet));
         expect(hardEdge.colorAt(hardEdge.sheetCenterX, hardEdge.editorSheetTop - 5), _white);
 
-        final none = await _pumpSheet(tester, sheet(Clip.none));
+        final none = await _pumpSheet(tester, _buildOverflowingSheet(Clip.none));
         expect(tester.renderObject(find.byType(FloatingShadowSheet)), same(renderSheet));
         expect(none.colorAt(none.sheetCenterX, none.editorSheetTop - 5), _black);
 
-        final hardEdgeAgain = await _pumpSheet(tester, sheet(Clip.hardEdge));
+        final hardEdgeAgain = await _pumpSheet(tester, _buildOverflowingSheet(Clip.hardEdge));
         expect(tester.renderObject(find.byType(FloatingShadowSheet)), same(renderSheet));
         expect(hardEdgeAgain.colorAt(hardEdgeAgain.sheetCenterX, hardEdgeAgain.editorSheetTop - 5), _white);
       });
@@ -193,6 +190,9 @@ const _style = FloatingShadowSheetStyle(
   padding: EdgeInsets.only(left: 20, right: 20, top: 12, bottom: 8),
   shadow: FloatingEditorShadow(color: Color(0x00000000)),
 );
+
+Widget _buildOverflowingSheet(Clip clip) =>
+    FloatingShadowSheet(style: _style, editorSheetClipBehavior: clip, editorSheet: const _OverflowingBox());
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);

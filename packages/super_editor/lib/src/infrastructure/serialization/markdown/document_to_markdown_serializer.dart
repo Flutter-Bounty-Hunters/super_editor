@@ -413,117 +413,6 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
     underlineAttribution,
   };
 
-  /// Serializes style attributions into markdown syntax in a repeatable
-  /// order such that opening and closing styles match each other on
-  /// the opening and closing ends of a span.
-  static String _sortAndSerializeAttributions(Set<Attribution> attributions, AttributionVisitEvent event) {
-    const startOrder = [
-      codeAttribution,
-      boldAttribution,
-      italicsAttribution,
-      strikethroughAttribution,
-      underlineAttribution,
-    ];
-
-    final buffer = StringBuffer();
-    final encodingOrder = event == AttributionVisitEvent.start ? startOrder : startOrder.reversed;
-
-    for (final markdownStyleAttribution in encodingOrder) {
-      if (attributions.contains(markdownStyleAttribution)) {
-        buffer.write(_encodeMarkdownStyle(markdownStyleAttribution));
-      }
-    }
-
-    return buffer.toString();
-  }
-
-  static String _encodeMarkdownStyle(Attribution attribution) {
-    if (attribution == codeAttribution) {
-      return "`";
-    } else if (attribution == boldAttribution) {
-      return "**";
-    } else if (attribution == italicsAttribution) {
-      return "*";
-    } else if (attribution == strikethroughAttribution) {
-      return "~";
-    } else if (attribution == underlineAttribution) {
-      return "¬";
-    } else {
-      return "";
-    }
-  }
-
-  /// Checks for the presence of a link in the attributions and returns the characters necessary to represent it
-  /// at the open or closing boundary of the attribution, depending on the event.
-  static String _encodeLinkMarker(Set<Attribution> attributions, AttributionVisitEvent event) {
-    final linkAttributions = attributions.whereType<LinkAttribution?>();
-    if (linkAttributions.isNotEmpty) {
-      final linkAttribution = linkAttributions.first!;
-
-      if (event == AttributionVisitEvent.start) {
-        return "[";
-      } else {
-        return "](${linkAttribution.plainTextUri})";
-      }
-    }
-    return "";
-  }
-
-  /// Returns a copy of [attributedText] in which each run of a style in
-  /// [_stylesThatCantSurroundWhitespace] excludes whitespace at its start and end,
-  /// so that the Markdown syntax for the style is placed around the styled words.
-  static AttributedText _withoutStylesOnSurroundingWhitespace(AttributedText attributedText) {
-    final text = attributedText.toPlainText();
-    var trimmedText = attributedText;
-
-    for (final style in _stylesThatCantSurroundWhitespace) {
-      for (final run in _findStyleRuns(attributedText, style)) {
-        if (run.end >= text.length) {
-          // The run extends beyond the text, e.g., within an empty paragraph, so
-          // there's no text to trim. Leave the run as-is.
-          continue;
-        }
-
-        var start = run.start;
-        while (start <= run.end && _isWhitespace(text[start])) {
-          start += 1;
-        }
-        var end = run.end;
-        while (end >= start && _isWhitespace(text[end])) {
-          end -= 1;
-        }
-
-        if (start > run.start) {
-          trimmedText = trimmedText.removeAttribution(style, SpanRange(run.start, start - 1));
-        }
-        if (end < run.end) {
-          trimmedText = trimmedText.removeAttribution(style, SpanRange(end + 1, run.end));
-        }
-      }
-    }
-
-    return trimmedText;
-  }
-
-  /// Returns the ranges of text in [attributedText] that have the given [style], with
-  /// adjacent spans of the [style] combined into a single range.
-  static List<SpanRange> _findStyleRuns(AttributedText attributedText, Attribution style) {
-    final spans = attributedText.getAttributionSpansByFilter((attribution) => attribution == style).toList()
-      ..sort((a, b) => a.start.compareTo(b.start));
-
-    final runs = <SpanRange>[];
-    for (final span in spans) {
-      if (runs.isNotEmpty && span.start <= runs.last.end + 1) {
-        runs.last = SpanRange(runs.last.start, max(runs.last.end, span.end));
-      } else {
-        runs.add(SpanRange(span.start, span.end));
-      }
-    }
-    return runs;
-  }
-
-  static bool _isWhitespace(String character) => character.trim().isEmpty;
-
   late String _fullText;
   late StringBuffer _buffer;
   late int _bufferCursor;
@@ -588,6 +477,117 @@ class AttributedTextMarkdownSerializer extends AttributionVisitor {
       _writeTextToBuffer(_fullText.substring(_bufferCursor));
     }
   }
+
+  /// Serializes style attributions into markdown syntax in a repeatable
+  /// order such that opening and closing styles match each other on
+  /// the opening and closing ends of a span.
+  String _sortAndSerializeAttributions(Set<Attribution> attributions, AttributionVisitEvent event) {
+    const startOrder = [
+      codeAttribution,
+      boldAttribution,
+      italicsAttribution,
+      strikethroughAttribution,
+      underlineAttribution,
+    ];
+
+    final buffer = StringBuffer();
+    final encodingOrder = event == AttributionVisitEvent.start ? startOrder : startOrder.reversed;
+
+    for (final markdownStyleAttribution in encodingOrder) {
+      if (attributions.contains(markdownStyleAttribution)) {
+        buffer.write(_encodeMarkdownStyle(markdownStyleAttribution));
+      }
+    }
+
+    return buffer.toString();
+  }
+
+  String _encodeMarkdownStyle(Attribution attribution) {
+    if (attribution == codeAttribution) {
+      return "`";
+    } else if (attribution == boldAttribution) {
+      return "**";
+    } else if (attribution == italicsAttribution) {
+      return "*";
+    } else if (attribution == strikethroughAttribution) {
+      return "~";
+    } else if (attribution == underlineAttribution) {
+      return "¬";
+    } else {
+      return "";
+    }
+  }
+
+  /// Checks for the presence of a link in the attributions and returns the characters necessary to represent it
+  /// at the open or closing boundary of the attribution, depending on the event.
+  String _encodeLinkMarker(Set<Attribution> attributions, AttributionVisitEvent event) {
+    final linkAttributions = attributions.whereType<LinkAttribution?>();
+    if (linkAttributions.isNotEmpty) {
+      final linkAttribution = linkAttributions.first!;
+
+      if (event == AttributionVisitEvent.start) {
+        return "[";
+      } else {
+        return "](${linkAttribution.plainTextUri})";
+      }
+    }
+    return "";
+  }
+
+  /// Returns a copy of [attributedText] in which each run of a style in
+  /// [_stylesThatCantSurroundWhitespace] excludes whitespace at its start and end,
+  /// so that the Markdown syntax for the style is placed around the styled words.
+  AttributedText _withoutStylesOnSurroundingWhitespace(AttributedText attributedText) {
+    final text = attributedText.toPlainText();
+    var trimmedText = attributedText;
+
+    for (final style in _stylesThatCantSurroundWhitespace) {
+      for (final run in _findStyleRuns(attributedText, style)) {
+        if (run.end >= text.length) {
+          // The run extends beyond the text, e.g., within an empty paragraph, so
+          // there's no text to trim. Leave the run as-is.
+          continue;
+        }
+
+        var start = run.start;
+        while (start <= run.end && _isWhitespace(text[start])) {
+          start += 1;
+        }
+        var end = run.end;
+        while (end >= start && _isWhitespace(text[end])) {
+          end -= 1;
+        }
+
+        if (start > run.start) {
+          trimmedText = trimmedText.removeAttribution(style, SpanRange(run.start, start - 1));
+        }
+        if (end < run.end) {
+          trimmedText = trimmedText.removeAttribution(style, SpanRange(end + 1, run.end));
+        }
+      }
+    }
+
+    return trimmedText;
+  }
+
+  /// Returns the ranges of text in [attributedText] that have the given [style], with
+  /// adjacent spans of the [style] combined into a single range.
+  List<SpanRange> _findStyleRuns(AttributedText attributedText, Attribution style) {
+    final spans = attributedText.getAttributionSpansByFilter((attribution) => attribution == style).toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+
+    final runs = <SpanRange>[];
+    for (final span in spans) {
+      if (runs.isNotEmpty && span.start <= runs.last.end + 1) {
+        runs.last = SpanRange(runs.last.start, max(runs.last.end, span.end));
+      } else {
+        runs.add(SpanRange(span.start, span.end));
+      }
+    }
+    return runs;
+  }
+
+  bool _isWhitespace(String character) => character.trim().isEmpty;
 
   /// Writes the given [text] to [_buffer].
   ///

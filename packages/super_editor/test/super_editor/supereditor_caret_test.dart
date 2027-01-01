@@ -508,27 +508,14 @@ void main() {
         );
         addTearDown(editor.dispose);
 
-        Widget buildApp({required bool builderAnimateCaretBlink}) {
-          return MaterialApp(
-            home: Scaffold(
-              body: SuperEditorIosControlsScope(
-                controller: iosControlsController,
-                child: SuperEditor(
-                  editor: editor,
-                  documentOverlayBuilders: [
-                    const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
-                    SuperEditorIosHandlesDocumentLayerBuilder(
-                      animateCaretBlink: builderAnimateCaretBlink,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
         // Builder sets animateCaretBlink: true, overriding controller's false.
-        await tester.pumpWidget(buildApp(builderAnimateCaretBlink: true));
+        await tester.pumpWidget(
+          _buildIosHandlesBlinkApp(
+            editor: editor,
+            iosControlsController: iosControlsController,
+            builderAnimateCaretBlink: true,
+          ),
+        );
 
         await tester.tap(find.byType(SuperEditor));
         await tester.pump();
@@ -544,7 +531,13 @@ void main() {
         expect(SuperEditorInspector.caretOpacity(), closeTo(0.5, 0.01));
 
         // Rebuilding with animateCaretBlink: false mid-fade snaps opacity and disables animation.
-        await tester.pumpWidget(buildApp(builderAnimateCaretBlink: false));
+        await tester.pumpWidget(
+          _buildIosHandlesBlinkApp(
+            editor: editor,
+            iosControlsController: iosControlsController,
+            builderAnimateCaretBlink: false,
+          ),
+        );
         expect(SuperEditorInspector.caretOpacity(), 0.0);
 
         // Next blink snaps directly back to 1.0.
@@ -774,4 +767,27 @@ Future<void> _resizeWindow({
     tester.view.physicalSize = currentScreenSize;
     await tester.pumpAndSettle();
   }
+}
+
+Widget _buildIosHandlesBlinkApp({
+  required Editor editor,
+  required SuperEditorIosControlsController iosControlsController,
+  required bool builderAnimateCaretBlink,
+}) {
+  return MaterialApp(
+    home: Scaffold(
+      body: SuperEditorIosControlsScope(
+        controller: iosControlsController,
+        child: SuperEditor(
+          editor: editor,
+          documentOverlayBuilders: [
+            const SuperEditorIosToolbarFocalPointDocumentLayerBuilder(),
+            SuperEditorIosHandlesDocumentLayerBuilder(
+              animateCaretBlink: builderAnimateCaretBlink,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

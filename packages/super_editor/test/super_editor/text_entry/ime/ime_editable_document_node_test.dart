@@ -1203,15 +1203,13 @@ class _TwoCellComponentState extends State<_TwoCellComponent> with DocumentCompo
 
   @override
   Widget build(BuildContext context) {
-    TextStyle styleBuilder(Set<Attribution> _) => const TextStyle(color: Color(0xFF000000), fontSize: 16);
-
     return Row(
       children: [
         Expanded(
           child: TextComponent(
             key: _cellKeys[0],
             text: AttributedText(widget.left),
-            textStyleBuilder: styleBuilder,
+            textStyleBuilder: _styleBuilder,
             selectionColor: widget.selectionColor,
           ),
         ),
@@ -1219,11 +1217,13 @@ class _TwoCellComponentState extends State<_TwoCellComponent> with DocumentCompo
           child: TextComponent(
             key: _cellKeys[1],
             text: AttributedText(widget.right),
-            textStyleBuilder: styleBuilder,
+            textStyleBuilder: _styleBuilder,
             selectionColor: widget.selectionColor,
           ),
         ),
       ],
     );
   }
+
+  TextStyle _styleBuilder(Set<Attribution> _) => const TextStyle(color: Color(0xFF000000), fontSize: 16);
 }

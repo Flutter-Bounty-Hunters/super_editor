@@ -153,6 +153,7 @@ export "src/infrastructure/sliver_hybrid_stack.dart";
 export "src/infrastructure/strings.dart";
 export "src/infrastructure/text_input.dart";
 export "src/infrastructure/touch_controls.dart";
+export "src/presentation/presentation.dart";
 export "src/super_reader/read_only_document_android_touch_interactor.dart";
 export "src/super_reader/read_only_document_ios_touch_interactor.dart";
 export "src/super_reader/read_only_document_keyboard_interactor.dart";

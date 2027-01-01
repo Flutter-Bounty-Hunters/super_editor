@@ -60,10 +60,9 @@ void main() {
         fixture.editor.dispose();
 
         // Caller owns customHistory, so it must still be alive after Editor.dispose().
-        void listener() {}
         customHistory
-          ..addListener(listener)
-          ..removeListener(listener)
+          ..addListener(_noOpListener)
+          ..removeListener(_noOpListener)
           ..dispose();
       });
 
@@ -1077,3 +1076,5 @@ class _FakeTextInputConnection extends Fake implements TextInputConnection {
     editingStates.add(value);
   }
 }
+
+void _noOpListener() {}

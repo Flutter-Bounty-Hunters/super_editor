@@ -5,8 +5,6 @@ import "package:super_keyboard/super_keyboard.dart";
 
 void main() {
   group("SuperKeyboardIOS > getKeyboardSnapshot() >", () {
-    const channel = MethodChannel("super_keyboard_ios");
-
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
       // SuperKeyboardIOS asserts that it's only created on iOS.
@@ -15,18 +13,11 @@ void main() {
 
     tearDown(() {
       debugDefaultTargetPlatformOverride = null;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
     });
 
-    void reportSnapshot(Map<String, Object?> snapshot) {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, "getKeyboardSnapshot");
-        return snapshot;
-      });
-    }
-
     test("reports the active input mode and the connected physical keyboard", () async {
-      reportSnapshot({
+      _reportSnapshot({
         "textInputMode": {"primaryLanguage": "en-US"},
         "coalesced": {"vendorName": "Magic Keyboard", "productCategory": "Keyboard"},
       });
@@ -44,7 +35,7 @@ void main() {
 
     test("reports values that iOS doesn't provide as null", () async {
       // The input mode has no primary language, and the keyboard has no vendor name.
-      reportSnapshot({
+      _reportSnapshot({
         "textInputMode": {"primaryLanguage": null},
         "coalesced": {"vendorName": null, "productCategory": "Keyboard"},
       });
@@ -58,7 +49,7 @@ void main() {
 
     test("reports no input mode or physical keyboard", () async {
       // No text input has focus, and no physical keyboard is connected, or it's before iOS 14.
-      reportSnapshot({
+      _reportSnapshot({
         "textInputMode": null,
         "coalesced": null,
       });
@@ -67,5 +58,14 @@ void main() {
 
       expect(snapshot, const IOSKeyboardSnapshot(textInputMode: null, coalesced: null));
     });
+  });
+}
+
+const _channel = MethodChannel("super_keyboard_ios");
+
+void _reportSnapshot(Map<String, Object?> snapshot) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (call) async {
+    expect(call.method, "getKeyboardSnapshot");
+    return snapshot;
   });
 }

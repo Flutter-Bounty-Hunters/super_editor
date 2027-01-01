@@ -9,12 +9,14 @@ import "package:analyzer/error/error.dart";
 ///
 ///  1. Static fields, getters, and setters.
 ///  2. Static methods.
-///  3. Constructors.
-///  4. Everything else.
+///  3. Factory constructors.
+///  4. Non-private named constructors.
+///  5. Default (unnamed) constructor.
+///  6. Private named constructors.
+///  7. Everything else.
 ///
-/// This is the same as the standard `sort_constructors_first` rule, except
-/// that static members go above constructors, with static properties above
-/// static methods.
+/// This replaces the standard `sort_constructors_first` and
+/// `sort_unnamed_constructors_first` rules.
 class SortStaticsAndConstructorsFirst extends AnalysisRule {
   static const code = LintCode(
     "sort_statics_and_constructors_first",
@@ -25,7 +27,8 @@ class SortStaticsAndConstructorsFirst extends AnalysisRule {
   SortStaticsAndConstructorsFirst()
       : super(
           name: "sort_statics_and_constructors_first",
-          description: "Declare static properties first, then static methods, then constructors, "
+          description: "Declare static properties first, then static methods, then factory constructors, "
+              "then named constructors, then the unnamed constructor, then private constructors, "
               "then all other members.",
         );
 
@@ -48,7 +51,10 @@ class SortStaticsAndConstructorsFirst extends AnalysisRule {
 enum _MemberGroup {
   staticProperty("static properties"),
   staticMethod("static methods"),
+  factoryConstructor("factory constructors"),
+  namedConstructor("named constructors"),
   constructor("constructors"),
+  privateConstructor("private constructors"),
   instanceMember("instance members");
 
   static _MemberGroup of(ClassMember member) {
@@ -60,6 +66,10 @@ enum _MemberGroup {
         return staticProperty;
       case MethodDeclaration(isStatic: true):
         return staticMethod;
+      case ConstructorDeclaration(factoryKeyword: != null):
+        return factoryConstructor;
+      case ConstructorDeclaration(:final name?):
+        return Identifier.isPrivateName(name.lexeme) ? privateConstructor : namedConstructor;
       case ConstructorDeclaration():
         return constructor;
       default:

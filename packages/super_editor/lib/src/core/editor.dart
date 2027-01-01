@@ -922,16 +922,6 @@ extension StandardEditablesInContext on EditContext {
 
 /// An in-memory, mutable [Document].
 class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotEditable {
-  /// Creates an in-memory, mutable version of a [Document].
-  ///
-  /// Initializes the content of this [MutableDocument] with the given [nodes],
-  /// if provided, or empty content otherwise.
-  MutableDocument({
-    List<DocumentNode>? nodes,
-  }) : _nodes = nodes ?? [] {
-    _refreshNodeIdCaches();
-  }
-
   /// Creates an [Document] with a single [ParagraphNode].
   ///
   /// Optionally, takes in a [nodeId] for the [ParagraphNode].
@@ -944,6 +934,16 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
         ),
       ],
     );
+  }
+
+  /// Creates an in-memory, mutable version of a [Document].
+  ///
+  /// Initializes the content of this [MutableDocument] with the given [nodes],
+  /// if provided, or empty content otherwise.
+  MutableDocument({
+    List<DocumentNode>? nodes,
+  }) : _nodes = nodes ?? [] {
+    _refreshNodeIdCaches();
   }
 
   void dispose() {
@@ -959,10 +959,26 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   bool get isEmpty => _nodes.isEmpty;
 
   /// Maps a node id to its index in the node list.
-  final Map<String, int> _nodeIndicesById = {};
+  ///
+  /// Replaced with a fresh map on structural mutations whenever a previously
+  /// emitted [DocumentSnapshot] is sharing this map instance.
+  Map<String, int> _nodeIndicesById = {};
 
   /// Maps a node id to its node.
   final Map<String, DocumentNode> _nodesById = {};
+
+  /// Copy-on-write snapshot of [_nodes] captured on the first mutation of the
+  /// current transaction, used to construct [DocumentChangeLog.previousDocument].
+  List<DocumentNode>? _preTransactionNodes;
+
+  /// Copy-on-write snapshot of [_nodeIndicesById] captured alongside
+  /// [_preTransactionNodes].
+  Map<String, int>? _preTransactionNodeIndicesById;
+
+  /// Whether [_nodeIndicesById] is shared with a captured or emitted
+  /// [DocumentSnapshot] and therefore must be replaced rather than
+  /// mutated in place on structural changes.
+  var _isIndexMapShared = false;
 
   final _listeners = <DocumentChangeListener>[];
 
@@ -1055,9 +1071,19 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     return _nodes.sublist(from, to + 1);
   }
 
+  void _capturePreTransactionSnapshotIfNeeded() {
+    if (_preTransactionNodes != null || _listeners.isEmpty) {
+      return;
+    }
+    _preTransactionNodes = List<DocumentNode>.unmodifiable(_nodes);
+    _preTransactionNodeIndicesById = _nodeIndicesById;
+    _isIndexMapShared = true;
+  }
+
   /// Inserts the given [node] into the [Document] at the given [index].
   void insertNodeAt(int index, DocumentNode node) {
     if (index <= _nodes.length) {
+      _capturePreTransactionSnapshotIfNeeded();
       _nodes.insert(index, node);
       _refreshNodeIdCaches();
     }
@@ -1069,6 +1095,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     required DocumentNode newNode,
   }) {
     final nodeIndex = getNodeIndexById(existingNodeId);
+    _capturePreTransactionSnapshotIfNeeded();
     _nodes.insert(nodeIndex, newNode);
     _refreshNodeIdCaches();
   }
@@ -1080,6 +1107,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   }) {
     final nodeIndex = getNodeIndexById(existingNodeId);
     if (nodeIndex >= 0 && nodeIndex < _nodes.length) {
+      _capturePreTransactionSnapshotIfNeeded();
       _nodes.insert(nodeIndex + 1, newNode);
       _refreshNodeIdCaches();
     }
@@ -1087,6 +1115,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
   /// Adds [node] to the end of the document.
   void add(DocumentNode node) {
+    _capturePreTransactionSnapshotIfNeeded();
     _nodes.insert(_nodes.length, node);
 
     // The node list changed, we need to update the map to consider the new indices.
@@ -1096,6 +1125,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   /// Deletes the node at the given [index].
   void deleteNodeAt(int index) {
     if (index >= 0 && index < _nodes.length) {
+      _capturePreTransactionSnapshotIfNeeded();
       _nodes.removeAt(index);
       _refreshNodeIdCaches();
     } else {
@@ -1113,6 +1143,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
       return false;
     }
 
+    _capturePreTransactionSnapshotIfNeeded();
     _nodes.removeAt(index);
     _refreshNodeIdCaches();
 
@@ -1121,6 +1152,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
   /// Deletes all nodes from the [Document].
   void clear() {
+    _capturePreTransactionSnapshotIfNeeded();
     _nodes.clear();
     _refreshNodeIdCaches();
   }
@@ -1135,6 +1167,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
       throw Exception("Could not find node with nodeId: $nodeId");
     }
 
+    _capturePreTransactionSnapshotIfNeeded();
     if (_nodes.remove(node)) {
       _nodes.insert(targetIndex, node);
       _refreshNodeIdCaches();
@@ -1148,14 +1181,16 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     required DocumentNode newNode,
   }) {
     final index = _nodes.indexOf(oldNode);
-
-    if (index >= 0) {
-      _nodes
-        ..removeAt(index)
-        ..insert(index, newNode);
-      _refreshNodeIdCaches();
-    } else {
+    if (index < 0) {
       throw Exception("Could not find oldNode: ${oldNode.id}");
+    }
+
+    _capturePreTransactionSnapshotIfNeeded();
+    _nodes[index] = newNode;
+    if (oldNode.id == newNode.id) {
+      _nodesById[newNode.id] = newNode;
+    } else {
+      _refreshNodeIdCaches();
     }
   }
 
@@ -1167,14 +1202,17 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
     DocumentNode newNode,
   ) {
     final index = getNodeIndexById(nodeId);
-
-    if (index >= 0) {
-      _nodes
-        ..removeAt(index)
-        ..insert(index, newNode);
-      _refreshNodeIdCaches();
-    } else {
+    if (index < 0) {
       throw Exception("Could not find node with ID: $nodeId");
+    }
+
+    final oldNode = _nodes[index];
+    _capturePreTransactionSnapshotIfNeeded();
+    _nodes[index] = newNode;
+    if (oldNode.id == newNode.id) {
+      _nodesById[nodeId] = newNode;
+    } else {
+      _refreshNodeIdCaches();
     }
   }
 
@@ -1221,17 +1259,43 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
   @override
   void onTransactionStart() {
-    // no-op
+    _preTransactionNodes = null;
+    _preTransactionNodeIndicesById = null;
   }
 
   @override
   void onTransactionEnd(List<EditEvent> edits) {
-    final documentChanges = edits.whereType<DocumentEdit>().map((edit) => edit.change).toList();
-    if (documentChanges.isEmpty) {
+    final documentChanges = <DocumentChange>[];
+    for (final edit in edits) {
+      if (edit is DocumentEdit) {
+        documentChanges.add(edit.change);
+      }
+    }
+
+    final previousNodes = _preTransactionNodes;
+    final previousNodeIndicesById = _preTransactionNodeIndicesById;
+    _preTransactionNodes = null;
+    _preTransactionNodeIndicesById = null;
+
+    if (documentChanges.isEmpty || _listeners.isEmpty) {
       return;
     }
 
-    final changeLog = DocumentChangeLog(documentChanges);
+    final DocumentSnapshot previousDocument;
+    if (previousNodes != null && previousNodeIndicesById != null) {
+      previousDocument = DocumentSnapshot.fromUnmodifiable(
+        previousNodes,
+        previousNodeIndicesById,
+      );
+    } else {
+      _isIndexMapShared = true;
+      previousDocument = DocumentSnapshot.fromUnmodifiable(
+        List<DocumentNode>.unmodifiable(_nodes),
+        _nodeIndicesById,
+      );
+    }
+
+    final changeLog = DocumentChangeLog(previousDocument, documentChanges);
     for (final listener in _listeners) {
       listener(changeLog);
     }
@@ -1250,6 +1314,8 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
       return const [];
     }
 
+    _capturePreTransactionSnapshotIfNeeded();
+
     final targetNodesById = <String, DocumentNode>{};
     final targetIndicesById = <String, int>{};
     for (var i = 0; i < snapshot.length; i += 1) {
@@ -1260,10 +1326,14 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
     final events = <EditEvent>[];
 
-    // Emit removals for nodes present now that do not exist in the target snapshot.
-    for (final currentNode in _nodes) {
+    for (var index = _nodes.length - 1; index >= 0; index -= 1) {
+      final currentNode = _nodes[index];
       if (!targetNodesById.containsKey(currentNode.id)) {
-        events.add(DocumentEdit(NodeRemovedEvent(currentNode.id, currentNode)));
+        events.add(
+          DocumentEdit(
+            NodeRemovedEvent(currentNode.id, currentNode),
+          ),
+        );
       }
     }
 
@@ -1336,7 +1406,12 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   ///
   /// All the maps are cleared and re-populated.
   void _refreshNodeIdCaches() {
-    _nodeIndicesById.clear();
+    if (_isIndexMapShared) {
+      _nodeIndicesById = {};
+      _isIndexMapShared = false;
+    } else {
+      _nodeIndicesById.clear();
+    }
     _nodesById.clear();
     for (var i = 0; i < _nodes.length; i++) {
       final node = _nodes[i];

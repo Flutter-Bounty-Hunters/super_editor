@@ -7,6 +7,7 @@ import "package:super_editor/src/core/document_layout.dart";
 import "package:super_editor/src/core/document_selection.dart";
 import "package:super_editor/src/core/edit_context.dart";
 import "package:super_editor/src/core/editor.dart";
+import "package:super_editor/src/core/styles.dart";
 import "package:super_editor/src/default_editor/attributions.dart";
 import "package:super_editor/src/default_editor/blocks/indentation.dart";
 import "package:super_editor/src/default_editor/box_component.dart";
@@ -21,6 +22,7 @@ import "package:super_editor/src/infrastructure/composable_text.dart";
 import "package:super_editor/src/infrastructure/key_event_extensions.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_editor/src/infrastructure/platforms/platform.dart";
+import "package:super_editor/src/presentation/node_component_builder.dart";
 import "package:super_text_layout/super_text_layout.dart";
 
 @immutable
@@ -119,7 +121,7 @@ class ParagraphNode extends TextNode {
   int get hashCode => super.hashCode ^ indent.hashCode;
 }
 
-class ParagraphComponentBuilder implements ComponentBuilder {
+class ParagraphComponentBuilder extends NodeComponentBuilder {
   const ParagraphComponentBuilder();
 
   @override
@@ -325,17 +327,6 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
   /// the document.
   static bool showHintInOnlyNode(Document document, ParagraphNode node) => document.length == 1;
 
-  @Deprecated("Use HintComponentBuilder.plainText() or HintComponentBuilder.richText() instead")
-  const HintComponentBuilder(
-    String hint,
-    TextStyle Function(BuildContext) hintStyleBuilder,
-  )   : _plainTextHint = hint,
-        _richTextHint = null,
-        _hintTextStyle = null,
-        _hintStyleBuilder = null,
-        _deprecatedHintStyleBuilder = hintStyleBuilder,
-        shouldShowHint = showHintInOnlyNode;
-
   /// Creates a [HintComponentBuilder] that displays the given plain text [hint].
   ///
   /// Provide either a [hintTextStyle], or a [hintStyleBuilder], to style the hint on top of
@@ -375,6 +366,17 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
         _hintStyleBuilder = hintStyleBuilder,
         _deprecatedHintStyleBuilder = null;
 
+  @Deprecated("Use HintComponentBuilder.plainText() or HintComponentBuilder.richText() instead")
+  const HintComponentBuilder(
+    String hint,
+    TextStyle Function(BuildContext) hintStyleBuilder,
+  )   : _plainTextHint = hint,
+        _richTextHint = null,
+        _hintTextStyle = null,
+        _hintStyleBuilder = null,
+        _deprecatedHintStyleBuilder = hintStyleBuilder,
+        shouldShowHint = showHintInOnlyNode;
+
   // Only one of these is non-null, depending on the constructor. The hint is stored as
   // given, rather than as an AttributedText, so that the constructors can be const.
   final String? _plainTextHint;
@@ -402,6 +404,24 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
       return _hintStyleBuilder(context, attributions, baseStyle);
     }
     return _hintTextStyle ?? const TextStyle();
+  }
+
+  @override
+  InvalidationScope computeInvalidation(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    if (shouldShowHint != showHintInOnlyNode) {
+      // Custom `shouldShowHint` delegates may inspect arbitrary nodes in the document.
+      return const InvalidationScope.all();
+    }
+
+    final wasSingleNode = changeLog.previousDocument.nodeCount == 1;
+    final isSingleNode = document.nodeCount == 1;
+    if (wasSingleNode != isSingleNode && document.firstOrNull != null) {
+      return InvalidationScope.nodes({document.firstOrNull!.id});
+    }
+    return const InvalidationScope.none();
   }
 
   @override

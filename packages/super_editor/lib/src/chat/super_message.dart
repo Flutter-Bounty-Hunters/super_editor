@@ -33,6 +33,7 @@ import "package:super_editor/src/infrastructure/flutter/empty_box.dart";
 import "package:super_editor/src/infrastructure/keyboard.dart";
 import "package:super_editor/src/infrastructure/platforms/ios/ios_document_controls.dart";
 import "package:super_editor/src/infrastructure/platforms/mobile_documents.dart";
+import "package:super_editor/src/presentation/presentation.dart";
 import "package:super_editor/src/super_reader/read_only_document_keyboard_interactor.dart";
 import "package:super_editor/src/super_reader/super_reader.dart";
 
@@ -55,6 +56,8 @@ class SuperMessage extends StatefulWidget {
     required this.editor,
     SuperMessageStyles? styles,
     this.customStylePhases = const [],
+    this.componentStylers = const [],
+    this.useIncrementalPresenter = false,
     this.documentUnderlayBuilders = const [],
     this.documentOverlayBuilders = defaultSuperMessageDocumentOverlayBuilders,
     this.selectionLayerLinks,
@@ -64,13 +67,20 @@ class SuperMessage extends StatefulWidget {
     List<DocumentKeyboardAction>? keyboardActions,
     this.createOverlayControlsClipper,
     List<ComponentBuilder> componentBuilders = defaultComponentBuilders,
+    List<NodeComponentBuilder>? nodeComponentBuilders,
     this.plugins = const {},
     this.debugPaint = const DebugPaintConfig(),
-  })  : styles = styles ?? SuperMessageStyles.lightAndDark(),
+  })  : assert(
+          componentStylers.isEmpty || customStylePhases.isEmpty,
+          "Provide either componentStylers (incremental presenter) or customStylePhases (legacy presenter), not both.",
+        ),
+        styles = styles ?? SuperMessageStyles.lightAndDark(),
         keyboardActions = keyboardActions ?? superMessageDefaultKeyboardActions,
+        _explicitIncrementalOptIn =
+            useIncrementalPresenter || componentStylers.isNotEmpty || nodeComponentBuilders != null,
         componentBuilders = [
           for (final plugin in plugins) ...plugin.componentBuilders,
-          ...componentBuilders,
+          if (nodeComponentBuilders != null) ...nodeComponentBuilders else ...componentBuilders,
         ];
 
   final FocusNode? focusNode;
@@ -106,6 +116,16 @@ class SuperMessage extends StatefulWidget {
   /// table styleable. To accomplish this, you add a custom style phase that
   /// knows how to interpret and apply table styles for your visual table component.
   final List<SingleColumnLayoutStylePhase> customStylePhases;
+
+  /// Incremental per-node [ComponentStyler]s applied after the standard stylers
+  /// when using [DocumentPresenter].
+  final List<ComponentStyler> componentStylers;
+
+  /// Whether to use the incremental [DocumentPresenter] instead of the legacy
+  /// [SingleColumnLayoutPresenter].
+  final bool useIncrementalPresenter;
+
+  final bool _explicitIncrementalOptIn;
 
   /// Layers that are displayed beneath the document layout, aligned
   /// with the location and size of the document layout.
@@ -181,11 +201,8 @@ class _SuperMessageState extends State<SuperMessage> {
   final GlobalKey<State<StatefulWidget>> _documentLayoutKey = GlobalKey(debugLabel: "SuperMessage-DocumentLayout");
 
   Brightness? _mostRecentPresenterBrightness;
-  SingleColumnLayoutPresenter? _presenter;
-  late SingleColumnStylesheetStyler _docStylesheetStyler;
+  DocumentLayoutPresenter? _presenter;
   final _customUnderlineStyler = CustomUnderlineStyler();
-  late SingleColumnLayoutCustomComponentStyler _docLayoutPerComponentBlockStyler;
-  late SingleColumnLayoutSelectionStyler _docLayoutSelectionStyler;
 
   List<ContentTapDelegate> _contentTapHandlers = [];
 
@@ -249,9 +266,11 @@ class _SuperMessageState extends State<SuperMessage> {
     }
 
     if (widget.editor != oldWidget.editor ||
+        widget._explicitIncrementalOptIn != oldWidget._explicitIncrementalOptIn ||
         !const SetEquality<SuperMessagePlugin>().equals(widget.plugins, oldWidget.plugins) ||
         widget.styles != oldWidget.styles ||
         !const DeepCollectionEquality().equals(widget.customStylePhases, oldWidget.customStylePhases) ||
+        !const DeepCollectionEquality().equals(widget.componentStylers, oldWidget.componentStylers) ||
         !const DeepCollectionEquality().equals(widget.componentBuilders, oldWidget.componentBuilders)) {
       _initializePresenter();
     }
@@ -263,6 +282,8 @@ class _SuperMessageState extends State<SuperMessage> {
 
   @override
   void dispose() {
+    _presenter?.dispose();
+
     _focusNode.removeListener(_onFocusChange);
     if (widget.focusNode == null) {
       _focusNode.dispose();
@@ -299,41 +320,52 @@ class _SuperMessageState extends State<SuperMessage> {
       _presenter!.dispose();
     }
 
-    _docStylesheetStyler = SingleColumnStylesheetStyler(
-      stylesheet: _mostRecentPresenterBrightness == Brightness.dark
-          ? widget.styles.darkStylesheet
-          : widget.styles.lightStylesheet,
-    );
+    final isDark = _mostRecentPresenterBrightness == Brightness.dark;
+    final stylesheet = isDark ? widget.styles.darkStylesheet : widget.styles.lightStylesheet;
+    final selectionStyles = isDark ? widget.styles.darkSelectionStyles : widget.styles.lightSelectionStyles;
 
-    _docLayoutPerComponentBlockStyler = SingleColumnLayoutCustomComponentStyler();
-
-    _docLayoutSelectionStyler = SingleColumnLayoutSelectionStyler(
-      document: widget.editor.document,
-      selection: widget.editor.composer.selectionNotifier,
-      selectionStyles: _mostRecentPresenterBrightness == Brightness.dark
-          ? widget.styles.darkSelectionStyles
-          : widget.styles.lightSelectionStyles,
-      selectedTextColorStrategy: _mostRecentPresenterBrightness == Brightness.dark
-          ? widget.styles.darkStylesheet.selectedTextColorStrategy
-          : widget.styles.lightStylesheet.selectedTextColorStrategy,
-    );
-
-    _presenter = SingleColumnLayoutPresenter(
-      document: widget.editor.document,
-      componentBuilders: widget.componentBuilders,
-      pipeline: [
-        _docStylesheetStyler,
-        _docLayoutPerComponentBlockStyler,
-        _customUnderlineStyler,
-        ...widget.customStylePhases,
-        // Selection changes are very volatile. Put that phase last, just
-        // before the phases plugins want at the end, to minimize view model
-        // recalculations.
-        _docLayoutSelectionStyler,
-        for (final plugin in widget.plugins) //
-          ...plugin.appendedStylePhases,
-      ],
-    );
+    if (widget._explicitIncrementalOptIn) {
+      _presenter = DocumentPresenter(
+        document: widget.editor.document,
+        componentBuilders: widget.componentBuilders,
+        stylers: [
+          StylesheetComponentStyler(stylesheet: stylesheet),
+          CustomComponentStylesStyler(),
+          CustomUnderlineComponentStyler(),
+          ...widget.componentStylers,
+          SelectionComponentStyler(
+            document: widget.editor.document,
+            selection: widget.editor.composer.selectionNotifier,
+            selectionStyles: selectionStyles,
+            selectedTextColorStrategy: stylesheet.selectedTextColorStrategy,
+          ),
+          for (final plugin in widget.plugins) //
+            ...plugin.appendedComponentStylers,
+        ],
+      );
+    } else {
+      _presenter = SingleColumnLayoutPresenter(
+        document: widget.editor.document,
+        componentBuilders: widget.componentBuilders,
+        pipeline: [
+          SingleColumnStylesheetStyler(stylesheet: stylesheet),
+          SingleColumnLayoutCustomComponentStyler(),
+          _customUnderlineStyler,
+          ...widget.customStylePhases,
+          // Selection changes are very volatile. Put that phase last, just
+          // before the phases plugins want at the end, to minimize view model
+          // recalculations.
+          SingleColumnLayoutSelectionStyler(
+            document: widget.editor.document,
+            selection: widget.editor.composer.selectionNotifier,
+            selectionStyles: selectionStyles,
+            selectedTextColorStrategy: stylesheet.selectedTextColorStrategy,
+          ),
+          for (final plugin in widget.plugins) //
+            ...plugin.appendedStylePhases,
+        ],
+      );
+    }
 
     _messageContext = DocumentContext(
       editor: widget.editor,
@@ -591,6 +623,10 @@ abstract class SuperMessagePlugin {
   /// Custom style phases that are added to the very end of the message's
   /// style phases.
   List<SingleColumnLayoutStylePhase> get appendedStylePhases => const [];
+
+  /// Custom incremental [ComponentStyler]s added to the end of the message's
+  /// [DocumentPresenter] pipeline when incremental presentation is enabled.
+  List<ComponentStyler> get appendedComponentStylers => const [];
 }
 
 /// Creates an [Editor], which is nominally configured for a typical AI message,
@@ -747,14 +783,6 @@ const defaultSuperMessageDocumentOverlayBuilders = <SuperMessageDocumentLayerBui
 /// and selection styles, for both light and dark modes.
 @immutable
 class SuperMessageStyles {
-  const SuperMessageStyles({
-    required Stylesheet stylesheet,
-    required SelectionStyles selectionStyles,
-  })  : lightStylesheet = stylesheet,
-        lightSelectionStyles = selectionStyles,
-        darkStylesheet = stylesheet,
-        darkSelectionStyles = selectionStyles;
-
   SuperMessageStyles.lightAndDark({
     Stylesheet? lightStylesheet,
     SelectionStyles? lightSelectionStyles,
@@ -764,6 +792,14 @@ class SuperMessageStyles {
         lightSelectionStyles = lightSelectionStyles ?? defaultLightChatSelectionStyles,
         darkStylesheet = darkStylesheet ?? defaultDarkChatStylesheet,
         darkSelectionStyles = darkSelectionStyles ?? defaultDarkChatSelectionStyles;
+
+  const SuperMessageStyles({
+    required Stylesheet stylesheet,
+    required SelectionStyles selectionStyles,
+  })  : lightStylesheet = stylesheet,
+        lightSelectionStyles = selectionStyles,
+        darkStylesheet = stylesheet,
+        darkSelectionStyles = selectionStyles;
 
   final Stylesheet lightStylesheet;
   final SelectionStyles lightSelectionStyles;

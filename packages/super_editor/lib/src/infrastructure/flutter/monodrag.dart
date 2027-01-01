@@ -753,14 +753,14 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
     final VelocityEstimate? estimate = tracker.getVelocityEstimate();
 
     DragEndDetails? details;
-    final String Function() debugReport;
+    final String debugMessage;
     if (estimate == null) {
-      debugReport = () => "Could not estimate velocity.";
+      debugMessage = "Could not estimate velocity.";
     } else {
       details = considerFling(estimate, tracker.kind);
-      debugReport = (details != null)
-          ? () => "$estimate; fling at ${details!.velocity}."
-          : () => "$estimate; judged to not be a fling.";
+      debugMessage = (details != null)
+          ? "$estimate; fling at ${details.velocity}."
+          : "$estimate; judged to not be a fling.";
     }
     details ??= DragEndDetails(
       primaryVelocity: 0.0,
@@ -768,7 +768,7 @@ abstract class DragGestureRecognizer extends OneSequenceGestureRecognizer {
       localPosition: _finalPosition.local,
     );
 
-    invokeCallback<void>("onEnd", () => onEnd!(details!), debugReport: debugReport);
+    invokeCallback<void>("onEnd", () => onEnd!(details!), debugReport: () => debugMessage);
   }
 
   void _checkCancel() {

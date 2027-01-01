@@ -4,23 +4,14 @@ import "package:super_keyboard/super_keyboard.dart";
 
 void main() {
   group("SuperKeyboardAndroid > getKeyboardSnapshot() >", () {
-    const channel = MethodChannel("super_keyboard_android");
-
     setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
     tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
     });
 
-    void reportSnapshot(Map<String, Object?> snapshot) {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, "getKeyboardSnapshot");
-        return snapshot;
-      });
-    }
-
     test("reports the current input method, its package, and input devices", () async {
-      reportSnapshot({
+      _reportSnapshot({
         "currentInputMethodInfo": _gboardInputMethodInfo,
         "currentInputMethodSubtype": _englishSubtype,
         "defaultInputMethod": _gboardId,
@@ -59,7 +50,7 @@ void main() {
     test("reports values that older API levels don't have as null", () async {
       // Android 8, which has no getCurrentInputMethodInfo(), language tags, getLongVersionCode(),
       // isEnabled(), or isExternal().
-      reportSnapshot({
+      _reportSnapshot({
         "currentInputMethodInfo": null,
         "currentInputMethodSubtype": {
           ..._englishSubtype,
@@ -87,7 +78,7 @@ void main() {
     });
 
     test("reports no active keyboard or input devices", () async {
-      reportSnapshot({
+      _reportSnapshot({
         "currentInputMethodInfo": null,
         "currentInputMethodSubtype": null,
         "defaultInputMethod": null,
@@ -110,7 +101,7 @@ void main() {
     });
 
     test("throws when asked whether a device supports a source that wasn't recorded", () async {
-      reportSnapshot({
+      _reportSnapshot({
         "currentInputMethodInfo": null,
         "currentInputMethodSubtype": null,
         "defaultInputMethod": null,
@@ -128,6 +119,15 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+}
+
+const _channel = MethodChannel("super_keyboard_android");
+
+void _reportSnapshot(Map<String, Object?> snapshot) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (call) async {
+    expect(call.method, "getKeyboardSnapshot");
+    return snapshot;
   });
 }
 

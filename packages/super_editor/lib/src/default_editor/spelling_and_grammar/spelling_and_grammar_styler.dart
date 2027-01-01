@@ -145,6 +145,137 @@ class SpellingAndGrammarStyler extends SingleColumnLayoutStylePhase {
   }
 }
 
+/// An incremental [ComponentStyler] counterpart to [SpellingAndGrammarStyler]
+/// that applies spelling and grammar error underlines only to affected nodes.
+class SpellingAndGrammarComponentStyler extends ComponentStyler {
+  SpellingAndGrammarComponentStyler({
+    this._spellingErrorUnderlineStyle,
+    this._grammarErrorUnderlineStyle,
+    this.selectionHighlightColor,
+  });
+
+  UnderlineStyle? _spellingErrorUnderlineStyle;
+  set spellingErrorUnderlineStyle(UnderlineStyle? style) {
+    if (style == _spellingErrorUnderlineStyle) {
+      return;
+    }
+
+    _spellingErrorUnderlineStyle = style;
+    markNodesDirty(_errorsByNode.keys);
+  }
+
+  UnderlineStyle? _grammarErrorUnderlineStyle;
+  set grammarErrorUnderlineStyle(UnderlineStyle? style) {
+    if (style == _grammarErrorUnderlineStyle) {
+      return;
+    }
+
+    _grammarErrorUnderlineStyle = style;
+    markNodesDirty(_errorsByNode.keys);
+  }
+
+  var _overrideSelectionColor = false;
+
+  /// The color to use for the selection highlight when [overrideSelectionColor]
+  /// is active.
+  final Color? selectionHighlightColor;
+
+  void overrideSelectionColor() {
+    if (_overrideSelectionColor) {
+      return;
+    }
+    _overrideSelectionColor = true;
+    markNodesDirty(_errorsByNode.keys);
+  }
+
+  void useDefaultSelectionColor() {
+    if (!_overrideSelectionColor) {
+      return;
+    }
+    _overrideSelectionColor = false;
+    markNodesDirty(_errorsByNode.keys);
+  }
+
+  final _errorsByNode = <String, Set<TextError>>{};
+
+  Set<TextError> getErrorsForNode(String nodeId) =>
+      _errorsByNode[nodeId] != null ? Set<TextError>.from(_errorsByNode[nodeId]!) : {};
+
+  void addErrors(String nodeId, Set<TextError> errors) {
+    if (errors.isEmpty) {
+      return;
+    }
+    _errorsByNode[nodeId] ??= <TextError>{};
+    _errorsByNode[nodeId]!.addAll(errors);
+    markNodesDirty([nodeId]);
+  }
+
+  void clearSomeErrorsForNode(String nodeId, Set<TextError> errors) {
+    final nodeErrors = _errorsByNode[nodeId];
+    if (nodeErrors == null) {
+      return;
+    }
+    nodeErrors.removeAll(errors);
+    if (nodeErrors.isEmpty) {
+      _errorsByNode.remove(nodeId);
+    }
+    markNodesDirty([nodeId]);
+  }
+
+  void clearErrorsForNode(String nodeId) {
+    if (_errorsByNode.remove(nodeId) == null) {
+      return;
+    }
+    markNodesDirty([nodeId]);
+  }
+
+  void clearAllErrors() {
+    if (_errorsByNode.isEmpty) {
+      return;
+    }
+    final affectedNodes = _errorsByNode.keys.toList(growable: false);
+    _errorsByNode.clear();
+    markNodesDirty(affectedNodes);
+  }
+
+  @override
+  SingleColumnLayoutComponentViewModel styleComponent(
+    Document document,
+    DocumentNode node,
+    SingleColumnLayoutComponentViewModel viewModel,
+  ) {
+    final errors = _errorsByNode[node.id];
+    if (errors == null || errors.isEmpty) {
+      return viewModel;
+    }
+    if (viewModel is! TextComponentViewModel) {
+      editorSpellingAndGrammarLog
+          .warning("Tried to apply spelling/grammar errors to a non-text view model: ${viewModel.runtimeType}");
+      return viewModel;
+    }
+
+    final copy = viewModel.copy() as TextComponentViewModel;
+
+    final spellingErrors = errors.where((error) => error.type == TextErrorType.spelling);
+    if (_spellingErrorUnderlineStyle != null) {
+      copy.spellingErrorUnderlineStyle = _spellingErrorUnderlineStyle!;
+    }
+    copy.spellingErrors = spellingErrors.map((error) => error.range).toList();
+
+    if (_overrideSelectionColor && selectionHighlightColor != null) {
+      copy.selectionColor = selectionHighlightColor!;
+    }
+
+    final grammarErrors = errors.where((error) => error.type == TextErrorType.grammar);
+    if (_grammarErrorUnderlineStyle != null) {
+      copy.grammarErrorUnderlineStyle = _grammarErrorUnderlineStyle!;
+    }
+    copy.grammarErrors = grammarErrors.map((error) => error.range).toList();
+
+    return copy;
+  }
+}
+
 /// A spelling or grammar error within a [TextNode].
 ///
 /// Each error refers to the node with the error, the text range in the node that

@@ -63,7 +63,7 @@ class DocumentScaffold<ContextType> extends StatefulWidget {
 
   /// Presenter that computes styles for a single-column layout, e.g., component padding,
   /// text styles, selection.
-  final SingleColumnLayoutPresenter presenter;
+  final DocumentLayoutPresenter presenter;
 
   /// Priority list of widget factories that create instances of
   /// each visual component displayed in the document layout, e.g.,

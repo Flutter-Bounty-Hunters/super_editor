@@ -209,19 +209,19 @@ MatchesGoldenFile matchesGoldenFileWithPixelAllowance(Object key, int maxPixelMi
 /// [matchesGoldenFileWithPixelAllowance].
 class MatchesGoldenFileWithPixelAllowance extends MatchesGoldenFile {
   /// Creates a [MatchesGoldenFileWithPixelAllowance] that looks for a golden
-  /// file at the relative path within the [key] URI.
-  ///
-  /// The [key] URI should be a relative path from the executing test's
-  /// directory to the golden file, e.g., "goldens/my-golden-name.png".
-  MatchesGoldenFileWithPixelAllowance(super.key, this._maxPixelMismatchCount, [super.version]);
-
-  /// Creates a [MatchesGoldenFileWithPixelAllowance] that looks for a golden
   /// file at the relative [path].
   ///
   /// The [path] should be relative to the executing test's directory, e.g.,
   /// "goldens/my-golden-name.png".
   MatchesGoldenFileWithPixelAllowance.forStringPath(String path, this._maxPixelMismatchCount, [int? version])
       : super.forStringPath(path, version);
+
+  /// Creates a [MatchesGoldenFileWithPixelAllowance] that looks for a golden
+  /// file at the relative path within the [key] URI.
+  ///
+  /// The [key] URI should be a relative path from the executing test's
+  /// directory to the golden file, e.g., "goldens/my-golden-name.png".
+  MatchesGoldenFileWithPixelAllowance(super.key, this._maxPixelMismatchCount, [super.version]);
 
   final int _maxPixelMismatchCount;
 

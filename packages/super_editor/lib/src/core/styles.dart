@@ -1,4 +1,5 @@
 import "package:attributed_text/attributed_text.dart";
+import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
@@ -108,19 +109,83 @@ typedef AttributionStyleAdjuster = TextStyle Function(Set<Attribution> attributi
 /// on top of it. A `null` value means that the rule has no opinion about that
 /// key, so it leaves any earlier value in place.
 class StyleRule {
-  const StyleRule(this.selector, this.styler);
+  /// Creates a rule that applies a static map of [styles] to every block matching
+  /// [selector].
+  ///
+  /// Because this rule never reads other nodes from the document, incremental
+  /// presenters can restrict invalidation strictly to nodes affected by [selector].
+  const StyleRule.styles(this.selector, Map<String, dynamic> styles)
+      : _staticStyles = styles,
+        _nodeStyler = null,
+        _documentStyler = null;
+
+  /// Creates a rule that computes styles for a single matching [DocumentNode]
+  /// without reading other nodes in the document.
+  ///
+  /// Because cross-node dependencies live exclusively in [selector], incremental
+  /// presenters can restrict invalidation strictly to nodes affected by [selector].
+  const StyleRule.forNode(this.selector, NodeStyler styler)
+      : _nodeStyler = styler,
+        _staticStyles = null,
+        _documentStyler = null;
+
+  /// Creates a rule whose styles are generated from both the [Document] and [DocumentNode].
+  ///
+  /// Prefer [StyleRule.styles] or [StyleRule.forNode] so incremental presenters can
+  /// rely solely on [selector] for cross-node invalidation without falling back to
+  /// document-wide restyling.
+  const StyleRule(this.selector, Styler styler)
+      : _documentStyler = styler,
+        _nodeStyler = null,
+        _staticStyles = null;
 
   /// Selector that identifies document blocks that this rule should apply to.
   final BlockSelector selector;
 
+  final Styler? _documentStyler;
+  final NodeStyler? _nodeStyler;
+  final Map<String, dynamic>? _staticStyles;
+
+  /// Returns `true` if this rule's styler receives the whole [Document] and may
+  /// read arbitrary other nodes beyond what [selector] declares.
+  bool get hasDocumentDependency => _documentStyler != null;
+
   /// Styles the blocks that this rule applies to.
-  final Styler styler;
+  ///
+  /// Callers invoking [styler] directly should verify `selector.matches(document, node)`
+  /// first, or call [resolveStylesIfMatched] instead.
+  Styler get styler => _documentStyler ?? _resolveStyles;
+
+  /// Returns this rule's styles for [node] within [document] if [selector] matches
+  /// [node], or `null` if this rule does not apply to [node].
+  Map<String, dynamic>? resolveStylesIfMatched(Document document, DocumentNode node) {
+    if (!selector.matches(document, node)) {
+      return null;
+    }
+    return _resolveStyles(document, node);
+  }
+
+  Map<String, dynamic> _resolveStyles(Document document, DocumentNode node) {
+    if (_staticStyles != null) {
+      return _staticStyles;
+    }
+    if (_nodeStyler != null) {
+      return _nodeStyler(node);
+    }
+    return _documentStyler!(document, node);
+  }
 }
 
 /// Generates style metadata for the given [DocumentNode] within the [Document].
 ///
 /// See [Styles] for the list of available keys.
 typedef Styler = Map<String, dynamic> Function(Document, DocumentNode);
+
+/// Generates style metadata for a single [DocumentNode] without reading other
+/// nodes in the document.
+///
+/// See [Styles] for the list of available keys.
+typedef NodeStyler = Map<String, dynamic> Function(DocumentNode node);
 
 /// Selects blocks in a document that matches a given rule.
 class BlockSelector {
@@ -150,6 +215,7 @@ class BlockSelector {
         blockType: _blockType,
         precedingBlockType: precedingBlockType,
         followingBlockType: _followingBlockType,
+        indexMatcher: _indexMatcher,
       );
 
   /// Type of block that appears immediately after the desired block.
@@ -161,6 +227,7 @@ class BlockSelector {
         blockType: _blockType,
         precedingBlockType: _precedingBlockType,
         followingBlockType: followingBlockType,
+        indexMatcher: _indexMatcher,
       );
 
   final _BlockMatcher? _indexMatcher;
@@ -189,7 +256,7 @@ class BlockSelector {
   /// Returns `true` if this selector matches the block for the given [node], or
   /// `false`, otherwise.
   bool matches(Document document, DocumentNode node) {
-    if (_blockType != null && (node.getMetadataValue("blockType") as NamedAttribution?)?.name != _blockType) {
+    if (_blockType != null && node.blockType != _blockType) {
       return false;
     }
 
@@ -199,21 +266,179 @@ class BlockSelector {
 
     if (_precedingBlockType != null) {
       final nodeBefore = document.getNodeBeforeById(node.id);
-      if (nodeBefore == null ||
-          (nodeBefore.getMetadataValue("blockType") as NamedAttribution?)?.name != _precedingBlockType) {
+      if (nodeBefore == null || nodeBefore.blockType != _precedingBlockType) {
         return false;
       }
     }
 
     if (_followingBlockType != null) {
       final nodeAfter = document.getNodeAfterById(node.id);
-      if (nodeAfter == null ||
-          (nodeAfter.getMetadataValue("blockType") as NamedAttribution?)?.name != _followingBlockType) {
+      if (nodeAfter == null || nodeAfter.blockType != _followingBlockType) {
         return false;
       }
     }
 
     return true;
+  }
+
+  /// Returns the [InvalidationScope] describing any additional nodes in
+  /// [document] whose match status for this selector may have changed due to
+  /// [changeLog].
+  ///
+  /// Nodes that were directly inserted or modified in [changeLog] are assumed to
+  /// already be invalidated by the caller and do not need to be repeated here.
+  ///
+  /// Returns [FullDocumentInvalidation] if [changeLog] lacked information
+  /// required to narrow the scope (such as a [NodeRemovedEvent] without a
+  /// `removalIndex`).
+  InvalidationScope findAffectedNodes(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    if (_indexMatcher == null && _precedingBlockType == null && _followingBlockType == null) {
+      return const InvalidationScope.none();
+    }
+
+    final affectedNodeIds = <String>{};
+
+    if (_indexMatcher != null) {
+      switch (_indexMatcher.findAffectedNodes(document, changeLog)) {
+        case NoInvalidation():
+          break;
+        case FullDocumentInvalidation():
+          return const InvalidationScope.all();
+        case PartialDocumentInvalidation(:final nodeIds):
+          for (final nodeId in nodeIds) {
+            _addNodeIdIfMatchingBlockType(document, nodeId, affectedNodeIds);
+          }
+      }
+    }
+
+    if (_precedingBlockType == null && _followingBlockType == null) {
+      return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
+    }
+
+    final previousDocument = changeLog.previousDocument;
+
+    for (final change in changeLog.changes) {
+      if (change is NodeInsertedEvent) {
+        if (_precedingBlockType != null) {
+          _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
+        }
+        if (_followingBlockType != null) {
+          _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
+        }
+      } else if (change is NodeRemovedEvent) {
+        if (_precedingBlockType != null) {
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+        if (_followingBlockType != null) {
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+      } else if (change is NodeMovedEvent) {
+        _addNodeIdIfMatchingBlockType(document, change.nodeId, affectedNodeIds);
+        if (_precedingBlockType != null) {
+          _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+        if (_followingBlockType != null) {
+          _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+      } else if (change is NodeChangeEvent) {
+        final previousNode = previousDocument.getNodeById(change.nodeId);
+        final currentNode = document.getNodeById(change.nodeId);
+        if (previousNode == null || currentNode == null) {
+          continue;
+        }
+
+        final previousBlockType = previousNode.blockType;
+        final currentBlockType = currentNode.blockType;
+        if (previousBlockType == currentBlockType) {
+          continue;
+        }
+
+        if (_precedingBlockType != null &&
+            (previousBlockType == _precedingBlockType || currentBlockType == _precedingBlockType)) {
+          _addNodeIfMatchingBlockType(document.getNodeAfterById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeAfter(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+        if (_followingBlockType != null &&
+            (previousBlockType == _followingBlockType || currentBlockType == _followingBlockType)) {
+          _addNodeIfMatchingBlockType(document.getNodeBeforeById(change.nodeId), affectedNodeIds);
+          _addNodeIfMatchingBlockType(
+            _findSurvivingNodeBefore(document, previousDocument, change.nodeId),
+            affectedNodeIds,
+          );
+        }
+      }
+    }
+
+    return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
+  }
+
+  void _addNodeIfMatchingBlockType(DocumentNode? candidate, Set<String> affectedNodeIds) {
+    if (candidate == null) {
+      return;
+    }
+    if (_blockType != null && candidate.blockType != _blockType) {
+      return;
+    }
+    affectedNodeIds.add(candidate.id);
+  }
+
+  void _addNodeIdIfMatchingBlockType(Document document, String? candidateId, Set<String> affectedNodeIds) {
+    if (candidateId == null) {
+      return;
+    }
+    _addNodeIfMatchingBlockType(document.getNodeById(candidateId), affectedNodeIds);
+  }
+
+  DocumentNode? _findSurvivingNodeAfter(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeAfterById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeAfterById(candidate.id);
+    }
+    return null;
+  }
+
+  DocumentNode? _findSurvivingNodeBefore(
+    Document document,
+    DocumentSnapshot previousDocument,
+    String nodeId,
+  ) {
+    var candidate = previousDocument.getNodeBeforeById(nodeId);
+    while (candidate != null) {
+      final current = document.getNodeById(candidate.id);
+      if (current != null) {
+        return current;
+      }
+      candidate = previousDocument.getNodeBeforeById(candidate.id);
+    }
+    return null;
   }
 
   @override
@@ -223,6 +448,11 @@ class BlockSelector {
 
 abstract class _BlockMatcher {
   bool matches(Document document, DocumentNode node);
+
+  InvalidationScope findAffectedNodes(
+    Document document,
+    DocumentChangeLog changeLog,
+  );
 }
 
 class _FirstBlockMatcher implements _BlockMatcher {
@@ -232,6 +462,18 @@ class _FirstBlockMatcher implements _BlockMatcher {
   bool matches(Document document, DocumentNode node) {
     return document.getNodeById(node.id) == document.firstOrNull;
   }
+
+  @override
+  InvalidationScope findAffectedNodes(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.firstOrNull?.id,
+      currentNodeId: document.firstOrNull?.id,
+    );
+  }
 }
 
 class _LastBlockMatcher implements _BlockMatcher {
@@ -240,6 +482,18 @@ class _LastBlockMatcher implements _BlockMatcher {
   @override
   bool matches(Document document, DocumentNode node) {
     return document.getNodeById(node.id) == document.lastOrNull;
+  }
+
+  @override
+  InvalidationScope findAffectedNodes(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.lastOrNull?.id,
+      currentNodeId: document.lastOrNull?.id,
+    );
   }
 }
 
@@ -252,6 +506,38 @@ class _IndexBlockMatcher implements _BlockMatcher {
   bool matches(Document document, DocumentNode node) {
     return document.getNodeIndexById(node.id) == _index;
   }
+
+  @override
+  InvalidationScope findAffectedNodes(
+    Document document,
+    DocumentChangeLog changeLog,
+  ) {
+    return _invalidateSlotOccupantChange(
+      document,
+      previousNodeId: changeLog.previousDocument.getNodeAt(_index)?.id,
+      currentNodeId: document.getNodeAt(_index)?.id,
+    );
+  }
+}
+
+InvalidationScope _invalidateSlotOccupantChange(
+  Document document, {
+  required String? previousNodeId,
+  required String? currentNodeId,
+}) {
+  if (previousNodeId == currentNodeId) {
+    return const InvalidationScope.none();
+  }
+
+  final affectedNodeIds = <String>{};
+  if (previousNodeId != null && document.getNodeById(previousNodeId) != null) {
+    affectedNodeIds.add(previousNodeId);
+  }
+  if (currentNodeId != null) {
+    affectedNodeIds.add(currentNodeId);
+  }
+
+  return affectedNodeIds.isEmpty ? const InvalidationScope.none() : InvalidationScope.nodes(affectedNodeIds);
 }
 
 /// Padding that accepts null padding values for desired sides, so that this
@@ -417,4 +703,71 @@ class Styles {
 
   /// Applies a [OrderedListNumeralStyle] to an ordered list item.
   static const listNumeralStyle = "listNumeralStyle";
+}
+
+/// Describes which document nodes must be invalidated in response to a document change.
+@immutable
+sealed class InvalidationScope {
+  /// No additional nodes need invalidation beyond those directly changed in
+  /// the [DocumentChangeLog].
+  const factory InvalidationScope.none() = NoInvalidation;
+
+  /// Only the specified [nodeIds] need invalidation.
+  const factory InvalidationScope.nodes(Set<String> nodeIds) = PartialDocumentInvalidation;
+
+  /// Every node in the document must be invalidated.
+  const factory InvalidationScope.all() = FullDocumentInvalidation;
+
+  const InvalidationScope._();
+}
+
+/// An [InvalidationScope] indicating that no additional nodes were invalidated.
+final class NoInvalidation extends InvalidationScope {
+  const NoInvalidation() : super._();
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is NoInvalidation;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() => "NoInvalidation()";
+}
+
+/// An [InvalidationScope] indicating that a specific subset of [nodeIds] were invalidated.
+final class PartialDocumentInvalidation extends InvalidationScope {
+  const PartialDocumentInvalidation(this.nodeIds) : super._();
+
+  /// The IDs of the specific document nodes that need invalidation.
+  final Set<String> nodeIds;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PartialDocumentInvalidation && const SetEquality<String>().equals(nodeIds, other.nodeIds);
+
+  @override
+  int get hashCode => const SetEquality<String>().hash(nodeIds);
+
+  @override
+  String toString() => "PartialDocumentInvalidation($nodeIds)";
+}
+
+/// An [InvalidationScope] indicating that every node in the document must be invalidated.
+final class FullDocumentInvalidation extends InvalidationScope {
+  const FullDocumentInvalidation() : super._();
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is FullDocumentInvalidation;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() => "FullDocumentInvalidation()";
+}
+
+extension on DocumentNode {
+  String? get blockType => (getMetadataValue(NodeMetadata.blockType) as NamedAttribution?)?.name;
 }

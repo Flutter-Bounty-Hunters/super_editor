@@ -47,20 +47,7 @@ void main() {
         final defaultCacheExtent = defaultViewport.scrollCacheExtent;
         defaultViewport.dispose();
 
-        Widget buildViewport({bool reset = false}) => Directionality(
-          textDirection: TextDirection.ltr,
-          child: ViewportWithDryLayout(
-            offset: ViewportOffset.zero(),
-            cacheExtent: reset ? null : configuration.legacyExtent,
-            cacheExtentStyle: reset
-                ? CacheExtentStyle.pixel
-                : configuration.legacyStyle,
-            scrollCacheExtent: reset ? null : configuration.modernExtent,
-            slivers: const [SliverToBoxAdapter(child: SizedBox(height: 1000))],
-          ),
-        );
-
-        await tester.pumpWidget(buildViewport());
+        await tester.pumpWidget(_buildDryLayoutViewport(configuration));
         final viewport = tester.renderObject<RenderViewportWithDryLayout>(
           find.byType(ViewportWithDryLayout),
         );
@@ -70,14 +57,14 @@ void main() {
         );
 
         // Exercise updates on the same render object as well as initial creation.
-        await tester.pumpWidget(buildViewport(reset: true));
+        await tester.pumpWidget(_buildDryLayoutViewport(configuration, reset: true));
         expect(
           tester.renderObject(find.byType(ViewportWithDryLayout)),
           same(viewport),
         );
         expect(viewport.scrollCacheExtent, defaultCacheExtent);
 
-        await tester.pumpWidget(buildViewport());
+        await tester.pumpWidget(_buildDryLayoutViewport(configuration));
         expect(
           viewport.scrollCacheExtent,
           configuration.expected ?? defaultCacheExtent,
@@ -86,3 +73,24 @@ void main() {
     }
   });
 }
+
+Widget _buildDryLayoutViewport(
+  ({
+    String name,
+    double? legacyExtent,
+    CacheExtentStyle legacyStyle,
+    ScrollCacheExtent? modernExtent,
+    ScrollCacheExtent? expected,
+  }) configuration, {
+  bool reset = false,
+}) =>
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: ViewportWithDryLayout(
+        offset: ViewportOffset.zero(),
+        cacheExtent: reset ? null : configuration.legacyExtent,
+        cacheExtentStyle: reset ? CacheExtentStyle.pixel : configuration.legacyStyle,
+        scrollCacheExtent: reset ? null : configuration.modernExtent,
+        slivers: const [SliverToBoxAdapter(child: SizedBox(height: 1000))],
+      ),
+    );
