@@ -47,14 +47,51 @@ class A {
 
   factory A.fromValue(int value) => A();
 
-  A();
   A.named();
+  A();
+  A._internal();
 
   final int value = 0;
   int get doubled => value * 2;
   void doSomething() {}
 }
 """);
+  }
+
+  Future<void> test_namedConstructorAfterUnnamedConstructor() async {
+    const code = """
+class A {
+  A();
+  A.named();
+}
+""";
+    await _assertLints(code, [
+      const _Expected("A.named", "Named constructors", "constructors"),
+    ]);
+  }
+
+  Future<void> test_unnamedConstructorAfterPrivateConstructor() async {
+    const code = """
+class A {
+  A._internal();
+  A();
+}
+""";
+    await _assertLints(code, [
+      const _Expected("A()", "Constructors", "private constructors", length: 1),
+    ]);
+  }
+
+  Future<void> test_namedConstructorAfterPrivateConstructor() async {
+    const code = """
+class A {
+  A._internal();
+  A.named();
+}
+""";
+    await _assertLints(code, [
+      const _Expected("A.named", "Named constructors", "private constructors"),
+    ]);
   }
 
   Future<void> test_factoryConstructorAfterRegularConstructor() async {
@@ -181,7 +218,7 @@ class A {
 }
 """;
     await _assertLints(code, [
-      const _Expected("A.named", "Constructors", "instance members"),
+      const _Expected("A.named", "Named constructors", "instance members"),
     ]);
   }
 
@@ -267,7 +304,7 @@ extension type Id(int value) {
 }
 """;
     await _assertLints(code, [
-      const _Expected("none", "Static properties", "constructors"),
+      const _Expected("none", "Static properties", "named constructors"),
     ]);
   }
 }

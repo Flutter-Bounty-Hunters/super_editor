@@ -81,11 +81,13 @@ Orders the members of classes, enums, mixins, extensions, and extension types:
 1. Static fields, getters, and setters
 2. Static methods
 3. Factory constructors
-4. Constructors
-5. Everything else (instance fields, getters, setters, and methods)
+4. Non-private named constructors
+5. Default (unnamed) constructor
+6. Private named constructors
+7. Everything else (instance fields, getters, setters, and methods)
 
-This replaces the standard `sort_constructors_first` rule, which requires
-constructors to come before static members.
+This replaces the standard `sort_constructors_first` and
+`sort_unnamed_constructors_first` rules.
 
 ```dart
 class Good {
@@ -95,7 +97,11 @@ class Good {
 
   factory Good.zero() => Good(0);
 
+  Good.small() : this(1);
+
   Good(this.size);
+
+  Good._internal(this.size);
 
   final int size;
 }

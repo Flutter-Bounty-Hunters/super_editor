@@ -327,17 +327,6 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
   /// the document.
   static bool showHintInOnlyNode(Document document, ParagraphNode node) => document.length == 1;
 
-  @Deprecated("Use HintComponentBuilder.plainText() or HintComponentBuilder.richText() instead")
-  const HintComponentBuilder(
-    String hint,
-    TextStyle Function(BuildContext) hintStyleBuilder,
-  )   : _plainTextHint = hint,
-        _richTextHint = null,
-        _hintTextStyle = null,
-        _hintStyleBuilder = null,
-        _deprecatedHintStyleBuilder = hintStyleBuilder,
-        shouldShowHint = showHintInOnlyNode;
-
   /// Creates a [HintComponentBuilder] that displays the given plain text [hint].
   ///
   /// Provide either a [hintTextStyle], or a [hintStyleBuilder], to style the hint on top of
@@ -376,6 +365,17 @@ class HintComponentBuilder extends ParagraphComponentBuilder {
         _hintTextStyle = hintTextStyle,
         _hintStyleBuilder = hintStyleBuilder,
         _deprecatedHintStyleBuilder = null;
+
+  @Deprecated("Use HintComponentBuilder.plainText() or HintComponentBuilder.richText() instead")
+  const HintComponentBuilder(
+    String hint,
+    TextStyle Function(BuildContext) hintStyleBuilder,
+  )   : _plainTextHint = hint,
+        _richTextHint = null,
+        _hintTextStyle = null,
+        _hintStyleBuilder = null,
+        _deprecatedHintStyleBuilder = hintStyleBuilder,
+        shouldShowHint = showHintInOnlyNode;
 
   // Only one of these is non-null, depending on the constructor. The hint is stored as
   // given, rather than as an AttributedText, so that the constructors can be const.

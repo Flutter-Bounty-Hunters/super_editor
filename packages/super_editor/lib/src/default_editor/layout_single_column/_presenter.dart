@@ -496,15 +496,6 @@ TextStyle noStyleBuilder(Set<Attribution> attributions) {
 
 /// View model for an entire [SingleColumnDocumentLayout].
 class SingleColumnLayoutViewModel {
-  SingleColumnLayoutViewModel({
-    this.padding = EdgeInsets.zero,
-    required this._componentViewModels,
-  }) : _viewModelsByNodeId = {} {
-    for (final componentViewModel in _componentViewModels) {
-      _viewModelsByNodeId[componentViewModel.nodeId] = componentViewModel;
-    }
-  }
-
   /// Creates a view model backed directly by a pre-indexed list and map of
   /// component view models, avoiding an O(N) re-indexing pass on incremental
   /// updates.
@@ -513,6 +504,15 @@ class SingleColumnLayoutViewModel {
     required this._componentViewModels,
     required this._viewModelsByNodeId,
   });
+
+  SingleColumnLayoutViewModel({
+    this.padding = EdgeInsets.zero,
+    required this._componentViewModels,
+  }) : _viewModelsByNodeId = {} {
+    for (final componentViewModel in _componentViewModels) {
+      _viewModelsByNodeId[componentViewModel.nodeId] = componentViewModel;
+    }
+  }
 
   final EdgeInsetsGeometry padding;
 

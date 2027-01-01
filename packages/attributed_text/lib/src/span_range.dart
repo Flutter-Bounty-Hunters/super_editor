@@ -17,6 +17,14 @@ class SpanRange {
   /// A span range that contains nothing and is not in the text.
   static const empty = SpanRange(-1, -1);
 
+  /// A span range that starts and ends at offset.
+  ///
+  /// The [offset] argument must be non-null and greater than or equal to -1.
+  const SpanRange.collapsed(int offset)
+      : assert(offset >= -1, "SpanRange offset must be >= -1, but it was $offset"),
+        start = offset,
+        end = offset;
+
   /// Creates a span range.
   ///
   /// The [start] and [end] arguments must not be null. Both the [start] and
@@ -29,14 +37,6 @@ class SpanRange {
     this.end,
   )   : assert(start >= -1, "SpanRange start must be >= -1, but it was $start"),
         assert(end >= -1, "SpanRange end must be >= -1, but it was $end");
-
-  /// A span range that starts and ends at offset.
-  ///
-  /// The [offset] argument must be non-null and greater than or equal to -1.
-  const SpanRange.collapsed(int offset)
-      : assert(offset >= -1, "SpanRange offset must be >= -1, but it was $offset"),
-        start = offset,
-        end = offset;
 
   /// The index of the first character in the range.
   ///

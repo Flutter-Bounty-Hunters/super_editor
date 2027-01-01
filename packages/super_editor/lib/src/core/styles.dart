@@ -109,16 +109,6 @@ typedef AttributionStyleAdjuster = TextStyle Function(Set<Attribution> attributi
 /// on top of it. A `null` value means that the rule has no opinion about that
 /// key, so it leaves any earlier value in place.
 class StyleRule {
-  /// Creates a rule whose styles are generated from both the [Document] and [DocumentNode].
-  ///
-  /// Prefer [StyleRule.styles] or [StyleRule.forNode] so incremental presenters can
-  /// rely solely on [selector] for cross-node invalidation without falling back to
-  /// document-wide restyling.
-  const StyleRule(this.selector, Styler styler)
-      : _documentStyler = styler,
-        _nodeStyler = null,
-        _staticStyles = null;
-
   /// Creates a rule that applies a static map of [styles] to every block matching
   /// [selector].
   ///
@@ -138,6 +128,16 @@ class StyleRule {
       : _nodeStyler = styler,
         _staticStyles = null,
         _documentStyler = null;
+
+  /// Creates a rule whose styles are generated from both the [Document] and [DocumentNode].
+  ///
+  /// Prefer [StyleRule.styles] or [StyleRule.forNode] so incremental presenters can
+  /// rely solely on [selector] for cross-node invalidation without falling back to
+  /// document-wide restyling.
+  const StyleRule(this.selector, Styler styler)
+      : _documentStyler = styler,
+        _nodeStyler = null,
+        _staticStyles = null;
 
   /// Selector that identifies document blocks that this rule should apply to.
   final BlockSelector selector;
