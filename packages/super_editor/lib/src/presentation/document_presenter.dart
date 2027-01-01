@@ -204,10 +204,7 @@ class DocumentPresenter implements DocumentLayoutPresenter {
     final removedIds = <String>{};
 
     if (pendingChanges.isNotEmpty) {
-      changeLog = DocumentChangeLog(
-        pendingChanges,
-        previousDocument: pendingPreviousDocument!,
-      );
+      changeLog = DocumentChangeLog(pendingPreviousDocument!, pendingChanges);
 
       for (final change in pendingChanges) {
         if (change is NodeInsertedEvent) {

@@ -233,15 +233,15 @@ typedef DocumentChangeListener = void Function(DocumentChangeLog changeLog);
 /// A [DocumentChangeLog] can be used to rebuild only the parts of a document that changed.
 class DocumentChangeLog {
   DocumentChangeLog(
-    this.changes, {
-    required this.previousDocument,
-  });
-
-  final List<DocumentChange> changes;
+    this.previousDocument,
+    this.changes,
+  );
 
   /// An immutable snapshot of the document as it existed immediately before
   /// the [changes] in this log were applied.
   final DocumentSnapshot previousDocument;
+
+  final List<DocumentChange> changes;
 
   /// Returns `true` if the [DocumentNode] with the given [nodeId] was altered in any way
   /// by the events in this change log.

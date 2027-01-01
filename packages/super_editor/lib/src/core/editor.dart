@@ -1295,10 +1295,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
       );
     }
 
-    final changeLog = DocumentChangeLog(
-      documentChanges,
-      previousDocument: previousDocument,
-    );
+    final changeLog = DocumentChangeLog(previousDocument, documentChanges);
     for (final listener in _listeners) {
       listener(changeLog);
     }
