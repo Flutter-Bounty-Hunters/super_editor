@@ -961,7 +961,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   /// Maps a node id to its index in the node list.
   ///
   /// Replaced with a fresh map on structural mutations whenever a previously
-  /// emitted [ImmutableDocumentSnapshot] is sharing this map instance.
+  /// emitted [DocumentSnapshot] is sharing this map instance.
   Map<String, int> _nodeIndicesById = {};
 
   /// Maps a node id to its node.
@@ -976,7 +976,7 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
   Map<String, int>? _preTransactionNodeIndicesById;
 
   /// Whether [_nodeIndicesById] is shared with a captured or emitted
-  /// [ImmutableDocumentSnapshot] and therefore must be replaced rather than
+  /// [DocumentSnapshot] and therefore must be replaced rather than
   /// mutated in place on structural changes.
   var _isIndexMapShared = false;
 
@@ -1283,13 +1283,13 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
 
     final DocumentSnapshot previousDocument;
     if (previousNodes != null && previousNodeIndicesById != null) {
-      previousDocument = ImmutableDocumentSnapshot.fromUnmodifiable(
+      previousDocument = DocumentSnapshot.fromUnmodifiable(
         previousNodes,
         previousNodeIndicesById,
       );
     } else {
       _isIndexMapShared = true;
-      previousDocument = ImmutableDocumentSnapshot.fromUnmodifiable(
+      previousDocument = DocumentSnapshot.fromUnmodifiable(
         List<DocumentNode>.unmodifiable(_nodes),
         _nodeIndicesById,
       );
