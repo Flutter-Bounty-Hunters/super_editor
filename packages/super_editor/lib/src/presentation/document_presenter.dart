@@ -4,6 +4,7 @@ import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/layout_single_column/_presenter.dart";
 import "package:super_editor/src/infrastructure/_logging.dart";
 import "package:super_editor/src/presentation/component_styler.dart";
+import "package:super_editor/src/presentation/invalidation.dart";
 import "package:super_editor/src/presentation/node_component_builder.dart";
 
 /// Incrementally produces [SingleColumnLayoutViewModel]s for a
@@ -242,12 +243,17 @@ class DocumentPresenter implements DocumentLayoutPresenter {
           if (builder is! NodeComponentBuilder) {
             continue;
           }
-          final scope = builder.computeInvalidation(_document, changeLog);
-          if (scope.invalidateAll) {
-            rebuildAllBase = true;
+          switch (builder.computeInvalidation(_document, changeLog)) {
+            case NoInvalidation():
+              break;
+            case PartialDocumentInvalidation(:final nodeIds):
+              directDirtyBase.addAll(nodeIds);
+            case FullDocumentInvalidation():
+              rebuildAllBase = true;
+          }
+          if (rebuildAllBase) {
             break;
           }
-          directDirtyBase.addAll(scope.nodeIds);
         }
       }
     }
@@ -287,11 +293,13 @@ class DocumentPresenter implements DocumentLayoutPresenter {
       final stylerDirtyIds = pendingStylerNodes[i];
 
       if (changeLog != null && !stylerAllDirty) {
-        final scope = styler.computeInvalidation(_document, changeLog);
-        if (scope.invalidateAll) {
-          stylerAllDirty = true;
-        } else if (scope.nodeIds.isNotEmpty) {
-          stylerDirtyIds.addAll(scope.nodeIds);
+        switch (styler.computeInvalidation(_document, changeLog)) {
+          case NoInvalidation():
+            break;
+          case PartialDocumentInvalidation(:final nodeIds):
+            stylerDirtyIds.addAll(nodeIds);
+          case FullDocumentInvalidation():
+            stylerAllDirty = true;
         }
       }
 

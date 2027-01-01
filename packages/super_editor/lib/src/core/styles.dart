@@ -4,6 +4,7 @@ import "package:flutter/painting.dart";
 import "package:super_editor/src/core/document.dart";
 import "package:super_editor/src/default_editor/text/custom_underlines.dart";
 import "package:super_editor/src/infrastructure/attributed_text_styles.dart";
+import "package:super_editor/src/presentation/invalidation.dart";
 
 /// Stylesheet for styling content within a document.
 ///
@@ -280,21 +281,26 @@ class BlockSelector {
     return true;
   }
 
-  /// Appends to [affectedNodeIds] any additional nodes in [document] whose match
-  /// status for this selector may have changed due to [changeLog].
+  /// Returns the [InvalidationScope] describing any additional nodes in
+  /// [document] whose match status for this selector may have changed due to
+  /// [changeLog].
   ///
   /// Nodes that were directly inserted or modified in [changeLog] are assumed to
-  /// already be invalidated by the caller and do not need to be re-added here.
+  /// already be invalidated by the caller and do not need to be repeated here.
   ///
-  /// Returns `true` if affected nodes were computed incrementally, or `false` if
-  /// [changeLog] lacked information required to narrow the scope (such as a
-  /// [NodeRemovedEvent] without a `removalIndex`) and the caller should fall back
-  /// to invalidating all nodes.
-  bool collectAffectedNodeIds(
+  /// Returns [FullDocumentInvalidation] if [changeLog] lacked information
+  /// required to narrow the scope (such as a [NodeRemovedEvent] without a
+  /// `removalIndex`).
+  InvalidationScope findAffectedNodes(
     Document document,
     DocumentChangeLog changeLog,
-    Set<String> affectedNodeIds,
   ) {
+    if (_indexMatcher == null && _precedingBlockType == null && _followingBlockType == null) {
+      return const InvalidationScope.none();
+    }
+
+    Set<String>? affectedNodeIds;
+
     void addIfMatchingBlockType(DocumentNode? candidate) {
       if (candidate == null) {
         return;
@@ -302,7 +308,7 @@ class BlockSelector {
       if (_blockType != null && candidate.blockType != _blockType) {
         return;
       }
-      affectedNodeIds.add(candidate.id);
+      (affectedNodeIds ??= <String>{}).add(candidate.id);
     }
 
     void addByIdIfMatchingBlockType(String? candidateId) {
@@ -313,18 +319,20 @@ class BlockSelector {
     }
 
     if (_indexMatcher != null) {
-      final isIncremental = _indexMatcher.collectAffectedNodeIds(
-        document,
-        changeLog,
-        addByIdIfMatchingBlockType,
-      );
-      if (!isIncremental) {
-        return false;
+      switch (_indexMatcher.findAffectedNodes(document, changeLog)) {
+        case NoInvalidation():
+          break;
+        case FullDocumentInvalidation():
+          return const InvalidationScope.all();
+        case PartialDocumentInvalidation(:final nodeIds):
+          nodeIds.forEach(addByIdIfMatchingBlockType);
       }
     }
 
     if (_precedingBlockType == null && _followingBlockType == null) {
-      return true;
+      return affectedNodeIds == null || affectedNodeIds!.isEmpty
+          ? const InvalidationScope.none()
+          : InvalidationScope.nodes(affectedNodeIds!);
     }
 
     for (var changeIndex = 0; changeIndex < changeLog.changes.length; changeIndex += 1) {
@@ -339,7 +347,7 @@ class BlockSelector {
       } else if (change is NodeRemovedEvent) {
         final removalIndex = change.removalIndex;
         if (removalIndex == null) {
-          return false;
+          return const InvalidationScope.all();
         }
         if (_precedingBlockType != null) {
           final projectedAfter = changeLog.projectIndexToCurrentDocument(
@@ -347,7 +355,7 @@ class BlockSelector {
             afterChangeIndex: changeIndex,
           );
           if (projectedAfter == null) {
-            return false;
+            return const InvalidationScope.all();
           }
           if (projectedAfter >= 0) {
             addIfMatchingBlockType(document.getNodeAt(projectedAfter));
@@ -359,7 +367,7 @@ class BlockSelector {
             afterChangeIndex: changeIndex,
           );
           if (projectedBefore == null) {
-            return false;
+            return const InvalidationScope.all();
           }
           if (projectedBefore >= 0) {
             addIfMatchingBlockType(document.getNodeAt(projectedBefore));
@@ -408,7 +416,9 @@ class BlockSelector {
       }
     }
 
-    return true;
+    return affectedNodeIds == null || affectedNodeIds!.isEmpty
+        ? const InvalidationScope.none()
+        : InvalidationScope.nodes(affectedNodeIds!);
   }
 
   @override
@@ -419,10 +429,9 @@ class BlockSelector {
 abstract class _BlockMatcher {
   bool matches(Document document, DocumentNode node);
 
-  bool collectAffectedNodeIds(
+  InvalidationScope findAffectedNodes(
     Document document,
     DocumentChangeLog changeLog,
-    void Function(String? nodeId) addAffectedNodeId,
   );
 }
 
@@ -435,28 +444,38 @@ class _FirstBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  bool collectAffectedNodeIds(
+  InvalidationScope findAffectedNodes(
     Document document,
     DocumentChangeLog changeLog,
-    void Function(String? nodeId) addAffectedNodeId,
   ) {
-    for (final change in changeLog.changes) {
-      if (change is NodeInsertedEvent && change.insertionIndex == 0) {
-        addAffectedNodeId(document.firstOrNull?.id);
-        addAffectedNodeId(document.getNodeAfterById(change.nodeId)?.id);
-      } else if (change is NodeRemovedEvent) {
-        if (change.removalIndex == null) {
-          return false;
-        }
-        if (change.removalIndex == 0) {
-          addAffectedNodeId(document.firstOrNull?.id);
-        }
-      } else if (change is NodeMovedEvent && (change.from == 0 || change.to == 0)) {
-        addAffectedNodeId(change.nodeId);
-        addAffectedNodeId(document.firstOrNull?.id);
+    Set<String>? affectedNodeIds;
+
+    void addIfPresent(String? nodeId) {
+      if (nodeId != null) {
+        (affectedNodeIds ??= <String>{}).add(nodeId);
       }
     }
-    return true;
+
+    for (final change in changeLog.changes) {
+      if (change is NodeInsertedEvent && change.insertionIndex == 0) {
+        addIfPresent(document.firstOrNull?.id);
+        addIfPresent(document.getNodeAfterById(change.nodeId)?.id);
+      } else if (change is NodeRemovedEvent) {
+        if (change.removalIndex == null) {
+          return const InvalidationScope.all();
+        }
+        if (change.removalIndex == 0) {
+          addIfPresent(document.firstOrNull?.id);
+        }
+      } else if (change is NodeMovedEvent && (change.from == 0 || change.to == 0)) {
+        addIfPresent(change.nodeId);
+        addIfPresent(document.firstOrNull?.id);
+      }
+    }
+
+    return affectedNodeIds == null || affectedNodeIds!.isEmpty
+        ? const InvalidationScope.none()
+        : InvalidationScope.nodes(affectedNodeIds!);
   }
 }
 
@@ -469,36 +488,46 @@ class _LastBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  bool collectAffectedNodeIds(
+  InvalidationScope findAffectedNodes(
     Document document,
     DocumentChangeLog changeLog,
-    void Function(String? nodeId) addAffectedNodeId,
   ) {
+    Set<String>? affectedNodeIds;
+
+    void addIfPresent(String? nodeId) {
+      if (nodeId != null) {
+        (affectedNodeIds ??= <String>{}).add(nodeId);
+      }
+    }
+
     var runningCount = changeLog.previousNodeCount(document.nodeCount);
     for (final change in changeLog.changes) {
       if (change is NodeInsertedEvent) {
         if (change.insertionIndex >= runningCount) {
-          addAffectedNodeId(document.lastOrNull?.id);
-          addAffectedNodeId(document.getNodeBeforeById(change.nodeId)?.id);
+          addIfPresent(document.lastOrNull?.id);
+          addIfPresent(document.getNodeBeforeById(change.nodeId)?.id);
         }
         runningCount += 1;
       } else if (change is NodeRemovedEvent) {
         final removalIndex = change.removalIndex;
         if (removalIndex == null) {
-          return false;
+          return const InvalidationScope.all();
         }
         if (removalIndex == runningCount - 1) {
-          addAffectedNodeId(document.lastOrNull?.id);
+          addIfPresent(document.lastOrNull?.id);
         }
         runningCount -= 1;
       } else if (change is NodeMovedEvent) {
         if (change.from == runningCount - 1 || change.to == runningCount - 1) {
-          addAffectedNodeId(change.nodeId);
-          addAffectedNodeId(document.lastOrNull?.id);
+          addIfPresent(change.nodeId);
+          addIfPresent(document.lastOrNull?.id);
         }
       }
     }
-    return true;
+
+    return affectedNodeIds == null || affectedNodeIds!.isEmpty
+        ? const InvalidationScope.none()
+        : InvalidationScope.nodes(affectedNodeIds!);
   }
 }
 
@@ -513,11 +542,18 @@ class _IndexBlockMatcher implements _BlockMatcher {
   }
 
   @override
-  bool collectAffectedNodeIds(
+  InvalidationScope findAffectedNodes(
     Document document,
     DocumentChangeLog changeLog,
-    void Function(String? nodeId) addAffectedNodeId,
   ) {
+    Set<String>? affectedNodeIds;
+
+    void addIfPresent(String? nodeId) {
+      if (nodeId != null) {
+        (affectedNodeIds ??= <String>{}).add(nodeId);
+      }
+    }
+
     final previousCount = changeLog.previousNodeCount(document.nodeCount);
     final initialTrackedIndex = _index < previousCount ? _index : null;
     var trackedOldIndex = initialTrackedIndex;
@@ -536,7 +572,7 @@ class _IndexBlockMatcher implements _BlockMatcher {
       } else if (change is NodeRemovedEvent) {
         final removalIndex = change.removalIndex;
         if (removalIndex == null) {
-          return false;
+          return const InvalidationScope.all();
         }
         if (trackedOldIndex != null) {
           if (removalIndex == trackedOldIndex) {
@@ -558,7 +594,7 @@ class _IndexBlockMatcher implements _BlockMatcher {
         for (var moveIndex = batchStart; moveIndex < step; moveIndex += 1) {
           final move = changeLog.changes[moveIndex] as NodeMovedEvent;
           if (move.from == _index || move.to == _index) {
-            addAffectedNodeId(move.nodeId);
+            addIfPresent(move.nodeId);
             indexAffected = true;
           }
           if (trackedOldIndex != null && move.from == trackedOldIndex) {
@@ -582,13 +618,15 @@ class _IndexBlockMatcher implements _BlockMatcher {
     }
 
     if (indexAffected || trackedOldIndex != initialTrackedIndex) {
-      addAffectedNodeId(document.getNodeAt(_index)?.id);
+      addIfPresent(document.getNodeAt(_index)?.id);
       if (trackedOldIndex != null) {
-        addAffectedNodeId(document.getNodeAt(trackedOldIndex)?.id);
+        addIfPresent(document.getNodeAt(trackedOldIndex)?.id);
       }
     }
 
-    return true;
+    return affectedNodeIds == null || affectedNodeIds!.isEmpty
+        ? const InvalidationScope.none()
+        : InvalidationScope.nodes(affectedNodeIds!);
   }
 }
 

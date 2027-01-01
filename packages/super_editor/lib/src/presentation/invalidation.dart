@@ -1,28 +1,65 @@
+import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 
-/// Describes which nodes must be invalidated in response to a document change.
+/// Describes which document nodes must be invalidated in response to a document change.
 @immutable
-class InvalidationScope {
+sealed class InvalidationScope {
+  const InvalidationScope();
+
   /// No additional nodes need invalidation beyond those directly changed in
   /// the [DocumentChangeLog].
-  const InvalidationScope.none()
-      : invalidateAll = false,
-        nodeIds = const {};
+  const factory InvalidationScope.none() = NoInvalidation;
 
   /// Only the specified [nodeIds] need invalidation.
-  const InvalidationScope.nodes(this.nodeIds) : invalidateAll = false;
+  const factory InvalidationScope.nodes(Set<String> nodeIds) = PartialDocumentInvalidation;
 
   /// Every node in the document must be invalidated.
-  const InvalidationScope.all()
-      : invalidateAll = true,
-        nodeIds = const {};
+  const factory InvalidationScope.all() = FullDocumentInvalidation;
+}
 
-  /// Whether every node in the document should be invalidated.
-  final bool invalidateAll;
+/// An [InvalidationScope] indicating that no additional nodes were invalidated.
+final class NoInvalidation extends InvalidationScope {
+  const NoInvalidation();
 
-  /// Specific node IDs to invalidate when [invalidateAll] is `false`.
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is NoInvalidation;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() => "NoInvalidation()";
+}
+
+/// An [InvalidationScope] indicating that a specific subset of [nodeIds] were invalidated.
+final class PartialDocumentInvalidation extends InvalidationScope {
+  const PartialDocumentInvalidation(this.nodeIds);
+
+  /// The IDs of the specific document nodes that need invalidation.
   final Set<String> nodeIds;
 
-  /// Whether this scope invalidates no nodes.
-  bool get isEmpty => !invalidateAll && nodeIds.isEmpty;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PartialDocumentInvalidation && const SetEquality<String>().equals(nodeIds, other.nodeIds);
+
+  @override
+  int get hashCode => const SetEquality<String>().hash(nodeIds);
+
+  @override
+  String toString() => "PartialDocumentInvalidation($nodeIds)";
+}
+
+/// An [InvalidationScope] indicating that every node in the document must be invalidated.
+final class FullDocumentInvalidation extends InvalidationScope {
+  const FullDocumentInvalidation();
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is FullDocumentInvalidation;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  String toString() => "FullDocumentInvalidation()";
 }

@@ -228,15 +228,7 @@ class ChatPreviewComponentStyler extends ComponentStyler {
       return const InvalidationScope.none();
     }
 
-    final affectedNodeIds = <String>{};
-    final isIncremental = BlockSelector.all.first().collectAffectedNodeIds(document, changeLog, affectedNodeIds);
-    if (!isIncremental) {
-      return const InvalidationScope.all();
-    }
-    if (affectedNodeIds.isEmpty) {
-      return const InvalidationScope.none();
-    }
-    return InvalidationScope.nodes(affectedNodeIds);
+    return BlockSelector.all.first().findAffectedNodes(document, changeLog);
   }
 
   @override

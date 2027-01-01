@@ -10,7 +10,7 @@ import "package:super_editor/src/presentation/invalidation.dart";
 ///
 /// When all rules in [stylesheet] are defined with [StyleRule.styles] or
 /// [StyleRule.forNode], cross-node invalidation is delegated to each rule's
-/// [BlockSelector.collectAffectedNodeIds]. If any rule uses the legacy
+/// [BlockSelector.findAffectedNodes]. If any rule uses the legacy
 /// `StyleRule(selector, (document, node) => ...)` constructor,
 /// [computeInvalidation] conservatively falls back to [InvalidationScope.all]
 /// so behavior remains identical to [SingleColumnStylesheetStyler].
@@ -71,18 +71,21 @@ class StylesheetComponentStyler extends ComponentStyler {
       return const InvalidationScope.all();
     }
 
-    final affectedNodeIds = <String>{};
+    Set<String>? affectedNodeIds;
     for (final rule in _stylesheet.rules) {
-      final isIncremental = rule.selector.collectAffectedNodeIds(document, changeLog, affectedNodeIds);
-      if (!isIncremental) {
-        return const InvalidationScope.all();
+      switch (rule.selector.findAffectedNodes(document, changeLog)) {
+        case NoInvalidation():
+          break;
+        case FullDocumentInvalidation():
+          return const InvalidationScope.all();
+        case PartialDocumentInvalidation(:final nodeIds):
+          (affectedNodeIds ??= <String>{}).addAll(nodeIds);
       }
     }
 
-    if (affectedNodeIds.isEmpty) {
-      return const InvalidationScope.none();
-    }
-    return InvalidationScope.nodes(affectedNodeIds);
+    return affectedNodeIds == null || affectedNodeIds.isEmpty
+        ? const InvalidationScope.none()
+        : InvalidationScope.nodes(affectedNodeIds);
   }
 
   @override
