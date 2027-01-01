@@ -15,8 +15,9 @@ Orders the members of classes, enums, mixins, extensions, and extension types:
 
 1. Static fields, getters, and setters
 2. Static methods
-3. Constructors
-4. Everything else (instance fields, getters, setters, and methods)
+3. Factory constructors
+4. Constructors
+5. Everything else (instance fields, getters, setters, and methods)
 
 This replaces the standard `sort_constructors_first` rule, which requires
 constructors to come before static members.
@@ -26,6 +27,8 @@ class Good {
   static const defaultSize = 10;
 
   static Good fromJson(Map<String, Object?> json) => Good(json["size"] as int);
+
+  factory Good.zero() => Good(0);
 
   Good(this.size);
 

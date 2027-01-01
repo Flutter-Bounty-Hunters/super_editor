@@ -9,12 +9,13 @@ import "package:analyzer/error/error.dart";
 ///
 ///  1. Static fields, getters, and setters.
 ///  2. Static methods.
-///  3. Constructors.
-///  4. Everything else.
+///  3. Factory constructors.
+///  4. Constructors.
+///  5. Everything else.
 ///
 /// This is the same as the standard `sort_constructors_first` rule, except
-/// that static members go above constructors, with static properties above
-/// static methods.
+/// that static members go above constructors (with static properties above
+/// static methods), and factory constructors go above regular constructors.
 class SortStaticsAndConstructorsFirst extends AnalysisRule {
   static const code = LintCode(
     "sort_statics_and_constructors_first",
@@ -25,8 +26,8 @@ class SortStaticsAndConstructorsFirst extends AnalysisRule {
   SortStaticsAndConstructorsFirst()
       : super(
           name: "sort_statics_and_constructors_first",
-          description: "Declare static properties first, then static methods, then constructors, "
-              "then all other members.",
+          description: "Declare static properties first, then static methods, then factory constructors, "
+              "then constructors, then all other members.",
         );
 
   @override
@@ -48,6 +49,7 @@ class SortStaticsAndConstructorsFirst extends AnalysisRule {
 enum _MemberGroup {
   staticProperty("static properties"),
   staticMethod("static methods"),
+  factoryConstructor("factory constructors"),
   constructor("constructors"),
   instanceMember("instance members");
 
@@ -60,6 +62,8 @@ enum _MemberGroup {
         return staticProperty;
       case MethodDeclaration(isStatic: true):
         return staticMethod;
+      case ConstructorDeclaration(factoryKeyword: != null):
+        return factoryConstructor;
       case ConstructorDeclaration():
         return constructor;
       default:

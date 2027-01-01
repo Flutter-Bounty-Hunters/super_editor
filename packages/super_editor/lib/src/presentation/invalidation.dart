@@ -4,8 +4,6 @@ import "package:flutter/foundation.dart";
 /// Describes which document nodes must be invalidated in response to a document change.
 @immutable
 sealed class InvalidationScope {
-  const InvalidationScope();
-
   /// No additional nodes need invalidation beyond those directly changed in
   /// the [DocumentChangeLog].
   const factory InvalidationScope.none() = NoInvalidation;
@@ -15,6 +13,8 @@ sealed class InvalidationScope {
 
   /// Every node in the document must be invalidated.
   const factory InvalidationScope.all() = FullDocumentInvalidation;
+
+  const InvalidationScope();
 }
 
 /// An [InvalidationScope] indicating that no additional nodes were invalidated.

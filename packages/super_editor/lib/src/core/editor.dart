@@ -922,16 +922,6 @@ extension StandardEditablesInContext on EditContext {
 
 /// An in-memory, mutable [Document].
 class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotEditable {
-  /// Creates an in-memory, mutable version of a [Document].
-  ///
-  /// Initializes the content of this [MutableDocument] with the given [nodes],
-  /// if provided, or empty content otherwise.
-  MutableDocument({
-    List<DocumentNode>? nodes,
-  }) : _nodes = nodes ?? [] {
-    _refreshNodeIdCaches();
-  }
-
   /// Creates an [Document] with a single [ParagraphNode].
   ///
   /// Optionally, takes in a [nodeId] for the [ParagraphNode].
@@ -944,6 +934,16 @@ class MutableDocument with Iterable<DocumentNode> implements Document, SnapshotE
         ),
       ],
     );
+  }
+
+  /// Creates an in-memory, mutable version of a [Document].
+  ///
+  /// Initializes the content of this [MutableDocument] with the given [nodes],
+  /// if provided, or empty content otherwise.
+  MutableDocument({
+    List<DocumentNode>? nodes,
+  }) : _nodes = nodes ?? [] {
+    _refreshNodeIdCaches();
   }
 
   void dispose() {
