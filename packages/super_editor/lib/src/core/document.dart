@@ -5,6 +5,102 @@ import "package:flutter/widgets.dart";
 import "package:meta/meta.dart";
 import "package:super_editor/src/default_editor/text_ai.dart";
 
+/// A read-only document with styled text and multimedia elements.
+///
+/// A [Document] is comprised of a list of [DocumentNode]s,
+/// which describe the type and substance of a piece of content
+/// within the document. For example, a [ParagraphNode] holds a
+/// single paragraph of text within the document.
+///
+/// New types of content can be added by subclassing [DocumentNode].
+///
+/// To represent a specific location within a [Document],
+/// see [DocumentPosition].
+///
+/// A [Document] has no opinion on the visual presentation of its
+/// content.
+///
+/// To edit the content of a document, see [DocumentEditor].
+abstract class Document implements Iterable<DocumentNode> {
+  /// The number of [DocumentNode]s in this [Document].
+  int get nodeCount;
+
+  /// Returns `true` if this [Document] has zero nodes, or `false` if it
+  /// has `1+ nodes.
+  @override
+  bool get isEmpty;
+
+  /// Returns the first [DocumentNode] in this [Document], or `null` if this
+  /// [Document] is empty.
+  DocumentNode? get firstOrNull;
+
+  /// Returns the last [DocumentNode] in this [Document], or `null` if this
+  /// [Document] is empty.
+  DocumentNode? get lastOrNull;
+
+  /// Returns the [DocumentNode] with the given [nodeId], or [null]
+  /// if no such node exists.
+  DocumentNode? getNodeById(String nodeId);
+
+  /// Returns the [DocumentNode] at the given [index], or [null]
+  /// if no such node exists.
+  DocumentNode? getNodeAt(int index);
+
+  /// Returns the index of the given [node], or [-1] if the [node]
+  /// does not exist within this [Document].
+  @Deprecated("Use getNodeIndexById() instead")
+  int getNodeIndex(DocumentNode node);
+
+  /// Returns the index of the `DocumentNode` in this `Document` that
+  /// has the given [nodeId], or `-1` if the node does not exist.
+  int getNodeIndexById(String nodeId);
+
+  /// Returns the [DocumentNode] that appears immediately before the
+  /// given [node] in this [Document], or null if the given [node]
+  /// is the first node, or the given [node] does not exist in this
+  /// [Document].
+  @Deprecated("Use getNodeBeforeById() instead")
+  DocumentNode? getNodeBefore(DocumentNode node);
+
+  /// Returns the [DocumentNode] that appears immediately before the
+  /// node with the given [nodeId] in this [Document], or `null` if
+  /// the matching node is the first node in the document, or no such
+  /// node exists.
+  DocumentNode? getNodeBeforeById(String nodeId);
+
+  /// Returns the [DocumentNode] that appears immediately after the
+  /// given [node] in this [Document], or null if the given [node]
+  /// is the last node, or the given [node] does not exist in this
+  /// [Document].
+  @Deprecated("Use getNodeAfterById() instead")
+  DocumentNode? getNodeAfter(DocumentNode node);
+
+  /// Returns the [DocumentNode] that appears immediately after the
+  /// node with the given [nodeId] in this [Document], or `null` if
+  /// the matching node is the last node in the document, or no such
+  /// node exists.
+  DocumentNode? getNodeAfterById(String nodeId);
+
+  /// Returns the [DocumentNode] at the given [position], or [null] if
+  /// no such node exists in this [Document].
+  DocumentNode? getNode(DocumentPosition position);
+
+  /// Returns all [DocumentNode]s from [position1] to [position2], including
+  /// the nodes at [position1] and [position2].
+  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2);
+
+  /// Returns [true] if the content in the [other] document is equivalent to
+  /// the content in this document, ignoring any details that are unrelated
+  /// to content, such as individual node IDs.
+  ///
+  /// To compare [Document] equality, use the standard [==] operator.
+  bool hasEquivalentContent(Document other);
+
+  void addListener(DocumentChangeListener listener);
+
+  void removeListener(DocumentChangeListener listener);
+}
+
 /// An immutable, point-in-time snapshot of a document's nodes.
 @immutable
 class DocumentSnapshot extends Iterable<DocumentNode> {
@@ -124,102 +220,6 @@ class DocumentSnapshot extends Iterable<DocumentNode> {
 
     return _nodes.sublist(from, to + 1);
   }
-}
-
-/// A read-only document with styled text and multimedia elements.
-///
-/// A [Document] is comprised of a list of [DocumentNode]s,
-/// which describe the type and substance of a piece of content
-/// within the document. For example, a [ParagraphNode] holds a
-/// single paragraph of text within the document.
-///
-/// New types of content can be added by subclassing [DocumentNode].
-///
-/// To represent a specific location within a [Document],
-/// see [DocumentPosition].
-///
-/// A [Document] has no opinion on the visual presentation of its
-/// content.
-///
-/// To edit the content of a document, see [DocumentEditor].
-abstract class Document implements Iterable<DocumentNode> {
-  /// The number of [DocumentNode]s in this [Document].
-  int get nodeCount;
-
-  /// Returns `true` if this [Document] has zero nodes, or `false` if it
-  /// has `1+ nodes.
-  @override
-  bool get isEmpty;
-
-  /// Returns the first [DocumentNode] in this [Document], or `null` if this
-  /// [Document] is empty.
-  DocumentNode? get firstOrNull;
-
-  /// Returns the last [DocumentNode] in this [Document], or `null` if this
-  /// [Document] is empty.
-  DocumentNode? get lastOrNull;
-
-  /// Returns the [DocumentNode] with the given [nodeId], or [null]
-  /// if no such node exists.
-  DocumentNode? getNodeById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [index], or [null]
-  /// if no such node exists.
-  DocumentNode? getNodeAt(int index);
-
-  /// Returns the index of the given [node], or [-1] if the [node]
-  /// does not exist within this [Document].
-  @Deprecated("Use getNodeIndexById() instead")
-  int getNodeIndex(DocumentNode node);
-
-  /// Returns the index of the `DocumentNode` in this `Document` that
-  /// has the given [nodeId], or `-1` if the node does not exist.
-  int getNodeIndexById(String nodeId);
-
-  /// Returns the [DocumentNode] that appears immediately before the
-  /// given [node] in this [Document], or null if the given [node]
-  /// is the first node, or the given [node] does not exist in this
-  /// [Document].
-  @Deprecated("Use getNodeBeforeById() instead")
-  DocumentNode? getNodeBefore(DocumentNode node);
-
-  /// Returns the [DocumentNode] that appears immediately before the
-  /// node with the given [nodeId] in this [Document], or `null` if
-  /// the matching node is the first node in the document, or no such
-  /// node exists.
-  DocumentNode? getNodeBeforeById(String nodeId);
-
-  /// Returns the [DocumentNode] that appears immediately after the
-  /// given [node] in this [Document], or null if the given [node]
-  /// is the last node, or the given [node] does not exist in this
-  /// [Document].
-  @Deprecated("Use getNodeAfterById() instead")
-  DocumentNode? getNodeAfter(DocumentNode node);
-
-  /// Returns the [DocumentNode] that appears immediately after the
-  /// node with the given [nodeId] in this [Document], or `null` if
-  /// the matching node is the last node in the document, or no such
-  /// node exists.
-  DocumentNode? getNodeAfterById(String nodeId);
-
-  /// Returns the [DocumentNode] at the given [position], or [null] if
-  /// no such node exists in this [Document].
-  DocumentNode? getNode(DocumentPosition position);
-
-  /// Returns all [DocumentNode]s from [position1] to [position2], including
-  /// the nodes at [position1] and [position2].
-  List<DocumentNode> getNodesInside(DocumentPosition position1, DocumentPosition position2);
-
-  /// Returns [true] if the content in the [other] document is equivalent to
-  /// the content in this document, ignoring any details that are unrelated
-  /// to content, such as individual node IDs.
-  ///
-  /// To compare [Document] equality, use the standard [==] operator.
-  bool hasEquivalentContent(Document other);
-
-  void addListener(DocumentChangeListener listener);
-
-  void removeListener(DocumentChangeListener listener);
 }
 
 /// Listener that's notified when a document changes.
